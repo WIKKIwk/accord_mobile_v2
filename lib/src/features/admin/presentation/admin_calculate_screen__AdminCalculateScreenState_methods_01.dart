@@ -253,7 +253,6 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     if (template == null) {
       return;
     }
-    _standardPrintSide = null;
     _applyingTemplate = true;
     try {
       _templateId = template.id;
@@ -518,10 +517,7 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     _applyStateChange(() {
       if (sourceMapId.isEmpty) _duplicateRezkaLabels = false;
       _applyTemplate(saved);
-      if (sourceMapId.isEmpty) {
-        _includeBobinaInNet = false;
-        _standardPrintSide = null;
-      }
+      if (sourceMapId.isEmpty) _includeBobinaInNet = false;
       _editingAllFields = false;
     });
   }
@@ -577,7 +573,6 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
       printValSizeMm: _activePrintValSizeMm,
       duplicateRezkaLabels: _duplicateRezkaLabels,
       includeBobinaInNet: _includeBobinaInNet,
-      standardPrintSide: _printSideForSave,
       apparatus: widget.trainingMode ? widget.trainingApparatus.trim() : '',
       apparatusId: widget.trainingMode ? widget.trainingApparatusId.trim() : '',
       templateDraft: _buildTemplateDraft(),

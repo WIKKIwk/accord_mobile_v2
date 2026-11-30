@@ -20,6 +20,12 @@ const _app_localizations_declarations__productionTranslations_resplitPart09 = {
     'ru': 'Нестандартная',
     'ur': 'غیر معیاری',
   },
+  'order.print_side.unselected': {
+    'uz': 'Tanlanmagan',
+    'en': 'Not selected',
+    'ru': 'Не выбрано',
+    'ur': 'منتخب نہیں',
+  },
   'order.print_side.confirm': {
     'uz': 'Tarafni «{side}» qilib saqlaysizmi?',
     'en': 'Set the print side to {side}?',

@@ -291,6 +291,7 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
             customerName: template.customer.trim(),
             printValSizeMm: template.printValSizeMm,
             clearPrintValSize: template.printValSizeMm == null,
+            clearStandardPrintSide: previousIndex < 0 && _isSheetOrderMap(orderMap),
           );
           if (template.kg > 0) {
             final calculation = await calculate(
@@ -414,7 +415,6 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
     required CalculateOrderTemplate template,
     bool duplicateRezkaLabels = false,
     bool includeBobinaInNet = false,
-    bool? standardPrintSide = true,
   }) async {
     if (await TestModeController.instance.isEnabled()) {
       final map = ProductionMapDefinition(
@@ -433,7 +433,6 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
         orderKg: template.kg,
         duplicateRezkaLabels: duplicateRezkaLabels,
         includeBobinaInNet: includeBobinaInNet,
-        standardPrintSide: standardPrintSide,
         nodes: const [
           ProductionMapNode(
             id: 'start',
@@ -476,8 +475,6 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
           'template': template.toJson(),
           'duplicate_rezka_labels': duplicateRezkaLabels,
           'include_bobina_in_net': includeBobinaInNet,
-          if (standardPrintSide != null)
-            'standard_print_side': standardPrintSide,
         }),
       ),
     );

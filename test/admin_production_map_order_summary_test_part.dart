@@ -77,9 +77,14 @@ Future<void> _openExpectedOrderSummary(
     home: const AdminProductionMapOrdersScreen(),
   ));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(
-    const ValueKey('sequence-row-apparatus:test:godex-demo-zakaz-summary'),
-  ));
+  final salesManager = AppSession.instance.profile?.role == UserRole.salesManager;
+  if (salesManager) {
+    await tester.tap(find.text('Buyurtmalar'));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.byKey(salesManager
+      ? const ValueKey('opened-order-zakaz-summary')
+      : const ValueKey('sequence-row-apparatus:test:godex-demo-zakaz-summary')));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Kutilayotgan buyurtma ko‘rsatkichlari'));
   await tester.pumpAndSettle();
@@ -286,7 +291,11 @@ void _registerOrderSummaryTests() {
       await tester.pump(const Duration(milliseconds: 250));
 
       expect(find.text('Taraf'), findsOneWidget);
-      final value = find.text(standard == false ? 'Nostandart' : 'Standart');
+      final value = find.text(switch (standard) {
+        true => 'Standart',
+        false => 'Nostandart',
+        null => 'Tanlanmagan',
+      });
       expect(value, findsOneWidget);
       expect(tester.widget<Text>(value).style?.fontWeight,
           standard == false ? FontWeight.w700 : FontWeight.w500);
@@ -294,6 +303,23 @@ void _registerOrderSummaryTests() {
       await tester.pumpAndSettle();
     });
   }
+  for (final role in [UserRole.admin, UserRole.brigader, UserRole.salesManager]) {
+    testWidgets('order details show a neutral print side for $role', (tester) async {
+      await TestModeController.instance.setEnabled(true);
+      AppSession.instance.profile = SessionProfile(
+        role: role,
+        displayName: 'Print side viewer',
+        legalName: '',
+        ref: 'print-side-viewer',
+        phone: '',
+        avatarUrl: '',
+      );
+      await _openExpectedOrderSummary(tester);
+      expect(find.text('Taraf'), findsOneWidget);
+      expect(find.text('Tanlanmagan'), findsOneWidget);
+    });
+  }
+
   testWidgets(
       'admin expected summary shows materials and width before estimated metrics',
       (tester) async {
@@ -481,7 +507,7 @@ void _registerOrderSummaryTests() {
     await _openExpectedOrderSummary(tester);
     expect(find.text('18000 metr'), findsOneWidget);
     expect(find.text('Taraf'), findsOneWidget);
-    expect(find.text('Standart'), findsOneWidget);
+    expect(find.text('Tanlanmagan'), findsOneWidget);
     expect(find.text('PET · 12 mikron'), findsNothing);
     final retry = find.widgetWithText(TextButton, 'Qayta yuklash');
     expect(retry, findsOneWidget);

@@ -1235,15 +1235,15 @@ class _OrderSummaryCard extends StatelessWidget {
       );
     }
     if (!detailPending) {
-      final standard = map.standardPrintSide != false;
       rows.add(
         AppInfoRow(
           label: context.l10n.productionText('order.print_side'),
-          value: context.l10n.productionText(standard
-              ? 'order.print_side.standard'
-              : 'order.print_side.nonstandard'),
+          value: context.l10n.productionText(
+            _orderPrintSideLabelKey(map.standardPrintSide),
+          ),
           icon: Icons.explore_outlined,
-          valueFontWeight: standard ? FontWeight.w500 : FontWeight.w700,
+          valueFontWeight:
+              map.standardPrintSide == false ? FontWeight.w700 : FontWeight.w500,
         ),
       );
     }

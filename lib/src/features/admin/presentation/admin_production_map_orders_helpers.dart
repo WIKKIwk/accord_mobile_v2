@@ -1,5 +1,11 @@
 part of 'admin_production_map_orders_screen.dart';
 
+String _orderPrintSideLabelKey(bool? standard) => switch (standard) {
+  true => 'order.print_side.standard',
+  false => 'order.print_side.nonstandard',
+  null => 'order.print_side.unselected',
+};
+
 bool _canEditRezkaPrintSide(ProductionMapDefinition map) {
   final profile = AppSession.instance.profile;
   final id = map.id.trim();

@@ -1355,9 +1355,7 @@ class _RezkaOrderQuickSettingsState extends State<_RezkaOrderQuickSettings> {
         title: l10n.confirmTitle,
         message: option == _RezkaOrderOption.printSide
             ? l10n.productionText('order.print_side.confirm', values: {
-                'side': l10n.productionText(enabled
-                    ? 'order.print_side.standard'
-                    : 'order.print_side.nonstandard'),
+                'side': l10n.productionText(_orderPrintSideLabelKey(enabled)),
               })
             : l10n.adminText(
                 enabled
@@ -1377,7 +1375,7 @@ class _RezkaOrderQuickSettingsState extends State<_RezkaOrderQuickSettings> {
         await MobileApi.instance.rezkaMasterSavePrintSide(
           orderId: _map.id,
           standard: enabled,
-          previous: _map.standardPrintSide != false,
+          previous: _map.standardPrintSide,
         );
         if (_scope != currentSessionReadScope()) return;
         if (mounted) {
@@ -1456,11 +1454,9 @@ class _RezkaOrderQuickSettingsState extends State<_RezkaOrderQuickSettings> {
             contentPadding: EdgeInsets.zero,
             title: Text(context.l10n.productionText('order.print_side')),
             subtitle: Text(context.l10n.productionText(
-              _map.standardPrintSide != false
-                  ? 'order.print_side.standard'
-                  : 'order.print_side.nonstandard',
+              _orderPrintSideLabelKey(_map.standardPrintSide),
             )),
-            value: _map.standardPrintSide != false,
+            value: _map.standardPrintSide == true,
             onChanged: enabled
                 ? (value) => _confirmChange(_RezkaOrderOption.printSide, value)
                 : null,

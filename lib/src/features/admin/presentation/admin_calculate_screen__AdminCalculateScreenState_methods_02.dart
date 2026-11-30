@@ -43,7 +43,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       final currentDraft = _buildTemplateDraft();
       final signatureFields = currentDraft.toJson()..remove('saved_at');
       final signature = '$signatureFields|$_duplicateRezkaLabels|'
-          '$_includeBobinaInNet|$_printSideForSave';
+          '$_includeBobinaInNet';
       if (_savedOrderRequestId.isEmpty ||
           _savedOrderRequestSignature != signature) {
         _savedOrderRequestId =
@@ -71,8 +71,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
         baseLength: plannedLength,
         duplicateRezkaLabels: _duplicateRezkaLabels,
         includeBobinaInNet: _includeBobinaInNet,
-        standardPrintSide: _printSideForSave,
-        clearStandardPrintSide: _printSideForSave == null,
+        clearStandardPrintSide: true,
       );
       final draft = currentDraft.copyWith(
         orderNumber: '',
@@ -101,10 +100,6 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       _savedOrderRequestSignature = '';
       _duplicateRezkaLabels = false;
       _includeBobinaInNet = false;
-      _standardPrintSide = null;
-      _printSideTimer?.cancel();
-      _printSideRead++;
-      _rememberedPrintSide = result.saved.map.standardPrintSide;
       showAdminTopNotice(
         context,
         context.l10n.adminText(
@@ -167,7 +162,6 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
         template: _buildTemplateDraft(),
         duplicateRezkaLabels: _duplicateRezkaLabels,
         includeBobinaInNet: _includeBobinaInNet,
-        standardPrintSide: _printSideForSave,
       );
       if (!mounted || !templateStore.isCurrentScope(templateScope)) {
         return;

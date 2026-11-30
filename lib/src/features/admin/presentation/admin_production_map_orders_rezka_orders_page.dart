@@ -151,6 +151,7 @@ class _RezkaMasterOrdersPageState extends State<_RezkaMasterOrdersPage>
       await widget.onOpenSettings(
         order.map.copyWith(
           standardPrintSide: settings.standardPrintSide,
+          clearStandardPrintSide: settings.standardPrintSide == null,
           duplicateRezkaLabels: settings.duplicateLabels,
           includeBobinaInNet: settings.includeBobina,
         ),

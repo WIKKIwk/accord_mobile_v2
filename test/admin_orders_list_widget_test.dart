@@ -408,7 +408,7 @@ void main() {
     await TestModeController.instance.setEnabled(false);
   });
 
-  testWidgets('Rezka master starts on all orders and long press saves existing settings',
+  testWidgets('Rezka master leaves print side unselected until a confirmed change',
       (tester) async {
     const cutOne = 'apparatus:default:asset-010';
     const cutTwo = 'apparatus:default:asset-011';
@@ -425,6 +425,7 @@ void main() {
     final harness = _OrdersHarness()..includePending = true;
     final writes = <Map<String, dynamic>>[];
     final settingsReads = <String>[];
+    bool? standard;
     var listReads = 0;
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
@@ -474,13 +475,21 @@ void main() {
       expect(find.byKey(const ValueKey('calculate-include-bobina-in-net')), findsNothing);
       final confirm = AppLocalizations(const Locale('uz'))
           .productionText('worker.action.confirm');
-      for (final key in [duplicate, side]) {
+      expect(find.text('Tanlanmagan'), findsOneWidget);
+      Navigator.of(tester.element(find.byKey(side))).pop();
+      await tester.pumpAndSettle();
+      expect(writes, isEmpty);
+      await tester.longPress(_row('order-a'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tanlanmagan'), findsOneWidget);
+      for (final key in [duplicate, side, side, side]) {
         await tester.ensureVisible(find.byKey(key));
         await tester.tap(find.byKey(key));
         await tester.pumpAndSettle();
         await tester.tap(find.text(confirm).last);
         await tester.pumpAndSettle();
       }
+      expect(find.text('Standart'), findsOneWidget);
       expect(writes, [
         {
           'order_id': 'order-a',
@@ -491,15 +500,25 @@ void main() {
         },
         {
           'order_id': 'order-a',
+          'standard_print_side': true,
+          'previous_standard_print_side': null,
+        },
+        {
+          'order_id': 'order-a',
           'standard_print_side': false,
           'previous_standard_print_side': true,
+        },
+        {
+          'order_id': 'order-a',
+          'standard_print_side': true,
+          'previous_standard_print_side': false,
         },
       ]);
       Navigator.of(tester.element(find.byKey(side))).pop();
       await tester.pumpAndSettle();
       await tester.longPress(_row('order-b'));
       await tester.pumpAndSettle();
-      expect(settingsReads, ['order-a', 'order-b']);
+      expect(settingsReads, ['order-a', 'order-a', 'order-b']);
       expect(find.byKey(side), findsNothing);
       await harness.dispose(tester);
     }, () => MockClient((request) async {
@@ -515,15 +534,19 @@ void main() {
           settingsReads.add(id);
           if (id != 'order-a') return http.Response('{"error":"map_not_found"}', 404);
           return http.Response(jsonEncode({
-            'standard_print_side': true,
+            'standard_print_side': standard,
             'duplicate_rezka_labels': false,
             'include_bobina_in_net': true,
             'can_edit_work_options': true,
           }), 200);
         case ('PUT', '/v1/mobile/rezka-master/order-settings'):
-        case ('PUT', '/v1/mobile/rezka-master/print-side'):
           writes.add(jsonDecode(request.body) as Map<String, dynamic>);
           return http.Response('{}', 200);
+        case ('PUT', '/v1/mobile/rezka-master/print-side'):
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          writes.add(body);
+          standard = body['standard_print_side'] as bool;
+          return http.Response(jsonEncode({'standard_print_side': standard}), 200);
         case ('GET', '/v1/mobile/admin/production-maps/completed-orders'):
           return http.Response('{"completed_orders":[]}', 200);
         default:
