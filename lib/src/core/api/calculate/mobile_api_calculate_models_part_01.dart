@@ -342,24 +342,42 @@ CalculateResponse _testModeCalculate(CalculateRequest request) {
   if (request.wastePercent < 0 || request.wastePercent >= 100) {
     throw StateError('Atxod foiz noto‘g‘ri');
   }
-  var variants = <Map<int, int>>[const {}];
+  var variants = <Map<int, CalculateLayerAlternative>>[const {}];
   for (var index = 0; index < layers.length; index++) {
     final layer = layers[index];
-    if (layer.alternativeMicrons.isEmpty && layer.plannedMicron == null) continue;
-    final primary = int.tryParse(layer.micron.trim());
-    final planned = layer.plannedMicron ?? primary;
-    final allowed = {if (primary != null) primary, ...layer.alternativeMicrons};
-    if (primary == null || primary <= 0 || allowed.any((micron) => micron <= 0) ||
-        allowed.length != layer.alternativeMicrons.length + 1 || !allowed.contains(planned)) {
+    final alts = layer.effectiveAlternatives;
+    final plannedOpt = layer.effectivePlanned;
+    if (alts.isEmpty && plannedOpt == null) continue;
+    final primary = layer.primaryOption;
+    if (primary == null) {
+      throw StateError('Qavatning mikron variantlari noto‘g‘ri');
+    }
+    final allowed = <CalculateLayerAlternative>[primary];
+    for (final alt in alts) {
+      if (alt.micron <= 0 ||
+          alt.material.trim().isEmpty ||
+          allowed.any((existing) => existing.matchesSpec(alt))) {
+        throw StateError('Qavatning mikron variantlari noto‘g‘ri');
+      }
+      allowed.add(alt);
+    }
+    final planned = plannedOpt ?? primary;
+    final plannedIndex = allowed.indexWhere((opt) => opt.matchesSpec(planned));
+    if (plannedIndex < 0) {
       throw StateError('Qavatning mikron variantlari noto‘g‘ri');
     }
     if (variants.length * allowed.length > 64) {
       throw StateError('Hisob variantlari 64 tadan oshmasligi kerak');
     }
+    final ordered = [
+      allowed[plannedIndex],
+      for (var i = 0; i < allowed.length; i++)
+        if (i != plannedIndex) allowed[i],
+    ];
     variants = [
       for (final overrides in variants)
-        for (final micron in [planned!, ...allowed.where((value) => value != planned)])
-          {...overrides, if (micron != primary) index: micron},
+        for (final option in ordered)
+          {...overrides, if (!option.matchesSpec(primary)) index: option},
     ];
   }
   return CalculateResponse(
@@ -384,7 +402,7 @@ CalculateResponse _testModeCalculate(CalculateRequest request) {
 CalculateResult _testModeCalculateVariant(
   CalculateRequest request,
   List<CalculateLayerInput> layers,
-  Map<int, int> overrides,
+  Map<int, CalculateLayerAlternative> overrides,
 ) {
   final layerGsm = [
     for (var index = 0; index < layers.length; index++)
@@ -407,7 +425,10 @@ CalculateResult _testModeCalculateVariant(
   final otherCoeff = (totalGsm - firstGsm) * 0.06;
   final coeffSum = totalGsm * 0.06;
   return CalculateResult(
-    micronOverrides: overrides,
+    micronOverrides: {
+      for (final entry in overrides.entries) entry.key: entry.value.micron,
+    },
+    layerOverrides: overrides,
     filmGsm: filmGsm,
     adhesiveGsm: adhesiveGsm,
     totalGsm: totalGsm,
@@ -421,19 +442,30 @@ CalculateResult _testModeCalculateVariant(
   );
 }
 
-double _testModeLayerGsm(CalculateLayerInput layer, int? alternateMicron) {
-  final materialKey = _calculateMaterialKey(layer.material);
+double _testModeLayerGsm(
+  CalculateLayerInput layer,
+  CalculateLayerAlternative? override,
+) {
+  final effectiveMaterialId = override?.materialId.trim().isNotEmpty == true
+      ? override!.materialId.trim()
+      : (override != null && override.material.trim().isNotEmpty
+          ? ''
+          : layer.materialId.trim());
+  final effectiveMaterialName = override?.material.trim().isNotEmpty == true
+      ? override!.material.trim()
+      : layer.material.trim();
+  final materialKey = _calculateMaterialKey(effectiveMaterialName);
   CalculateMaterial? material;
   for (final candidate in _testModeCalculateMaterials) {
-    final matches = layer.materialId.trim().isNotEmpty
-        ? candidate.id.trim() == layer.materialId.trim()
+    final matches = effectiveMaterialId.isNotEmpty
+        ? candidate.id.trim() == effectiveMaterialId
         : _calculateMaterialKey(candidate.name) == materialKey;
     if (matches) {
       material = candidate;
       break;
     }
   }
-  final micron = alternateMicron ?? int.tryParse(layer.micron.trim()) ?? 0;
+  final micron = override?.micron ?? int.tryParse(layer.micron.trim()) ?? 0;
   CalculateMaterialVariant? variant;
   for (final candidate
       in material?.variants ?? const <CalculateMaterialVariant>[]) {

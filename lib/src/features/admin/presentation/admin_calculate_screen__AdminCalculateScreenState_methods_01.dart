@@ -55,32 +55,158 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     if (_orderEditLayerLocked(index)) return;
     final layer = _layers[index];
     final l10n = context.l10n;
-    final text = await showAppTextInputDialog(
-      context: context,
-      title: l10n.adminText('calculate.add_alternative_micron'),
-      keyboardType: TextInputType.number,
-      hintText: l10n.adminText('calculate.micron'),
-      cancelLabel: l10n.adminText('action.cancel'),
-      saveLabel: l10n.adminText('action.save'),
-    );
-    if (!mounted || text == null || !_layers.contains(layer)) return;
-    final value = int.tryParse(text, radix: 10);
-    if (value == null || value <= 0 || value > 0xffffffff ||
-        value == int.tryParse(layer.micron.text.trim()) ||
-        layer.alternativeMicrons.contains(value)) {
-      showAdminTopNotice(context, l10n.adminText('calculate.alternative_micron_invalid'),
-          tone: AdminTopNoticeTone.error);
+    final controller = TextEditingController();
+    final micronFocus = FocusNode();
+    var selectedMaterialId = layer.materialId.trim();
+    var selectedMaterialName = layer.material.text.trim();
+    Future<Object?>? routeCompletion;
+    CalculateLayerAlternative? pickedAlt;
+    try {
+      pickedAlt = await showDialog<CalculateLayerAlternative>(
+        context: context,
+        builder: (dialogContext) {
+          routeCompletion = ModalRoute.of(dialogContext)?.completed;
+          return StatefulBuilder(
+            builder: (dialogContext, setDialogState) {
+              final theme = Theme.of(dialogContext);
+              final scheme = theme.colorScheme;
+              return AlertDialog(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                title: Text(l10n.adminText('calculate.add_alternative_micron')),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    InkWell(
+                      key: const ValueKey(
+                          'calculate-alternative-material-picker'),
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () async {
+                        final picked = await _pickLayerMaterialFromCatalog(
+                          dialogContext,
+                        );
+                        if (picked == null || !dialogContext.mounted) return;
+                        setDialogState(() {
+                          selectedMaterialId = picked.id.trim();
+                          selectedMaterialName = picked.name.trim();
+                        });
+                        micronFocus.requestFocus();
+                      },
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: l10n
+                              .adminText('calculate.alternative_material_label'),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          suffixIcon:
+                              const Icon(Icons.keyboard_arrow_down_rounded),
+                        ),
+                        child: Text(
+                          selectedMaterialName.isEmpty
+                              ? l10n.adminText(
+                                  'calculate.alternative_material_hint')
+                              : selectedMaterialName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: selectedMaterialName.isEmpty
+                              ? theme.textTheme.bodyLarge?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                )
+                              : theme.textTheme.bodyLarge,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: controller,
+                      focusNode: micronFocus,
+                      keyboardType: TextInputType.number,
+                      autofocus: true,
+                      decoration: InputDecoration(
+                        hintText: l10n.adminText('calculate.micron'),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            style: appOutlinedActionButtonStyle(
+                              borderRadius: 14,
+                            ),
+                            onPressed: () => Navigator.of(dialogContext).pop(),
+                            child: Text(l10n.adminText('action.cancel')),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton(
+                            style: appFilledActionButtonStyle(
+                              borderRadius: 14,
+                            ),
+                            onPressed: () {
+                              final value =
+                                  int.tryParse(controller.text.trim(), radix: 10);
+                              Navigator.of(dialogContext).pop(
+                                CalculateLayerAlternative(
+                                  materialId: selectedMaterialId,
+                                  material: selectedMaterialName,
+                                  micron: value ?? 0,
+                                ),
+                              );
+                            },
+                            child: Text(l10n.adminText('action.save')),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      );
+    } finally {
+      await routeCompletion;
+      controller.dispose();
+      micronFocus.dispose();
+    }
+    if (!mounted || pickedAlt == null || !_layers.contains(layer)) return;
+    final candidate = pickedAlt.resolved(layer.materialId, layer.material.text);
+    final currentInput = layer.toInput();
+    final primary = currentInput.primaryOption;
+    if (candidate.material.trim().isEmpty ||
+        candidate.micron <= 0 ||
+        candidate.micron > 0xffffffff ||
+        (primary != null && primary.matchesSpec(candidate)) ||
+        currentInput.effectiveAlternatives
+            .any((existing) => existing.matchesSpec(candidate))) {
+      showAdminTopNotice(
+        context,
+        l10n.adminText('calculate.alternative_micron_invalid'),
+        tone: AdminTopNoticeTone.error,
+      );
       return;
     }
-    _applyStateChange(() => layer.alternativeMicrons.add(value));
+    _applyStateChange(() => layer.alternatives.add(candidate));
   }
 
-  void _removeAlternativeMicron(int index, int micron) {
+  void _removeAlternativeMicron(int index, CalculateLayerAlternative alt) {
     if (_orderEditLayerLocked(index)) return;
     final layer = _layers[index];
     _applyStateChange(() {
-      layer.alternativeMicrons.remove(micron);
-      if (layer.plannedMicron == micron) layer.plannedMicron = null;
+      layer.alternatives.removeWhere((existing) => existing.matchesSpec(alt));
+      if (layer.plannedAlternative != null &&
+          layer.plannedAlternative!.matchesSpec(alt)) {
+        layer.plannedAlternative = null;
+      }
     });
   }
 
@@ -103,9 +229,10 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     );
     if (!mounted || confirmed != true || scope != currentSessionReadScope() ||
         !identical(response, _result) || !_hasFreshCalculation) return;
+    final overrides = next.resolvedLayerOverrides(_layerInputs);
     _applyStateChange(() {
       for (var index = 0; index < _layers.length; index++) {
-        _layers[index].plannedMicron = next.micronOverrides[index];
+        _layers[index].plannedAlternative = overrides[index];
       }
     });
   }
@@ -217,11 +344,9 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     return filtered.skip(offset).take(limit).toList(growable: false);
   }
 
-  Future<void> _openLayerMaterialPicker(int index) async {
-    if (_orderEditLayerLocked(index)) return;
-    if (!mounted || index < 0 || index >= _layers.length) {
-      return;
-    }
+  Future<CalculateMaterial?> _pickLayerMaterialFromCatalog(
+    BuildContext pickerContext,
+  ) async {
     // Share one fresh catalog within this sheet, including search and paging.
     // A failed read is discarded so the sheet's retry can fetch it again.
     Future<List<CalculateMaterial>>? catalogRequest;
@@ -239,8 +364,8 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     }
 
     FocusManager.instance.primaryFocus?.unfocus();
-    final picked = await showModalBottomSheet<CalculateMaterial>(
-      context: context,
+    return showModalBottomSheet<CalculateMaterial>(
+      context: pickerContext,
       isDismissible: true,
       enableDrag: true,
       isScrollControlled: true,
@@ -269,17 +394,34 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
         );
       },
     );
+  }
+
+  Future<void> _openLayerMaterialPicker(int index) async {
+    if (_orderEditLayerLocked(index)) return;
+    if (!mounted || index < 0 || index >= _layers.length) {
+      return;
+    }
+    final picked = await _pickLayerMaterialFromCatalog(context);
     if (picked == null || !mounted || index >= _layers.length) {
       return;
     }
     final layer = _layers[index];
     _applyStateChange(() {
-      if (layer.materialId != picked.id || layer.material.text != picked.name) {
-        layer.alternativeMicrons.clear();
-        layer.plannedMicron = null;
-      }
       layer.materialId = picked.id;
       layer.material.text = picked.name;
+      final primaryMicron = int.tryParse(layer.micron.text.trim());
+      if (primaryMicron != null && primaryMicron > 0) {
+        final newPrimary = CalculateLayerAlternative(
+          materialId: picked.id.trim(),
+          material: picked.name.trim(),
+          micron: primaryMicron,
+        );
+        layer.alternatives.removeWhere((alt) => alt.matchesSpec(newPrimary));
+        if (layer.plannedAlternative != null &&
+            layer.plannedAlternative!.matchesSpec(newPrimary)) {
+          layer.plannedAlternative = null;
+        }
+      }
     });
     FocusScope.of(context).requestFocus(layer.micronFocusNode);
   }

@@ -10,7 +10,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/feedback/app_text_input_dialog.dart';
+import '../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/spring_pressable.dart';
 import '../../../core/widgets/forms/forms.dart';
@@ -187,13 +187,22 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
 
   CalculateResult? _plannedResult(CalculateResponse? response) {
     final inputs = _layerInputs;
-    final plan = {
+    final plan = <int, CalculateLayerAlternative>{
       for (var index = 0; index < inputs.length; index++)
-        if (inputs[index].plannedMicron case final int micron) index: micron,
+        if (inputs[index].effectivePlanned case final CalculateLayerAlternative opt)
+          if (inputs[index].primaryOption == null ||
+              !inputs[index].primaryOption!.matchesSpec(opt))
+            index: opt,
     };
-    return response?.results
-        .where((result) => mapEquals(result.micronOverrides, plan))
-        .firstOrNull;
+    return response?.results.where((result) {
+      final overrides = result.resolvedLayerOverrides(inputs);
+      if (overrides.length != plan.length) return false;
+      for (final entry in plan.entries) {
+        final actual = overrides[entry.key];
+        if (actual == null || !actual.matchesSpec(entry.value)) return false;
+      }
+      return true;
+    }).firstOrNull;
   }
 
   bool get _hasFreshCalculation =>

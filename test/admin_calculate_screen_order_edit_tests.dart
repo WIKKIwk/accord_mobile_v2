@@ -86,6 +86,175 @@ void _registerOpenedOrderEditTests() {
     }, () => client);
   });
 
+  testWidgets(
+      'alternative card lets user pick a different material and micron and saves planned alternative',
+      (tester) async {
+    await TestModeController.instance.setEnabled(false);
+    final template = _template(itemCode: 'ITEM-1').copyWith(
+      kg: 100,
+      status: 'Rulon',
+      frameProductSizeMm: 985,
+      widthMm: 1000,
+      sourceMapId: 'zakaz-1234',
+      layers: const [
+        CalculateLayerInput(
+          materialId: 'builtin-opp',
+          material: 'OPP',
+          micron: '12',
+        ),
+      ],
+    );
+    final source = OpenedOrderEditSource.fromJson({
+      'map': {'id': 'zakaz-1234', 'base_length': 10000},
+      'revision': 0,
+      'template': template.toJson(),
+    });
+    Map<String, dynamic>? saved;
+    final client = MockClient((request) async {
+      switch (request.url.path) {
+        case '/v1/mobile/calculate/orders':
+          return http.Response('{"templates": []}', 200);
+        case '/v1/mobile/calculate/print-side':
+          return http.Response('{"standard_print_side": null}', 200);
+        case '/v1/mobile/admin/calculate-materials':
+          return http.Response(
+            jsonEncode({
+              'materials': [
+                {
+                  'id': 'builtin-opp',
+                  'name': 'OPP',
+                  'density_g_cm3': 0.905,
+                  'variants': [{'micron': 12}, {'micron': 18}],
+                },
+                {
+                  'id': 'builtin-pet',
+                  'name': 'PET',
+                  'density_g_cm3': 1.4,
+                  'variants': [{'micron': 12}],
+                },
+              ],
+            }),
+            200,
+          );
+        case '/v1/mobile/calculate':
+          final body = jsonDecode(request.body) as Map;
+          expect(body['layers'], [
+            {
+              'material_id': 'builtin-opp',
+              'material': 'OPP',
+              'micron': '12',
+              'alternatives': [
+                {'material_id': 'builtin-pet', 'material': 'PET', 'micron': 12},
+              ],
+            },
+          ]);
+          return http.Response(
+            jsonEncode({
+              'ok': true,
+              'width_mm': 1000,
+              'kg': 100,
+              'waste_percent': 5,
+              'results': [
+                {'base_length': 9208, 'rounded_length': 10000, 'total_gsm': 10.86},
+                {
+                  'base_length': 5952,
+                  'rounded_length': 6500,
+                  'total_gsm': 16.8,
+                  'micron_overrides': [
+                    {
+                      'layer_index': 0,
+                      'material_id': 'builtin-pet',
+                      'material': 'PET',
+                      'micron': 12,
+                    },
+                  ],
+                },
+              ],
+            }),
+            200,
+          );
+        case '/v1/mobile/admin/production-maps/order-edit':
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          saved = body['template'] as Map<String, dynamic>;
+          return http.Response(
+            jsonEncode({...source.original, 'template': saved}),
+            200,
+          );
+      }
+      throw StateError('Unexpected request ${request.url.path}');
+    });
+
+    await http.runWithClient(() async {
+      await _pumpCalculateScreen(tester, openedOrder: source);
+      tester.view.physicalSize = const Size(430, 3000);
+      await tester.pumpAndSettle();
+
+      final add = find.byKey(const ValueKey('calculate-add-alternative-micron-0'));
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+
+      // Default material in dialog is OPP; tap picker to switch to PET.
+      final picker =
+          find.byKey(const ValueKey('calculate-alternative-material-picker'));
+      expect(find.descendant(of: picker, matching: find.text('OPP')),
+          findsOneWidget);
+      await tester.tap(picker);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('PET').last);
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: picker, matching: find.text('PET')),
+          findsOneWidget);
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        '12',
+      );
+      await tester.tap(find.text('Saqlash'));
+      await tester.pumpAndSettle();
+
+      // Cross-material chip shows both material name and micron.
+      expect(find.widgetWithText(InputChip, 'PET 12 µm'), findsOneWidget);
+
+      await tester.tap(find.text('Hisoblash'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1-qavat · OPP 12 µm'), findsOneWidget);
+      expect(find.text('1-qavat · PET 12 µm'), findsOneWidget);
+
+      final choose = find.text('Rejaga tanlash');
+      await tester.ensureVisible(choose);
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tasdiqlash'));
+      await tester.pumpAndSettle();
+
+      final save = find.text('O‘zgarishlarni saqlash');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      expect(saved?['layers'], [
+        {
+          'material_id': 'builtin-opp',
+          'material': 'OPP',
+          'micron': '12',
+          'alternatives': [
+            {'material_id': 'builtin-pet', 'material': 'PET', 'micron': 12},
+          ],
+          'planned_alternative': {
+            'material_id': 'builtin-pet',
+            'material': 'PET',
+            'micron': 12,
+          },
+        },
+      ]);
+    }, () => client);
+  });
+
   for (final unresolved in [false, true]) {
     testWidgets('opened order material locks protect assigned layers (unresolved=$unresolved)',
         (tester) async {

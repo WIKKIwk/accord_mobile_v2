@@ -89,16 +89,97 @@ class CalculateRequest {
   }
 }
 
+class CalculateLayerAlternative {
+  const CalculateLayerAlternative({
+    this.materialId = '',
+    this.material = '',
+    required this.micron,
+  });
+
+  factory CalculateLayerAlternative.fromJson(Map<String, dynamic> json) {
+    return CalculateLayerAlternative(
+      materialId: _calculateText(json['material_id']),
+      material: _calculateText(json['material']),
+      micron: _calculateInt(json['micron']),
+    );
+  }
+
+  final String materialId;
+  final String material;
+  final int micron;
+
+  CalculateLayerAlternative resolved(
+    String fallbackMaterialId,
+    String fallbackMaterial,
+  ) {
+    final id = materialId.trim();
+    final name = material.trim();
+    if (id.isEmpty && name.isEmpty) {
+      return CalculateLayerAlternative(
+        materialId: fallbackMaterialId.trim(),
+        material: fallbackMaterial.trim(),
+        micron: micron,
+      );
+    }
+    return CalculateLayerAlternative(
+      materialId: id,
+      material: name.isEmpty ? fallbackMaterial.trim() : name,
+      micron: micron,
+    );
+  }
+
+  bool sameMaterial(String otherId, String otherName) {
+    final aId = materialId.trim();
+    final bId = otherId.trim();
+    if (aId.isNotEmpty && bId.isNotEmpty) {
+      return aId.toLowerCase() == bId.toLowerCase();
+    }
+    final aName = _calculateMaterialKey(material);
+    final bName = _calculateMaterialKey(otherName);
+    return aName.isNotEmpty && aName == bName;
+  }
+
+  bool matchesSpec(CalculateLayerAlternative other) =>
+      micron == other.micron && sameMaterial(other.materialId, other.material);
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (materialId.trim().isNotEmpty) 'material_id': materialId.trim(),
+      if (material.trim().isNotEmpty) 'material': material.trim(),
+      'micron': micron,
+    };
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CalculateLayerAlternative &&
+          runtimeType == other.runtimeType &&
+          materialId.trim().toLowerCase() == other.materialId.trim().toLowerCase() &&
+          material.trim().toLowerCase() == other.material.trim().toLowerCase() &&
+          micron == other.micron;
+
+  @override
+  int get hashCode => Object.hash(
+        materialId.trim().toLowerCase(),
+        material.trim().toLowerCase(),
+        micron,
+      );
+}
+
 class CalculateLayerInput {
   const CalculateLayerInput({
     this.materialId = '',
     this.material = '',
     this.micron = '',
     this.alternativeMicrons = const [],
+    this.alternatives = const [],
     this.plannedMicron,
+    this.plannedAlternative,
   });
 
   factory CalculateLayerInput.fromJson(Map<String, dynamic> json) {
+    final rawPlannedAlt = json['planned_alternative'];
     return CalculateLayerInput(
       materialId: _calculateText(json['material_id']),
       material: _calculateText(json['material']),
@@ -106,7 +187,17 @@ class CalculateLayerInput {
       alternativeMicrons: (json['alternative_microns'] as List? ?? const [])
           .whereType<int>()
           .toList(growable: false),
+      alternatives: (json['alternatives'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => CalculateLayerAlternative.fromJson(
+              Map<String, dynamic>.from(item)))
+          .where((item) => item.micron > 0)
+          .toList(growable: false),
       plannedMicron: json['planned_micron'] as int?,
+      plannedAlternative: rawPlannedAlt is Map
+          ? CalculateLayerAlternative.fromJson(
+              Map<String, dynamic>.from(rawPlannedAlt))
+          : null,
     );
   }
 
@@ -114,17 +205,83 @@ class CalculateLayerInput {
   final String material;
   final String micron;
   final List<int> alternativeMicrons;
+  final List<CalculateLayerAlternative> alternatives;
   final int? plannedMicron;
+  final CalculateLayerAlternative? plannedAlternative;
 
-  bool get isEmpty => material.trim().isEmpty && micron.trim().isEmpty;
+  bool get isEmpty =>
+      material.trim().isEmpty &&
+      micron.trim().isEmpty &&
+      alternativeMicrons.isEmpty &&
+      alternatives.isEmpty &&
+      plannedMicron == null &&
+      plannedAlternative == null;
+
+  CalculateLayerAlternative? get primaryOption {
+    final parsed = int.tryParse(micron.trim());
+    if (parsed == null || parsed <= 0 || material.trim().isEmpty) return null;
+    return CalculateLayerAlternative(
+      materialId: materialId.trim(),
+      material: material.trim(),
+      micron: parsed,
+    );
+  }
+
+  List<CalculateLayerAlternative> get effectiveAlternatives {
+    if (alternatives.isNotEmpty) {
+      return [
+        for (final alt in alternatives) alt.resolved(materialId, material),
+      ];
+    }
+    return [
+      for (final m in alternativeMicrons)
+        CalculateLayerAlternative(
+          materialId: materialId.trim(),
+          material: material.trim(),
+          micron: m,
+        ),
+    ];
+  }
+
+  bool get hasAlternatives => effectiveAlternatives.isNotEmpty;
+
+  CalculateLayerAlternative? get effectivePlanned {
+    if (plannedAlternative != null) {
+      return plannedAlternative!.resolved(materialId, material);
+    }
+    if (plannedMicron != null) {
+      return CalculateLayerAlternative(
+        materialId: materialId.trim(),
+        material: material.trim(),
+        micron: plannedMicron!,
+      );
+    }
+    return null;
+  }
 
   Map<String, dynamic> toJson() {
+    final effectiveAlts = effectiveAlternatives;
+    final hasCrossMaterialAlt = effectiveAlts.any(
+      (alt) => !alt.sameMaterial(materialId, material),
+    );
+    final sameMaterialMicrons = [
+      for (final alt in effectiveAlts)
+        if (alt.sameMaterial(materialId, material)) alt.micron,
+    ];
+    final planned = effectivePlanned;
+    final plannedSameMaterial =
+        planned != null && planned.sameMaterial(materialId, material);
     return {
       if (materialId.trim().isNotEmpty) 'material_id': materialId.trim(),
       'material': material.trim(),
       'micron': micron.trim(),
-      if (alternativeMicrons.isNotEmpty) 'alternative_microns': alternativeMicrons,
-      if (plannedMicron != null) 'planned_micron': plannedMicron,
+      if (sameMaterialMicrons.isNotEmpty)
+        'alternative_microns': sameMaterialMicrons,
+      if (hasCrossMaterialAlt)
+        'alternatives': [for (final alt in effectiveAlts) alt.toJson()],
+      if (plannedSameMaterial) 'planned_micron': planned.micron,
+      if (planned != null && (!plannedSameMaterial || hasCrossMaterialAlt))
+        'planned_alternative': planned.toJson(),
     };
   }
 }
@@ -320,6 +477,7 @@ class CalculateLayer {
 class CalculateResult {
   const CalculateResult({
     this.micronOverrides = const {},
+    this.layerOverrides = const {},
     this.filmGsm = 0,
     this.adhesiveGsm = 0,
     this.totalGsm = 0,
@@ -333,11 +491,23 @@ class CalculateResult {
   });
 
   factory CalculateResult.fromJson(Map<String, dynamic> json) {
+    final rawOverrides =
+        (json['micron_overrides'] as List? ?? const []).whereType<Map>();
+    final micronOverrides = <int, int>{};
+    final layerOverrides = <int, CalculateLayerAlternative>{};
+    for (final value in rawOverrides) {
+      final index = _calculateInt(value['layer_index']);
+      final micron = _calculateInt(value['micron']);
+      micronOverrides[index] = micron;
+      layerOverrides[index] = CalculateLayerAlternative(
+        materialId: _calculateText(value['material_id']),
+        material: _calculateText(value['material']),
+        micron: micron,
+      );
+    }
     return CalculateResult(
-      micronOverrides: {
-        for (final value in (json['micron_overrides'] as List? ?? const []).whereType<Map>())
-          _calculateInt(value['layer_index']): _calculateInt(value['micron']),
-      },
+      micronOverrides: micronOverrides,
+      layerOverrides: layerOverrides,
       filmGsm: _calculateNumber(json['film_gsm']),
       adhesiveGsm: _calculateNumber(json['adhesive_gsm']),
       totalGsm: _calculateNumber(json['total_gsm']),
@@ -352,6 +522,7 @@ class CalculateResult {
   }
 
   final Map<int, int> micronOverrides;
+  final Map<int, CalculateLayerAlternative> layerOverrides;
   final double firstCoeff;
   final double filmGsm;
   final double adhesiveGsm;
@@ -362,4 +533,30 @@ class CalculateResult {
   final double baseLength;
   final double wasteLength;
   final double roundedLength;
+
+  Map<int, CalculateLayerAlternative> resolvedLayerOverrides(
+    List<CalculateLayerInput> layers,
+  ) {
+    if (layerOverrides.isNotEmpty) {
+      return {
+        for (final entry in layerOverrides.entries)
+          entry.key: entry.key >= 0 && entry.key < layers.length
+              ? entry.value.resolved(
+                  layers[entry.key].materialId,
+                  layers[entry.key].material,
+                )
+              : entry.value,
+      };
+    }
+    return {
+      for (final entry in micronOverrides.entries)
+        entry.key: CalculateLayerAlternative(
+          materialId:
+              entry.key >= 0 && entry.key < layers.length ? layers[entry.key].materialId.trim() : '',
+          material:
+              entry.key >= 0 && entry.key < layers.length ? layers[entry.key].material.trim() : '',
+          micron: entry.value,
+        ),
+    };
+  }
 }

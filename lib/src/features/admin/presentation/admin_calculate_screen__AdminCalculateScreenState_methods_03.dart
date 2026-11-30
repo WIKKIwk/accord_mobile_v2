@@ -343,8 +343,14 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
       if (!mounted || scope != currentSessionReadScope() || signature != _calculationSignature()) return;
       final layers = draft.effectiveLayers;
       for (var index = 0; index < layers.length; index++) {
-        final shown = result.results.map((variant) => variant.micronOverrides[index]);
-        if (!layers[index].alternativeMicrons.every(shown.contains)) {
+        final shown = [
+          for (final variant in result.results)
+            if (variant.resolvedLayerOverrides(layers)[index] case final opt?) opt,
+        ];
+        final allCovered = layers[index].effectiveAlternatives.every(
+          (alt) => shown.any((override) => override.matchesSpec(alt)),
+        );
+        if (!allCovered) {
           throw MobileApiException(
             code: 'calculate_micron_results_missing',
             message: context.l10n.adminText('calculate.micron_results_missing'),
@@ -606,19 +612,33 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
 
   Widget _alternativeMicronControls(int index, AppLocalizations l10n) {
     final locked = _orderEditLayerLocked(index);
-    final microns = _layers[index].toInput().alternativeMicrons;
-    if (locked && microns.isEmpty) return const SizedBox.shrink();
+    final layerInput = _layers[index].toInput();
+    final alternatives = layerInput.effectiveAlternatives;
+    if (locked && alternatives.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Wrap(
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          for (final micron in microns)
+          for (final alt in alternatives)
             InputChip(
-              label: Text(l10n.adminText('calculate.micron_alternative_chip',
-                  values: {'micron': '$micron'})),
-              onDeleted: locked ? null : () => _removeAlternativeMicron(index, micron),
+              label: Text(
+                alt.sameMaterial(layerInput.materialId, layerInput.material)
+                    ? l10n.adminText(
+                        'calculate.micron_alternative_chip',
+                        values: {'micron': '${alt.micron}'},
+                      )
+                    : l10n.adminText(
+                        'calculate.alternative_material_chip',
+                        values: {
+                          'material': alt.material,
+                          'micron': '${alt.micron}',
+                        },
+                      ),
+              ),
+              onDeleted:
+                  locked ? null : () => _removeAlternativeMicron(index, alt),
             ),
           if (!locked)
             TextButton.icon(

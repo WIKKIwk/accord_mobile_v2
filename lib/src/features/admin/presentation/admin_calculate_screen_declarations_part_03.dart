@@ -339,20 +339,20 @@ class _LayerControllers {
     String materialId = '',
     String material = '',
     String micron = '',
-    List<int> alternativeMicrons = const [],
-    this.plannedMicron,
+    List<CalculateLayerAlternative> alternatives = const [],
+    this.plannedAlternative,
   })  : materialId = materialId,
         material = TextEditingController(text: material),
         micron = TextEditingController(text: micron),
-        alternativeMicrons = List.of(alternativeMicrons);
+        alternatives = List.of(alternatives);
 
   factory _LayerControllers.fromInput(CalculateLayerInput input) {
     return _LayerControllers(
       materialId: input.materialId,
       material: input.material,
       micron: input.micron,
-      alternativeMicrons: input.alternativeMicrons,
-      plannedMicron: input.plannedMicron,
+      alternatives: input.effectiveAlternatives,
+      plannedAlternative: input.effectivePlanned,
     );
   }
 
@@ -360,18 +360,55 @@ class _LayerControllers {
   final TextEditingController material;
   final TextEditingController micron;
   final FocusNode micronFocusNode = FocusNode();
-  final List<int> alternativeMicrons;
-  int? plannedMicron;
+  final List<CalculateLayerAlternative> alternatives;
+  CalculateLayerAlternative? plannedAlternative;
 
   CalculateLayerInput toInput() {
-    final primary = int.tryParse(micron.text.trim());
-    final alternatives = alternativeMicrons.where((value) => value != primary).toList();
+    final trimmedMaterialId = materialId.trim();
+    final trimmedMaterial = material.text.trim();
+    final trimmedMicron = micron.text.trim();
+    final primaryMicron = int.tryParse(trimmedMicron);
+    final primary = (primaryMicron != null &&
+            primaryMicron > 0 &&
+            trimmedMaterial.isNotEmpty)
+        ? CalculateLayerAlternative(
+            materialId: trimmedMaterialId,
+            material: trimmedMaterial,
+            micron: primaryMicron,
+          )
+        : null;
+    final cleanedAlternatives = <CalculateLayerAlternative>[];
+    for (final raw in alternatives) {
+      final resolved = raw.resolved(trimmedMaterialId, trimmedMaterial);
+      if (resolved.micron <= 0 || resolved.material.isEmpty) continue;
+      if (primary != null && primary.matchesSpec(resolved)) continue;
+      if (cleanedAlternatives.any((existing) => existing.matchesSpec(resolved))) {
+        continue;
+      }
+      cleanedAlternatives.add(resolved);
+    }
+    final resolvedPlanned =
+        plannedAlternative?.resolved(trimmedMaterialId, trimmedMaterial);
+    final validPlanned = resolvedPlanned != null &&
+            cleanedAlternatives.any((alt) => alt.matchesSpec(resolvedPlanned))
+        ? resolvedPlanned
+        : null;
+    final sameMaterialMicrons = [
+      for (final alt in cleanedAlternatives)
+        if (alt.sameMaterial(trimmedMaterialId, trimmedMaterial)) alt.micron,
+    ];
+    final plannedMicron = validPlanned != null &&
+            validPlanned.sameMaterial(trimmedMaterialId, trimmedMaterial)
+        ? validPlanned.micron
+        : null;
     return CalculateLayerInput(
-      materialId: materialId,
-      material: material.text.trim(),
-      micron: micron.text.trim(),
-      alternativeMicrons: alternatives,
-      plannedMicron: alternatives.contains(plannedMicron) ? plannedMicron : null,
+      materialId: trimmedMaterialId,
+      material: trimmedMaterial,
+      micron: trimmedMicron,
+      alternativeMicrons: sameMaterialMicrons,
+      alternatives: cleanedAlternatives,
+      plannedMicron: plannedMicron,
+      plannedAlternative: validPlanned,
     );
   }
 

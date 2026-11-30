@@ -424,9 +424,24 @@ const _admin_localization_adminTranslations_resplitPart10 = {
     'ru': 'Основной',
   },
   'admin.calculate.add_alternative_micron': {
-    'uz': 'Muqobil mikron qo‘shish',
-    'en': 'Add an alternate thickness',
-    'ru': 'Добавить вариант толщины',
+    'uz': 'Muqobil qo‘shish',
+    'en': 'Add alternative',
+    'ru': 'Добавить замену',
+  },
+  'admin.calculate.alternative_material_label': {
+    'uz': 'Homashyo',
+    'en': 'Material',
+    'ru': 'Сырьё',
+  },
+  'admin.calculate.alternative_material_hint': {
+    'uz': 'Homashyoni tanlang',
+    'en': 'Select material',
+    'ru': 'Выберите сырьё',
+  },
+  'admin.calculate.alternative_material_chip': {
+    'uz': '{material} {micron} µm',
+    'en': '{material} {micron} µm',
+    'ru': '{material} {micron} мкм',
   },
   'admin.calculate.micron_alternative_chip': {
     'uz': 'Muqobil {micron} µm',
@@ -434,9 +449,9 @@ const _admin_localization_adminTranslations_resplitPart10 = {
     'ru': 'Замена {micron} мкм',
   },
   'admin.calculate.alternative_micron_invalid': {
-    'uz': 'Asosiy va boshqa muqobillardan farqli musbat butun mikron kiriting.',
-    'en': 'Enter a positive whole thickness different from the primary and other alternates.',
-    'ru': 'Введите целую положительную толщину, отличную от основной и других вариантов.',
+    'uz': 'Homashyo va asosiy hamda boshqa muqobillardan farqli musbat butun mikron kiriting.',
+    'en': 'Select a material and enter a positive whole thickness different from the primary and other alternates.',
+    'ru': 'Выберите сырьё и введите целую положительную толщину, отличную от основной и других вариантов.',
   },
   'admin.calculate.micron_alternative': {
     'uz': 'Muqobil',

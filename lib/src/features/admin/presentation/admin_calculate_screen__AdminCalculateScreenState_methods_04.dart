@@ -255,7 +255,15 @@ extension __AdminCalculateScreenStateAstPart04 on _AdminCalculateScreenState {
       _rollCount.text.trim(),
       jsonEncode([
         for (final layer in _layerInputs)
-          [layer.materialId, layer.material, layer.micron, layer.alternativeMicrons],
+          [
+            layer.materialId,
+            layer.material,
+            layer.micron,
+            [
+              for (final alt in layer.effectiveAlternatives)
+                [alt.materialId, alt.material, alt.micron],
+            ],
+          ],
       ]),
     ].join('\u001f');
   }

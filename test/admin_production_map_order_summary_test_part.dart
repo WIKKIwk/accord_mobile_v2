@@ -402,6 +402,56 @@ void _registerOrderSummaryTests() {
   });
 
   testWidgets(
+      'admin expected summary displays cross-material alternative variants inline',
+      (tester) async {
+    await TestModeController.instance.setEnabled(true);
+    await MobileApi.instance.upsertCalculateOrderTemplate(
+      _summaryCalculation().copyWith(
+        frameProductSizeMm: 985,
+        frameCount: 1,
+        widthMm: 1000,
+        kg: 100,
+        layers: const [
+          CalculateLayerInput(
+            material: 'OPP',
+            micron: '12',
+            alternatives: [
+              CalculateLayerAlternative(material: 'PET', micron: 12),
+            ],
+            plannedAlternative:
+                CalculateLayerAlternative(material: 'PET', micron: 12),
+          ),
+        ],
+      ),
+    );
+    await _openExpectedOrderSummary(
+      tester,
+      widthMm: 1000,
+      orderKg: 100,
+      baseLength: 6500,
+    );
+
+    final variants = find.byKey(const ValueKey('order-micron-variants'));
+    expect(variants, findsOneWidget);
+    expect(find.descendant(of: variants, matching: find.byType(ListTile)),
+        findsNWidgets(2));
+    final petRow = find.descendant(
+      of: variants,
+      matching: find.widgetWithText(ListTile, '1-qatlam · PET 12 µm'),
+    );
+    expect(petRow, findsOneWidget);
+    expect(find.descendant(of: petRow, matching: find.text('Amaldagi reja')),
+        findsOneWidget);
+    final oppRow = find.descendant(
+      of: variants,
+      matching: find.widgetWithText(ListTile, '1-qatlam · OPP 12 µm'),
+    );
+    expect(oppRow, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
       'admin expected summary preserves different frame widths per product',
       (tester) async {
     await TestModeController.instance.setEnabled(true);

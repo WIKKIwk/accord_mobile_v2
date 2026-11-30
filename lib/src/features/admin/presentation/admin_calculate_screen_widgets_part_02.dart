@@ -116,11 +116,15 @@ class _ResultPanel extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final comparesMicrons = layers.any((layer) => layer.alternativeMicrons.isNotEmpty);
+    final comparesMicrons = layers.any((layer) => layer.hasAlternatives);
     final results = comparesMicrons
         ? [
-            ...response.results.where((result) => result.micronOverrides.isEmpty),
-            ...response.results.where((result) => result.micronOverrides.isNotEmpty),
+            ...response.results.where(
+              (result) => result.resolvedLayerOverrides(layers).isEmpty,
+            ),
+            ...response.results.where(
+              (result) => result.resolvedLayerOverrides(layers).isNotEmpty,
+            ),
           ]
         : response.results;
     return Container(
@@ -223,7 +227,8 @@ class _MicronResultCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final title = l10n.adminText(result.micronOverrides.isEmpty
+    final overrides = result.resolvedLayerOverrides(layers);
+    final title = l10n.adminText(overrides.isEmpty
         ? 'calculate.primary'
         : 'calculate.micron_alternative');
     return Container(
@@ -248,9 +253,12 @@ class _MicronResultCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           for (var index = 0; index < layers.length; index++)
-            if (layers[index].alternativeMicrons.isNotEmpty)
-              Text('${l10n.adminText('calculate.layer_label', values: {'number': index + 1})} · '
-                  '${layers[index].material} ${result.micronOverrides[index] ?? layers[index].micron} µm'),
+            if (layers[index].hasAlternatives)
+              Text(
+                '${l10n.adminText('calculate.layer_label', values: {'number': index + 1})} · '
+                '${overrides[index]?.material ?? layers[index].material} '
+                '${overrides[index]?.micron ?? layers[index].micron} µm',
+              ),
           const SizedBox(height: 10),
           Text('${_fmt(result.roundedLength)} m', style: theme.textTheme.headlineSmall),
           Text(l10n.adminText('calculate.micron_production_length',

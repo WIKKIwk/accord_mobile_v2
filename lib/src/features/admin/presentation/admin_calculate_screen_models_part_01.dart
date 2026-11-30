@@ -338,10 +338,25 @@ class _SavedTemplateSummary extends StatelessWidget {
                     ),
                     [
                       _layerValue(layers[index].material, layers[index].micron, micronSuffix),
-                      if (layers[index].alternativeMicrons.isNotEmpty)
-                        l10n.adminText('calculate.micron_alternative_chip', values: {
-                          'micron': layers[index].alternativeMicrons.join(', '),
-                        }),
+                      if (layers[index].hasAlternatives)
+                        [
+                          for (final alt in layers[index].effectiveAlternatives)
+                            alt.sameMaterial(
+                              layers[index].materialId,
+                              layers[index].material,
+                            )
+                                ? l10n.adminText(
+                                    'calculate.micron_alternative_chip',
+                                    values: {'micron': '${alt.micron}'},
+                                  )
+                                : l10n.adminText(
+                                    'calculate.alternative_material_chip',
+                                    values: {
+                                      'material': alt.material,
+                                      'micron': '${alt.micron}',
+                                    },
+                                  ),
+                        ].join(', '),
                     ].join('\n'),
                   ),
               ],

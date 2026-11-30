@@ -72,8 +72,7 @@ class _OrderCalculationDetailsState extends State<_OrderCalculationDetails> {
     final plannedMeters = widget.plannedMeters;
     final showMicronVariants = calculation != null &&
         AppSession.instance.profile?.role == UserRole.admin &&
-        calculation.effectiveLayers
-            .any((layer) => layer.alternativeMicrons.isNotEmpty);
+        calculation.effectiveLayers.any((layer) => layer.hasAlternatives);
     final summaryRows = <Widget>[
       Text(
         text('expected.subtitle'),
@@ -221,17 +220,31 @@ class _OrderMicronVariants extends StatefulWidget {
 class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
   var _otherVariants = const AsyncSnapshot<List<CalculateResult>>.nothing();
 
-  Iterable<MapEntry<int, CalculateLayerInput>> get _changingLayers =>
-      widget.template.effectiveLayers.asMap().entries.where(
-            (entry) => entry.value.alternativeMicrons.isNotEmpty,
-          );
+  List<CalculateLayerInput> get _layers => widget.template.effectiveLayers;
 
-  Map<int, int> get _plannedMicrons => {
+  Iterable<MapEntry<int, CalculateLayerInput>> get _changingLayers =>
+      _layers.asMap().entries.where((entry) => entry.value.hasAlternatives);
+
+  Map<int, CalculateLayerAlternative> get _plannedOverrides => {
         for (final entry in _changingLayers)
-          if (entry.value.plannedMicron case final int micron)
-            if (micron != int.tryParse(entry.value.micron.trim()))
-              entry.key: micron,
+          if (entry.value.effectivePlanned
+              case final CalculateLayerAlternative planned)
+            if (entry.value.primaryOption == null ||
+                !entry.value.primaryOption!.matchesSpec(planned))
+              entry.key: planned,
       };
+
+  static bool _sameOverrides(
+    Map<int, CalculateLayerAlternative> a,
+    Map<int, CalculateLayerAlternative> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (final entry in a.entries) {
+      final other = b[entry.key];
+      if (other == null || !other.matchesSpec(entry.value)) return false;
+    }
+    return true;
+  }
 
   @override
   void initState() {
@@ -246,7 +259,8 @@ class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
     );
     final count = _changingLayers.fold<int>(
           1,
-          (total, entry) => total * (entry.value.alternativeMicrons.length + 1),
+          (total, entry) =>
+              total * (entry.value.effectiveAlternatives.length + 1),
         ) -
         1;
     final scope = currentSessionReadScope();
@@ -254,7 +268,7 @@ class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
         () => _otherVariants = _otherVariants.inState(ConnectionState.waiting));
     try {
       final variants =
-          await _calculateVariants(request, _plannedMicrons, count);
+          await _calculateVariants(request, _plannedOverrides, count);
       if (!mounted || scope != currentSessionReadScope()) return;
       setState(() => _otherVariants =
           AsyncSnapshot.withData(ConnectionState.done, variants));
@@ -267,17 +281,21 @@ class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
 
   Future<List<CalculateResult>> _calculateVariants(
     CalculateRequest request,
-    Map<int, int> plannedMicrons,
+    Map<int, CalculateLayerAlternative> plannedOverrides,
     int count,
   ) async {
+    final layers = _layers;
     final response = await MobileApi.instance.calculate(request);
     var hasPlan = false;
     final others = <CalculateResult>[];
     for (final result in response.results) {
-      if (mapEquals(result.micronOverrides, plannedMicrons)) {
+      final overrides = result.resolvedLayerOverrides(layers);
+      if (_sameOverrides(overrides, plannedOverrides)) {
         hasPlan = true;
-      } else if (!others.any((other) =>
-          mapEquals(other.micronOverrides, result.micronOverrides))) {
+      } else if (!others.any(
+        (other) =>
+            _sameOverrides(other.resolvedLayerOverrides(layers), overrides),
+      )) {
         others.add(result);
       }
     }
@@ -295,13 +313,18 @@ class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final layers = _layers;
     final changingLayers = _changingLayers;
-    String describe(Map<int, int> microns) {
+    String describe(Map<int, CalculateLayerAlternative> overrides) {
       return changingLayers.map((entry) {
         final layer = l10n.productionText('worker.summary.layer',
             values: {'index': entry.key + 1});
-        final micron = microns[entry.key] ?? entry.value.micron;
-        return '$layer · ${entry.value.material} $micron µm';
+        final override = overrides[entry.key];
+        final material = override?.material.trim().isNotEmpty == true
+            ? override!.material
+            : entry.value.material;
+        final micron = override?.micron ?? entry.value.micron;
+        return '$layer · $material $micron µm';
       }).join('\n');
     }
 
@@ -312,12 +335,15 @@ class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
           },
         );
 
-    Widget variantRow(Map<int, int> microns, int? meters,
-        {bool planned = false}) {
+    Widget variantRow(
+      Map<int, CalculateLayerAlternative> overrides,
+      int? meters, {
+      bool planned = false,
+    }) {
       return ListTile(
         dense: true,
         contentPadding: EdgeInsets.zero,
-        title: Text(describe(microns)),
+        title: Text(describe(overrides)),
         subtitle: planned
             ? Text(l10n.productionText('worker.summary.current_micron_plan'))
             : null,
@@ -336,7 +362,7 @@ class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
           l10n.productionText('worker.summary.micron_variants'),
           style: theme.textTheme.titleSmall,
         ),
-        variantRow(_plannedMicrons, widget.plannedMeters, planned: true),
+        variantRow(_plannedOverrides, widget.plannedMeters, planned: true),
         if (_otherVariants.connectionState == ConnectionState.waiting)
           Text(l10n.loading)
         else if (_otherVariants.hasError) ...[
@@ -353,7 +379,10 @@ class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
         ] else
           for (final variant
               in _otherVariants.data ?? const <CalculateResult>[])
-            variantRow(variant.micronOverrides, variant.roundedLength.round()),
+            variantRow(
+              variant.resolvedLayerOverrides(layers),
+              variant.roundedLength.round(),
+            ),
       ],
     );
   }
