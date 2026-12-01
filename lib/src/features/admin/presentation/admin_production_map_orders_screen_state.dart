@@ -676,7 +676,6 @@ class _AdminProductionMapOrdersScreenState
                                           _showRezkaOrderSettingsSheet(
                                         map,
                                         showWorkOptions: canEditWorkOptions,
-                                        showBobina: false,
                                       ),
                                     )
                                   : null,

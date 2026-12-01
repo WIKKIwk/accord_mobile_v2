@@ -408,7 +408,7 @@ void main() {
     await TestModeController.instance.setEnabled(false);
   });
 
-  testWidgets('Rezka master leaves print side unselected until a confirmed change',
+  testWidgets('Rezka master saves confirmed bobina and print side settings from Orders',
       (tester) async {
     const cutOne = 'apparatus:default:asset-010';
     const cutTwo = 'apparatus:default:asset-011';
@@ -426,6 +426,8 @@ void main() {
     final writes = <Map<String, dynamic>>[];
     final settingsReads = <String>[];
     bool? standard;
+    var duplicateLabels = false;
+    var includeBobina = false;
     var listReads = 0;
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
@@ -470,33 +472,43 @@ void main() {
       await tester.longPress(_row('order-a'));
       await tester.pumpAndSettle();
       expect(settingsReads, ['order-a']);
-      const duplicate = ValueKey('calculate-duplicate-rezka-labels');
-      const side = ValueKey('rezka-master-print-side');
-      expect(find.byKey(const ValueKey('calculate-include-bobina-in-net')), findsNothing);
+      final duplicate = find.byKey(const ValueKey('calculate-duplicate-rezka-labels'));
+      final bobina = find.byKey(const ValueKey('calculate-include-bobina-in-net'));
+      final side = find.byKey(const ValueKey('rezka-master-print-side'));
+      expect(find.text('Babina bilan sotiladi'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(bobina).value, isFalse);
       final confirm = AppLocalizations(const Locale('uz'))
           .productionText('worker.action.confirm');
       expect(find.text('Tanlanmagan'), findsOneWidget);
-      Navigator.of(tester.element(find.byKey(side))).pop();
+      Navigator.of(tester.element(side)).pop();
       await tester.pumpAndSettle();
       expect(writes, isEmpty);
       await tester.longPress(_row('order-a'));
       await tester.pumpAndSettle();
       expect(find.text('Tanlanmagan'), findsOneWidget);
-      for (final key in [duplicate, side, side, side]) {
-        await tester.ensureVisible(find.byKey(key));
-        await tester.tap(find.byKey(key));
+      for (final option in [duplicate, bobina, side, side, side]) {
+        await tester.ensureVisible(option);
+        await tester.tap(option);
         await tester.pumpAndSettle();
         await tester.tap(find.text(confirm).last);
         await tester.pumpAndSettle();
       }
       expect(find.text('Standart'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(bobina).value, isTrue);
       expect(writes, [
         {
           'order_id': 'order-a',
           'duplicate_rezka_labels': true,
-          'include_bobina_in_net': true,
+          'include_bobina_in_net': false,
           'previous_duplicate_rezka_labels': false,
-          'previous_include_bobina_in_net': true,
+          'previous_include_bobina_in_net': false,
+        },
+        {
+          'order_id': 'order-a',
+          'duplicate_rezka_labels': true,
+          'include_bobina_in_net': true,
+          'previous_duplicate_rezka_labels': true,
+          'previous_include_bobina_in_net': false,
         },
         {
           'order_id': 'order-a',
@@ -514,12 +526,17 @@ void main() {
           'previous_standard_print_side': false,
         },
       ]);
-      Navigator.of(tester.element(find.byKey(side))).pop();
+      Navigator.of(tester.element(side)).pop();
+      await tester.pumpAndSettle();
+      await tester.longPress(_row('order-a'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(bobina).value, isTrue);
+      Navigator.of(tester.element(bobina)).pop();
       await tester.pumpAndSettle();
       await tester.longPress(_row('order-b'));
       await tester.pumpAndSettle();
-      expect(settingsReads, ['order-a', 'order-a', 'order-b']);
-      expect(find.byKey(side), findsNothing);
+      expect(settingsReads, ['order-a', 'order-a', 'order-a', 'order-b']);
+      expect(side, findsNothing);
       await harness.dispose(tester);
     }, () => MockClient((request) async {
       switch ((request.method, request.url.path)) {
@@ -535,12 +552,15 @@ void main() {
           if (id != 'order-a') return http.Response('{"error":"map_not_found"}', 404);
           return http.Response(jsonEncode({
             'standard_print_side': standard,
-            'duplicate_rezka_labels': false,
-            'include_bobina_in_net': true,
+            'duplicate_rezka_labels': duplicateLabels,
+            'include_bobina_in_net': includeBobina,
             'can_edit_work_options': true,
           }), 200);
         case ('PUT', '/v1/mobile/rezka-master/order-settings'):
-          writes.add(jsonDecode(request.body) as Map<String, dynamic>);
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          writes.add(body);
+          duplicateLabels = body['duplicate_rezka_labels'] as bool;
+          includeBobina = body['include_bobina_in_net'] as bool;
           return http.Response('{}', 200);
         case ('PUT', '/v1/mobile/rezka-master/print-side'):
           final body = jsonDecode(request.body) as Map<String, dynamic>;
