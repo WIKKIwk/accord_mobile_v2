@@ -86,6 +86,28 @@ class _JournalDialogState extends State<_JournalDialog> {
   String meters(int mm) =>
       '${formatQuantity(mm / 1000, decimalPlaces: 3, trimTrailingZeros: true)} m';
 
+  String quantity(double value) =>
+      formatQuantity(value, decimalPlaces: 3, trimTrailingZeros: true);
+
+  String weight(double? kg) => kg == null ? '—' : '${quantity(kg)} kg';
+
+  List<Widget> mixDetails(RuntimeMixEstimate mix) {
+    final input = mix.inputRoll;
+    return [
+      Text(t('mix'), style: Theme.of(context).textTheme.titleMedium),
+      Text('${t('per_1000')} ${weight(mix.kgPer1000m)}'),
+      Text('${t('net_m')} ${quantity(mix.netOrderM)} m'),
+      Text('${t('production_m')} ${quantity(mix.productionOrderM)} m'),
+      if (input != null) ...[
+        Text('${t('input')} ${quantity(input.meters)} m'),
+        for (final (i, kg) in input.layersKg.indexed)
+          Text('${t('layer')} ${i + 1} · ${weight(kg)}'),
+        Text('${t('adhesive')} ${weight(input.adhesiveKg)}'),
+        Text('${t('total')} ${weight(input.totalKg)}'),
+      ],
+    ];
+  }
+
   @override
   void initState() {
     super.initState();
@@ -121,14 +143,16 @@ class _JournalDialogState extends State<_JournalDialog> {
     }
   }
 
-  Future<void> _mark(int layer, String? next) async {
+  Future<void> _mark(int layer, String? next, {bool checkpoint = false}) async {
     final j = _journal!;
     final last = j.latest(layer);
     final counter = await showDialog<int>(
         context: context,
         builder: (_) => _CounterDialog(
-            title: next ?? t('finish'),
-            previous: last?.barcode == null ? null : last!.counterMm));
+            title: checkpoint ? t('checkpoint') : next ?? t('finish'),
+            previous: last?.barcode == null
+                ? null
+                : last!.counterMm + (checkpoint ? 1 : 0)));
     if (!mounted || counter == null || _scope != currentSessionReadScope()) {
       return;
     }
@@ -136,6 +160,7 @@ class _JournalDialogState extends State<_JournalDialog> {
       'session_id': j.session,
       'layer': layer,
       'barcode': next,
+      if (checkpoint) 'checkpoint': true,
       'counter_mm': counter,
       'expected_revision': last?.revision ?? 0
     });
@@ -163,13 +188,21 @@ class _JournalDialogState extends State<_JournalDialog> {
                 TextButton(
                     onPressed: _busy ? null : () => _load(),
                     child: Text(_error!)),
-              if (j != null && layers.isEmpty) Text(t('empty')),
+              if (j?.mixEstimate case final mix?) ...mixDetails(mix),
+              if (j != null && layers.isEmpty && j.mixEstimate == null)
+                Text(t('empty')),
               if (j != null)
                 for (final (stage, layer) in layers) ...[
                   if (stage.isNotEmpty) Text(stage),
                   Text(
                       '${t('layer')} $layer · ${t('total')} ${meters(j.totalMm(layer, stage: widget.button.history ? stage : null))}',
                       style: Theme.of(context).textTheme.titleMedium),
+                  if (j.readings.any((r) =>
+                      r.layer == layer &&
+                      r.usedMm != null &&
+                      (!widget.button.history || r.stage == stage)))
+                    Text(
+                        '${t('film_kg')} ${weight(j.totalEstimatedKg(layer, stage: widget.button.history ? stage : null))}'),
                   for (final r in j.readings.where((r) =>
                       r.layer == layer &&
                       r.barcode != null &&
@@ -177,7 +210,7 @@ class _JournalDialogState extends State<_JournalDialog> {
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Text(
-                            '${r.material} ${r.micron} µm · ${r.barcode}\n${meters(r.counterMm)} → ${r.usedMm == null ? t('mounted') : '${meters(r.counterMm + r.usedMm!)}\n${t('used')} ${meters(r.usedMm!)}'}')),
+                            '${r.material} ${r.micron} µm · ${r.barcode}\n${meters(r.counterMm)} → ${r.usedMm == null ? t('mounted') : '${meters(r.counterMm + r.usedMm!)}\n${t('used')} ${meters(r.usedMm!)} · ${weight(r.estimatedKg)}'}')),
                   if (widget.button.allowWrite && j.canMount)
                     for (final r in j.rolls.where((r) =>
                         r.layer == layer &&
@@ -187,6 +220,16 @@ class _JournalDialogState extends State<_JournalDialog> {
                               _busy ? null : () => _mark(layer, r.barcode),
                           child: Text(
                               '${t('mount')} · ${r.material} ${r.micron} µm · ${r.barcode}')),
+                  if (widget.button.allowWrite &&
+                      j.canMount &&
+                      j.supportsCheckpoint &&
+                      j.latest(layer)?.barcode != null)
+                    TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _mark(layer, j.latest(layer)!.barcode,
+                                checkpoint: true),
+                        child: Text(t('checkpoint'))),
                   if (widget.button.allowWrite &&
                       j.canClose &&
                       j.latest(layer)?.barcode != null)

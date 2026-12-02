@@ -18,13 +18,41 @@ class LayerRollReading {
         revision = json['revision'] as int,
         counterMm = json['counter_mm'] as int,
         usedMm = json['used_mm'] as int?,
+        estimatedKg = (json['estimated_kg'] as num?)?.toDouble(),
         material = json['material'] as String?,
         micron = json['micron'] as int?,
         barcode = json['barcode'] as String?;
   final String session, stage;
   final int layer, revision, counterMm;
   final int? usedMm, micron;
+  final double? estimatedKg;
   final String? material, barcode;
+}
+
+class RuntimeMixEstimate {
+  RuntimeMixEstimate.fromJson(Map<String, dynamic> json)
+      : kgPer1000m = (json['kg_per_1000_m'] as num).toDouble(),
+        netOrderM = (json['net_order_m'] as num).toDouble(),
+        productionOrderM = (json['production_order_m'] as num).toDouble(),
+        inputRoll = json['input_roll'] == null
+            ? null
+            : InputRollEstimate.fromJson(
+                json['input_roll'] as Map<String, dynamic>);
+  final double kgPer1000m, netOrderM, productionOrderM;
+  final InputRollEstimate? inputRoll;
+}
+
+class InputRollEstimate {
+  InputRollEstimate.fromJson(Map<String, dynamic> json)
+      : meters = (json['meters'] as num).toDouble(),
+        layersKg = (json['layers_kg'] as List)
+            .cast<num>()
+            .map((v) => v.toDouble())
+            .toList(),
+        adhesiveKg = (json['adhesive_kg'] as num).toDouble(),
+        totalKg = (json['total_kg'] as num).toDouble();
+  final double meters, adhesiveKg, totalKg;
+  final List<double> layersKg;
 }
 
 class LayerRollJournal {
@@ -32,6 +60,11 @@ class LayerRollJournal {
       : session = json['session_id'] as String?,
         canMount = json['can_mount'] == true,
         canClose = json['can_close'] == true,
+        supportsCheckpoint = json['supports_checkpoint'] == true,
+        mixEstimate = json['mix_estimate'] == null
+            ? null
+            : RuntimeMixEstimate.fromJson(
+                json['mix_estimate'] as Map<String, dynamic>),
         rolls = (json['rolls'] as List)
             .cast<Map<String, dynamic>>()
             .map(LayerRoll.fromJson)
@@ -41,13 +74,26 @@ class LayerRollJournal {
             .map(LayerRollReading.fromJson)
             .toList();
   final String? session;
-  final bool canMount, canClose;
+  final bool canMount, canClose, supportsCheckpoint;
+  final RuntimeMixEstimate? mixEstimate;
   final List<LayerRoll> rolls;
   final List<LayerRollReading> readings;
 
   LayerRollReading? latest(int layer) => readings
       .where((r) => r.session == session && r.layer == layer)
       .lastOrNull;
+  double? totalEstimatedKg(int layer, {String? stage}) {
+    final closed = readings.where((r) =>
+        r.layer == layer &&
+        r.usedMm != null &&
+        (stage == null || r.stage == stage));
+    if (closed.isEmpty ||
+        closed.any((r) => r.estimatedKg == null && r.usedMm! > 0)) {
+      return null;
+    }
+    return closed.fold<double>(0, (sum, r) => sum + (r.estimatedKg ?? 0));
+  }
+
   int totalMm(int layer, {String? stage}) => readings
       .where((r) => r.layer == layer && (stage == null || r.stage == stage))
       .fold(0, (sum, r) => sum + (r.usedMm ?? 0));
