@@ -328,7 +328,7 @@ class _ServerEndpointSwitcherSheetState
             onSubmitted: (_) => _save(),
             decoration: InputDecoration(
               labelText: l10n.adminText('server.endpoint_label'),
-              hintText: 'https://erp.example.com',
+              hintText: 'erp.example.com',
               prefixIcon: const Icon(Icons.language_rounded),
             ),
           ),

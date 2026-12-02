@@ -86,9 +86,9 @@ const _admin_localization_adminTranslations_resplitPart13 = {
     'ru': 'Этот домен уже активен',
   },
   'admin.server.invalid_endpoint': {
-    'uz': 'Domen noto‘g‘ri. Masalan: https://erp.example.com',
-    'en': 'Invalid domain. For example: https://erp.example.com',
-    'ru': 'Неверный домен. Например: https://erp.example.com',
+    'uz': 'Domen noto‘g‘ri. Masalan: erp.example.com',
+    'en': 'Invalid domain. For example: erp.example.com',
+    'ru': 'Неверный домен. Например: erp.example.com',
   },
   'admin.server.not_mini_rs': {
     'uz': 'Bu domen Mini RS ERP serveri emas',

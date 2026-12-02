@@ -1067,8 +1067,8 @@ class UrduLocaleTranslations {
     'Install version \$version to continue.':
         'جاری رکھنے کے لیے ورژن \$version انسٹال کریں۔',
     'Invalid': 'درست نہیں',
-    'Invalid domain. For example: https://erp.example.com':
-        'ڈومین درست نہیں۔ مثال: https://erp.example.com',
+    'Invalid domain. For example: erp.example.com':
+        'ڈومین درست نہیں۔ مثال: erp.example.com',
     'Issue': 'مسئلہ',
     'Issue explanation': 'مسئلے کی وضاحت',
     'Issue mold': 'مولڈ جاری کریں',

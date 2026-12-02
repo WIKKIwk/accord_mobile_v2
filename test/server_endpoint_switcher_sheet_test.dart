@@ -79,6 +79,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('add-saved-server')));
     await tester.pumpAndSettle();
+    expect(find.text('erp.example.com'), findsOneWidget);
     await tester.enterText(
       find.byKey(const ValueKey<String>('server-endpoint-add-input')),
       'erp-three.example.com',
