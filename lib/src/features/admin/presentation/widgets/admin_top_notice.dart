@@ -49,27 +49,6 @@ class _AdminTopNoticeHandle {
   }
 }
 
-class _AdminNoticeText extends StatefulWidget {
-  _AdminNoticeText(this.message, this.handle) : super(key: ObjectKey(handle));
-
-  final String message;
-  final _AdminTopNoticeHandle handle;
-
-  @override
-  State<_AdminNoticeText> createState() => _AdminNoticeTextState();
-}
-
-class _AdminNoticeTextState extends State<_AdminNoticeText> {
-  @override
-  void dispose() {
-    widget.handle.abandon();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Text(widget.message);
-}
-
 /// Anchored sheet notices slide from the bottom; other notices use a top banner.
 void showAdminTopNotice(
   BuildContext context,
@@ -78,37 +57,46 @@ void showAdminTopNotice(
   GlobalKey? anchorKey,
   required AdminTopNoticeTone tone,
 }) {
-  _currentAdminTopNotice?.close();
-  _currentAdminTopNotice = null;
-  if (anchorKey != null &&
-      _showAnchoredAdminBottomNotice(
-        context,
-        message,
-        icon: icon,
-        anchorKey: anchorKey,
-        tone: tone,
-      )) {
-    return;
+  if (anchorKey != null) {
+    dismissAdminTopNotice();
+    if (_showAnchoredAdminBottomNotice(
+      context,
+      message,
+      icon: icon,
+      anchorKey: anchorKey,
+      tone: tone,
+    )) {
+      return;
+    }
   }
+  showTimedTopBanner(
+    context,
+    _adminNoticeBanner(context, Text(message), icon: icon, tone: tone),
+    duration: const Duration(seconds: 5),
+  );
+}
+
+void showTimedTopBanner(
+  BuildContext context,
+  MaterialBanner banner, {
+  required Duration duration,
+}) {
+  dismissAdminTopNotice();
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) {
     return;
   }
-  messenger.hideCurrentMaterialBanner();
+  // Remove any exiting banner before starting the next one's timer.
+  messenger.removeCurrentMaterialBanner();
+  final controller = messenger.showMaterialBanner(banner);
 
   final handle = _AdminTopNoticeHandle(() {
     if (messenger.mounted) messenger.hideCurrentMaterialBanner();
   });
-  messenger.showMaterialBanner(
-    _adminNoticeBanner(
-      context,
-      _AdminNoticeText(message, handle),
-      icon: icon,
-      tone: tone,
-    ),
-  );
+  // A page can dispose its copy of a banner while the messenger still shows it.
+  unawaited(controller.closed.then((_) => handle.abandon()));
   _currentAdminTopNotice = handle;
-  handle.autoCloseAfter(const Duration(seconds: 5));
+  handle.autoCloseAfter(duration);
 }
 
 void dismissAdminTopNotice() {

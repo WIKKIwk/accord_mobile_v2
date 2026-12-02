@@ -86,9 +86,8 @@ class _WerkaNotificationsScreenState extends State<WerkaNotificationsScreen>
     if (!mounted) {
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentMaterialBanner();
-    messenger.showMaterialBanner(
+    showTimedTopBanner(
+      context,
       MaterialBanner(
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         content: Text(message),
@@ -99,13 +98,8 @@ class _WerkaNotificationsScreenState extends State<WerkaNotificationsScreen>
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         actions: const [SizedBox.shrink()],
       ),
+      duration: const Duration(milliseconds: 1200),
     );
-    Future<void>.delayed(const Duration(milliseconds: 1200), () {
-      if (!mounted) {
-        return;
-      }
-      messenger.hideCurrentMaterialBanner();
-    });
   }
 
   @override

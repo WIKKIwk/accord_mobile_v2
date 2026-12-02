@@ -206,4 +206,110 @@ void main() {
     expect(banner, findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  for (final (goBack, customDuration) in [
+    (false, false),
+    (true, false),
+    (true, true),
+  ]) {
+    final action = goBack ? 'popping' : 'replacing';
+    final duration = Duration(milliseconds: customDuration ? 1200 : 5000);
+    testWidgets(
+        'top banner expires after $action its route (${duration.inMilliseconds} ms)',
+        (tester) async {
+      const message = 'Top notice';
+      final navigator = GlobalKey<NavigatorState>();
+      final firstBody = GlobalKey();
+      final nextBody = GlobalKey();
+      await tester.pumpWidget(MaterialApp(
+        navigatorKey: navigator,
+        home: Scaffold(appBar: AppBar(), body: SizedBox(key: firstBody)),
+        routes: {
+          '/next': (_) => Scaffold(
+            appBar: AppBar(),
+            body: SizedBox(key: nextBody),
+          ),
+        },
+      ));
+      if (goBack) {
+        navigator.currentState!.pushNamed('/next');
+        await tester.pumpAndSettle();
+      }
+      final origin = goBack ? nextBody : firstBody;
+      if (customDuration) {
+        showTimedTopBanner(
+          origin.currentContext!,
+          const MaterialBanner(
+            content: Text(message),
+            actions: [SizedBox.shrink()],
+          ),
+          duration: duration,
+        );
+      } else {
+        showAdminTopNotice(
+          origin.currentContext!,
+          message,
+          tone: AdminTopNoticeTone.success,
+        );
+      }
+      await tester.pumpAndSettle();
+      if (goBack) {
+        navigator.currentState!.pop();
+      } else {
+        navigator.currentState!.pushReplacementNamed('/next');
+      }
+      await tester.pumpAndSettle();
+      expect(origin.currentContext, isNull);
+      expect(find.text(message), findsOneWidget);
+      await tester.pump(duration);
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a replacement stays visible past the older banner deadline',
+      (tester) async {
+    final bodyKey = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: SizedBox(key: bodyKey))),
+    );
+    showAdminTopNotice(bodyKey.currentContext!, 'Old notice',
+        tone: AdminTopNoticeTone.success);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+
+    showAdminTopNotice(bodyKey.currentContext!, 'New notice',
+        tone: AdminTopNoticeTone.error);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Old notice'), findsNothing);
+    expect(find.text('New notice'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.byType(MaterialBanner), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('only the latest of two same-frame notices is shown',
+      (tester) async {
+    final bodyKey = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: SizedBox(key: bodyKey))),
+    );
+    showAdminTopNotice(bodyKey.currentContext!, 'First notice',
+        tone: AdminTopNoticeTone.success);
+    showAdminTopNotice(bodyKey.currentContext!, 'Second notice',
+        tone: AdminTopNoticeTone.error);
+    await tester.pumpAndSettle();
+    expect(find.text('First notice'), findsNothing);
+    expect(find.text('Second notice'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(MaterialBanner), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
