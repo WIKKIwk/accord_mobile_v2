@@ -1,6 +1,21 @@
+import '../../shared/models/app_models.dart';
 import '../models/production_map_models.dart';
 import 'apparatus_queue_state.dart';
 import 'canonical_apparatus_groups.dart';
+
+const int laminationColdGlueMaxRollDiameterMm = 600;
+
+class LaminationColdGlueDiameterWarning {
+  const LaminationColdGlueDiameterWarning({
+    required this.nextApparatusId,
+    required this.nextApparatusName,
+    this.maxDiameterMm = laminationColdGlueMaxRollDiameterMm,
+  });
+
+  final String nextApparatusId;
+  final String nextApparatusName;
+  final int maxDiameterMm;
+}
 
 class ProductionMapChainStage {
   const ProductionMapChainStage({
@@ -242,6 +257,102 @@ List<ProductionMapChainStage> productionMapNextWorkStagesForNode({
     queue.addAll(_routeSuccessors(map, nodeId));
   }
   return List<ProductionMapChainStage>.unmodifiable(result);
+}
+
+/// Returns a roll-diameter limit warning when a lamination stage feeds a
+/// cold-glue (`Holodniy kley`) machine as its immediate next work stage.
+LaminationColdGlueDiameterWarning? productionMapLaminationColdGlueWarning({
+  required ProductionMapDefinition map,
+  required String station,
+  required String stageNodeId,
+  required Iterable<AdminApparatus> apparatusCatalog,
+}) {
+  final trimmedStation = station.trim();
+  if (trimmedStation.isEmpty) {
+    return null;
+  }
+  final catalogById = <String, AdminApparatus>{
+    for (final apparatus in apparatusCatalog)
+      if (apparatus.id.trim().isNotEmpty) apparatus.id.trim(): apparatus,
+  };
+  final currentApparatus = catalogById[trimmedStation];
+  if (currentApparatus == null || !_isLaminationApparatus(currentApparatus)) {
+    return null;
+  }
+
+  final currentNodeIds = <String>[];
+  final preferredNodeId = stageNodeId.trim();
+  if (preferredNodeId.isNotEmpty) {
+    final node = _nodeById(map, preferredNodeId);
+    if (node != null &&
+        node.kind == 'apparatus' &&
+        productionMapNodeMatchesStation(node: node, station: trimmedStation)) {
+      currentNodeIds.add(node.id.trim());
+    }
+  }
+  if (currentNodeIds.isEmpty) {
+    final seenNodeIds = <String>{};
+    for (final stage in productionMapLinearWorkStages(map)) {
+      if (!stage.isApparatus) continue;
+      final node = _nodeById(map, stage.nodeId);
+      if (node != null &&
+          node.kind == 'apparatus' &&
+          productionMapNodeMatchesStation(node: node, station: trimmedStation) &&
+          seenNodeIds.add(node.id.trim())) {
+        currentNodeIds.add(node.id.trim());
+      }
+    }
+  }
+
+  for (final nodeId in currentNodeIds) {
+    final nextStages = productionMapNextWorkStagesForNode(
+      map: map,
+      stageNodeId: nodeId,
+    );
+    for (final nextStage in nextStages) {
+      final nextId = (nextStage.apparatusId ?? '').trim();
+      if (nextId.isEmpty) continue;
+      final nextApparatus = catalogById[nextId];
+      if (!_isColdGlueApparatus(nextId, nextApparatus)) continue;
+      final displayName = nextApparatus?.name.trim().isNotEmpty == true
+          ? nextApparatus!.name.trim()
+          : nextStage.displayTitle.trim();
+      return LaminationColdGlueDiameterWarning(
+        nextApparatusId: nextId,
+        nextApparatusName: displayName,
+      );
+    }
+  }
+  return null;
+}
+
+bool _isLaminationApparatus(AdminApparatus apparatus) {
+  final operation = apparatus.operation.trim().toLowerCase();
+  if (operation.isNotEmpty) {
+    return operation == 'laminate';
+  }
+  final family = apparatus.family.trim().toLowerCase();
+  final kind = apparatus.kind.trim().toLowerCase();
+  return family == 'laminatsiya' ||
+      kind == 'laminatsiya' ||
+      kind == 'extruder_laminatsiya';
+}
+
+bool _isColdGlueApparatus(String apparatusId, AdminApparatus? apparatus) {
+  if (apparatus != null) {
+    final technology = apparatus.technology.trim().toLowerCase();
+    final operation = apparatus.operation.trim().toLowerCase();
+    if (technology == 'cold_glue' || operation == 'glue') {
+      return true;
+    }
+    if (technology.isEmpty && operation.isEmpty) {
+      final kind = apparatus.kind.trim().toLowerCase();
+      final family = apparatus.family.trim().toLowerCase();
+      return kind == 'holodniy_kley' || family == 'kley';
+    }
+    return false;
+  }
+  return apparatusId.trim().toLowerCase() == 'apparatus:default:holodniy_kley';
 }
 
 bool productionMapIncludesBobinaInOutputNet({

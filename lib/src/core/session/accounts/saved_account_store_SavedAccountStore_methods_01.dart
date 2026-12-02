@@ -139,7 +139,10 @@ extension SavedAccountStoreAstPart01 on SavedAccountStore {
     return account;
   }
 
-  Future<bool> migrateLegacySession({required String baseUrl}) async {
+  Future<bool> migrateLegacySession({
+    required String baseUrl,
+    bool removeLegacySessionOnSuccess = false,
+  }) async {
     final token =
         _preferences.getString(SavedAccountStore._legacyTokenKey)?.trim() ?? '';
     final encodedProfile =
@@ -180,6 +183,10 @@ extension SavedAccountStoreAstPart01 on SavedAccountStore {
     );
     await _preferences.remove(SavedAccountStore._legacyPhoneKey);
     await _preferences.remove(SavedAccountStore._legacyCodeKey);
+    if (removeLegacySessionOnSuccess) {
+      await _preferences.remove(SavedAccountStore._legacyTokenKey);
+      await _preferences.remove(SavedAccountStore._legacyProfileKey);
+    }
     return true;
   }
 

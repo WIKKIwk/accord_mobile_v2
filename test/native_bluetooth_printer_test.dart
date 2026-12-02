@@ -153,6 +153,60 @@ void main() {
     );
   });
 
+  test('long raw material pallet fields fit above a single QR', () async {
+    final jobs = <Map>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'printLabel');
+      jobs.add(call.arguments as Map);
+      return <String, Object?>{'ok': true};
+    });
+    const code = 'XP-ABCDEF0123456789';
+    await NativeBluetoothPrinter.printLabel(
+      UsbRpsPrintRequest(
+        epc: 'raw-material-paddon:$code',
+        itemCode: code,
+        itemName: 'Paddon',
+        warehouse: 'Ombor',
+        printer: 'xp-p323b',
+        printMode: 'label',
+        grossQty: 1,
+        labelKind: 'paddon_code',
+        paddonLabelLines: [
+          'Xomashyo paddoni',
+          'Nomi: ${'Щ' * 80}',
+          'Ombor: ${'Ombor ' * 30}',
+          'Xomashyo: ${'Rulon ' * 30}',
+          'Qoldiq: 9 ta / 24.75 kg',
+          'Tortilmagan: 2 ta',
+        ],
+      ),
+      printer: const BluetoothPrinterProfile(
+        name: 'XP-P323B',
+        address: 'printer-ios-uuid',
+      ),
+    );
+
+    final job = jobs.single;
+    expect(job['epc'], 'RAW-MATERIAL-PADDON:$code');
+    expect(job['print_count'], 1);
+    expect(job, isNot(contains('material_data_matrix')));
+    final lines = (job['progress_lines'] as List).cast<Map>();
+    expect(lines, hasLength(9));
+    expect(lines[2]['text'], endsWith('...'));
+    expect(lines[7]['text'], 'QOLDIQ: 9 TA / 24.75 KG');
+    expect(lines.last['text'], 'TORTILMAGAN: 2 TA');
+    final qrY = job['progress_code_y'] as int;
+    // Allow a version-5 byte-mode QR at 4 dots per module and a quiet zone.
+    expect(qrY + 37 * 4 + 4 * 4, lessThanOrEqualTo(364));
+    for (final line in lines) {
+      final width = (line['text'] as String).length * (line['char_width'] as int);
+      expect(width + 8 + 32 + 1, lessThanOrEqualTo(560 - 8));
+      final height = {'large': 24, 'medium': 20, 'small': 12}[line['font']]!;
+      expect((line['y'] as int) + height + 4 * 4, lessThanOrEqualTo(qrY));
+    }
+  });
+
   for (final scenario in [
     (kind: 'material_product', meters: false, expected: true),
     (kind: 'material_product', meters: true, expected: true),

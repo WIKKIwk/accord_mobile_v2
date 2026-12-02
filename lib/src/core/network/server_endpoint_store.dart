@@ -41,6 +41,9 @@ class ServerEndpointStore {
   ServerEndpointStore._();
 
   static final ServerEndpointStore instance = ServerEndpointStore._();
+  static const String productionBaseUrl = 'https://accord.confi.uz';
+  static const String _retiredTestBaseUrl =
+      'https://mini-rs-erp-test.wspace.sbs';
   static const String compiledBaseUrl = String.fromEnvironment(
     'MOBILE_API_BASE_URL',
     defaultValue: 'https://mini-rs-erp-test.wspace.sbs',
@@ -53,11 +56,13 @@ class ServerEndpointStore {
       (throw const FormatException('MOBILE_API_BASE_URL must use HTTPS'));
 
   String _activeBaseUrl = _initialBaseUrl;
+  String? _retiredStartupBaseUrl;
   bool _runtimeOverride = false;
   final Map<String, SavedServerEndpoint> _savedEndpoints =
       <String, SavedServerEndpoint>{};
 
   String get baseUrl => _activeBaseUrl;
+  String? get retiredStartupBaseUrl => _retiredStartupBaseUrl;
 
   bool get isRuntimeOverride => _runtimeOverride;
 
@@ -97,8 +102,18 @@ class ServerEndpointStore {
       }
     }
     final stored = normalize(prefs.getString(_activeEndpointKey) ?? '');
-    if (stored == null) {
-      await prefs.remove(_activeEndpointKey);
+    final productionBuild = _initialBaseUrl == productionBaseUrl;
+    final previouslyUsedTestDefault = stored == null &&
+        _savedEndpoints.containsKey(_retiredTestBaseUrl) &&
+        !_savedEndpoints.containsKey(productionBaseUrl);
+    _retiredStartupBaseUrl = productionBuild &&
+            (stored == _retiredTestBaseUrl || previouslyUsedTestDefault)
+        ? _retiredTestBaseUrl
+        : null;
+    if (productionBuild) {
+      _savedEndpoints.remove(_retiredTestBaseUrl);
+    }
+    if (stored == null || _retiredStartupBaseUrl != null) {
       _activeBaseUrl = _initialBaseUrl;
       _runtimeOverride = false;
     } else {
@@ -106,7 +121,11 @@ class ServerEndpointStore {
       _runtimeOverride = true;
     }
     _upsertInMemory(_activeBaseUrl, touch: false);
-    await _persistSavedEndpoints();
+    // Keep the old origin on disk until the legacy session is migrated.
+    if (_retiredStartupBaseUrl == null) {
+      if (stored == null) await prefs.remove(_activeEndpointKey);
+      await _persistSavedEndpoints();
+    }
   }
 
   Future<SavedServerEndpoint> saveEndpoint(String raw) async {
@@ -132,6 +151,7 @@ class ServerEndpointStore {
     _runtimeOverride = true;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_activeEndpointKey, normalized);
+    _retiredStartupBaseUrl = null;
     _upsertInMemory(normalized, touch: true);
     await _persistSavedEndpoints();
     return normalized;
@@ -144,6 +164,7 @@ class ServerEndpointStore {
     await prefs.remove(_activeEndpointKey);
     _upsertInMemory(_activeBaseUrl, touch: false);
     await _persistSavedEndpoints();
+    _retiredStartupBaseUrl = null;
   }
 
   SavedServerEndpoint _upsertInMemory(

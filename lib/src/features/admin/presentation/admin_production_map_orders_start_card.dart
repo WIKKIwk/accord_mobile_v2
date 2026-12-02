@@ -54,6 +54,7 @@ class _OrderStartUnifiedCard extends StatelessWidget {
     this.onToggleAttachedQolipsExpanded,
     required this.rezkaInstructionLines,
     required this.rezkaMergeStateLines,
+    this.laminationColdGlueWarning,
     required this.onMaterialIntake,
     required this.onStart,
     required this.onPrintPreflightPassed,
@@ -122,6 +123,7 @@ class _OrderStartUnifiedCard extends StatelessWidget {
   final VoidCallback? onToggleAttachedQolipsExpanded;
   final List<String> rezkaInstructionLines;
   final List<String> rezkaMergeStateLines;
+  final LaminationColdGlueDiameterWarning? laminationColdGlueWarning;
   final VoidCallback onMaterialIntake;
   final VoidCallback onStart;
   final VoidCallback onPrintPreflightPassed;
@@ -472,6 +474,12 @@ class _OrderStartUnifiedCard extends StatelessWidget {
               delay: const Duration(seconds: 2),
               indicatorKey: const ValueKey('worker-contract-sync-progress'),
             ),
+          if (laminationColdGlueWarning != null) ...[
+            _LaminationColdGlueDiameterWarningCard(
+              warning: laminationColdGlueWarning!,
+            ),
+            const SizedBox(height: 12),
+          ],
           if (showBackendBlockingNotice) ...[
             Container(
               padding: const EdgeInsets.all(12),

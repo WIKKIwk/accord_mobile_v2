@@ -41,7 +41,10 @@ class NativeBluetoothPrinter {
     required BluetoothPrinterProfile printer,
     bool qrCode = false,
   }) async {
+    final rawMaterialPaddon = request.isPaddonCodeLabel &&
+        request.epc.trim().toLowerCase().startsWith('raw-material-paddon:');
     final useDataMatrix = !qrCode &&
+        !rawMaterialPaddon &&
         (request.isProgressLabel ||
             request.isPaddonCodeLabel ||
             request.isQolipCodeLabel ||
@@ -50,7 +53,8 @@ class NativeBluetoothPrinter {
     final raw = await _channel.invokeMapMethod<String, Object?>(
       'printLabel',
       {
-        ..._bluetoothLabelPayload(request),
+        ..._bluetoothLabelPayload(request,
+            rawMaterialPaddon: rawMaterialPaddon),
         'mac_address': printer.address,
         if (useDataMatrix) ...{
           'material_data_matrix': true,
@@ -62,7 +66,10 @@ class NativeBluetoothPrinter {
   }
 }
 
-Map<String, Object> _bluetoothLabelPayload(UsbRpsPrintRequest request) {
+Map<String, Object> _bluetoothLabelPayload(
+  UsbRpsPrintRequest request, {
+  required bool rawMaterialPaddon,
+}) {
   final payload = request.toJson();
   if (request.isPaddonCodeLabel &&
       request.epc.trim().startsWith('qolip-paddon:')) {
@@ -73,9 +80,14 @@ Map<String, Object> _bluetoothLabelPayload(UsbRpsPrintRequest request) {
         formatUnixSecondsLocalDateTime(request.completedAtUnix);
   }
   if (request.isPaddonCodeLabel && request.paddonLabelLines.isNotEmpty) {
-    payload['paddon_label_lines'] = request.paddonLabelLines
+    final lines = request.paddonLabelLines
         .map((line) => bluetoothPrinterText(line.replaceAll('—', '-')))
         .toList();
+    payload['paddon_label_lines'] = lines;
+    if (rawMaterialPaddon) {
+      payload['progress_lines'] = _materialPaddonPrintLines(lines);
+      payload['progress_code_y'] = 198;
+    }
   }
   for (final key in const <String>[
     'item_code',
@@ -122,6 +134,35 @@ Map<String, Object> _bluetoothLabelPayload(UsbRpsPrintRequest request) {
         : bluetoothMaterialProductNameLines(sourceName);
   }
   return payload;
+}
+
+List<Map<String, Object>> _materialPaddonPrintLines(List<String> fields) {
+  // Match the worker's 560 x 400 dot label and keep the QR area clear.
+  const largeColumns = 31;
+  const smallColumns = 63;
+  final output = <Map<String, Object>>[
+    {'text': fields.first, 'y': 12, 'font': 'large', 'char_width': 16},
+  ];
+  var y = 42;
+  for (final field in fields.skip(1)) {
+    final wide = field.length <= largeColumns;
+    final lines =
+        _wrapBluetoothLabelText(field, wide ? largeColumns : smallColumns);
+    for (final (index, line) in lines.take(2).indexed) {
+      final truncated = index == 1 && lines.length > 2;
+      output.add({
+        'text': truncated
+            ? '${line.length > 60 ? line.substring(0, 60) : line}...'
+            : line,
+        'y': y,
+        'font': wide ? 'medium' : 'small',
+        'char_width': wide ? 16 : 8,
+      });
+      y += wide ? 20 : 14;
+    }
+    y += 3;
+  }
+  return output;
 }
 
 List<String> bluetoothMaterialSplitNameLines(String itemName) {

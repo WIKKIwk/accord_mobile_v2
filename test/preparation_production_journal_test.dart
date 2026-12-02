@@ -1843,6 +1843,20 @@ void main() {
             );
             expect(labels.single['item_name'], 'GRANULA ZAXIRASI');
             expect(labels.single['label_kind'], 'paddon_code');
+            expect(labels.single['item_code'], code);
+            expect(labels.single['print_count'], 1);
+            expect(
+              (labels.single['progress_lines'] as List)
+                  .map((line) => (line as Map)['text']),
+              [
+                'XOMASHYO PADDONI',
+                'NOMI: GRANULA ZAXIRASI',
+                'OMBOR: OWN W',
+                'XOMASHYO: GRANULA',
+                'QOLDIQ: 3 TA',
+                'TORTILMAGAN: 3 TA',
+              ],
+            );
             expect(labels.single['material_data_matrix'], isNull);
             expect(labels.single['material_lot_number'], isNull);
             labels.clear();

@@ -495,7 +495,9 @@ final class XPrinterBluetoothChannel: NSObject, XBLEManagerDelegate, FlutterStre
     case "qolip_cell", "qr_center":
       command = appendQolipCell(command, label: label)
     case "paddon_code":
-      command = appendPaddonLabel(command, label: label)
+      command = label.isRawMaterialPaddon
+        ? appendRawMaterialPaddonLabel(command, label: label)
+        : appendPaddonLabel(command, label: label)
     case "waste_bin":
       var fields = [("CHIQINDI QUTISI", label.itemCode)]
       if !label.itemName.isEmpty && label.itemName != label.itemCode {
@@ -861,18 +863,45 @@ final class XPrinterBluetoothChannel: NSObject, XBLEManagerDelegate, FlutterStre
     return appendProgressQr(result, label: label)
   }
 
+  private func appendRawMaterialPaddonLabel(
+    _ command: XTSPLCommand?,
+    label: BluetoothLabelRequest
+  ) -> XTSPLCommand? {
+    let text = appendProgressText(command, lines: label.progressLines)
+    let payload = requiredPayload(label.epc)
+    let cellWidth = packQrCellWidth(payload)
+    let qrSize = qrSymbolSizeDots(payload, cellWidth: cellWidth)
+    let result = qr(
+      text, x: (Self.compactLabelWidthDots - qrSize) / 2, y: label.progressCodeY,
+      value: payload, cellWidth: cellWidth
+    )
+    let code = cleanLabelText(label.itemCode)
+    return appendBoldText(
+      result, x: (Self.compactLabelWidthDots - code.count * 16) / 2,
+      y: Self.compactLabelHeightDots - 36, value: code
+    )
+  }
+
   private func appendProgressPackLabel(
     _ command: XTSPLCommand?,
     label: BluetoothLabelRequest
   ) -> XTSPLCommand? {
+    let text = appendProgressText(command, lines: label.progressLines)
+    return appendProgressQr(text, label: label, codeY: label.progressCodeY, epcGap: 8)
+  }
+
+  private func appendProgressText(
+    _ command: XTSPLCommand?,
+    lines: [BluetoothProgressLine]
+  ) -> XTSPLCommand? {
     var result = command
-    for line in label.progressLines {
+    for line in lines {
       let font = line.font == "large" ? kFNT_16_24 : (line.font == "medium" ? kFNT_12_20 : kFNT_8_12)
       result = appendProgressStyledLine(
         result, line: line.text, y: line.y, font: font, charWidth: line.charWidth
       )
     }
-    return appendProgressQr(result, label: label, codeY: label.progressCodeY, epcGap: 8)
+    return result
   }
 
   private func progressEpcY(_ payload: String) -> Int {
@@ -1666,8 +1695,12 @@ private struct BluetoothLabelRequest {
   }
 
   var usesCompactLabel: Bool {
-    isProgress || isWasteBin ||
+    isProgress || isWasteBin || isRawMaterialPaddon ||
       ["material_product", "qolip_code", "qolip_cell", "qr_center"].contains(labelKind)
+  }
+
+  var isRawMaterialPaddon: Bool {
+    labelKind == "paddon_code" && epc.lowercased().hasPrefix("raw-material-paddon:")
   }
 
   var isWasteBin: Bool {

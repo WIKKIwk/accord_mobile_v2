@@ -247,6 +247,14 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
       inputLineage: cardUiState.rezkaInputLineage,
       l10n: context.l10n,
     );
+    final laminationColdGlueWarning = !detailPending && detailError == null
+        ? productionMapLaminationColdGlueWarning(
+            map: map,
+            station: cardUiState.station,
+            stageNodeId: cardUiState.stageNodeId,
+            apparatusCatalog: apparatusCatalog,
+          )
+        : null;
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.86,
@@ -476,6 +484,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                           onToggleAttachedQolipsExpanded,
                       rezkaInstructionLines: rezkaInstructionLines,
                       rezkaMergeStateLines: rezkaMergeStateLines,
+                      laminationColdGlueWarning: laminationColdGlueWarning,
                       onMaterialIntake: onMaterialIntake,
                       onStart: onStart,
                       onPrintPreflightPassed: onPrintPreflightPassed,
@@ -2099,6 +2108,81 @@ class _RezkaMergeStateCard extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LaminationColdGlueDiameterWarningCard extends StatelessWidget {
+  const _LaminationColdGlueDiameterWarningCard({required this.warning});
+  final LaminationColdGlueDiameterWarning warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final backgroundColor =
+        isDark ? const Color(0xFF3E2A00) : const Color(0xFFFFF4D6);
+    final borderColor =
+        isDark ? const Color(0xFFF59E0B) : const Color(0xFFD97706);
+    final foregroundColor =
+        isDark ? const Color(0xFFFFE4A3) : const Color(0xFF5A3400);
+    final max = '${warning.maxDiameterMm}';
+    final apparatusName = warning.nextApparatusName.trim();
+    final title = context.l10n.productionText(
+      'worker.lamination.cold_glue_diameter.title',
+      values: {'max': max},
+    );
+    final body = apparatusName.isNotEmpty
+        ? context.l10n.productionText(
+            'worker.lamination.cold_glue_diameter.body',
+            values: {'apparatus': apparatusName, 'max': max},
+          )
+        : context.l10n.productionText(
+            'worker.lamination.cold_glue_diameter.body_generic',
+            values: {'max': max},
+          );
+    return DecoratedBox(
+      key: const ValueKey('production-order-lamination-cold-glue-warning'),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor, width: 1.2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 20,
+                  color: foregroundColor,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: foregroundColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              body,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: foregroundColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),

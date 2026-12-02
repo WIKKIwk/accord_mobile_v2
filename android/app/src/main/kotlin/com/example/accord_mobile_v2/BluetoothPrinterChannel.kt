@@ -375,6 +375,7 @@ class BluetoothPrinterChannel(
 
         when {
             label.isQolipCell -> printQolipCell(printer, label)
+            label.isRawMaterialPaddon -> printRawMaterialPaddonLabel(printer, label)
             label.labelKind == "paddon_code" -> printPaddonLabel(printer, label)
             label.isWasteBin -> printCompactFieldsLabel(
                 printer,
@@ -752,11 +753,35 @@ class BluetoothPrinterChannel(
         )
     }
 
+    private fun printRawMaterialPaddonLabel(
+        printer: TSPLPrinter,
+        label: BluetoothLabelRequest,
+    ) {
+        printProgressText(printer, label.progressLines)
+        val payload = requiredPayload(label.epc)
+        val cellSize = packQrCellSize(payload)
+        val qrSize = qrSymbolSizeDots(payload, cellSize)
+        sdkQr(
+            printer, (COMPACT_LABEL_WIDTH_DOTS - qrSize) / 2, label.progressCodeY,
+            payload, cellSize,
+        )
+        val code = cleanLabelText(label.itemCode)
+        sdkBoldText(
+            printer, (COMPACT_LABEL_WIDTH_DOTS - code.length * 16) / 2,
+            COMPACT_LABEL_HEIGHT_DOTS - 36, code,
+        )
+    }
+
     private fun printProgressPackLabel(
         printer: TSPLPrinter,
         label: BluetoothLabelRequest,
     ) {
-        label.progressLines.forEach { line ->
+        printProgressText(printer, label.progressLines)
+        printProgressQr(printer, label, codeY = label.progressCodeY, epcGap = 8)
+    }
+
+    private fun printProgressText(printer: TSPLPrinter, lines: List<BluetoothProgressLine>) {
+        lines.forEach { line ->
             val font = when (line.font) {
                 "large" -> TSPLConst.FNT_16_24
                 "medium" -> TSPLConst.FNT_12_20
@@ -764,7 +789,6 @@ class BluetoothPrinterChannel(
             }
             sdkProgressLine(printer, line.y, line.text, font, line.charWidth)
         }
-        printProgressQr(printer, label, codeY = label.progressCodeY, epcGap = 8)
     }
 
     private fun progressEpcY(payload: String): Int {
@@ -1424,7 +1448,11 @@ private data class BluetoothLabelRequest(
         get() = (grossQty - tareKg).coerceAtLeast(0.0)
 
     val usesCompactLabel: Boolean
-        get() = isProgress || isMaterialProduct || isQolipProductCode || isQolipCell || isWasteBin
+        get() = isProgress || isMaterialProduct || isQolipProductCode ||
+            isQolipCell || isWasteBin || isRawMaterialPaddon
+
+    val isRawMaterialPaddon: Boolean
+        get() = labelKind == "paddon_code" && epc.startsWith("raw-material-paddon:", ignoreCase = true)
 
     val isWasteBin: Boolean
         get() = labelKind == "waste_bin"

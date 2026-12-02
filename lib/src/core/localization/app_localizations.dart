@@ -17,6 +17,7 @@ part 'app_localizations_scanned_wip.dart';
 part 'app_localizations_reactivation.dart';
 part 'app_localizations_worker_delivery.dart';
 part 'app_localizations_worker_material_use.dart';
+part 'app_localizations_lamination_diameter_warning.dart';
 part 'app_localizations_stage_participants.dart';
 part 'app_localizations_qolip_shared_sets.dart';
 part 'app_localizations_qolip_management.dart';

@@ -34,6 +34,8 @@ class SavedAccountRuntime {
     try {
       final resolvedPreferences =
           preferences ?? await SharedPreferences.getInstance();
+      final endpointStore = ServerEndpointStore.instance;
+      final retiredBaseUrl = endpointStore.retiredStartupBaseUrl;
       final nextStore = SavedAccountStore(
         preferences: resolvedPreferences,
         secretStore:
@@ -41,8 +43,25 @@ class SavedAccountRuntime {
         beforeMetadataPersist: beforeMetadataPersist,
       );
       await nextStore.load();
-      await nextStore.migrateLegacySession(baseUrl: baseUrl);
-      await _migrateProductionEndpoint(nextStore, baseUrl);
+      await nextStore.migrateLegacySession(
+        baseUrl: retiredBaseUrl ?? baseUrl,
+        removeLegacySessionOnSuccess: retiredBaseUrl != null,
+      );
+      if (retiredBaseUrl == null) {
+        await _migrateProductionEndpoint(nextStore, baseUrl);
+      } else {
+        final previous = nextStore.activeAccount;
+        if (previous != null && previous.baseUrl == retiredBaseUrl) {
+          final productionId = SavedAccount.buildId(
+            baseUrl: ServerEndpointStore.productionBaseUrl,
+            profile: previous.profile,
+          );
+          if (await nextStore.sessionFor(productionId) != null) {
+            await nextStore.activate(productionId);
+          }
+        }
+        await endpointStore.clearOverride();
+      }
       _store = nextStore;
     } catch (_) {
       _hasInitializationFailure = true;
@@ -55,7 +74,7 @@ class SavedAccountRuntime {
     String baseUrl,
   ) async {
     const previous = 'https://mini-rs-erp-dev.wspace.sbs';
-    const current = 'https://accord.confi.uz';
+    const current = ServerEndpointStore.productionBaseUrl;
     final endpoint = ServerEndpointStore.normalize(baseUrl);
     if (ServerEndpointStore.normalize(ServerEndpointStore.compiledBaseUrl) !=
             current ||
@@ -72,7 +91,8 @@ class SavedAccountRuntime {
         if (account.id == activeId) return;
         continue;
       }
-      final newId = SavedAccount.buildId(baseUrl: current, profile: account.profile);
+      final newId =
+          SavedAccount.buildId(baseUrl: current, profile: account.profile);
       if (await store.sessionFor(newId) == null) {
         await store.upsertAuthenticated(
           baseUrl: current,
