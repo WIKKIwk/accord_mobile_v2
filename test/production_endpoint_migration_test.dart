@@ -108,6 +108,21 @@ void main() {
         isNot(contains(retiredTestOrigin)));
   }, skip: _productionBuildRequired);
 
+  test('keeps the new test domain separate from production', () async {
+    const testOrigin = 'https://mini-rs-erp-test.confi.uz';
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'active_server_endpoint': testOrigin,
+      'saved_server_endpoints_v1':
+          '[{"base_url":"$testOrigin","last_used_at":"2026-12-02T00:00:00Z"}]',
+    });
+    final endpoints = ServerEndpointStore.instance;
+    await endpoints.load();
+    expect(endpoints.baseUrl, newOrigin);
+    expect(endpoints.retiredStartupBaseUrl, testOrigin);
+    expect(endpoints.savedEndpoints.map((endpoint) => endpoint.baseUrl),
+        isNot(contains(testOrigin)));
+  }, skip: _productionBuildRequired);
+
   test(
       'consumes a legacy session from the old test default before persisting production',
       () async {

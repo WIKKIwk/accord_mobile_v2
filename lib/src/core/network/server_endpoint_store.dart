@@ -42,11 +42,14 @@ class ServerEndpointStore {
 
   static final ServerEndpointStore instance = ServerEndpointStore._();
   static const String productionBaseUrl = 'https://accord.confi.uz';
-  static const String _retiredTestBaseUrl =
-      'https://mini-rs-erp-test.wspace.sbs';
+  static const String testBaseUrl = 'https://mini-rs-erp-test.confi.uz';
+  static const _testBaseUrls = {
+    testBaseUrl,
+    'https://mini-rs-erp-test.wspace.sbs',
+  };
   static const String compiledBaseUrl = String.fromEnvironment(
     'MOBILE_API_BASE_URL',
-    defaultValue: 'https://mini-rs-erp-test.wspace.sbs',
+    defaultValue: testBaseUrl,
   );
   static const String _activeEndpointKey = 'active_server_endpoint';
   static const String _savedEndpointsKey = 'saved_server_endpoints_v1';
@@ -102,16 +105,18 @@ class ServerEndpointStore {
       }
     }
     final stored = normalize(prefs.getString(_activeEndpointKey) ?? '');
-    final productionBuild = _initialBaseUrl == productionBaseUrl;
-    final previouslyUsedTestDefault = stored == null &&
-        _savedEndpoints.containsKey(_retiredTestBaseUrl) &&
-        !_savedEndpoints.containsKey(productionBaseUrl);
-    _retiredStartupBaseUrl = productionBuild &&
-            (stored == _retiredTestBaseUrl || previouslyUsedTestDefault)
-        ? _retiredTestBaseUrl
-        : null;
-    if (productionBuild) {
-      _savedEndpoints.remove(_retiredTestBaseUrl);
+    _retiredStartupBaseUrl = null;
+    if (_initialBaseUrl == productionBaseUrl) {
+      final mayHaveUsedTestDefault =
+          stored == null && !_savedEndpoints.containsKey(productionBaseUrl);
+      for (final testOrigin in _testBaseUrls) {
+        if (stored == testOrigin ||
+            (mayHaveUsedTestDefault &&
+                _savedEndpoints.containsKey(testOrigin))) {
+          _retiredStartupBaseUrl ??= testOrigin;
+        }
+        _savedEndpoints.remove(testOrigin);
+      }
     }
     if (stored == null || _retiredStartupBaseUrl != null) {
       _activeBaseUrl = _initialBaseUrl;

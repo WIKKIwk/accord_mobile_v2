@@ -1,7 +1,8 @@
 .DEFAULT_GOAL := deps
 
 HOST_OS := $(shell uname -s)
-API_URL ?= https://mini-rs-erp-test.wspace.sbs
+TEST_API_URL := https://mini-rs-erp-test.confi.uz
+API_URL ?= $(TEST_API_URL)
 LOCAL_API_URL ?= http://127.0.0.1:18081
 WORKSPACE_ROOT := $(abspath ..)
 LOCAL_TOOLS_ROOT ?= $(WORKSPACE_ROOT)/.tools
@@ -87,7 +88,7 @@ endif
 
 # The fixed test upstream uses the same loopback bridge as local web HTTP.
 # Other backends and native applications keep their direct WebSocket transport.
-ifeq ($(API_URL),https://mini-rs-erp-test.wspace.sbs)
+ifeq ($(API_URL),$(TEST_API_URL))
 ifneq ($(filter chrome web-server,$(RUN_DEVICE))$(filter web web-local,$(MAKECMDGOALS)),)
 DEV_WS_BROWSER_FLAG := --dart-define=ACCORD_DEV_WS_PROXY_URL=$(DEV_WS_PROXY_URL)
 RUN_BROWSER_FLAGS += $(DEV_WS_BROWSER_FLAG)
@@ -98,7 +99,7 @@ endif
 .PHONY: dev-ws-proxy-up
 dev-ws-proxy-up:
 	@mkdir -p garbage
-	@if [ "$(API_URL)" != 'https://mini-rs-erp-test.wspace.sbs' ]; then exit 0; fi; \
+	@if [ "$(API_URL)" != '$(TEST_API_URL)' ]; then exit 0; fi; \
 	if ! curl -fsS http://127.0.0.1:39119/healthz 2>/dev/null | grep -q 'accord-dev-ws-proxy-v1'; then \
 		nohup "$(DART_BIN)" tools/runtime/dev_ws_proxy.dart >garbage/dev_ws_proxy.log 2>&1 < /dev/null & \
 		echo $$! >garbage/.dev_ws_proxy.pid; \
@@ -112,7 +113,7 @@ dev-ws-proxy-up:
 .PHONY: dev-api-proxy-up
 dev-api-proxy-up:
 	@mkdir -p garbage
-	@if [ "$(API_URL)" != 'https://mini-rs-erp-test.wspace.sbs' ]; then exit 0; fi; \
+	@if [ "$(API_URL)" != '$(TEST_API_URL)' ]; then exit 0; fi; \
 	if ! curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v1'; then \
 		nohup "$(DART_BIN)" tools/runtime/dev_api_proxy.dart >garbage/dev_api_proxy.log 2>&1 < /dev/null & \
 		echo $$! >garbage/.dev_api_proxy.pid; \

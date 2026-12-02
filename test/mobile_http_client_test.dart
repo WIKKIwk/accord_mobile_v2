@@ -59,6 +59,7 @@ void main() {
       () async {
     for (final url in [
       'https://other.example/v1/mobile/auth/login',
+      'https://mini-rs-erp-test.wspace.sbs/v1/mobile/auth/login',
       'http://127.0.0.1:18081/v1/mobile/auth/login',
       'http://127.0.0.1:39118/print',
       '${devApiProxyTarget.replaceFirst('https:', 'http:')}/v1/mobile/auth/login',
@@ -106,7 +107,7 @@ void main() {
 
   test('Flutter preview reaches the local core while accounts keep HTTPS', () {
     final config = File('web_dev_config.yaml').readAsStringSync();
-    expect(devApiProxyTarget, 'https://mini-rs-erp-test.wspace.sbs');
+    expect(devApiProxyTarget, 'https://mini-rs-erp-test.confi.uz');
     expect(config, contains('prefix: /__accord_api/'));
     expect(config, contains('target: http://127.0.0.1:39120/'));
     expect(config, contains('replace: /'));

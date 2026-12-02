@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'api_transport_policy.dart';
+import 'server_endpoint_store.dart';
 
 // Only this canonical API origin may use the project loopback HTTP bridge.
 // Retain it in sessions/saved accounts, and never send
 // another server's credentials to the local core.
-const devApiProxyTarget = 'https://mini-rs-erp-test.wspace.sbs';
+const devApiProxyTarget = ServerEndpointStore.testBaseUrl;
 const devApiBridgeOrigin = 'http://127.0.0.1:39120';
 
 http.Client createMobileHttpClient({bool useDevProxy = true}) {
