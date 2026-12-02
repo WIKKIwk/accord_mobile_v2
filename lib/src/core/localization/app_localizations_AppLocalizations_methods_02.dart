@@ -44,6 +44,7 @@ extension AppLocalizationsAstPart02 on AppLocalizations {
       return qolipReworkText('order_unavailable');
     }
     final key = switch (code.trim().toLowerCase()) {
+      'layer_roll_counter_open' => 'worker.roll_meter.close_required',
       'lamination_remainder_source_missing' =>
         'worker.lamination_label.source_missing',
       'lamination_remainder_source_ambiguous' =>

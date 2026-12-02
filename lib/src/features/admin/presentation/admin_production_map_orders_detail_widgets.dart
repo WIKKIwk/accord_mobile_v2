@@ -390,6 +390,16 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                               ),
                             ),
                     ),
+                  if (!summaryOnlyMode && !detailPending && detailError == null &&
+                      !map.id.startsWith('training-') && uiState.station.isNotEmpty &&
+                      ((workerMode && AppSession.instance.profile?.role == UserRole.aparatchi) ||
+                          AppSession.instance.profile?.isAdminOrBrigader == true) &&
+                      const {'in_progress','paused','frozen','completed'}.contains(
+                        queueStatesByApparatus[uiState.station]?[uiState.orderId] ?? queueStates[uiState.orderId]))
+                    LayerRollJournalButton(
+                      order: map.id, apparatus: uiState.station, stage: uiState.stageNodeId,
+                      allowWrite: workerMode && actionsEnabled && uiState.contractSynchronized,
+                    ),
                   if (uiState.contractSynchronized &&
                       queueActionControlsByApparatus[uiState.station]?[uiState.orderId]
                               ?.temporarilyPaused == true)

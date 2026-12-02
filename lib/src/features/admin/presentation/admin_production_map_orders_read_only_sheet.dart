@@ -1869,6 +1869,17 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           unawaited(_refreshQueueActionControlAfterWrite());
         }
       }
+      if (states != null && action == 'start' && widget.workerMode &&
+          AppSession.instance.profile?.role == UserRole.aparatchi &&
+          !_isTrainingOrder && prepared.scannedMaterialBarcodes.length > 1) {
+        unawaited(showMixedRollJournalAfterStart(context,
+          order: actionOrderId, apparatus: actionApparatus,
+          stage: latestControl?.stageNodeId ?? '',
+          scanned: Set.of(prepared.scannedMaterialBarcodes),
+          isCurrent: () => _materialContextIsCurrent(actionOrderId, actionApparatus) &&
+              operation == _queueActionOperation,
+        ));
+      }
       if (states?.completionRequest != null) {
         return false;
       }

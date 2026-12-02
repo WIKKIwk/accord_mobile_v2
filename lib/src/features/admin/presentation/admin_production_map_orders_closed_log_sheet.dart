@@ -108,6 +108,9 @@ class _ClosedOrderLogDetailsSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _ClosedLogDetailsHeader(log: log, apparatus: apparatus),
+              if (log.apparatus.isNotEmpty && AppSession.instance.profile?.isAdminOrBrigader == true)
+                LayerRollJournalButton(order:order.orderId,apparatus:log.apparatus,
+                  stage:'', allowWrite:false, history:true),
               const SizedBox(height: 18),
               _ClosedLogDetailsSection(
                 title: context.l10n.adminText('production.event_details'),

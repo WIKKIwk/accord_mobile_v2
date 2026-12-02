@@ -1,6 +1,17 @@
 part of 'app_localizations.dart';
 
 const _workerMaterialUseTranslations = {
+  'worker.roll_meter.title': {'uz': 'Qatlam bo‘yicha rulon sarfi', 'en': 'Roll usage by layer', 'ru': 'Расход рулонов по слоям'},
+  'worker.roll_meter.used': {'uz': 'Sarf', 'en': 'Used', 'ru': 'Расход'},
+  'worker.roll_meter.total': {'uz': 'Jami', 'en': 'Total', 'ru': 'Итого'},
+  'worker.roll_meter.counter': {'uz': 'Uskuna hisoblagichi', 'en': 'Machine counter', 'ru': 'Счётчик машины'},
+  'worker.roll_meter.layer': {'uz': 'Qatlam', 'en': 'Layer', 'ru': 'Слой'},
+  'worker.roll_meter.mount': {'uz': 'Rulonni o‘rnatish', 'en': 'Mount roll', 'ru': 'Установить рулон'},
+  'worker.roll_meter.mounted': {'uz': 'Ishlatilmoqda', 'en': 'In use', 'ru': 'В работе'},
+  'worker.roll_meter.finish': {'uz': 'Rulon sarfini yakunlash', 'en': 'Finish roll usage', 'ru': 'Закончить учёт рулона'},
+  'worker.roll_meter.empty': {'uz': 'Bu bosqichda muqobil qatlam uchun tayyor rulon yoki qayd etilgan sarf yo‘q.', 'en': 'No eligible rolls or recorded usage for this stage.', 'ru': 'Для данного этапа нет подходящих рулонов или записей расхода.'},
+  'worker.roll_meter.reload': {'uz': 'Jurnalni qayta yuklash va yozuvni tekshirish', 'en': 'Reload and check the saved reading', 'ru': 'Обновить журнал и проверить запись'},
+  'worker.roll_meter.close_required': {'uz': '«Qatlam bo‘yicha rulon sarfi»ni ochib, oxirgi hisoblagichni kiriting.', 'en': 'Open Roll usage by layer and enter the final counter.', 'ru': 'Откройте расход рулонов по слоям и введите конечное показание.'},
   'worker.material_use.setting': {
     'uz': 'Apparat egasi istalgan xomashyoni biriktirishi',
     'en': 'Operator may assign raw materials',

@@ -61,6 +61,7 @@ part 'admin/mobile_api_admin.dart';
 part 'admin/mobile_api_admin_combos.dart';
 part 'admin/mobile_api_material_link.dart';
 part 'admin/mobile_api_worker_material_use.dart';
+part 'admin/mobile_api_layer_roll_journal.dart';
 part 'admin/mobile_api_material_start_receipt.dart';
 part 'admin/mobile_api_order_alert.dart';
 part 'admin/mobile_api_push_config.dart';
