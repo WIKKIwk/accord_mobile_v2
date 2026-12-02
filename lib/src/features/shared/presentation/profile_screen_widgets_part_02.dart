@@ -20,6 +20,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
     required this.onRemoveSwitchPin,
     required this.onToggleBiometric,
     required this.onCheckForUpdate,
+    required this.onSelectServer,
     required this.onDisconnectSession,
   });
 
@@ -40,6 +41,7 @@ class _ProfileSettingsSheet extends StatelessWidget {
   final VoidCallback onRemoveSwitchPin;
   final ValueChanged<bool> onToggleBiometric;
   final VoidCallback onCheckForUpdate;
+  final VoidCallback onSelectServer;
   final VoidCallback onDisconnectSession;
 
   @override
@@ -71,6 +73,18 @@ class _ProfileSettingsSheet extends StatelessWidget {
             const SizedBox(height: 16),
             _ProfileSettingsRowPadding(
               child: _AppUpdatePreferenceRow(onTap: onCheckForUpdate),
+            ),
+            const SizedBox(height: 16),
+            _ProfileSettingsRowPadding(
+              child: ListTile(
+                key: const ValueKey('profile-server-settings'),
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.dns_rounded, color: scheme.primary),
+                title: Text(l10n.adminText('server.title_switch')),
+                subtitle: Text(MobileApi.baseUrl),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: onSelectServer,
+              ),
             ),
             const SizedBox(height: 22),
             Divider(

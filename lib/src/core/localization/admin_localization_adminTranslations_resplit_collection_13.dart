@@ -139,6 +139,11 @@ const _admin_localization_adminTranslations_resplitPart13 = {
     'en': 'Choose a saved server or add a new domain.',
     'ru': 'Выберите сохранённый сервер или добавьте новый домен.',
   },
+  'admin.server.select_saved_description': {
+    'uz': 'Ulanish uchun serverni tanlang.',
+    'en': 'Choose a server to connect to.',
+    'ru': 'Выберите сервер для подключения.',
+  },
   'admin.server.current_short': {
     'uz': 'Joriy server',
     'en': 'Current server',

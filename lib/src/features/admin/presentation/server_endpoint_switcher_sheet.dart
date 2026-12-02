@@ -9,19 +9,28 @@ typedef ServerEndpointSelection = Future<bool> Function(
 );
 typedef ServerEndpointSave = Future<SavedServerEndpoint> Function(String raw);
 
+class ServerEndpointSelectionException implements Exception {
+  const ServerEndpointSelectionException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class ServerEndpointSwitcherSheet extends StatefulWidget {
   const ServerEndpointSwitcherSheet({
     super.key,
     required this.endpoints,
     required this.activeBaseUrl,
     required this.onSwitch,
-    required this.onSave,
+    this.onSave,
   });
 
   final List<SavedServerEndpoint> endpoints;
   final String activeBaseUrl;
   final ServerEndpointSelection onSwitch;
-  final ServerEndpointSave onSave;
+  final ServerEndpointSave? onSave;
 
   @override
   State<ServerEndpointSwitcherSheet> createState() =>
@@ -80,7 +89,8 @@ class _ServerEndpointSwitcherSheetState
   }
 
   Future<void> _save() async {
-    if (_busy) {
+    final onSave = widget.onSave;
+    if (_busy || onSave == null) {
       return;
     }
     _dismissKeyboard();
@@ -89,7 +99,7 @@ class _ServerEndpointSwitcherSheetState
       _errorText = null;
     });
     try {
-      final endpoint = await widget.onSave(_endpointController.text);
+      final endpoint = await onSave(_endpointController.text);
       if (!mounted) {
         return;
       }
@@ -189,7 +199,11 @@ class _ServerEndpointSwitcherSheetState
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text(
-            l10n.adminText('server.saved_description'),
+            l10n.adminText(
+              widget.onSave == null
+                  ? 'server.select_saved_description'
+                  : 'server.saved_description',
+            ),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -237,31 +251,33 @@ class _ServerEndpointSwitcherSheetState
             ),
           ),
         ],
-        const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: SpringPressable(
-            enabled: !_busy,
-            child: FilledButton.icon(
-              key: const ValueKey<String>('add-saved-server'),
-              onPressed: _busy ? null : _openAdd,
-              style: FilledButton.styleFrom(
-                shape: const StadiumBorder(),
-                minimumSize: const Size(double.infinity, 64),
-                padding: const EdgeInsets.symmetric(
-                  vertical: 20,
-                  horizontal: 24,
+        if (widget.onSave != null) ...[
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: SpringPressable(
+              enabled: !_busy,
+              child: FilledButton.icon(
+                key: const ValueKey<String>('add-saved-server'),
+                onPressed: _busy ? null : _openAdd,
+                style: FilledButton.styleFrom(
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(double.infinity, 64),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 24,
+                  ),
+                  textStyle: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  iconSize: 22,
                 ),
-                textStyle: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                iconSize: 22,
+                icon: const Icon(Icons.add_link_rounded),
+                label: Text(l10n.adminText('server.add_endpoint')),
               ),
-              icon: const Icon(Icons.add_link_rounded),
-              label: Text(l10n.adminText('server.add_endpoint')),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

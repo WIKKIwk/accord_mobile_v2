@@ -1,4 +1,5 @@
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
 import 'package:accord_mobile_v2/src/core/security/state/security_controller.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -11,10 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-      'profile settings shows separate app-lock and switch PIN sections',
+  testWidgets('worker profile settings shows PIN options and saved ERP servers',
       (tester) async {
     SharedPreferences.setMockInitialValues(const <String, Object>{});
+    const backup = 'https://saved-erp.example.com';
+    final serverStore = ServerEndpointStore.instance;
+    await serverStore.load();
+    await serverStore.saveEndpoint(backup);
     await AppSession.instance.setSession(
       token: 'token',
       profile: const SessionProfile(
@@ -57,6 +61,29 @@ void main() {
       find.text('Faqat ushbu profilga o‘tilayotganda so‘raladi'),
       findsOneWidget,
     );
+
+    final serverAction = find.byKey(const ValueKey('profile-server-settings'));
+    expect(
+        find.descendant(
+            of: serverAction, matching: find.text(serverStore.baseUrl)),
+        findsOneWidget);
+    await tester.ensureVisible(serverAction);
+    await tester.tap(serverAction);
+    await tester.pumpAndSettle();
+    final backupServer = find.text(backup);
+    expect(backupServer, findsOneWidget);
+    expect(find.byKey(const ValueKey('add-saved-server')), findsNothing);
+    const configured = String.fromEnvironment('MOBILE_API_ALTERNATE_BASE_URLS');
+    for (final raw in configured.split(',')) {
+      final baseUrl = ServerEndpointStore.normalize(raw);
+      if (baseUrl != null) {
+        expect(find.byKey(ValueKey('saved-server-$baseUrl')), findsOneWidget);
+      }
+    }
+    Navigator.of(tester.element(backupServer)).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
 
     final disconnectAction = find.text('Sessiyani uzish');
     expect(disconnectAction, findsOneWidget);

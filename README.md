@@ -67,6 +67,10 @@ make run API_URL=https://mes.example.com
 
 `API_URL` is passed to Flutter as `MOBILE_API_BASE_URL`. This sets the initial
 backend endpoint; the active saved server selection can be changed in the app.
+Profile settings list domains already saved on the device. To also make
+approved backup domains available on fresh installs, pass
+`--dart-define=MOBILE_API_ALTERNATE_BASE_URLS=https://backup.example.com` to
+Flutter. Separate multiple domains with commas.
 The separate GScale/RPS endpoint is configured through `API_BASE_URL` or LAN
 discovery and server selection.
 

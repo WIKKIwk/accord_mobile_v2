@@ -269,6 +269,70 @@ void _largeLibrarySplitter_mobile_api_saved_accounts_test_main() {
     );
   });
 
+  test('profile server switch keeps the worker identity and credentials',
+      () async {
+    const oldEndpoint = 'https://old.example.com';
+    const newEndpoint = 'https://new.example.com';
+    await ServerEndpointStore.instance.setBaseUrl(oldEndpoint);
+    await SavedAccountRuntime.instance.initialize(
+      secretStore: _MemoryAccountSecretStore(),
+      baseUrl: oldEndpoint,
+    );
+    final store = SavedAccountRuntime.instance.store;
+    final current = await store.upsertAuthenticated(
+      baseUrl: oldEndpoint,
+      profile: _profile(ref: 'worker-saman', name: 'Saman'),
+      token: 'current-token',
+      phone: '+998900000001',
+      code: '401111',
+      makeActive: true,
+    );
+    await store.upsertAuthenticated(
+      baseUrl: newEndpoint,
+      profile: _profile(ref: 'worker-akmal', name: 'Akmal'),
+      token: 'other-token',
+      phone: '+998900000002',
+      code: '402222',
+      makeActive: false,
+    );
+    await AppSession.instance.setSession(
+      token: 'current-token',
+      profile: current.profile,
+    );
+
+    final wrongWorker = _SavedAccountHttpClient(supportHandshake: true);
+    final rejected = await HttpOverrides.runZoned(
+      () => MobileApi.instance.switchServerEndpoint(
+        newEndpoint,
+        keepCurrentAccount: true,
+      ),
+      createHttpClient: (_) => wrongWorker,
+    );
+    expect(rejected.status, MobileServerSwitchStatus.credentialsNotFound);
+    expect(MobileApi.baseUrl, oldEndpoint);
+    expect(store.activeAccountId, current.id);
+    expect(AppSession.instance.profile?.ref, 'worker-saman');
+
+    final sameWorker = _SavedAccountHttpClient(
+      supportHandshake: true,
+      loginProfileRef: 'worker-saman',
+    );
+    final switched = await HttpOverrides.runZoned(
+      () => MobileApi.instance.switchServerEndpoint(
+        newEndpoint,
+        keepCurrentAccount: true,
+      ),
+      createHttpClient: (_) => sameWorker,
+    );
+    expect(switched.status, MobileServerSwitchStatus.switched);
+    expect(MobileApi.baseUrl, newEndpoint);
+    expect(AppSession.instance.profile?.ref, 'worker-saman');
+    final active = await store.sessionFor(store.activeAccountId!);
+    expect(active?.phone, '+998900000001');
+    expect(active?.code, '401111');
+    expect(active?.token, 'new-token');
+  });
+
   test('invalid target account cannot partially commit a server endpoint',
       () async {
     const oldEndpoint = 'https://old.example.com';

@@ -57,7 +57,28 @@ class _ServerLoginCredentials {
 }
 
 extension MobileApiServer on MobileApi {
-  Future<MobileServerSwitchResult> switchServerEndpoint(String raw) async {
+  Future<MobileServerSwitchResult> switchServerEndpoint(
+    String raw, {
+    bool keepCurrentAccount = false,
+  }) {
+    final runtime = SavedAccountRuntime.instance;
+    if (keepCurrentAccount && runtime.isInitialized) {
+      return runtime.store.runAccountOperation(
+        () => _switchServerEndpoint(
+          raw,
+          keepCurrentAccount: true,
+          accountOperationHeld: true,
+        ),
+      );
+    }
+    return _switchServerEndpoint(raw, keepCurrentAccount: keepCurrentAccount);
+  }
+
+  Future<MobileServerSwitchResult> _switchServerEndpoint(
+    String raw, {
+    required bool keepCurrentAccount,
+    bool accountOperationHeld = false,
+  }) async {
     final normalized = ServerEndpointStore.normalize(raw);
     if (normalized == null) {
       return const MobileServerSwitchResult(
@@ -87,7 +108,12 @@ extension MobileApiServer on MobileApi {
       );
     }
 
-    final credentials = await _credentialsForEndpoint(normalized);
+    final currentProfile = AppSession.instance.profile;
+    final credentials = await _credentialsForEndpoint(
+      normalized,
+      currentProfile: currentProfile,
+      keepCurrentAccount: keepCurrentAccount,
+    );
     if (credentials == null) {
       return MobileServerSwitchResult(
         status: MobileServerSwitchStatus.credentialsNotFound,
@@ -120,9 +146,21 @@ extension MobileApiServer on MobileApi {
       );
     }
 
-    final requiredWorkspaceCapability = AppSession.instance.profile?.role == UserRole.brigader
-        ? 'brigader.access'
-        : AppSession.instance.can('admin.access') ? 'admin.access' : null;
+    if (keepCurrentAccount &&
+        !_sameServerAccount(currentProfile, loginResult.profile)) {
+      return MobileServerSwitchResult(
+        status: MobileServerSwitchStatus.credentialsNotFound,
+        baseUrl: normalized,
+        version: handshake.version,
+      );
+    }
+
+    final requiredWorkspaceCapability =
+        AppSession.instance.profile?.role == UserRole.brigader
+            ? 'brigader.access'
+            : AppSession.instance.can('admin.access')
+                ? 'admin.access'
+                : null;
     if (requiredWorkspaceCapability != null &&
         !loginResult.profile.hasCapability(requiredWorkspaceCapability)) {
       return MobileServerSwitchResult(
@@ -137,6 +175,7 @@ extension MobileApiServer on MobileApi {
       loginResult: loginResult,
       phone: credentials.phone,
       code: credentials.code,
+      accountOperationHeld: accountOperationHeld,
     );
     return MobileServerSwitchResult(
       status: MobileServerSwitchStatus.switched,
@@ -145,16 +184,26 @@ extension MobileApiServer on MobileApi {
     );
   }
 
+  bool _sameServerAccount(SessionProfile? current, SessionProfile candidate) =>
+      current != null &&
+      current.ref.isNotEmpty &&
+      current.ref == candidate.ref &&
+      current.role == candidate.role;
+
   Future<_ServerLoginCredentials?> _credentialsForEndpoint(
-    String baseUrl,
-  ) async {
+    String baseUrl, {
+    required SessionProfile? currentProfile,
+    required bool keepCurrentAccount,
+  }) async {
     final savedAccounts = SavedAccountRuntime.instance;
     if (savedAccounts.isInitialized) {
       final store = savedAccounts.store;
-      final currentProfile = AppSession.instance.profile;
-      final requiredWorkspaceCapability = currentProfile?.role == UserRole.brigader
-          ? 'brigader.access'
-          : AppSession.instance.can('admin.access') ? 'admin.access' : null;
+      final requiredWorkspaceCapability =
+          currentProfile?.role == UserRole.brigader
+              ? 'brigader.access'
+              : AppSession.instance.can('admin.access')
+                  ? 'admin.access'
+                  : null;
       SavedAccountSession? fallback;
       for (final account in store.accountsForEndpoint(baseUrl)) {
         final session = await store.sessionFor(account.id);
@@ -164,18 +213,16 @@ extension MobileApiServer on MobileApi {
           continue;
         }
         if (requiredWorkspaceCapability != null &&
-            !session.account.profile.hasCapability(requiredWorkspaceCapability)) {
+            !session.account.profile
+                .hasCapability(requiredWorkspaceCapability)) {
           continue;
         }
-        final sameProfile = currentProfile != null &&
-            currentProfile.ref == session.account.profile.ref &&
-            currentProfile.role == session.account.profile.role;
-        if (sameProfile) {
+        if (_sameServerAccount(currentProfile, session.account.profile)) {
           return _ServerLoginCredentials(session.phone, session.code);
         }
         fallback ??= session;
       }
-      if (fallback != null) {
+      if (!keepCurrentAccount && fallback != null) {
         return _ServerLoginCredentials(fallback.phone, fallback.code);
       }
 
@@ -183,6 +230,10 @@ extension MobileApiServer on MobileApi {
       final activeSession =
           activeId == null ? null : await store.sessionFor(activeId);
       if (activeSession != null &&
+          (!keepCurrentAccount ||
+              (activeSession.account.baseUrl == MobileApi.baseUrl &&
+                  _sameServerAccount(
+                      currentProfile, activeSession.account.profile))) &&
           activeSession.phone.trim().isNotEmpty &&
           activeSession.code.trim().isNotEmpty) {
         return _ServerLoginCredentials(
@@ -192,6 +243,9 @@ extension MobileApiServer on MobileApi {
       }
     }
 
+    if (keepCurrentAccount) {
+      return null;
+    }
     final prefs = await SharedPreferences.getInstance();
     final phone = prefs.getString(MobileApi._lastPhoneKey)?.trim() ?? '';
     final code = prefs.getString(MobileApi._lastCodeKey)?.trim() ?? '';
@@ -234,9 +288,10 @@ extension MobileApiServer on MobileApi {
     required AuthenticatedMobileAccount loginResult,
     required String phone,
     required String code,
+    required bool accountOperationHeld,
   }) async {
     final savedAccounts = SavedAccountRuntime.instance;
-    if (savedAccounts.isInitialized) {
+    if (savedAccounts.isInitialized && !accountOperationHeld) {
       await savedAccounts.store.runAccountOperation(
         () => _activateLoggedInEndpointUnlocked(
           baseUrl: baseUrl,

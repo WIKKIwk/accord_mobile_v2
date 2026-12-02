@@ -50,6 +50,10 @@ extension __ProfileScreenStateAstPart02 on _ProfileScreenState {
                             manual: true,
                           );
                         },
+                        onSelectServer: () {
+                          Navigator.of(sheetContext).pop();
+                          _openProfileServerSwitcher();
+                        },
                         onDisconnectSession: () async {
                           Navigator.of(sheetContext).pop();
                           await showDisconnectSessionPrompt(context);
@@ -64,6 +68,103 @@ extension __ProfileScreenStateAstPart02 on _ProfileScreenState {
         );
       },
     );
+  }
+
+  Future<void> _openProfileServerSwitcher() async {
+    final store = ServerEndpointStore.instance;
+    final activeBaseUrl = store.baseUrl;
+    final canSave =
+        profile.role == UserRole.admin && profile.hasCapability('admin.access');
+    final fallbackDate = DateTime.utc(1970);
+    final endpoints = {
+      for (final endpoint in store.savedEndpoints) endpoint.baseUrl: endpoint,
+    };
+    endpoints.putIfAbsent(
+      activeBaseUrl,
+      () =>
+          SavedServerEndpoint(baseUrl: activeBaseUrl, lastUsedAt: fallbackDate),
+    );
+    const alternates = String.fromEnvironment('MOBILE_API_ALTERNATE_BASE_URLS');
+    for (final raw in alternates.split(',')) {
+      final baseUrl = ServerEndpointStore.normalize(raw);
+      if (baseUrl != null) {
+        endpoints.putIfAbsent(
+          baseUrl,
+          () => SavedServerEndpoint(baseUrl: baseUrl, lastUsedAt: fallbackDate),
+        );
+      }
+    }
+
+    await showSpringBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (sheetContext) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.76,
+        ),
+        child: ServerEndpointSwitcherSheet(
+          endpoints: endpoints.values.toList(),
+          activeBaseUrl: activeBaseUrl,
+          onSave: canSave ? store.saveEndpoint : null,
+          onSwitch: (endpoint) async {
+            await _selectProfileServer(sheetContext, endpoint.baseUrl);
+            // A successful switch replaces the whole session's navigation stack.
+            return false;
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectProfileServer(
+      BuildContext sheetContext, String baseUrl) async {
+    final l10n = context.l10n;
+    final api = MobileApi.instance;
+    final result =
+        await api.switchServerEndpoint(baseUrl, keepCurrentAccount: true);
+    if (!mounted) return;
+
+    switch (result.status) {
+      case MobileServerSwitchStatus.switched:
+        Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
+          AppSession.instance.homeRoute,
+          (_) => false,
+        );
+        return;
+      case MobileServerSwitchStatus.alreadyActive:
+        return;
+      case MobileServerSwitchStatus.credentialsNotFound:
+        if (!sheetContext.mounted) return;
+        final confirmed = await showM3ConfirmDialog(
+          context: sheetContext,
+          title: l10n.adminText('server.login_missing'),
+          message: l10n.adminText(
+            'server.login_missing_message',
+            values: {'url': result.baseUrl},
+          ),
+          cancelLabel: l10n.adminText('action.cancel'),
+          confirmLabel: l10n.adminText('server.logout_confirm'),
+        );
+        if (confirmed != true || !mounted) return;
+        final navigator = Navigator.of(context, rootNavigator: true);
+        await api.confirmServerEndpointWithoutLogin(result.baseUrl);
+        if (navigator.mounted) {
+          navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+        }
+        return;
+      case MobileServerSwitchStatus.invalidEndpoint:
+        throw ServerEndpointSelectionException(
+          l10n.adminText('server.invalid_endpoint'),
+        );
+      case MobileServerSwitchStatus.notMiniRsErp:
+        throw ServerEndpointSelectionException(
+          l10n.adminText('server.not_mini_rs'),
+        );
+      case MobileServerSwitchStatus.unavailable:
+        throw ServerEndpointSelectionException(
+          l10n.adminText('server.unavailable'),
+        );
+    }
   }
 
   void _openWerkaDrawerRoute(String route) {
