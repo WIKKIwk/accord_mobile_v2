@@ -60,6 +60,8 @@ void main() {
     for (final url in [
       'https://other.example/v1/mobile/auth/login',
       'https://mini-rs-erp-test.wspace.sbs/v1/mobile/auth/login',
+      'https://accord.confi.uz:8443/v1/mobile/auth/login',
+      'https://accord.confi.uz/help',
       'http://127.0.0.1:18081/v1/mobile/auth/login',
       'http://127.0.0.1:39118/print',
       '${devApiProxyTarget.replaceFirst('https:', 'http:')}/v1/mobile/auth/login',
@@ -72,6 +74,31 @@ void main() {
       await client.get(Uri.parse(url));
       client.close();
     }
+  });
+
+  test('production handshake and login use their own preview route', () async {
+    final client = DevApiProxyClient(MockClient((request) async {
+      expect(request.url.origin, 'http://127.0.0.1:39120');
+      expect(
+        request.url.path,
+        request.method == 'GET'
+            ? '/__accord_production/v1/mobile/server/handshake'
+            : '/__accord_production/v1/mobile/auth/login',
+      );
+      if (request.method == 'POST') {
+        expect(jsonDecode(request.body), {'code': 'synthetic'});
+      }
+      return http.Response('{}', 200);
+    }), previewOrigin: preview);
+    addTearDown(client.close);
+
+    await client.get(
+      Uri.parse('https://accord.confi.uz/v1/mobile/server/handshake'),
+    );
+    await client.post(
+      Uri.parse('https://accord.confi.uz/v1/mobile/auth/login'),
+      body: jsonEncode({'code': 'synthetic'}),
+    );
   });
 
   test('multipart bodies and generated boundary survive forwarding', () async {

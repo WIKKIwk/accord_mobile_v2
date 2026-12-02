@@ -311,10 +311,6 @@ class MobileApi {
   final _httpClients = Expando<http.Client>();
   http.Client get _httpClient =>
       _httpClients[Zone.current] ??= createMobileHttpClient();
-  final _directHttpClients = Expando<http.Client>();
-  http.Client get _directHttpClient =>
-      _directHttpClients[Zone.current] ??=
-          createMobileHttpClient(useDevProxy: false);
   final _queueSnapshotReads =
       Expando<Map<String, Future<AdminApparatusQueueSnapshot>>>();
   int _queueSnapshotReadEpoch = 0;
@@ -467,7 +463,7 @@ class MobileApi {
   });
 
   Future<http.Response> _directGet(Uri uri) {
-    return _directHttpClient.get(uri).timeout(_requestTimeout);
+    return _httpClient.get(uri).timeout(_requestTimeout);
   }
 
   Future<http.Response> _directPost(
@@ -475,7 +471,7 @@ class MobileApi {
     Map<String, String>? headers,
     Object? body,
   }) {
-    return _directHttpClient
+    return _httpClient
         .post(uri, headers: headers, body: body)
         .timeout(_requestTimeout);
   }

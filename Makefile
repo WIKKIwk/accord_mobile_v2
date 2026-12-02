@@ -2,6 +2,7 @@
 
 HOST_OS := $(shell uname -s)
 TEST_API_URL := https://mini-rs-erp-test.confi.uz
+PRODUCTION_API_URL := https://accord.confi.uz
 API_URL ?= $(TEST_API_URL)
 LOCAL_API_URL ?= http://127.0.0.1:18081
 WORKSPACE_ROOT := $(abspath ..)
@@ -86,9 +87,9 @@ else
 RUN_PREREQ := prepare-run
 endif
 
-# The fixed test upstream uses the same loopback bridge as local web HTTP.
-# Other backends and native applications keep their direct WebSocket transport.
-ifeq ($(API_URL),$(TEST_API_URL))
+# Preview HTTP can switch between the two known ERP origins. Only the test
+# origin uses the loopback WebSocket bridge.
+ifneq ($(filter $(TEST_API_URL) $(PRODUCTION_API_URL),$(API_URL)),)
 ifneq ($(filter chrome web-server,$(RUN_DEVICE))$(filter web web-local,$(MAKECMDGOALS)),)
 DEV_WS_BROWSER_FLAG := --dart-define=ACCORD_DEV_WS_PROXY_URL=$(DEV_WS_PROXY_URL)
 RUN_BROWSER_FLAGS += $(DEV_WS_BROWSER_FLAG)
@@ -99,7 +100,7 @@ endif
 .PHONY: dev-ws-proxy-up
 dev-ws-proxy-up:
 	@mkdir -p garbage
-	@if [ "$(API_URL)" != '$(TEST_API_URL)' ]; then exit 0; fi; \
+	@if [ "$(API_URL)" != '$(TEST_API_URL)' ] && [ "$(API_URL)" != '$(PRODUCTION_API_URL)' ]; then exit 0; fi; \
 	if ! curl -fsS http://127.0.0.1:39119/healthz 2>/dev/null | grep -q 'accord-dev-ws-proxy-v1'; then \
 		nohup "$(DART_BIN)" tools/runtime/dev_ws_proxy.dart >garbage/dev_ws_proxy.log 2>&1 < /dev/null & \
 		echo $$! >garbage/.dev_ws_proxy.pid; \
@@ -113,12 +114,23 @@ dev-ws-proxy-up:
 .PHONY: dev-api-proxy-up
 dev-api-proxy-up:
 	@mkdir -p garbage
-	@if [ "$(API_URL)" != '$(TEST_API_URL)' ]; then exit 0; fi; \
-	if ! curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v1'; then \
+	@if [ "$(API_URL)" != '$(TEST_API_URL)' ] && [ "$(API_URL)" != '$(PRODUCTION_API_URL)' ]; then exit 0; fi; \
+	if curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v1'; then \
+		pid=$$(cat garbage/.dev_api_proxy.pid 2>/dev/null); \
+		case "$$pid" in ''|*[!0-9]*) echo 'Stop the old development API bridge before running the preview' >&2; exit 1;; esac; \
+		if ! ps -p "$$pid" -o command= | grep -Fq 'tools/runtime/dev_api_proxy.dart' || ! kill "$$pid"; then \
+			echo 'Could not stop the old development API bridge' >&2; exit 1; \
+		fi; \
+		for attempt in 1 2 3 4 5; do \
+			if ! curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz >/dev/null 2>&1; then break; fi; \
+			sleep 1; \
+		done; \
+	fi; \
+	if ! curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v2'; then \
 		nohup "$(DART_BIN)" tools/runtime/dev_api_proxy.dart >garbage/dev_api_proxy.log 2>&1 < /dev/null & \
 		echo $$! >garbage/.dev_api_proxy.pid; \
 		for attempt in 1 2 3 4 5; do \
-			if curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v1'; then exit 0; fi; \
+			if curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v2'; then exit 0; fi; \
 			sleep 1; \
 		done; \
 		echo 'Development API bridge failed; see garbage/dev_api_proxy.log' >&2; exit 1; \

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_transport_policy.dart';
+import 'preview_api_routes.dart';
 
 class SavedServerEndpoint {
   const SavedServerEndpoint({
@@ -41,7 +42,7 @@ class ServerEndpointStore {
   ServerEndpointStore._();
 
   static final ServerEndpointStore instance = ServerEndpointStore._();
-  static const String productionBaseUrl = 'https://accord.confi.uz';
+  static const String productionBaseUrl = productionErpOrigin;
   static const String testBaseUrl = 'https://mini-rs-erp-test.confi.uz';
   static const _testBaseUrls = {
     testBaseUrl,

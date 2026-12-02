@@ -2,18 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'api_transport_policy.dart';
+import 'preview_api_routes.dart';
 import 'server_endpoint_store.dart';
 
-// Only this canonical API origin may use the project loopback HTTP bridge.
-// Retain it in sessions/saved accounts, and never send
-// another server's credentials to the local core.
+// The canonical test origin is routed to the local ERP. Production uses a
+// separate bridge path and retains its own upstream and account scope.
 const devApiProxyTarget = ServerEndpointStore.testBaseUrl;
 const devApiBridgeOrigin = 'http://127.0.0.1:39120';
 
-http.Client createMobileHttpClient({bool useDevProxy = true}) {
+http.Client createMobileHttpClient() {
   final client = http.Client();
-  if (!useDevProxy ||
-      !kIsWeb ||
+  if (!kIsWeb ||
       !kDebugMode ||
       !const bool.fromEnvironment('ACCORD_DEV_API_PROXY') ||
       !const {'127.0.0.1', 'localhost', '::1'}.contains(Uri.base.host)) {
@@ -81,7 +80,7 @@ class SecureMobileApiClient extends http.BaseClient {
   void close() => _inner.close();
 }
 
-/// Routes the test backend directly through the project's local HTTP bridge.
+/// Routes known preview backends through the project's local HTTP bridge.
 /// Flutter's asset server must never turn a failed API request into index.html.
 class DevApiProxyClient extends http.BaseClient {
   DevApiProxyClient(this._inner, {required this.previewOrigin});
@@ -91,12 +90,22 @@ class DevApiProxyClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
-    if (request.url.origin != devApiProxyTarget ||
-        !const {'127.0.0.1', 'localhost', '::1'}.contains(previewOrigin.host)) {
+    if (!const {'127.0.0.1', 'localhost', '::1'}.contains(previewOrigin.host)) {
+      return _inner.send(request);
+    }
+    final path = switch (request.url.origin) {
+      devApiProxyTarget => request.url.path,
+      productionErpOrigin
+          when request.url.path == '/healthz' ||
+              request.url.path.startsWith('/v1/mobile/') =>
+        '$previewProductionApiPrefix${request.url.path}',
+      _ => null,
+    };
+    if (path == null) {
       return _inner.send(request);
     }
     final proxiedUrl = Uri.parse(devApiBridgeOrigin).replace(
-      path: request.url.path,
+      path: path,
       query: request.url.hasQuery ? request.url.query : null,
     );
     // Finalize first so multipart headers and content length are populated.

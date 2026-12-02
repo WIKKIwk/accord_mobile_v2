@@ -74,14 +74,14 @@ Flutter. Separate multiple domains with commas.
 The separate GScale/RPS endpoint is configured through `API_BASE_URL` or LAN
 discovery and server selection.
 
-For the default test server, `make run` starts a loopback WebSocket bridge and
-the project HTTP bridge on port 39120. Debug web API requests go directly through
-this bridge, which allows local preview origins and returns JSON 502/504 errors
-on upstream failures. They bypass Flutter's HTML asset fallback. Both bridges
-reach the running local Mini RS ERP at `127.0.0.1:18081`; accounts retain their
-canonical HTTPS endpoint. The bridge is
-limited to the fixed test backend and `/v1/mobile/` paths. Native and release
-builds use direct WSS.
+For the test and production ERP domains, `make run` starts the development
+bridges. The HTTP bridge on port 39120 accepts local debug web origins and
+returns JSON 502/504 errors on upstream failures. It forwards the test domain to
+the local Mini RS ERP on port 18081 and the production domain to
+`https://accord.confi.uz` over HTTPS. The bridge accepts mobile API and health
+paths only. Logins, API requests, and saved accounts use the selected canonical
+ERP origin. The WebSocket bridge serves the test domain through the local ERP.
+Production preview sockets, native builds, and release builds use direct WSS.
 
 For a manually launched Flutter web server, start
 `dart tools/runtime/dev_api_proxy.dart` and `dart tools/runtime/dev_ws_proxy.dart`,

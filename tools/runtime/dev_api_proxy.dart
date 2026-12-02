@@ -3,8 +3,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../lib/src/core/network/preview_api_routes.dart';
+
 const devApiProxyPort = 39120;
-const devApiProxyService = 'accord-dev-api-proxy-v1';
+const devApiProxyService = 'accord-dev-api-proxy-v2';
+const _loopbackHosts = {'127.0.0.1', 'localhost', '::1'};
 const _hopHeaders = {
   'connection',
   'keep-alive',
@@ -26,15 +29,23 @@ Future<void> main() async {
 Future<HttpServer> startDevApiProxy({
   int port = devApiProxyPort,
   int upstreamPort = 18081,
+  Uri? productionUpstream,
   Duration readTimeout = const Duration(seconds: 15),
 }) async {
   final client = HttpClient()
     ..autoUncompress = false
     ..connectionTimeout = const Duration(seconds: 5);
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
+  final localUpstream = Uri(
+    scheme: 'http',
+    host: '127.0.0.1',
+    port: upstreamPort,
+  );
+  final production = productionUpstream ?? Uri.parse(productionErpOrigin);
   server.listen(
-    (request) =>
-        unawaited(_forward(request, client, upstreamPort, readTimeout)),
+    (request) => unawaited(
+      _forward(request, client, localUpstream, production, readTimeout),
+    ),
     onDone: () => client.close(force: true),
   );
   return server;
@@ -53,7 +64,7 @@ bool _localOrigin(HttpRequest request) {
   final origin = Uri.tryParse(raw);
   return origin != null &&
       {'http', 'https'}.contains(origin.scheme) &&
-      {'127.0.0.1', 'localhost', '::1'}.contains(origin.host) &&
+      _loopbackHosts.contains(origin.host) &&
       origin.userInfo.isEmpty &&
       origin.path.isEmpty &&
       !origin.hasQuery &&
@@ -92,15 +103,16 @@ Future<void> _json(HttpRequest request, int status, Object payload) async {
   await request.response.close();
 }
 
-Future<void> _forward(HttpRequest request, HttpClient client, int upstreamPort,
-    Duration readTimeout) async {
+Future<void> _forward(HttpRequest request, HttpClient client, Uri localUpstream,
+    Uri productionUpstream, Duration readTimeout) async {
   HttpClientRequest? outgoing;
   var streaming = false;
   unawaited(request.response.done.catchError((Object _) {
     outgoing?.abort();
   }));
   try {
-    if (!_localOrigin(request)) {
+    if (!_loopbackHosts.contains(request.requestedUri.host) ||
+        !_localOrigin(request)) {
       await _json(
           request, HttpStatus.forbidden, {'error': 'origin_not_allowed'});
       return;
@@ -110,8 +122,11 @@ Future<void> _forward(HttpRequest request, HttpClient client, int upstreamPort,
       await _json(request, HttpStatus.ok, {'service': devApiProxyService});
       return;
     }
-    if (request.uri.path != '/healthz' &&
-        !request.uri.path.startsWith('/v1/mobile/')) {
+    final path = request.uri.path;
+    final production = path.startsWith('$previewProductionApiPrefix/');
+    final upstreamPath =
+        production ? path.substring(previewProductionApiPrefix.length) : path;
+    if (upstreamPath != '/healthz' && !upstreamPath.startsWith('/v1/mobile/')) {
       await _json(request, HttpStatus.notFound, {'error': 'not_found'});
       return;
     }
@@ -121,12 +136,9 @@ Future<void> _forward(HttpRequest request, HttpClient client, int upstreamPort,
       await request.response.close();
       return;
     }
-    // Only the path/query are supplied by callers; the upstream is loopback.
-    final target = Uri(
-      scheme: 'http',
-      host: '127.0.0.1',
-      port: upstreamPort,
-      path: request.uri.path,
+    // Paths and queries come from the preview. Both upstreams are fixed.
+    final target = (production ? productionUpstream : localUpstream).replace(
+      path: upstreamPath,
       query: request.uri.hasQuery ? request.uri.query : null,
     );
     outgoing = await client.openUrl(request.method, target);

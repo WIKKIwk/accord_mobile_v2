@@ -73,6 +73,61 @@ void main() {
     expect(calls, 1);
   });
 
+  test('forwards production requests only to the separate upstream', () async {
+    final local = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final production = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    var localCalls = 0;
+    var productionCalls = 0;
+    local.listen((request) async {
+      localCalls++;
+      await request.response.close();
+    });
+    production.listen((request) async {
+      productionCalls++;
+      expect(request.method, 'POST');
+      expect(request.uri.toString(), '/v1/mobile/auth/login?x=y');
+      expect(await utf8.decoder.bind(request).join(), 'synthetic');
+      request.response.write('production');
+      await request.response.close();
+    });
+    final bridge = await startDevApiProxy(
+      port: 0,
+      upstreamPort: local.port,
+      productionUpstream: Uri.parse('http://127.0.0.1:${production.port}'),
+    );
+    final client = HttpClient();
+    addTearDown(() async {
+      client.close(force: true);
+      await bridge.close(force: true);
+      await local.close(force: true);
+      await production.close(force: true);
+    });
+    const previewOrigin = 'http://127.0.0.1:54346';
+    final target = Uri.parse(
+      'http://127.0.0.1:${bridge.port}/__accord_production/v1/mobile/auth/login?x=y',
+    );
+    final preflight = await client.openUrl('OPTIONS', target);
+    preflight.headers.set('origin', previewOrigin);
+    final preflightResponse = await preflight.close();
+    expect(preflightResponse.statusCode, 204);
+    expect(
+      preflightResponse.headers.value('access-control-allow-origin'),
+      previewOrigin,
+    );
+    await preflightResponse.drain<void>();
+    expect(productionCalls, 0);
+
+    final request = await client.postUrl(target);
+    request.headers.set('origin', previewOrigin);
+    request.write('synthetic');
+    final response = await request.close();
+    expect(response.statusCode, 200);
+    expect(response.headers.value('access-control-allow-origin'), previewOrigin);
+    expect(await utf8.decoder.bind(response).join(), 'production');
+    expect(localCalls, 0);
+    expect(productionCalls, 1);
+  });
+
   test('a timed out read returns JSON 504', () async {
     final (_, bridge, client) = await setup((request) {},
         readTimeout: const Duration(milliseconds: 40));
