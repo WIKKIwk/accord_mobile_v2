@@ -449,4 +449,59 @@ void _registeradmin_production_map_test_screen_testCases22() {
     await tester.pumpAndSettle();
     expect(find.text('Aparat tanlang'), findsOneWidget);
   });
+
+  testWidgets('map save shows the ERP reason for a rejected roll route', (tester) async {
+    await TestModeController.instance.setEnabled(false);
+    await _usePhoneViewport(tester);
+    final map = _productionOrderMap(
+      id: 'zakaz-route-save',
+      title: 'Laminatsiya',
+      productCode: 'ROLL',
+      apparatusId: _lamination1Id,
+      product: 'Rulon',
+      orderNumber: '4322',
+    );
+    const locale = Locale('uz');
+    final l10n = AppLocalizations(locale);
+    const errors = [
+      'wip_route_source_unresolved',
+      'wip_route_destination_unresolved',
+      'wip_route_ambiguous',
+    ];
+    final submittedMaps = <String>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: locale,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AdminProductionMapTestScreen(savedMap: map, lockedNodeIds: const {'apparatus'}),
+      ));
+      await tester.pumpAndSettle();
+      for (final code in errors) {
+        await tester.tap(find.byKey(const ValueKey('production-map-save')));
+        await tester.pumpAndSettle();
+        final message = l10n.adminText('production.save.$code');
+        expect(message, startsWith('Xarita saqlanmadi.'));
+        expect(find.text(message), findsOneWidget);
+        dismissAdminTopNotice();
+        await tester.pumpAndSettle();
+      }
+    }, () => MockClient((request) async {
+      if (request.method == 'GET' && request.url.path == '/v1/mobile/admin/apparatus') {
+        return http.Response('[]', 200);
+      }
+      expect(request.method, 'PUT');
+      expect(request.url.path, '/v1/mobile/admin/production-maps');
+      final code = errors[submittedMaps.length];
+      submittedMaps.add(request.body);
+      return http.Response(jsonEncode({'error': code}), 400);
+    }));
+    expect(submittedMaps, hasLength(errors.length));
+    expect(submittedMaps.toSet(), hasLength(1));
+  });
 }

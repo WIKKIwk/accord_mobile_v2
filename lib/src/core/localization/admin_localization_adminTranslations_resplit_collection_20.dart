@@ -84,6 +84,24 @@ const _admin_localization_adminTranslations_resplitPart20 = {
     'en': 'Could not open the production map',
     'ru': 'Не удалось открыть производственную карту',
   },
+  'admin.production.save.wip_route_source_unresolved': {
+    'uz': 'Xarita saqlanmadi. Rulon chiqqan bosqichni aniqlab bo‘lmadi. Shu bosqichning ulanishlarini tekshiring.',
+    'en': 'Map not saved. The stage that produced the roll could not be identified. Check its connections.',
+    'ru': 'Карта не сохранена. Не удалось определить этап выпуска рулона. Проверьте его связи.',
+    'ur': 'نقشہ محفوظ نہیں ہوا۔ جس مرحلے پر رول تیار ہوا تھا اس کی شناخت نہیں ہو سکی۔ اس کے رابطے چیک کریں۔',
+  },
+  'admin.production.save.wip_route_destination_unresolved': {
+    'uz': 'Xarita saqlanmadi. Rulonning keyingi bosqichiga ulanishni tekshiring. Ishlovdagi rulon o‘z bosqichida qolishi kerak.',
+    'en': 'Map not saved. Check the connection to the roll’s next stage. A roll already in use must stay at its assigned stage.',
+    'ru': 'Карта не сохранена. Проверьте связь со следующим этапом рулона. Рулон в обработке должен остаться на своём этапе.',
+    'ur': 'نقشہ محفوظ نہیں ہوا۔ رول کے اگلے مرحلے کا رابطہ چیک کریں۔ زیرِ استعمال رول اپنے مقررہ مرحلے پر رہنا چاہیے۔',
+  },
+  'admin.production.save.wip_route_ambiguous': {
+    'uz': 'Xarita saqlanmadi. Rulonga bir nechta yo‘l mos kelyapti. Zanjirlarni tekshirib, rulon yo‘lini aniqlashtiring.',
+    'en': 'Map not saved. More than one route matches the roll. Check the connections to make its route unambiguous.',
+    'ru': 'Карта не сохранена. Для рулона подходит несколько маршрутов. Проверьте связи и уточните его маршрут.',
+    'ur': 'نقشہ محفوظ نہیں ہوا۔ رول کے لیے ایک سے زیادہ راستے ہیں۔ رابطے چیک کر کے رول کا راستہ واضح کریں۔',
+  },
   'admin.production.freeze': {
     'uz': 'Muzlatish',
     'en': 'Freeze',

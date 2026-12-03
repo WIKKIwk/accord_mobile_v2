@@ -184,9 +184,15 @@ extension _AdminProductionMapTestDefinitionState
       }
       showAdminTopNotice(
         context,
-        error is MobileApiException
-            ? error.message
-            : 'Production map saqlanmadi',
+        switch (error) {
+          MobileApiException(:final code) when const {
+            'wip_route_source_unresolved',
+            'wip_route_destination_unresolved',
+            'wip_route_ambiguous',
+          }.contains(code) => context.l10n.adminText('production.save.$code'),
+          MobileApiException(:final message) => message,
+          _ => 'Production map saqlanmadi',
+        },
         tone: AdminTopNoticeTone.error,
       );
     } finally {
