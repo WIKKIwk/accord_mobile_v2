@@ -134,6 +134,10 @@ class _WasteReceivingScreenState extends State<WasteReceivingScreen> {
           : await _api.configureWasteBin(
               code: existing.code,
               configuration: values.configuration,
+              tareKg: values.tareKg == existing.tareKg ? null : values.tareKg,
+              toleranceKg: values.toleranceKg == existing.toleranceKg
+                  ? null
+                  : values.toleranceKg,
             );
       if (!_current) return;
       saved = bin;

@@ -332,7 +332,7 @@ void main() {
   });
 
   testWidgets(
-      'receiver registers, prints the QR over Bluetooth, and renames a bin',
+      'receiver registers, prints the QR, and updates an empty bin and its weights',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -371,11 +371,11 @@ void main() {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       writes.add((action, body));
       bin = {
+        'tolerance_kg': 0.5,
         ...?bin,
         ...body,
         'code': 'CQ-001',
         'qr_payload': 'ACCORD-WASTE:CQ-001',
-        'tolerance_kg': 0.5,
         'status': 'empty',
         'configured': true,
       }..remove('request_id');
@@ -457,8 +457,16 @@ void main() {
       );
       expect(find.text('Rezka A, Laminatsiya B'), findsOneWidget);
       expect(find.text('Aparatchilarni tanlash'), findsNothing);
+      final tare = find.widgetWithText(TextFormField, 'Bo‘sh quti vazni (kg)');
+      final tolerance =
+          find.widgetWithText(TextFormField, 'Ruxsat etilgan farq (kg)');
+      expect(
+          double.parse(tester.widget<TextFormField>(tare).controller!.text), 5);
+      expect(tester.widget<TextFormField>(tolerance).controller!.text, '0.5');
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Quti nomi'), 'Umumiy quti');
+      await tester.enterText(tare, '6,25');
+      await tester.enterText(tolerance, '0');
       await tap(find.text('Saqlash'));
       expect(writes.last.$1, 'configure');
       expect(
@@ -467,10 +475,11 @@ void main() {
             ...writes.first.$2,
             'code': 'CQ-001',
             'name': 'Umumiy quti',
-          }
-            ..remove('tare_kg')
-            ..remove('request_id'));
+            'tare_kg': 6.25,
+            'tolerance_kg': 0,
+          }..remove('request_id'));
       expect(find.text('Umumiy quti · CQ-001'), findsWidgets);
+      expect(find.text('Bo‘sh · Tara 6.25 kg'), findsOneWidget);
       await tap(find.text('QR'));
       await tap(find.text('Chop etish'));
       await tap(find.text('Printer A'));

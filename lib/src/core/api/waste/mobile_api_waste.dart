@@ -277,9 +277,13 @@ extension MobileApiWaste on MobileApi {
   Future<WasteBin> configureWasteBin({
     required String code,
     required WasteBinConfiguration configuration,
+    double? tareKg,
+    double? toleranceKg,
   }) =>
       _wasteBinMutation('configure', {
         'code': wasteBinCode(code),
+        if (tareKg != null) 'tare_kg': tareKg,
+        if (toleranceKg != null) 'tolerance_kg': toleranceKg,
         ...configuration.toJson(),
       });
 

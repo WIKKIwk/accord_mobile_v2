@@ -46,8 +46,9 @@ class _WasteBinConfigurationDialogState
     extends State<WasteBinConfigurationDialog> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.bin?.name);
-  final _tare = TextEditingController();
-  final _tolerance = TextEditingController();
+  late final _tare = TextEditingController(text: widget.bin?.tareKg.toString());
+  late final _tolerance =
+      TextEditingController(text: widget.bin?.toleranceKg.toString());
   late final _apparatusNames = {
     for (final option in widget.options.apparatuses) option.id: option.name,
   };
@@ -87,7 +88,7 @@ class _WasteBinConfigurationDialogState
     Navigator.pop(
       context,
       WasteBinFormResult(
-        tareKg: widget.bin?.tareKg ?? wasteKgInput(_tare.text)!,
+        tareKg: wasteKgInput(_tare.text)!,
         toleranceKg: wasteKgInput(_tolerance.text),
         configuration: WasteBinConfiguration(
           name: _name.text,
@@ -146,12 +147,11 @@ class _WasteBinConfigurationDialogState
                   ),
                 ),
               ],
-              if (isNew) ...[
-                const SizedBox(height: 12),
-                _kgField(_tare, 'Bo‘sh quti vazni (kg)', required: true),
-                const SizedBox(height: 12),
-                _kgField(_tolerance, 'Ruxsat etilgan farq (kg)'),
-              ],
+              const SizedBox(height: 12),
+              _kgField(_tare, 'Bo‘sh quti vazni (kg)', required: true),
+              const SizedBox(height: 12),
+              _kgField(_tolerance, 'Ruxsat etilgan farq (kg)',
+                  required: !isNew),
               const SizedBox(height: 16),
               _apparatusField(),
               if (_needsApparatus) ...[
