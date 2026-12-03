@@ -326,6 +326,7 @@ extension _AdminProductionMapTestDefinitionState
                   [context?.orderCode ?? '', savedMap?.code ?? '']),
       orderNumber: widget.templateOnly ? '' : normalizedOrderNumber,
       customerName: savedMap?.customerName ?? '',
+      imageId: savedMap?.imageId ?? '',
       // Re-saving an opened zakaz must keep its pechat constraints.
       rollCount: context?.rollCount ?? savedMap?.rollCount,
       widthMm: context?.widthMm ?? savedMap?.widthMm,

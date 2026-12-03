@@ -268,6 +268,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
       title: 'Locked editor order',
       orderNumber: '4321',
       customerName: 'Locked customer',
+      imageId: 'existing-order-image',
       orderKg: 125,
       baseLength: 840,
       nodes: [
@@ -439,6 +440,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
       420,
     );
     expect(saved.map.customerName, 'Locked customer');
+    expect(saved.map.imageId, 'existing-order-image');
     expect(saved.map.orderKg, 125);
     expect(saved.map.baseLength, 840);
 
