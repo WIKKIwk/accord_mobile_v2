@@ -112,7 +112,10 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
     );
   }
 
-  Future<ProductionMapSaved> adminProductionMap(String id) async {
+  Future<ProductionMapSaved> adminProductionMap(
+    String id, {
+    bool forEdit = false,
+  }) async {
     final normalized = id.trim();
     if (await TestModeController.instance.isEnabled()) {
       return _testModeProductionMaps.firstWhere(
@@ -127,7 +130,10 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
       () => _get(
         Uri.parse(
           '${MobileApi.baseUrl}/v1/mobile/admin/production-maps',
-        ).replace(queryParameters: {'id': normalized}),
+        ).replace(queryParameters: {
+          'id': normalized,
+          if (forEdit) 'edit': 'true',
+        }),
         headers: _headers(requireToken()),
       ),
     );
@@ -141,8 +147,9 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
   }
 
   Future<ProductionMapSaved> adminSaveProductionMap(
-    ProductionMapDefinition map,
-  ) async {
+    ProductionMapDefinition map, {
+    String? expectedRevision,
+  }) async {
     _requireCanonicalProductionMapApparatusIds(map);
     if (await TestModeController.instance.isEnabled()) {
       final originalMapId = map.id.trim();
@@ -182,9 +189,15 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
       _testModeProductionMaps.insert(0, saved);
       return saved;
     }
+    final uri =
+        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/production-maps');
     final response = await _sendAuthorized(
       () => _put(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/production-maps'),
+        expectedRevision == null
+            ? uri
+            : uri.replace(
+                queryParameters: {'expected_revision': expectedRevision},
+              ),
         headers: _headers(requireToken())
           ..['Content-Type'] = 'application/json',
         body: jsonEncode(map.toJson()),

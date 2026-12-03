@@ -469,6 +469,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
       'wip_route_source_unresolved',
       'wip_route_destination_unresolved',
       'wip_route_ambiguous',
+      'production_map_edit_conflict',
     ];
     final submittedMaps = <String>[];
     await http.runWithClient(() async {
@@ -481,14 +482,22 @@ void _registeradmin_production_map_test_screen_testCases22() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(savedMap: map, lockedNodeIds: const {'apparatus'}),
+        home: AdminProductionMapTestScreen(
+          savedMap: map,
+          lockedNodeIds: const {'apparatus'},
+          editRevision: 'opened-revision',
+        ),
       ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('production-map-save')));
+      await tester.pumpAndSettle();
+      dismissAdminTopNotice();
       await tester.pumpAndSettle();
       for (final code in errors) {
         await tester.tap(find.byKey(const ValueKey('production-map-save')));
         await tester.pumpAndSettle();
         final message = l10n.adminText('production.save.$code');
-        expect(message, startsWith('Xarita saqlanmadi.'));
+        expect(message, isNot('production.save.$code'));
         expect(find.text(message), findsOneWidget);
         dismissAdminTopNotice();
         await tester.pumpAndSettle();
@@ -499,11 +508,26 @@ void _registeradmin_production_map_test_screen_testCases22() {
       }
       expect(request.method, 'PUT');
       expect(request.url.path, '/v1/mobile/admin/production-maps');
-      final code = errors[submittedMaps.length];
+      final index = submittedMaps.length;
       submittedMaps.add(request.body);
-      return http.Response(jsonEncode({'error': code}), 400);
+      expect(
+        request.url.queryParameters['expected_revision'],
+        index == 0 ? 'opened-revision' : 'saved-revision',
+      );
+      if (index == 0) {
+        return http.Response(jsonEncode({
+          'map': map.toJson(),
+          'program': {'map_id': map.id, 'product_code': map.productCode},
+          'edit_revision': 'saved-revision',
+        }), 200);
+      }
+      final code = errors[index - 1];
+      return http.Response(
+        jsonEncode({'error': code}),
+        code == 'production_map_edit_conflict' ? 409 : 400,
+      );
     }));
-    expect(submittedMaps, hasLength(errors.length));
+    expect(submittedMaps, hasLength(errors.length + 1));
     expect(submittedMaps.toSet(), hasLength(1));
   });
 }

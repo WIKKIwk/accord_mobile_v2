@@ -2520,20 +2520,22 @@ class _AdminProductionMapOrdersScreenState
   ) async {
     final orderId = selectedOrder.map.id.trim();
     try {
-      final result = await Future.wait<Object>([
-        MobileApi.instance.adminProductionMap(orderId),
-        MobileApi.instance.adminProductionMapQueueSnapshot(),
-      ]);
+      final order =
+          await MobileApi.instance.adminProductionMap(orderId, forEdit: true);
       if (!mounted) {
         return;
       }
-      final order = result[0] as ProductionMapSaved;
-      final snapshot = result[1] as AdminApparatusQueueSnapshot;
       final map = order.map;
-      final lockedNodeIds = productionMapLockedNodeIds(
-        map: map,
-        queueStatesByApparatus: snapshot.queueStates,
-      );
+      final lockedNodeIds = order.lockedNodeIds ??
+          productionMapLockedNodeIds(
+            map: map,
+            queueStatesByApparatus:
+                (await MobileApi.instance.adminProductionMapQueueSnapshot())
+                    .queueStates,
+          );
+      if (!mounted) {
+        return;
+      }
       await Navigator.of(context).pushNamed(
         AppRoutes.adminProductionMapTest,
         arguments: ProductionMapTestArgs(
@@ -2548,6 +2550,7 @@ class _AdminProductionMapOrdersScreenState
           ),
           savedMap: map,
           lockedNodeIds: lockedNodeIds,
+          editRevision: order.editRevision,
         ),
       );
       if (mounted) {

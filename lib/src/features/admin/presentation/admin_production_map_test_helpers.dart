@@ -12,6 +12,7 @@ class ProductionMapTestArgs {
     this.readOnly = false,
     this.templateOnly = false,
     this.lockedNodeIds = const {},
+    this.editRevision,
   });
 
   final ProductionMapOrderContext? orderContext;
@@ -19,6 +20,7 @@ class ProductionMapTestArgs {
   final bool readOnly;
   final bool templateOnly;
   final Set<String> lockedNodeIds;
+  final String? editRevision;
 }
 
 class ProductionMapOrderContext {

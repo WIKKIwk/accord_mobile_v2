@@ -51,6 +51,7 @@ class AdminProductionMapTestScreen extends StatefulWidget {
     this.readOnly = false,
     this.templateOnly = false,
     this.lockedNodeIds = const {},
+    this.editRevision,
   });
 
   final ProductionMapOrderContext? orderContext;
@@ -58,6 +59,7 @@ class AdminProductionMapTestScreen extends StatefulWidget {
   final bool readOnly;
   final bool templateOnly;
   final Set<String> lockedNodeIds;
+  final String? editRevision;
 
   @override
   State<AdminProductionMapTestScreen> createState() =>
@@ -79,6 +81,7 @@ class _AdminProductionMapTestScreenState
   late final List<ProductionMapNode> nodes;
   late final List<ProductionMapEdge> edges;
   late final Set<String> _lockedNodeIds;
+  String? _editRevision;
 
   int _nextNodeIndex = 1;
   String? _connectingFromNodeID;
@@ -97,6 +100,7 @@ class _AdminProductionMapTestScreenState
   void initState() {
     super.initState();
     final savedMap = widget.savedMap;
+    _editRevision = widget.editRevision;
     _lockedNodeIds = Set<String>.unmodifiable(
       widget.lockedNodeIds
           .map((nodeId) => nodeId.trim())

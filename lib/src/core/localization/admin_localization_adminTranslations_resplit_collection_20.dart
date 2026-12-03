@@ -84,6 +84,12 @@ const _admin_localization_adminTranslations_resplitPart20 = {
     'en': 'Could not open the production map',
     'ru': 'Не удалось открыть производственную карту',
   },
+  'admin.production.save.production_map_edit_conflict': {
+    'uz': 'Xarita bu oynani ochganingizdan keyin o‘zgargan. Joriy xaritani qayta oching va o‘zgarishlaringizni qayta kiriting.',
+    'en': 'The map changed after you opened it. Open the current map and apply your changes again.',
+    'ru': 'Карта изменилась после открытия. Откройте актуальную карту и внесите свои изменения заново.',
+    'ur': 'آپ کے کھولنے کے بعد نقشہ بدل گیا ہے۔ موجودہ نقشہ کھولیں اور اپنی تبدیلیاں دوبارہ کریں۔',
+  },
   'admin.production.save.wip_route_source_unresolved': {
     'uz': 'Xarita saqlanmadi. Rulon chiqqan bosqichni aniqlab bo‘lmadi. Shu bosqichning ulanishlarini tekshiring.',
     'en': 'Map not saved. The stage that produced the roll could not be identified. Check its connections.',

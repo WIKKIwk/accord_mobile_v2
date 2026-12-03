@@ -164,10 +164,12 @@ extension _AdminProductionMapTestDefinitionState
       } else {
         final saved = await MobileApi.instance.adminSaveProductionMap(
           definition,
+          expectedRevision: _editRevision,
         );
         if (!mounted || !templateStore.isCurrentScope(templateScope)) {
           return;
         }
+        _editRevision = saved.editRevision ?? _editRevision;
         if (_orderMode) {
           _savedOrderMapId = saved.map.id.trim();
           _orderNumber = saved.map.orderNumber.trim();
@@ -189,6 +191,7 @@ extension _AdminProductionMapTestDefinitionState
             'wip_route_source_unresolved',
             'wip_route_destination_unresolved',
             'wip_route_ambiguous',
+            'production_map_edit_conflict',
           }.contains(code) => context.l10n.adminText('production.save.$code'),
           MobileApiException(:final message) => message,
           _ => 'Production map saqlanmadi',

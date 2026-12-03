@@ -318,6 +318,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
           readOnly: args?.readOnly ?? false,
           templateOnly: args?.templateOnly ?? false,
           lockedNodeIds: args?.lockedNodeIds ?? const {},
+          editRevision: args?.editRevision,
         ),
       );
     case AppRoutes.adminProductionMapOrders:
