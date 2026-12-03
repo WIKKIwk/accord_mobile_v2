@@ -350,7 +350,9 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
     return CalculateOrderTemplate(
       products: _activeProducts,
       combo: _multipleProducts ? _combo : null,
-      productionOptions: _productionOptions,
+      productionOptions: widget.openedOrder == null
+          ? _productionOptions
+          : widget.openedOrder!.template.productionOptions,
       id: _templateId,
       code: _orderCode,
       name: _resolvedOrderName(),
@@ -363,7 +365,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       customer: _customer.text.trim(),
       itemCode: _activeItemCode,
       product: _resolvedOrderName(),
-      status: _orderType.trim(),
+      status: widget.openedOrder?.template.status ?? _orderType.trim(),
       materialDisplay: '',
       color: _color.text.trim(),
       imageId: _imageId,

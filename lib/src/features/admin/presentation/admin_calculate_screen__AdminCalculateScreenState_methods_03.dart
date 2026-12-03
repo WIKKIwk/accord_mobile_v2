@@ -493,7 +493,7 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
       ),
       _PickerInput(
         label: l10n.adminText('calculate.order_type_input'),
-        enabled: !_orderEditDimensionsLocked,
+        enabled: widget.openedOrder == null,
         value: _calculateOrderTypeDisplay(_orderType),
         dense: true,
         height: _calculateFieldHeight,
@@ -501,7 +501,7 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
       ),
       _PickerInput(
         label: l10n.adminText('calculate.production_type_input'),
-        enabled: !_orderEditDimensionsLocked,
+        enabled: widget.openedOrder == null,
         value: _isFlexo ? 'Flexo' : 'Temir',
         dense: true,
         height: _calculateFieldHeight,

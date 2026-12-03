@@ -237,6 +237,9 @@ void _registerOpenedOrderEditTests() {
       await tester.tap(save);
       await tester.pumpAndSettle();
 
+      expect(saved, isNotNull);
+      expect(saved!.containsKey('production_options'), isFalse);
+      expect(saved!['status'], template.status);
       expect(saved?['layers'], [
         {
           'material_id': 'builtin-opp',
