@@ -101,6 +101,7 @@ class AdminApparatusQueueSnapshot {
     this.frozenOrdersByApparatus = const {},
     this.maps = const [],
     this.calculationTemplates = const {},
+    this.preparationMaterialLayers = const [],
     this.projection = '',
     this.workerListRows = const {},
     this.workerDisplayStates = const {},
@@ -148,6 +149,8 @@ class AdminApparatusQueueSnapshot {
   /// Full, scoped order details may carry a calculation fallback for older maps.
   /// Compact list rows never populate this field.
   final Map<String, CalculateOrderTemplate> calculationTemplates;
+
+  final List<PreparationOrderMaterialLayer> preparationMaterialLayers;
 
   /// Monotonic snapshot revision (`rev`). Null on legacy backends.
   final int? revision;

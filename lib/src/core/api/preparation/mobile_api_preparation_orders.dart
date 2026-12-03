@@ -1,5 +1,25 @@
 part of '../mobile_api.dart';
 
+typedef PreparationOrderMaterialLayer = ({String materialName, int? micron});
+
+List<PreparationOrderMaterialLayer> _parsePreparationOrderMaterialLayers(
+  Object? raw,
+) {
+  if (raw is! List) return const [];
+  return [
+    for (final item in raw)
+      if (item case {'material_name': final String name}
+          when name.trim().isNotEmpty)
+        (
+          materialName: name.trim(),
+          micron: switch (item['micron']) {
+            final int value when value > 0 => value,
+            _ => null,
+          },
+        ),
+  ];
+}
+
 /// Display labels only. A row is never a complete production map or authority
 /// for an order operation; the sheet obtains a fresh, scoped detail instead.
 class PreparationOrderListRow {

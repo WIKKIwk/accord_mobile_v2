@@ -48,6 +48,7 @@ class _OrdersApi {
   String titlePrefix = 'Master product';
   Map<String, dynamic>? detailCombo;
   List<Map<String, dynamic>>? detailProducts;
+  List<Map<String, dynamic>>? detailMaterialLayers;
 
   Map<String, dynamic> row(int number) => {
         'id': 'zakaz-$number',
@@ -84,6 +85,8 @@ class _OrdersApi {
         'epoch': 'preparation-orders-test',
         'rev': 7,
         'scope': 'master-detail|$id',
+        if (detailMaterialLayers != null)
+          'preparation_material_layers': detailMaterialLayers,
         'maps': [
           {
             'map': {
@@ -551,7 +554,12 @@ void main() {
 
   testWidgets('master opens sheet before fetching only the tapped order detail',
       (tester) async {
-    final api = _OrdersApi()..pendingDetail = Completer<http.Response>();
+    final api = _OrdersApi()
+      ..pendingDetail = Completer<http.Response>()
+      ..detailMaterialLayers = [
+        {'material_name': 'CPP', 'micron': 12},
+        {'material_name': 'MPC', 'micron': 14},
+      ];
     AppSession.instance.profile = AppSession.instance.profile!.copyWith(
       capabilities: const ['preparation.access', 'gscale.print'],
     );
@@ -570,7 +578,19 @@ void main() {
       api.pendingDetail = null;
       await tester.pumpAndSettle();
       expect(find.textContaining('Full master product 1'), findsOneWidget);
-      expect(find.text('120 kg'), findsOneWidget);
+      final width = find.text('384 mm');
+      final materials = find.text('1. CPP — 12 mikron\n2. MPC — 14 mikron');
+      final length = find.text('1000 m');
+      expect(width, findsOneWidget);
+      expect(materials, findsOneWidget);
+      expect(length, findsOneWidget);
+      expect(
+          tester.getTopLeft(width).dy, lessThan(tester.getTopLeft(materials).dy));
+      expect(
+          tester.getTopLeft(materials).dy, lessThan(tester.getTopLeft(length).dy));
+      expect(find.text('120 kg'), findsNothing);
+      expect(find.text('Val'), findsNothing);
+      expect(find.text('Taraf'), findsNothing);
       expect(find.text('Shnek formulalar'), findsOneWidget);
       final formulaCard = find.byKey(const ValueKey('tayyorlov-formula-button'));
       final receiptButton = find.widgetWithText(FilledButton, 'Homashyo kirimi');
@@ -592,6 +612,7 @@ void main() {
           api.requests.where((request) =>
               request.url.path.endsWith('/sequence') ||
               request.url.path.endsWith('/preparation/snapshot') ||
+              request.url.path.endsWith('/preparation/order-materials') ||
               request.url.path.endsWith('/admin/apparatus') ||
               request.url.path.contains('/qolip/') ||
               request.url.path.contains('/raw-material-') ||
@@ -624,7 +645,7 @@ void main() {
       await tester.tap(find.text('Master product 1'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Full master product 1'), findsOneWidget);
-      expect(find.text('120 kg'), findsOneWidget);
+      expect(find.text('1000 m'), findsOneWidget);
       expect(find.byKey(const ValueKey('production-order-combo:zakaz-1')),
           findsNothing);
       expect(find.byKey(const ValueKey('production-order-combo-toggle')),

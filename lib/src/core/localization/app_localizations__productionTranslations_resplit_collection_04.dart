@@ -457,6 +457,21 @@ const _app_localizations_declarations__productionTranslations_resplitPart04 = {
     'en': 'Material width',
     'ru': 'Ширина сырья',
   },
+  'worker.summary.preparation_width': {
+    'uz': 'O‘lcham',
+    'en': 'Width',
+    'ru': 'Ширина',
+  },
+  'worker.summary.preparation_meters': {
+    'uz': 'Metr',
+    'en': 'Length',
+    'ru': 'Метраж',
+  },
+  'worker.summary.preparation_meters_value': {
+    'uz': '{value} m',
+    'en': '{value} m',
+    'ru': '{value} м',
+  },
   'worker.summary.frame_count': {
     'uz': 'Kadr soni',
     'en': 'Frame count',

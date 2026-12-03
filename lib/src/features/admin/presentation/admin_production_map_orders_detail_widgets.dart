@@ -93,6 +93,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
     required this.onUnlinkMaterial,
     required this.unlinkingMaterialBarcode,
     this.summaryOnlyMode = false,
+    this.preparationMaterialLayers = const [],
     this.onMaterialsLinked,
     this.onWorkerMaterialUsed,
     this.onReceiveMaterial,
@@ -194,6 +195,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
   // "Kutilayotgan buyurtma ko'rsatkichlari" ko'rinadi.
   // Boshqa rollar uchun false bo'lib qoladi — ularga ta'sir qilmaydi.
   final bool summaryOnlyMode;
+  final List<PreparationOrderMaterialLayer> preparationMaterialLayers;
   final Widget? outputProgress;
   final VoidCallback? onMaterialsLinked;
   final ValueChanged<String>? onWorkerMaterialUsed;
@@ -658,6 +660,8 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                     workerMode: workerMode,
                     baseMetraj: baseMetraj,
                     orderKg: orderKg,
+                    preparationMaterialLayers:
+                        summaryOnlyMode ? preparationMaterialLayers : null,
                     expanded: !detailPending && summaryExpanded,
                     onToggleExpanded: onToggleSummaryExpanded,
                   ),
@@ -1199,6 +1203,7 @@ class _OrderSummaryCard extends StatelessWidget {
     required this.workerMode,
     this.baseMetraj,
     this.orderKg,
+    this.preparationMaterialLayers,
     required this.expanded,
     required this.onToggleExpanded,
   });
@@ -1207,17 +1212,13 @@ class _OrderSummaryCard extends StatelessWidget {
   final bool workerMode;
   final double? baseMetraj;
   final double? orderKg;
+  final List<PreparationOrderMaterialLayer>? preparationMaterialLayers;
   final bool expanded;
   final VoidCallback onToggleExpanded;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+  List<Widget> _standardRows(
+      BuildContext context, bool showCalculationDetails, int? plannedMeters) {
     final rows = <Widget>[];
-    final showCalculationDetails = !workerMode &&
-        AppSession.instance.profile?.isAdminOrBrigader == true;
-    final plannedMeters = _workerOrderPlannedMeters(baseMetraj ?? map.baseLength);
     if (!showCalculationDetails && plannedMeters != null) {
       rows.add(_orderSummaryLengthRow(context, plannedMeters));
     }
@@ -1266,6 +1267,61 @@ class _OrderSummaryCard extends StatelessWidget {
         ),
       );
     }
+    return rows;
+  }
+
+  List<Widget> _preparationRows(BuildContext context,
+      List<PreparationOrderMaterialLayer> layers, int? plannedMeters) {
+    final l10n = context.l10n;
+    final widthMm = map.widthMm;
+    final materials = <String>[];
+    for (final (index, layer) in layers.indexed) {
+      final prefix = layers.length > 1 ? '${index + 1}. ' : '';
+      final micron = layer.micron;
+      final thickness = micron == null
+          ? ''
+          : ' — ${l10n.productionText('worker.summary.micron_value', values: {
+              'value': micron.toString(),
+            })}';
+      materials.add('$prefix${layer.materialName}$thickness');
+    }
+    return [
+      AppInfoRow(
+        label: l10n.productionText('worker.summary.preparation_width'),
+        value: widthMm != null && widthMm > 0
+            ? l10n.adminText('training.width_value',
+                values: {'value': formatRawQuantity(widthMm)})
+            : '',
+        icon: Icons.view_column_outlined,
+      ),
+      AppInfoRow(
+        label: l10n.adminText('label.raw_material'),
+        value: materials.join('\n'),
+        icon: Icons.layers_outlined,
+      ),
+      AppInfoRow(
+        label: l10n.productionText('worker.summary.preparation_meters'),
+        value: plannedMeters == null
+            ? ''
+            : l10n.productionText('worker.summary.preparation_meters_value',
+                values: {'value': plannedMeters.toString()}),
+        icon: Icons.straighten_rounded,
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final layers = preparationMaterialLayers;
+    final showCalculationDetails = layers == null &&
+        !workerMode &&
+        AppSession.instance.profile?.isAdminOrBrigader == true;
+    final plannedMeters = _workerOrderPlannedMeters(baseMetraj ?? map.baseLength);
+    final rows = layers == null
+        ? _standardRows(context, showCalculationDetails, plannedMeters)
+        : _preparationRows(context, layers, plannedMeters);
     if (!detailPending && rows.isEmpty && !showCalculationDetails) {
       return const SizedBox.shrink();
     }

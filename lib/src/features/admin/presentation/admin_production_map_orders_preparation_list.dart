@@ -457,6 +457,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
                 onRetryDetail: retry,
                 baseMetraj: baseMetraj ?? saved.map.baseLength,
                 orderKg: orderKg ?? saved.map.orderKg,
+                preparationMaterialLayers:
+                    detail?.preparationMaterialLayers ?? const [],
                 customerName:
                     detail?.orderCustomers[row.id] ?? row.customerName,
                 queueStatesByApparatus: detail?.queueStates ?? const {},
