@@ -207,7 +207,8 @@ class _MapNodeVisualState extends State<_MapNodeVisual> {
                       color: mutedForeground,
                     ),
                   ),
-                ] else if (!widget.readOnly) ...[
+                ],
+                if (!widget.readOnly) ...[
                   const SizedBox(width: 8),
                   GestureDetector(
                     key: ValueKey(

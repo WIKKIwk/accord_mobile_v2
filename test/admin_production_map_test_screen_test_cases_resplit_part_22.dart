@@ -257,7 +257,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
     expect(deleteButton, findsNothing);
   });
 
-  testWidgets('started apparatus node and its incoming edge stay disabled', (
+  testWidgets('admin can rewire the outgoing route of a started apparatus', (
     tester,
   ) async {
     await TestModeController.instance.setEnabled(true);
@@ -279,12 +279,20 @@ void _registeradmin_production_map_test_screen_testCases22() {
           y: 32,
         ),
         ProductionMapNode(
+          id: 'condition',
+          kind: 'condition',
+          title: 'Route condition',
+          formula: ProductionFormula(target: '', expression: 'order_qty > 0'),
+          x: 420,
+          y: 164,
+        ),
+        ProductionMapNode(
           id: 'locked-apparatus',
           kind: 'apparatus',
           title: 'Locked apparatus',
           apparatusId: 'apparatus:test:locked-editor',
           x: 420,
-          y: 164,
+          y: 296,
         ),
         ProductionMapNode(
           id: 'future-apparatus',
@@ -292,18 +300,36 @@ void _registeradmin_production_map_test_screen_testCases22() {
           title: 'Future apparatus',
           apparatusId: 'apparatus:test:future-editor',
           x: 420,
-          y: 296,
+          y: 428,
+        ),
+        ProductionMapNode(
+          id: 'inserted-apparatus',
+          kind: 'apparatus',
+          title: 'Inserted apparatus',
+          apparatusId: 'apparatus:test:inserted-editor',
+          x: 420,
+          y: 560,
         ),
         ProductionMapNode(
           id: 'end',
           kind: 'end',
           title: 'End',
           x: 420,
-          y: 428,
+          y: 692,
         ),
       ],
       edges: [
-        ProductionMapEdge(from: 'start', to: 'locked-apparatus'),
+        ProductionMapEdge(from: 'start', to: 'condition'),
+        ProductionMapEdge(
+          from: 'condition',
+          to: 'locked-apparatus',
+          branch: 'true',
+        ),
+        ProductionMapEdge(
+          from: 'condition',
+          to: 'future-apparatus',
+          branch: 'false',
+        ),
         ProductionMapEdge(
           from: 'locked-apparatus',
           to: 'future-apparatus',
@@ -330,21 +356,19 @@ void _registeradmin_production_map_test_screen_testCases22() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(
-        const ValueKey('production-map-node-connect-locked-apparatus'),
-      ),
-      findsNothing,
-    );
-    expect(
-      find.byKey(
-        const ValueKey('production-map-node-connect-future-apparatus'),
-      ),
-      findsOneWidget,
-    );
+    Future<void> connect(Finder handle, String targetTitle) async {
+      final source = tester.getCenter(handle);
+      final target = tester.getCenter(find.text(targetTitle));
+      await tester.dragFrom(source, target - source);
+      await tester.pumpAndSettle();
+    }
+
+    Finder connector(String nodeId) =>
+        find.byKey(ValueKey('production-map-node-connect-$nodeId'));
+
     final incomingEdge = find.byKey(
       const ValueKey(
-        'production-map-edge-delete-start-locked-apparatus-',
+        'production-map-edge-delete-condition-locked-apparatus-true',
       ),
     );
     final outgoingEdge = find.byKey(
@@ -369,12 +393,47 @@ void _registeradmin_production_map_test_screen_testCases22() {
       isNotNull,
     );
 
+    final conditionCard = find.byWidgetPredicate(
+      (widget) =>
+          widget is Semantics && widget.properties.label == 'Route condition node',
+    );
+    expect(conditionCard, findsOneWidget);
+    expect(
+      find.descendant(
+        of: conditionCard,
+        matching: find.byIcon(Icons.close_rounded),
+      ),
+      findsNothing,
+    );
+    await connect(
+      find.byKey(const ValueKey('production-map-branch-add-true')),
+      'Future apparatus',
+    );
+    await connect(connector('inserted-apparatus'), 'Locked apparatus');
+    await tester.tap(outgoingEdge);
+    await tester.pumpAndSettle();
+    expect(outgoingEdge, findsNothing);
+    await connect(connector('locked-apparatus'), 'Inserted apparatus');
+    await connect(connector('inserted-apparatus'), 'Future apparatus');
+
     await tester.drag(find.text('Locked apparatus'), const Offset(90, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('production-map-save')));
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 2));
+    dismissAdminTopNotice();
+    await tester.pumpAndSettle();
     final saved = await MobileApi.instance.adminProductionMap(map.id);
+    expect(
+      saved.map.edges.map((edge) => (edge.from, edge.to, edge.branch)),
+      unorderedEquals([
+        ('start', 'condition', ''),
+        ('condition', 'locked-apparatus', 'true'),
+        ('condition', 'future-apparatus', 'false'),
+        ('locked-apparatus', 'inserted-apparatus', ''),
+        ('inserted-apparatus', 'future-apparatus', ''),
+        ('future-apparatus', 'end', ''),
+      ]),
+    );
     expect(
       saved.map.nodes.singleWhere((node) => node.id == 'locked-apparatus').x,
       420,

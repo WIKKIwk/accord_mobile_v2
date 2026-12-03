@@ -59,3 +59,19 @@ bool productionMapIncomingEdgeIsLocked(
 ) {
   return lockedNodeIds.contains(edge.to.trim());
 }
+
+bool productionMapCanDeleteNode(
+  ProductionMapNode node,
+  List<ProductionMapEdge> edges,
+  Set<String> lockedNodeIds,
+) {
+  if (node.kind == 'start' ||
+      node.kind == 'end' ||
+      lockedNodeIds.contains(node.id.trim())) {
+    return false;
+  }
+  return lockedNodeIds.isEmpty ||
+      !edges.any((edge) =>
+          edge.from == node.id &&
+          productionMapIncomingEdgeIsLocked(edge, lockedNodeIds));
+}

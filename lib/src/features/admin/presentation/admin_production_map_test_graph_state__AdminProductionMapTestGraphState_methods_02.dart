@@ -325,7 +325,7 @@ extension __AdminProductionMapTestGraphStateAstPart02
 
   void _deleteNode(int index) {
     final node = nodes[index];
-    if (_isNodeLocked(node.id) || node.kind == 'start' || node.kind == 'end') {
+    if (!productionMapCanDeleteNode(node, edges, _lockedNodeIds)) {
       return;
     }
     _updateScreenState(() {

@@ -140,10 +140,11 @@ class _ProductionMapCanvasState extends State<_ProductionMapCanvas> {
                                   }
                                 },
                                 onDelete: widget.readOnly ||
-                                        widget.lockedNodeIds
-                                            .contains(node.id) ||
-                                        node.kind == 'start' ||
-                                        node.kind == 'end'
+                                        !productionMapCanDeleteNode(
+                                          node,
+                                          widget.edges,
+                                          widget.lockedNodeIds,
+                                        )
                                     ? null
                                     : () => widget.onNodeDelete(node),
                                 onConnectionDragStart: (globalPosition) {

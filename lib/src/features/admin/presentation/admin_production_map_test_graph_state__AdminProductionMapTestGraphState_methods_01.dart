@@ -320,7 +320,7 @@ extension __AdminProductionMapTestGraphStateAstPart01
   }
 
   void _startConnection(String nodeID, [String branch = '']) {
-    if (_isNodeLocked(nodeID)) {
+    if (widget.readOnly) {
       return;
     }
     _updateScreenState(() {
@@ -348,16 +348,13 @@ extension __AdminProductionMapTestGraphStateAstPart01
         return;
       }
       final target = _nodeAt(canvasPosition, exceptID: fromID);
-      if (target == null) {
+      if (target == null || _isNodeLocked(target.id)) {
         return;
       }
       final source = nodes.firstWhere(
         (node) => node.id == fromID,
         orElse: () => target,
       );
-      if (_isNodeLocked(source.id) || _isNodeLocked(target.id)) {
-        return;
-      }
       if (!_canCreateEdge(source, target)) {
         return;
       }
@@ -369,11 +366,13 @@ extension __AdminProductionMapTestGraphStateAstPart01
       );
       if (!exists) {
         if (branchKey.isNotEmpty) {
-          edges.removeWhere(
-            (edge) =>
-                edge.from == fromID &&
-                edge.branch.trim().toLowerCase() == branchKey,
-          );
+          bool sameBranch(ProductionMapEdge edge) =>
+              edge.from == fromID &&
+              edge.branch.trim().toLowerCase() == branchKey;
+          if (edges.any((edge) => sameBranch(edge) && _isNodeLocked(edge.to))) {
+            return;
+          }
+          edges.removeWhere(sameBranch);
         }
         edges.add(
           ProductionMapEdge(from: fromID, to: target.id, branch: branchKey),
