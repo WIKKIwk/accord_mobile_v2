@@ -17,7 +17,9 @@ class CuttingLimits {
         !maxM.isFinite ||
         minM <= 0 ||
         maxM < minM ||
-        !(maxM * 1000).isFinite) return null;
+        !(maxM * 1000).isFinite) {
+      return null;
+    }
     double extra = 0;
     for (final rule in settings?['width_rules'] as List? ?? const []) {
       if (rule
@@ -115,8 +117,9 @@ Map<String, int> fillCuttingLanes(List<CutOrder> orders, CuttingLimits limits,
     free -= extra * width;
     final group = groups[width]!;
     if (group.length == 1) {
-      if (count > 0)
+      if (count > 0) {
         counts.update(group.first.id, (n) => n + count, ifAbsent: () => count);
+      }
       continue;
     }
     for (var lane = 0; lane < count; lane++) {
@@ -132,6 +135,8 @@ Map<String, int> fillCuttingLanes(List<CutOrder> orders, CuttingLimits limits,
   return counts;
 }
 
+enum _CutPriority { width, largestOrder, proportional }
+
 /// Compare complete schedules: a very full first pattern can leave a short
 /// order's partners with a long, narrow tail. Each pass exhausts at least one
 /// order and replans only the remaining linear demand.
@@ -144,15 +149,31 @@ List<CuttingRun> planCuttingRuns(List<CutOrder> orders, CuttingLimits limits) {
           o.width > 0 &&
           o.width + limits.extra <= limits.maximum)
       .toList();
-  List<CuttingRun> schedule({required bool anchorDemand}) {
+  List<CuttingRun> schedule(_CutPriority priority) {
     var remaining = eligible;
     final runs = <CuttingRun>[];
     while (remaining.isNotEmpty) {
       final pinned = <String, int>{};
-      if (anchorDemand) {
+      if (priority == _CutPriority.largestOrder) {
         final main = remaining
             .reduce((a, b) => a.metres * a.width >= b.metres * b.width ? a : b);
         pinned[main.id] = 1;
+      } else if (priority == _CutPriority.proportional) {
+        // Allocate lanes in proportion to remaining linear demand. Orders
+        // with lengths in a 2:1 ratio can finish together in a 2+1 pattern.
+        final usable = limits.maximum - limits.extra;
+        final minimumLength = remaining.fold(
+                0.0, (area, order) => area + order.width * order.metres) /
+            usable;
+        var space = usable;
+        for (final order in remaining) {
+          final count =
+              min(order.metres / minimumLength, space / order.width).floor();
+          if (count > 0) {
+            pinned[order.id] = count;
+            space -= count * order.width;
+          }
+        }
       }
       final lanes = fillCuttingLanes(remaining, limits, pinned: pinned);
       final run = manualCuttingRun(remaining, lanes, limits);
@@ -171,20 +192,28 @@ List<CuttingRun> planCuttingRuns(List<CutOrder> orders, CuttingLimits limits) {
     return runs;
   }
 
-  final byWidth = schedule(anchorDemand: false);
+  final byWidth = schedule(_CutPriority.width);
   if (eligible.length < 2 || byWidth.length <= 1) return byWidth;
-  final byDemand = schedule(anchorDemand: true);
+
   double total(List<CuttingRun> runs) =>
       runs.fold(0.0, (sum, run) => sum + run.metres);
   double trim(List<CuttingRun> runs) => runs.fold(0.0,
       (sum, run) => sum + max(0.0, limits.minimum - run.width) * run.metres);
-  final difference = total(byDemand) - total(byWidth);
-  if (difference.abs() <= 1e-7) {
-    final trimDifference = trim(byDemand) - trim(byWidth);
-    if (trimDifference.abs() <= 1e-7) {
-      return byDemand.length < byWidth.length ? byDemand : byWidth;
+  var best = byWidth;
+  for (final priority in [
+    _CutPriority.proportional,
+    _CutPriority.largestOrder
+  ]) {
+    final candidate = schedule(priority);
+    final lengthDifference = total(candidate) - total(best);
+    final trimDifference = trim(candidate) - trim(best);
+    if (lengthDifference < -1e-7 ||
+        (lengthDifference.abs() <= 1e-7 &&
+            (trimDifference < -1e-7 ||
+                (trimDifference.abs() <= 1e-7 &&
+                    candidate.length < best.length)))) {
+      best = candidate;
     }
-    return trimDifference < 0 ? byDemand : byWidth;
   }
-  return difference < 0 ? byDemand : byWidth;
+  return best;
 }

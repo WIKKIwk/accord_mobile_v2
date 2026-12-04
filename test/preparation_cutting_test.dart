@@ -54,6 +54,17 @@ void main() {
         isEmpty);
   });
 
+  test(
+      'finishes compatible orders together when a width-only tie takes two setups',
+      () {
+    final runs = planCuttingRuns([
+      (id: 'A', width: 500.0, metres: 1000.0),
+      (id: 'B', width: 250.0, metres: 2000.0),
+    ], const CuttingLimits(1000, 1000));
+    expect(runs.single.lanes, {'A': 1, 'B': 2});
+    expect(runs.single.metres, 1000);
+  });
+
   test('complete plans respect fractional widths and every order demand', () {
     final random = Random(31);
     for (var trial = 0; trial < 60; trial++) {
