@@ -1,0 +1,80 @@
+import 'dart:math';
+
+import 'package:accord_mobile_v2/src/features/preparation/logic/preparation_cutting.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const limits = CuttingLimits(2400, 2520);
+  const a = (id: 'A', width: 795.0, metres: 66000.0);
+  test('two adjacent lanes deliver the order with half the parent length', () {
+    final run = manualCuttingRun([a], {'A': 2}, limits);
+    expect(run.metres, 33000);
+    expect(run.output('A'), 66000);
+    expect(run.width, 1590);
+  });
+
+  test('combines orders and stops at the first exhausted lane', () {
+    const b = (id: 'B', width: 900.0, metres: 20000.0);
+    final runs = planCuttingRuns([a, b], limits);
+    expect(runs.first.lanes, {'A': 2, 'B': 1});
+    expect(runs.first.width, 2490);
+    expect(runs.first.metres, 20000);
+    expect(runs.last.lanes, {'A': 3});
+    expect(runs.last.output('A'), closeTo(26000, 1e-7));
+    expect(limits.minimum - runs.last.width, 15);
+  });
+
+  test('retains pinned lanes and can fill the gap with two smaller orders', () {
+    final orders = [
+      a,
+      (id: 'B', width: 500.0, metres: 33000.0),
+      (id: 'C', width: 400.0, metres: 33000.0)
+    ];
+    expect(fillCuttingLanes(orders, limits, pinned: {'A': 2}),
+        {'A': 2, 'B': 1, 'C': 1});
+    expect(
+        manualCuttingRun(orders, {'A': 4}, limits).width - limits.maximum, 660);
+  });
+
+  test('micron allowance is reserved once per parent and uses the saved range',
+      () {
+    final limits = CuttingLimits.fromSettings({
+      'mouth_width_min_m': 2.4,
+      'mouth_width_max_m': 2.52,
+      'width_rules': [
+        {'from_micron': 12, 'to_micron': 13, 'extra_mm': 150}
+      ],
+    }, 12)!;
+    final run = planCuttingRuns([a], limits).single;
+    expect(run.lanes, {'A': 2});
+    expect(run.width, 1740);
+    expect(run.metres, 33000);
+    expect(CuttingLimits.fromSettings({'mouth_width_mm': 2520}, 12), isNull);
+    expect(planCuttingRuns([(id: 'big', width: 2400.0, metres: 10.0)], limits),
+        isEmpty);
+  });
+
+  test('complete plans respect fractional widths and every order demand', () {
+    final random = Random(31);
+    for (var trial = 0; trial < 60; trial++) {
+      final orders = [
+        for (var i = 0; i < 5; i++)
+          (
+            id: '$i',
+            width: (20 + random.nextInt(1700)) / 3,
+            metres: 1.0 + random.nextInt(66000)
+          )
+      ];
+      final runs = planCuttingRuns(orders, limits);
+      expect(runs.length, lessThanOrEqualTo(orders.length));
+      for (final run in runs) {
+        expect(run.width, lessThanOrEqualTo(limits.maximum + 1e-8));
+        expect(run.metres, greaterThan(0));
+      }
+      for (final order in orders) {
+        expect(runs.fold(0.0, (sum, run) => sum + run.output(order.id)),
+            closeTo(order.metres, 1e-6));
+      }
+    }
+  });
+}
