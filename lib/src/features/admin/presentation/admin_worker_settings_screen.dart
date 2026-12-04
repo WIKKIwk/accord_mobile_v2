@@ -7,7 +7,10 @@ import '../../../core/session/state/app_session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
+import '../../preparation/models/preparation_models.dart'
+    show newPreparationRequestId;
 import '../../preparation/presentation/preparation_navigation.dart';
+import '../../preparation/presentation/preparation_worker_login_screen.dart';
 
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -35,9 +38,14 @@ part 'admin_worker_settings_screen_models_part_03.dart';
 part 'admin_worker_settings_screen_widgets_part_04.dart';
 part 'admin_worker_settings_screen_widgets_part_05.dart';
 part 'admin_worker_settings_screen_widgets_part_06.dart';
+part 'admin_preparation_teams_tab.dart';
 
 const List<String> adminWorkerLevels = [
   'Brigader',
+  ..._preparationWorkerLevels,
+];
+
+const _preparationWorkerLevels = [
   'Master',
   '1 - darajali',
   '2 - darajali',
@@ -62,8 +70,14 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
 
   late Future<_WorkerSettingsData> _future;
   late TabController _tabController;
-  bool get _rezkaMaster => AppSession.instance.profile?.role == UserRole.rezkaMaster;
+  bool get _rezkaMaster =>
+      AppSession.instance.profile?.role == UserRole.rezkaMaster;
   final _sessionScope = currentSessionReadScope();
+  bool get _currentPreparationSession =>
+      _sessionScope == currentSessionReadScope();
+  late final bool _showPreparationTeams = !widget.preparation &&
+      AppSession.instance.profile?.role == UserRole.admin;
+
   int _workersVersion = 0;
   int _groupsVersion = 0;
   String? _selectedWorkerId;
@@ -73,7 +87,8 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController =
+        TabController(length: _showPreparationTeams ? 3 : 2, vsync: this);
     _future = _load();
   }
 
@@ -90,15 +105,33 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
         drawer: const PreparationDrawer(
           selectedRouteName: AppRoutes.preparationWorkers,
         ),
-        title: context.l10n.adminText('worker.tabs_workers'),
+        title: context.l10n.adminText('worker.preparation_mine'),
         subtitle: '',
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
-        bottom: const PreparationDock(),
+        bottom: ValueListenableBuilder<int>(
+          valueListenable: AppSession.instance.revision,
+          builder: (context, _, __) => FutureBuilder<_WorkerSettingsData>(
+            future: _future,
+            builder: (context, snapshot) => PreparationDock(
+              primaryFabActions: _currentPreparationSession &&
+                      snapshot.connectionState == ConnectionState.done &&
+                      snapshot.hasData
+                  ? [
+                      AdminFabMenuAction(
+                        title: context.l10n.adminText('worker.add'),
+                        icon: Icons.person_add_alt_1_rounded,
+                        onTap: _openWorkerCreateDialog,
+                      ),
+                    ]
+                  : null,
+            ),
+          ),
+        ),
         contentPadding: EdgeInsets.zero,
         child: ListenableBuilder(
           listenable: AppSession.instance.revision,
-          builder: (context, _) => _sessionScope == currentSessionReadScope()
+          builder: (context, _) => _currentPreparationSession
               ? _buildWorkersTab()
               : const SizedBox.shrink(),
         ),
@@ -130,20 +163,24 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
       subtitle: '',
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
-      bottom: AdminDock(
-        activeTab: null,
-        primaryFabActions: [
-          AdminFabMenuAction(
-            title: context.l10n.adminText('worker.add'),
-            icon: Icons.person_add_alt_1_rounded,
-            onTap: _openWorkerCreateDialog,
-          ),
-          AdminFabMenuAction(
-            title: context.l10n.adminText('worker.group_add'),
-            icon: Icons.groups_2_outlined,
-            onTap: _openWorkerGroupCreateDialog,
-          ),
-        ],
+      bottom: ListenableBuilder(
+        listenable: _tabController,
+        builder: (context, _) => AdminDock(
+          showPrimaryFab: _tabController.index != 2,
+          activeTab: null,
+          primaryFabActions: [
+            AdminFabMenuAction(
+              title: context.l10n.adminText('worker.add'),
+              icon: Icons.person_add_alt_1_rounded,
+              onTap: _openWorkerCreateDialog,
+            ),
+            AdminFabMenuAction(
+              title: context.l10n.adminText('worker.group_add'),
+              icon: Icons.groups_2_outlined,
+              onTap: _openWorkerGroupCreateDialog,
+            ),
+          ],
+        ),
       ),
       contentPadding: EdgeInsets.zero,
       child: Column(
@@ -159,6 +196,10 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
                 height: 38,
                 text: context.l10n.adminText('worker.tabs_groups'),
               ),
+              if (_showPreparationTeams)
+                Tab(
+                    height: 38,
+                    text: context.l10n.adminText('worker.preparation_teams')),
             ],
           ),
           Expanded(
@@ -170,6 +211,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
                   workersVersion: _workersVersion,
                   groupsVersion: _groupsVersion,
                 ),
+                if (_showPreparationTeams) const _AdminPreparationTeamsTab(),
               ],
             ),
           ),

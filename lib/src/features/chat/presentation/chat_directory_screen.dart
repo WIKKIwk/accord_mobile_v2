@@ -82,6 +82,7 @@ class _ChatDirectoryScreenState extends State<ChatDirectoryScreen> {
       UserRole.materialTaminotchi =>
         l10n.adminText('users.kind.material_supplier'),
       UserRole.admin => l10n.adminRoleName,
+      UserRole.tayyorlovIshchisi ||
       UserRole.tayyorlovMasteri ||
       UserRole.brigader ||
       UserRole.rezkaMaster ||

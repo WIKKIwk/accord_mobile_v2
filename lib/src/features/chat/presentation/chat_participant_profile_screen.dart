@@ -66,6 +66,7 @@ Widget _buildParticipantProfile(
     UserRole.boyoqchi =>
       AdminWorkerDetailScreen(entry: entry, readOnly: true),
     UserRole.admin ||
+    UserRole.tayyorlovIshchisi ||
     UserRole.werka =>
       _ChatParticipantSummaryProfile(participant: participant),
   };

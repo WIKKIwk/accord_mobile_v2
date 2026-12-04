@@ -136,11 +136,17 @@ class _WorkerSettingsData {
     required this.workers,
     required this.apparatus,
     required this.assignmentsByWorker,
+    this.editableWorkerIds = const {},
+    this.renameableWorkerIds = const {},
+    this.loginWorkerIds = const {},
   });
 
   final List<AdminWorker> workers;
   final List<AdminApparatus> apparatus;
   final Map<String, AdminRoleAssignment> assignmentsByWorker;
+  final Set<String> editableWorkerIds;
+  final Set<String> renameableWorkerIds;
+  final Set<String> loginWorkerIds;
 }
 
 class AdminWorkerSettingsScreen extends StatefulWidget {
@@ -156,11 +162,15 @@ class AdminWorkerSettingsScreen extends StatefulWidget {
 
 class _WorkerCreateDialogCard extends StatefulWidget {
   const _WorkerCreateDialogCard({
+    required this.levels,
+    required this.onCreate,
     required this.onSaved,
     required this.onClose,
   });
 
   final Future<void> Function() onSaved;
+  final Future<void> Function(String name, String level) onCreate;
+  final List<String> levels;
   final VoidCallback onClose;
 
   @override
@@ -170,7 +180,7 @@ class _WorkerCreateDialogCard extends StatefulWidget {
 
 class _WorkerCreateDialogCardState extends State<_WorkerCreateDialogCard> {
   final TextEditingController _nameController = TextEditingController();
-  String _selectedLevel = adminWorkerLevels.first;
+  late String _selectedLevel = widget.levels.first;
   bool _saving = false;
 
   @override
@@ -186,10 +196,7 @@ class _WorkerCreateDialogCardState extends State<_WorkerCreateDialogCard> {
     }
     setState(() => _saving = true);
     try {
-      await MobileApi.instance.adminCreateWorker(
-        name: name,
-        level: _selectedLevel,
-      );
+      await widget.onCreate(name, _selectedLevel);
       await widget.onSaved();
       if (mounted) {
         widget.onClose();
@@ -225,7 +232,7 @@ class _WorkerCreateDialogCardState extends State<_WorkerCreateDialogCard> {
         return M3PickerSheet<String>(
           title: context.l10n.adminText('worker.create_level_title'),
           hintText: context.l10n.adminText('worker.level_search'),
-          items: adminWorkerLevels,
+          items: widget.levels,
           itemTitle: (item) => _workerLevelLabel(item, context.l10n),
           itemSubtitle: (_) => context.l10n.adminText('worker.level_subtitle'),
           matchesQuery: (item, query) =>
@@ -312,11 +319,13 @@ class _WorkerCreateDialogCardState extends State<_WorkerCreateDialogCard> {
 class _WorkerNameEditDialogCard extends StatefulWidget {
   const _WorkerNameEditDialogCard({
     required this.worker,
+    required this.onSaveName,
     required this.onSaved,
     required this.onClose,
   });
 
   final AdminWorker worker;
+  final Future<void> Function(String name) onSaveName;
   final Future<void> Function() onSaved;
   final VoidCallback onClose;
 
@@ -348,10 +357,7 @@ class _WorkerNameEditDialogCardState extends State<_WorkerNameEditDialogCard> {
     }
     setState(() => _saving = true);
     try {
-      await MobileApi.instance.adminUpdateWorkerName(
-        id: widget.worker.id,
-        name: name,
-      );
+      await widget.onSaveName(name);
       await widget.onSaved();
       if (mounted) {
         widget.onClose();

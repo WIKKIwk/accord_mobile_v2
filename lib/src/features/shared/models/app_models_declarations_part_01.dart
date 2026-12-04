@@ -9,6 +9,7 @@ enum UserRole {
   qolipchi,
   boyoqchi,
   tayyorlovMasteri,
+  tayyorlovIshchisi,
   materialTaminotchi,
   admin,
   homashyoRezkachi,
@@ -24,6 +25,7 @@ enum UserRole {
 
 UserRole userRoleFromJson(String? value) {
   final roleValue = (value ?? '').trim().toLowerCase();
+  if (roleValue == 'tayyorlov_ishchisi') return UserRole.tayyorlovIshchisi;
   if (roleValue == 'tayyorlov_masteri') return UserRole.tayyorlovMasteri;
   if (roleValue == 'homashyo_rezkachi') return UserRole.homashyoRezkachi;
   if (roleValue == 'chiqindi_qabulchi') return UserRole.chiqindiQabulchi;
@@ -53,6 +55,7 @@ UserRole userRoleFromJson(String? value) {
 }
 
 String userRoleToJson(UserRole role) {
+  if (role == UserRole.tayyorlovIshchisi) return 'tayyorlov_ishchisi';
   if (role == UserRole.tayyorlovMasteri) return 'tayyorlov_masteri';
   if (role == UserRole.homashyoRezkachi) return 'homashyo_rezkachi';
   if (role == UserRole.chiqindiQabulchi) return 'chiqindi_qabulchi';
@@ -115,6 +118,7 @@ bool canonicalAasxSha256IsValid(String value) {
 }
 
 String userRoleLabel(UserRole role) {
+  if (role == UserRole.tayyorlovIshchisi) return 'Tayyorlov ishchisi';
   if (role == UserRole.tayyorlovMasteri) return 'Tayyorlov masteri';
   if (role == UserRole.homashyoRezkachi) return 'Homashyo rezkachisi';
   if (role == UserRole.chiqindiQabulchi) return 'Chiqindi qabul qiluvchi';

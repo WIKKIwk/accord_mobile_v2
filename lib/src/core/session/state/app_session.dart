@@ -46,6 +46,9 @@ class AppSession {
       return '/';
     }
     final profile = this.profile!;
+    if (profile.role == UserRole.tayyorlovIshchisi) {
+      return '/profile';
+    }
     if (profile.role == UserRole.chiqindiQabulchi &&
         profile.hasCapability('waste.receive')) {
       return '/waste-receiving';

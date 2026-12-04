@@ -186,7 +186,21 @@ extension __AdminWorkerSettingsScreenStateAstPart02
                           workers.length,
                         ),
                         worker: workers[index],
-                        showIdentityActions: !_rezkaMaster && !widget.preparation,
+                        showIdentityActions: widget.preparation
+                            ? (data?.editableWorkerIds
+                                    .contains(workers[index].id) ??
+                                false)
+                            : !_rezkaMaster,
+                        showNameEdit: !widget.preparation ||
+                            (data?.renameableWorkerIds
+                                    .contains(workers[index].id) ??
+                                false),
+                        onOpenProfile: widget.preparation &&
+                                (data?.loginWorkerIds.contains(workers[index].id) ??
+                                    false)
+                            ? () => unawaited(_openPreparationWorkerLogin(workers[index]))
+                            : null,
+                        showDeactivation: !widget.preparation,
                         showApparatusAssignment: !widget.preparation,
                         requireCutApparatus: _rezkaMaster,
                         apparatus: data?.apparatus ?? const <AdminApparatus>[],
@@ -209,12 +223,12 @@ extension __AdminWorkerSettingsScreenStateAstPart02
                             unawaited(_openWorkerNameEditor(workers[index])),
                         onSaveApparatus: (selected, onBlocked) =>
                             _saveWorkerApparatus(
-                              workers[index],
-                              selected,
-                              data?.assignmentsByWorker[workers[index].id.trim()],
-                              data?.apparatus ?? const <AdminApparatus>[],
-                              onBlocked,
-                            ),
+                          workers[index],
+                          selected,
+                          data?.assignmentsByWorker[workers[index].id.trim()],
+                          data?.apparatus ?? const <AdminApparatus>[],
+                          onBlocked,
+                        ),
                         deleting: _deactivatingWorkerId == workers[index].id,
                         onDelete: () => unawaited(
                           _deactivateWorker(

@@ -2,7 +2,7 @@
 part of 'admin_worker_settings_screen_test.dart';
 
 void _registeradmin_worker_settings_screen_testCases01() {
-  testWidgets('worker settings creates worker with selected level', (
+  _workerSettingsTest('worker settings creates worker with selected level', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 1000));
@@ -64,7 +64,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('worker settings menu button opens drawer', (tester) async {
+  _workerSettingsTest('worker settings menu button opens drawer', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(useMaterial3: true),
@@ -87,7 +87,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     expect(find.text('Ishchilar'), findsWidgets);
   });
 
-  testWidgets('worker name can be edited from worker settings', (tester) async {
+  _workerSettingsTest('worker name can be edited from worker settings', (tester) async {
     await MobileApi.instance.adminCreateWorker(
       name: 'Eski ism',
       level: 'Master',
@@ -127,7 +127,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('worker group is owned by the selected canonical apparatus', (
+  _workerSettingsTest('worker group is owned by the selected canonical apparatus', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 1400));
@@ -187,7 +187,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('worker apparatus can be assigned from the workers tab', (
+  _workerSettingsTest('worker apparatus can be assigned from the workers tab', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 1400));
@@ -258,7 +258,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('worker apparatus duplicate assignment is reported clearly', (
+  _workerSettingsTest('worker apparatus duplicate assignment is reported clearly', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 1400));
@@ -310,7 +310,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('worker group name can be renamed from edit mode',
+  _workerSettingsTest('worker group name can be renamed from edit mode',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));

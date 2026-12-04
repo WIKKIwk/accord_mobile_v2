@@ -40,10 +40,14 @@ extension __AdminWorkerSettingsScreenStateAstPart01
 
   Future<_WorkerSettingsData> _load() async {
     if (widget.preparation) {
+      final team = await MobileApi.instance.preparationWorkers();
       return _WorkerSettingsData(
-        workers: await MobileApi.instance.preparationWorkers(),
+        workers: team.workers,
         apparatus: const [],
         assignmentsByWorker: const {},
+        editableWorkerIds: team.editableWorkerIds,
+        renameableWorkerIds: team.renameableWorkerIds,
+        loginWorkerIds: team.loginWorkerIds,
       );
     }
     if (_rezkaMaster) {
@@ -55,7 +59,8 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         workers: team.workers,
         apparatus: apparatus,
         assignmentsByWorker: {
-          for (final assignment in team.assignments) assignment.principalRef: assignment,
+          for (final assignment in team.assignments)
+            assignment.principalRef: assignment,
         },
       );
     }
@@ -132,7 +137,8 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         await MobileApi.instance.rezkaMasterAssignWorker(
           workerId: workerId,
           apparatusIds: assignedApparatus,
-          previousApparatusIds: currentAssignment?.assignedApparatus ?? const [],
+          previousApparatusIds:
+              currentAssignment?.assignedApparatus ?? const [],
         );
       } else {
         await MobileApi.instance.adminUpsertRoleAssignment(
@@ -149,7 +155,8 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         );
       }
       if (mounted) {
-        showAdminTopNotice(context, context.l10n.adminText('scope.saved'), tone: AdminTopNoticeTone.success);
+        showAdminTopNotice(context, context.l10n.adminText('scope.saved'),
+            tone: AdminTopNoticeTone.success);
         _applyStateChange(() {
           _future = _load();
         });
@@ -160,10 +167,10 @@ extension __AdminWorkerSettingsScreenStateAstPart01
       final code = error is MobileApiException ? error.code : '';
       final assignmentChanged = code == 'rezka_assignment_changed' ||
           (_rezkaMaster && code == 'worker_not_found');
-      final blockedLabels = error is MobileApiException &&
-              code == 'rezka_worker_has_open_run'
-          ? canonicalApparatusDisplayLabels(error.details, apparatus)
-          : const <String>[];
+      final blockedLabels =
+          error is MobileApiException && code == 'rezka_worker_has_open_run'
+              ? canonicalApparatusDisplayLabels(error.details, apparatus)
+              : const <String>[];
       final message = switch (code) {
         _ when assignmentChanged =>
           context.l10n.adminText('rezka_master.rezka_assignment_changed'),
@@ -175,18 +182,23 @@ extension __AdminWorkerSettingsScreenStateAstPart01
               'apparatus': blockedLabels.join(', '),
             },
           ),
-        'rezka_apparatus_required' || 'rezka_worker_has_open_run' =>
+        'rezka_apparatus_required' ||
+        'rezka_worker_has_open_run' =>
           context.l10n.adminText('rezka_master.$code'),
         _ => context.l10n.adminText(
-          'scope.save_failed', values: {'error': error},
-        ),
+            'scope.save_failed',
+            values: {'error': error},
+          ),
       };
       if (code == 'rezka_worker_has_open_run') {
         onBlocked(message);
         return false;
       }
       showAdminTopNotice(
-        context, message, icon: Icons.error, tone: AdminTopNoticeTone.error,
+        context,
+        message,
+        icon: Icons.error,
+        tone: AdminTopNoticeTone.error,
       );
       if (assignmentChanged) {
         _reload();
@@ -202,11 +214,17 @@ extension __AdminWorkerSettingsScreenStateAstPart01
 
   Future<void> _updateLevel(AdminWorker worker, String level) async {
     try {
-      await MobileApi.instance.adminUpdateWorkerLevel(
-        id: worker.id,
-        level: level,
-      );
-      if (mounted) {
+      if (widget.preparation) {
+        if (!_currentPreparationSession) return;
+        await MobileApi.instance
+            .preparationUpdateWorker(worker.id, level: level);
+      } else {
+        await MobileApi.instance.adminUpdateWorkerLevel(
+          id: worker.id,
+          level: level,
+        );
+      }
+      if (mounted && (!widget.preparation || _currentPreparationSession)) {
         _applyStateChange(() {
           _future = _load();
           _workersVersion++;
@@ -229,6 +247,21 @@ extension __AdminWorkerSettingsScreenStateAstPart01
     }
   }
 
+  Future<void> _openPreparationWorkerLogin(AdminWorker worker) async {
+    if (!_currentPreparationSession) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PreparationWorkerLoginScreen(workerId: worker.id),
+      ),
+    );
+    if (mounted && _currentPreparationSession) {
+      final refreshed = _load();
+      _applyStateChange(() {
+        _future = refreshed;
+      });
+    }
+  }
+
   Future<void> _openWorkerNameEditor(AdminWorker worker) async {
     await showDialog<void>(
       context: context,
@@ -239,6 +272,17 @@ extension __AdminWorkerSettingsScreenStateAstPart01
           insetPadding: const EdgeInsets.symmetric(horizontal: 20),
           child: _WorkerNameEditDialogCard(
             worker: worker,
+            onSaveName: (name) async {
+              if (widget.preparation) {
+                if (!_currentPreparationSession)
+                  throw StateError('Akkaunt o‘zgargan');
+                await MobileApi.instance
+                    .preparationUpdateWorker(worker.id, name: name);
+              } else {
+                await MobileApi.instance
+                    .adminUpdateWorkerName(id: worker.id, name: name);
+              }
+            },
             onSaved: () async {
               if (!mounted) {
                 return;
@@ -261,9 +305,8 @@ extension __AdminWorkerSettingsScreenStateAstPart01
   }
 
   Future<void> _openWorkerLevelPicker(AdminWorker worker) async {
-    final currentLevel = adminWorkerLevels.contains(worker.level)
-        ? worker.level
-        : adminWorkerLevels.last;
+    final levels =
+        widget.preparation ? _preparationWorkerLevels : adminWorkerLevels;
     final picked = await showModalBottomSheet<String>(
       context: context,
       isDismissible: true,
@@ -278,7 +321,7 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         return M3PickerSheet<String>(
           title: context.l10n.adminText('worker.level_title'),
           hintText: context.l10n.adminText('worker.level_search_title'),
-          items: adminWorkerLevels,
+          items: levels,
           itemTitle: (item) => _workerLevelLabel(item, context.l10n),
           itemSubtitle: (_) => context.l10n.adminText('worker.level_subtitle'),
           matchesQuery: (item, query) =>
@@ -287,7 +330,7 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         );
       },
     );
-    if (picked == null || picked == currentLevel || !mounted) {
+    if (picked == null || picked == worker.level || !mounted) {
       return;
     }
     await _updateLevel(worker, picked);
@@ -302,6 +345,7 @@ extension __AdminWorkerSettingsScreenStateAstPart01
   }
 
   Future<void> _openWorkerCreateDialog() async {
+    final requestId = widget.preparation ? newPreparationRequestId() : null;
     await showDialog<void>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.32),
@@ -310,6 +354,23 @@ extension __AdminWorkerSettingsScreenStateAstPart01
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 20),
           child: _WorkerCreateDialogCard(
+            levels: widget.preparation
+                ? _preparationWorkerLevels
+                : adminWorkerLevels,
+            onCreate: (name, level) async {
+              if (requestId != null) {
+                if (!_currentPreparationSession)
+                  throw StateError('Akkaunt o‘zgargan');
+                await MobileApi.instance.preparationCreateWorker(
+                  requestId: requestId,
+                  name: name,
+                  level: level,
+                );
+              } else {
+                await MobileApi.instance
+                    .adminCreateWorker(name: name, level: level);
+              }
+            },
             onSaved: () async {
               if (!mounted) {
                 return;
@@ -430,7 +491,8 @@ extension __AdminWorkerSettingsScreenStateAstPart01
       }
     } on MobileApiException catch (error) {
       if (mounted) {
-        showAdminTopNotice(context, error.message, icon: Icons.error, tone: AdminTopNoticeTone.error);
+        showAdminTopNotice(context, error.message,
+            icon: Icons.error, tone: AdminTopNoticeTone.error);
       }
     } catch (_) {
       if (mounted) {

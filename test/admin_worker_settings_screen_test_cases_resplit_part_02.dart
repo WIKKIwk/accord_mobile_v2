@@ -2,7 +2,7 @@
 part of 'admin_worker_settings_screen_test.dart';
 
 void _registeradmin_worker_settings_screen_testCases02() {
-  testWidgets('worker groups allow custom codes and hide assigned workers', (
+  _workerSettingsTest('worker groups allow custom codes and hide assigned workers', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 1400));
@@ -127,7 +127,7 @@ void _registeradmin_worker_settings_screen_testCases02() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('new worker appears in group editor without reopening screen', (
+  _workerSettingsTest('new worker appears in group editor without reopening screen', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 1400));
@@ -189,7 +189,7 @@ void _registeradmin_worker_settings_screen_testCases02() {
     expect(find.text('Yangi ishchi'), findsOneWidget);
   });
 
-  testWidgets('worker without dependencies is deactivated after confirmation', (
+  _workerSettingsTest('worker without dependencies is deactivated after confirmation', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 1000));
@@ -245,7 +245,7 @@ void _registeradmin_worker_settings_screen_testCases02() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('worker connections are listed before deactivation', (
+  _workerSettingsTest('worker connections are listed before deactivation', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(430, 1000));

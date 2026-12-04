@@ -1,0 +1,269 @@
+import 'dart:convert';
+
+import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
+import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
+import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_settings_screen.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_top_notice.dart';
+import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/m3_picker_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  testWidgets('preparation creates a worker and sets up login from the profile',
+      (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    SharedPreferences.setMockInitialValues({});
+    await TestModeController.instance.setEnabled(false);
+    AppSession.instance.token = 'token';
+    AppSession.instance.profile = const SessionProfile(
+      role: UserRole.tayyorlovMasteri,
+      displayName: 'Tayyorlov',
+      legalName: 'Tayyorlov',
+      ref: 'prep-master',
+      phone: '',
+      avatarUrl: '',
+      capabilities: ['preparation.access'],
+    );
+    addTearDown(() {
+      AppSession.instance.token = null;
+      AppSession.instance.profile = null;
+    });
+    Map<String, Object?>? submitted;
+    var workerPhone = '';
+    var workerLoginEnabled = false;
+    final worker = {
+      'id': 'new-worker',
+      'name': 'Tayyorlov ishchisi',
+      'level': '3 - darajali',
+      'phone': '',
+    };
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AdminWorkerSettingsScreen.preparation(),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Ishchi topilmadi'), findsOneWidget);
+      expect(find.text('Ishchi qo‘shish'), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Ishchi qo‘shish'), findsOneWidget);
+      await tester.tap(find.text('Ishchi qo‘shish'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Master').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Brigader'), findsNothing);
+      expect(find.text('1 - darajali'), findsOneWidget);
+      expect(find.text('2 - darajali'), findsOneWidget);
+      final picker = find.byType(M3PickerSheet<String>);
+      await tester.enterText(
+        find.descendant(of: picker, matching: find.byType(TextField)),
+        '3',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('3 - darajali'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Tayyorlov ishchisi');
+      await tester.tap(find.widgetWithText(FilledButton, 'Ishchi qo‘shish'));
+      await tester.pumpAndSettle();
+      expect(submitted?['level'], '3 - darajali');
+      expect(submitted?['request_id'], isNotEmpty);
+      expect(find.text('Tayyorlov ishchisi'), findsOneWidget);
+      dismissAdminTopNotice();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Tayyorlov ishchisi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Profilni ochish'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ishchi profili'), findsOneWidget);
+      expect(find.text('Kirish o‘chiq'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), '901238822');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Telefonni saqlash'));
+      await tester.pumpAndSettle();
+      expect(workerPhone, '+998901238822');
+      await tester.tap(find.text('Kirish kodini yaratish'));
+      await tester.pumpAndSettle();
+      expect(find.text('971234567890'), findsOneWidget);
+      expect(find.text('Kirish yoqilgan'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('+998901238822'), findsWidgets);
+    },
+        () => MockClient((request) async {
+              final path = request.url.path;
+              final Object data;
+              if (path.endsWith('/apparatus-settings')) {
+                data = {
+                  'settings': {'worker_required': true}
+                };
+              } else if (path ==
+                  '/v1/mobile/preparation/workers/new-worker/login') {
+                String? code;
+                if (request.method == 'PATCH') {
+                  final patch = jsonDecode(request.body) as Map;
+                  if (patch['action'] == 'phone') {
+                    expect(patch['phone'], '901238822');
+                    workerPhone = '+998901238822';
+                  } else {
+                    expect(patch['action'], 'generate');
+                    workerLoginEnabled = true;
+                    code = '971234567890';
+                  }
+                } else {
+                  expect(request.method, 'GET');
+                }
+                data = {
+                  'profile': {
+                    ...worker,
+                    'phone': workerPhone,
+                    'login_enabled': workerLoginEnabled,
+                  },
+                  if (code != null) 'code': code,
+                };
+              } else {
+                expect(path, '/v1/mobile/preparation/workers');
+                if (request.method == 'POST') {
+                  submitted =
+                      (jsonDecode(request.body) as Map).cast<String, Object?>();
+                  data = {'worker': worker};
+                } else {
+                  data = {
+                    'workers': [
+                      if (submitted != null) {...worker, 'phone': workerPhone}
+                    ],
+                    'editable_worker_ids': [
+                      if (submitted != null) 'new-worker'
+                    ],
+                    'login_worker_ids': [if (submitted != null) 'new-worker'],
+                    'renameable_worker_ids': [
+                      if (submitted != null) 'new-worker'
+                    ],
+                  };
+                }
+              }
+              return http.Response(jsonEncode(data), 200,
+                  headers: {'content-type': 'application/json; charset=utf-8'});
+            }));
+  });
+
+  testWidgets(
+      'admin attaches an existing worker from the preparation teams tab', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    SharedPreferences.setMockInitialValues({});
+    resetMobileApiTestModeWorkerSettingsData();
+    await TestModeController.instance.setEnabled(true);
+    AppSession.instance.token = 'token';
+    AppSession.instance.profile = const SessionProfile(
+      role: UserRole.admin,
+      displayName: 'Admin',
+      legalName: 'Admin',
+      ref: 'admin',
+      phone: '',
+      avatarUrl: '',
+      capabilities: ['admin.access'],
+    );
+    addTearDown(() async {
+      AppSession.instance.token = null;
+      AppSession.instance.profile = null;
+      await TestModeController.instance.setEnabled(false);
+    });
+    final existing = await MobileApi.instance.adminCreateWorker(
+      name: 'Mavjud test ishchisi',
+      level: 'Master',
+    );
+    Map<String, Object?>? assignment;
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AdminWorkerSettingsScreen(),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tayyorlov jamoalari'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ishchini jamoaga biriktirish'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(existing.name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tayyorlov mas’uli'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Master'));
+      await tester.pumpAndSettle();
+
+      expect(assignment, {
+        'master_ref': 'prep-master',
+        'expected_team_id': null,
+        'level': 'Master',
+      });
+      await tester.tap(find.text('Tayyorlov mas’uli'));
+      await tester.pumpAndSettle();
+      expect(find.text(existing.name), findsOneWidget);
+    },
+        () => MockClient((request) async {
+              const route = '/v1/mobile/admin/preparation-teams';
+              final Object data;
+              if (request.method == 'PUT') {
+                expect(request.url.path, '$route/workers/${existing.id}');
+                assignment =
+                    (jsonDecode(request.body) as Map).cast<String, Object?>();
+                data = {'ok': true};
+              } else {
+                expect(request.url.path, route);
+                data = {
+                  'teams': [
+                    if (assignment != null)
+                      {'id': 1, 'master_ref': 'prep-master'}
+                  ],
+                  'masters': [
+                    {'id': 'prep-master', 'name': 'Tayyorlov mas’uli'}
+                  ],
+                  'workers': [
+                    if (assignment != null)
+                      {
+                        'id': existing.id,
+                        'name': existing.name,
+                        'level': 'Master',
+                        'team_id': 1
+                      },
+                  ],
+                };
+              }
+              return http.Response(jsonEncode(data), 200,
+                  headers: {'content-type': 'application/json; charset=utf-8'});
+            }));
+  });
+}

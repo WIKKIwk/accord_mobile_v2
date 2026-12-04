@@ -5,6 +5,13 @@ bool _AppRouter_canOpenRoute_resplit2AstPart(String? routeName) {
   if (Uri.tryParse(routeName ?? '')?.path == AppRoutes.apparatusPaddons) {
     routeName = AppRoutes.apparatusPaddons;
   }
+  if (AppSession.instance.profile?.role == UserRole.tayyorlovIshchisi) {
+    return routeName == null ||
+        routeName == AppRoutes.login ||
+        routeName == AppRoutes.profile ||
+        routeName == AppRoutes.pinSetupEntry ||
+        routeName == AppRoutes.pinSetupConfirm;
+  }
   if (routeName == null ||
       routeName == AppRoutes.login ||
       routeName == AppRoutes.profile ||

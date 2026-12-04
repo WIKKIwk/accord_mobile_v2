@@ -61,24 +61,88 @@ extension MobileApiPreparation on MobileApi {
     final data = await _preparationSettingsRequest(
       'apparatus-settings',
       settings: {'worker_required': workerRequired},
-      patch: true,
+      method: 'PATCH',
     );
     if (data['ok'] != true) {
       throw const FormatException('Sozlamalar saqlangani tasdiqlanmadi');
     }
   }
 
-  Future<List<AdminWorker>> preparationWorkers() async {
+  Future<
+      ({
+        List<AdminWorker> workers,
+        Set<String> editableWorkerIds,
+        Set<String> renameableWorkerIds,
+        Set<String> loginWorkerIds,
+      })> preparationWorkers() async {
     final data = await _preparationSettingsRequest('workers');
-    return (data['workers'] as List)
-        .map((row) => AdminWorker.fromJson(row as Map<String, dynamic>))
-        .toList(growable: false);
+    return (
+      workers: (data['workers'] as List)
+          .map((row) => AdminWorker.fromJson(row as Map<String, dynamic>))
+          .toList(growable: false),
+      editableWorkerIds: (data['editable_worker_ids'] as List? ?? const [])
+          .whereType<String>()
+          .toSet(),
+      loginWorkerIds: (data['login_worker_ids'] as List? ?? const [])
+          .whereType<String>()
+          .toSet(),
+      renameableWorkerIds: (data['renameable_worker_ids'] as List? ?? const [])
+          .whereType<String>()
+          .toSet(),
+    );
+  }
+
+  Future<({String name, String level, String phone, bool enabled, String? code})>
+      preparationWorkerLogin(
+    String workerId, {
+    Map<String, Object?>? change,
+  }) async {
+    final response = await _preparationSettingsRequest(
+      'workers/${Uri.encodeComponent(workerId)}/login',
+      settings: change,
+      method: 'PATCH',
+    );
+    final profile = response['profile'] as Map<String, dynamic>;
+    return (
+      name: profile['name'] as String,
+      level: profile['level'] as String,
+      phone: profile['phone'] as String,
+      enabled: profile['login_enabled'] as bool,
+      code: response['code'] as String?,
+    );
+  }
+
+  Future<void> preparationCreateWorker({
+    required String requestId,
+    required String name,
+    required String level,
+  }) async {
+    await _preparationSettingsRequest(
+      'workers',
+      method: 'POST',
+      settings: {'request_id': requestId, 'name': name, 'level': level},
+    );
+  }
+
+  Future<void> preparationUpdateWorker(
+    String workerId, {
+    String? name,
+    String? level,
+  }) async {
+    await _preparationSettingsRequest(
+      'workers/${Uri.encodeComponent(workerId)}',
+      method: 'PATCH',
+      settings: {
+        if (name != null) 'name': name,
+        if (level != null) 'level': level,
+      },
+    );
   }
 
   Future<Map<String, dynamic>> _preparationSettingsRequest(
     String path, {
     Map<String, Object?>? settings,
-    bool patch = false,
+    String method = 'PUT',
   }) async {
     final key = _preparationStorageKey();
     final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/$path');
@@ -90,9 +154,11 @@ extension MobileApiPreparation on MobileApi {
       if (settings == null) return _get(uri, headers: headers);
       headers['Content-Type'] = 'application/json';
       final body = jsonEncode(settings);
-      return patch
-          ? _patch(uri, headers: headers, body: body)
-          : _put(uri, headers: headers, body: body);
+      return switch (method) {
+        'POST' => _post(uri, headers: headers, body: body),
+        'PATCH' => _patch(uri, headers: headers, body: body),
+        _ => _put(uri, headers: headers, body: body),
+      };
     });
     if (_preparationStorageKey() != key) throw StateError('Akkaunt o‘zgargan');
     return _preparationResponse(response);

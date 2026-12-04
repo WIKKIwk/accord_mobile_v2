@@ -11,6 +11,8 @@ class _WorkerSettingsCard extends StatelessWidget {
     required this.slot,
     required this.worker,
     required this.showIdentityActions,
+    required this.showNameEdit,
+    required this.showDeactivation,
     required this.showApparatusAssignment,
     required this.requireCutApparatus,
     required this.apparatus,
@@ -20,6 +22,7 @@ class _WorkerSettingsCard extends StatelessWidget {
     required this.onExpandedChanged,
     required this.onEditName,
     required this.onEditLevel,
+    this.onOpenProfile,
     required this.onSaveApparatus,
     required this.deleting,
     required this.onDelete,
@@ -28,6 +31,8 @@ class _WorkerSettingsCard extends StatelessWidget {
   final M3SegmentVerticalSlot slot;
   final AdminWorker worker;
   final bool showIdentityActions;
+  final bool showNameEdit;
+  final bool showDeactivation;
   final bool showApparatusAssignment;
   final bool requireCutApparatus;
   final List<AdminApparatus> apparatus;
@@ -37,6 +42,7 @@ class _WorkerSettingsCard extends StatelessWidget {
   final ValueChanged<bool> onExpandedChanged;
   final VoidCallback onEditName;
   final VoidCallback onEditLevel;
+  final VoidCallback? onOpenProfile;
   final _SaveWorkerApparatus onSaveApparatus;
   final bool deleting;
   final VoidCallback onDelete;
@@ -174,7 +180,8 @@ class _WorkerSettingsCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           _WorkerApparatusAssignmentField(
                             workerId: worker.id,
-                            workerName: requireCutApparatus ? worker.name : null,
+                            workerName:
+                                requireCutApparatus ? worker.name : null,
                             requireCutApparatus: requireCutApparatus,
                             apparatus: apparatus,
                             selected: assignedApparatus.toSet(),
@@ -182,36 +189,50 @@ class _WorkerSettingsCard extends StatelessWidget {
                             onSave: onSaveApparatus,
                           ),
                         ],
+                        if (onOpenProfile != null)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              onPressed: onOpenProfile,
+                              icon: const Icon(Icons.person_outline),
+                              label: const Text('Profilni ochish'),
+                            ),
+                          ),
                         const SizedBox(height: 12),
-                        if (showIdentityActions) Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            IconButton.filledTonal(
-                              tooltip: l10n.adminText('worker.edit_name'),
-                              onPressed: deleting ? null : onEditName,
-                              icon: const Icon(Icons.edit_outlined),
-                            ),
-                            const SizedBox(width: 8),
-                            IconButton.filledTonal(
-                              tooltip: l10n.adminText('worker.edit_level'),
-                              onPressed: deleting ? null : onEditLevel,
-                              icon: const Icon(Icons.stars_outlined),
-                            ),
-                            const SizedBox(width: 8),
-                            IconButton.filledTonal(
-                              tooltip: l10n.adminText(
-                                'worker.deactivate_tooltip',
+                        if (showIdentityActions)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (showNameEdit) ...[
+                                IconButton.filledTonal(
+                                  tooltip: l10n.adminText('worker.edit_name'),
+                                  onPressed: deleting ? null : onEditName,
+                                  icon: const Icon(Icons.edit_outlined),
+                                ),
+                                const SizedBox(width: 8),
+                              ],
+                              IconButton.filledTonal(
+                                tooltip: l10n.adminText('worker.edit_level'),
+                                onPressed: deleting ? null : onEditLevel,
+                                icon: const Icon(Icons.stars_outlined),
                               ),
-                              onPressed: deleting ? null : onDelete,
-                              style: IconButton.styleFrom(
-                                foregroundColor: scheme.error,
-                              ),
-                              icon: deleting
-                                  ? const Icon(Icons.hourglass_top_rounded)
-                                  : const Icon(Icons.person_off_outlined),
-                            ),
-                          ],
-                        ),
+                              if (showDeactivation) ...[
+                                const SizedBox(width: 8),
+                                IconButton.filledTonal(
+                                  tooltip: l10n.adminText(
+                                    'worker.deactivate_tooltip',
+                                  ),
+                                  onPressed: deleting ? null : onDelete,
+                                  style: IconButton.styleFrom(
+                                    foregroundColor: scheme.error,
+                                  ),
+                                  icon: deleting
+                                      ? const Icon(Icons.hourglass_top_rounded)
+                                      : const Icon(Icons.person_off_outlined),
+                                ),
+                              ],
+                            ],
+                          ),
                       ],
                     ),
                   )

@@ -2,6 +2,71 @@
 part of 'admin_localization.dart';
 
 const _admin_localization_adminTranslations_resplitPart12 = {
+  'admin.worker.preparation_mine': {
+    'uz': 'Mening ishchilarim',
+    'en': 'My workers',
+    'ru': 'Мои работники',
+  },
+  'admin.worker.preparation_teams': {
+    'uz': 'Tayyorlov jamoalari',
+    'en': 'Preparation teams',
+    'ru': 'Бригады подготовки',
+  },
+  'admin.worker.preparation_attach': {
+    'uz': 'Ishchini jamoaga biriktirish',
+    'en': 'Assign worker to team',
+    'ru': 'Назначить работника в бригаду',
+  },
+  'admin.worker.preparation_pick_worker': {
+    'uz': 'Mavjud ishchini tanlang',
+    'en': 'Select an existing worker',
+    'ru': 'Выберите работника',
+  },
+  'admin.worker.preparation_pick_master': {
+    'uz': 'Tayyorlov masterini tanlang',
+    'en': 'Select a preparation supervisor',
+    'ru': 'Выберите мастера подготовки',
+  },
+  'admin.worker.preparation_replace_master': {
+    'uz': 'Jamoa masterini almashtirish',
+    'en': 'Change team supervisor',
+    'ru': 'Сменить мастера бригады',
+  },
+  'admin.worker.preparation_move': {
+    'uz': 'Boshqa jamoaga o‘tkazish',
+    'en': 'Transfer to another team',
+    'ru': 'Перевести в другую бригаду',
+  },
+  'admin.worker.preparation_search': {
+    'uz': 'Qidirish',
+    'en': 'Search',
+    'ru': 'Поиск',
+  },
+  'admin.worker.preparation_no_masters': {
+    'uz': 'Tayyorlov masteri topilmadi',
+    'en': 'No preparation supervisors found',
+    'ru': 'Мастера подготовки не найдены',
+  },
+  'admin.worker.preparation_no_teams': {
+    'uz': 'Tayyorlov jamoasi topilmadi',
+    'en': 'No preparation teams found',
+    'ru': 'Бригады подготовки не найдены',
+  },
+  'admin.worker.preparation_vacant': {
+    'uz': 'Master biriktirilmagan',
+    'en': 'No supervisor assigned',
+    'ru': 'Мастер не назначен',
+  },
+  'admin.worker.preparation_retry': {
+    'uz': 'Jamoalarni qayta yuklash',
+    'en': 'Retry loading teams',
+    'ru': 'Повторить загрузку бригад',
+  },
+  'admin.worker.preparation_save_failed': {
+    'uz': 'Jamoa o‘zgarishi saqlanmadi',
+    'en': 'Could not save the team change',
+    'ru': 'Не удалось сохранить изменения в бригаде',
+  },
   'admin.factory.state_save_failed': {
     'uz': 'State saqlanmadi',
     'en': 'Could not save the factory state',

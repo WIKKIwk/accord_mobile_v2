@@ -39,6 +39,16 @@ Future<void> _loadGoogleSansTestFont() async {
       .load();
 }
 
+void _workerSettingsTest(
+  String description,
+  Future<void> Function(WidgetTester) test,
+) {
+  testWidgets(description, (tester) async {
+    addTearDown(dismissAdminTopNotice);
+    await test(tester);
+  });
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

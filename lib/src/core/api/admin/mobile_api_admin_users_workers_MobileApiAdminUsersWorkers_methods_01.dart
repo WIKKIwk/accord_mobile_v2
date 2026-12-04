@@ -96,6 +96,74 @@ extension MobileApiAdminUsersWorkersAstPart01 on MobileApi {
         .toList(growable: false);
   }
 
+  Future<AdminPreparationTeams> adminPreparationTeams() async {
+    final data = await _adminPreparationTeamRequest('');
+    return (
+      teams: [
+        for (final row in data['teams'] as List)
+          (id: row['id'] as int, masterRef: row['master_ref'] as String?),
+      ],
+      masters: [
+        for (final row in data['masters'] as List)
+          (id: row['id'] as String, name: row['name'] as String),
+      ],
+      workers: [
+        for (final row in data['workers'] as List)
+          (
+            id: row['id'] as String,
+            name: row['name'] as String,
+            level: row['level'] as String,
+            teamId: row['team_id'] as int,
+          ),
+      ],
+    );
+  }
+
+  Future<void> adminAssignPreparationWorker({
+    required String workerId,
+    required String masterRef,
+    required int? expectedTeamId,
+    required String level,
+  }) async {
+    await _adminPreparationTeamRequest(
+        '/workers/${Uri.encodeComponent(workerId)}', {
+      'master_ref': masterRef,
+      'expected_team_id': expectedTeamId,
+      'level': level,
+    });
+  }
+
+  Future<void> adminReplacePreparationTeamMaster({
+    required int teamId,
+    required String? expectedMasterRef,
+    required String masterRef,
+  }) async {
+    await _adminPreparationTeamRequest('/$teamId', {
+      'master_ref': masterRef,
+      'expected_master_ref': expectedMasterRef,
+    });
+  }
+
+  Future<Map<String, dynamic>> _adminPreparationTeamRequest(
+    String path, [
+    Map<String, Object?>? body,
+  ]) async {
+    final scope = currentSessionReadScope();
+    final uri = Uri.parse(
+        '${MobileApi.baseUrl}/v1/mobile/admin/preparation-teams$path');
+    final response = await _sendAuthorized(() {
+      if (scope != currentSessionReadScope())
+        throw StateError('Akkaunt o‘zgargan');
+      final headers = _headers(requireToken());
+      if (body == null) return _get(uri, headers: headers);
+      headers['Content-Type'] = 'application/json';
+      return _put(uri, headers: headers, body: jsonEncode(body));
+    });
+    if (scope != currentSessionReadScope())
+      throw StateError('Akkaunt o‘zgargan');
+    return _preparationResponse(response);
+  }
+
   Future<AdminWorker> adminCreateWorker({
     required String name,
     required String level,
