@@ -253,7 +253,7 @@ void main() {
     final preparation = PreparationOrdersWarmStore(
       snapshots:
           ProductionSnapshotStore(backend: _PreparationRuntimeSnapshots()),
-      loader: ({required search, required materialId, cursor, baseline, required refresh}) async {
+      loader: ({required search, required materialId, micron, cursor, baseline, required refresh}) async {
         preparationReads++;
         expect(search, isEmpty);
         return const PreparationOrderListWindow(

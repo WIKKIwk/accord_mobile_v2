@@ -20,6 +20,9 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   String _scope = '';
   String _search = '';
   String _materialId = '';
+  int? _micron;
+  Map<int, int> _micronCounts = const {};
+  bool _micronExpanded = false;
   String? _error;
   int _generation = 0;
   int _liveGeneration = 0;
@@ -45,18 +48,20 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     if (cached != null) _applyWindow(cached, persist: false);
     final read = _reload();
     // Optional disk storage must never hold up the network or the first frame.
-    unawaited(_restoreCached(_generation, _search, _materialId));
+    unawaited(_restoreCached(_generation, _search, _materialId, _micron));
     unawaited(read);
   }
 
   Future<void> _restoreCached(
-      int generation, String search, String materialId) async {
+      int generation, String search, String materialId, int? micron) async {
     if (_rows.isNotEmpty) return;
-    final cached = await _store.restore(search: search, materialId: materialId);
+    final cached = await _store.restore(
+        search: search, materialId: materialId, micron: micron);
     if (!_current ||
         generation != _generation ||
         search != _search ||
         materialId != _materialId ||
+        micron != _micron ||
         _window != null ||
         _read == null ||
         _error != null ||
@@ -79,6 +84,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     final ids = next.rows.map((row) => row.id).toSet();
     setState(() {
       _setMaterialTabs(next.materials, next.selectedMaterialId);
+      _micronCounts = next.micronCounts;
       _window = next;
       _rows
         ..clear()
@@ -109,6 +115,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       List<PreparationResponsibility> materials, String selected) {
     _materials = materials;
     if (materials.isEmpty) {
+      _micronCounts = const {};
+      _micronExpanded = false;
       _materialTabs?.dispose();
       _materialTabs = null;
       return;
@@ -187,6 +195,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     final generation = ++_generation;
     final search = _search;
     final materialId = _materialId;
+    final micron = _micron;
     final previous = _window;
     final retainedLength = append ? 0 : _rows.length;
     final cursor = append ? previous?.nextCursor : null;
@@ -201,6 +210,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
         var next = await _store.read(
             search: search,
             materialId: materialId,
+            micron: micron,
             cursor: cursor,
             baseline: append ? null : previous,
             fresh: true,
@@ -225,6 +235,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           final following = await _store.read(
               search: search,
               materialId: materialId,
+              micron: micron,
               cursor: usedCursor,
               fresh: true);
           if (!_current || generation != _generation) return;
@@ -277,7 +288,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
               _rows.clear();
               _presentationOrders.clear();
               _imagesEnabled.clear();
-              unawaited(_store.forget(search: search, materialId: materialId));
+              unawaited(_store.forget(
+                  search: search, materialId: materialId, micron: micron));
             }
           });
           _listRevision.value++;
@@ -348,7 +360,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           _error = 'Buyurtmalarga kirish huquqi o‘zgargan. Qayta yuklang.';
         });
         _listRevision.value++;
-        unawaited(_store.forget(search: _search, materialId: _materialId));
+        unawaited(_store.forget(
+            search: _search, materialId: _materialId, micron: _micron));
       } else {
         _applyLiveEvent(event.cast<String, dynamic>());
       }
@@ -387,14 +400,18 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           if (_error != null) setState(() => _error = null);
         case 'list_snapshot':
           final next = PreparationOrderListWindow.fromJson(event);
-          if (next.search != _search || next.materialId != _materialId) {
+          if (next.search != _search ||
+              next.materialId != _materialId ||
+              next.micron != _micron) {
             throw const FormatException('Preparation query changed');
           }
           _generation++;
           _applyWindow(next);
         case 'list_delta':
           final next = before.applyLiveDelta(event);
-          if (next.search != _search || next.materialId != _materialId) {
+          if (next.search != _search ||
+              next.materialId != _materialId ||
+              next.micron != _micron) {
             throw const FormatException('Preparation query changed');
           }
           _generation++;
@@ -408,7 +425,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     }
   }
 
-  void _changeQuery(String search, String materialId) {
+  void _changeQuery(String search, String materialId, {int? micron}) {
     _searchDebounce?.cancel();
     _generation++;
     _read = null;
@@ -417,7 +434,12 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     _stopLive();
     setState(() {
       _search = search.trim().toLowerCase();
+      if (_materialId != materialId) {
+        _micronCounts = const {};
+        _micronExpanded = false;
+      }
       _materialId = materialId;
+      _micron = micron;
       _window = null;
       _rows.clear();
       _presentationOrders.clear();
@@ -426,18 +448,48 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     });
     _listRevision.value++;
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
-    final cached = _store.peek(search: _search, materialId: _materialId);
+    final cached =
+        _store.peek(search: _search, materialId: _materialId, micron: _micron);
     if (cached != null) _applyWindow(cached, persist: false);
     final read = _reload();
-    unawaited(_restoreCached(_generation, _search, _materialId));
+    unawaited(_restoreCached(_generation, _search, _materialId, _micron));
     unawaited(read);
   }
 
   void _searchChanged(String text) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 250), () {
-      if (_current) _changeQuery(text, _materialId);
+      if (_current) _changeQuery(text, _materialId, micron: _micron);
     });
+  }
+
+  Widget _buildMicronFilter() {
+    final microns = _micronCounts.keys.toList()..sort();
+    return AdminExpandableFilterChip<int>(
+      chipKey: const ValueKey('preparation-micron-filter'),
+      label: 'Mikron',
+      emptyLabel: _micron == null ? 'Barchasi' : '$_micron µm',
+      icon: Icons.filter_alt_outlined,
+      selectedValue: _micron,
+      options: [
+        const AdminFilterChipOption(value: 0, label: 'Barchasi'),
+        for (final micron in microns)
+          AdminFilterChipOption(
+            key: ValueKey('preparation-micron-$micron'),
+            value: micron,
+            label: '$micron µm (${_micronCounts[micron]})',
+          ),
+      ],
+      expanded: _micronExpanded,
+      onToggle: () => setState(() => _micronExpanded = !_micronExpanded),
+      onSelect: (value) {
+        final micron = value == 0 ? null : value;
+        setState(() => _micronExpanded = false);
+        if (micron != _micron) {
+          _changeQuery(_searchController.text, _materialId, micron: micron);
+        }
+      },
+    );
   }
 
   Widget _withMaterialTabs(Widget list) {
@@ -585,6 +637,9 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
                 controller: _scrollController,
                 physics: const TopRefreshScrollPhysics(),
                 slivers: [
+                  if (_materialTabs != null &&
+                      (_micronCounts.isNotEmpty || _micron != null))
+                    SliverToBoxAdapter(child: _buildMicronFilter()),
                   if (_error != null)
                     SliverToBoxAdapter(
                         child: AppRetryState(

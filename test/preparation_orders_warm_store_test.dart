@@ -108,7 +108,7 @@ void main() {
     final store = PreparationOrdersWarmStore(
       snapshots: snapshots,
       loader: (
-          {required search, required materialId, cursor, baseline, required refresh}) {
+          {required search, required materialId, micron, cursor, baseline, required refresh}) {
         reads++;
         if (!entered.isCompleted) entered.complete();
         return response.future;
@@ -143,7 +143,7 @@ void main() {
     final fresh = _window(version: 'v8', revision: 8);
     final store = PreparationOrdersWarmStore(
       snapshots: snapshots,
-      loader: ({required search, required materialId, cursor, baseline, required refresh}) async =>
+      loader: ({required search, required materialId, micron, cursor, baseline, required refresh}) async =>
           fresh,
     );
     final restoring = store.restore();
@@ -174,7 +174,7 @@ void main() {
     final snapshots = ProductionSnapshotStore(backend: _MemoryBackend());
     final store = PreparationOrdersWarmStore(
       snapshots: snapshots,
-      loader: ({required search, required materialId, cursor, baseline, required refresh}) =>
+      loader: ({required search, required materialId, micron, cursor, baseline, required refresh}) =>
           response.future,
     );
     final pending = store.read(fresh: true);
@@ -207,7 +207,7 @@ void main() {
     final response = Completer<PreparationOrderListWindow>();
     final store = PreparationOrdersWarmStore(
       snapshots: ProductionSnapshotStore(backend: _MemoryBackend()),
-      loader: ({required search, required materialId, cursor, baseline, required refresh}) =>
+      loader: ({required search, required materialId, micron, cursor, baseline, required refresh}) =>
           response.future,
     );
     final pending = store.read(fresh: true);
@@ -223,7 +223,7 @@ void main() {
     final snapshots = ProductionSnapshotStore(backend: backend);
     final store = PreparationOrdersWarmStore(
       snapshots: snapshots,
-      loader: ({required search, required materialId, cursor, baseline, required refresh}) async =>
+      loader: ({required search, required materialId, micron, cursor, baseline, required refresh}) async =>
           throw const MobileApiException(
               code: 'forbidden', message: 'Forbidden', statusCode: 403),
     );

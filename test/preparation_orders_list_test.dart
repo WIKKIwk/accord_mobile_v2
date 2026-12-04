@@ -767,6 +767,71 @@ void main() {
     }, () => MockClient(api.respond));
   });
 
+  testWidgets('micron filter shows counts and resets when switching material',
+      (tester) async {
+    final api = _OrdersApi();
+    api.listResponse = (request) async {
+      final query = request.url.queryParameters;
+      final material = query['material_id']!;
+      final selected = material.isEmpty ? 'cpp' : material;
+      final micron = int.tryParse(query['micron'] ?? '');
+      final search = query['search'] ?? '';
+      final ids = switch ((selected, micron, search)) {
+        ('cpp', null, '') => [1],
+        ('cpp', null, 'master product 3') => <int>[],
+        ('mcp', null, '') => [2, 3],
+        ('mcp', 14, '') => [3],
+        ('mcp', 14, 'master product 3') => [3],
+        _ => throw StateError('Unexpected query: $query'),
+      };
+      return _response({
+        ...api.window(search: search),
+        'scope': 'master|$material|$micron|$search',
+        'material_id': material,
+        'selected_material_id': selected,
+        'materials': [
+          {'material_id': 'cpp', 'material_name': 'CPP'},
+          {'material_id': 'mcp', 'material_name': 'MCP'},
+        ],
+        'micron': micron,
+        'micron_counts': selected == 'cpp' ? {'30': 1} : {'12': 10, '14': 9},
+        'rows': ids.map(api.row).toList(),
+        'total': ids.length,
+      });
+    };
+    final filter = find.byKey(const ValueKey('preparation-micron-filter'));
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('MCP'));
+      await tester.pumpAndSettle();
+      await tester.tap(filter);
+      await tester.pumpAndSettle();
+      expect(find.text('12 µm (10)'), findsOneWidget);
+      expect(find.text('14 µm (9)'), findsOneWidget);
+      expect(find.text('30 µm (1)'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('preparation-micron-14')));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last['micron'], '14');
+      expect(find.text('Master product 2'), findsNothing);
+      expect(find.text('Master product 3'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText).first, 'master product 3');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last['micron'], '14');
+      expect(api.listQueries.last['search'], 'master product 3');
+      await tester.tap(find.text('CPP'));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last['material_id'], 'cpp');
+      expect(api.listQueries.last, isNot(contains('micron')));
+      await tester.tap(filter);
+      await tester.pumpAndSettle();
+      expect(find.text('30 µm (1)'), findsOneWidget);
+      expect(find.text('14 µm (9)'), findsNothing);
+      await api.close(tester);
+    }, () => MockClient(api.respond));
+  });
+
   testWidgets('master pagination and live refresh retain original positions',
       (tester) async {
     final api = _OrdersApi();
