@@ -103,6 +103,9 @@ class PreparationOrderListWindow {
     required this.total,
     this.nextCursor,
     this.search = '',
+    this.materialId = '',
+    this.selectedMaterialId = '',
+    this.materials = const [],
   });
 
   final String scope;
@@ -113,6 +116,9 @@ class PreparationOrderListWindow {
   final int total;
   final String? nextCursor;
   final String search;
+  final String materialId;
+  final String selectedMaterialId;
+  final List<PreparationResponsibility> materials;
 
   factory PreparationOrderListWindow.fromJson(Map<String, dynamic> json) {
     if (json['ok'] != true ||
@@ -149,6 +155,40 @@ class PreparationOrderListWindow {
         rows.length > (json['total'] as int)) {
       throw _invalidPreparationOrderList();
     }
+    final materials = <PreparationResponsibility>[];
+    final materialIds = <String>{};
+    final materialId = json['material_id'];
+    final selectedMaterialId = json['selected_material_id'];
+    if (json.containsKey('materials')) {
+      final rawMaterials = json['materials'];
+      if (rawMaterials is! List ||
+          materialId is! String ||
+          selectedMaterialId is! String) {
+        throw _invalidPreparationOrderList();
+      }
+      for (final raw in rawMaterials) {
+        if (raw is! Map ||
+            raw['material_id'] is! String ||
+            raw['material_name'] is! String) {
+          throw _invalidPreparationOrderList();
+        }
+        final item =
+            PreparationResponsibility.fromJson(raw.cast<String, dynamic>());
+        if (item.materialId.isEmpty ||
+            item.materialName.isEmpty ||
+            !materialIds.add(item.materialId)) {
+          throw _invalidPreparationOrderList();
+        }
+        materials.add(item);
+      }
+      if (materials.isEmpty
+          ? selectedMaterialId.isNotEmpty || json['total'] != 0
+          : !materialIds.contains(selectedMaterialId)) {
+        throw _invalidPreparationOrderList();
+      }
+    } else if (materialId != null || selectedMaterialId != null) {
+      throw _invalidPreparationOrderList();
+    }
     return PreparationOrderListWindow(
       scope: json['scope'] as String,
       epoch: json['epoch'] as String,
@@ -160,6 +200,9 @@ class PreparationOrderListWindow {
       search: json['search'] is String
           ? (json['search'] as String).trim().toLowerCase()
           : '',
+      materialId: materialId as String? ?? '',
+      selectedMaterialId: selectedMaterialId as String? ?? '',
+      materials: List.unmodifiable(materials),
     );
   }
 
@@ -177,6 +220,11 @@ class PreparationOrderListWindow {
         'total': total,
         'next_cursor': nextCursor,
         'search': search,
+        if (materials.isNotEmpty || materialId.isNotEmpty) ...{
+          'material_id': materialId,
+          'selected_material_id': selectedMaterialId,
+          'materials': materials.map((item) => item.toJson()).toList(),
+        },
       };
 
   PreparationOrderListWindow copyWith({
@@ -197,6 +245,9 @@ class PreparationOrderListWindow {
         total: total ?? this.total,
         nextCursor: clearNextCursor ? null : nextCursor ?? this.nextCursor,
         search: search ?? this.search,
+        materialId: materialId,
+        selectedMaterialId: selectedMaterialId,
+        materials: materials,
       );
 
   /// A checkpoint validates existing display rows without another HTTP read.
@@ -269,7 +320,11 @@ class PreparationOrderListWindow {
       'search': search,
       'rows': const [],
     });
-    if (orderIds.length > metadata.total) throw _preparationOrdersResync();
+    if (metadata.materialId != materialId ||
+        metadata.selectedMaterialId != selectedMaterialId ||
+        orderIds.length > metadata.total) {
+      throw _preparationOrdersResync();
+    }
     return metadata.copyWith(rows: [for (final id in orderIds) byId[id]!]);
   }
 }
@@ -286,12 +341,15 @@ MobileApiException _invalidPreparationOrderList() => const MobileApiException(
 extension MobileApiPreparationOrders on MobileApi {
   Future<PreparationOrderListWindow> preparationOrders({
     String search = '',
+    String materialId = '',
     String? cursor,
     PreparationOrderListWindow? baseline,
     bool refresh = false,
   }) async {
     final normalizedSearch = search.trim().toLowerCase();
-    final conditional = cursor == null && baseline?.search == normalizedSearch
+    final conditional = cursor == null &&
+            baseline?.search == normalizedSearch &&
+            baseline?.materialId == materialId
         ? baseline
         : null;
     final owner = _preparationStorageKey();
@@ -306,6 +364,7 @@ extension MobileApiPreparationOrders on MobileApi {
             .replace(queryParameters: {
           'limit': '30',
           'all_apparatus': 'true',
+          'material_id': materialId,
           if (normalizedSearch.isNotEmpty) 'search': normalizedSearch,
           if (cursor != null) 'cursor': cursor,
           if (conditional != null && conditional.rows.length > 30)
@@ -339,9 +398,10 @@ extension MobileApiPreparationOrders on MobileApi {
     if (response.statusCode != 200) {
       throw _adminProductionMapException(response, 'preparation_orders_failed');
     }
-    return PreparationOrderListWindow.fromJson(
-            await decodeJsonMapPayload(response.body))
-        .copyWith(search: normalizedSearch);
+    final window = PreparationOrderListWindow.fromJson(
+        await decodeJsonMapPayload(response.body));
+    if (window.materialId != materialId) throw _preparationOrdersResync();
+    return window.copyWith(search: normalizedSearch);
   }
 
   Future<AdminApparatusQueueSnapshot> preparationOrderDetail(
@@ -382,6 +442,7 @@ extension MobileApiPreparationOrders on MobileApi {
       _productionMapDecodedLive(() {
         return privateLiveUri('/v1/mobile/preparation/orders/live', {
             'all_apparatus': 'true',
+            'material_id': window.materialId,
             'search': search,
             'limit': '30',
             'epoch': window.epoch,

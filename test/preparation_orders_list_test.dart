@@ -704,6 +704,69 @@ void main() {
     }, () => MockClient(api.respond));
   });
 
+  testWidgets('material tabs scope the visible rows, pagination and search',
+      (tester) async {
+    final api = _OrdersApi();
+    api.listResponse = (request) async {
+      final query = request.url.queryParameters;
+      final material = query['material_id']!;
+      final selected = material.isEmpty ? 'cpp' : material;
+      final search = query['search'] ?? '';
+      final cursor = query['cursor'];
+      final hasNext = selected == 'mcp' && search.isEmpty && cursor == null;
+      final ids = switch ((selected, search, cursor)) {
+        ('cpp', '', null) => [1, 2],
+        ('mcp', '', null) => [2],
+        ('mcp', '', 'next-mcp') => [3],
+        ('mcp', 'master product 3', null) => [3],
+        _ => throw StateError('Unexpected query: $query'),
+      };
+      return _response({
+        ...api.window(search: search),
+        'scope': 'master|$material|$search',
+        'material_id': material,
+        'selected_material_id': selected,
+        'materials': [
+          {'material_id': 'cpp', 'material_name': 'CPP'},
+          {'material_id': 'mcp', 'material_name': 'MCP'},
+        ],
+        'rows': ids.map(api.row).toList(),
+        'total': search.isEmpty ? 2 : 1,
+        'next_cursor': hasNext ? 'next-mcp' : null,
+      });
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      final tabs = tester.widget<TabBar>(find.byType(TabBar));
+      expect(tabs.controller!.index, 0);
+      expect(api.listQueries.single['material_id'], '');
+      expect(find.text('Master product 1'), findsOneWidget);
+      expect(find.text('Master product 2'), findsOneWidget);
+      expect(find.text('Master product 3'), findsNothing);
+
+      await tester.tap(find.text('MCP'));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last['material_id'], 'mcp');
+      expect(find.text('Master product 1'), findsNothing);
+      expect(find.text('Master product 2'), findsOneWidget);
+      await tester.tap(find.text('Yana yuklash'));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last['cursor'], 'next-mcp');
+      expect(api.listQueries.last['material_id'], 'mcp');
+      expect(find.text('Master product 3'), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText).first, 'master product 3');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last['material_id'], 'mcp');
+      expect(api.listQueries.last['search'], 'master product 3');
+      expect(find.text('Master product 2'), findsNothing);
+      expect(find.text('Master product 3'), findsOneWidget);
+      await api.close(tester);
+    }, () => MockClient(api.respond));
+  });
+
   testWidgets('master pagination and live refresh retain original positions',
       (tester) async {
     final api = _OrdersApi();

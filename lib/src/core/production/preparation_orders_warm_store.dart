@@ -10,6 +10,7 @@ import '../session/state/app_session.dart';
 typedef PreparationOrdersWindowLoader = Future<PreparationOrderListWindow>
     Function({
   required String search,
+  required String materialId,
   String? cursor,
   PreparationOrderListWindow? baseline,
   required bool refresh,
@@ -57,9 +58,10 @@ class PreparationOrdersWarmStore {
         _snapshots.generation,
       ]);
 
-  String _key(String search) => jsonEncode([
-        'preparation-all-orders-v1',
+  String _key(String search, String materialId) => jsonEncode([
+        'preparation-material-orders-v1',
         search.trim().toLowerCase(),
+        materialId,
       ]);
 
   void _synchronize() {
@@ -89,19 +91,25 @@ class PreparationOrdersWarmStore {
     }
   }
 
-  PreparationOrderListWindow? peek({String search = ''}) {
+  PreparationOrderListWindow? peek({
+    String search = '',
+    String materialId = '',
+  }) {
     _synchronize();
     if (!preparationOrdersWarmEnabled() || _denied) return null;
-    return _windows[_key(search)];
+    return _windows[_key(search, materialId)];
   }
 
-  Future<PreparationOrderListWindow?> restore({String search = ''}) {
+  Future<PreparationOrderListWindow?> restore({
+    String search = '',
+    String materialId = '',
+  }) {
     _synchronize();
     if (!preparationOrdersWarmEnabled() || _denied) return Future.value();
-    final ready = peek(search: search);
+    final ready = peek(search: search, materialId: materialId);
     if (ready != null) return Future.value(ready);
     final normalizedSearch = search.trim().toLowerCase();
-    final key = _key(normalizedSearch);
+    final key = _key(normalizedSearch, materialId);
     final pending = _restores[key];
     if (pending != null) return pending;
     final owner = _owner!;
@@ -113,7 +121,7 @@ class PreparationOrdersWarmStore {
       final saved = await _snapshots.read(scope: scope, key: key);
       if (!_current(owner, generation) || _denied) return null;
       if (_serverSerial != serverSerial) {
-        return peek(search: normalizedSearch);
+        return peek(search: normalizedSearch, materialId: materialId);
       }
       if (saved == null) return null;
       try {
@@ -124,7 +132,8 @@ class PreparationOrdersWarmStore {
         }
         final window = PreparationOrderListWindow.fromJson(
             (saved['window'] as Map).cast<String, dynamic>());
-        if (window.search != normalizedSearch) {
+        if (window.search != normalizedSearch ||
+            window.materialId != materialId) {
           throw const FormatException();
         }
         _remember(window, search: normalizedSearch, persist: false);
@@ -143,6 +152,7 @@ class PreparationOrdersWarmStore {
 
   Future<PreparationOrderListWindow> read({
     String search = '',
+    String materialId = '',
     String? cursor,
     PreparationOrderListWindow? baseline,
     bool fresh = false,
@@ -150,8 +160,8 @@ class PreparationOrdersWarmStore {
   }) {
     _synchronize();
     final normalizedSearch = search.trim().toLowerCase();
-    final key = _key(normalizedSearch);
-    final ready = peek(search: normalizedSearch);
+    final key = _key(normalizedSearch, materialId);
+    final ready = peek(search: normalizedSearch, materialId: materialId);
     if (!fresh && !force && cursor == null && ready != null) {
       return Future.value(ready);
     }
@@ -161,6 +171,7 @@ class PreparationOrdersWarmStore {
       if (force && !_forcedReads.contains(pendingKey)) {
         return pending.then((_) => read(
             search: normalizedSearch,
+            materialId: materialId,
             cursor: cursor,
             baseline: baseline,
             fresh: true,
@@ -186,19 +197,21 @@ class PreparationOrdersWarmStore {
       try {
         final window = await _loader(
             search: normalizedSearch,
+            materialId: materialId,
             cursor: cursor,
             baseline: _denied || cursor != null ? null : baseline ?? ready,
             refresh: force);
         requireCurrent();
         if (_readSerials[key] != serial) {
-          final latest = peek(search: normalizedSearch);
+          final latest = peek(search: normalizedSearch, materialId: materialId);
           if (cursor == null && latest != null) return latest;
           throw const MobileApiException(
               code: 'preparation_orders_resync',
               statusCode: 409,
               message: 'Buyurtmalar o‘zgardi. Qayta yuklang.');
         }
-        if (window.search != normalizedSearch) {
+        if (window.search != normalizedSearch ||
+            window.materialId != materialId) {
           throw const MobileApiException(
               code: 'preparation_orders_invalid',
               message: 'Buyurtmalar so‘rovi mos kelmadi.');
@@ -215,7 +228,7 @@ class PreparationOrdersWarmStore {
             (error.statusCode == 401 ||
                 error.statusCode == 403 ||
                 const {'unauthorized', 'forbidden'}.contains(error.code))) {
-          unawaited(forget(search: normalizedSearch));
+          unawaited(forget(search: normalizedSearch, materialId: materialId));
         }
         rethrow;
       }
@@ -238,7 +251,7 @@ class PreparationOrdersWarmStore {
     _synchronize();
     if (!preparationOrdersWarmEnabled()) return;
     final normalizedSearch = search.trim().toLowerCase();
-    final key = _key(normalizedSearch);
+    final key = _key(normalizedSearch, window.materialId);
     final previous = _windows[key];
     if (previous?.scope == window.scope &&
         previous?.epoch == window.epoch &&
@@ -257,7 +270,7 @@ class PreparationOrdersWarmStore {
     required String search,
     bool persist = true,
   }) {
-    final key = _key(search);
+    final key = _key(search, window.materialId);
     final previous = _windows.remove(key);
     _windows[key] = window;
     if (persist &&
@@ -279,10 +292,10 @@ class PreparationOrdersWarmStore {
 
   /// Withdraw all current preparation baselines after an authorization error.
   /// Disk saves queued by an older request are invalidated synchronously.
-  Future<void> forget({String search = ''}) {
+  Future<void> forget({String search = '', String materialId = ''}) {
     _synchronize();
     final scope = currentSessionReadScope();
-    final keys = {..._windows.keys, _key(search)};
+    final keys = {..._windows.keys, _key(search, materialId)};
     _generation++;
     _serverSerial++;
     _windows.clear();

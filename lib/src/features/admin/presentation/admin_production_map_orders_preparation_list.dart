@@ -2,12 +2,14 @@ part of 'admin_production_map_orders_screen.dart';
 
 /// The preparation master's order list contains display labels only.
 class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, TickerProviderStateMixin {
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   final _scrollController = ScrollController();
   final _listRevision = ValueNotifier<int>(0);
   PreparationOrderListWindow? _window;
+  TabController? _materialTabs;
+  List<PreparationResponsibility> _materials = const [];
   final _rows = <PreparationOrderListRow>[];
   final _presentationOrders = <String, ProductionMapSaved>{};
   final _imagesEnabled = <String>{};
@@ -17,6 +19,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   Future<void>? _read;
   String _scope = '';
   String _search = '';
+  String _materialId = '';
   String? _error;
   int _generation = 0;
   int _liveGeneration = 0;
@@ -42,16 +45,18 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     if (cached != null) _applyWindow(cached, persist: false);
     final read = _reload();
     // Optional disk storage must never hold up the network or the first frame.
-    unawaited(_restoreCached(_generation, _search));
+    unawaited(_restoreCached(_generation, _search, _materialId));
     unawaited(read);
   }
 
-  Future<void> _restoreCached(int generation, String search) async {
+  Future<void> _restoreCached(
+      int generation, String search, String materialId) async {
     if (_rows.isNotEmpty) return;
-    final cached = await _store.restore(search: search);
+    final cached = await _store.restore(search: search, materialId: materialId);
     if (!_current ||
         generation != _generation ||
         search != _search ||
+        materialId != _materialId ||
         _window != null ||
         _read == null ||
         _error != null ||
@@ -73,6 +78,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     final previous = {for (final row in _rows) row.id: row};
     final ids = next.rows.map((row) => row.id).toSet();
     setState(() {
+      _setMaterialTabs(next.materials, next.selectedMaterialId);
       _window = next;
       _rows
         ..clear()
@@ -99,12 +105,33 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     });
   }
 
+  void _setMaterialTabs(
+      List<PreparationResponsibility> materials, String selected) {
+    _materials = materials;
+    if (materials.isEmpty) {
+      _materialTabs?.dispose();
+      _materialTabs = null;
+      return;
+    }
+    final selectedIndex =
+        materials.indexWhere((material) => material.materialId == selected);
+    final index = max(0, selectedIndex);
+    if (_materialTabs?.length != materials.length) {
+      _materialTabs?.dispose();
+      _materialTabs = TabController(
+          length: materials.length, initialIndex: index, vsync: this);
+    } else if (_materialTabs!.index != index) {
+      _materialTabs!.index = index;
+    }
+  }
+
   void _sessionChanged() {
     if (_current) return;
     _generation++;
     _stopLive();
     if (!mounted) return;
     setState(() {
+      _setMaterialTabs(const [], '');
       _window = null;
       _rows.clear();
       _presentationOrders.clear();
@@ -159,6 +186,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     if (!_current) return Future.value();
     final generation = ++_generation;
     final search = _search;
+    final materialId = _materialId;
     final previous = _window;
     final retainedLength = append ? 0 : _rows.length;
     final cursor = append ? previous?.nextCursor : null;
@@ -172,6 +200,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       try {
         var next = await _store.read(
             search: search,
+            materialId: materialId,
             cursor: cursor,
             baseline: append ? null : previous,
             fresh: true,
@@ -195,6 +224,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           final usedCursor = next.nextCursor;
           final following = await _store.read(
               search: search,
+              materialId: materialId,
               cursor: usedCursor,
               fresh: true);
           if (!_current || generation != _generation) return;
@@ -242,11 +272,12 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
                 : 'Buyurtmalar yuklanmadi. Qayta urinib ko‘ring.';
             if (error is MobileApiException &&
                 (error.statusCode == 401 || error.statusCode == 403)) {
+              _setMaterialTabs(const [], '');
               _window = null;
               _rows.clear();
               _presentationOrders.clear();
               _imagesEnabled.clear();
-              unawaited(_store.forget(search: search));
+              unawaited(_store.forget(search: search, materialId: materialId));
             }
           });
           _listRevision.value++;
@@ -309,6 +340,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       } else if (event['type'] == 'error') {
         _stopLive();
         setState(() {
+          _setMaterialTabs(const [], '');
           _window = null;
           _rows.clear();
           _presentationOrders.clear();
@@ -316,7 +348,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           _error = 'Buyurtmalarga kirish huquqi o‘zgargan. Qayta yuklang.';
         });
         _listRevision.value++;
-        unawaited(_store.forget(search: _search));
+        unawaited(_store.forget(search: _search, materialId: _materialId));
       } else {
         _applyLiveEvent(event.cast<String, dynamic>());
       }
@@ -355,14 +387,14 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           if (_error != null) setState(() => _error = null);
         case 'list_snapshot':
           final next = PreparationOrderListWindow.fromJson(event);
-          if (next.search != _search) {
+          if (next.search != _search || next.materialId != _materialId) {
             throw const FormatException('Preparation query changed');
           }
           _generation++;
           _applyWindow(next);
         case 'list_delta':
           final next = before.applyLiveDelta(event);
-          if (next.search != _search) {
+          if (next.search != _search || next.materialId != _materialId) {
             throw const FormatException('Preparation query changed');
           }
           _generation++;
@@ -376,7 +408,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     }
   }
 
-  void _changeSearch(String search) {
+  void _changeQuery(String search, String materialId) {
+    _searchDebounce?.cancel();
     _generation++;
     _read = null;
     _reloadQueued = false;
@@ -384,6 +417,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     _stopLive();
     setState(() {
       _search = search.trim().toLowerCase();
+      _materialId = materialId;
       _window = null;
       _rows.clear();
       _presentationOrders.clear();
@@ -392,18 +426,39 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     });
     _listRevision.value++;
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
-    final cached = _store.peek(search: _search);
+    final cached = _store.peek(search: _search, materialId: _materialId);
     if (cached != null) _applyWindow(cached, persist: false);
     final read = _reload();
-    unawaited(_restoreCached(_generation, _search));
+    unawaited(_restoreCached(_generation, _search, _materialId));
     unawaited(read);
   }
 
   void _searchChanged(String text) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 250), () {
-      if (_current) _changeSearch(text);
+      if (_current) _changeQuery(text, _materialId);
     });
+  }
+
+  Widget _withMaterialTabs(Widget list) {
+    final controller = _materialTabs;
+    if (controller == null) return list;
+    return Column(
+      children: [
+        _ProductionOrdersTabBar(
+          controller: controller,
+          labels: _materials.map((material) => material.materialName),
+          isScrollable: _materials.length > 3,
+          onTap: (index) {
+            final id = _materials[index].materialId;
+            if (id != (_window?.selectedMaterialId ?? _materialId)) {
+              _changeQuery(_searchController.text, id);
+            }
+          },
+        ),
+        Expanded(child: list),
+      ],
+    );
   }
 
   Future<void> _showDetail(PreparationOrderListRow row) async {
@@ -518,7 +573,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       bottom: const PreparationDock(),
       bottomDockFadeStrength: null,
       contentPadding: EdgeInsets.zero,
-      child: _loading && _rows.isEmpty
+      child: _withMaterialTabs(_loading && _rows.isEmpty
           ? const Align(
               alignment: Alignment.topCenter,
               child: _OrdersConnectionProgress())
@@ -587,12 +642,13 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
                               MediaQuery.viewPaddingOf(context).bottom + 136)),
                 ],
               ),
-            ),
+            )),
     );
   }
 
   @override
   void dispose() {
+    _materialTabs?.dispose();
     _generation++;
     _stopLive();
     _searchDebounce?.cancel();
