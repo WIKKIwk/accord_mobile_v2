@@ -22,7 +22,8 @@ class _PreparationApparatusWorkersScreenState
   final _session = AppSession.instance;
   final _scope = currentSessionReadScope();
   late Future<void> _settingsLoad;
-  String _mouthWidth = '';
+  String _mouthWidthMin = '';
+  String _mouthWidthMax = '';
   List<_WidthRule> _rules = [_WidthRule()];
   bool _workerRequired = false;
   bool _saving = false;
@@ -40,11 +41,15 @@ class _PreparationApparatusWorkersScreenState
   Future<void> _loadSettings() async {
     final settings = await MobileApi.instance.preparationApparatusSettings();
     if (!mounted || !_current || settings == null) return;
-    final width = settings['mouth_width_mm'] as num?;
+    final min = settings['mouth_width_min_m'] as num?;
+    final legacyWidthMm = settings['mouth_width_mm'] as num?;
+    final max = (settings['mouth_width_max_m'] as num?) ??
+        (legacyWidthMm == null ? null : legacyWidthMm / 1000);
     final rules = settings['width_rules'] as List?;
     setState(() {
       _workerRequired = settings['worker_required'] == true;
-      if (width != null) _mouthWidth = _fieldText(width);
+      _mouthWidthMin = min == null ? '' : _fieldText(min);
+      _mouthWidthMax = max == null ? '' : _fieldText(max);
       if (rules != null) {
         _rules = rules.map((rule) {
           return _WidthRule(
@@ -75,7 +80,8 @@ class _PreparationApparatusWorkersScreenState
     setState(() => _saving = true);
     try {
       await MobileApi.instance.savePreparationApparatusSettings({
-        'mouth_width_mm': _number(_mouthWidth)!,
+        'mouth_width_min_m': _number(_mouthWidthMin)!,
+        'mouth_width_max_m': _number(_mouthWidthMax)!,
         'width_rules': [
           for (final rule in _rules)
             {
@@ -272,11 +278,34 @@ class _PreparationApparatusWorkersScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _numberField(
-                  label: 'Apparat og‘zi eni',
-                  unit: 'mm',
-                  value: _mouthWidth,
-                  onChanged: (value) => _mouthWidth = value,
+                Text('Apparat og‘zi eni',
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _numberField(
+                        label: 'Eng kichik en',
+                        unit: 'm',
+                        value: _mouthWidthMin,
+                        onChanged: (value) => _mouthWidthMin = value,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _numberField(
+                        label: 'Eng katta en',
+                        unit: 'm',
+                        value: _mouthWidthMax,
+                        onChanged: (value) => _mouthWidthMax = value,
+                        validate: (value) =>
+                            value < (_number(_mouthWidthMin) ?? 0)
+                                ? 'Eng kichik endan kam'
+                                : null,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 Text('Mikron bo‘yicha qo‘shimcha en',
