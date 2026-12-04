@@ -20,8 +20,8 @@ List<PreparationOrderMaterialLayer> _parsePreparationOrderMaterialLayers(
   ];
 }
 
-/// Display labels only. A row is never a complete production map or authority
-/// for an order operation; the sheet obtains a fresh, scoped detail instead.
+/// Display labels and planning dimensions for this material. Opening order
+/// details still requires a fresh scoped read.
 class PreparationOrderListRow {
   const PreparationOrderListRow({
     required this.id,
@@ -31,6 +31,9 @@ class PreparationOrderListRow {
     required this.customerName,
     required this.imageId,
     required this.position,
+    this.cuttingWidthMm,
+    this.cuttingLengthM,
+    this.cuttingMicrons = const [],
   });
 
   final String id;
@@ -40,6 +43,8 @@ class PreparationOrderListRow {
   final String customerName;
   final String imageId;
   final int position;
+  final double? cuttingWidthMm, cuttingLengthM;
+  final List<int> cuttingMicrons;
 
   factory PreparationOrderListRow.fromJson(Map<String, dynamic> json) {
     if (const {
@@ -55,6 +60,15 @@ class PreparationOrderListRow {
         (json['position'] as int) < 1) {
       throw _invalidPreparationOrderList();
     }
+    final cutting = json['cutting'];
+    if (cutting != null &&
+        (cutting is! Map ||
+            cutting['microns'] is! List ||
+            (cutting['microns'] as List).any((v) => v is! int || v <= 0) ||
+            [cutting['width_mm'], cutting['length_m']].any(
+                (v) => v != null && (v is! num || !v.isFinite || v <= 0)))) {
+      throw _invalidPreparationOrderList();
+    }
     return PreparationOrderListRow(
       id: json['id'] as String,
       code: json['code'] as String,
@@ -63,6 +77,9 @@ class PreparationOrderListRow {
       customerName: json['customer_name'] as String,
       imageId: json['image_id'] as String,
       position: json['position'] as int,
+      cuttingWidthMm: (cutting?['width_mm'] as num?)?.toDouble(),
+      cuttingLengthM: (cutting?['length_m'] as num?)?.toDouble(),
+      cuttingMicrons: List<int>.unmodifiable(cutting?['microns'] ?? const []),
     );
   }
 
@@ -74,6 +91,14 @@ class PreparationOrderListRow {
         'customer_name': customerName,
         'image_id': imageId,
         'position': position,
+        if (cuttingWidthMm != null ||
+            cuttingLengthM != null ||
+            cuttingMicrons.isNotEmpty)
+          'cutting': {
+            'width_mm': cuttingWidthMm,
+            'length_m': cuttingLengthM,
+            'microns': cuttingMicrons,
+          },
       };
 
   ProductionMapSaved toPresentationOrder() => ProductionMapSaved(

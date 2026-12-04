@@ -64,6 +64,8 @@ import '../../qolip/presentation/qolip_home_screen.dart'
         showQolipPrinterPicker,
         qolipPrinterChoiceForDriver;
 import '../../preparation/models/preparation_models.dart';
+import '../../preparation/logic/preparation_cutting.dart';
+import 'widgets/admin_create_hub_sheet.dart';
 import '../../preparation/presentation/preparation_navigation.dart';
 import '../../preparation/presentation/preparation_order_formula_screen.dart';
 import '../../preparation/presentation/preparation_formula_variants_screen.dart';
@@ -155,6 +157,7 @@ part 'admin_production_map_orders_sequence_qolip_sheet.dart';
 part 'admin_production_map_orders_qolip_tasks.dart';
 part 'admin_production_map_orders_supply_tasks.dart';
 part 'admin_production_map_orders_preparation_list.dart';
+part 'admin_production_map_orders_preparation_cutting.dart';
 part 'admin_production_map_orders_move_module.dart';
 part 'admin_production_map_orders_progress_printer.dart';
 part 'admin_production_map_orders_progress_qty.dart';

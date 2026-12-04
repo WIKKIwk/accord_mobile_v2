@@ -767,6 +767,121 @@ void main() {
     }, () => MockClient(api.respond));
   });
 
+  testWidgets('FAB plans all pages inline, selects orders and assists manual lanes',
+      (tester) async {
+    final api = _OrdersApi();
+    api.listResponse = (request) async {
+      final query = request.url.queryParameters;
+      final more = query.containsKey('cursor');
+      final micron = int.tryParse(query['micron'] ?? '');
+      final ids = more ? [2, if (micron == null) 3] : [1];
+      return _response({
+        ...api.window(), 'scope': 'cuts|$micron', 'material_id': '',
+        'selected_material_id': 'cpp',
+        'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}],
+        'micron': micron, 'micron_counts': {'12': 2, '14': 1},
+        'total': micron == null ? 3 : 2, 'next_cursor': more ? null : 'next',
+        'rows': [for (final i in ids) {
+          ...api.row(i), 'cutting': {
+            'width_mm': i == 1 ? 795 : 900,
+            'length_m': i == 1 ? 66000 : 33000,
+            'microns': [i == 3 ? 14 : 12],
+          },
+        }],
+      });
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      const auto = 'Avtomatik bichish';
+      const selected = 'Tanlanganlardan bichish';
+      const manual = 'Qo‘lda bichish';
+      Future<void> mode(String name) async {
+        await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+        await tester.pumpAndSettle();
+        expect(find.text(auto), findsWidgets);
+        expect(find.text(selected), findsWidgets);
+        expect(find.text(manual), findsWidgets);
+        await tester.tap(find.text(name).last);
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.text('CPP'), findsOneWidget);
+      }
+
+      await mode(auto);
+      expect(api.listQueries.any((q) => q['cursor'] == 'next'), isTrue);
+      expect(find.text('12 µm · 1/2 bichim'), findsOneWidget);
+      expect(find.text('2 kadr · 66000 m chiqadi'), findsOneWidget);
+      expect(find.textContaining('Keng rulon: 33000 m'), findsOneWidget);
+      await tester.tap(find.byTooltip('Keyingi bichim'));
+      await tester.pumpAndSettle();
+      expect(find.text('14 µm · 2/2 bichim'), findsOneWidget);
+
+      await mode(selected);
+      await tester.tap(find.bySemanticsLabel('ORDER-1 buyurtmasini tanlash'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 kadr · 66000 m chiqadi'), findsOneWidget);
+      expect(find.textContaining('15 mm yetmaydi'), findsOneWidget);
+      await mode(manual);
+      expect(find.textContaining('mikron filtrini tanlang'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('preparation-micron-filter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('preparation-micron-12')));
+      await tester.pumpAndSettle();
+      final plus = find.byTooltip('ORDER-1 kadrini oshirish');
+      await tester.tap(plus);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Keng rulon: 33000 m'), findsOneWidget);
+      await tester.tap(find.text('Bo‘sh enni to‘ldirish'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2490 mm · Maksimumgacha 30 mm'), findsOneWidget);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('765 mm oshdi'), findsOneWidget);
+      await tester.tap(find.byTooltip('Bichishni yopish'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('preparation-orders-list')), findsOneWidget);
+      expect(find.text('Master customer 1'), findsOneWidget);
+      expect(api.detailReads, isEmpty);
+      await api.close(tester);
+    }, () => MockClient((request) {
+      if (request.url.path.endsWith('/apparatus-settings')) {
+        return Future.value(_response({'ok': true, 'settings': {
+          'mouth_width_min_m': 2.4, 'mouth_width_max_m': 2.52, 'width_rules': [],
+        }}));
+      }
+      return api.respond(request);
+    }));
+  });
+
+  testWidgets('cutting waits for a configured range and retries settings inline',
+      (tester) async {
+    final api = _OrdersApi();
+    var settingsReads = 0;
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Avtomatik bichish'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apparat sozlamalarini yuklab bo‘lmadi.'), findsOneWidget);
+      await tester.tap(find.text('Qayta urinish'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('eng kichik va eng katta enini kiriting'), findsOneWidget);
+      expect(find.textContaining('Keng rulon:'), findsNothing);
+      expect(settingsReads, 2);
+      await api.close(tester);
+    }, () => MockClient((request) {
+      if (!request.url.path.endsWith('/apparatus-settings')) return api.respond(request);
+      settingsReads++;
+      return Future.value(settingsReads == 1
+          ? _response({'error': 'offline'}, 503)
+          : _response({'settings': {'mouth_width_mm': 2520, 'width_rules': []}}));
+    }));
+  });
+
   testWidgets('micron filter shows counts and resets when switching material',
       (tester) async {
     final api = _OrdersApi();

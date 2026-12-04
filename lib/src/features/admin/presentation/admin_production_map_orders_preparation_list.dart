@@ -1,6 +1,6 @@
 part of 'admin_production_map_orders_screen.dart';
 
-/// The preparation master's order list contains display labels only.
+/// Material-scoped order list for the preparation master.
 class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     with WidgetsBindingObserver, TickerProviderStateMixin {
   final _searchController = TextEditingController();
@@ -24,6 +24,17 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   Map<int, int> _micronCounts = const {};
   bool _micronExpanded = false;
   String? _error;
+  _CutMode? _cutMode;
+  Map<String, dynamic>? _cutSettings;
+  bool _cutSettingsLoading = false;
+  String? _cutSettingsError;
+  int _cutRequest = 0, _cutRevision = 0, _runIndex = 0;
+  final _chosenOrders = <String>{};
+  Map<String, int> _manualLanes = {};
+  List<_MicronRun> _cutRuns = [];
+  bool _cutComputing = false;
+
+  void _updateCut(VoidCallback change) => setState(change);
   int _generation = 0;
   int _liveGeneration = 0;
   int _reconnectAttempt = 0;
@@ -83,6 +94,18 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     final previous = {for (final row in _rows) row.id: row};
     final ids = next.rows.map((row) => row.id).toSet();
     setState(() {
+      if (_window != null &&
+          (_window!.selectedMaterialId != next.selectedMaterialId ||
+              _window!.scope != next.scope ||
+              _window!.epoch != next.epoch)) {
+        _clearCutSelection();
+      }
+      if (_cutMode == _CutMode.manual &&
+          _micron == null &&
+          !setEquals(
+              _micronCounts.keys.toSet(), next.micronCounts.keys.toSet())) {
+        _manualLanes.clear();
+      }
       _setMaterialTabs(next.materials, next.selectedMaterialId);
       _micronCounts = next.micronCounts;
       _window = next;
@@ -99,6 +122,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       }
       _loading = keepLoading;
       _error = null;
+      _replan();
     });
     _listRevision.value++;
     if (persist) _store.remember(next, search: _search);
@@ -229,7 +253,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
         final baseline = next;
         final retainedPrefix = max(retainedLength, _rows.length);
         while (!append &&
-            pageRows.length < retainedPrefix &&
+            (_cutMode != null || pageRows.length < retainedPrefix) &&
             next.nextCursor != null) {
           final usedCursor = next.nextCursor;
           final following = await _store.read(
@@ -407,6 +431,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           }
           _generation++;
           _applyWindow(next);
+          if (_cutMode != null && next.nextCursor != null) unawaited(_reload());
         case 'list_delta':
           final next = before.applyLiveDelta(event);
           if (next.search != _search ||
@@ -416,6 +441,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           }
           _generation++;
           _applyWindow(next);
+          if (_cutMode != null && next.nextCursor != null) unawaited(_reload());
       }
     } catch (_) {
       // A missing baseline gets one shared HTTP repair, with no repeated
@@ -433,6 +459,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     _forceReloadQueued = false;
     _stopLive();
     setState(() {
+      _clearCutSelection();
       _search = search.trim().toLowerCase();
       if (_materialId != materialId) {
         _micronCounts = const {};
@@ -622,82 +649,92 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           }
         },
       ),
-      bottom: const PreparationDock(),
+      bottom: PreparationDock(primaryFabActions: _current ? _cutActions : null),
       bottomDockFadeStrength: null,
       contentPadding: EdgeInsets.zero,
-      child: _withMaterialTabs(_loading && _rows.isEmpty
-          ? const Align(
-              alignment: Alignment.topCenter,
-              child: _OrdersConnectionProgress())
-          : AppRefreshIndicator(
-              onRefresh: () => _reload(force: true),
-              allowRefreshOnShortContent: true,
-              child: CustomScrollView(
-                key: const ValueKey('preparation-orders-list'),
-                controller: _scrollController,
-                physics: const TopRefreshScrollPhysics(),
-                slivers: [
-                  if (_materialTabs != null &&
-                      (_micronCounts.isNotEmpty || _micron != null))
-                    SliverToBoxAdapter(child: _buildMicronFilter()),
-                  if (_error != null)
-                    SliverToBoxAdapter(
-                        child: AppRetryState(
-                      message: _error!,
-                      onRetry: _reload,
-                    )),
-                  if (_rows.isEmpty && _error == null)
-                    const SliverToBoxAdapter(
-                        child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: UrduAwareText('Mos buyurtma topilmadi.'),
-                    )),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                    sliver: SliverList.builder(
-                      itemCount: _rows.length,
-                      findChildIndexCallback: (key) => rowIndices[key],
-                      itemBuilder: (context, index) {
-                        final row = _rows[index];
-                        return Padding(
-                          key: ValueKey('preparation-order-${row.id}'),
-                          padding: const EdgeInsets.only(
-                              bottom: M3SegmentedListGeometry.gap),
-                          child: _SequenceOrderRow(
-                            slot: M3SegmentedListGeometry
-                                .standaloneListSlotForIndex(
-                                    index, _rows.length),
-                            order: _presentationOrders[row.id]!,
-                            showApparatusCount: false,
-                            imagesEnabled: _imagesEnabled.contains(row.id),
-                            index: index,
-                            position: row.position,
-                            readOnly: true,
-                            canReorder: false,
-                            customerName: row.customerName,
-                            onTap: () => _showDetail(row),
+      child: Column(children: [
+        Expanded(
+            child: _withMaterialTabs(_loading && _rows.isEmpty
+                ? const Align(
+                    alignment: Alignment.topCenter,
+                    child: _OrdersConnectionProgress())
+                : AppRefreshIndicator(
+                    onRefresh: () => _reload(force: true),
+                    allowRefreshOnShortContent: true,
+                    child: CustomScrollView(
+                      key: const ValueKey('preparation-orders-list'),
+                      controller: _scrollController,
+                      physics: const TopRefreshScrollPhysics(),
+                      slivers: [
+                        if (_materialTabs != null &&
+                            (_micronCounts.isNotEmpty || _micron != null))
+                          SliverToBoxAdapter(child: _buildMicronFilter()),
+                        if (_error != null)
+                          SliverToBoxAdapter(
+                              child: AppRetryState(
+                            message: _error!,
+                            onRetry: _reload,
+                          )),
+                        if (_rows.isEmpty && _error == null)
+                          const SliverToBoxAdapter(
+                              child: Padding(
+                            padding: EdgeInsets.all(24),
+                            child: UrduAwareText('Mos buyurtma topilmadi.'),
+                          )),
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                          sliver: SliverList.builder(
+                            itemCount: _rows.length,
+                            findChildIndexCallback: (key) => rowIndices[key],
+                            itemBuilder: (context, index) {
+                              final row = _rows[index];
+                              final card = _SequenceOrderRow(
+                                slot: M3SegmentedListGeometry
+                                    .standaloneListSlotForIndex(
+                                        index, _rows.length),
+                                order: _presentationOrders[row.id]!,
+                                showApparatusCount: false,
+                                imagesEnabled: _imagesEnabled.contains(row.id),
+                                index: index,
+                                position: row.position,
+                                readOnly: true,
+                                canReorder: false,
+                                customerName: row.customerName,
+                                onTap: _cutMode == null
+                                    ? () => _showDetail(row)
+                                    : null,
+                              );
+                              return Padding(
+                                key: ValueKey('preparation-order-${row.id}'),
+                                padding: const EdgeInsets.only(
+                                    bottom: M3SegmentedListGeometry.gap),
+                                child: _cutMode == null
+                                    ? card
+                                    : _cutRow(row, card),
+                              );
+                            },
                           ),
-                        );
-                      },
+                        ),
+                        if (_loading)
+                          const SliverToBoxAdapter(
+                              child: Center(child: AppLoadingIndicator()))
+                        else if (window?.nextCursor != null && _error == null)
+                          SliverToBoxAdapter(
+                              child: Center(
+                                  child: TextButton(
+                            onPressed: _loadMore,
+                            child: const UrduAwareText('Yana yuklash'),
+                          ))),
+                        SliverToBoxAdapter(
+                            child: SizedBox(
+                                height:
+                                    MediaQuery.viewPaddingOf(context).bottom +
+                                        136)),
+                      ],
                     ),
-                  ),
-                  if (_loading)
-                    const SliverToBoxAdapter(
-                        child: Center(child: AppLoadingIndicator()))
-                  else if (window?.nextCursor != null && _error == null)
-                    SliverToBoxAdapter(
-                        child: Center(
-                            child: TextButton(
-                      onPressed: _loadMore,
-                      child: const UrduAwareText('Yana yuklash'),
-                    ))),
-                  SliverToBoxAdapter(
-                      child: SizedBox(
-                          height:
-                              MediaQuery.viewPaddingOf(context).bottom + 136)),
-                ],
-              ),
-            )),
+                  ))),
+        if (_current && _cutMode != null) _cutSummary()
+      ]),
     );
   }
 
