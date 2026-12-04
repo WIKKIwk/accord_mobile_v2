@@ -227,6 +227,77 @@ extension MobileApiCalculate on MobileApi {
         .toList(growable: false);
   }
 
+  Future<({CalculateOrderTemplate template, bool fromOrder})?>
+      reusableCalculation({
+    required String itemCode,
+    required String customerRef,
+    required String excludeId,
+  }) async {
+    final code = itemCode.trim();
+    final customer = customerRef.trim();
+    final excluded = excludeId.trim();
+    CalculateOrderTemplate? scopedTemplate(List<CalculateOrderTemplate> rows) {
+      for (final row in rows) {
+        if (row.id.trim() != excluded &&
+            row.itemCode.trim() == code &&
+            row.combo == null &&
+            row.products.isEmpty &&
+            (customer.isEmpty || row.customerRef.trim() == customer)) {
+          return row;
+        }
+      }
+      return null;
+    }
+
+    if (await TestModeController.instance.isEnabled()) {
+      final template = scopedTemplate(_testModeCalculateOrderTemplates);
+      return template == null ? null : (template: template, fromOrder: false);
+    }
+    final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/calculate/orders')
+        .replace(queryParameters: {
+      'item_code': code,
+      if (customer.isNotEmpty) 'customer_ref': customer,
+      if (excluded.isNotEmpty) 'exclude_id': excluded,
+    });
+    final response = await _sendAuthorized(
+      () => _get(uri, headers: _headers(requireToken())),
+    );
+    final payload = await _calculateDecodeObject(response.body);
+    if (response.statusCode != 200) {
+      throw MobileApiException(
+        code: _calculateText(payload['error'], fallback: 'calculate_orders'),
+        message: _calculateText(payload['detail'],
+            fallback: 'Calculate orders failed'),
+        statusCode: response.statusCode,
+      );
+    }
+    if (!payload.containsKey('reuse')) {
+      // Older servers return a fresh full archive for the same URL.
+      final template = scopedTemplate((payload['templates'] as List)
+          .whereType<Map>()
+          .map((row) =>
+              CalculateOrderTemplate.fromJson(row.cast<String, dynamic>()))
+          .toList());
+      return template == null ? null : (template: template, fromOrder: false);
+    }
+    final match = payload['reuse'];
+    if (match == null) return null;
+    if (match is! Map || match['template'] is! Map || match['from_order'] is! bool) {
+      throw const FormatException('Invalid reusable calculation response');
+    }
+    final template = CalculateOrderTemplate.fromJson(
+        (match['template'] as Map).cast<String, dynamic>());
+    final fromOrder = match['from_order'] == true;
+    if (template.itemCode.trim() != code ||
+        template.products.isNotEmpty ||
+        template.combo != null ||
+        (customer.isNotEmpty && template.customerRef.trim() != customer) ||
+        (fromOrder && template.sourceMapId.trim().isEmpty)) {
+      throw const FormatException('Reusable calculation identity mismatch');
+    }
+    return (template: template, fromOrder: fromOrder);
+  }
+
   Future<CalculateOrderTemplate> upsertCalculateOrderTemplate(
     CalculateOrderTemplate template,
   ) async {

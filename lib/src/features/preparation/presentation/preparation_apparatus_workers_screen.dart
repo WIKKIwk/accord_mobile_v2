@@ -1,0 +1,326 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/app_router.dart';
+import '../../../core/api/mobile_api.dart';
+import '../../../core/session/session.dart';
+import '../../../core/session/session_read_scope.dart';
+import '../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../../core/widgets/shell/app_shell.dart';
+import 'preparation_navigation.dart';
+
+class PreparationApparatusWorkersScreen extends StatefulWidget {
+  const PreparationApparatusWorkersScreen({super.key});
+
+  @override
+  State<PreparationApparatusWorkersScreen> createState() =>
+      _PreparationApparatusWorkersScreenState();
+}
+
+class _PreparationApparatusWorkersScreenState
+    extends State<PreparationApparatusWorkersScreen> {
+  final _form = GlobalKey<FormState>();
+  final _session = AppSession.instance;
+  final _scope = currentSessionReadScope();
+  late Future<void> _settingsLoad;
+  String _mouthWidth = '';
+  List<_WidthRule> _rules = [_WidthRule()];
+  bool _workerRequired = false;
+  bool _saving = false;
+  bool _savingWorkerRequirement = false;
+
+  bool get _current =>
+      _session.isLoggedIn && _scope == currentSessionReadScope();
+
+  @override
+  void initState() {
+    super.initState();
+    _settingsLoad = _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    final settings = await MobileApi.instance.preparationApparatusSettings();
+    if (!mounted || !_current || settings == null) return;
+    final width = settings['mouth_width_mm'] as num?;
+    final rules = settings['width_rules'] as List?;
+    setState(() {
+      _workerRequired = settings['worker_required'] == true;
+      if (width != null) _mouthWidth = _fieldText(width);
+      if (rules != null) {
+        _rules = rules.map((rule) {
+          return _WidthRule(
+            from: _fieldText(rule['from_micron'] as num),
+            to: _fieldText(rule['to_micron'] as num),
+            extra: _fieldText(rule['extra_mm'] as num),
+          );
+        }).toList();
+      }
+    });
+  }
+
+  String _fieldText(num value) =>
+      value.toString().replaceFirst(RegExp(r'\.0$'), '');
+
+  Future<void> _saveSettings() async {
+    if (!_current || _saving || !_form.currentState!.validate()) return;
+    final sorted = [..._rules]
+      ..sort((a, b) => _number(a.from)!.compareTo(_number(b.from)!));
+    for (var i = 1; i < sorted.length; i++) {
+      if (_number(sorted[i].from)! <= _number(sorted[i - 1].to)!) {
+        _notify('Mikron oraliqlari bir-birini qoplamasligi kerak');
+        return;
+      }
+    }
+
+    FocusScope.of(context).unfocus();
+    setState(() => _saving = true);
+    try {
+      await MobileApi.instance.savePreparationApparatusSettings({
+        'mouth_width_mm': _number(_mouthWidth)!,
+        'width_rules': [
+          for (final rule in _rules)
+            {
+              'from_micron': _number(rule.from)!,
+              'to_micron': _number(rule.to)!,
+              'extra_mm': _number(rule.extra)!,
+            },
+        ],
+      });
+      if (mounted && _current) _notify('Sozlamalar serverda saqlandi');
+    } catch (error) {
+      if (mounted && _current) {
+        _notify(error is MobileApiException
+            ? error.message
+            : 'Sozlamalarni saqlab bo‘lmadi');
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _setWorkerRequirement(bool required) async {
+    if (!_current || _savingWorkerRequirement) return;
+    setState(() => _savingWorkerRequirement = true);
+    try {
+      await MobileApi.instance.savePreparationWorkerRequirement(required);
+      if (mounted && _current) setState(() => _workerRequired = required);
+    } catch (error) {
+      if (mounted && _current) {
+        _notify(error is MobileApiException
+            ? error.message
+            : 'Ishchi sozlamasini saqlab bo‘lmadi');
+      }
+    } finally {
+      if (mounted) setState(() => _savingWorkerRequirement = false);
+    }
+  }
+
+  void _notify(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  double? _number(String value) {
+    final parsed = double.tryParse(value.trim().replaceAll(',', '.'));
+    return parsed != null && parsed.isFinite ? parsed : null;
+  }
+
+  Widget _numberField({
+    required String label,
+    required String unit,
+    required String value,
+    required ValueChanged<String> onChanged,
+    bool allowZero = false,
+    String? Function(double)? validate,
+  }) {
+    return TextFormField(
+      initialValue: value,
+      enabled: !_saving,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixText: unit,
+        border: const OutlineInputBorder(),
+        errorMaxLines: 2,
+      ),
+      onChanged: onChanged,
+      validator: (value) {
+        final number = _number(value ?? '');
+        if (number == null || number < 0 || (!allowZero && number == 0)) {
+          return allowZero ? '0 yoki musbat son' : 'Musbat son kiriting';
+        }
+        return validate?.call(number);
+      },
+    );
+  }
+
+  Widget _ruleFields(_WidthRule rule) {
+    return Card(
+      key: ObjectKey(rule),
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _numberField(
+                    label: 'Dan',
+                    unit: 'µm',
+                    value: rule.from,
+                    onChanged: (value) => rule.from = value,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _numberField(
+                    label: 'Gacha',
+                    unit: 'µm',
+                    value: rule.to,
+                    onChanged: (value) => rule.to = value,
+                    validate: (value) => value < (_number(rule.from) ?? 0)
+                        ? 'Boshlanishidan kichik'
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _numberField(
+                    label: 'Qo‘shimcha en',
+                    unit: 'mm',
+                    value: rule.extra,
+                    allowZero: true,
+                    onChanged: (value) => rule.extra = value,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Oraliqni olib tashlash',
+                  onPressed: _saving
+                      ? null
+                      : () => setState(() => _rules.remove(rule)),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppShell(
+      title: 'Apparat va ishchilar',
+      subtitle: '',
+      nativeTopBar: true,
+      contentPadding: EdgeInsets.zero,
+      drawer: PreparationDrawer(
+        selectedRouteName: AppRoutes.preparationApparatusWorkers,
+        workersEnabled: _workerRequired,
+      ),
+      bottom: const PreparationDock(),
+      child: ListenableBuilder(
+        listenable: _session.revision,
+        builder: (context, _) {
+          if (!_current) {
+            return const Center(child: Text('Sahifani qayta oching'));
+          }
+          return FutureBuilder<void>(
+            future: _settingsLoad,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: AppLoadingIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(
+                  child: TextButton(
+                    onPressed: () =>
+                        setState(() => _settingsLoad = _loadSettings()),
+                    child: const Text('Sozlamalarni qayta yuklash'),
+                  ),
+                );
+              }
+              return _buildForm(context);
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        MediaQuery.viewPaddingOf(context).bottom + 80,
+      ),
+      child: Center(
+        child: SizedBox(
+          width: 520,
+          child: Form(
+            key: _form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _numberField(
+                  label: 'Apparat og‘zi eni',
+                  unit: 'mm',
+                  value: _mouthWidth,
+                  onChanged: (value) => _mouthWidth = value,
+                ),
+                const SizedBox(height: 16),
+                Text('Mikron bo‘yicha qo‘shimcha en',
+                    style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                for (final rule in _rules) _ruleFields(rule),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _saving
+                        ? null
+                        : () => setState(() => _rules.add(_WidthRule())),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Oraliq qo‘shish'),
+                  ),
+                ),
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Ishchi talab qilinadi'),
+                    value: _workerRequired,
+                    onChanged:
+                        _savingWorkerRequirement ? null : _setWorkerRequirement,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: _saving ? null : _saveSettings,
+                  child: const Text('Saqlash'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WidthRule {
+  _WidthRule({this.from = '', this.to = '', this.extra = ''});
+
+  String from;
+  String to;
+  String extra;
+}

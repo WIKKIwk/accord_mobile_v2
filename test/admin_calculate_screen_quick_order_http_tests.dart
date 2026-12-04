@@ -1,6 +1,86 @@
 part of 'admin_calculate_screen_test.dart';
 
 void _registerQuickOrderHttpTests() {
+  testWidgets('product selection looks up the new code and opens from a stored order',
+      (tester) async {
+    await TestModeController.instance.setEnabled(false);
+    const orderId = 'zakaz-9000';
+    final restored = _template(
+      itemCode: 'NEW-SKU',
+      product: 'Yangi paket',
+      customer: 'Avvalgi mijoz',
+      sourceMapId: orderId,
+    ).copyWith(
+      customerRef: 'CUST-9000',
+      frameProductSizeMm: 410,
+      frameCount: 1,
+      widthMm: 425,
+    );
+    final stale = restored.copyWith(itemCode: 'OLD-SKU');
+    final source = _map(id: orderId, code: '9000', orderNumber: '9000')
+        .copyWith(productCode: 'OLD-SKU');
+    final requests = <Uri>[];
+    final opened = <Map<String, dynamic>>[];
+    await http.runWithClient(() async {
+      await _pumpCalculateScreen(tester);
+      expect(CalculateOrderTemplateStore.instance.templates.single.itemCode, 'OLD-SKU');
+      await tester.tap(find.text('Mahsulot tanlang').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yangi paket').last);
+      await tester.pumpAndSettle();
+      expect(requests.single.queryParameters['item_code'], 'NEW-SKU');
+      await tester.tap(find.text('Ishlatish'));
+      await tester.pumpAndSettle();
+      expect(find.text('Avvalgi mijoz'), findsOneWidget);
+      await _enterOrderWeight(tester, '100');
+      await _submitCalculation(tester);
+      final openLabel = AppLocalizations(const Locale('uz')).adminText('calculate.order_open');
+      await tester.scrollUntilVisible(find.text(openLabel), 240,
+          scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text(openLabel));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('production-map-order-confirm')));
+      await tester.pumpAndSettle();
+      expect(opened.single['template_action'], 'recover');
+      expect(opened.single['template']['source_map_id'], orderId);
+      expect(opened.single['template']['item_code'], 'NEW-SKU');
+      expect(opened.single['template']['frame_product_size_mm'], 410);
+      expect(opened.single['map']['id'], startsWith('zakaz-draft-'));
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    }, () => MockClient((request) async {
+      Object body;
+      switch (request.url.path) {
+        case '/v1/mobile/admin/items':
+          body = [{'code': 'NEW-SKU', 'name': 'Yangi paket',
+            'item_group': 'Tayyor mahsulot', 'uom': 'kg'}];
+        case '/v1/mobile/calculate/orders':
+          if (request.url.queryParameters.containsKey('item_code')) {
+            requests.add(request.url);
+            body = {'reuse': {'template': restored.toJson(), 'from_order': true}};
+          } else {
+            body = {'templates': [stale.toJson()]};
+          }
+        case '/v1/mobile/calculate':
+          final input = jsonDecode(request.body) as Map<String, dynamic>;
+          body = {'ok': true, 'kg': input['kg'], 'width_mm': 425,
+            'waste_percent': 5, 'layers': input['layers'],
+            'results': [{'rounded_length': 65000}]};
+        case '/v1/mobile/admin/production-maps':
+          body = {'map': source.toJson(), 'program': {'operations': []}};
+        case '/v1/mobile/admin/production-maps/with-order':
+          final input = jsonDecode(request.body) as Map<String, dynamic>;
+          opened.add(input);
+          body = {'ok': true, 'saved': {'map': input['map'],
+            'program': {'operations': []}}};
+        default:
+          throw StateError('Unexpected request: ${request.method} ${request.url}');
+      }
+      return http.Response(jsonEncode(body), 200);
+    }));
+  });
+
   for (final role in [UserRole.admin, UserRole.brigader, UserRole.salesManager]) {
     testWidgets('bobina sale switch is available before calculation for $role',
         (tester) async {

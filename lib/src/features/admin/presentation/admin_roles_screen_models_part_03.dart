@@ -158,6 +158,9 @@ class _RoleAssignmentSheetBodyState extends State<_RoleAssignmentSheetBody> {
   late final Set<String> _assignedApparatus =
       widget.existingAssignment?.assignedApparatus.toSet() ?? <String>{};
 
+  bool _allowsApparatus(AdminRoleDefinition role) =>
+      _roleNeedsApparatus(role) || role.id == 'tayyorlov_masteri';
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -186,7 +189,9 @@ class _RoleAssignmentSheetBodyState extends State<_RoleAssignmentSheetBody> {
                   ? () => _submit(role)
                   : null,
             ),
-            if (_roleNeedsApparatus(role))
+            if (_roleNeedsApparatus(role) ||
+                (_allowsApparatus(role) &&
+                    _roleCanAssignToPrincipal(role, widget.principal)))
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Column(
@@ -245,7 +250,7 @@ class _RoleAssignmentSheetBodyState extends State<_RoleAssignmentSheetBody> {
         principalRef: widget.principal.ref,
         roleId: role.id,
         assignedApparatus:
-            _roleNeedsApparatus(role) ? _sortedAssignedApparatus() : const [],
+            _allowsApparatus(role) ? _sortedAssignedApparatus() : const [],
       ),
     );
   }

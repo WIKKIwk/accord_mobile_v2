@@ -38,7 +38,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
     try {
       final source = await MobileApi.instance.adminProductionMap(sourceMapId);
       if (!mounted || !templateStore.isCurrentScope(templateScope)) return;
-      final sourceMap = source.map.withoutAlternativeAssignments();
+      final sourceMap = _reusableSourceMap(source.map);
       final kg = _parseRequiredDouble(_kg.text);
       final currentDraft = _buildTemplateDraft();
       final signatureFields = currentDraft.toJson()..remove('saved_at');
@@ -81,7 +81,9 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       final result = await MobileApi.instance.adminSaveProductionMapWithOrder(
         map: clonedMap,
         template: draft,
-        templateAction: _templateIsFork ? 'fork' : 'use',
+        templateAction: _recoveringOrderTemplate
+            ? 'recover'
+            : (_templateIsFork ? 'fork' : 'use'),
       );
       if (!mounted || !templateStore.isCurrentScope(templateScope)) {
         return;
@@ -93,6 +95,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
         _orderCode = savedTemplate.code;
         _sourceMapId = savedTemplate.sourceMapId;
         _templateIsFork = false;
+        _recoveringOrderTemplate = false;
         _templateVariantId = savedTemplate.variantId;
       }
       final normalizedOrder = result.saved.map.orderNumber.trim();
@@ -302,6 +305,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
     _applyStateChange(() {
       _sourceMapId = '';
       _editingAllFields = true;
+      _recoveringOrderTemplate = false;
     });
     // Let the user relink locally. A failed read must never erase the saved
     // reference: it is needed for retry/recovery and may have been repaired.
@@ -314,31 +318,28 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
     }
   }
 
-  CalculateOrderTemplate? _findExistingQuickOrderForProduct(
-    SupplierItem product,
-  ) {
-    final sku = product.code.trim();
-    if (sku.isEmpty) {
-      return null;
+  ProductionMapDefinition _reusableSourceMap(ProductionMapDefinition source) {
+    final map = source.withoutAlternativeAssignments();
+    final code = _activeItemCode.trim();
+    final oldCode = map.productCode.trim();
+    if (_multipleProducts || code.isEmpty || code == oldCode) {
+      return map;
     }
-    final currentTemplateId = _templateId.trim();
-    final templates = CalculateOrderTemplateStore.instance.templates;
-    for (final template in templates) {
-      if (currentTemplateId.isNotEmpty &&
-          template.id.trim() == currentTemplateId) {
-        continue;
-      }
-      if (template.products.isEmpty && template.itemCode.trim() == sku) {
-        return template;
-      }
-    }
-    return null;
+    return map.copyWith(nodes: [
+      for (final node in map.nodes)
+        if (node.kind == 'end' && node.itemCode.trim() == oldCode)
+          node.copyWith(itemCode: code, title: _resolvedOrderName())
+        else
+          node,
+    ]);
   }
 
-  Future<QuickOrderRecreateAction?> _confirmQuickOrderRecreate() {
+  Future<QuickOrderRecreateAction?> _confirmQuickOrderRecreate({
+    required bool fromOrder,
+  }) {
     return showDialog<QuickOrderRecreateAction>(
       context: context,
-      builder: (context) => const _QuickOrderRecreateDialog(),
+      builder: (context) => _QuickOrderRecreateDialog(fromOrder: fromOrder),
     );
   }
 

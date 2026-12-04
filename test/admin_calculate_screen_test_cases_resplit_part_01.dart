@@ -244,6 +244,7 @@ void _registeradmin_calculate_screen_testCases01() {
     expect(find.text('Hotlunch'), findsWidgets);
 
     // Now test using template (Ishlatish)
+    await tester.pumpWidget(const SizedBox.shrink());
     await _pumpCalculateScreen(tester);
     await tester.tap(
       find.text('Mahsulot tanlang').first,

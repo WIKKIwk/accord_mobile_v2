@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../../app/app_router.dart';
+import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/navigation/app_root_navigation.dart';
+import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/navigation/role_dock.dart';
 import '../../../core/widgets/navigation/role_navigation_drawer.dart';
+import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 
 class PreparationDock extends StatelessWidget {
@@ -67,27 +72,87 @@ class PreparationDock extends StatelessWidget {
   }
 }
 
-class PreparationDrawer extends StatelessWidget {
+class PreparationDrawer extends StatefulWidget {
   const PreparationDrawer({
     super.key,
     this.profile = false,
     this.selectedRouteName,
     this.onNavigate,
+    this.workersEnabled,
   });
 
   final bool profile;
   final String? selectedRouteName;
   final ValueChanged<String>? onNavigate;
+  final bool? workersEnabled;
+
+  @override
+  State<PreparationDrawer> createState() => _PreparationDrawerState();
+}
+
+class _PreparationDrawerState extends State<PreparationDrawer> {
+  Animation<double>? _drawerAnimation;
+  String? _workersScope;
+  bool _workersEnabled = false;
+  int _request = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animation = AppShellDrawerScope.maybeOf(context)?.animation;
+    if (_drawerAnimation == animation) return;
+    _drawerAnimation?.removeStatusListener(_onDrawerStatus);
+    _drawerAnimation = animation;
+    animation?.addStatusListener(_onDrawerStatus);
+    if (animation != null) _onDrawerStatus(animation.status);
+  }
+
+  void _onDrawerStatus(AnimationStatus status) {
+    if ((status == AnimationStatus.forward ||
+            status == AnimationStatus.completed && _workersScope == null) &&
+        widget.workersEnabled == null &&
+        AppRouter.canOpenRoute(AppRoutes.preparationWorkers)) {
+      unawaited(_loadWorkerRequirement());
+    }
+  }
+
+  Future<void> _loadWorkerRequirement() async {
+    final request = ++_request;
+    final scope = currentSessionReadScope();
+    setState(() {
+      _workersScope = scope;
+      _workersEnabled = false;
+    });
+    try {
+      final settings = await MobileApi.instance.preparationApparatusSettings();
+      if (!mounted ||
+          request != _request ||
+          scope != currentSessionReadScope()) {
+        return;
+      }
+      setState(() => _workersEnabled = settings?['worker_required'] == true);
+    } catch (_) {
+      // Keep the entry hidden when the server's setting is unavailable.
+    }
+  }
+
+  @override
+  void dispose() {
+    _drawerAnimation?.removeStatusListener(_onDrawerStatus);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final workersEnabled = widget.workersEnabled ??
+        (_workersScope == currentSessionReadScope() && _workersEnabled);
     return RoleNavigationDrawer(
-      selectedIndex: profile ? 2 : 0,
-      selectedRouteName: selectedRouteName ??
-          (profile ? AppRoutes.profile : AppRoutes.preparation),
+      selectedIndex: widget.profile ? 2 : 0,
+      selectedRouteName: widget.selectedRouteName ??
+          (widget.profile ? AppRoutes.profile : AppRoutes.preparation),
       headerLabel: 'Tayyorlov bo‘limlari',
-      onNavigate: onNavigate ??
+      onNavigate: widget.onNavigate ??
           (route) => AppRootNavigation.replaceRootRoute(context, route),
       destinations: [
         const RoleNavigationDrawerDestination(
@@ -129,6 +194,21 @@ class PreparationDrawer extends StatelessWidget {
           selectedIcon: Icons.functions_rounded,
           routeName: AppRoutes.preparationFormulas,
         ),
+        if (AppRouter.canOpenRoute(AppRoutes.preparationApparatusWorkers))
+          RoleNavigationDrawerDestination(
+            label: l10n.uiText('Apparat va ishchilar'),
+            icon: Icons.groups_outlined,
+            selectedIcon: Icons.groups_rounded,
+            routeName: AppRoutes.preparationApparatusWorkers,
+          ),
+        if (workersEnabled &&
+            AppRouter.canOpenRoute(AppRoutes.preparationWorkers))
+          RoleNavigationDrawerDestination(
+            label: l10n.adminText('worker.tabs_workers'),
+            icon: Icons.people_outline_rounded,
+            selectedIcon: Icons.people_rounded,
+            routeName: AppRoutes.preparationWorkers,
+          ),
         const RoleNavigationDrawerDestination(
           icon: Icons.chat_bubble_outline_rounded,
           selectedIcon: Icons.chat_bubble_rounded,

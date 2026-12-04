@@ -38,6 +38,66 @@ extension MobileApiPreparation on MobileApi {
     return PreparationSnapshot.fromJson(_preparationResponse(response));
   }
 
+  Future<Map<String, dynamic>?> preparationApparatusSettings() async {
+    final data = await _preparationSettingsRequest('apparatus-settings');
+    if (!data.containsKey('settings')) {
+      throw const FormatException('Apparat sozlamalari topilmadi');
+    }
+    return data['settings'] as Map<String, dynamic>?;
+  }
+
+  Future<void> savePreparationApparatusSettings(
+      Map<String, Object?> settings) async {
+    final data = await _preparationSettingsRequest(
+      'apparatus-settings',
+      settings: settings,
+    );
+    if (data['ok'] != true) {
+      throw const FormatException('Sozlamalar saqlangani tasdiqlanmadi');
+    }
+  }
+
+  Future<void> savePreparationWorkerRequirement(bool workerRequired) async {
+    final data = await _preparationSettingsRequest(
+      'apparatus-settings',
+      settings: {'worker_required': workerRequired},
+      patch: true,
+    );
+    if (data['ok'] != true) {
+      throw const FormatException('Sozlamalar saqlangani tasdiqlanmadi');
+    }
+  }
+
+  Future<List<AdminWorker>> preparationWorkers() async {
+    final data = await _preparationSettingsRequest('workers');
+    return (data['workers'] as List)
+        .map((row) => AdminWorker.fromJson(row as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+
+  Future<Map<String, dynamic>> _preparationSettingsRequest(
+    String path, {
+    Map<String, Object?>? settings,
+    bool patch = false,
+  }) async {
+    final key = _preparationStorageKey();
+    final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/$path');
+    final response = await _sendAuthorized(() {
+      if (_preparationStorageKey() != key) {
+        throw StateError('Akkaunt o‘zgargan');
+      }
+      final headers = _headers(requireToken());
+      if (settings == null) return _get(uri, headers: headers);
+      headers['Content-Type'] = 'application/json';
+      final body = jsonEncode(settings);
+      return patch
+          ? _patch(uri, headers: headers, body: body)
+          : _put(uri, headers: headers, body: body);
+    });
+    if (_preparationStorageKey() != key) throw StateError('Akkaunt o‘zgargan');
+    return _preparationResponse(response);
+  }
+
   /// Persist one immutable command per account/server. A lost response or app
   /// restart must never turn the same save into a second stock movement.
   Future<Map<String, dynamic>> preparationSubmit(

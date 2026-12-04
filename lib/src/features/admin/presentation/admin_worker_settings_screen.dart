@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_router.dart';
 import '../../../core/session/state/app_session.dart';
+import '../../../core/session/session_read_scope.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
+import '../../preparation/presentation/preparation_navigation.dart';
 
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -61,6 +63,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
   late Future<_WorkerSettingsData> _future;
   late TabController _tabController;
   bool get _rezkaMaster => AppSession.instance.profile?.role == UserRole.rezkaMaster;
+  final _sessionScope = currentSessionReadScope();
   int _workersVersion = 0;
   int _groupsVersion = 0;
   String? _selectedWorkerId;
@@ -82,6 +85,25 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.preparation) {
+      return AppShell(
+        drawer: const PreparationDrawer(
+          selectedRouteName: AppRoutes.preparationWorkers,
+        ),
+        title: context.l10n.adminText('worker.tabs_workers'),
+        subtitle: '',
+        nativeTopBar: true,
+        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        bottom: const PreparationDock(),
+        contentPadding: EdgeInsets.zero,
+        child: ListenableBuilder(
+          listenable: AppSession.instance.revision,
+          builder: (context, _) => _sessionScope == currentSessionReadScope()
+              ? _buildWorkersTab()
+              : const SizedBox.shrink(),
+        ),
+      );
+    }
     if (_rezkaMaster) {
       return AppShell(
         drawer: AparatchiNavigationDrawer(

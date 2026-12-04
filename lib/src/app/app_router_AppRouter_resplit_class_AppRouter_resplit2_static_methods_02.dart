@@ -114,6 +114,8 @@ bool _AppRouter_canOpenRoute_resplit2AstPart(String? routeName) {
   if (profile.role != UserRole.tayyorlovMasteri &&
       const {
         AppRoutes.preparationProduction,
+        AppRoutes.preparationApparatusWorkers,
+        AppRoutes.preparationWorkers,
         AppRoutes.preparationWarehouse,
         AppRoutes.preparationTransfers,
         AppRoutes.preparationTransferHistory,

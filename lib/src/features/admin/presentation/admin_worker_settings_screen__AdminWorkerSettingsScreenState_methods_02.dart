@@ -155,10 +155,15 @@ extension __AdminWorkerSettingsScreenStateAstPart02
                   );
                 }
                 if (snapshot.hasError) {
+                  final error = snapshot.error;
                   return AppSegmentSurfaceCard(
                     child: Center(
                       child: Text(
-                        context.l10n.adminText('worker.load_failed'),
+                        widget.preparation &&
+                                error is MobileApiException &&
+                                error.statusCode == 403
+                            ? error.message
+                            : context.l10n.adminText('worker.load_failed'),
                       ),
                     ),
                   );
@@ -181,7 +186,8 @@ extension __AdminWorkerSettingsScreenStateAstPart02
                           workers.length,
                         ),
                         worker: workers[index],
-                        showIdentityActions: !_rezkaMaster,
+                        showIdentityActions: !_rezkaMaster && !widget.preparation,
+                        showApparatusAssignment: !widget.preparation,
                         requireCutApparatus: _rezkaMaster,
                         apparatus: data?.apparatus ?? const <AdminApparatus>[],
                         assignedApparatus: data

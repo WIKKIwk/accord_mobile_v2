@@ -144,7 +144,10 @@ class _WorkerSettingsData {
 }
 
 class AdminWorkerSettingsScreen extends StatefulWidget {
-  const AdminWorkerSettingsScreen({super.key});
+  const AdminWorkerSettingsScreen({super.key}) : preparation = false;
+  const AdminWorkerSettingsScreen.preparation({super.key}) : preparation = true;
+
+  final bool preparation;
 
   @override
   State<AdminWorkerSettingsScreen> createState() =>

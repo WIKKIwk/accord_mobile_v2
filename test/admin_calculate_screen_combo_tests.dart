@@ -86,7 +86,7 @@ void _registerComboTests() {
   });
 
   testWidgets(
-      'choosing a combo restores ordered children rather than nesting its catalog SKU',
+      'main product search finds a saved combo and restores its ordered children',
       (tester) async {
     await TestModeController.instance.setEnabled(false);
     const ref = ProductionComboReference(
@@ -102,11 +102,17 @@ void _registerComboTests() {
       await tester.pumpAndSettle();
       final label = AppLocalizations(const Locale('uz'))
           .adminText('calculate.product_select');
+      final toggle = find.byKey(const ValueKey('calculate-multiple-products'));
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
       await tester.tap(find.text(label).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(SearchBar), 'Tanlangan');
+      await tester.pump(const Duration(milliseconds: 250));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tanlangan kombo'));
       await tester.pumpAndSettle();
       expect(comboReads, 1);
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
       expect(find.text('Kombo · v3'), findsOneWidget);
       expect(find.text('Jami: 6 kadr · foydali en 560 mm'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'Umumiy KG'), findsOneWidget);
@@ -129,6 +135,12 @@ void _registerComboTests() {
                     200);
               }
               if (request.url.path == '/v1/mobile/admin/items') {
+                final params = request.url.queryParameters;
+                if (params['q'] != 'Tanlangan' ||
+                    params['group'] != 'Tayyor mahsulot' ||
+                    params['include_combos'] != 'true') {
+                  return http.Response('[]', 200);
+                }
                 return http.Response(
                     jsonEncode([
                       {

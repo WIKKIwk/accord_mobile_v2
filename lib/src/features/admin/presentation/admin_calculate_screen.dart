@@ -87,6 +87,7 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
   String _orderCode = '';
   String _sourceMapId = '';
   bool _templateIsFork = false;
+  bool _recoveringOrderTemplate = false;
   String _templateVariantId = '';
   String _savedOrderRequestId = '';
   String _savedOrderRequestSignature = '';

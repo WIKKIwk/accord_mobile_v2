@@ -11,6 +11,7 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
     final pickerCustomerRef = _customerRef;
     final pickerScope = currentSessionReadScope();
     final pickerCustomerName = _customer.text.trim();
+    final includeCombos = target == null && widget.openedOrder == null;
     final canCreateProduct = AppSession.instance.can('catalog.item.create');
     var openProductCreate = false;
     var selection = await showModalBottomSheet<SupplierItem>(
@@ -37,17 +38,28 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
                 }
               : null,
           pageSize: 80,
-          cacheKey: 'calculate:products:v3:${target == null ? 'catalog' : 'components'}:${_customerRef.trim()}',
           loadPage: (query, offset, limit) {
             return loadCalculateProductPickerOptionsPage(
               customerRef: _customerRef,
-              includeCombos: target == null && widget.openedOrder == null,
+              includeCombos: includeCombos,
               customerName: pickerCustomerName,
               query: query,
               offset: offset,
               limit: limit,
               customerDetail: MobileApi.instance.adminCustomerDetail,
-              allItems: MobileApi.instance.adminItemsPage,
+              allItems: ({
+                String query = '',
+                String group = '',
+                int limit = 50,
+                int offset = 0,
+              }) =>
+                  MobileApi.instance.adminItemsPage(
+                query: query,
+                group: group,
+                limit: limit,
+                offset: offset,
+                includeCombos: includeCombos,
+              ),
             );
           },
           itemTitle: (option) => option.item.name.trim().isEmpty
@@ -77,7 +89,7 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
       M3AsyncPickerSheet.clearMemoryCache();
     }
     final picked = selection;
-    if (picked == null || !mounted) {
+    if (picked == null || !mounted || pickerScope != currentSessionReadScope()) {
       return;
     }
     if (picked.isCombo) {
@@ -94,14 +106,39 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
       });
       return;
     }
-    final existingTemplate = _findExistingQuickOrderForProduct(picked);
-    var recreate = false;
-    if (widget.openedOrder == null && existingTemplate != null) {
-      if (!mounted) {
+    final selectionGeneration = ++_productCustomerGeneration;
+    bool selectionIsCurrent() =>
+        mounted &&
+        selectionGeneration == _productCustomerGeneration &&
+        pickerScope == currentSessionReadScope() &&
+        pickerCustomerRef == _customerRef;
+    ({CalculateOrderTemplate template, bool fromOrder})? reuse;
+    if (!widget.trainingMode && widget.openedOrder == null && picked.code.trim().isNotEmpty) {
+      try {
+        reuse = await MobileApi.instance.reusableCalculation(
+          itemCode: picked.code,
+          customerRef: pickerCustomerRef,
+          excludeId: _templateId,
+        );
+      } catch (_) {
+        if (selectionIsCurrent()) {
+          showAdminTopNotice(
+            context,
+            context.l10n.adminText('calculate.reuse_load_failed'),
+            tone: AdminTopNoticeTone.error,
+          );
+        }
         return;
       }
-      final action = await _confirmQuickOrderRecreate();
-      if (!mounted ||
+      if (!selectionIsCurrent()) return;
+    }
+    var recreate = false;
+    final match = widget.pendingOrderId.isNotEmpty && reuse?.fromOrder == true
+        ? null
+        : reuse;
+    if (match != null) {
+      final action = await _confirmQuickOrderRecreate(fromOrder: match.fromOrder);
+      if (!selectionIsCurrent() ||
           action == null ||
           action == QuickOrderRecreateAction.cancel) {
         return;
@@ -111,7 +148,11 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
         _productCustomerGeneration = generation;
         _applyStateChange(() {
           _editingAllFields = true;
-          _applyTemplate(existingTemplate);
+          _applyTemplate(match.template);
+          if (match.fromOrder) {
+            _forkLayoutTemplate();
+            _recoveringOrderTemplate = true;
+          }
           _itemCode = picked.code;
           _product.text =
               picked.name.trim().isEmpty ? picked.code : picked.name.trim();
@@ -130,6 +171,10 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
         _customerRef.trim().isEmpty && _customer.text.trim().isEmpty;
     final generation = _productCustomerGeneration + 1;
     _applyStateChange(() {
+      if (_recoveringOrderTemplate && picked.code.trim() != _itemCode.trim()) {
+        _sourceMapId = '';
+        _recoveringOrderTemplate = false;
+      }
       if (widget.openedOrder == null &&
           (recreate || (_templateId.isNotEmpty && picked.code.trim() != _itemCode.trim()))) {
         _templateId = 'quick-${DateTime.now().microsecondsSinceEpoch}';

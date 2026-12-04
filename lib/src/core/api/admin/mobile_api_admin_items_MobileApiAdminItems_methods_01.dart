@@ -172,6 +172,7 @@ extension MobileApiAdminItemsAstPart01 on MobileApi {
     String group = '',
     int limit = 50,
     int offset = 0,
+    bool includeCombos = false,
   }) async {
     if (await TestModeController.instance.isEnabled()) {
       final items = TestModeDemoData.itemPage(
@@ -200,6 +201,7 @@ extension MobileApiAdminItemsAstPart01 on MobileApi {
           queryParameters: {
             if (query.trim().isNotEmpty) 'q': query.trim(),
             if (group.trim().isNotEmpty) 'group': group.trim(),
+            if (includeCombos) 'include_combos': 'true',
             if (limit > 0) 'limit': '$limit',
             if (offset > 0) 'offset': '$offset',
           },

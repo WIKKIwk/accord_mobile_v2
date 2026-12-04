@@ -286,16 +286,19 @@ class AppShellDrawerScope extends InheritedWidget {
     super.key,
     required this.openDrawer,
     required this.isDrawerOpen,
+    this.animation,
     required super.child,
   });
 
   final VoidCallback openDrawer;
   final bool Function() isDrawerOpen;
+  final Animation<double>? animation;
 
   static AppShellDrawerScope? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<AppShellDrawerScope>();
   }
 
   @override
-  bool updateShouldNotify(covariant AppShellDrawerScope oldWidget) => false;
+  bool updateShouldNotify(covariant AppShellDrawerScope oldWidget) =>
+      oldWidget.animation != animation;
 }

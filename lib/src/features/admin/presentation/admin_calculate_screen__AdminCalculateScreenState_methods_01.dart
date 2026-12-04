@@ -259,6 +259,7 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
       _orderCode = template.code;
       _sourceMapId = template.sourceMapId;
       _templateIsFork = false;
+      _recoveringOrderTemplate = false;
       _templateVariantId = template.variantId;
       _customerRef = template.customerRef;
       _customer.text = template.customer;
@@ -311,13 +312,11 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
   }
 
   Future<void> _warmQuickOrderTemplates() async {
-    if (widget.trainingMode || widget.openedOrder != null) {
-      return;
-    }
+    if (widget.trainingMode || widget.openedOrder != null) return;
     try {
       await CalculateOrderTemplateStore.instance.load();
     } catch (_) {
-      return;
+      // Product selection performs its own current lookup.
     }
   }
 
@@ -465,7 +464,7 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     if (sourceMapId.isNotEmpty) {
       try {
         final source = await MobileApi.instance.adminProductionMap(sourceMapId);
-        final cleanSourceMap = source.map.withoutAlternativeAssignments();
+        final cleanSourceMap = _reusableSourceMap(source.map);
         savedMap = cleanSourceMap.copyWith(
           products: _activeProducts,
           combo: _multipleProducts ? _combo : null,
@@ -576,7 +575,9 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
       apparatus: widget.trainingMode ? widget.trainingApparatus.trim() : '',
       apparatusId: widget.trainingMode ? widget.trainingApparatusId.trim() : '',
       templateDraft: _buildTemplateDraft(),
-      templateAction: _templateIsFork ? 'fork' : 'update',
+      templateAction: _recoveringOrderTemplate
+          ? 'recover'
+          : (_templateIsFork ? 'fork' : 'update'),
     );
   }
 }

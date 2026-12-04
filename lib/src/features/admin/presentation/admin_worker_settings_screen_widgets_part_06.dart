@@ -11,6 +11,7 @@ class _WorkerSettingsCard extends StatelessWidget {
     required this.slot,
     required this.worker,
     required this.showIdentityActions,
+    required this.showApparatusAssignment,
     required this.requireCutApparatus,
     required this.apparatus,
     required this.assignedApparatus,
@@ -27,6 +28,7 @@ class _WorkerSettingsCard extends StatelessWidget {
   final M3SegmentVerticalSlot slot;
   final AdminWorker worker;
   final bool showIdentityActions;
+  final bool showApparatusAssignment;
   final bool requireCutApparatus;
   final List<AdminApparatus> apparatus;
   final List<String> assignedApparatus;
@@ -168,16 +170,18 @@ class _WorkerSettingsCard extends StatelessWidget {
                           label: l10n.adminText('worker.id'),
                           value: worker.id,
                         ),
-                        const SizedBox(height: 4),
-                        _WorkerApparatusAssignmentField(
-                          workerId: worker.id,
-                          workerName: requireCutApparatus ? worker.name : null,
-                          requireCutApparatus: requireCutApparatus,
-                          apparatus: apparatus,
-                          selected: assignedApparatus.toSet(),
-                          saving: savingApparatus,
-                          onSave: onSaveApparatus,
-                        ),
+                        if (showApparatusAssignment) ...[
+                          const SizedBox(height: 4),
+                          _WorkerApparatusAssignmentField(
+                            workerId: worker.id,
+                            workerName: requireCutApparatus ? worker.name : null,
+                            requireCutApparatus: requireCutApparatus,
+                            apparatus: apparatus,
+                            selected: assignedApparatus.toSet(),
+                            saving: savingApparatus,
+                            onSave: onSaveApparatus,
+                          ),
+                        ],
                         const SizedBox(height: 12),
                         if (showIdentityActions) Row(
                           mainAxisAlignment: MainAxisAlignment.end,

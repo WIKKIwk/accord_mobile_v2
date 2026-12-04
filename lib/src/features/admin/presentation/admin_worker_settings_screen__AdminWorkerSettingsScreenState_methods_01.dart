@@ -39,6 +39,13 @@ extension __AdminWorkerSettingsScreenStateAstPart01
   }
 
   Future<_WorkerSettingsData> _load() async {
+    if (widget.preparation) {
+      return _WorkerSettingsData(
+        workers: await MobileApi.instance.preparationWorkers(),
+        apparatus: const [],
+        assignmentsByWorker: const {},
+      );
+    }
     if (_rezkaMaster) {
       final (team, apparatus) = await (
         MobileApi.instance.rezkaMasterWorkers(),

@@ -60,7 +60,9 @@ enum QuickOrderRecreateAction {
 }
 
 class _QuickOrderRecreateDialog extends StatelessWidget {
-  const _QuickOrderRecreateDialog();
+  const _QuickOrderRecreateDialog({required this.fromOrder});
+
+  final bool fromOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +82,9 @@ class _QuickOrderRecreateDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.adminText('calculate.quick_order_exists'),
+                l10n.adminText(fromOrder
+                    ? 'calculate.reuse_order_found'
+                    : 'calculate.quick_order_exists'),
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -150,7 +154,9 @@ class _QuickOrderRecreateDialog extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Text(
-                l10n.adminText('calculate.use_template_question'),
+                l10n.adminText(fromOrder
+                    ? 'calculate.use_previous_calculation'
+                    : 'calculate.use_template_question'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),

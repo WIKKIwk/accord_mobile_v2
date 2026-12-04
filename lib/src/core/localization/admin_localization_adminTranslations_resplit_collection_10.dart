@@ -358,6 +358,21 @@ const _admin_localization_adminTranslations_resplitPart10 = {
     'en': 'This item is already in quick orders',
     'ru': 'Этот товар уже есть в быстрых заказах',
   },
+  'admin.calculate.reuse_load_failed': {
+    'uz': 'Oldingi hisob-kitobni tekshirib bo‘lmadi. Mahsulotni qayta tanlang.',
+    'en': 'Could not check previous calculations. Select the product again.',
+    'ru': 'Не удалось проверить предыдущие расчёты. Выберите товар ещё раз.',
+  },
+  'admin.calculate.reuse_order_found': {
+    'uz': 'Avvalgi buyurtma hisob-kitobi topildi',
+    'en': 'Previous order calculation found',
+    'ru': 'Найден расчёт предыдущего заказа',
+  },
+  'admin.calculate.use_previous_calculation': {
+    'uz': 'Shu hisob-kitobni ishlatasizmi?',
+    'en': 'Would you like to use this calculation?',
+    'ru': 'Использовать этот расчёт?',
+  },
   'admin.calculate.recreate_question': {
     'uz': 'Qaytadan yaratmoqchimisiz?',
     'en': 'Would you like to create it again?',
