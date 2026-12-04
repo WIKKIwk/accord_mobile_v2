@@ -230,20 +230,24 @@ class _PreparationScreenState extends State<PreparationScreen> {
   }
 
   List<AdminFabMenuAction> _fabActions(PreparationSnapshot data) => [
-        if (!_locked &&
+        if (_current && !_saving && _pending == null &&
             data.assignedWarehouses.any((w) =>
                 _receivableSeriyo(data.materials, w, data.materialWarehouses)
                     .isNotEmpty))
           AdminFabMenuAction(
             title: 'Seriyo kirimi',
             icon: Icons.add_circle_outline_rounded,
+            enabled: !_locked,
             onTap: () => _startSeriyoReceipt(data),
           ),
-        if (!_locked && AppRouter.canOpenRoute(AppRoutes.gscaleMode))
+        if (_current && !_saving && _pending == null &&
+            AppRouter.canOpenRoute(AppRoutes.gscaleMode))
           AdminFabMenuAction(
             title: 'Rulonni tortish',
             icon: Icons.scale_outlined,
+            enabled: !_locked,
             onTap: () async {
+              if (_locked) return;
               await _openPreparationScaleReceipt(context, _warehouse);
               if (_current) await _reload();
             },

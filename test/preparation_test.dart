@@ -6,6 +6,8 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
+import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
+import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_navigation.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/widgets/preparation_history_operation_card.dart';
 import 'package:accord_mobile_v2/src/features/preparation/models/preparation_models.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
@@ -231,6 +233,47 @@ void main() {
       AppSession.instance.profile = _profile;
       expect(await MobileApi.instance.preparationPendingCommand(), isNotNull);
     }, () => MockClient((_) async => throw http.ClientException('offline')));
+  });
+
+  testWidgets('refresh keeps the primary button visible while actions are locked',
+      (tester) async {
+    final refreshResponse = Completer<http.Response>();
+    var requests = 0;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PreparationScreen(),
+      ));
+      await tester.pumpAndSettle();
+      final button = find.byKey(const ValueKey('app-primary-navigation-button'));
+      expect(button, findsOneWidget);
+      final refresh = tester.widget<AppRefreshIndicator>(
+          find.byType(AppRefreshIndicator).first).onRefresh();
+      await tester.pump();
+      expect(button, findsOneWidget);
+      expect(tester.widget<PreparationDock>(find.byType(PreparationDock))
+          .primaryFabActions!.every((action) => !action.enabled), isTrue);
+      refreshResponse.complete(http.Response(jsonEncode(_snapshot), 200,
+          headers: {'content-type': 'application/json; charset=utf-8'}));
+      await tester.pumpAndSettle();
+      await refresh;
+      expect(button, findsOneWidget);
+      expect(tester.widget<PreparationDock>(find.byType(PreparationDock))
+          .primaryFabActions!.any((action) => action.enabled), isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }, () => MockClient((request) async {
+      requests++;
+      if (requests > 1) return refreshResponse.future;
+      return http.Response(jsonEncode(_snapshot), 200,
+          headers: {'content-type': 'application/json; charset=utf-8'});
+    }));
   });
 
   testWidgets('master can receive by material tap and open the orders queue',
