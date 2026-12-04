@@ -21,10 +21,19 @@ extension MobileApiOrderImages on MobileApi {
         if (imageId.trim().isNotEmpty) 'image_id': imageId.trim(),
       }).toString();
 
+  String adminItemCoverImageUrl(String itemCode, String imageId) => Uri.parse(
+        '${MobileApi.baseUrl}/v1/mobile/admin/items/image/view',
+      ).replace(queryParameters: {
+        'code': itemCode.trim(),
+        'image_id': imageId.trim(),
+      }).toString();
+
   Uri orderImageRequestUri(String imageUrl, {bool thumbnail = false}) {
     final uri = Uri.parse(calculateOrderImageUrl(imageUrl));
     if (uri.origin != Uri.parse(MobileApi.baseUrl).origin ||
         !(uri.path.endsWith('/calculate/orders/image/view') ||
+            uri.path.endsWith('/admin/items/image/view') ||
+            uri.path.endsWith('/qolip/products/cover') ||
             uri.path.endsWith('/production-maps/order-image/view'))) {
       return uri;
     }

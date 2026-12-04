@@ -78,6 +78,7 @@ List<QolipProduct> _sharedPhysicalMolds() {
       hasQolipSpec: mold.hasQolipSpec,
       isInUse: mold.isInUse,
       orderImageOrderId: mold.orderImageOrderId,
+      coverImageUrl: mold.coverImageUrl,
     );
     molds[entry.key] = promoted;
     _testModeQolipSpecs[entry.key] = promoted;

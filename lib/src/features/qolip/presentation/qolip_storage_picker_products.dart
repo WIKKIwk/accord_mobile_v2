@@ -82,21 +82,16 @@ class _StorageProductImages {
   final bool Function() isCurrent;
   final List<_StorageProductGroup> Function() groups;
   final providers = OrderImageThumbCache();
-  final _orders = <String, String>{};
+  final _urls = <String, String>{};
   final _changes = <String, ValueNotifier<String>>{};
   Future<void>? _task;
   bool _requested = false, _disposed = false;
 
   bool get _current => !_disposed && isCurrent();
   Listenable changes(String key) => _changes.putIfAbsent(
-      key, () => ValueNotifier<String>(_orders[key] ?? ''));
+      key, () => ValueNotifier<String>(_urls[key] ?? ''));
 
-  String imageUrl(String key) {
-    final order = _orders[key] ?? '';
-    return order.isEmpty
-        ? ''
-        : MobileApi.instance.adminProductionMapOrderImageUrl(order);
-  }
+  String imageUrl(String key) => _urls[key] ?? '';
 
   void dispose() {
     _disposed = true;
@@ -142,12 +137,17 @@ class _StorageProductImages {
       for (final group in products) {
         final item = byId[qolipCatalogId(group.code)];
         if (item == null) {
-          if (!_orders.containsKey(group.key)) missing = true;
+          if (!_urls.containsKey(group.key)) missing = true;
           continue;
         }
         final imageOrder = item.orderImageOrderId.trim();
-        _orders[group.key] = imageOrder;
-        _changes[group.key]?.value = imageOrder;
+        final url = item.coverImageUrl.isNotEmpty
+            ? item.coverImageUrl
+            : imageOrder.isEmpty
+                ? ''
+                : MobileApi.instance.adminProductionMapOrderImageUrl(imageOrder);
+        _urls[group.key] = url;
+        _changes[group.key]?.value = url;
       }
       if (!missing) return;
       if (!window.loaded) {

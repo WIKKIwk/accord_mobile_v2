@@ -30,7 +30,9 @@ class _AdminItemDetailScreenState extends State<AdminItemDetailScreen> {
   }
 
   AdminItemDetail _retainImage(AdminItemDetail updated, AdminItemDetail previous) {
-    if (updated.orderImageOrderId.isNotEmpty || updated.code != previous.code) {
+    if (updated.coverImageId.isNotEmpty ||
+        updated.orderImageOrderId.isNotEmpty ||
+        updated.code != previous.code) {
       return updated;
     }
     return updated.copyWith(orderImageOrderId: previous.orderImageOrderId);

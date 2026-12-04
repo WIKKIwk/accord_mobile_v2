@@ -24,7 +24,8 @@ import 'order_image_test_data.dart';
 http.Response page(int start, int count,
         {String? next,
         String? name,
-        Map<int, String> imageOrders = const {}}) =>
+        Map<int, String> imageOrders = const {},
+        Map<int, String> coverUrls = const {}}) =>
     http.Response(
         jsonEncode({
           'ok': true,
@@ -35,6 +36,7 @@ http.Response page(int start, int count,
                 'name': name ?? 'Product ${n.toString().padLeft(3, '0')}',
                 if (imageOrders.containsKey(n))
                   'order_image_order_id': imageOrders[n],
+                if (coverUrls.containsKey(n)) 'cover_image_url': coverUrls[n],
               }
           ],
           'has_more': next != null,
@@ -280,6 +282,8 @@ void main() {
 
   testWidgets('catalog covers load like sequence rows before mold details',
       (tester) async {
+    const coverUrl =
+        '/v1/mobile/qolip/products/cover?id=row-0&image_id=cover-1';
     OrderImageCache.debugOverride =
         OrderImageCache(disk: createOrderImageDiskStore());
     addTearDown(() async {
@@ -304,7 +308,7 @@ void main() {
       expect(tester.getSize(covers.last), coverSize);
       expect(imageRequests, hasLength(1));
       expect(imageRequests.single.url.queryParameters,
-          {'order_id': 'catalog-cover-order', 'variant': 'thumb-v1'});
+          {'id': 'row-0', 'image_id': 'cover-1', 'variant': 'thumb-v1'});
       expect(imageRequests.single.headers['Authorization'],
           'Bearer catalog-token');
       expect(detailReads, 0);
@@ -340,7 +344,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(imageRequests, hasLength(2));
       expect(imageRequests.last.url.queryParameters,
-          {'order_id': 'catalog-cover-order'});
+          {'id': 'row-0', 'image_id': 'cover-1'});
       expect(detailReads, 0);
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
@@ -348,8 +352,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(detailReads, 1);
       expect(find.text('MOLD-001'), findsOneWidget);
-      expect(tester.widget<AdminOrderCoverThumb>(cover).imageUrl,
-          contains('order_id=catalog-cover-order'));
+      expect(tester.widget<AdminOrderCoverThumb>(cover).imageUrl, coverUrl);
       expect(imageRequests, hasLength(2),
           reason: 'mold details must reuse the already loaded cover');
       expect(tester.takeException(), isNull);
@@ -358,9 +361,11 @@ void main() {
     },
         () => qolipCatalogClient((request) async {
               if (request.url.path.endsWith('/page')) {
-                return page(0, 2, imageOrders: {0: 'catalog-cover-order'});
+                return page(0, 2,
+                    imageOrders: {0: 'catalog-cover-order'},
+                    coverUrls: {0: coverUrl});
               }
-              if (request.url.path.endsWith('/order-image/view')) {
+              if (request.url.path.endsWith('/products/cover')) {
                 imageRequests.add(request);
                 return request.url.queryParameters['variant'] == 'thumb-v1'
                     ? pending.future

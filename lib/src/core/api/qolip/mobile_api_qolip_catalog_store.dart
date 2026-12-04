@@ -208,6 +208,7 @@ class QolipCatalogStore extends ChangeNotifier {
           QolipCatalogItem(
               id: row['id'] as String,
               name: row['name'] as String,
+              coverImageUrl: row['cover_image_url'] as String? ?? '',
               orderImageOrderId: row['order_image_order_id'] as String? ?? ''),
           products,
           _qolipInformationStatus(row['information_status']),
@@ -256,6 +257,7 @@ class QolipCatalogStore extends ChangeNotifier {
           'id': qolipCatalogId(entry.key),
           'name': entry.value.first.name,
           'order_image_order_id': entry.value.first.orderImageOrderId,
+          'cover_image_url': entry.value.first.coverImageUrl,
           'products': [
             for (final item in entry.value)
               {
@@ -272,6 +274,7 @@ class QolipCatalogStore extends ChangeNotifier {
                 'is_extension': item.isExtension,
                 'customer_names': item.customerNames,
                 'order_image_order_id': item.orderImageOrderId,
+                'cover_image_url': item.coverImageUrl,
               }
           ],
         }

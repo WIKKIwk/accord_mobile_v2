@@ -21,6 +21,7 @@ extension _QolipProductsCatalog on _QolipProductsScreenState {
           name: item.name,
           itemGroup: group.itemGroup,
           imageOrderId: item.orderImageOrderId,
+          catalogCoverImageUrl: item.coverImageUrl,
           children: group.children);
     }
     _rebuildContainers();
@@ -53,6 +54,7 @@ extension _QolipProductsCatalog on _QolipProductsScreenState {
                 name: item.name,
                 itemGroup: '',
                 imageOrderId: item.orderImageOrderId,
+                catalogCoverImageUrl: item.coverImageUrl,
                 children: const [])
     ];
     _cachedContainers = _allContainers;
@@ -202,6 +204,7 @@ extension _QolipProductsCatalog on _QolipProductsScreenState {
             name: container.name,
             itemGroup: group.itemGroup,
             imageOrderId: container.orderImageOrderId,
+            catalogCoverImageUrl: container.coverImageUrl,
             children: group.children);
         _update(() {
           _details[id] = resolved;

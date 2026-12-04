@@ -219,11 +219,13 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
                       containers.length,
                     ),
                     container: container,
-                    imageUrl: orderImageOrderId.isEmpty
-                        ? ''
-                        : MobileApi.instance.adminProductionMapOrderImageUrl(
+                    imageUrl: container.coverImageUrl.isNotEmpty
+                        ? container.coverImageUrl
+                        : orderImageOrderId.isNotEmpty
+                        ? MobileApi.instance.adminProductionMapOrderImageUrl(
                             orderImageOrderId,
-                          ),
+                          )
+                        : '',
                     imageProviderCache: _coverImageProviders,
                     expanded: _expandedContainerKey == container.key,
                     containerSelectionMode:

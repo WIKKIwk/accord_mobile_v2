@@ -30,6 +30,7 @@ class QolipProductContainer {
     required this.itemGroup,
     required this.children,
     this.imageOrderId = '',
+    this.catalogCoverImageUrl = '',
   });
 
   final String code;
@@ -38,6 +39,7 @@ class QolipProductContainer {
   final String itemGroup;
   final List<QolipProduct> children;
   final String imageOrderId;
+  final String catalogCoverImageUrl;
 
   bool get hasUnavailableQolip =>
       children.any((child) => child.availabilityError.isNotEmpty);
@@ -62,6 +64,13 @@ class QolipProductContainer {
     return imageOrderId;
   }
 
+  String get coverImageUrl {
+    for (final child in children) {
+      if (child.coverImageUrl.isNotEmpty) return child.coverImageUrl;
+    }
+    return catalogCoverImageUrl;
+  }
+
   QolipProduct get catalogProduct {
     final first = children.first;
     return QolipProduct(
@@ -74,6 +83,7 @@ class QolipProductContainer {
           ? first.qolipCode
           : first.firstQolipCode,
       orderImageOrderId: orderImageOrderId,
+      coverImageUrl: coverImageUrl,
     );
   }
 

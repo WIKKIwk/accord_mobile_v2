@@ -247,6 +247,7 @@ class AdminItemDetail {
     required this.updatedAtUnix,
     this.customers = const <CustomerDirectoryEntry>[],
     this.orderImageOrderId = '',
+    this.coverImageId = '',
   });
 
   final String code;
@@ -259,6 +260,7 @@ class AdminItemDetail {
   final int updatedAtUnix;
   final List<CustomerDirectoryEntry> customers;
   final String orderImageOrderId;
+  final String coverImageId;
 
   factory AdminItemDetail.fromJson(Map<String, dynamic> json) {
     final customers = json['customers'];
@@ -271,6 +273,7 @@ class AdminItemDetail {
       createdAtUnix: (json['created_at_unix'] as num?)?.toInt() ?? 0,
       updatedAtUnix: (json['updated_at_unix'] as num?)?.toInt() ?? 0,
       orderImageOrderId: json['order_image_order_id'] as String? ?? '',
+      coverImageId: json['cover_image_id'] as String? ?? '',
       customers: customers is List
           ? customers
               .whereType<Map>()
@@ -294,6 +297,7 @@ class AdminItemDetail {
     int? updatedAtUnix,
     List<CustomerDirectoryEntry>? customers,
     String? orderImageOrderId,
+    String? coverImageId,
   }) {
     return AdminItemDetail(
       code: code ?? this.code,
@@ -305,6 +309,7 @@ class AdminItemDetail {
       updatedAtUnix: updatedAtUnix ?? this.updatedAtUnix,
       customers: customers ?? this.customers,
       orderImageOrderId: orderImageOrderId ?? this.orderImageOrderId,
+      coverImageId: coverImageId ?? this.coverImageId,
     );
   }
 }

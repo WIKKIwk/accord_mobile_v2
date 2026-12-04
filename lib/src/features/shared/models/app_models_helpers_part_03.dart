@@ -273,6 +273,7 @@ class QolipProduct {
     this.isInRework = false,
     this.unavailableReason = '',
     this.orderImageOrderId = '',
+    this.coverImageUrl = '',
   });
 
   final bool isExtension;
@@ -297,6 +298,7 @@ class QolipProduct {
   final bool isInRework;
   final String unavailableReason;
   final String orderImageOrderId;
+  final String coverImageUrl;
 
   String get availabilityError {
     if (unavailableReason.isNotEmpty) return unavailableReason;
@@ -326,6 +328,7 @@ class QolipProduct {
       isInRework: json['is_in_rework'] == true,
       unavailableReason: json['unavailable_reason']?.toString() ?? '',
       orderImageOrderId: json['order_image_order_id']?.toString() ?? '',
+      coverImageUrl: json['cover_image_url']?.toString() ?? '',
     );
   }
 }

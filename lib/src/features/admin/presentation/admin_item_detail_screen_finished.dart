@@ -15,9 +15,12 @@ class _FinishedItemDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final orderId = detail.orderImageOrderId.trim();
-    final imageUrl = orderId.isEmpty
-        ? ''
-        : MobileApi.instance.adminProductionMapOrderImageUrl(orderId);
+    final coverId = detail.coverImageId.trim();
+    final imageUrl = coverId.isNotEmpty
+        ? MobileApi.instance.adminItemCoverImageUrl(detail.code, coverId)
+        : orderId.isNotEmpty
+            ? MobileApi.instance.adminProductionMapOrderImageUrl(orderId)
+            : '';
     final group = detail.itemGroup.trim();
     return ListView(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 120),

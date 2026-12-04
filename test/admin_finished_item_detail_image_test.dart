@@ -45,7 +45,13 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  testWidgets('finished item requests and displays its order image',
+  registerFinishedImageTest(useCover: false);
+  registerFinishedImageTest(useCover: true);
+}
+
+void registerFinishedImageTest({required bool useCover}) {
+  testWidgets(
+      'finished item requests its ${useCover ? 'cover' : 'legacy order'} image',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -81,7 +87,12 @@ void main() {
           find.descendant(of: photo, matching: find.byType(ImageFade)));
       final provider = imageFade.image as OrderImageProvider;
       final uri = Uri.parse(provider.url);
-      expect(uri.queryParameters['order_id'], 'order-42');
+      if (useCover) {
+        expect(uri.queryParameters['code'], 'ITEM-FG');
+        expect(uri.queryParameters['image_id'], 'cover-42');
+      } else {
+        expect(uri.queryParameters['order_id'], 'order-42');
+      }
       expect(uri.queryParameters['variant'], 'thumb-v1');
       await tester.runAsync(() async {
         final resolved = Completer<void>();
@@ -112,10 +123,12 @@ void main() {
           .toList();
       expect(detailRequests, hasLength(1));
       expect(detailRequests.single.queryParameters['include_image'], 'true');
+      final images = requests.where((uri) => uri.path.endsWith('/view'));
       expect(
-          requests.where((uri) =>
-              uri.path.endsWith('/admin/production-maps/order-image/view')),
-          hasLength(1));
+          images.single.path,
+          useCover
+              ? '/v1/mobile/admin/items/image/view'
+              : '/v1/mobile/admin/production-maps/order-image/view');
       await tester.binding.setSurfaceSize(const Size(320, 640));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -134,11 +147,13 @@ void main() {
                       'created_at_unix': 1720000000,
                       'updated_at_unix': 1720000060,
                       'order_image_order_id': 'order-42',
+                      if (useCover) 'cover_image_id': 'cover-42',
                     }),
                     200);
               }
-              if (request.url.path
-                  .endsWith('/admin/production-maps/order-image/view')) {
+              if (request.url.path.endsWith('/admin/items/image/view') ||
+                  request.url.path
+                      .endsWith('/admin/production-maps/order-image/view')) {
                 return http.Response.bytes(
                   image.buffer
                       .asUint8List(image.offsetInBytes, image.lengthInBytes),

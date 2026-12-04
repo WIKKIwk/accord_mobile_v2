@@ -5,10 +5,12 @@ class QolipCatalogItem {
     required this.id,
     required this.name,
     this.orderImageOrderId = '',
+    this.coverImageUrl = '',
   });
   final String id;
   final String name;
   final String orderImageOrderId;
+  final String coverImageUrl;
 }
 
 class QolipCatalogPage {
@@ -59,7 +61,8 @@ extension MobileApiQolipCatalog on MobileApi {
             QolipCatalogItem(
                 id: qolipCatalogId(item.code),
                 name: item.name,
-                orderImageOrderId: item.orderImageOrderId)
+                orderImageOrderId: item.orderImageOrderId,
+                coverImageUrl: item.coverImageUrl)
         ],
         nextCursor: items.length > count
             ? base64Url
@@ -119,6 +122,7 @@ extension MobileApiQolipCatalog on MobileApi {
       items.add(QolipCatalogItem(
           id: item['id'] as String,
           name: item['name'] as String,
+          coverImageUrl: (item['cover_image_url'] as String? ?? '').trim(),
           orderImageOrderId:
               (item['order_image_order_id'] as String? ?? '').trim()));
     }
