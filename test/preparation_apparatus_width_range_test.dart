@@ -50,6 +50,8 @@ void main() {
       await tester.pumpAndSettle();
       final min = find.widgetWithText(TextFormField, 'Eng kichik en');
       final max = find.widgetWithText(TextFormField, 'Eng katta en');
+      final limit =
+          find.widgetWithText(TextFormField, 'Variant uchun maksimal metraj');
       final save = find.widgetWithText(FilledButton, 'Saqlash');
       for (final field in [min, max]) {
         final input =
@@ -58,6 +60,7 @@ void main() {
       }
       expect(tester.widget<TextFormField>(min).initialValue, '');
       expect(tester.widget<TextFormField>(max).initialValue, '1250');
+      expect(tester.widget<TextFormField>(limit).initialValue, '0');
 
       await tester.enterText(min, '2200');
       await tester.tap(save);
@@ -67,12 +70,14 @@ void main() {
 
       await tester.enterText(min, '2200,5');
       await tester.enterText(max, '2500');
+      await tester.enterText(limit, '40000');
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(saves, 1);
       expect(settings, {
         'mouth_width_min_m': 2.2005,
         'mouth_width_max_m': 2.5,
+        'variant_limit_m': 40000,
         'width_rules': [],
       });
 
@@ -81,6 +86,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<TextFormField>(min).initialValue, '2200.5');
       expect(tester.widget<TextFormField>(max).initialValue, '2500');
+      expect(tester.widget<TextFormField>(limit).initialValue, '40000');
 
       // The previous form could save the millimetre input in the metre fields.
       settings['mouth_width_min_m'] = 2200;

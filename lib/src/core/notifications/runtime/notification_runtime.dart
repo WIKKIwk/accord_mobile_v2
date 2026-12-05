@@ -176,6 +176,7 @@ class _NotificationRuntimeState extends State<NotificationRuntime>
       case UserRole.qolipchi:
       case UserRole.boyoqchi:
       case UserRole.tayyorlovMasteri:
+      case UserRole.tayyorlovIshchisi:
       case UserRole.homashyoRezkachi:
       case UserRole.brigader:
       case UserRole.rezkaMaster:

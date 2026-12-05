@@ -7,7 +7,8 @@ import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../logic/preparation_cutting.dart' show preparationApparatusWidthsMm;
+import '../logic/preparation_cutting.dart'
+    show preparationApparatusWidthsMm, preparationVariantLimit;
 import 'preparation_navigation.dart';
 
 class PreparationApparatusWorkersScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _PreparationApparatusWorkersScreenState
   late Future<void> _settingsLoad;
   String _mouthWidthMin = '';
   String _mouthWidthMax = '';
+  String? _variantLimit;
   List<_WidthRule> _rules = [_WidthRule()];
   bool _workerRequired = false;
   bool _saving = false;
@@ -49,6 +51,9 @@ class _PreparationApparatusWorkersScreenState
       _workerRequired = settings['worker_required'] == true;
       _mouthWidthMin = _widthFieldText(min);
       _mouthWidthMax = _widthFieldText(max);
+      _variantLimit = settings.containsKey('variant_limit_m')
+          ? _fieldText(preparationVariantLimit(settings))
+          : null;
       if (rules != null) {
         _rules = rules.map((rule) {
           return _WidthRule(
@@ -85,6 +90,7 @@ class _PreparationApparatusWorkersScreenState
       await MobileApi.instance.savePreparationApparatusSettings({
         'mouth_width_min_m': _number(_mouthWidthMin)! / 1000,
         'mouth_width_max_m': _number(_mouthWidthMax)! / 1000,
+        if (_variantLimit case final value?) 'variant_limit_m': _number(value)!,
         'width_rules': [
           for (final rule in _rules)
             {
@@ -140,6 +146,7 @@ class _PreparationApparatusWorkersScreenState
     required String value,
     required ValueChanged<String> onChanged,
     bool allowZero = false,
+    String? helperText,
     String? Function(double)? validate,
   }) {
     return TextFormField(
@@ -149,6 +156,7 @@ class _PreparationApparatusWorkersScreenState
       decoration: InputDecoration(
         labelText: label,
         suffixText: unit,
+        helperText: helperText,
         border: const OutlineInputBorder(),
         errorMaxLines: 2,
       ),
@@ -309,6 +317,15 @@ class _PreparationApparatusWorkersScreenState
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+                _numberField(
+                  label: 'Variant uchun maksimal metraj',
+                  unit: 'm',
+                  value: _variantLimit ?? '0',
+                  allowZero: true,
+                  helperText: 'Bitta reja uchun. 0 m da variant o‘chiq.',
+                  onChanged: (value) => _variantLimit = value,
                 ),
                 const SizedBox(height: 16),
                 Text('Mikron bo‘yicha qo‘shimcha en',

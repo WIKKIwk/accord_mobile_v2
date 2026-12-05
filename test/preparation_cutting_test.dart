@@ -106,4 +106,65 @@ void main() {
       }
     }
   });
+
+  test('manual mixed lengths separate variant metres from order output', () {
+    const orders = [
+      (id: 'A', width: 795.0, metres: 14000.0),
+      (id: 'B', width: 800.0, metres: 9000.0),
+    ];
+    const range = CuttingLimits(2200, 2500);
+    final run = manualCuttingRun(orders, {'A': 2, 'B': 1}, range);
+    CuttingRun? offer(double limit) => proposeCuttingVariant(orders, run, range,
+        variantWidths: [795, 800], budget: limit, allowLonger: true);
+    expect(offer(3999), isNull);
+    final extra = offer(4000)!;
+    expect(extra.metres, 9000);
+    expect(extra.width, 2390);
+    expect(extra.output('A'), 14000);
+    expect(extra.output('B'), 9000);
+    expect(extra.variants.single.lanes, 2);
+    expect(extra.variants.single.metres, 2000);
+    expect(extra.variantMetres, 4000);
+  });
+
+  test('a narrow manual layout can add a full variant lane', () {
+    const orders = [(id: 'A', width: 795.0, metres: 14000.0)];
+    const range = CuttingLimits(2200, 2500, extra: 10);
+    final run = manualCuttingRun(orders, {'A': 2}, range);
+    final extra = proposeCuttingVariant(orders, run, range,
+        variantWidths: [795], budget: 7000, allowLonger: true)!;
+    expect(extra.width, 2395);
+    expect(extra.output('A'), 14000);
+    expect(extra.variants.single.width, 795);
+    expect(extra.variantMetres, 7000);
+    expect(
+        proposeCuttingVariant(orders, run, range,
+            variantWidths: [1000], budget: 40000, allowLonger: true),
+        isNull);
+  });
+
+  test('automatic mode offers a variant only when the regular plan is narrow',
+      () {
+    const range = CuttingLimits(2200, 2500);
+    const first = (id: 'A', width: 795.0, metres: 7000.0);
+
+    List<CuttingRun> plan(CutOrder second, double budget) {
+      final orders = [first, second];
+      return planCuttingVariants(orders, range, planCuttingRuns(orders, range),
+          variantWidths: orders.map((order) => order.width),
+          budget: budget,
+          selected: false);
+    }
+
+    const compatible = (id: 'B', width: 800.0, metres: 9000.0);
+    expect(
+        plan(compatible, 40000).every((run) => run.variants.isEmpty), isTrue);
+    const narrowTail = (id: 'B', width: 900.0, metres: 7000.0);
+    expect(plan(narrowTail, 6999).every((run) => run.variants.isEmpty), isTrue);
+    final run = plan(narrowTail, 7000).single;
+    expect(run.width, 2490);
+    expect(run.output('A'), 7000);
+    expect(run.output('B'), 7000);
+    expect(run.variantMetres, 7000);
+  });
 }

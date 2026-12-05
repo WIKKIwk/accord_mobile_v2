@@ -3,6 +3,11 @@ import 'dart:math';
 /// Widths are expressed in millimetres and lengths in linear metres.
 typedef CutOrder = ({String id, double width, double metres});
 
+double preparationVariantLimit(Map<String, dynamic>? settings) {
+  final value = settings?['variant_limit_m'];
+  return value is num && value.isFinite && value > 0 ? value.toDouble() : 0;
+}
+
 ({double? minimum, double? maximum}) preparationApparatusWidthsMm(
     Map<String, dynamic>? settings) {
   double? read(String key) {
@@ -63,14 +68,33 @@ class CuttingLimits {
 }
 
 class CuttingRun {
-  const CuttingRun(this.lanes, this.width, this.metres, {this.limitingOrderId});
+  const CuttingRun(this.lanes, this.width, this.metres,
+      {this.limitingOrderId, this.variants = const []});
   final Map<String, int> lanes;
 
   /// Occupied width, including the micron allowance once across the master roll.
   final double width;
   final double metres;
   final String? limitingOrderId;
-  double output(String id) => (lanes[id] ?? 0) * metres;
+  final List<CuttingVariant> variants;
+
+  double output(String id) => variants
+      .where((variant) => variant.orderId == id)
+      .fold((lanes[id] ?? 0) * metres, (sum, variant) => sum - variant.total);
+
+  double get variantMetres =>
+      variants.fold(0.0, (sum, variant) => sum + variant.total);
+}
+
+class CuttingVariant {
+  const CuttingVariant(this.width, this.lanes, this.metres, {this.orderId});
+
+  final double width;
+  final int lanes;
+  final double metres;
+  final String? orderId;
+
+  double get total => metres * lanes;
 }
 
 CuttingRun manualCuttingRun(
@@ -211,15 +235,7 @@ List<CuttingRun> planCuttingRuns(List<CutOrder> orders, CuttingLimits limits) {
       final run = manualCuttingRun(remaining, lanes, limits);
       if (run.lanes.isEmpty) break;
       runs.add(run);
-      remaining = [
-        for (final order in remaining)
-          if (order.metres - run.output(order.id) > 1e-7)
-            (
-              id: order.id,
-              width: order.width,
-              metres: order.metres - run.output(order.id)
-            ),
-      ];
+      remaining = _remainingOrders(remaining, run);
     }
     return runs;
   }
@@ -231,12 +247,19 @@ List<CuttingRun> planCuttingRuns(List<CutOrder> orders, CuttingLimits limits) {
       runs.fold(0.0, (sum, run) => sum + run.metres);
   double trim(List<CuttingRun> runs) => runs.fold(0.0,
       (sum, run) => sum + max(0.0, limits.minimum - run.width) * run.metres);
+  bool fits(List<CuttingRun> runs) =>
+      runs.every((run) => run.width >= limits.minimum - 1e-7);
   var best = byWidth;
   for (final priority in [
     _CutPriority.proportional,
     _CutPriority.largestOrder
   ]) {
     final candidate = schedule(priority);
+    final candidateFits = fits(candidate);
+    if (candidateFits != fits(best)) {
+      if (candidateFits) best = candidate;
+      continue;
+    }
     final lengthDifference = total(candidate) - total(best);
     final trimDifference = trim(candidate) - trim(best);
     if (lengthDifference < -1e-7 ||
@@ -248,4 +271,153 @@ List<CuttingRun> planCuttingRuns(List<CutOrder> orders, CuttingLimits limits) {
     }
   }
   return best;
+}
+
+List<CutOrder> _remainingOrders(List<CutOrder> orders, CuttingRun run) => [
+      for (final order in orders)
+        if (order.metres - run.output(order.id) > 1e-7)
+          (
+            id: order.id,
+            width: order.width,
+            metres: order.metres - run.output(order.id)
+          ),
+    ];
+
+/// Offer a variant for an existing layout. Any order lane that finishes before
+/// the parent roll stops switches to a separate variant bobbin at that point.
+CuttingRun? proposeCuttingVariant(
+  List<CutOrder> orders,
+  CuttingRun run,
+  CuttingLimits limits, {
+  required Iterable<double> variantWidths,
+  required double budget,
+  required bool allowLonger,
+}) {
+  if (budget <= 0 || run.lanes.isEmpty || run.width > limits.maximum + 1e-7) {
+    return null;
+  }
+  final active = orders.where((order) => run.lanes.containsKey(order.id));
+  final longest = active.fold(
+      run.metres, (m, order) => max(m, order.metres / run.lanes[order.id]!));
+  final extraLanes = _variantLanes(run, limits, variantWidths);
+  if (extraLanes == null) return null;
+  final width = extraLanes.entries
+      .fold(run.width, (sum, lane) => sum + lane.key * lane.value);
+  if (width < limits.minimum - 1e-7 || width > limits.maximum + 1e-7) {
+    return null;
+  }
+
+  for (final metres in [
+    if (allowLonger && longest - run.metres > 1e-7) longest,
+    run.metres,
+  ]) {
+    final variants = [
+      for (final lane in extraLanes.entries)
+        CuttingVariant(lane.key, lane.value, metres),
+      for (final order in active)
+        if (metres - order.metres / run.lanes[order.id]! > 1e-7)
+          CuttingVariant(order.width, run.lanes[order.id]!,
+              metres - order.metres / run.lanes[order.id]!,
+              orderId: order.id),
+    ];
+    final candidate = CuttingRun(run.lanes, width, metres, variants: variants);
+    if (variants.isNotEmpty && candidate.variantMetres <= budget + 1e-7) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+Map<double, int>? _variantLanes(
+    CuttingRun run, CuttingLimits limits, Iterable<double> variantWidths) {
+  final shortage = limits.minimum - run.width;
+  if (shortage <= 1e-7) return {};
+  final space = limits.maximum - run.width;
+  final widths = variantWidths
+      .where((width) => width.isFinite && width > 0 && width <= space)
+      .toSet()
+      .toList()
+    ..sort();
+  Map<double, int>? best;
+  var bestCount = double.infinity;
+  for (final width in widths) {
+    final count = ((shortage - 1e-7) / width).ceil();
+    if (count < bestCount && count * width <= space + 1e-7) {
+      best = {width: count};
+      bestCount = count.toDouble();
+    }
+  }
+  if (bestCount == 1) return best;
+
+  final candidates = [
+    for (var i = 0; i < widths.length; i++)
+      (id: '$i', width: widths[i], metres: run.metres),
+  ];
+  final lanes = fillCuttingLanes(candidates, CuttingLimits(shortage, space));
+  var filled = candidates.fold(
+      0.0, (sum, order) => sum + (lanes[order.id] ?? 0) * order.width);
+  if (filled + 1e-7 < shortage) return best;
+  final mixed = <double, int>{};
+  var count = 0;
+  for (final order in candidates) {
+    final removable =
+        max(0, ((filled - shortage + 1e-7) / order.width).floor());
+    final kept = max(0, (lanes[order.id] ?? 0) - removable);
+    filled -= ((lanes[order.id] ?? 0) - kept) * order.width;
+    if (kept > 0) mixed[order.width] = kept;
+    count += kept;
+  }
+  return count < bestCount ? mixed : best;
+}
+
+/// Keep a complete variant-free automatic plan whenever it fits the width
+/// range. Otherwise propose a separate plan within the shared metre budget.
+List<CuttingRun> planCuttingVariants(
+  List<CutOrder> orders,
+  CuttingLimits limits,
+  List<CuttingRun> baseline, {
+  required Iterable<double> variantWidths,
+  required double budget,
+  required bool selected,
+}) {
+  bool narrow(CuttingRun run) => run.width < limits.minimum - 1e-7;
+  if (budget <= 0 || (!selected && !baseline.any(narrow))) return baseline;
+
+  var remaining = orders;
+  var pending = baseline;
+  final result = <CuttingRun>[];
+  var index = 0;
+  while (index < pending.length) {
+    final regular = pending[index++];
+    final narrowTail = pending.skip(index).any(narrow);
+    final proposal = proposeCuttingVariant(remaining, regular, limits,
+        variantWidths: variantWidths,
+        budget: budget,
+        allowLonger: selected || narrowTail);
+    if (proposal == null) {
+      result.add(regular);
+      remaining = _remainingOrders(remaining, regular);
+      continue;
+    }
+    var accepted = proposal;
+    if (proposal.metres > regular.metres + 1e-7) {
+      final tail =
+          planCuttingRuns(_remainingOrders(remaining, proposal), limits);
+      if (selected || !tail.any(narrow)) {
+        pending = tail;
+        index = 0;
+      } else {
+        // Keep the shorter run if extending it still leaves a narrow tail.
+        accepted = proposeCuttingVariant(remaining, regular, limits,
+                variantWidths: variantWidths,
+                budget: budget,
+                allowLonger: false) ??
+            regular;
+      }
+    }
+    result.add(accepted);
+    remaining = _remainingOrders(remaining, accepted);
+    budget = max(0.0, budget - accepted.variantMetres);
+  }
+  return result;
 }

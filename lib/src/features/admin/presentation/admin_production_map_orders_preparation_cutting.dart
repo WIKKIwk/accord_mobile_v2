@@ -11,13 +11,41 @@ enum _CutMode {
 }
 
 typedef _MicronRun = ({int micron, CuttingRun run});
-typedef _CutGroup = ({int micron, CuttingLimits limits, List<CutOrder> orders});
+typedef _CutGroup = ({
+  int micron,
+  CuttingLimits limits,
+  List<CutOrder> orders,
+  Set<double> variantWidths,
+});
+typedef _CutPlan = ({List<_MicronRun> regular, List<_MicronRun> withVariants});
 
-List<_MicronRun> _planCutGroups(List<_CutGroup> groups) => [
-      for (final group in groups)
-        for (final run in planCuttingRuns(group.orders, group.limits))
-          (micron: group.micron, run: run),
-    ];
+_CutPlan _planCutGroups(
+    ({List<_CutGroup> groups, double budget, bool selected}) input) {
+  final regular = <_MicronRun>[];
+  final withVariants = <_MicronRun>[];
+  var budget = input.budget;
+  var fits = true;
+  for (final group in input.groups) {
+    final runs = planCuttingRuns(group.orders, group.limits);
+    regular.addAll(runs.map((run) => (micron: group.micron, run: run)));
+    final proposed = planCuttingVariants(group.orders, group.limits, runs,
+        variantWidths: group.variantWidths,
+        budget: budget,
+        selected: input.selected);
+    withVariants
+        .addAll(proposed.map((run) => (micron: group.micron, run: run)));
+    fits = fits &&
+        proposed.every((run) =>
+            run.width >= group.limits.minimum - 1e-7 &&
+            run.width <= group.limits.maximum + 1e-7);
+    budget = max(0.0,
+        budget - proposed.fold(0.0, (sum, run) => sum + run.variantMetres));
+  }
+  return (
+    regular: regular,
+    withVariants: fits && budget < input.budget ? withVariants : [],
+  );
+}
 
 extension _PreparationCutting on _PreparationOrdersListState {
   List<AdminFabMenuAction> get _cutActions => [
@@ -30,6 +58,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
     _cutRevision++;
     _cutComputing = false;
     _cutRuns = [];
+    _variantCutRuns = [];
+    _variantCutApproved = false;
     _manualLanes = {};
     _chosenOrders.clear();
     _editingCutOrderId = null;
@@ -93,10 +123,12 @@ extension _PreparationCutting on _PreparationOrdersListState {
       !_cutSettingsLoading &&
       _cutSettingsError == null;
 
-  List<CutOrder> _cutOrders(int micron) => [
+  List<CutOrder> _cutOrders(int micron, {bool selectionOnly = true}) => [
         for (final row in _rows)
           if (row.cuttingMicrons.contains(micron) &&
-              (_cutMode != _CutMode.selected || _chosenOrders.contains(row.id)))
+              (!selectionOnly ||
+                  _cutMode != _CutMode.selected ||
+                  _chosenOrders.contains(row.id)))
             if (_dimensions(row) case final order?) order,
       ];
 
@@ -104,6 +136,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
     if (_cutMode == null) return;
     final revision = ++_cutRevision;
     _cutRuns = [];
+    _variantCutRuns = [];
+    _variantCutApproved = false;
     _cutComputing = false;
     if (!_cutDataReady) return;
     final ids = _rows.map((row) => row.id).toSet();
@@ -113,32 +147,125 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final groups = [
       for (final micron in _cutMicrons)
         if (CuttingLimits.fromSettings(_cutSettings, micron) case final limits?)
-          (micron: micron, limits: limits, orders: _cutOrders(micron)),
+          (
+            micron: micron,
+            limits: limits,
+            orders: _cutOrders(micron),
+            variantWidths: _cutOrders(micron, selectionOnly: false)
+                .map((order) => order.width)
+                .toSet(),
+          ),
     ];
+    final budget = preparationVariantLimit(_cutSettings);
+    final input = (
+      groups: groups,
+      budget: budget,
+      selected: _cutMode == _CutMode.selected
+    );
     if (_cutMode == _CutMode.manual) {
       if (groups.length == 1) {
         final group = groups.single;
         final run = manualCuttingRun(group.orders, _manualLanes, group.limits);
         _cutRuns = [(micron: group.micron, run: run)];
+        final proposal = proposeCuttingVariant(group.orders, run, group.limits,
+            variantWidths: group.variantWidths,
+            budget: budget,
+            allowLonger: true);
+        if (proposal != null) {
+          _variantCutRuns = [(micron: group.micron, run: proposal)];
+        }
       }
     } else if (groups.any((g) => g.orders.length > 40)) {
       _cutComputing = true;
-      unawaited(compute(_planCutGroups, groups).then((runs) {
+      unawaited(compute(_planCutGroups, input).then((plan) {
         if (!_current || revision != _cutRevision) return;
         _updateCut(() {
           _cutComputing = false;
-          _cutRuns = runs;
-          _runIndex = min(_runIndex, max(0, runs.length - 1));
+          _cutRuns = plan.regular;
+          _variantCutRuns = plan.withVariants;
+          _runIndex = min(_runIndex, max(0, _cutRuns.length - 1));
         });
       }));
     } else {
-      _cutRuns = _planCutGroups(groups);
+      final plan = _planCutGroups(input);
+      _cutRuns = plan.regular;
+      _variantCutRuns = plan.withVariants;
     }
     _runIndex = min(_runIndex, max(0, _cutRuns.length - 1));
   }
 
+  List<_MicronRun> get _shownCutRuns =>
+      _variantCutApproved ? _variantCutRuns : _cutRuns;
+
   _MicronRun? get _activeCut =>
-      !_cutDataReady || _cutRuns.isEmpty ? null : _cutRuns[_runIndex];
+      !_cutDataReady || _shownCutRuns.isEmpty ? null : _shownCutRuns[_runIndex];
+
+  String _variantDescription(CuttingRun run, CuttingVariant variant) {
+    final start = run.metres - variant.metres;
+    final length =
+        '${_cutNumber(variant.lanes)} × ${_cutNumber(variant.width)} mm'
+        ' × ${_cutNumber(variant.metres)} m';
+    if (variant.orderId == null) return length;
+    final order = _rows.where((row) => row.id == variant.orderId).firstOrNull;
+    return [
+      if (order != null) _cutOrderLabel(order),
+      length,
+      '${_cutNumber(start)} m da bobina almashtiriladi',
+    ].join(' · ');
+  }
+
+  Future<void> _reviewCutVariants() async {
+    if (!_current || !_cutDataReady || _variantCutRuns.isEmpty) return;
+    final revision = _cutRevision;
+    final proposal = _variantCutRuns;
+    final total = proposal.fold(0.0, (sum, cut) => sum + cut.run.variantMetres);
+    final limit = preparationVariantLimit(_cutSettings);
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: const Text('Variantli bichimni tasdiqlash'),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+                'Jami variant: ${_cutNumber(total)} m / ${_cutNumber(limit)} m'),
+            for (var index = 0; index < proposal.length; index++)
+              if (proposal[index].run.variants.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text('${index + 1}-bichim · ${proposal[index].micron} µm · '
+                    '${_cutNumber(proposal[index].run.width)} mm · '
+                    '${_cutNumber(proposal[index].run.metres)} m'),
+                for (final variant in proposal[index].run.variants)
+                  Text(_variantDescription(proposal[index].run, variant)),
+              ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Bekor qilish'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Tasdiqlash'),
+          ),
+        ],
+      ),
+    );
+    if (approved != true ||
+        !_current ||
+        !_cutDataReady ||
+        revision != _cutRevision) {
+      return;
+    }
+    _updateCut(() {
+      _variantCutApproved = true;
+      _runIndex = 0;
+      _cutDetailsExpanded = true;
+    });
+  }
 
   void _toggleOrder(String id) => _updateCut(() {
         if (!_chosenOrders.remove(id)) _chosenOrders.add(id);
@@ -358,6 +485,21 @@ extension _PreparationCutting on _PreparationOrdersListState {
                   child: const Text('Qayta urinish'),
                 ),
               ),
+            if (hasPattern && _variantCutRuns.isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: _variantCutApproved
+                      ? () => _updateCut(() {
+                            _variantCutApproved = false;
+                            _runIndex = 0;
+                          })
+                      : _reviewCutVariants,
+                  child: Text(_variantCutApproved
+                      ? 'Variantsiz rejaga qaytish'
+                      : 'Variantli bichimni ko‘rish'),
+                ),
+              ),
             if (details) _cutDetails(mode, active!, limits),
           ],
         ),
@@ -406,7 +548,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final limiting =
         orderRows.where((row) => row.id == run.limitingOrderId).firstOrNull;
     final caption = [
-      if (mode != _CutMode.manual) '${_runIndex + 1}/${_cutRuns.length} bichim',
+      if (mode != _CutMode.manual)
+        '${_runIndex + 1}/${_shownCutRuns.length} bichim',
       if (_micron == null) '${active.micron} µm',
     ].join(' · ');
     return ConstrainedBox(
@@ -423,7 +566,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
             if (caption.isNotEmpty)
               Row(children: [
                 Expanded(child: Text(caption)),
-                if (_cutRuns.length > 1) ...[
+                if (_shownCutRuns.length > 1) ...[
                   _cutIconButton(
                     icon: Icons.chevron_left_rounded,
                     tooltip: 'Oldingi bichim',
@@ -434,7 +577,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
                   _cutIconButton(
                     icon: Icons.chevron_right_rounded,
                     tooltip: 'Keyingi bichim',
-                    onPressed: _runIndex + 1 == _cutRuns.length
+                    onPressed: _runIndex + 1 == _shownCutRuns.length
                         ? null
                         : () => _updateCut(() => _runIndex++),
                   ),
@@ -454,6 +597,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
                         '${_cutNumber(run.lanes[row.id]!)} × ${_cutNumber(row.cuttingWidthMm!)} mm'
                         ' → ${_cutNumber(run.output(row.id))} m',
                       ),
+                    for (final variant in run.variants)
+                      _CutDetailLine(
+                          'Variant', _variantDescription(run, variant)),
                     if (limits.extra > 0)
                       _CutDetailLine(
                           'Qo‘shimcha en', '${_cutNumber(limits.extra)} mm'),

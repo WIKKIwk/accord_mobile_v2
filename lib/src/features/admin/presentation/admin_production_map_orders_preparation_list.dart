@@ -34,6 +34,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   String? _editingCutOrderId;
   bool _cutDetailsExpanded = false;
   List<_MicronRun> _cutRuns = [];
+  List<_MicronRun> _variantCutRuns = [];
+  bool _variantCutApproved = false;
   bool _cutComputing = false;
 
   void _updateCut(VoidCallback change) => setState(change);

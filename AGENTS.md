@@ -4,6 +4,10 @@ Faol repo `/Volumes/Samsung990P/Accord_project/accord_mobile_v2`. Tahrir, test v
 
 Ish papkasi va Git qoidalari [Accord loyihasining AGENTS.md faylida](../AGENTS.md) yozilgan.
 
+## Mac’dagi sessiyalar uchun ruxsat
+
+Mac’dagi sessiyani, jumladan fon sessiyasini, ochish, qayta ishga tushirish yoki to‘xtatishdan oldin foydalanuvchidan aynan shu amalga aniq ruxsat ol. Bu `make run`, `flutter run`, `screen` va lokal xizmatlarga ham tegishli. Kodni o‘zgartirish, test qilish yoki serverni tekshirish so‘rovi bunday ruxsat bermaydi. Brauzer tabini ochish yoki yangilash uchun ham aniq ruxsat ol.
+
 ## Yangi iPhone imzolash profilida yo‘q bo‘lsa
 
 `0xe8008012` yoki `Provisioning profile doesn't include the currently selected device` chiqsa, Apple Developer saytiga qayta login so‘rashdan oldin Xcode’dagi mavjud paid Team sessiyasini ishlat. 2026-12-03 kuni Dostonning iPhone 15 Pro Max’i shu yo‘l bilan ro‘yxatdan o‘tdi.

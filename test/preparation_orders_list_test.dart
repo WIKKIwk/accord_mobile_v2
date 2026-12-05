@@ -906,6 +906,71 @@ void main() {
     }));
   });
 
+  testWidgets('a variant changes the automatic plan only after approval',
+      (tester) async {
+    final api = _OrdersApi();
+    api.listResponse = (_) async => _response({
+          ...api.window(),
+          'material_id': '',
+          'selected_material_id': 'cpp',
+          'materials': [
+            {'material_id': 'cpp', 'material_name': 'CPP'}
+          ],
+          'micron_counts': {'12': 2},
+          'rows': [
+            for (final i in [1, 2])
+              {
+                ...api.row(i),
+                'cutting': {
+                  'width_mm': i == 1 ? 795 : 900,
+                  'length_m': 7000,
+                  'microns': [12],
+                },
+              },
+          ],
+        });
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Avtomatik bichish'));
+      await tester.pumpAndSettle();
+
+      final regular = find.text('2\u202f490 mm · 3\u202f500 m');
+      final review = find.text('Variantli bichimni ko‘rish');
+      expect(regular, findsOneWidget);
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(find.text('Jami variant: 7\u202f000 m / 7\u202f000 m'), findsOneWidget);
+      await tester.tap(find.text('Bekor qilish'));
+      await tester.pumpAndSettle();
+      expect(regular, findsOneWidget);
+
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tasdiqlash'));
+      await tester.pumpAndSettle();
+      expect(find.text('2\u202f490 mm · 7\u202f000 m'), findsOneWidget);
+      expect(find.text('Variant'), findsOneWidget);
+      await tester.tap(find.text('Variantsiz rejaga qaytish'));
+      await tester.pumpAndSettle();
+      expect(regular, findsOneWidget);
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('/apparatus-settings')) {
+        return _response({
+          'settings': {
+            'mouth_width_min_m': 2.2,
+            'mouth_width_max_m': 2.5,
+            'variant_limit_m': 7000,
+          },
+        });
+      }
+      return api.respond(request);
+    }));
+  });
+
   testWidgets('cutting waits for a configured range and retries settings inline',
       (tester) async {
     final api = _OrdersApi();
