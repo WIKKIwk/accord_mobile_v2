@@ -44,7 +44,7 @@ if [ -z "$FLUTTER_BIN" ]; then
 fi
 
 echo "Release build boshlanyapti..."
-"$FLUTTER_BIN" build ios --release \
+"$ROOT_DIR/tools/runtime/with_unlocked_mac_for_signing.sh" "$FLUTTER_BIN" build ios --release \
   --build-number="$BUILD_NUMBER" \
   --dart-define=MOBILE_API_BASE_URL="$API_URL"
 

@@ -20,7 +20,12 @@ work_dir="$(mktemp -d "${TMPDIR:-/tmp}/accord-ios-chat-runtime.XXXXXX")"
 trap 'rm -rf -- "$work_dir"' EXIT
 strings "$APP_BINARY" >"$work_dir/strings.txt"
 
-for marker in RecordIosPlugin com.llfbandit.record/messages; do
+if ! grep -Eq 'RecordIosPlugin|RecordDarwinPlugin' "$work_dir/strings.txt"; then
+	echo "iOS release artifact is missing the record plugin" >&2
+	exit 1
+fi
+
+for marker in com.llfbandit.record/messages; do
 	if ! grep -Fq "$marker" "$work_dir/strings.txt"; then
 		echo "iOS release artifact is missing chat voice runtime marker: $marker" >&2
 		exit 1
