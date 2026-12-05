@@ -3,21 +3,46 @@ import 'dart:math';
 /// Widths are expressed in millimetres and lengths in linear metres.
 typedef CutOrder = ({String id, double width, double metres});
 
+({double? minimum, double? maximum}) preparationApparatusWidthsMm(
+    Map<String, dynamic>? settings) {
+  double? read(String key) {
+    final value = settings?[key];
+    return value is num && value.isFinite ? value.toDouble() : null;
+  }
+
+  final minimumM = read('mouth_width_min_m');
+  final maximumM = read('mouth_width_max_m');
+  if (minimumM == null && maximumM == null) {
+    return (minimum: null, maximum: read('mouth_width_mm'));
+  }
+  if (minimumM != null &&
+      maximumM != null &&
+      minimumM >= 1000 &&
+      maximumM >= minimumM) {
+    // The old metre fields accepted raw millimetres. A pair that would
+    // otherwise describe a kilometre-wide machine was entered in millimetres.
+    return (minimum: minimumM, maximum: maximumM);
+  }
+  return (
+    minimum: minimumM == null ? null : minimumM * 1000,
+    maximum: maximumM == null ? null : maximumM * 1000,
+  );
+}
+
 class CuttingLimits {
   const CuttingLimits(this.minimum, this.maximum, {this.extra = 0});
   final double minimum, maximum, extra;
 
   static CuttingLimits? fromSettings(
       Map<String, dynamic>? settings, int micron) {
-    final minM = settings?['mouth_width_min_m'];
-    final maxM = settings?['mouth_width_max_m'];
-    if (minM is! num ||
-        maxM is! num ||
-        !minM.isFinite ||
-        !maxM.isFinite ||
-        minM <= 0 ||
-        maxM < minM ||
-        !(maxM * 1000).isFinite) {
+    final (minimum: minimumMm, maximum: maximumMm) =
+        preparationApparatusWidthsMm(settings);
+    if (minimumMm == null ||
+        maximumMm == null ||
+        !minimumMm.isFinite ||
+        !maximumMm.isFinite ||
+        minimumMm <= 0 ||
+        maximumMm < minimumMm) {
       return null;
     }
     double extra = 0;
@@ -33,7 +58,7 @@ class CuttingLimits {
         break;
       }
     }
-    return CuttingLimits(minM * 1000.0, maxM * 1000.0, extra: extra);
+    return CuttingLimits(minimumMm, maximumMm, extra: extra);
   }
 }
 

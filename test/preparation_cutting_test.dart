@@ -54,6 +54,22 @@ void main() {
         isEmpty);
   });
 
+  test('cutting recovers the millimetres entered in the old metre fields', () {
+    final limits = CuttingLimits.fromSettings({
+      'mouth_width_min_m': 2200,
+      'mouth_width_max_m': 2500,
+      'mouth_width_mm': 2500000,
+      'width_rules': [
+        {'from_micron': 45, 'to_micron': 70, 'extra_mm': 10}
+      ],
+    }, 60)!;
+    final run = planCuttingRuns([a], limits).single;
+    expect(limits.minimum, 2200);
+    expect(limits.maximum, 2500);
+    expect(run.lanes, {'A': 3});
+    expect(run.width, 2395);
+  });
+
   test(
       'finishes compatible orders together when a width-only tie takes two setups',
       () {

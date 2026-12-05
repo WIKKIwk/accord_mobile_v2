@@ -12,8 +12,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('saves an ordered apparatus width range in meters',
-      (tester) async {
+  testWidgets('edits the apparatus width range in millimetres', (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 900));
     SharedPreferences.setMockInitialValues({});
     AppSession.instance.token = 'token';
@@ -52,30 +51,51 @@ void main() {
       final min = find.widgetWithText(TextFormField, 'Eng kichik en');
       final max = find.widgetWithText(TextFormField, 'Eng katta en');
       final save = find.widgetWithText(FilledButton, 'Saqlash');
+      for (final field in [min, max]) {
+        final input =
+            find.descendant(of: field, matching: find.byType(TextField));
+        expect(tester.widget<TextField>(input).decoration?.suffixText, 'mm');
+      }
       expect(tester.widget<TextFormField>(min).initialValue, '');
-      expect(tester.widget<TextFormField>(max).initialValue, '1.25');
+      expect(tester.widget<TextFormField>(max).initialValue, '1250');
 
-      await tester.enterText(min, '1.5');
+      await tester.enterText(min, '2200');
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(find.text('Eng kichik endan kam'), findsOneWidget);
       expect(saves, 0);
 
-      await tester.enterText(min, '0,85');
+      await tester.enterText(min, '2200,5');
+      await tester.enterText(max, '2500');
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(saves, 1);
       expect(settings, {
-        'mouth_width_min_m': 0.85,
-        'mouth_width_max_m': 1.25,
+        'mouth_width_min_m': 2.2005,
+        'mouth_width_max_m': 2.5,
         'width_rules': [],
       });
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
-      expect(tester.widget<TextFormField>(min).initialValue, '0.85');
-      expect(tester.widget<TextFormField>(max).initialValue, '1.25');
+      expect(tester.widget<TextFormField>(min).initialValue, '2200.5');
+      expect(tester.widget<TextFormField>(max).initialValue, '2500');
+
+      // The previous form could save the millimetre input in the metre fields.
+      settings['mouth_width_min_m'] = 2200;
+      settings['mouth_width_max_m'] = 2500;
+      settings['mouth_width_mm'] = 2500000;
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(min).initialValue, '2200');
+      expect(tester.widget<TextFormField>(max).initialValue, '2500');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(saves, 2);
+      expect(settings['mouth_width_min_m'], 2.2);
+      expect(settings['mouth_width_max_m'], 2.5);
     },
         () => MockClient((request) async {
               expect(request.url.path,

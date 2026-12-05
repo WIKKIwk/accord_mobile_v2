@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_router.dart';
 import '../../../core/api/mobile_api.dart';
+import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+import '../logic/preparation_cutting.dart' show preparationApparatusWidthsMm;
 import 'preparation_navigation.dart';
 
 class PreparationApparatusWorkersScreen extends StatefulWidget {
@@ -41,15 +43,12 @@ class _PreparationApparatusWorkersScreenState
   Future<void> _loadSettings() async {
     final settings = await MobileApi.instance.preparationApparatusSettings();
     if (!mounted || !_current || settings == null) return;
-    final min = settings['mouth_width_min_m'] as num?;
-    final legacyWidthMm = settings['mouth_width_mm'] as num?;
-    final max = (settings['mouth_width_max_m'] as num?) ??
-        (legacyWidthMm == null ? null : legacyWidthMm / 1000);
+    final (minimum: min, maximum: max) = preparationApparatusWidthsMm(settings);
     final rules = settings['width_rules'] as List?;
     setState(() {
       _workerRequired = settings['worker_required'] == true;
-      _mouthWidthMin = min == null ? '' : _fieldText(min);
-      _mouthWidthMax = max == null ? '' : _fieldText(max);
+      _mouthWidthMin = _widthFieldText(min);
+      _mouthWidthMax = _widthFieldText(max);
       if (rules != null) {
         _rules = rules.map((rule) {
           return _WidthRule(
@@ -64,6 +63,10 @@ class _PreparationApparatusWorkersScreenState
 
   String _fieldText(num value) =>
       value.toString().replaceFirst(RegExp(r'\.0$'), '');
+
+  String _widthFieldText(double? value) => value == null
+      ? ''
+      : formatQuantity(value, decimalPlaces: 6, trimTrailingZeros: true);
 
   Future<void> _saveSettings() async {
     if (!_current || _saving || !_form.currentState!.validate()) return;
@@ -80,8 +83,8 @@ class _PreparationApparatusWorkersScreenState
     setState(() => _saving = true);
     try {
       await MobileApi.instance.savePreparationApparatusSettings({
-        'mouth_width_min_m': _number(_mouthWidthMin)!,
-        'mouth_width_max_m': _number(_mouthWidthMax)!,
+        'mouth_width_min_m': _number(_mouthWidthMin)! / 1000,
+        'mouth_width_max_m': _number(_mouthWidthMax)! / 1000,
         'width_rules': [
           for (final rule in _rules)
             {
@@ -287,7 +290,7 @@ class _PreparationApparatusWorkersScreenState
                     Expanded(
                       child: _numberField(
                         label: 'Eng kichik en',
-                        unit: 'm',
+                        unit: 'mm',
                         value: _mouthWidthMin,
                         onChanged: (value) => _mouthWidthMin = value,
                       ),
@@ -296,7 +299,7 @@ class _PreparationApparatusWorkersScreenState
                     Expanded(
                       child: _numberField(
                         label: 'Eng katta en',
-                        unit: 'm',
+                        unit: 'mm',
                         value: _mouthWidthMax,
                         onChanged: (value) => _mouthWidthMax = value,
                         validate: (value) =>
