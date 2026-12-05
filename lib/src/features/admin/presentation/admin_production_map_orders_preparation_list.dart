@@ -10,6 +10,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   PreparationOrderListWindow? _window;
   TabController? _materialTabs;
   List<PreparationResponsibility> _materials = const [];
+  ({String epoch, String scope})? _legacyMaterialRead;
   final _rows = <PreparationOrderListRow>[];
   final _presentationOrders = <String, ProductionMapSaved>{};
   final _imagesEnabled = <String>{};
@@ -97,6 +98,15 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
 
   void _applyWindow(PreparationOrderListWindow next,
       {bool persist = true, bool keepLoading = false}) {
+    final before = _window;
+    if (next.materialId == null &&
+        !next.hasMaterialMetadata &&
+        before != null &&
+        before.hasMaterialMetadata &&
+        before.scope == next.scope &&
+        before.epoch == next.epoch) {
+      next = next.copyWith(materials: before.materials);
+    }
     final previous = {for (final row in _rows) row.id: row};
     final ids = next.rows.map((row) => row.id).toSet();
     setState(() {
@@ -133,6 +143,9 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     });
     _listRevision.value++;
     if (persist) _store.remember(next, search: _search);
+    if (next.materialId == null && !next.hasMaterialMetadata) {
+      unawaited(_loadLegacyMaterialTabs(next));
+    }
     final generation = _generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_current || generation != _generation) return;
@@ -140,6 +153,37 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
         setState(() => _imagesEnabled.addAll(ids));
       }
     });
+  }
+
+  Future<void> _loadLegacyMaterialTabs(PreparationOrderListWindow window) async {
+    final key = (epoch: window.epoch, scope: window.scope);
+    if (_legacyMaterialRead == key) return;
+    _legacyMaterialRead = key;
+    try {
+      // Older ERP releases attach assignments only to a material-filtered read.
+      final response = await MobileApi.instance.preparationOrders(
+          materialId: '', limit: 1);
+      final current = _window;
+      if (!_current ||
+          current == null ||
+          current.materialId != null ||
+          current.hasMaterialMetadata ||
+          current.epoch != key.epoch ||
+          current.scope != key.scope ||
+          (response.materials.isEmpty && current.total != 0)) {
+        return;
+      }
+      final restored = current.copyWith(materials: response.materials);
+      setState(() {
+        _window = restored;
+        _setMaterialTabs(restored.materials, '');
+      });
+      _store.remember(restored, search: _search);
+    } catch (_) {
+      // The combined list remains usable if the optional labels request fails.
+    } finally {
+      if (_legacyMaterialRead == key) _legacyMaterialRead = null;
+    }
   }
 
   void _setMaterialTabs(

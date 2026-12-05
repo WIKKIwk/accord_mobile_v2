@@ -41,6 +41,8 @@ class _OrdersApi {
   Completer<http.Response>? pendingList;
   Completer<http.Response>? pendingDetail;
   Future<http.Response> Function(http.Request)? listResponse;
+  http.Response? legacyMaterialResponse;
+  int legacyMaterialReads = 0;
   void Function()? onImageRead;
   int failLists = 0;
   int rowCount = 2;
@@ -143,6 +145,10 @@ class _OrdersApi {
     final path = request.url.path;
     if (path == _ordersPath) {
       final query = request.url.queryParameters;
+      if (query['material_id'] == '' && query['limit'] == '1') {
+        legacyMaterialReads++;
+        return legacyMaterialResponse ?? _response({}, 404);
+      }
       listQueries.add(query);
       expect(query['all_apparatus'], 'true');
       expect(query.containsKey('apparatus'), isFalse);
@@ -749,6 +755,7 @@ void main() {
       expect(tester.getCenter(find.text('Barchasi')).dx,
           lessThan(tester.getCenter(find.text('CPP')).dx));
       expect(api.listQueries.single, isNot(contains('material_id')));
+      expect(api.legacyMaterialReads, 0);
       expect(find.text('Master product 1'), findsOneWidget);
       expect(find.text('Master product 2'), findsOneWidget);
       expect(find.text('Master product 3'), findsOneWidget);
@@ -776,6 +783,71 @@ void main() {
       expect(api.listQueries.last, isNot(contains('material_id')));
       expect(api.listQueries.last['search'], 'master product 3');
       expect(find.text('Master product 3'), findsOneWidget);
+      await api.close(tester);
+    }, () => MockClient(api.respond));
+  });
+
+  testWidgets('old ERP restores the material tabs without filtering all rows',
+      (tester) async {
+    final api = _OrdersApi();
+    const materials = [
+      {'material_id': 'cpp', 'material_name': 'CPP'},
+      {'material_id': 'mcp', 'material_name': 'MCP'},
+    ];
+    api.legacyMaterialResponse = _response({
+      ...api.window(),
+      'material_id': '',
+      'selected_material_id': 'cpp',
+      'materials': materials,
+      'total': 1,
+      'rows': [api.row(1)],
+    });
+    api.listResponse = (request) async {
+      final material = request.url.queryParameters['material_id'];
+      if (material == null) return _response(api.window());
+      expect(material, 'mcp');
+      return _response({
+        ...api.window(),
+        'scope': 'master|mcp',
+        'material_id': material,
+        'selected_material_id': material,
+        'materials': materials,
+        'total': 1,
+        'rows': [api.row(2)],
+      });
+    };
+
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      expect(api.legacyMaterialReads, 1);
+      expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 0);
+      expect(find.text('Barchasi'), findsOneWidget);
+      expect(find.text('CPP'), findsOneWidget);
+      expect(find.text('MCP'), findsOneWidget);
+      expect(find.text('Master product 1'), findsOneWidget);
+      expect(find.text('Master product 2'), findsOneWidget);
+
+      final baseVersion = api.window()['version'];
+      api.revision++;
+      api.events.add({
+        ...api.window(),
+        'type': 'list_delta',
+        'base_version': baseVersion,
+        'order_ids': ['zakaz-1', 'zakaz-3'],
+        'removed_ids': ['zakaz-2'],
+        'upserts': [api.row(3)],
+      }..remove('rows'));
+      await tester.pumpAndSettle();
+      expect(api.legacyMaterialReads, 1);
+      expect(find.text('CPP'), findsOneWidget);
+      expect(find.text('Master product 3'), findsOneWidget);
+
+      await tester.tap(find.text('MCP'));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last['material_id'], 'mcp');
+      expect(find.text('Master product 1'), findsNothing);
+      expect(find.text('Master product 2'), findsOneWidget);
       await api.close(tester);
     }, () => MockClient(api.respond));
   });

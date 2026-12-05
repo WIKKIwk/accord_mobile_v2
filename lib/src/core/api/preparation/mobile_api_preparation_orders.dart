@@ -131,6 +131,7 @@ class PreparationOrderListWindow {
     this.materialId,
     this.selectedMaterialId = '',
     this.materials = const [],
+    this.hasMaterialMetadata = false,
     this.micron,
     this.micronCounts = const {},
   });
@@ -147,6 +148,7 @@ class PreparationOrderListWindow {
   final String? materialId;
   final String selectedMaterialId;
   final List<PreparationResponsibility> materials;
+  final bool hasMaterialMetadata;
   final int? micron;
   final Map<int, int> micronCounts;
 
@@ -255,6 +257,7 @@ class PreparationOrderListWindow {
       materialId: materialId as String?,
       selectedMaterialId: selectedMaterialId as String? ?? '',
       materials: List.unmodifiable(materials),
+      hasMaterialMetadata: json.containsKey('materials'),
       micron: micron as int?,
       micronCounts: Map.unmodifiable(micronCounts),
     );
@@ -274,7 +277,7 @@ class PreparationOrderListWindow {
         'total': total,
         'next_cursor': nextCursor,
         'search': search,
-        if (materials.isNotEmpty || materialId != null)
+        if (hasMaterialMetadata || materials.isNotEmpty || materialId != null)
           'materials': materials.map((item) => item.toJson()).toList(),
         if (materialId != null) ...{
           'material_id': materialId,
@@ -290,6 +293,7 @@ class PreparationOrderListWindow {
     int? revision,
     String? version,
     List<PreparationOrderListRow>? rows,
+    List<PreparationResponsibility>? materials,
     int? total,
     String? nextCursor,
     bool clearNextCursor = false,
@@ -305,7 +309,9 @@ class PreparationOrderListWindow {
         search: search ?? this.search,
         materialId: materialId,
         selectedMaterialId: selectedMaterialId,
-        materials: materials,
+        materials:
+            materials == null ? this.materials : List.unmodifiable(materials),
+        hasMaterialMetadata: materials != null || hasMaterialMetadata,
         micron: micron,
         micronCounts: micronCounts,
       );
@@ -404,6 +410,7 @@ extension MobileApiPreparationOrders on MobileApi {
     String search = '',
     String? materialId,
     int? micron,
+    int limit = 30,
     String? cursor,
     PreparationOrderListWindow? baseline,
     bool refresh = false,
@@ -425,14 +432,14 @@ extension MobileApiPreparationOrders on MobileApi {
       return _get(
         Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/orders')
             .replace(queryParameters: {
-          'limit': '30',
+          'limit': '$limit',
           'all_apparatus': 'true',
           if (materialId != null) 'material_id': materialId,
           if (micron != null) 'micron': '$micron',
           if (normalizedSearch.isNotEmpty) 'search': normalizedSearch,
           if (cursor != null) 'cursor': cursor,
-          if (conditional != null && conditional.rows.length > 30)
-            'length': '${conditional.rows.length.clamp(30, 10000)}',
+          if (conditional != null && conditional.rows.length > limit)
+            'length': '${conditional.rows.length.clamp(limit, 10000)}',
           if (conditional != null && !refresh)
             'if_version': conditional.version,
           if (refresh) 'refresh': 'true',
