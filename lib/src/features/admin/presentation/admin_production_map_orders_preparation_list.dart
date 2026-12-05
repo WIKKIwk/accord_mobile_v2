@@ -19,7 +19,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   Future<void>? _read;
   String _scope = '';
   String _search = '';
-  String _materialId = '';
+  String? _materialId;
   int? _micron;
   Map<int, int> _micronCounts = const {};
   bool _micronExpanded = false;
@@ -34,6 +34,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   String? _editingCutOrderId;
   bool _cutDetailsExpanded = false;
   List<_MicronRun> _cutRuns = [];
+  _MicronRun? _manualCutDraft;
+  bool _cutHasUnplanned = false;
   List<_MicronRun> _variantCutRuns = [];
   bool _variantCutApproved = false;
   bool _cutComputing = false;
@@ -68,7 +70,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   }
 
   Future<void> _restoreCached(
-      int generation, String search, String materialId, int? micron) async {
+      int generation, String search, String? materialId, int? micron) async {
     if (_rows.isNotEmpty) return;
     final cached = await _store.restore(
         search: search, materialId: materialId, micron: micron);
@@ -152,11 +154,12 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     }
     final selectedIndex =
         materials.indexWhere((material) => material.materialId == selected);
-    final index = max(0, selectedIndex);
-    if (_materialTabs?.length != materials.length) {
+    final index = selectedIndex + 1;
+    final length = materials.length + 1;
+    if (_materialTabs?.length != length) {
       _materialTabs?.dispose();
       _materialTabs = TabController(
-          length: materials.length, initialIndex: index, vsync: this);
+          length: length, initialIndex: index, vsync: this);
     } else if (_materialTabs!.index != index) {
       _materialTabs!.index = index;
     }
@@ -456,7 +459,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     }
   }
 
-  void _changeQuery(String search, String materialId, {int? micron}) {
+  void _changeQuery(String search, String? materialId, {int? micron}) {
     _searchDebounce?.cancel();
     _generation++;
     _read = null;
@@ -465,6 +468,10 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     _stopLive();
     setState(() {
       _clearCutSelection();
+      if (materialId == null) {
+        _cutMode = null;
+        _cutRequest++;
+      }
       _search = search.trim().toLowerCase();
       if (_materialId != materialId) {
         _micronCounts = const {};
@@ -531,11 +538,16 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       children: [
         _ProductionOrdersTabBar(
           controller: controller,
-          labels: _materials.map((material) => material.materialName),
-          isScrollable: _materials.length > 3,
+          labels: [
+            'Barchasi',
+            ..._materials.map((material) => material.materialName),
+          ],
+          isScrollable: controller.length > 3,
           onTap: (index) {
-            final id = _materials[index].materialId;
-            if (id != (_window?.selectedMaterialId ?? _materialId)) {
+            final id = index == 0 ? null : _materials[index - 1].materialId;
+            final selected = _window?.selectedMaterialId;
+            final current = selected == '' ? null : selected ?? _materialId;
+            if (id != current) {
               _changeQuery(_searchController.text, id);
             }
           },
@@ -619,6 +631,13 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   @override
   Widget build(BuildContext context) {
     final window = _window;
+    final showCutSummary = _current && _cutMode != null;
+    // Let the last order scroll above the floating card.
+    final trailingSpace = MediaQuery.viewPaddingOf(context).bottom +
+        136 +
+        (showCutSummary && _cutDetailsExpanded && _activeCut != null
+            ? _cutDetailsMaxHeight
+            : 0);
     final rowIndices = {
       for (var index = 0; index < _rows.length; index++)
         ValueKey('preparation-order-${_rows[index].id}'): index,
@@ -657,9 +676,9 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       bottom: PreparationDock(primaryFabActions: _current ? _cutActions : null),
       bottomDockFadeStrength: null,
       contentPadding: EdgeInsets.zero,
-      child: Column(children: [
-        Expanded(
-            child: _withMaterialTabs(_loading && _rows.isEmpty
+      child: Stack(fit: StackFit.expand, children: [
+        _withMaterialTabs(
+            _loading && _rows.isEmpty
                 ? const Align(
                     alignment: Alignment.topCenter,
                     child: _OrdersConnectionProgress())
@@ -729,14 +748,15 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
                             child: const UrduAwareText('Yana yuklash'),
                           ))),
                         SliverToBoxAdapter(
-                            child: SizedBox(
-                                height:
-                                    MediaQuery.viewPaddingOf(context).bottom +
-                                        136)),
+                            child: SizedBox(height: trailingSpace)),
                       ],
                     ),
-                  ))),
-        if (_current && _cutMode != null) _cutSummary()
+                  )),
+        if (showCutSummary)
+          Align(
+            alignment: AlignmentDirectional.bottomStart,
+            child: _cutSummary(),
+          ),
       ]),
     );
   }

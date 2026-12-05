@@ -38,6 +38,9 @@ class CuttingLimits {
   const CuttingLimits(this.minimum, this.maximum, {this.extra = 0});
   final double minimum, maximum, extra;
 
+  bool allows(double width) =>
+      width >= minimum - 1e-7 && width <= maximum + 1e-7;
+
   static CuttingLimits? fromSettings(
       Map<String, dynamic>? settings, int micron) {
     final (minimum: minimumMm, maximum: maximumMm) =
@@ -193,10 +196,41 @@ Map<String, int> fillCuttingLanes(List<CutOrder> orders, CuttingLimits limits,
 
 enum _CutPriority { width, largestOrder, proportional }
 
+List<CuttingRun> planCuttingRuns(List<CutOrder> orders, CuttingLimits limits) =>
+    _draftCuttingLayouts(orders, limits)
+        .where((run) => limits.allows(run.width))
+        .toList();
+
+({
+  List<CuttingRun> regular,
+  List<CuttingRun>? proposed,
+  bool hasUnplanned,
+}) planCuttingOptions(
+  List<CutOrder> orders,
+  CuttingLimits limits, {
+  required Iterable<double> variantWidths,
+  required double budget,
+  required bool selected,
+}) {
+  // A draft may be too narrow. Keep it for variant fitting only.
+  final drafts = _draftCuttingLayouts(orders, limits);
+  final regular = drafts.where((run) => limits.allows(run.width)).toList();
+  final proposed = _planCuttingVariants(orders, limits, drafts,
+      variantWidths: variantWidths, budget: budget, selected: selected);
+  return (
+    regular: regular,
+    proposed:
+        proposed.every((run) => limits.allows(run.width)) ? proposed : null,
+    hasUnplanned: regular.length < drafts.length ||
+        orders.any((order) => order.width + limits.extra > limits.maximum),
+  );
+}
+
 /// Compare complete schedules: a very full first pattern can leave a short
 /// order's partners with a long, narrow tail. Each pass exhausts at least one
 /// order and replans only the remaining linear demand.
-List<CuttingRun> planCuttingRuns(List<CutOrder> orders, CuttingLimits limits) {
+List<CuttingRun> _draftCuttingLayouts(
+    List<CutOrder> orders, CuttingLimits limits) {
   final eligible = orders
       .where((o) =>
           o.metres.isFinite &&
@@ -245,28 +279,28 @@ List<CuttingRun> planCuttingRuns(List<CutOrder> orders, CuttingLimits limits) {
 
   double total(List<CuttingRun> runs) =>
       runs.fold(0.0, (sum, run) => sum + run.metres);
-  double trim(List<CuttingRun> runs) => runs.fold(0.0,
-      (sum, run) => sum + max(0.0, limits.minimum - run.width) * run.metres);
-  bool fits(List<CuttingRun> runs) =>
-      runs.every((run) => run.width >= limits.minimum - 1e-7);
+  double unplannedMetres(List<CuttingRun> runs) =>
+      runs.where((run) => !limits.allows(run.width)).fold(
+          0.0,
+          (sum, run) =>
+              sum +
+              run.lanes.values.fold(0, (count, lanes) => count + lanes) *
+                  run.metres);
   var best = byWidth;
   for (final priority in [
     _CutPriority.proportional,
     _CutPriority.largestOrder
   ]) {
     final candidate = schedule(priority);
-    final candidateFits = fits(candidate);
-    if (candidateFits != fits(best)) {
-      if (candidateFits) best = candidate;
+    final unplannedDifference =
+        unplannedMetres(candidate) - unplannedMetres(best);
+    if (unplannedDifference.abs() > 1e-7) {
+      if (unplannedDifference < 0) best = candidate;
       continue;
     }
     final lengthDifference = total(candidate) - total(best);
-    final trimDifference = trim(candidate) - trim(best);
     if (lengthDifference < -1e-7 ||
-        (lengthDifference.abs() <= 1e-7 &&
-            (trimDifference < -1e-7 ||
-                (trimDifference.abs() <= 1e-7 &&
-                    candidate.length < best.length)))) {
+        (lengthDifference.abs() <= 1e-7 && candidate.length < best.length)) {
       best = candidate;
     }
   }
@@ -303,9 +337,7 @@ CuttingRun? proposeCuttingVariant(
   if (extraLanes == null) return null;
   final width = extraLanes.entries
       .fold(run.width, (sum, lane) => sum + lane.key * lane.value);
-  if (width < limits.minimum - 1e-7 || width > limits.maximum + 1e-7) {
-    return null;
-  }
+  if (!limits.allows(width)) return null;
 
   for (final metres in [
     if (allowLonger && longest - run.metres > 1e-7) longest,
@@ -372,7 +404,7 @@ Map<double, int>? _variantLanes(
 
 /// Keep a complete variant-free automatic plan whenever it fits the width
 /// range. Otherwise propose a separate plan within the shared metre budget.
-List<CuttingRun> planCuttingVariants(
+List<CuttingRun> _planCuttingVariants(
   List<CutOrder> orders,
   CuttingLimits limits,
   List<CuttingRun> baseline, {
@@ -402,7 +434,7 @@ List<CuttingRun> planCuttingVariants(
     var accepted = proposal;
     if (proposal.metres > regular.metres + 1e-7) {
       final tail =
-          planCuttingRuns(_remainingOrders(remaining, proposal), limits);
+          _draftCuttingLayouts(_remainingOrders(remaining, proposal), limits);
       if (selected || !tail.any(narrow)) {
         pending = tail;
         index = 0;

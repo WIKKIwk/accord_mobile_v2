@@ -10,7 +10,7 @@ import '../session/state/app_session.dart';
 typedef PreparationOrdersWindowLoader = Future<PreparationOrderListWindow>
     Function({
   required String search,
-  required String materialId,
+  required String? materialId,
   int? micron,
   String? cursor,
   PreparationOrderListWindow? baseline,
@@ -59,7 +59,7 @@ class PreparationOrdersWarmStore {
         _snapshots.generation,
       ]);
 
-  String _key(String search, String materialId, int? micron) => jsonEncode([
+  String _key(String search, String? materialId, int? micron) => jsonEncode([
         'preparation-material-orders-v1',
         search.trim().toLowerCase(),
         materialId,
@@ -95,7 +95,7 @@ class PreparationOrdersWarmStore {
 
   PreparationOrderListWindow? peek({
     String search = '',
-    String materialId = '',
+    String? materialId,
     int? micron,
   }) {
     _synchronize();
@@ -105,7 +105,7 @@ class PreparationOrdersWarmStore {
 
   Future<PreparationOrderListWindow?> restore({
     String search = '',
-    String materialId = '',
+    String? materialId,
     int? micron,
   }) {
     _synchronize();
@@ -158,7 +158,7 @@ class PreparationOrdersWarmStore {
 
   Future<PreparationOrderListWindow> read({
     String search = '',
-    String materialId = '',
+    String? materialId,
     int? micron,
     String? cursor,
     PreparationOrderListWindow? baseline,
@@ -307,7 +307,7 @@ class PreparationOrdersWarmStore {
   /// Disk saves queued by an older request are invalidated synchronously.
   Future<void> forget({
     String search = '',
-    String materialId = '',
+    String? materialId,
     int? micron,
   }) {
     _synchronize();

@@ -17,7 +17,11 @@ typedef _CutGroup = ({
   List<CutOrder> orders,
   Set<double> variantWidths,
 });
-typedef _CutPlan = ({List<_MicronRun> regular, List<_MicronRun> withVariants});
+typedef _CutPlan = ({
+  List<_MicronRun> regular,
+  List<_MicronRun> withVariants,
+  bool hasUnplanned,
+});
 
 _CutPlan _planCutGroups(
     ({List<_CutGroup> groups, double budget, bool selected}) input) {
@@ -25,25 +29,29 @@ _CutPlan _planCutGroups(
   final withVariants = <_MicronRun>[];
   var budget = input.budget;
   var fits = true;
+  var hasUnplanned = false;
   for (final group in input.groups) {
-    final runs = planCuttingRuns(group.orders, group.limits);
-    regular.addAll(runs.map((run) => (micron: group.micron, run: run)));
-    final proposed = planCuttingVariants(group.orders, group.limits, runs,
+    final options = planCuttingOptions(group.orders, group.limits,
         variantWidths: group.variantWidths,
         budget: budget,
         selected: input.selected);
+    regular
+        .addAll(options.regular.map((run) => (micron: group.micron, run: run)));
+    hasUnplanned = hasUnplanned || options.hasUnplanned;
+    final proposed = options.proposed;
+    if (proposed == null) {
+      fits = false;
+      continue;
+    }
     withVariants
         .addAll(proposed.map((run) => (micron: group.micron, run: run)));
-    fits = fits &&
-        proposed.every((run) =>
-            run.width >= group.limits.minimum - 1e-7 &&
-            run.width <= group.limits.maximum + 1e-7);
     budget = max(0.0,
         budget - proposed.fold(0.0, (sum, run) => sum + run.variantMetres));
   }
   return (
     regular: regular,
     withVariants: fits && budget < input.budget ? withVariants : [],
+    hasUnplanned: hasUnplanned,
   );
 }
 
@@ -58,6 +66,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
     _cutRevision++;
     _cutComputing = false;
     _cutRuns = [];
+    _manualCutDraft = null;
+    _cutHasUnplanned = false;
     _variantCutRuns = [];
     _variantCutApproved = false;
     _manualLanes = {};
@@ -69,6 +79,12 @@ extension _PreparationCutting on _PreparationOrdersListState {
 
   Future<void> _startCut(_CutMode mode) async {
     if (!_current) return;
+    if (_materialId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bichish uchun xomashyo tabini tanlang.')),
+      );
+      return;
+    }
     _searchFocus.unfocus();
     final request = ++_cutRequest;
     _updateCut(() {
@@ -136,6 +152,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
     if (_cutMode == null) return;
     final revision = ++_cutRevision;
     _cutRuns = [];
+    _manualCutDraft = null;
+    _cutHasUnplanned = false;
     _variantCutRuns = [];
     _variantCutApproved = false;
     _cutComputing = false;
@@ -166,7 +184,11 @@ extension _PreparationCutting on _PreparationOrdersListState {
       if (groups.length == 1) {
         final group = groups.single;
         final run = manualCuttingRun(group.orders, _manualLanes, group.limits);
-        _cutRuns = [(micron: group.micron, run: run)];
+        final draft = (micron: group.micron, run: run);
+        _manualCutDraft = draft;
+        if (run.lanes.isNotEmpty && group.limits.allows(run.width)) {
+          _cutRuns = [draft];
+        }
         final proposal = proposeCuttingVariant(group.orders, run, group.limits,
             variantWidths: group.variantWidths,
             budget: budget,
@@ -182,6 +204,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
         _updateCut(() {
           _cutComputing = false;
           _cutRuns = plan.regular;
+          _cutHasUnplanned = plan.hasUnplanned;
           _variantCutRuns = plan.withVariants;
           _runIndex = min(_runIndex, max(0, _cutRuns.length - 1));
         });
@@ -189,6 +212,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
     } else {
       final plan = _planCutGroups(input);
       _cutRuns = plan.regular;
+      _cutHasUnplanned = plan.hasUnplanned;
       _variantCutRuns = plan.withVariants;
     }
     _runIndex = min(_runIndex, max(0, _cutRuns.length - 1));
@@ -288,8 +312,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final mode = _cutMode;
     if (mode == null) return (trailing: null, onTap: () => _showDetail(row));
 
-    final active = _activeCut;
-    final lanes = active?.run.lanes[row.id] ?? 0;
+    final lanes = mode == _CutMode.manual
+        ? _manualLanes[row.id] ?? 0
+        : _activeCut?.run.lanes[row.id] ?? 0;
     final badge = lanes > 0 ? _CutLaneBadge(lanes) : null;
     if (mode == _CutMode.automatic) return (trailing: badge, onTap: null);
 
@@ -340,7 +365,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
       );
     }
 
-    if (active == null) return (trailing: null, onTap: null);
+    if (_manualCutDraft == null || !_cutDataReady) {
+      return (trailing: null, onTap: null);
+    }
     if (unavailable != null) {
       return (
         trailing: Tooltip(
@@ -396,15 +423,16 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final limits = CuttingLimits.fromSettings(
         _cutSettings, active?.micron ?? microns.firstOrNull ?? 1);
     final run = active?.run;
-    final hasPattern = run != null && run.lanes.isNotEmpty && limits != null;
+    final hasPattern = run != null && limits != null;
     final details = hasPattern && _cutDetailsExpanded;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final limitNotice = hasPattern ? _cutLimitWarning(run, limits) : null;
-    final heading = hasPattern
-        ? '${_cutNumber(run.width)} mm · ${_cutNumber(run.metres)} m'
-        : mode.title;
-    final status = hasPattern ? limitNotice : _cutStatus(mode, microns, limits);
+    final status = hasPattern
+        ? _cutHasUnplanned && !_variantCutApproved
+            ? 'Qolgan metraj uchun en oralig‘iga mos bichim topilmadi.'
+            : null
+        : _cutStatus(mode, microns, limits);
+    final draft = _manualCutDraft;
     final toggle = !hasPattern
         ? null
         : () => _updateCut(() => _cutDetailsExpanded = !_cutDetailsExpanded);
@@ -418,6 +446,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
       child: Material(
         key: const ValueKey('preparation-cut-summary'),
         color: scheme.surfaceContainer,
+        elevation: 4,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: scheme.outlineVariant),
@@ -438,8 +468,21 @@ extension _PreparationCutting on _PreparationOrdersListState {
                           const EdgeInsetsDirectional.fromSTEB(12, 8, 0, 8),
                       child: Row(children: [
                         Expanded(
-                          child:
-                              Text(heading, style: theme.textTheme.titleSmall),
+                          child: hasPattern
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text('${_cutNumber(run.width)} mm',
+                                        style: theme.textTheme.titleSmall),
+                                    Text(
+                                      'Keng rulon yurishi: ${_cutNumber(run.metres)} m',
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ],
+                                )
+                              : Text(mode.title,
+                                  style: theme.textTheme.titleSmall),
                         ),
                         if (toggle != null)
                           Tooltip(
@@ -472,9 +515,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8),
                 child: Text(
                   status,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: hasPattern ? scheme.error : scheme.onSurfaceVariant,
-                  ),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
               ),
             if (_cutSettingsError != null)
@@ -485,7 +527,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
                   child: const Text('Qayta urinish'),
                 ),
               ),
-            if (hasPattern && _variantCutRuns.isNotEmpty)
+            if (_cutDataReady && _variantCutRuns.isNotEmpty)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(
@@ -500,7 +542,17 @@ extension _PreparationCutting on _PreparationOrdersListState {
                       : 'Variantli bichimni ko‘rish'),
                 ),
               ),
-            if (details) _cutDetails(mode, active!, limits),
+            if (!hasPattern &&
+                _cutDataReady &&
+                draft != null &&
+                limits != null &&
+                draft.run.lanes.isNotEmpty &&
+                _canFillCutWidth(draft, limits))
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _fillCutWidthButton(draft.micron, limits),
+              ),
+            if (details) Flexible(child: _cutDetails(mode, active!, limits)),
           ],
         ),
       ),
@@ -523,27 +575,61 @@ extension _PreparationCutting on _PreparationOrdersListState {
     if (mode == _CutMode.selected && _chosenOrders.isEmpty) {
       return 'Birga bichiladigan buyurtmalarni belgilang.';
     }
-    if (_activeCut == null) {
-      return 'Eni, metraji va mikroni mos buyurtma topilmadi.';
+    if (mode == _CutMode.manual && _manualCutDraft?.run.lanes.isEmpty == true) {
+      return 'Buyurtma yonidagi «Kadr»ni bosing.';
     }
-    return 'Buyurtma yonidagi «Kadr»ni bosing.';
+    return 'Apparatning ${_cutNumber(limits.minimum)}–'
+        '${_cutNumber(limits.maximum)} mm en oralig‘iga mos bichim topilmadi.';
   }
 
-  String? _cutLimitWarning(CuttingRun run, CuttingLimits limits) {
-    final gap = limits.maximum - run.width;
-    if (gap < -1e-7) return 'Maksimumdan ${_cutNumber(-gap)} mm oshdi';
-    final shortage = limits.minimum - run.width;
-    if (shortage > 1e-7) {
-      return 'Minimumgacha ${_cutNumber(shortage)} mm yetmaydi';
-    }
-    return null;
+  bool _canFillCutWidth(_MicronRun cut, CuttingLimits limits) =>
+      _cutOrders(cut.micron)
+          .any((order) => order.width <= limits.maximum - cut.run.width);
+
+  Widget _fillCutWidthButton(int micron, CuttingLimits limits) => TextButton(
+        onPressed: () => _updateCut(() {
+          _manualLanes = fillCuttingLanes(
+            _cutOrders(micron),
+            limits,
+            pinned: _manualLanes,
+          );
+          _replan();
+        }),
+        child: const Text('Bo‘sh enni to‘ldirish'),
+      );
+
+  double get _cutDetailsMaxHeight => MediaQuery.sizeOf(context).height * 0.29;
+
+  Widget _cutOrderOutput(CuttingRun run, PreparationOrderListRow row) {
+    final lanes = run.lanes[row.id]!;
+    final output = run.output(row.id);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_cutOrderLabel(row), style: theme.textTheme.bodySmall),
+          Text(
+            '${_cutNumber(lanes)} ta rulon · ${_cutNumber(row.cuttingWidthMm!)} mm'
+            ' · ${lanes > 1 ? 'har biri ' : ''}${_cutNumber(output / lanes)} m',
+            style: theme.textTheme.labelMedium,
+          ),
+          if (lanes > 1)
+            Text(
+              'Shu bichimda jami: ${_cutNumber(output)} m',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _cutDetails(_CutMode mode, _MicronRun active, CuttingLimits limits) {
     final run = active.run;
     final remainingWidth = limits.maximum - run.width;
-    final canFill = mode == _CutMode.manual &&
-        _cutOrders(active.micron).any((order) => order.width <= remainingWidth);
+    final canFill = mode == _CutMode.manual && _canFillCutWidth(active, limits);
     final orderRows = _rows.where((row) => run.lanes.containsKey(row.id));
     final limiting =
         orderRows.where((row) => row.id == run.limitingOrderId).firstOrNull;
@@ -553,8 +639,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
       if (_micron == null) '${active.micron} µm',
     ].join(' · ');
     return ConstrainedBox(
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.29),
+      constraints: BoxConstraints(maxHeight: _cutDetailsMaxHeight),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 0),
         child: Column(
@@ -591,12 +676,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final row in orderRows)
-                      _CutDetailLine(
-                        _cutOrderLabel(row),
-                        '${_cutNumber(run.lanes[row.id]!)} × ${_cutNumber(row.cuttingWidthMm!)} mm'
-                        ' → ${_cutNumber(run.output(row.id))} m',
-                      ),
+                    for (final row in orderRows) _cutOrderOutput(run, row),
                     for (final variant in run.variants)
                       _CutDetailLine(
                           'Variant', _variantDescription(run, variant)),
@@ -607,35 +687,19 @@ extension _PreparationCutting on _PreparationOrdersListState {
                       'Apparat eni',
                       '${_cutNumber(limits.minimum)}–${_cutNumber(limits.maximum)} mm',
                     ),
-                    if (remainingWidth >= -1e-7)
-                      _CutDetailLine('Maksimumgacha',
-                          '${_cutNumber(max(0, remainingWidth))} mm'),
-                    if (run.width < limits.minimum - 1e-7)
-                      _CutDetailLine(
-                          'Keng rulon eni', '${_cutNumber(limits.minimum)} mm'),
+                    _CutDetailLine('Maksimumgacha',
+                        '${_cutNumber(max(0, remainingWidth))} mm'),
                     if (limiting != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           '${_cutOrderLabel(limiting)} buyurtmasining qolgan '
                           '${_cutNumber(run.output(limiting.id))} m metraji '
-                          '${_cutNumber(run.lanes[limiting.id]!)} kadrga taqsimlanadi. '
-                          'Shu bichimda keng rulon ${_cutNumber(run.metres)} m yuradi.',
+                          '${_cutNumber(run.lanes[limiting.id]!)} kadrga taqsimlanadi.',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
-                    if (canFill)
-                      TextButton(
-                        onPressed: () => _updateCut(() {
-                          _manualLanes = fillCuttingLanes(
-                            _cutOrders(active.micron),
-                            limits,
-                            pinned: _manualLanes,
-                          );
-                          _replan();
-                        }),
-                        child: const Text('Bo‘sh enni to‘ldirish'),
-                      ),
+                    if (canFill) _fillCutWidthButton(active.micron, limits),
                   ],
                 ),
               ),

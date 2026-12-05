@@ -709,12 +709,13 @@ void main() {
     final api = _OrdersApi();
     api.listResponse = (request) async {
       final query = request.url.queryParameters;
-      final material = query['material_id']!;
-      final selected = material.isEmpty ? 'cpp' : material;
+      final material = query['material_id'];
       final search = query['search'] ?? '';
       final cursor = query['cursor'];
-      final hasNext = selected == 'mcp' && search.isEmpty && cursor == null;
-      final ids = switch ((selected, search, cursor)) {
+      final hasNext = material == 'mcp' && search.isEmpty && cursor == null;
+      final ids = switch ((material, search, cursor)) {
+        (null, '', null) => [1, 2, 3],
+        (null, 'master product 3', null) => [3],
         ('cpp', '', null) => [1, 2],
         ('mcp', '', null) => [2],
         ('mcp', '', 'next-mcp') => [3],
@@ -724,14 +725,16 @@ void main() {
       return _response({
         ...api.window(search: search),
         'scope': 'master|$material|$search',
-        'material_id': material,
-        'selected_material_id': selected,
+        if (material != null) ...{
+          'material_id': material,
+          'selected_material_id': material,
+        },
         'materials': [
           {'material_id': 'cpp', 'material_name': 'CPP'},
           {'material_id': 'mcp', 'material_name': 'MCP'},
         ],
         'rows': ids.map(api.row).toList(),
-        'total': search.isEmpty ? 2 : 1,
+        'total': hasNext || cursor != null ? 2 : ids.length,
         'next_cursor': hasNext ? 'next-mcp' : null,
       });
     };
@@ -740,10 +743,15 @@ void main() {
       await tester.pumpAndSettle();
       final tabs = tester.widget<TabBar>(find.byType(TabBar));
       expect(tabs.controller!.index, 0);
-      expect(api.listQueries.single['material_id'], '');
+      expect(tabs.controller!.length, 3);
+      expect(find.descendant(of: find.byType(TabBar), matching: find.text('Barchasi')),
+          findsOneWidget);
+      expect(tester.getCenter(find.text('Barchasi')).dx,
+          lessThan(tester.getCenter(find.text('CPP')).dx));
+      expect(api.listQueries.single, isNot(contains('material_id')));
       expect(find.text('Master product 1'), findsOneWidget);
       expect(find.text('Master product 2'), findsOneWidget);
-      expect(find.text('Master product 3'), findsNothing);
+      expect(find.text('Master product 3'), findsOneWidget);
 
       await tester.tap(find.text('MCP'));
       await tester.pumpAndSettle();
@@ -763,26 +771,39 @@ void main() {
       expect(api.listQueries.last['search'], 'master product 3');
       expect(find.text('Master product 2'), findsNothing);
       expect(find.text('Master product 3'), findsOneWidget);
+      await tester.tap(find.text('Barchasi'));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last, isNot(contains('material_id')));
+      expect(api.listQueries.last['search'], 'master product 3');
+      expect(find.text('Master product 3'), findsOneWidget);
       await api.close(tester);
     }, () => MockClient(api.respond));
   });
 
   testWidgets('FAB plans all pages inline, selects orders and assists manual lanes',
       (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final api = _OrdersApi();
     api.listResponse = (request) async {
       final query = request.url.queryParameters;
       final more = query.containsKey('cursor');
+      final material = query['material_id'];
       final micron = int.tryParse(query['micron'] ?? '');
       final ids = more ? [2, if (micron == null) 3] : [1];
       return _response({
-        ...api.window(), 'scope': 'cuts|$micron', 'material_id': '',
-        'selected_material_id': 'cpp',
+        ...api.window(), 'scope': 'cuts|$material|$micron',
+        if (material != null) ...{
+          'material_id': material,
+          'selected_material_id': material,
+          'micron': micron,
+          'micron_counts': {'12': 2, '14': 1},
+        },
         'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}],
-        'micron': micron, 'micron_counts': {'12': 2, '14': 1},
         'total': micron == null ? 3 : 2, 'next_cursor': more ? null : 'next',
         'rows': [for (final i in ids) {
-          ...api.row(i), 'cutting': {
+          ...api.row(i), if (material != null) 'cutting': {
             'width_mm': i == 1 ? 795 : 900,
             'length_m': i == 1 ? 66000 : 33000,
             'microns': [i == 3 ? 14 : 12],
@@ -794,6 +815,8 @@ void main() {
       await api.mount(tester);
       tester.view.physicalSize = const Size(360, 800);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('CPP'));
+      await tester.pumpAndSettle();
       const auto = 'Avtomatik bichish';
       const selected = 'Tanlanganlardan bichish';
       const manual = 'Qo‘lda bichish';
@@ -801,6 +824,8 @@ void main() {
       final secondRow = find.byKey(const ValueKey('preparation-order-zakaz-2'));
       final thirdRow = find.byKey(const ValueKey('preparation-order-zakaz-3'));
       final rowHeight = tester.getSize(firstRow).height;
+      final list = find.byKey(const ValueKey('preparation-orders-list'));
+      final listRect = tester.getRect(list);
       final fab = find.byKey(const ValueKey('app-primary-navigation-button'));
       final summary = find.byKey(const ValueKey('preparation-cut-summary'));
       final details = find.byKey(const ValueKey('preparation-cut-details'));
@@ -822,21 +847,23 @@ void main() {
       expect(api.listQueries.any((q) => q['cursor'] == 'next'), isTrue);
       expect(tester.getSize(firstRow).height, rowHeight);
       expect(inRow(firstRow, find.text('2 kadr')), findsOneWidget);
-      expect(find.text('2\u202f490 mm · 33\u202f000 m'), findsOneWidget);
+      expect(find.text('2\u202f490 mm'), findsOneWidget);
+      expect(find.text('Keng rulon yurishi: 33\u202f000 m'), findsOneWidget);
       expect(details, findsNothing);
-      expect(tester.getSize(summary).height, lessThanOrEqualTo(56));
       expect(tester.getRect(summary).right, lessThan(tester.getRect(fab).left));
       await tester.tap(find.byTooltip('Bichim tafsilotlari'));
       await tester.pumpAndSettle();
       expect(details, findsOneWidget);
+      expect(tester.getRect(list), listRect);
+      expect(listRect.overlaps(tester.getRect(summary)), isTrue);
       expect(find.byType(BottomSheet), findsNothing);
-      expect(find.text('1/2 bichim · 12 µm'), findsOneWidget);
-      expect(find.text('2 × 795 mm → 66\u202f000 m'), findsOneWidget);
+      expect(find.text('1/1 bichim · 12 µm'), findsOneWidget);
+      expect(find.textContaining('Qolgan metraj'), findsOneWidget);
+      expect(find.text('2 ta rulon · 795 mm · har biri 33\u202f000 m'),
+          findsOneWidget);
+      expect(find.text('Shu bichimda jami: 66\u202f000 m'), findsOneWidget);
       expect(find.textContaining('Master product 1 buyurtmasining qolgan'), findsOneWidget);
-      await tester.tap(find.byTooltip('Keyingi bichim'));
-      await tester.pumpAndSettle();
-      expect(find.text('2/2 bichim · 14 µm'), findsOneWidget);
-      expect(inRow(firstRow, find.text('2 kadr')), findsNothing);
+      expect(find.byTooltip('Keyingi bichim'), findsNothing);
       await tester.tap(find.byTooltip('Tafsilotlarni yig‘ish'));
       await tester.pumpAndSettle();
       expect(details, findsNothing);
@@ -847,8 +874,9 @@ void main() {
       await tester.tap(firstCheck);
       await tester.pumpAndSettle();
       expect(tester.getSize(firstRow).height, rowHeight);
-      expect(inRow(firstRow, find.text('3 kadr')), findsOneWidget);
-      expect(find.textContaining('15 mm yetmaydi'), findsOneWidget);
+      expect(inRow(firstRow, find.text('3 kadr')), findsNothing);
+      expect(find.textContaining('en oralig‘iga mos bichim topilmadi'), findsOneWidget);
+      expect(find.textContaining('Keng rulon yurishi:'), findsNothing);
       await tester.tap(thirdCheck);
       await tester.pumpAndSettle();
       expect(tester.widget<Checkbox>(thirdCheck).value, isTrue);
@@ -869,7 +897,8 @@ void main() {
       await tester.tap(plus);
       await tester.tap(plus);
       await tester.pumpAndSettle();
-      expect(find.text('1\u202f590 mm · 33\u202f000 m'), findsOneWidget);
+      expect(find.text('1\u202f590 mm'), findsNothing);
+      expect(find.textContaining('Keng rulon yurishi:'), findsNothing);
       await tester.tap(find.byTooltip('ORDER-2 kadrlarini tahrirlash'));
       await tester.pumpAndSettle();
       expect(plus, findsNothing);
@@ -877,19 +906,25 @@ void main() {
       expect(inRow(firstRow, find.text('2 kadr')), findsOneWidget);
       await tester.tap(find.byTooltip('ORDER-1 kadrlarini tahrirlash'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Bichim tafsilotlari'));
-      await tester.pumpAndSettle();
       final fill = find.text('Bo‘sh enni to‘ldirish');
       await tester.ensureVisible(fill);
       await tester.tap(fill);
       await tester.pumpAndSettle();
-      expect(find.text('2\u202f490 mm · 33\u202f000 m'), findsOneWidget);
+      expect(find.text('2\u202f490 mm'), findsOneWidget);
+      expect(find.text('Keng rulon yurishi: 33\u202f000 m'), findsOneWidget);
+      await tester.tap(find.byTooltip('Bichim tafsilotlari'));
+      await tester.pumpAndSettle();
       expect(find.text('30 mm'), findsOneWidget);
       await tester.tap(find.byTooltip('Tafsilotlarni yig‘ish'));
       await tester.pumpAndSettle();
       await tester.tap(plus);
       await tester.pumpAndSettle();
-      expect(find.textContaining('765 mm oshdi'), findsOneWidget);
+      expect(find.textContaining('en oralig‘iga mos bichim topilmadi'), findsOneWidget);
+      expect(find.textContaining('Keng rulon yurishi:'), findsNothing);
+      expect(find.byTooltip('Bichim tafsilotlari'), findsNothing);
+      await tester.tap(find.byTooltip('ORDER-1 kadrini kamaytirish'));
+      await tester.pumpAndSettle();
+      expect(find.text('2\u202f490 mm'), findsOneWidget);
       await tester.tap(find.byTooltip('Bichishni yopish'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('preparation-orders-list')), findsOneWidget);
@@ -906,38 +941,45 @@ void main() {
     }));
   });
 
-  testWidgets('a variant changes the automatic plan only after approval',
+  testWidgets('variants produce in-range automatic and manual runs after approval',
       (tester) async {
     final api = _OrdersApi();
-    api.listResponse = (_) async => _response({
+    api.listResponse = (request) async {
+      final material = request.url.queryParameters['material_id'];
+      return _response({
           ...api.window(),
-          'material_id': '',
-          'selected_material_id': 'cpp',
+          if (material != null) ...{
+            'material_id': material,
+            'selected_material_id': material,
+            'micron_counts': {'12': 2},
+          },
           'materials': [
             {'material_id': 'cpp', 'material_name': 'CPP'}
           ],
-          'micron_counts': {'12': 2},
           'rows': [
             for (final i in [1, 2])
               {
                 ...api.row(i),
-                'cutting': {
+                if (material != null) 'cutting': {
                   'width_mm': i == 1 ? 795 : 900,
                   'length_m': 7000,
                   'microns': [12],
                 },
               },
           ],
-        });
+      });
+    };
     await http.runWithClient(() async {
       await api.mount(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CPP'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Avtomatik bichish'));
       await tester.pumpAndSettle();
 
-      final regular = find.text('2\u202f490 mm · 3\u202f500 m');
+      final regular = find.text('Keng rulon yurishi: 3\u202f500 m');
       final review = find.text('Variantli bichimni ko‘rish');
       expect(regular, findsOneWidget);
       await tester.tap(review);
@@ -951,11 +993,31 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tasdiqlash'));
       await tester.pumpAndSettle();
-      expect(find.text('2\u202f490 mm · 7\u202f000 m'), findsOneWidget);
+      expect(find.text('Keng rulon yurishi: 7\u202f000 m'), findsOneWidget);
       expect(find.text('Variant'), findsOneWidget);
       await tester.tap(find.text('Variantsiz rejaga qaytish'));
       await tester.pumpAndSettle();
       expect(regular, findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Qo‘lda bichish'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('ORDER-1 kadrlarini tahrirlash'));
+      await tester.pumpAndSettle();
+      final plus = find.byTooltip('ORDER-1 kadrini oshirish');
+      await tester.tap(plus);
+      await tester.tap(plus);
+      await tester.pumpAndSettle();
+      expect(regular, findsNothing);
+      expect(find.byTooltip('Bichim tafsilotlari'), findsNothing);
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(find.text('Jami variant: 3\u202f500 m / 7\u202f000 m'), findsOneWidget);
+      await tester.tap(find.text('Tasdiqlash'));
+      await tester.pumpAndSettle();
+      expect(regular, findsOneWidget);
+      expect(find.text('2\u202f385 mm'), findsOneWidget);
       await api.close(tester);
     }, () => MockClient((request) async {
       if (request.url.path.endsWith('/apparatus-settings')) {
@@ -974,9 +1036,30 @@ void main() {
   testWidgets('cutting waits for a configured range and retries settings inline',
       (tester) async {
     final api = _OrdersApi();
+    api.listResponse = (request) async {
+      final material = request.url.queryParameters['material_id'];
+      return _response({
+        ...api.window(),
+        'scope': 'retry|$material',
+        'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}],
+        if (material != null) ...{
+          'material_id': material,
+          'selected_material_id': material,
+        },
+      });
+    };
     var settingsReads = 0;
     await http.runWithClient(() async {
       await api.mount(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Avtomatik bichish'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bichish uchun xomashyo tabini tanlang.'), findsOneWidget);
+      expect(settingsReads, 0);
+
+      await tester.tap(find.text('CPP'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
@@ -1003,11 +1086,11 @@ void main() {
     final api = _OrdersApi();
     api.listResponse = (request) async {
       final query = request.url.queryParameters;
-      final material = query['material_id']!;
-      final selected = material.isEmpty ? 'cpp' : material;
+      final material = query['material_id'];
       final micron = int.tryParse(query['micron'] ?? '');
       final search = query['search'] ?? '';
-      final ids = switch ((selected, micron, search)) {
+      final ids = switch ((material, micron, search)) {
+        (null, null, '') => [1, 2, 3],
         ('cpp', null, '') => [1],
         ('cpp', null, 'master product 3') => <int>[],
         ('mcp', null, '') => [2, 3],
@@ -1018,14 +1101,16 @@ void main() {
       return _response({
         ...api.window(search: search),
         'scope': 'master|$material|$micron|$search',
-        'material_id': material,
-        'selected_material_id': selected,
+        if (material != null) ...{
+          'material_id': material,
+          'selected_material_id': material,
+          'micron': micron,
+          'micron_counts': material == 'cpp' ? {'30': 1} : {'12': 10, '14': 9},
+        },
         'materials': [
           {'material_id': 'cpp', 'material_name': 'CPP'},
           {'material_id': 'mcp', 'material_name': 'MCP'},
         ],
-        'micron': micron,
-        'micron_counts': selected == 'cpp' ? {'30': 1} : {'12': 10, '14': 9},
         'rows': ids.map(api.row).toList(),
         'total': ids.length,
       });

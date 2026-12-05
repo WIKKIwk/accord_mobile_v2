@@ -13,17 +13,14 @@ void main() {
     expect(run.width, 1590);
   });
 
-  test('combines orders and stops at the first exhausted lane', () {
+  test('combines orders and drops the undersized tail', () {
     const b = (id: 'B', width: 900.0, metres: 20000.0);
-    final runs = planCuttingRuns([a, b], limits);
-    expect(runs.first.lanes, {'A': 2, 'B': 1});
-    expect(runs.first.width, 2490);
-    expect(runs.first.metres, 20000);
-    expect(runs.first.limitingOrderId, 'B');
-    expect(runs.last.lanes, {'A': 3});
-    expect(runs.last.limitingOrderId, 'A');
-    expect(runs.last.output('A'), closeTo(26000, 1e-7));
-    expect(limits.minimum - runs.last.width, 15);
+    final run = planCuttingRuns([a, b], limits).single;
+    expect(run.lanes, {'A': 2, 'B': 1});
+    expect(run.width, 2490);
+    expect(run.metres, 20000);
+    expect(run.limitingOrderId, 'B');
+    expect(run.output('A'), 40000);
   });
 
   test('retains pinned lanes and can fill the gap with two smaller orders', () {
@@ -47,13 +44,26 @@ void main() {
         {'from_micron': 12, 'to_micron': 13, 'extra_mm': 150}
       ],
     }, 12)!;
-    final run = planCuttingRuns([a], limits).single;
-    expect(run.lanes, {'A': 2});
-    expect(run.width, 1740);
+    const boundary = (id: 'edge', width: 1125.0, metres: 66000.0);
+    final run = planCuttingRuns([boundary], limits).single;
+    expect(run.lanes, {'edge': 2});
+    expect(run.width, 2400);
     expect(run.metres, 33000);
+    expect(planCuttingRuns([a], limits), isEmpty);
     expect(CuttingLimits.fromSettings({'mouth_width_mm': 2520}, 12), isNull);
     expect(planCuttingRuns([(id: 'big', width: 2400.0, metres: 10.0)], limits),
         isEmpty);
+  });
+
+  test('2200–2500 mm admits both endpoints and rejects outside layouts', () {
+    const range = CuttingLimits(2200, 2500, extra: 10);
+    List<CuttingRun> plan(double width) =>
+        planCuttingRuns([(id: 'A', width: width, metres: 150000.0)], range);
+
+    expect(plan(505), isEmpty); // Four lanes occupy 2030 mm; five need 2535 mm.
+    expect(plan(2190).single.width, 2200);
+    expect(plan(2490).single.width, 2500);
+    expect(plan(2491), isEmpty);
   });
 
   test('cutting recovers the millimetres entered in the old metre fields', () {
@@ -83,7 +93,8 @@ void main() {
     expect(runs.single.metres, 1000);
   });
 
-  test('complete plans respect fractional widths and every order demand', () {
+  test('plans respect fractional widths without exceeding any order demand',
+      () {
     final random = Random(31);
     for (var trial = 0; trial < 60; trial++) {
       final orders = [
@@ -94,16 +105,20 @@ void main() {
             metres: 1.0 + random.nextInt(66000)
           )
       ];
-      final runs = planCuttingRuns(orders, limits);
+      final options = planCuttingOptions(orders, limits,
+          variantWidths: [], budget: 0, selected: false);
+      final runs = options.regular;
       expect(runs.length, lessThanOrEqualTo(orders.length));
       for (final run in runs) {
+        expect(run.width, greaterThanOrEqualTo(limits.minimum - 1e-7));
         expect(run.width, lessThanOrEqualTo(limits.maximum + 1e-8));
         expect(run.metres, greaterThan(0));
       }
-      for (final order in orders) {
-        expect(runs.fold(0.0, (sum, run) => sum + run.output(order.id)),
-            closeTo(order.metres, 1e-6));
-      }
+      final remaining = orders.map((order) =>
+          order.metres -
+          runs.fold(0.0, (sum, run) => sum + run.output(order.id)));
+      expect(remaining.every((metres) => metres >= -1e-6), isTrue);
+      expect(options.hasUnplanned, remaining.any((metres) => metres > 1e-6));
     }
   });
 
@@ -148,20 +163,21 @@ void main() {
     const range = CuttingLimits(2200, 2500);
     const first = (id: 'A', width: 795.0, metres: 7000.0);
 
-    List<CuttingRun> plan(CutOrder second, double budget) {
+    List<CuttingRun>? proposal(CutOrder second, double budget) {
       final orders = [first, second];
-      return planCuttingVariants(orders, range, planCuttingRuns(orders, range),
-          variantWidths: orders.map((order) => order.width),
-          budget: budget,
-          selected: false);
+      return planCuttingOptions(orders, range,
+              variantWidths: orders.map((order) => order.width),
+              budget: budget,
+              selected: false)
+          .proposed;
     }
 
     const compatible = (id: 'B', width: 800.0, metres: 9000.0);
-    expect(
-        plan(compatible, 40000).every((run) => run.variants.isEmpty), isTrue);
+    expect(proposal(compatible, 40000)!.every((run) => run.variants.isEmpty),
+        isTrue);
     const narrowTail = (id: 'B', width: 900.0, metres: 7000.0);
-    expect(plan(narrowTail, 6999).every((run) => run.variants.isEmpty), isTrue);
-    final run = plan(narrowTail, 7000).single;
+    expect(proposal(narrowTail, 6999), isNull);
+    final run = proposal(narrowTail, 7000)!.single;
     expect(run.width, 2490);
     expect(run.output('A'), 7000);
     expect(run.output('B'), 7000);

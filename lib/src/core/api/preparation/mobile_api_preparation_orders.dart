@@ -128,7 +128,7 @@ class PreparationOrderListWindow {
     required this.total,
     this.nextCursor,
     this.search = '',
-    this.materialId = '',
+    this.materialId,
     this.selectedMaterialId = '',
     this.materials = const [],
     this.micron,
@@ -143,7 +143,8 @@ class PreparationOrderListWindow {
   final int total;
   final String? nextCursor;
   final String search;
-  final String materialId;
+  /// The combined list has no material filter.
+  final String? materialId;
   final String selectedMaterialId;
   final List<PreparationResponsibility> materials;
   final int? micron;
@@ -191,8 +192,9 @@ class PreparationOrderListWindow {
     if (json.containsKey('materials')) {
       final rawMaterials = json['materials'];
       if (rawMaterials is! List ||
-          materialId is! String ||
-          selectedMaterialId is! String) {
+          (materialId == null
+              ? selectedMaterialId != null
+              : materialId is! String || selectedMaterialId is! String)) {
         throw _invalidPreparationOrderList();
       }
       for (final raw in rawMaterials) {
@@ -210,9 +212,11 @@ class PreparationOrderListWindow {
         }
         materials.add(item);
       }
-      if (materials.isEmpty
-          ? selectedMaterialId.isNotEmpty || json['total'] != 0
-          : !materialIds.contains(selectedMaterialId)) {
+      if ((materials.isEmpty && json['total'] != 0) ||
+          (materialId != null &&
+              (materials.isEmpty
+                  ? selectedMaterialId != ''
+                  : !materialIds.contains(selectedMaterialId)))) {
         throw _invalidPreparationOrderList();
       }
     } else if (materialId != null || selectedMaterialId != null) {
@@ -248,7 +252,7 @@ class PreparationOrderListWindow {
       search: json['search'] is String
           ? (json['search'] as String).trim().toLowerCase()
           : '',
-      materialId: materialId as String? ?? '',
+      materialId: materialId as String?,
       selectedMaterialId: selectedMaterialId as String? ?? '',
       materials: List.unmodifiable(materials),
       micron: micron as int?,
@@ -270,10 +274,11 @@ class PreparationOrderListWindow {
         'total': total,
         'next_cursor': nextCursor,
         'search': search,
-        if (materials.isNotEmpty || materialId.isNotEmpty || micron != null) ...{
+        if (materials.isNotEmpty || materialId != null)
+          'materials': materials.map((item) => item.toJson()).toList(),
+        if (materialId != null) ...{
           'material_id': materialId,
           'selected_material_id': selectedMaterialId,
-          'materials': materials.map((item) => item.toJson()).toList(),
           'micron': micron,
           'micron_counts':
               micronCounts.map((key, count) => MapEntry('$key', count)),
@@ -397,7 +402,7 @@ MobileApiException _invalidPreparationOrderList() => const MobileApiException(
 extension MobileApiPreparationOrders on MobileApi {
   Future<PreparationOrderListWindow> preparationOrders({
     String search = '',
-    String materialId = '',
+    String? materialId,
     int? micron,
     String? cursor,
     PreparationOrderListWindow? baseline,
@@ -422,7 +427,7 @@ extension MobileApiPreparationOrders on MobileApi {
             .replace(queryParameters: {
           'limit': '30',
           'all_apparatus': 'true',
-          'material_id': materialId,
+          if (materialId != null) 'material_id': materialId,
           if (micron != null) 'micron': '$micron',
           if (normalizedSearch.isNotEmpty) 'search': normalizedSearch,
           if (cursor != null) 'cursor': cursor,
@@ -503,7 +508,8 @@ extension MobileApiPreparationOrders on MobileApi {
       _productionMapDecodedLive(() {
         return privateLiveUri('/v1/mobile/preparation/orders/live', {
             'all_apparatus': 'true',
-            'material_id': window.materialId,
+            if (window.materialId case final materialId?)
+              'material_id': materialId,
             if (window.micron != null) 'micron': '${window.micron}',
             'search': search,
             'limit': '30',
