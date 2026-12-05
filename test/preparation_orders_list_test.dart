@@ -738,6 +738,7 @@ void main() {
         'materials': [
           {'material_id': 'cpp', 'material_name': 'CPP'},
           {'material_id': 'mcp', 'material_name': 'MCP'},
+          {'material_id': 'pe-pr', 'material_name': 'PE PR'},
         ],
         'rows': ids.map(api.row).toList(),
         'total': hasNext || cursor != null ? 2 : ids.length,
@@ -749,7 +750,8 @@ void main() {
       await tester.pumpAndSettle();
       final tabs = tester.widget<TabBar>(find.byType(TabBar));
       expect(tabs.controller!.index, 0);
-      expect(tabs.controller!.length, 3);
+      expect(tabs.controller!.length, 4);
+      expect(tabs.isScrollable, isFalse);
       expect(find.descendant(of: find.byType(TabBar), matching: find.text('Barchasi')),
           findsOneWidget);
       expect(tester.getCenter(find.text('Barchasi')).dx,

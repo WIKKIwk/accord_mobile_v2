@@ -586,7 +586,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
             'Barchasi',
             ..._materials.map((material) => material.materialName),
           ],
-          isScrollable: controller.length > 3,
+          isScrollable: controller.length > 4,
           onTap: (index) {
             final id = index == 0 ? null : _materials[index - 1].materialId;
             final selected = _window?.selectedMaterialId;
