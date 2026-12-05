@@ -19,7 +19,9 @@ void main() {
     expect(runs.first.lanes, {'A': 2, 'B': 1});
     expect(runs.first.width, 2490);
     expect(runs.first.metres, 20000);
+    expect(runs.first.limitingOrderId, 'B');
     expect(runs.last.lanes, {'A': 3});
+    expect(runs.last.limitingOrderId, 'A');
     expect(runs.last.output('A'), closeTo(26000, 1e-7));
     expect(limits.minimum - runs.last.width, 15);
   });

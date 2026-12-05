@@ -442,6 +442,7 @@ class _SequenceOrderRow extends StatefulWidget {
     this.statusLabel,
     this.statusBackgroundColor,
     this.statusForegroundColor,
+    this.trailing,
     this.onTap,
     this.onInfo,
     this.onLongPress,
@@ -464,6 +465,7 @@ class _SequenceOrderRow extends StatefulWidget {
   final String? statusLabel;
   final Color? statusBackgroundColor;
   final Color? statusForegroundColor;
+  final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onInfo;
   final VoidCallback? onLongPress;
@@ -490,6 +492,7 @@ class _SequenceOrderRow extends StatefulWidget {
         statusLabel,
         statusBackgroundColor,
         statusForegroundColor,
+        trailing,
         onTap != null,
         onInfo != null,
         onLongPress != null,
@@ -631,6 +634,11 @@ class _SequenceOrderRow extends StatefulWidget {
                       ),
                     if (!readOnly && canReorder)
                       M3SequenceDragHandle(index: index),
+                    if (trailing != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: trailing!,
+                      ),
                   ],
                 ),
               ),

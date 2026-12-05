@@ -17,6 +17,8 @@ import '../../../core/production/worker_queue_limit_store.dart';
 import '../../../core/production/worker_queue_warm_store.dart';
 import '../../../core/production/supply_tasks_warm_store.dart';
 import '../../../core/production/preparation_orders_warm_store.dart';
+import '../../../core/widgets/navigation/app_navigation_bar.dart'
+    show appNavigationBarPrimaryButtonSize;
 import 'widgets/worker_queue_limit_filter.dart';
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/formatters/quantity_formatters.dart';

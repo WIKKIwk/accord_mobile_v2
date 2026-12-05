@@ -31,6 +31,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   int _cutRequest = 0, _cutRevision = 0, _runIndex = 0;
   final _chosenOrders = <String>{};
   Map<String, int> _manualLanes = {};
+  String? _editingCutOrderId;
+  bool _cutDetailsExpanded = false;
   List<_MicronRun> _cutRuns = [];
   bool _cutComputing = false;
 
@@ -105,6 +107,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
           !setEquals(
               _micronCounts.keys.toSet(), next.micronCounts.keys.toSet())) {
         _manualLanes.clear();
+        _editingCutOrderId = null;
       }
       _setMaterialTabs(next.materials, next.selectedMaterialId);
       _micronCounts = next.micronCounts;
@@ -688,29 +691,27 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
                             findChildIndexCallback: (key) => rowIndices[key],
                             itemBuilder: (context, index) {
                               final row = _rows[index];
-                              final card = _SequenceOrderRow(
-                                slot: M3SegmentedListGeometry
-                                    .standaloneListSlotForIndex(
-                                        index, _rows.length),
-                                order: _presentationOrders[row.id]!,
-                                showApparatusCount: false,
-                                imagesEnabled: _imagesEnabled.contains(row.id),
-                                index: index,
-                                position: row.position,
-                                readOnly: true,
-                                canReorder: false,
-                                customerName: row.customerName,
-                                onTap: _cutMode == null
-                                    ? () => _showDetail(row)
-                                    : null,
-                              );
+                              final controls = _cutControls(row);
                               return Padding(
                                 key: ValueKey('preparation-order-${row.id}'),
                                 padding: const EdgeInsets.only(
                                     bottom: M3SegmentedListGeometry.gap),
-                                child: _cutMode == null
-                                    ? card
-                                    : _cutRow(row, card),
+                                child: _SequenceOrderRow(
+                                  slot: M3SegmentedListGeometry
+                                      .standaloneListSlotForIndex(
+                                          index, _rows.length),
+                                  order: _presentationOrders[row.id]!,
+                                  showApparatusCount: false,
+                                  imagesEnabled:
+                                      _imagesEnabled.contains(row.id),
+                                  index: index,
+                                  position: row.position,
+                                  readOnly: true,
+                                  canReorder: false,
+                                  customerName: row.customerName,
+                                  onTap: controls.onTap,
+                                  trailing: controls.trailing,
+                                ),
                               );
                             },
                           ),

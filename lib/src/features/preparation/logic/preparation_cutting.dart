@@ -63,12 +63,13 @@ class CuttingLimits {
 }
 
 class CuttingRun {
-  const CuttingRun(this.lanes, this.width, this.metres);
+  const CuttingRun(this.lanes, this.width, this.metres, {this.limitingOrderId});
   final Map<String, int> lanes;
 
   /// Occupied width, including the micron allowance once across the master roll.
   final double width;
   final double metres;
+  final String? limitingOrderId;
   double output(String id) => (lanes[id] ?? 0) * metres;
 }
 
@@ -76,16 +77,22 @@ CuttingRun manualCuttingRun(
     List<CutOrder> orders, Map<String, int> lanes, CuttingLimits limits) {
   var width = 0.0;
   var metres = double.infinity;
+  String? limitingOrderId;
   final used = <String, int>{};
   for (final order in orders) {
     final count = lanes[order.id] ?? 0;
     if (count <= 0) continue;
     used[order.id] = count;
     width += order.width * count;
-    metres = min(metres, order.metres / count);
+    final availableMetres = order.metres / count;
+    if (availableMetres < metres) {
+      metres = availableMetres;
+      limitingOrderId = order.id;
+    }
   }
   if (used.isEmpty) return const CuttingRun({}, 0, 0);
-  return CuttingRun(used, width + limits.extra, metres);
+  return CuttingRun(used, width + limits.extra, metres,
+      limitingOrderId: limitingOrderId);
 }
 
 // Pack unbounded lane widths into the available web. Divide by their common
