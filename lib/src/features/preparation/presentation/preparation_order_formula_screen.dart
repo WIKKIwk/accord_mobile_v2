@@ -36,6 +36,7 @@ Future<String?> showPreparationFormulaDetails(
   required PreparationFormula formula,
   String materialName = '',
   String? estimatedMaterialKg,
+  String? screwMassKg,
   bool sharesComplete = false,
 }) {
   return showModalBottomSheet<String>(
@@ -63,6 +64,7 @@ Future<String?> showPreparationFormulaDetails(
               formula: formula,
               materialName: materialName,
               estimatedMaterialKg: estimatedMaterialKg,
+              screwMassKg: screwMassKg,
               sharesComplete: sharesComplete,
               deleting: false,
               onEdit: () => Navigator.of(sheetContext).pop('edit'),
@@ -197,6 +199,8 @@ class _PreparationOrderFormulaScreenState
   bool _openingReceipt = false;
   final List<_FormulaRow> _rows = [];
   final _mixtureKg = TextEditingController();
+  List<PreparationFormulaLine> _recipeAdditives = const [];
+  List<_FormulaRow>? _additiveDraft;
   List<_FormulaRow> get _baseRows =>
       _rows.where((row) => !row.additive).toList();
   List<_FormulaRow> get _additiveRows =>
@@ -210,7 +214,7 @@ class _PreparationOrderFormulaScreenState
 
   @override
   void dispose() {
-    for (final row in _rows) {
+    for (final row in [..._rows, ...?_additiveDraft]) {
       row.dispose();
     }
     _mixtureKg.dispose();
@@ -245,7 +249,9 @@ class _PreparationOrderFormulaScreenState
         _formulas = details.formulas;
         _variantName = details.name ?? _variantName;
         _recipeKey = details.recipeKey;
+        _recipeAdditives = details.additives;
         _estimatedMaterialKg = estimatedKg;
+        _mixtureKg.text = estimatedKg == null ? '' : preparationDisplay(estimatedKg);
       });
       if (!_initialEditorOpened &&
           (widget.initialFormulaName != null || widget.openEditorOnLoad)) {
@@ -298,6 +304,7 @@ class _PreparationOrderFormulaScreenState
       if (mounted && _sameScope) {
         setState(() {
           _formulas = details.formulas;
+          _recipeAdditives = details.additives;
           _variantName = details.name ?? _variantName;
           _recipeKey = details.recipeKey;
         });
@@ -404,7 +411,6 @@ class _PreparationOrderFormulaScreenState
     setState(() {
       _editing = true;
       _editingName = existing?.name;
-      _mixtureKg.text = _estimateMixtureKg(existing);
       final saved = existing?.lines ?? const <PreparationFormulaLine>[];
       if (saved.isEmpty) {
         if (_rows.isEmpty) _rows.add(_FormulaRow());
@@ -415,38 +421,24 @@ class _PreparationOrderFormulaScreenState
         _rows.clear();
         // Saqlangan qatorlar muharrirga yuklanadi (alifbo tartibida,
         // API shunday qaytaradi). Yangi seriya eskilar ustiga qo'shiladi.
-        for (final line in saved) {
-          final material = _materials
-              .where((m) => m.code.trim() == line.itemCode.trim())
-              .firstOrNull;
-          final row = _FormulaRow(
-            percent: preparationDisplay(line.percent),
-            additive: line.additive,
-          );
-          row.material = material ??
-              PreparationMaterial.fromJson({
-                'item_code': line.itemCode,
-                'name': line.name,
-                'balances': const [],
-              });
-          _rows.add(row);
-        }
+        _rows.addAll(saved.map(_formulaRow));
       }
     });
   }
 
-  String _estimateMixtureKg(PreparationFormula? formula) {
-    final estimate = _estimatedMaterialKg;
-    final share = formula?.sharePercent ?? (_formulas.isEmpty ? '100' : null);
-    if (estimate == null || share == null ||
-        (_formulas.isNotEmpty && !preparationFormulaSharesComplete(_formulas))) {
-      return '';
-    }
-    try {
-      return preparationDisplay(preparationRequiredKg(estimate, share));
-    } on FormatException {
-      return '';
-    }
+  _FormulaRow _formulaRow(PreparationFormulaLine line, {bool additive = false}) {
+    final material = _materials
+        .where((m) => m.code.trim() == line.itemCode.trim())
+        .firstOrNull;
+    return _FormulaRow(
+      percent: preparationDisplay(line.percent),
+      additive: additive || line.additive,
+    )..material = material ??
+        PreparationMaterial.fromJson({
+          'item_code': line.itemCode,
+          'name': line.name,
+          'balances': const [],
+        });
   }
 
   void _closeEditor() {
@@ -485,7 +477,8 @@ class _PreparationOrderFormulaScreenState
         onSelected: (m) => Navigator.of(sheetContext).pop(m),
       ),
     );
-    if (picked != null && mounted && _sameScope && _rows.contains(row)) {
+    if (picked != null && mounted && _sameScope &&
+        (_rows.contains(row) || (_additiveDraft?.contains(row) ?? false))) {
       setState(() => row.material = picked);
     }
   }
@@ -532,16 +525,12 @@ class _PreparationOrderFormulaScreenState
 
   String? get _editorError {
     final base = _baseRows;
-    final additives = _additiveRows;
     final rowError = _rowError(base, 'seriyo') ??
-        _rowError(additives, 'qo‘shimcha');
+        _additiveError(_additiveRows);
     if (rowError != null) return rowError;
     final total = _totalPercent(base);
     if (total == null) return null;
     final hundred = BigInt.from(100000000);
-    if (_totalPercent(additives)! >= hundred) {
-      return 'Qo‘shimchalar jami 100% dan kichik bo‘lishi kerak';
-    }
     final display = preparationDisplay(preparationDecimalText(total));
     if (total > hundred) {
       return 'Jami foiz 100 dan oshib ketdi (hozir $display%). Kamaytiring.';
@@ -552,8 +541,8 @@ class _PreparationOrderFormulaScreenState
     return null;
   }
 
-  List<PreparationFormulaLine> _editorLines() => [
-    for (final row in [..._baseRows, ..._additiveRows])
+  List<PreparationFormulaLine> _linesFor(List<_FormulaRow> rows) => [
+    for (final row in rows)
       PreparationFormulaLine(
         itemCode: row.material!.code.trim(),
         name: row.material!.name.trim(),
@@ -572,76 +561,181 @@ class _PreparationOrderFormulaScreenState
     row.dispose();
   }
 
-  Widget _buildAdditiveCard(BuildContext context) {
-    final additives = _additiveRows;
-    final total = _totalPercent(additives);
-    List<PreparationFormulaLine> lines = const [];
-    List<String> masses = const [];
-    String? massError;
-    if (additives.isNotEmpty &&
-        _mixtureKg.text.trim().isNotEmpty &&
-        _editorError == null) {
-      lines = _editorLines();
-      try {
-        masses = preparationFormulaLineMasses(_mixtureKg.text, lines);
-      } on FormatException {
-        massError = 'Tayyor aralashma massasini kg da kiriting';
-      }
+  String? _additiveError(List<_FormulaRow> rows) {
+    final error = _rowError(rows, 'qo‘shimcha');
+    if (error != null) return error;
+    if (_totalPercent(rows)! >= BigInt.from(100000000)) {
+      return 'Qo‘shimchalar jami 100% dan kichik bo‘lishi kerak';
     }
+    return null;
+  }
 
+  void _closeAdditiveEditor() {
+    final draft = _additiveDraft;
+    setState(() => _additiveDraft = null);
+    for (final row in draft ?? const <_FormulaRow>[]) {
+      row.dispose();
+    }
+  }
+
+  Future<void> _saveRecipeAdditives(List<_FormulaRow> draft) async {
+    if (_saving || !_sameScope || _additiveError(draft) != null) return;
+    setState(() => _saving = true);
+    try {
+      final saved = await MobileApi.instance.preparationUpdateRecipeAdditives(
+        productCode: widget.productCode,
+        materialId: widget.materialId,
+        variantId: widget.variantId,
+        orderId: _recipeOrderId,
+        additives: _linesFor(draft),
+      );
+      if (!mounted || !_sameScope) return;
+      setState(() => _recipeAdditives = saved);
+      _closeAdditiveEditor();
+      widget.onChanged?.call();
+      // An order selection uses a revision key that includes the additives.
+      if (_recipeOrderId.isNotEmpty) await _refreshFormulas();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: UrduAwareText('Qo‘shimchalar saqlandi')),
+      );
+    } catch (error) {
+      if (mounted && _sameScope) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(preparationFormulaErrorMessage(error))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  ({String baseKg, List<String> additiveKg, Map<String, String> screwKg})?
+      _recipeMasses(List<PreparationFormulaLine> additives) {
+    if (additives.isEmpty || _mixtureKg.text.trim().isEmpty) return null;
+    try {
+      return preparationRecipeMasses(_mixtureKg.text, additives, _formulas);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Widget _buildAdditiveCard(
+    BuildContext context, {
+    ({String baseKg, List<String> additiveKg, Map<String, String> screwKg})?
+        savedMasses,
+  }) {
+    final draft = _additiveDraft;
+    final error = draft == null ? null : _additiveError(draft);
+    final additives = draft == null
+        ? _recipeAdditives
+        : (error == null ? _linesFor(draft) : const <PreparationFormulaLine>[]);
+    final masses = draft == null ? savedMasses : _recipeMasses(additives);
+    final text = Theme.of(context).textTheme;
     return Card.filled(
-      margin: EdgeInsets.zero,
+      key: const ValueKey('preparation-recipe-additives'),
+      margin: const EdgeInsets.symmetric(horizontal: 4),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            UrduAwareText('Qo‘shimcha',
-                style: Theme.of(context).textTheme.titleSmall),
-            for (final (index, row) in additives.indexed)
-              _FormulaRowCard(
-                index: index,
-                row: row,
-                saving: _saving,
-                onPick: () => _pickSeriya(row),
-                onChanged: (_) => setState(() {}),
-                onRemove: () => _removeRow(row),
-              ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              key: const ValueKey('preparation-formula-add-additive'),
-              onPressed: _saving
-                  ? null
-                  : () => setState(() => _rows.add(_FormulaRow(additive: true))),
-              icon: const Icon(Icons.add_rounded),
-              label: const UrduAwareText('Qo‘shimcha qo‘shish'),
+            Row(
+              children: [
+                Expanded(
+                  child: UrduAwareText('Qo‘shimchalar', style: text.titleMedium),
+                ),
+                if (draft == null)
+                  TextButton(
+                    key: const ValueKey('preparation-recipe-additives-edit'),
+                    onPressed: _saving
+                        ? null
+                        : () => setState(() {
+                              _additiveDraft = _recipeAdditives.isEmpty
+                                  ? [_FormulaRow(additive: true)]
+                                  : _recipeAdditives
+                                      .map((line) => _formulaRow(line, additive: true))
+                                      .toList();
+                            }),
+                    child: UrduAwareText(
+                      _recipeAdditives.isEmpty ? 'Qo‘shish' : 'Tahrirlash',
+                    ),
+                  ),
+              ],
             ),
-            if (additives.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              UrduAwareText(total == null
-                  ? 'Qo‘shimchalar jami: —'
-                  : 'Qo‘shimchalar jami: ${preparationDisplay(preparationDecimalText(total))}%'),
+            if (draft != null || additives.isNotEmpty)
+              const UrduAwareText('Foiz butun tayyor aralashma massasidan olinadi.'),
+            if (draft != null) ...[
+              for (final (index, row) in draft.indexed)
+                _FormulaRowCard(
+                  index: index,
+                  row: row,
+                  saving: _saving,
+                  onPick: () => _pickSeriya(row),
+                  onChanged: (_) => setState(() {}),
+                  onRemove: () {
+                    setState(() => draft.remove(row));
+                    row.dispose();
+                  },
+                ),
+              OutlinedButton.icon(
+                key: const ValueKey('preparation-formula-add-additive'),
+                onPressed: _saving || draft.length >= 100
+                    ? null
+                    : () => setState(() => draft.add(_FormulaRow(additive: true))),
+                icon: const Icon(Icons.add_rounded),
+                label: const UrduAwareText('Qo‘shimcha qo‘shish'),
+              ),
+              if (error != null) _FormulaEditorError(message: error),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: _saving ? null : _closeAdditiveEditor,
+                    child: const UrduAwareText('Bekor qilish'),
+                  ),
+                  FilledButton(
+                    key: const ValueKey('preparation-recipe-additives-save'),
+                    onPressed: _saving || error != null
+                        ? null
+                        : () => _saveRecipeAdditives(draft),
+                    child: const UrduAwareText('Qo‘shimchalarni saqlash'),
+                  ),
+                ],
+              ),
+            ],
+            if ((draft?.isNotEmpty ?? false) || additives.isNotEmpty) ...[
               const SizedBox(height: 8),
               TextField(
                 key: const ValueKey('preparation-formula-mixture-kg'),
                 controller: _mixtureKg,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: localizeUrduUiText('Tayyor aralashma (kg)'),
-                  errorText: massError,
+                  errorText: error == null && _mixtureKg.text.trim().isNotEmpty &&
+                          additives.isNotEmpty && masses == null
+                      ? localizeUrduUiText('Massani kg da to‘g‘ri kiriting')
+                      : null,
                 ),
               ),
-              for (final (index, mass) in masses.indexed)
+              for (final (index, line) in additives.indexed)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: UrduAwareText(
-                    '${lines[index].name.isEmpty ? lines[index].itemCode : lines[index].name}'
-                    '${lines[index].additive ? ' (qo‘shimcha)' : ''}'
-                    ' · ${preparationDisplay(mass)} kg',
+                    '${line.name.isEmpty ? line.itemCode : line.name}'
+                    ' · ${preparationDisplay(line.percent)}%'
+                    '${masses == null ? '' : ' · ${preparationDisplay(masses.additiveKg[index])} kg'}',
                   ),
                 ),
+              if (masses != null) ...[
+                const Divider(),
+                UrduAwareText('Shneklarga qoladi · ${preparationDisplay(masses.baseKg)} kg',
+                    style: text.titleSmall),
+                for (final entry in masses.screwKg.entries)
+                  UrduAwareText('Shnek ${entry.key} · ${preparationDisplay(entry.value)} kg'),
+              ],
             ],
           ],
         ),
@@ -653,7 +747,8 @@ class _PreparationOrderFormulaScreenState
     if (!_canSave || _saving || !_sameScope) return;
     setState(() => _saving = true);
     try {
-      final lines = _editorLines().map((line) => line.toJson()).toList();
+      final lines = _linesFor([..._baseRows, ..._additiveRows])
+          .map((line) => line.toJson()).toList();
       final name = _editingName ?? _nextAutoName();
       await MobileApi.instance.preparationUpsertFormula(
         widget.productCode,
@@ -730,7 +825,8 @@ class _PreparationOrderFormulaScreenState
       context,
       formula: formula,
       materialName: widget.materialName,
-      estimatedMaterialKg: _estimatedMaterialKg,
+      estimatedMaterialKg: _recipeAdditives.isEmpty ? _estimatedMaterialKg : null,
+      screwMassKg: _recipeMasses(_recipeAdditives)?.screwKg[formula.name],
       sharesComplete: preparationFormulaSharesComplete(_formulas),
     );
     if (!mounted) return;
@@ -748,6 +844,8 @@ class _PreparationOrderFormulaScreenState
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final baseRows = _baseRows;
+    final additiveRows = _additiveRows;
+    final savedMasses = _recipeMasses(_recipeAdditives);
     final customer = widget.customerName?.trim() ?? '';
     final subtitle = customer.isEmpty
         ? widget.productTitle
@@ -869,6 +967,10 @@ class _PreparationOrderFormulaScreenState
                       ),
                     ),
                   ),
+                  if (widget.variantId.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _buildAdditiveCard(context, savedMasses: savedMasses),
+                  ],
                   if (_editing) ...[
                     const SizedBox(height: 12),
                     Padding(
@@ -953,8 +1055,19 @@ class _PreparationOrderFormulaScreenState
                               ),
                               const SizedBox(height: 8),
                               _FormulaTotalBar(total: _totalPercent(baseRows)),
-                              const SizedBox(height: 12),
-                              _buildAdditiveCard(context),
+                              if (additiveRows.isNotEmpty) ...[
+                                const SizedBox(height: 12),
+                                const UrduAwareText('Shnekka avval kiritilgan qo‘shimchalar'),
+                                for (final (index, row) in additiveRows.indexed)
+                                  _FormulaRowCard(
+                                    index: index,
+                                    row: row,
+                                    saving: _saving,
+                                    onPick: () => _pickSeriya(row),
+                                    onChanged: (_) => setState(() {}),
+                                    onRemove: () => _removeRow(row),
+                                  ),
+                              ],
                               if (_editorError != null) ...[
                                 const SizedBox(height: 8),
                                 _FormulaEditorError(message: _editorError!),
@@ -1046,7 +1159,8 @@ class _PreparationOrderFormulaScreenState
                       if (f > 0) const SizedBox(height: 12),
                       _SavedFormulaCard(
                         formula: _formulas[f],
-                        estimatedMaterialKg: _estimatedMaterialKg,
+                        estimatedMaterialKg: _recipeAdditives.isEmpty ? _estimatedMaterialKg : null,
+                        screwMassKg: savedMasses?.screwKg[_formulas[f].name],
                         sharesComplete: preparationFormulaSharesComplete(_formulas),
                         deleting: _deleting,
                         onView: () => _viewFormula(_formulas[f]),
@@ -1127,6 +1241,7 @@ class _SavedFormulaCard extends StatelessWidget {
     this.onView,
     this.materialName = '',
     this.estimatedMaterialKg,
+    this.screwMassKg,
     this.sharesComplete = false,
   });
   final PreparationFormula formula;
@@ -1135,10 +1250,11 @@ class _SavedFormulaCard extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback? onView;
   final String materialName;
-  final String? estimatedMaterialKg;
+  final String? estimatedMaterialKg, screwMassKg;
   final bool sharesComplete;
 
   String? get _mixtureMass {
+    if (screwMassKg != null) return screwMassKg;
     if (!sharesComplete || estimatedMaterialKg == null || formula.sharePercent == null) return null;
     try {
       return preparationRequiredKg(estimatedMaterialKg!, formula.sharePercent!);
@@ -1146,15 +1262,19 @@ class _SavedFormulaCard extends StatelessWidget {
   }
 
   String? _lineKg(PreparationFormulaLine line, String? adjustedMass) {
+    if (adjustedMass != null) return _massDisplay(adjustedMass);
     if (!sharesComplete || estimatedMaterialKg == null || formula.sharePercent == null) return null;
     try {
-      return preparationEstimatedKgDisplay(
-          adjustedMass ?? preparationScrewLineKg(
+      return preparationEstimatedKgDisplay(preparationScrewLineKg(
               estimatedMaterialKg!, formula.sharePercent!, line.percent));
     } on FormatException {
       return null;
     }
   }
+
+  String _massDisplay(String mass) => preparationDecimal(mass, allowZero: true) == BigInt.zero
+      ? '0'
+      : preparationEstimatedKgDisplay(mass);
 
   @override
   Widget build(BuildContext context) {
@@ -1162,11 +1282,10 @@ class _SavedFormulaCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final hasAdditives = formula.lines.any((line) => line.additive);
     final mixtureMass = _mixtureMass;
-    final screwKg = mixtureMass == null
-        ? null
-        : preparationEstimatedKgDisplay(mixtureMass);
+    final screwKg = mixtureMass == null ? null : _massDisplay(mixtureMass);
+    final needsAdjustment = hasAdditives || screwMassKg != null;
     List<String>? adjustedMasses;
-    if (hasAdditives && mixtureMass != null) {
+    if (needsAdjustment && mixtureMass != null) {
       try {
         adjustedMasses = preparationFormulaLineMasses(mixtureMass, formula.lines);
       } on FormatException {
@@ -1254,7 +1373,7 @@ class _SavedFormulaCard extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: UrduAwareText(
                     line.additive
-                        ? 'Qo‘shimcha · tayyor aralashma foizi'
+                        ? 'Qo‘shimcha · shnek aralashmasidan'
                         : 'Asosiy seriyo nisbati',
                     style: theme.textTheme.labelLarge,
                   ),
@@ -1280,7 +1399,7 @@ class _SavedFormulaCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    if ((!hasAdditives || adjustedMasses != null
+                    if ((!needsAdjustment || adjustedMasses != null
                         ? _lineKg(line, adjustedMasses?[index])
                         : null) case final kg?)
                       UrduAwareText(

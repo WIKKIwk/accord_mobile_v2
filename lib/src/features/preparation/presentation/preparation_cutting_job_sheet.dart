@@ -272,6 +272,20 @@ class _CuttingJobFormulaCard extends StatelessWidget {
         children: [
           if (formula.code.isNotEmpty)
             Text('Formula kodi: ${formula.code}', style: text.bodySmall),
+          if (formula.additives.isNotEmpty) ...[
+            const Divider(height: 16),
+            Text('Umumiy qo‘shimchalar', style: text.titleSmall),
+            Text('Butun tayyor aralashmadan', style: text.bodySmall),
+            for (final line in formula.additives)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${line.name.isEmpty ? line.itemCode : line.name}'
+                  ' · ${preparationDisplay(line.percent)}%',
+                  style: text.bodyMedium,
+                ),
+              ),
+          ],
           for (final screw in formula.screws) ...[
             const Divider(height: 16),
             Text(
@@ -289,7 +303,7 @@ class _CuttingJobFormulaCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     line.additive
-                        ? 'Qo‘shimcha · tayyor aralashma foizi'
+                        ? 'Qo‘shimcha · shnek aralashmasidan'
                         : 'Asosiy seriyo nisbati',
                     style: text.labelLarge,
                   ),

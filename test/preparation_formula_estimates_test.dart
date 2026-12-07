@@ -111,6 +111,28 @@ void main() {
     expect(mass, BigInt.from(7));
   });
 
+  test('master recipe apportions the residual mass to all screws', () {
+    final additives = [
+      for (final (index, percent) in ['2', '1', '4'].indexed)
+        PreparationFormulaLine(itemCode: '$index', name: '$index', percent: percent),
+    ];
+    final screws = [
+      for (final (name, share) in [('A', '60'), ('B', '40')])
+        PreparationFormula(productCode: 'P', name: name, lines: [], sharePercent: share),
+    ];
+
+    final masses = preparationRecipeMasses('1000', additives, screws);
+    expect(masses.additiveKg, ['20.000000', '10.000000', '40.000000']);
+    expect(masses.baseKg, '930.000000');
+    expect(masses.screwKg, {'A': '558.000000', 'B': '372.000000'});
+
+    final tiny = preparationRecipeMasses('0.000007', additives, screws);
+    final total = [...tiny.additiveKg, ...tiny.screwKg.values]
+        .map((kg) => preparationDecimal(kg, allowZero: true))
+        .reduce((first, second) => first + second);
+    expect(total, BigInt.from(7));
+  });
+
   for (final sample in [
     ('0278', '824.964000', ['82.50', '164.99', '577.47']),
     ('0277', '860.384000', ['86.04', '172.08', '602.27']),

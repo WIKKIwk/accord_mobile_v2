@@ -330,7 +330,12 @@ extension MobileApiPreparation on MobileApi {
     return details.formulas;
   }
 
-  Future<({List<PreparationFormula> formulas, String? name, String? recipeKey})>
+  Future<({
+    List<PreparationFormula> formulas,
+    List<PreparationFormulaLine> additives,
+    String? name,
+    String? recipeKey,
+  })>
       preparationFormulaDetails(
     String productCode, {
     required String materialId,
@@ -367,6 +372,7 @@ extension MobileApiPreparation on MobileApi {
     final data = _preparationResponse(response);
     return (
       formulas: PreparationFormula.listFromJson(data),
+      additives: PreparationFormulaLine.listFromJson(data['additives']),
       name: data['variant_name'] as String?,
       recipeKey: data['recipe_key'] as String?,
     );
@@ -546,6 +552,45 @@ extension MobileApiPreparation on MobileApi {
           code: 'preparation_invalid_response',
           message: 'Formula o‘chirilgani tasdiqlanmadi. Ro‘yxatni yangilang');
     }
+  }
+
+  Future<List<PreparationFormulaLine>> preparationUpdateRecipeAdditives({
+    required String productCode,
+    required String materialId,
+    required String variantId,
+    required String orderId,
+    required List<PreparationFormulaLine> additives,
+  }) async {
+    final key = _preparationStorageKey();
+    final uri = Uri.parse(
+      '${MobileApi.baseUrl}/v1/mobile/preparation/formula-variants/additives',
+    ).replace(queryParameters: {
+      'product_code': productCode.trim(),
+      'material_id': materialId.trim(),
+      'variant_id': variantId,
+      if (orderId.isNotEmpty) 'order_id': orderId,
+    });
+    final response = await _sendAuthorized(() {
+      if (_preparationStorageKey() != key) throw StateError('Akkaunt o‘zgargan');
+      return _patch(
+        uri,
+        headers: _headers(requireToken())..['Content-Type'] = 'application/json',
+        body: jsonEncode({'additives': additives.map((line) => line.toJson()).toList()}),
+      );
+    });
+    if (_preparationStorageKey() != key) throw StateError('Akkaunt o‘zgargan');
+    final raw = _preparationResponse(response)['additives'];
+    final saved = PreparationFormulaLine.listFromJson(raw);
+    final expected = {for (final line in additives) line.itemCode: line.percent};
+    if (raw is! List || saved.length != expected.length ||
+        saved.map((line) => line.itemCode).toSet().length != expected.length ||
+        saved.any((line) => expected[line.itemCode] != line.percent)) {
+      throw const MobileApiException(
+        code: 'preparation_invalid_response',
+        message: 'Qo‘shimchalar saqlangani tasdiqlanmadi. Ro‘yxatni yangilang',
+      );
+    }
+    return saved;
   }
 
   Future<List<PreparationFormula>> preparationUpdateFormulaShares({

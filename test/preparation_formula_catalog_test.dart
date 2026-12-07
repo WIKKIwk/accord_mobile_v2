@@ -262,6 +262,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     Map<String, dynamic>? created;
     var compositionSaved = false;
+    var additivesSaved = false;
     var snapshotReads = 0;
     const scope = '@preparation/material/mat-b';
     const additives = [
@@ -274,15 +275,17 @@ void main() {
       'share_percent': '100.000000',
       'lines': [
         {'item_code': 'C1', 'name': 'Seriya', 'percent': '100.000000'},
-        for (final (code, name, percent, _) in additives)
-          {
-            'item_code': code,
-            'name': name,
-            'percent': '$percent.000000',
-            'additive': true,
-          },
       ],
     };
+    final savedAdditives = [
+      for (final (code, name, percent, _) in additives)
+        {
+          'item_code': code,
+          'name': name,
+          'percent': '$percent.000000',
+          'additive': true,
+        },
+    ];
     final pet = {
       ...recipe(2),
       'material_id': 'mat-b',
@@ -341,38 +344,63 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(
           find.byKey(const ValueKey('preparation-formula-percent-0')), '100');
-      for (final (index, (_, name, percent, _)) in additives.indexed) {
-        final add = find.byKey(const ValueKey('preparation-formula-add-additive'));
-        await tester.ensureVisible(add);
-        await tester.tap(add);
+      final scrollable =
+          find.descendant(of: screen, matching: find.byType(Scrollable)).first;
+      Future<void> show(Finder target, {double delta = 200}) async {
+        await tester.scrollUntilVisible(target, delta, scrollable: scrollable);
+        await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
         await tester.pumpAndSettle();
+      }
+
+      final openAdditives =
+          find.byKey(const ValueKey('preparation-recipe-additives-edit'));
+      await show(openAdditives, delta: -200);
+      await tester.tap(openAdditives);
+      await tester.pumpAndSettle();
+      for (final (index, (_, name, percent, _)) in additives.indexed) {
+        if (index > 0) {
+          final add = find.byKey(const ValueKey('preparation-formula-add-additive'));
+          await show(add);
+          await tester.tap(add);
+          await tester.pumpAndSettle();
+        }
         final pick =
             find.byKey(ValueKey('preparation-formula-additive-pick-$index'));
-        await tester.ensureVisible(pick);
+        await show(pick, delta: -200);
         await tester.tap(pick);
         await tester.pumpAndSettle();
         await tester.tap(find.text(name).last);
         await tester.pumpAndSettle();
         final input =
             find.byKey(ValueKey('preparation-formula-additive-percent-$index'));
-        await tester.ensureVisible(input);
+        await show(input);
         await tester.enterText(input, percent);
         await tester.pump();
       }
       final kg = find.byKey(const ValueKey('preparation-formula-mixture-kg'));
-      await tester.ensureVisible(kg);
+      await show(kg);
       await tester.enterText(kg, '1000');
       await tester.pump();
-      expect(find.text('Seriya · 930 kg'), findsOneWidget);
-      for (final (_, name, _, kg) in additives) {
-        expect(find.text('$name (qo‘shimcha) · $kg kg'), findsOneWidget);
+      expect(find.text('Shneklarga qoladi · 930 kg'), findsOneWidget);
+      for (final (_, name, percent, kg) in additives) {
+        expect(find.text('$name · $percent% · $kg kg'), findsOneWidget);
       }
+      final saveAdditives =
+          find.byKey(const ValueKey('preparation-recipe-additives-save'));
+      await show(saveAdditives, delta: -200);
+      await tester.tap(saveAdditives);
+      await tester.pumpAndSettle();
+      expect(additivesSaved, isTrue);
+      expect(compositionSaved, isFalse);
       final save = find.byKey(const ValueKey('preparation-formula-save'));
-      await tester.ensureVisible(save);
+      await show(save);
       expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(compositionSaved, isTrue);
+      final shnekMass = find.text('Shnek A · 930 kg');
+      await show(shnekMass, delta: -200);
+      expect(shnekMass, findsOneWidget);
       Navigator.of(tester.element(screen)).pop();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('preparation-catalog-formula-v4')), findsOneWidget);
@@ -414,15 +442,22 @@ void main() {
           expect(body, containsPair('name', 'A'));
           expect(body['lines'], [
             {'item_code': 'C1', 'percent': '100.000000'},
-            for (final (code, _, percent, _) in additives)
-              {
-                'item_code': code,
-                'percent': '$percent.000000',
-                'additive': true,
-              },
           ]);
           compositionSaved = true;
           return fixtures.response({'product_code': scope, ...screwA});
+        case '/v1/mobile/preparation/formula-variants/additives':
+          expect(request.method, 'PATCH');
+          expect(request.url.queryParameters, {
+            'product_code': scope, 'material_id': 'mat-b', 'variant_id': 'v4',
+          });
+          expect(jsonDecode(request.body), {
+            'additives': [
+              for (final (code, _, percent, _) in additives)
+                {'item_code': code, 'percent': '$percent.000000', 'additive': true},
+            ],
+          });
+          additivesSaved = true;
+          return fixtures.response({'additives': savedAdditives});
         case '/v1/mobile/preparation/formulas/saved':
           expect(request.url.queryParameters, {
             'product_code': scope, 'material_id': 'mat-b', 'variant_id': 'v4',
@@ -430,6 +465,7 @@ void main() {
           return fixtures.response({
             'product_code': scope,
             'formulas': [if (compositionSaved) screwA],
+            'additives': additivesSaved ? savedAdditives : [],
           });
         default:
           throw StateError('Unexpected request: ${request.url.path}');

@@ -56,10 +56,12 @@ class PreparationCuttingFormula {
   PreparationCuttingFormula.fromJson(Map<String, dynamic> json)
       : name = json['variant_name'] as String,
         code = json['variant_code'] as String? ?? '',
-        screws = PreparationFormula.listFromJson(json);
+        screws = PreparationFormula.listFromJson(json),
+        additives = PreparationFormulaLine.listFromJson(json['additives']);
 
   final String name, code;
   final List<PreparationFormula> screws;
+  final List<PreparationFormulaLine> additives;
 }
 
 class PreparationCuttingOrder {

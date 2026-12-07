@@ -77,10 +77,57 @@ List<String> preparationFormulaLineMasses(
     for (final (index, line) in lines.indexed)
       mass * percents[index] * (line.additive ? hundred : hundred - additivePercent),
   ];
+  return _allocatePreparationMass(mass, numerators, divisor)
+      .map(preparationDecimalText)
+      .toList(growable: false);
+}
+
+/// Additives use the finished mass. Screw shares use the mass left over.
+({String baseKg, List<String> additiveKg, Map<String, String> screwKg})
+    preparationRecipeMasses(
+  String mixtureKg,
+  List<PreparationFormulaLine> additives,
+  List<PreparationFormula> screws,
+) {
+  final mass = preparationDecimal(mixtureKg);
+  final hundred = BigInt.from(100000000);
+  final percents = additives.map((line) => preparationDecimal(line.percent)).toList();
+  final total = percents.fold(BigInt.zero, (sum, percent) => sum + percent);
+  if (total >= hundred) {
+    throw const FormatException('Qo‘shimchalar jami 100% dan kichik bo‘lishi kerak');
+  }
+  final masses = _allocatePreparationMass(
+    mass,
+    [mass * (hundred - total), for (final percent in percents) mass * percent],
+    hundred,
+  );
+  final base = masses.first;
+  final screwMasses = preparationFormulaSharesComplete(screws)
+      ? _allocatePreparationMass(
+          base,
+          [for (final screw in screws) base * preparationDecimal(screw.sharePercent!)],
+          hundred,
+        )
+      : const <BigInt>[];
+  return (
+    baseKg: preparationDecimalText(base),
+    additiveKg: masses.skip(1).map(preparationDecimalText).toList(growable: false),
+    screwKg: {
+      for (final (index, kg) in screwMasses.indexed)
+        screws[index].name: preparationDecimalText(kg),
+    },
+  );
+}
+
+List<BigInt> _allocatePreparationMass(
+  BigInt mass,
+  List<BigInt> numerators,
+  BigInt divisor,
+) {
   final quantities = [for (final numerator in numerators) numerator ~/ divisor];
   final unallocated = mass - quantities.fold(BigInt.zero, (sum, kg) => sum + kg);
   // Assign leftover micro-kg to the largest fractional remainders.
-  final order = List<int>.generate(lines.length, (index) => index)
+  final order = List<int>.generate(numerators.length, (index) => index)
     ..sort((a, b) {
       final remainder = (numerators[b] % divisor).compareTo(numerators[a] % divisor);
       return remainder != 0 ? remainder : a.compareTo(b);
@@ -88,7 +135,7 @@ List<String> preparationFormulaLineMasses(
   for (final index in order.take(unallocated.toInt())) {
     quantities[index] += BigInt.one;
   }
-  return quantities.map(preparationDecimalText).toList(growable: false);
+  return quantities;
 }
 
 BigInt? preparationFormulaShareTotal(List<PreparationFormula> formulas) {
@@ -403,6 +450,13 @@ class PreparationFormulaLine {
         percent: (json['percent'] as String? ?? '').trim(),
         additive: json['additive'] == true,
       );
+  static List<PreparationFormulaLine> listFromJson(Object? raw) => [
+        if (raw is List)
+          for (final entry in raw)
+            if (entry is Map)
+              PreparationFormulaLine.fromJson(Map<String, dynamic>.from(entry)),
+      ];
+
   Map<String, Object> toJson() => {
         'item_code': itemCode,
         'percent': percent,
@@ -423,16 +477,7 @@ class PreparationFormula {
     this.sharePercent,
   });
   factory PreparationFormula.fromJson(Map<String, dynamic> json) {
-    final raw = json['lines'];
-    final lines = raw is List
-        ? [
-            for (final e in raw)
-              if (e is Map)
-                PreparationFormulaLine.fromJson(
-                    Map<String, dynamic>.from(e)),
-          ]
-        : const <PreparationFormulaLine>[];
-    final sorted = [...lines]
+    final sorted = PreparationFormulaLine.listFromJson(json['lines'])
       ..sort((a, b) {
         if (a.additive != b.additive) return a.additive ? 1 : -1;
         final byName =

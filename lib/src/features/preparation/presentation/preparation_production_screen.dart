@@ -1264,6 +1264,7 @@ class _ProductionRecipe extends StatelessWidget {
               padding: EdgeInsets.all(16),
               child: UrduAwareText('Formula qayd etilmagan')));
     }
+    final additives = PreparationFormulaLine.listFromJson(recipe['additives']);
     final content = Padding(
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1277,6 +1278,20 @@ class _ProductionRecipe extends StatelessWidget {
           UrduAwareText('Formula kodi: ${recipe['variant_code']}'),
         UrduAwareText(
             'Saqlangan tarkib • ${_date(recipe['captured_at']?.toString() ?? '')}'),
+        if (additives.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          UrduAwareText('Umumiy qo‘shimchalar',
+              style: Theme.of(context).textTheme.titleSmall),
+          const UrduAwareText('Butun tayyor aralashmadan'),
+          for (final line in additives)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: UrduAwareText(
+                '${line.name.isEmpty ? line.itemCode : line.name}'
+                ' · ${preparationDisplay(line.percent)}%',
+              ),
+            ),
+        ],
         for (final screw
             in (recipe['formulas'] as List? ?? const []).whereType<Map>()) ...[
           const SizedBox(height: 12),

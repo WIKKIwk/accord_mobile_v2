@@ -58,6 +58,9 @@ void main() {
         'preparation_formula': {
           'variant_name': 'Asosiy',
           'variant_code': '950400000003',
+          'additives': [
+            {'item_code': 'ADD-2', 'name': 'Stabilizator', 'percent': '4', 'additive': true},
+          ],
           'formulas': [
             {
               'name': 'A',
@@ -203,7 +206,9 @@ void main() {
       expect(sheetText('Shnek A · 60%'), findsOneWidget);
       expect(sheetText('Polietilen · 100%'), findsOneWidget);
       expect(sheetText('Asosiy seriyo nisbati'), findsOneWidget);
-      expect(sheetText('Qo‘shimcha · tayyor aralashma foizi'), findsOneWidget);
+      expect(sheetText('Qo‘shimcha · shnek aralashmasidan'), findsOneWidget);
+      expect(sheetText('Umumiy qo‘shimchalar'), findsOneWidget);
+      expect(sheetText('Stabilizator · 4%'), findsOneWidget);
       expect(sheetText('Masterbatch · 2%'), findsOneWidget);
       expect(sheetText('Shnek B · 40%'), findsOneWidget);
       expect(sheetText('PE-2 · 100%'), findsOneWidget);
