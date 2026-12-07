@@ -26,7 +26,21 @@ class PreparationFormulaVariantsScreen extends StatefulWidget {
       required this.productTitle,
       required this.materialId,
       required this.materialName,
-      this.customerName});
+      this.customerName})
+      : onChanged = null;
+
+  PreparationFormulaVariantsScreen.material({
+    super.key,
+    required String materialId,
+    required this.materialName,
+    this.onChanged,
+  })  : materialId = materialId.trim().toLowerCase(),
+        orderId = '',
+        orderCode = '',
+        productCode = preparationMaterialRecipeScope(materialId),
+        productTitle = materialName,
+        customerName = null;
+
   final String orderId,
       orderCode,
       productCode,
@@ -34,6 +48,7 @@ class PreparationFormulaVariantsScreen extends StatefulWidget {
       materialId,
       materialName;
   final String? customerName;
+  final VoidCallback? onChanged;
 
   @override
   State<PreparationFormulaVariantsScreen> createState() =>
@@ -48,6 +63,7 @@ class _PreparationFormulaVariantsScreenState
   bool _loading = true, _creating = false, _opening = false, _copying = false;
   bool _removing = false;
   String? _error;
+  bool get _hasOrder => widget.orderId.isNotEmpty;
 
   @override
   void initState() {
@@ -89,7 +105,10 @@ class _PreparationFormulaVariantsScreenState
       variantId: variant.id,
       variantName: variant.name,
       variantCode: variant.code,
+      manageSavedFormula: !_hasOrder,
+      allowAddingFormula: !_hasOrder,
       openEditorOnLoad: edit,
+      onChanged: widget.onChanged,
     ));
     _opening = false;
     if (mounted) await _load();
@@ -110,7 +129,10 @@ class _PreparationFormulaVariantsScreenState
         _variants = [..._variants, variant];
       }
     });
-    if (variant != null) await _open(variant);
+    if (variant != null) {
+      widget.onChanged?.call();
+      await _open(variant);
+    }
   }
 
   Future<void> _reuse() async {
@@ -120,10 +142,12 @@ class _PreparationFormulaVariantsScreenState
     String subtitle(PreparationFormulaCatalogEntry entry) => [
       if (entry.code.isNotEmpty) entry.code,
       entry.materialName,
-      entry.productTitle,
-      if (entry.setName.isNotEmpty && entry.setName != entry.productTitle)
+      if (!entry.materialOnly) entry.productTitle,
+      if (!entry.materialOnly &&
+          entry.setName.isNotEmpty &&
+          entry.setName != entry.productTitle)
         entry.setName,
-      entry.productCode,
+      if (!entry.materialOnly) entry.productCode,
       if (entry.orderCodes.isNotEmpty)
         'Buyurtmalar: ${entry.orderCodes.join(', ')}',
     ].join(' • ');
@@ -147,15 +171,24 @@ class _PreparationFormulaVariantsScreenState
             if (!_sameScope) throw StateError('Akkaunt o‘zgargan');
             try {
               final entries = await (catalogRequest ??=
-                  MobileApi.instance.preparationFormulaCatalog(
-                    productCode: widget.productCode,
-                    materialId: widget.materialId,
-                    orderId: widget.orderId,
-                  ));
+                  (_hasOrder
+                      ? MobileApi.instance.preparationFormulaCatalog(
+                          productCode: widget.productCode,
+                          materialId: widget.materialId,
+                          orderId: widget.orderId,
+                        )
+                      : MobileApi.instance.preparationFormulaCatalog()));
               if (!_sameScope) throw StateError('Akkaunt o‘zgargan');
-              return entries.where((entry) => searchMatches(
-                query, [entry.name, subtitle(entry)],
-              )).skip(offset).take(limit).toList();
+              return entries
+                  .where((entry) =>
+                      (_hasOrder ||
+                          (entry.productCode != widget.productCode &&
+                              entry.materialId.trim().toLowerCase() ==
+                                  widget.materialId)) &&
+                      searchMatches(query, [entry.name, subtitle(entry)]))
+                  .skip(offset)
+                  .take(limit)
+                  .toList();
             } catch (_) {
               catalogRequest = null;
               rethrow;
@@ -176,6 +209,7 @@ class _PreparationFormulaVariantsScreenState
         orderId: widget.orderId,
       );
       if (!mounted || !_sameScope) return;
+      widget.onChanged?.call();
       setState(() {
         _creating = false;
         _copying = false;
@@ -206,11 +240,16 @@ class _PreparationFormulaVariantsScreenState
       builder: (_) => AppActionSheet<String>(
         title: variant.name,
         subtitle: variant.code,
-        actions: const [
-          AppActionSheetAction(title: 'Tahrirlash', icon: Icons.edit_outlined, value: 'edit'),
-          AppActionSheetAction(title: 'O‘chirish', icon: Icons.delete_outline_rounded,
-              value: 'delete', destructive: true),
-          AppActionSheetAction(
+        actions: [
+          const AppActionSheetAction(
+              title: 'Tahrirlash', icon: Icons.edit_outlined, value: 'edit'),
+          if (_hasOrder)
+            const AppActionSheetAction(
+                title: 'O‘chirish',
+                icon: Icons.delete_outline_rounded,
+                value: 'delete',
+                destructive: true),
+          const AppActionSheetAction(
             title: 'Nomini o‘zgartirish',
             icon: Icons.drive_file_rename_outline,
             value: 'rename',
@@ -238,6 +277,7 @@ class _PreparationFormulaVariantsScreenState
         orderId: widget.orderId,
       );
       if (!mounted || !_sameScope || saved == null) return;
+      widget.onChanged?.call();
       setState(() => _variants = [
         for (final entry in _variants)
           if (entry.id == saved.id) saved else entry,
@@ -283,7 +323,9 @@ class _PreparationFormulaVariantsScreenState
   @override
   Widget build(BuildContext context) => AppShell(
         title: 'Shnek formulalar',
-        subtitle: '${widget.materialName} • ${widget.orderCode}',
+        subtitle: _hasOrder
+            ? '${widget.materialName} • ${widget.orderCode}'
+            : widget.materialName,
         nativeTopBar: true,
         contentPadding: EdgeInsets.zero,
         bottom: PreparationDock(primaryFabActions: [
@@ -308,11 +350,12 @@ class _PreparationFormulaVariantsScreenState
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 136),
                   children: [
                     if (_copying || _removing) const LinearProgressIndicator(),
-                    Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: UrduAwareText(
-                            '${widget.orderCode} • ${widget.productTitle}',
-                            style: Theme.of(context).textTheme.titleSmall)),
+                    if (_hasOrder)
+                      Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: UrduAwareText(
+                              '${widget.orderCode} • ${widget.productTitle}',
+                              style: Theme.of(context).textTheme.titleSmall)),
                     if (_error != null)
                       Padding(
                           padding: const EdgeInsets.all(12),

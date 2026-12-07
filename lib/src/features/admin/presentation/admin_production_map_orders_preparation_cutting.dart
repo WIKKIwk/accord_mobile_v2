@@ -629,7 +629,10 @@ extension _PreparationCutting on _PreparationOrdersListState {
     Future<List<PreparationFormulaCatalogEntry>>? catalogRequest;
     String subtitle(PreparationFormulaCatalogEntry entry) => [
           entry.code,
-          entry.setName.isEmpty ? entry.productTitle : entry.setName,
+          if (entry.materialOnly)
+            entry.materialName
+          else
+            entry.setName.isEmpty ? entry.productTitle : entry.setName,
           ...entry.orderCodes,
         ].where((text) => text.isNotEmpty).join(' • ');
 

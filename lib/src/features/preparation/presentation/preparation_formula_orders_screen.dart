@@ -35,8 +35,12 @@ class _PreparationFormulaOrdersScreenState
       AppSession.instance.isLoggedIn && _scope == currentSessionReadScope();
   bool get _saved => _tabs.index == 0;
   late bool _lastTab = widget.initialSaved;
-  List<PreparationFormulaSet> get _sets =>
-      _sameScope ? _library.sets : const [];
+  List<PreparationFormulaSet> get _sets => _sameScope
+      ? _library.sets
+          .where((set) =>
+              !set.productCode.startsWith(preparationMaterialRecipeScopePrefix))
+          .toList()
+      : const [];
   List<PreparationFormulaCatalogEntry> get _recipes =>
       _sameScope ? _library.recipes : const [];
   final _search = TextEditingController();
@@ -223,7 +227,8 @@ class _PreparationFormulaOrdersScreenState
         orderId: '',
         orderCode: '',
         productCode: entry.productCode,
-        productTitle: entry.productTitle,
+        productTitle:
+            entry.materialOnly ? entry.materialName : entry.productTitle,
         materialId: entry.materialId,
         materialName: entry.materialName,
         manageSavedFormula: true,
@@ -250,42 +255,23 @@ class _PreparationFormulaOrdersScreenState
     if (renamed && _sameScope) await _library.afterEdit(saved: true);
   }
 
-  Future<PreparationOrderListRow?> _pickFormulaOrder() {
-    final cursors = <(String, int), String>{};
-    return showModalBottomSheet<PreparationOrderListRow>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      sheetAnimationStyle: kM3PickerSheetAnimation,
-      builder: (sheetContext) => M3AsyncPickerSheet<PreparationOrderListRow>(
-        title: 'Buyurtmani tanlang',
-        hintText: 'Mahsulot yoki buyurtmani qidirish',
-        loadPage: (query, offset, limit) async {
-          if (!_sameScope) return const [];
-          final cursor = cursors[(query, offset)];
-          if (offset > 0 && cursor == null) return const [];
-          final page = await MobileApi.instance.preparationOrders(
-            search: query,
-            limit: limit,
-            cursor: cursor,
-          );
-          final nextKey = (query, offset + page.rows.length);
-          if (page.nextCursor case final next?) {
-            cursors[nextKey] = next;
-          } else {
-            cursors.remove(nextKey);
-          }
-          return page.rows;
-        },
-        itemTitle: (row) => row.title.isEmpty ? row.id : row.title,
-        itemSubtitle: (row) => [
-          row.orderNumber.isEmpty ? row.code : row.orderNumber,
-          row.customerName,
-        ].where((value) => value.isNotEmpty).join(' • '),
-        itemKey: (row) => row.id,
-        onSelected: (row) => Navigator.of(sheetContext).pop(row),
-      ),
+  Future<PreparationResponsibility?> _pickFormulaMaterial() async {
+    final materials =
+        (await MobileApi.instance.preparationSnapshot()).responsibilities;
+    if (!mounted || !_sameScope) return null;
+    if (materials.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Sizga biriktirilgan xomashyo yo‘q.'),
+      ));
+      return null;
+    }
+    if (materials.length == 1) return materials.single;
+    return _pickPreparationItem<PreparationResponsibility>(
+      context,
+      title: 'Xomashyoni tanlang',
+      items: materials,
+      label: (item) => item.materialName,
+      subtitle: (item) => item.materialId,
     );
   }
 
@@ -294,61 +280,27 @@ class _PreparationFormulaOrdersScreenState
     _searchFocus.unfocus();
     setState(() => _busy = true);
     try {
-      final order = await _pickFormulaOrder();
-      if (!mounted || !_sameScope || order == null) return;
-      final api = MobileApi.instance;
-      final snapshot = await api.preparationOrderDetail(order.id);
-      if (!mounted || !_sameScope) return;
-      final productCode = snapshot.maps.single.map.productCode.trim();
-      if (productCode.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Buyurtmaga mahsulot biriktirilmagan.')),
-        );
-        return;
-      }
-      final materials = await api.preparationOrderMaterials(order.id);
-      if (!mounted || !_sameScope) return;
-      if (materials.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Bu buyurtmada sizga biriktirilgan xomashyo yo‘q.'),
-          ),
-        );
-        return;
-      }
-      final material = materials.length == 1
-          ? materials.single
-          : await _pickPreparationItem<PreparationResponsibility>(
-              context,
-              title: 'Xomashyoni tanlang',
-              items: materials,
-              label: (item) => item.materialName,
-              subtitle: (item) => item.materialId,
+      final selected = _materialId;
+      final material = selected == null
+          ? await _pickFormulaMaterial()
+          : PreparationResponsibility(
+              materialId: selected,
+              materialName: _materialOptions()[selected] ?? selected,
             );
       if (!mounted || !_sameScope || material == null) return;
-      final variant = await showPreparationFormulaCreateDialog(
-        context,
-        productCode: productCode,
-        materialId: material.materialId,
-      );
-      if (!mounted || !_sameScope || variant == null) return;
+      var changed = false;
       await Navigator.of(context).push(
-        PreparationOrderFormulaScreen.route(
-          orderId: '',
-          orderCode: '',
-          productCode: productCode,
-          productTitle: order.title.isEmpty ? productCode : order.title,
-          materialId: material.materialId,
-          materialName: material.materialName,
-          manageSavedFormula: true,
-          variantId: variant.id,
-          variantName: variant.name,
-          variantCode: variant.code,
-          allowAddingFormula: true,
-          openEditorOnLoad: true,
+        PreparationOrderFormulaRoute<void>(
+          builder: (_) => PreparationFormulaVariantsScreen.material(
+            materialId: material.materialId,
+            materialName: material.materialName,
+            onChanged: () => changed = true,
+          ),
         ),
       );
-      if (mounted && _sameScope) await _library.afterEdit(saved: _saved);
+      if (changed && mounted && _sameScope) {
+        await _library.afterEdit(saved: _saved);
+      }
     } catch (error) {
       if (mounted && _sameScope) {
         ScaffoldMessenger.of(context)
@@ -487,9 +439,11 @@ class _PreparationFormulaOrdersScreenState
               entry.name,
               entry.code,
               entry.materialName,
-              setNames[entry.productCode] ?? entry.setName,
-              entry.productTitle,
-              entry.productCode,
+              if (!entry.materialOnly) ...[
+                setNames[entry.productCode] ?? entry.setName,
+                entry.productTitle,
+                entry.productCode,
+              ],
               ...entry.orderCodes
             ].join(' ').toLowerCase().contains(query))
           entry,
@@ -510,7 +464,7 @@ class _PreparationFormulaOrdersScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     UrduAwareText(materialName == null
-                        ? 'Barcha buyurtmalarning formulalari: ${entries.length} ta'
+                        ? 'Jami formulalar: ${entries.length} ta'
                         : '$materialName formulalari: ${entries.length} ta'),
                     if (_error != null) ...[
                       Text(_error!),
@@ -537,7 +491,7 @@ class _PreparationFormulaOrdersScreenState
               title: entry.name,
               subtitle: [
                 if (entry.code.isNotEmpty) entry.code,
-                entry.productTitle,
+                if (!entry.materialOnly) entry.productTitle,
                 if (entry.materialName.isNotEmpty) entry.materialName,
                 if (entry.orderCodes.isNotEmpty)
                   'Buyurtmalar: ${entry.orderCodes.join(', ')}',

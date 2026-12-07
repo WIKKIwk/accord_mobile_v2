@@ -318,6 +318,12 @@ class PreparationFormulaVariant {
   final bool sharesComplete;
 }
 
+// The ERP catalog uses a nonempty scope key for both products and materials.
+const preparationMaterialRecipeScopePrefix = '@preparation/material/';
+
+String preparationMaterialRecipeScope(String materialId) =>
+    '$preparationMaterialRecipeScopePrefix${materialId.trim().toLowerCase()}';
+
 class PreparationFormulaCatalogEntry {
   PreparationFormulaCatalogEntry.fromJson(Map<String, dynamic> json)
       : id = json['id'] as String,
@@ -338,6 +344,9 @@ class PreparationFormulaCatalogEntry {
   final int sortAt;
   final List<String> orderCodes;
   final bool canCreate, sharesComplete;
+
+  bool get materialOnly =>
+      productCode == preparationMaterialRecipeScope(materialId);
 }
 
 class PreparationFormulaLine {
