@@ -668,7 +668,26 @@ extension _PreparationCutting on _PreparationOrdersListState {
         itemTitle: (entry) => entry.name,
         itemSubtitle: subtitle,
         itemKey: (entry) => entry.id,
-        onSelected: (entry) => Navigator.of(sheetContext).pop(entry),
+        onSelected: (entry) async {
+          if (!_current || ModalRoute.of(sheetContext)?.isCurrent != true) {
+            return;
+          }
+          FocusScope.of(sheetContext).unfocus();
+          final confirmed = await showM3ConfirmDialog(
+            context: sheetContext,
+            title: 'Bichimni topshirish',
+            message: '«${entry.name}» formulasi bilan bichim ishchilar '
+                'navbatiga qo‘shiladi.',
+            cancelLabel: 'Bekor qilish',
+            confirmLabel: 'Tasdiqlash',
+          );
+          if (confirmed == true &&
+              _current &&
+              sheetContext.mounted &&
+              ModalRoute.of(sheetContext)?.isCurrent == true) {
+            Navigator.of(sheetContext).pop(entry);
+          }
+        },
       ),
     );
   }

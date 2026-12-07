@@ -861,6 +861,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final api = _OrdersApi();
     Map<String, dynamic>? submitted;
+    var submissions = 0;
     api.listResponse = (request) async {
       final query = request.url.queryParameters;
       final more = query.containsKey('cursor');
@@ -955,8 +956,23 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Asosiy'));
       await tester.pumpAndSettle();
+      expect(find.text('Bichimni topshirish'), findsOneWidget);
+      expect(submissions, 0);
+      await tester.tap(find.text('Bekor qilish'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bichimni topshirish'), findsNothing);
+      expect(find.text('Shnek formulasini tanlang'), findsOneWidget);
+      expect(find.text('Asosiy'), findsOneWidget);
+      expect(submissions, 0);
+      await tester.tap(find.text('Aralashma'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('«Aralashma» formulasi'), findsOneWidget);
+      expect(submissions, 0);
+      await tester.tap(find.text('Tasdiqlash'));
+      await tester.pumpAndSettle();
+      expect(submissions, 1);
       expect(submitted, containsPair('material_id', 'cpp'));
-      expect(submitted, containsPair('formula_variant_id', 'fv-cutting'));
+      expect(submitted, containsPair('formula_variant_id', 'fv-mix'));
       expect(submitted, containsPair('micron', 12));
       expect(submitted, containsPair('parent_metres', 33000));
       expect(submitted?['orders'], [
@@ -1046,6 +1062,7 @@ void main() {
         };
         return Future.value(_response({'formulas': [
           recipe,
+          {...recipe, 'id': 'fv-mix', 'name': 'Aralashma'},
           {...recipe, 'id': 'fv-other', 'name': 'Boshqa xomashyo',
             'material_id': 'pe', 'material_name': 'PE'},
           {...recipe, 'id': 'fv-draft', 'name': 'Chala formula',
@@ -1053,6 +1070,7 @@ void main() {
         ]}));
       }
       if (request.url.path.endsWith('/cutting/submit')) {
+        submissions++;
         submitted = jsonDecode(request.body) as Map<String, dynamic>;
         return Future.value(_response({'job': {
           'id': 42, 'revision': 0, 'status': 'pending', 'submitted_at': 1700000000,
