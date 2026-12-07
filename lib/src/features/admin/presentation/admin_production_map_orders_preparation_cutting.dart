@@ -600,30 +600,49 @@ extension _PreparationCutting on _PreparationOrdersListState {
 
   double get _cutDetailsMaxHeight => MediaQuery.sizeOf(context).height * 0.29;
 
-  Widget _cutOrderOutput(CuttingRun run, PreparationOrderListRow row) {
-    final lanes = run.lanes[row.id]!;
-    final output = run.output(row.id);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(_cutOrderLabel(row), style: theme.textTheme.bodySmall),
-          Text(
-            '${_cutNumber(lanes)} ta rulon · ${_cutNumber(row.cuttingWidthMm!)} mm'
-            ' · ${lanes > 1 ? 'har biri ' : ''}${_cutNumber(output / lanes)} m',
-            style: theme.textTheme.labelMedium,
-          ),
-          if (lanes > 1)
-            Text(
-              'Shu bichimda jami: ${_cutNumber(output)} m',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-        ],
-      ),
-    );
+  Map<String, Object?> _cutSubmission(_MicronRun cut) {
+    final run = cut.run;
+    final rows = _rows.where((row) => run.lanes.containsKey(row.id)).toList()
+      ..sort((a, b) => a.id.compareTo(b.id));
+    final plan = <String, Object?>{
+      'material_id': _window!.selectedMaterialId,
+      'micron': cut.micron,
+      'width_mm': run.width,
+      'parent_metres': run.metres,
+      'orders': [
+        for (final row in rows)
+          {'order_id': row.id, 'width_mm': row.cuttingWidthMm,
+            'lanes': run.lanes[row.id], 'metres': run.output(row.id)},
+      ],
+      'variants': [
+        for (final variant in run.variants)
+          {'order_id': variant.orderId, 'width_mm': variant.width,
+            'lanes': variant.lanes, 'metres_per_lane': variant.metres},
+      ],
+    };
+    // A repeat tap or a missing response for the same approved plan must not
+    // append another entry to the team's queue.
+    return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(plan)))}'};
+  }
+
+  Future<void> _submitCut(Map<String, Object?> plan) async {
+    if (!_current || !_cutDataReady || _submittingCutId != null) return;
+    final id = plan['request_id'] as String;
+    if (_submittedCutIds.contains(id)) return;
+    _updateCut(() => _submittingCutId = id);
+    try {
+      await MobileApi.instance.preparationSubmitCutting(plan);
+      if (!_current) return;
+      _updateCut(() => _submittedCutIds.add(id));
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Bichim ishchilar navbatiga topshirildi.')));
+    } catch (error) {
+      if (!_current) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+          error is MobileApiException ? error.message : 'Bichimni topshirib bo‘lmadi.')));
+    } finally {
+      if (_current) _updateCut(() => _submittingCutId = null);
+    }
   }
 
   Widget _cutDetails(_CutMode mode, _MicronRun active, CuttingLimits limits) {
@@ -633,6 +652,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final orderRows = _rows.where((row) => run.lanes.containsKey(row.id));
     final limiting =
         orderRows.where((row) => row.id == run.limitingOrderId).firstOrNull;
+    final plan = _cutSubmission(active);
+    final submissionId = plan['request_id'] as String;
+    final submitted = _submittedCutIds.contains(submissionId);
     final caption = [
       if (mode != _CutMode.manual)
         '${_runIndex + 1}/${_shownCutRuns.length} bichim',
@@ -676,7 +698,10 @@ extension _PreparationCutting on _PreparationOrdersListState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final row in orderRows) _cutOrderOutput(run, row),
+                    for (final row in orderRows)
+                      PreparationCuttingOrderSummary(
+                        label: _cutOrderLabel(row), lanes: run.lanes[row.id]!,
+                        width: row.cuttingWidthMm!, metres: run.output(row.id)),
                     for (final variant in run.variants)
                       _CutDetailLine(
                           'Variant', _variantDescription(run, variant)),
@@ -700,6 +725,13 @@ extension _PreparationCutting on _PreparationOrdersListState {
                         ),
                       ),
                     if (canFill) _fillCutWidthButton(active.micron, limits),
+                    FilledButton(
+                      key: const ValueKey('preparation-cut-submit'),
+                      onPressed: submitted || _submittingCutId != null
+                          ? null : () => unawaited(_submitCut(plan)),
+                      child: Text(submitted ? 'Topshirildi'
+                          : _submittingCutId == submissionId ? 'Topshirilmoqda…' : 'Topshirish'),
+                    ),
                   ],
                 ),
               ),
@@ -774,12 +806,4 @@ class _CutDetailLine extends StatelessWidget {
 String _cutOrderLabel(PreparationOrderListRow row) =>
     [row.code, row.title].where((part) => part.isNotEmpty).join(' · ');
 
-final _cutThousands = RegExp(r'\B(?=(?:\d{3})+$)');
-
-String _cutNumber(num value) {
-  final parts = formatQuantity(value.toDouble(),
-          decimalPlaces: 3, trimTrailingZeros: true)
-      .split('.');
-  parts[0] = parts[0].replaceAll(_cutThousands, '\u202f');
-  return parts.join('.');
-}
+String _cutNumber(num value) => preparationCuttingNumber(value);

@@ -860,6 +860,7 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final api = _OrdersApi();
+    Map<String, dynamic>? submitted;
     api.listResponse = (request) async {
       final query = request.url.queryParameters;
       final more = query.containsKey('cursor');
@@ -938,6 +939,18 @@ void main() {
       expect(find.text('Shu bichimda jami: 66\u202f000 m'), findsOneWidget);
       expect(find.textContaining('Master product 1 buyurtmasining qolgan'), findsOneWidget);
       expect(find.byTooltip('Keyingi bichim'), findsNothing);
+      final submit = find.byKey(const ValueKey('preparation-cut-submit'));
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(submitted, containsPair('material_id', 'cpp'));
+      expect(submitted, containsPair('micron', 12));
+      expect(submitted, containsPair('parent_metres', 33000));
+      expect(submitted?['orders'], [
+        {'order_id': 'zakaz-1', 'width_mm': 795, 'lanes': 2, 'metres': 66000},
+        {'order_id': 'zakaz-2', 'width_mm': 900, 'lanes': 1, 'metres': 33000},
+      ]);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
       await tester.tap(find.byTooltip('Tafsilotlarni yig‘ish'));
       await tester.pumpAndSettle();
       expect(details, findsNothing);
@@ -1006,6 +1019,18 @@ void main() {
       expect(api.detailReads, isEmpty);
       await api.close(tester);
     }, () => MockClient((request) {
+      if (request.url.path.endsWith('/cutting/submit')) {
+        submitted = jsonDecode(request.body) as Map<String, dynamic>;
+        return Future.value(_response({'job': {
+          'id': 42, 'revision': 0, 'status': 'pending', 'submitted_at': 1700000000,
+          'reported_remainder_m': 0,
+          'plan': {
+            ...submitted!, 'material_name': 'CPP', 'extra_width_mm': 0,
+            'orders': [for (final order in submitted!['orders'] as List)
+              {...order as Map, 'code': '', 'title': 'Master product'}],
+          },
+        }}));
+      }
       if (request.url.path.endsWith('/apparatus-settings')) {
         return Future.value(_response({'ok': true, 'settings': {
           'mouth_width_min_m': 2.4, 'mouth_width_max_m': 2.52, 'width_rules': [],

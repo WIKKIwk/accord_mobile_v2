@@ -40,6 +40,8 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
   List<_MicronRun> _variantCutRuns = [];
   bool _variantCutApproved = false;
   bool _cutComputing = false;
+  final _submittedCutIds = <String>{};
+  String? _submittingCutId;
 
   void _updateCut(VoidCallback change) => setState(change);
   int _generation = 0;

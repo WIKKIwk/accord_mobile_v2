@@ -1,0 +1,102 @@
+class PreparationCuttingJob {
+  PreparationCuttingJob.fromJson(Map<String, dynamic> json)
+      : id = json['id'] as int,
+        revision = json['revision'] as int,
+        status = json['status'] as String,
+        workerId = json['worker_id'] as String?,
+        submittedAt = _readDate(json['submitted_at'])!,
+        startedAt = _readDate(json['started_at']),
+        completedAt = _readDate(json['completed_at']),
+        reportedRemainder = (json['reported_remainder_m'] as num).toDouble(),
+        plan = PreparationCuttingPlan.fromJson(_object(json['plan'])),
+        completion = json['completion'] == null
+            ? null
+            : PreparationCuttingCompletion.fromJson(
+                _object(json['completion']));
+
+  final int id, revision;
+  final String status;
+  final String? workerId;
+  final DateTime submittedAt;
+  final DateTime? startedAt, completedAt;
+  final double reportedRemainder;
+  final PreparationCuttingPlan plan;
+  final PreparationCuttingCompletion? completion;
+}
+
+class PreparationCuttingPlan {
+  PreparationCuttingPlan.fromJson(Map<String, dynamic> json)
+      : material = json['material_name'] as String,
+        micron = json['micron'] as int,
+        width = (json['width_mm'] as num).toDouble(),
+        parentMetres = (json['parent_metres'] as num).toDouble(),
+        extraWidth = (json['extra_width_mm'] as num).toDouble(),
+        orders = _objects(json['orders'])
+            .map(PreparationCuttingOrder.fromJson)
+            .toList(growable: false),
+        variants = _objects(json['variants'])
+            .map(PreparationCuttingVariant.fromJson)
+            .toList(growable: false);
+
+  final String material;
+  final int micron;
+  final double width, parentMetres, extraWidth;
+  final List<PreparationCuttingOrder> orders;
+  final List<PreparationCuttingVariant> variants;
+}
+
+class PreparationCuttingOrder {
+  PreparationCuttingOrder.fromJson(Map<String, dynamic> json)
+      : id = json['order_id'] as String,
+        code = json['code'] as String,
+        title = json['title'] as String,
+        lanes = json['lanes'] as int,
+        width = (json['width_mm'] as num).toDouble(),
+        metres = (json['metres'] as num).toDouble();
+
+  final String id, code, title;
+  final int lanes;
+  final double width, metres;
+
+  String get label =>
+      [code, title].where((text) => text.isNotEmpty).join(' · ');
+}
+
+class PreparationCuttingVariant {
+  PreparationCuttingVariant.fromJson(Map<String, dynamic> json)
+      : orderId = json['order_id'] as String?,
+        lanes = json['lanes'] as int,
+        width = (json['width_mm'] as num).toDouble(),
+        metresPerLane = (json['metres_per_lane'] as num).toDouble();
+
+  final String? orderId;
+  final int lanes;
+  final double width, metresPerLane;
+}
+
+class PreparationCuttingCompletion {
+  PreparationCuttingCompletion.fromJson(Map<String, dynamic> json)
+      : remainder = (json['remainder_m'] as num).toDouble(),
+        note = json['note'] as String,
+        rolls = _objects(json['rolls'])
+            .map((roll) => (
+                  orderId: roll['order_id'] as String?,
+                  variantIndex: roll['variant_index'] as int?,
+                  metres: (roll['metres'] as num).toDouble(),
+                ))
+            .toList(growable: false);
+
+  final double remainder;
+  final String note;
+  final List<({String? orderId, int? variantIndex, double metres})> rolls;
+}
+
+Map<String, dynamic> _object(Object? value) =>
+    Map<String, dynamic>.from(value as Map);
+
+Iterable<Map<String, dynamic>> _objects(Object? value) =>
+    (value as List).map(_object);
+
+DateTime? _readDate(Object? value) => value == null
+    ? null
+    : DateTime.fromMillisecondsSinceEpoch((value as int) * 1000, isUtc: true);
