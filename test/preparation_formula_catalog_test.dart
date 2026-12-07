@@ -266,9 +266,9 @@ void main() {
     var snapshotReads = 0;
     const scope = '@preparation/material/mat-b';
     const additives = [
-      ('C2', 'Qo‘shimcha A', '2', '20'),
-      ('C3', 'Qo‘shimcha B', '1', '10'),
-      ('C4', 'Qo‘shimcha C', '4', '40'),
+      ('C2', 'Qo‘shimcha A', '2'),
+      ('C3', 'Qo‘shimcha B', '1'),
+      ('C4', 'Qo‘shimcha C', '4'),
     ];
     final screwA = {
       ...part('A'),
@@ -278,7 +278,7 @@ void main() {
       ],
     };
     final savedAdditives = [
-      for (final (code, name, percent, _) in additives)
+      for (final (code, name, percent) in additives)
         {
           'item_code': code,
           'name': name,
@@ -376,10 +376,10 @@ void main() {
       expect(cancelRect.right, lessThan(saveRect.left));
       expect(tester.widget<FilledButton>(saveAdditives).onPressed, isNull);
       expect(find.text('1-qo‘shimchada seriyo tanlanmagan'), findsNothing);
-      final kg = find.byKey(const ValueKey('preparation-formula-mixture-kg'));
-      expect(kg, findsNothing);
+      final kgInput = find.widgetWithText(TextField, 'Tayyor aralashma (kg)');
+      expect(kgInput, findsNothing);
 
-      for (final (index, (_, name, percent, _)) in additives.indexed) {
+      for (final (index, (_, name, percent)) in additives.indexed) {
         if (index > 0) {
           final add = find.byKey(const ValueKey('preparation-formula-add-additive'));
           await show(add);
@@ -399,12 +399,9 @@ void main() {
         await tester.enterText(input, percent);
         await tester.pump();
       }
-      await show(kg);
-      await tester.enterText(kg, '1000');
-      await tester.pump();
-      expect(find.text('Shneklarga qoladi · 930 kg'), findsOneWidget);
-      for (final (_, name, percent, kg) in additives) {
-        expect(find.text('$name · $percent% · $kg kg'), findsOneWidget);
+      expect(kgInput, findsNothing);
+      for (final (_, name, percent) in additives) {
+        expect(find.text('$name · $percent%'), findsOneWidget);
       }
       await show(saveAdditives);
       await tester.tap(saveAdditives);
@@ -417,9 +414,10 @@ void main() {
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(compositionSaved, isTrue);
-      final shnekMass = find.text('Shnek A · 930 kg');
-      await show(shnekMass, delta: -200);
-      expect(shnekMass, findsOneWidget);
+      final savedPercentage = find.text('Qo‘shimcha A · 2%');
+      await show(savedPercentage, delta: -200);
+      expect(savedPercentage, findsOneWidget);
+      expect(kgInput, findsNothing);
       Navigator.of(tester.element(screen)).pop();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('preparation-catalog-formula-v4')), findsOneWidget);
@@ -446,7 +444,7 @@ void main() {
             'warehouses': [],
             'materials': [
               {'item_code': 'C1', 'name': 'Seriya', 'balances': []},
-              for (final (code, name, _, _) in additives)
+              for (final (code, name, _) in additives)
                 {'item_code': code, 'name': name, 'balances': []},
             ],
             'orders': [],
@@ -471,7 +469,7 @@ void main() {
           });
           expect(jsonDecode(request.body), {
             'additives': [
-              for (final (code, _, percent, _) in additives)
+              for (final (code, _, percent) in additives)
                 {'item_code': code, 'percent': '$percent.000000', 'additive': true},
             ],
           });

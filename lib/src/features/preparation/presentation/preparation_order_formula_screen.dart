@@ -198,7 +198,6 @@ class _PreparationOrderFormulaScreenState
   bool _initialEditorOpened = false;
   bool _openingReceipt = false;
   final List<_FormulaRow> _rows = [];
-  final _mixtureKg = TextEditingController();
   List<PreparationFormulaLine> _recipeAdditives = const [];
   List<_FormulaRow>? _additiveDraft;
   List<_FormulaRow> get _baseRows =>
@@ -217,7 +216,6 @@ class _PreparationOrderFormulaScreenState
     for (final row in [..._rows, ...?_additiveDraft]) {
       row.dispose();
     }
-    _mixtureKg.dispose();
     super.dispose();
   }
 
@@ -251,7 +249,6 @@ class _PreparationOrderFormulaScreenState
         _recipeKey = details.recipeKey;
         _recipeAdditives = details.additives;
         _estimatedMaterialKg = estimatedKg;
-        _mixtureKg.text = estimatedKg == null ? '' : preparationDisplay(estimatedKg);
       });
       if (!_initialEditorOpened &&
           (widget.initialFormulaName != null || widget.openEditorOnLoad)) {
@@ -610,31 +607,24 @@ class _PreparationOrderFormulaScreenState
     }
   }
 
-  ({String baseKg, List<String> additiveKg, Map<String, String> screwKg})?
-      _recipeMasses(List<PreparationFormulaLine> additives) {
-    if (additives.isEmpty || _mixtureKg.text.trim().isEmpty) return null;
+  Map<String, String>? get _estimatedScrewMasses {
+    final kg = _estimatedMaterialKg;
+    if (_recipeAdditives.isEmpty || kg == null) return null;
     try {
-      return preparationRecipeMasses(_mixtureKg.text, additives, _formulas);
+      return preparationRecipeMasses(kg, _recipeAdditives, _formulas).screwKg;
     } on FormatException {
       return null;
     }
   }
 
-  Widget _buildAdditiveCard(
-    BuildContext context, {
-    ({String baseKg, List<String> additiveKg, Map<String, String> screwKg})?
-        savedMasses,
-  }) {
+  Widget _buildAdditiveCard(BuildContext context) {
     final draft = _additiveDraft;
     final error = draft == null ? null : _additiveError(draft);
     final additives = draft == null
         ? _recipeAdditives
         : (error == null ? _linesFor(draft) : const <PreparationFormulaLine>[]);
-    final masses = draft == null ? savedMasses : _recipeMasses(additives);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final showMixture = additives.isNotEmpty ||
-        (draft?.any((row) => row.material != null) ?? false);
     const buttonShape = StadiumBorder();
 
     return Card(
@@ -717,39 +707,16 @@ class _PreparationOrderFormulaScreenState
                 _FormulaEditorError(message: error),
               ],
             ],
-            if (showMixture) ...[
-              const SizedBox(height: 16),
-              TextField(
-                key: const ValueKey('preparation-formula-mixture-kg'),
-                controller: _mixtureKg,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: localizeUrduUiText('Tayyor aralashma (kg)'),
-                  errorText: error == null && _mixtureKg.text.trim().isNotEmpty &&
-                          additives.isNotEmpty && masses == null
-                      ? localizeUrduUiText('Massani kg da to‘g‘ri kiriting')
-                      : null,
-                ),
-              ),
-              for (final (index, line) in additives.indexed)
+            if (additives.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final line in additives)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: UrduAwareText(
                     '${line.name.isEmpty ? line.itemCode : line.name}'
-                    ' · ${preparationDisplay(line.percent)}%'
-                    '${masses == null ? '' : ' · ${preparationDisplay(masses.additiveKg[index])} kg'}',
+                    ' · ${preparationDisplay(line.percent)}%',
                   ),
                 ),
-              if (masses != null) ...[
-                const Divider(),
-                UrduAwareText(
-                  'Shneklarga qoladi · ${preparationDisplay(masses.baseKg)} kg',
-                  style: theme.textTheme.titleSmall,
-                ),
-                for (final entry in masses.screwKg.entries)
-                  UrduAwareText('Shnek ${entry.key} · ${preparationDisplay(entry.value)} kg'),
-              ],
             ],
             if (draft != null) ...[
               const SizedBox(height: 16),
@@ -866,7 +833,7 @@ class _PreparationOrderFormulaScreenState
       formula: formula,
       materialName: widget.materialName,
       estimatedMaterialKg: _recipeAdditives.isEmpty ? _estimatedMaterialKg : null,
-      screwMassKg: _recipeMasses(_recipeAdditives)?.screwKg[formula.name],
+      screwMassKg: _estimatedScrewMasses?[formula.name],
       sharesComplete: preparationFormulaSharesComplete(_formulas),
     );
     if (!mounted) return;
@@ -885,7 +852,7 @@ class _PreparationOrderFormulaScreenState
     final scheme = theme.colorScheme;
     final baseRows = _baseRows;
     final additiveRows = _additiveRows;
-    final savedMasses = _recipeMasses(_recipeAdditives);
+    final estimatedScrewMasses = _estimatedScrewMasses;
     final customer = widget.customerName?.trim() ?? '';
     final subtitle = customer.isEmpty
         ? widget.productTitle
@@ -1009,7 +976,7 @@ class _PreparationOrderFormulaScreenState
                   ),
                   if (widget.variantId.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    _buildAdditiveCard(context, savedMasses: savedMasses),
+                    _buildAdditiveCard(context),
                   ],
                   if (_editing) ...[
                     const SizedBox(height: 12),
@@ -1200,7 +1167,7 @@ class _PreparationOrderFormulaScreenState
                       _SavedFormulaCard(
                         formula: _formulas[f],
                         estimatedMaterialKg: _recipeAdditives.isEmpty ? _estimatedMaterialKg : null,
-                        screwMassKg: savedMasses?.screwKg[_formulas[f].name],
+                        screwMassKg: estimatedScrewMasses?[_formulas[f].name],
                         sharesComplete: preparationFormulaSharesComplete(_formulas),
                         deleting: _deleting,
                         onView: () => _viewFormula(_formulas[f]),
