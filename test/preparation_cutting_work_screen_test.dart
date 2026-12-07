@@ -81,9 +81,17 @@ void main() {
             'code': '055',
             'title': 'Buyurtma',
             'lanes': 2,
-            'width_mm': 1245,
+            'width_mm': 1000,
             'metres': 20000
-          }
+          },
+          {
+            'order_id': 'zakaz-56',
+            'code': '056',
+            'title': 'Ikkinchi buyurtma',
+            'lanes': 1,
+            'width_mm': 490,
+            'metres': 10000,
+          },
         ],
         'variants': [],
       },
@@ -94,7 +102,6 @@ void main() {
       'plan': {
         ...job['plan'] as Map,
         'material_name': 'PET',
-        'preparation_formula': null,
       },
     };
 
@@ -136,10 +143,10 @@ void main() {
       final nextRow = find.byKey(const ValueKey('preparation-cut-job-26'));
       expect(find.descendant(of: nextRow, matching: find.text('2')),
           findsOneWidget);
-      expect(find.textContaining('Formula kerak'), findsOneWidget);
       await tester.tap(nextRow);
       await tester.pumpAndSettle();
-      expect(find.text('Shnek formulasi'), findsNothing);
+      expect(find.text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
+          findsOneWidget);
       expect(
           tester
               .widget<FilledButton>(
@@ -161,6 +168,16 @@ void main() {
       expect(sheetText('Kadrlar eni 2\u202f490 mm + qo‘shimcha 10 mm'),
           findsOneWidget);
       expect(sheetText('2\u202f510 mm'), findsNothing);
+      expect(sheetText('055 · Buyurtma'), findsOneWidget);
+      expect(sheetText('056 · Ikkinchi buyurtma'), findsOneWidget);
+      expect(sheetText('Rulon soni'), findsNWidgets(2));
+      expect(sheetText('Rulon eni'), findsNWidgets(2));
+      expect(sheetText('Har bir rulon'), findsNWidgets(2));
+      expect(sheetText('2 ta'), findsOneWidget);
+      expect(sheetText('1\u202f000 mm'), findsOneWidget);
+      expect(sheetText('490 mm'), findsOneWidget);
+      expect(sheetText('10\u202f000 m'), findsNWidgets(3));
+      expect(sheetText('Jami metraj · 20\u202f000 m'), findsOneWidget);
       expect(
           find.byWidgetPredicate((widget) =>
               widget is AppInfoRow &&
@@ -205,9 +222,11 @@ void main() {
       ]);
       expect(commands.last['remainder_m'], 0);
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
+      (nextJob['plan'] as Map).remove('preparation_formula');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       // The remaining pending job cannot start even at the head of the queue.
+      expect(find.textContaining('Formula kerak'), findsOneWidget);
       await tester.tap(nextRow);
       await tester.pumpAndSettle();
       expect(sheetText('Shnek formulasi biriktirilmagan.'), findsOneWidget);

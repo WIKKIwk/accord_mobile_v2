@@ -18,30 +18,67 @@ class PreparationCuttingOrderSummary extends StatelessWidget {
     required this.lanes,
     required this.width,
     required this.metres,
+    this.detailed = false,
   });
 
   final String label;
   final int lanes;
   final double width, metres;
+  final bool detailed;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final n = preparationCuttingNumber;
+    final metresPerRoll = '${n(metres / lanes)} m';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: theme.textTheme.bodySmall),
-          Text(
-              '${n(lanes)} ta rulon · ${n(width)} mm'
-              ' · ${lanes > 1 ? 'har biri ' : ''}${n(metres / lanes)} m',
-              style: theme.textTheme.labelMedium),
-          if (lanes > 1)
-            Text('Shu bichimda jami: ${n(metres)} m',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(label,
+              style: detailed
+                  ? theme.textTheme.titleSmall
+                  : theme.textTheme.bodySmall),
+          if (detailed) ...[
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (caption, value) in [
+                  ('Rulon soni', '${n(lanes)} ta'),
+                  ('Rulon eni', '${n(width)} mm'),
+                  ('Har bir rulon', metresPerRoll),
+                ])
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(caption, style: theme.textTheme.bodySmall),
+                          Text(value, style: theme.textTheme.labelLarge),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ] else
+            Text(
+                '${n(lanes)} ta rulon · ${n(width)} mm'
+                ' · ${lanes > 1 ? 'har biri ' : ''}$metresPerRoll',
+                style: theme.textTheme.labelMedium),
+          if (lanes > 1) ...[
+            if (detailed) const SizedBox(height: 4),
+            Text(
+              detailed
+                  ? 'Jami metraj · ${n(metres)} m'
+                  : 'Shu bichimda jami: ${n(metres)} m',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
         ],
       ),
     );

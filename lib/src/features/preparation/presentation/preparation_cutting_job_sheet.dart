@@ -124,14 +124,17 @@ class _PreparationCuttingJobSheetState
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Buyurtmalar', style: theme.textTheme.titleSmall),
+                      Text('Buyurtmalar', style: theme.textTheme.titleMedium),
                       const SizedBox(height: 4),
-                      for (final order in plan.orders)
+                      for (final (index, order) in plan.orders.indexed) ...[
+                        if (index > 0) const Divider(height: 12),
                         PreparationCuttingOrderSummary(
                             label: order.label,
                             lanes: order.lanes,
                             width: order.width,
-                            metres: order.metres),
+                            metres: order.metres,
+                            detailed: true),
+                      ],
                       if (plan.variants.isNotEmpty) ...[
                         const Divider(height: 16),
                         Text('Variantlar', style: theme.textTheme.titleSmall),
@@ -146,6 +149,7 @@ class _PreparationCuttingJobSheetState
                         ),
                     ]),
               ),
+              const SizedBox(height: 8),
               if (completion != null) ...[
                 const SizedBox(height: 12),
                 Text('Amalda ishlab chiqarilgan rulonlar',
@@ -166,7 +170,10 @@ class _PreparationCuttingJobSheetState
                 if (completion.note.isNotEmpty) Text(completion.note),
               ] else ...[
                 if (formula == null)
-                  const Text('Shnek formulasi biriktirilmagan.'),
+                  const Text('Shnek formulasi biriktirilmagan.')
+                else if (_job.status == 'pending' && !widget.canStart)
+                  const Text(
+                      'Navbat boshidagi bichim tugagach boshlash mumkin.'),
                 if (_job.reportedRemainder > 0)
                   Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
                 if (_job.status == 'pending')
