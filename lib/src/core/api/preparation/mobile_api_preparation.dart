@@ -143,11 +143,22 @@ extension MobileApiPreparation on MobileApi {
     String path, {
     Map<String, Object?>? settings,
     String method = 'PUT',
+    bool worker = false,
   }) async {
-    final key = _preparationStorageKey();
+    String sessionKey() {
+      if (!worker) return _preparationStorageKey();
+      final session = AppSession.instance;
+      if (!session.isLoggedIn || session.profile?.role != UserRole.tayyorlovIshchisi) {
+        throw const MobileApiException(
+            code: 'forbidden', message: 'Tayyorlov ishchisi huquqi kerak');
+      }
+      return currentSessionReadScope();
+    }
+
+    final key = sessionKey();
     final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/$path');
     final response = await _sendAuthorized(() {
-      if (_preparationStorageKey() != key) {
+      if (sessionKey() != key) {
         throw StateError('Akkaunt o‘zgargan');
       }
       final headers = _headers(requireToken());
@@ -160,7 +171,7 @@ extension MobileApiPreparation on MobileApi {
         _ => _put(uri, headers: headers, body: body),
       };
     });
-    if (_preparationStorageKey() != key) throw StateError('Akkaunt o‘zgargan');
+    if (sessionKey() != key) throw StateError('Akkaunt o‘zgargan');
     return _preparationResponse(response);
   }
 

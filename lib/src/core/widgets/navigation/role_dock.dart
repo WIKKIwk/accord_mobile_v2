@@ -44,6 +44,7 @@ class RoleDock extends StatelessWidget {
     this.primaryVisible = false,
     this.primaryAction,
     this.onChatTap,
+    this.showChat = true,
     this.compact = true,
     this.tightToEdges = true,
   });
@@ -54,6 +55,7 @@ class RoleDock extends StatelessWidget {
   final bool primaryVisible;
   final Widget? primaryAction;
   final VoidCallback? onChatTap;
+  final bool showChat;
   final bool compact;
   final bool tightToEdges;
 
@@ -64,7 +66,7 @@ class RoleDock extends StatelessWidget {
       builder: (context, _) {
         final allDestinations = [
           ...destinations,
-          RoleDockDestination(
+          if (showChat) RoleDockDestination(
             id: 'shared-chat',
             label: 'Chat',
             icon: Icons.chat_bubble_outline_rounded,
@@ -80,7 +82,7 @@ class RoleDock extends StatelessWidget {
           ),
         ];
         final isChatRoute =
-            ModalRoute.of(context)?.settings.name == AppRoutes.chat;
+            showChat && ModalRoute.of(context)?.settings.name == AppRoutes.chat;
         final effectiveSelectionVisible = selectionVisible || isChatRoute;
         final effectiveSelectedIndex =
             isChatRoute ? allDestinations.length - 1 : selectedIndex;

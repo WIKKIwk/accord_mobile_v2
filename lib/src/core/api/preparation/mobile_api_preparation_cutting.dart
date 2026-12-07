@@ -12,14 +12,16 @@ extension MobileApiPreparationCutting on MobileApi {
   }
 
   Future<List<PreparationCuttingJob>> preparationCuttingQueue() async {
-    final response = await _preparationSettingsRequest('cutting/queue');
+    final response =
+        await _preparationSettingsRequest('cutting/queue', worker: true);
     return _preparationCuttingJobs(response);
   }
 
   Future<({String date, List<PreparationCuttingJob> jobs})>
       preparationCuttingDaily({String? date}) async {
     final query = date == null ? '' : '?date=${Uri.encodeQueryComponent(date)}';
-    final response = await _preparationSettingsRequest('cutting/daily$query');
+    final response =
+        await _preparationSettingsRequest('cutting/daily$query', worker: true);
     return (
       date: response['date'] as String,
       jobs: _preparationCuttingJobs(response)
@@ -32,6 +34,7 @@ extension MobileApiPreparationCutting on MobileApi {
       'cutting/queue/$jobId/action',
       method: 'POST',
       settings: command,
+      worker: true,
     );
     return _preparationCuttingJob(response);
   }

@@ -193,7 +193,8 @@ class _ProfileScreenState extends State<ProfileScreen>
             _ProfileShellKind.rawMaterialSplit => const RawMaterialSplitDrawer(profile:true),
             _ProfileShellKind.metalayzer => const MetalayzerDrawer(profile:true),
             _ProfileShellKind.waste => const WasteDrawer(activeTab: WasteDockTab.profile),
-            _ProfileShellKind.admin || _ProfileShellKind.none => null,
+            _ProfileShellKind.admin || _ProfileShellKind.none ||
+            _ProfileShellKind.preparationWorker => null,
           },
           bottom: switch (shellKind) {
             _ProfileShellKind.supplier => const SupplierDock(
@@ -220,6 +221,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                 activeTab: BoyoqchiDockTab.profile,
               ),
             _ProfileShellKind.preparation => const PreparationDock(profile:true),
+            _ProfileShellKind.preparationWorker => const PreparationWorkerDock(
+                tab: PreparationWorkerTab.profile),
             _ProfileShellKind.rawMaterialSplit => const RawMaterialSplitDock(profile:true),
             _ProfileShellKind.metalayzer => const MetalayzerDock(profile:true),
             _ProfileShellKind.waste => const WasteDock(activeTab: WasteDockTab.profile),

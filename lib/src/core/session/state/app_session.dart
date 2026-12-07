@@ -47,7 +47,7 @@ class AppSession {
     }
     final profile = this.profile!;
     if (profile.role == UserRole.tayyorlovIshchisi) {
-      return '/profile';
+      return '/preparation-worker-queue';
     }
     if (profile.role == UserRole.chiqindiQabulchi &&
         profile.hasCapability('waste.receive')) {

@@ -1,0 +1,160 @@
+import 'dart:convert';
+
+import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
+import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
+import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  testWidgets(
+      'worker completes the claimed cut and daily work shows actual rolls',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(430, 980));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    SharedPreferences.setMockInitialValues({});
+    await TestModeController.instance.setEnabled(false);
+    final session = AppSession.instance
+      ..token = 'cut-worker-token'
+      ..profile = const SessionProfile(
+        role: UserRole.tayyorlovIshchisi,
+        ref: 'cut-worker',
+        displayName: 'Ishchi',
+          legalName: 'Ishchi',
+        phone: '',
+        avatarUrl: '',
+      );
+    addTearDown(() {
+      session.token = null;
+      session.profile = null;
+    });
+    expect(session.homeRoute, AppRoutes.preparationWorkerQueue);
+    expect(AppRouter.canOpenRoute(AppRoutes.apparatusQueue), isFalse);
+    expect(AppRouter.canOpenRoute(AppRoutes.preparationWorkerDaily), isTrue);
+
+    final commands = <Map<String, dynamic>>[];
+    final job = <String, dynamic>{
+      'id': 25,
+      'revision': 0,
+      'status': 'pending',
+      'submitted_at': 1700000000,
+      'reported_remainder_m': 0,
+      'plan': {
+        'material_name': 'CPP',
+        'micron': 30,
+        'width_mm': 2250,
+        'parent_metres': 10000,
+        'extra_width_mm': 0,
+        'orders': [
+          {
+            'order_id': 'zakaz-55',
+            'code': '055',
+            'title': 'Buyurtma',
+            'lanes': 2,
+            'width_mm': 1125,
+            'metres': 20000
+          }
+        ],
+        'variants': [],
+      },
+    };
+
+    Future<void> press(String text) async {
+      final target = find.text(text).last;
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        onGenerateRoute: AppRouter.onGenerateRoute,
+        home: const PreparationCuttingWorkScreen(),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Chat'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('preparation-cut-job-25')));
+      await tester.pumpAndSettle();
+      await press('Boshlash');
+      await press('Pauza');
+      await press('Astatka topshirish');
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Astatka'), '120');
+      await press('Topshirish');
+      await press('Davom ettirish');
+      await press('Tugatish');
+      await press('Rulon qo‘shish');
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Rulon metraji'), '9150');
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Yakuniy astatka'), '0');
+      await press('Tugatish');
+
+      expect(commands.map((command) => command['action']),
+          ['start', 'pause', 'remainder', 'resume', 'complete']);
+      expect(commands.last['rolls'], [
+        {'order_id': 'zakaz-55', 'metres': 9150}
+      ]);
+      expect(commands.last['remainder_m'], 0);
+      expect(find.text('Jami astatka: 120 m'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await press('Kunlik ish');
+      expect(find.text('1 ta rulon · 9\u202f150 m'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    },
+        () => MockClient((request) async {
+              final path = request.url.path;
+              final Object data;
+              if (path.endsWith('/cutting/queue')) {
+                data = {
+                  'jobs': [if (job['status'] != 'completed') job]
+                };
+              } else if (path.endsWith('/cutting/daily')) {
+                data = {
+                  'date': '2026-12-07',
+                  'jobs': [if (job['status'] == 'completed') job]
+                };
+              } else if (path.endsWith('/cutting/queue/25/action')) {
+                final command =
+                    jsonDecode(request.body) as Map<String, dynamic>;
+                expect(command['revision'], job['revision']);
+                commands.add(command);
+                job['revision'] = (job['revision'] as int) + 1;
+                switch (command['action']) {
+                  case 'start' || 'resume':
+                    job['worker_id'] = 'cut-worker';
+                    job['status'] = 'in_progress';
+                  case 'pause':
+                    job['status'] = 'paused';
+                  case 'remainder':
+                    job['reported_remainder_m'] = command['remainder_m'];
+                  case 'complete':
+                    job['status'] = 'completed';
+                    job['completion'] = command;
+                }
+                data = {'job': job};
+              } else {
+                throw StateError('Unexpected request: $path');
+              }
+              return http.Response(jsonEncode(data), 200,
+                  headers: {'content-type': 'application/json; charset=utf-8'});
+            }));
+  });
+}

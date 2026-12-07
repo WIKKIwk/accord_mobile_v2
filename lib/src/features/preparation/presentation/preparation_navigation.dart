@@ -11,6 +11,42 @@ import '../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 
+enum PreparationWorkerTab { queue, daily, profile }
+
+class PreparationWorkerDock extends StatelessWidget {
+  const PreparationWorkerDock({super.key, required this.tab});
+
+  final PreparationWorkerTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    const entries = [
+      (AppRoutes.preparationWorkerQueue, 'Navbat', Icons.format_list_numbered_rounded),
+      (AppRoutes.preparationWorkerDaily, 'Kunlik ish', Icons.today_outlined),
+      (AppRoutes.profile, 'Profil', Icons.person_outline),
+    ];
+    return RoleDock(
+      compact: true,
+      tightToEdges: true,
+      showChat: false,
+      selectionVisible: true,
+      selectedIndex: tab.index,
+      destinations: [
+        for (final (i, entry) in entries.indexed)
+          RoleDockDestination(
+            id: entry.$1,
+            routeName: entry.$1,
+            label: entry.$2,
+            icon: entry.$3,
+            selectedIcon: entry.$3,
+            active: tab.index == i,
+            onTap: () => AppRootNavigation.replaceRootRoute(context, entry.$1),
+          ),
+      ],
+    );
+  }
+}
+
 class PreparationDock extends StatelessWidget {
   const PreparationDock({
     super.key,

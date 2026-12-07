@@ -1,0 +1,382 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart' show sha256;
+import 'package:flutter/material.dart';
+
+import '../../../core/api/mobile_api.dart';
+import '../../../core/session/session_read_scope.dart';
+import '../../../core/session/state/app_session.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/widgets/lists/lists.dart';
+import '../models/preparation_cutting_work.dart';
+import 'widgets/preparation_cutting_order_summary.dart';
+
+String cuttingJobTitle(PreparationCuttingJob job) =>
+    '${job.plan.material} · ${job.plan.micron} µm · ${preparationCuttingNumber(job.plan.width)} mm';
+
+String cuttingWorkError(Object error) => error is MobileApiException
+    ? error.message
+    : 'Ma’lumotni olib bo‘lmadi. Qayta urinib ko‘ring.';
+
+class PreparationCuttingJobSheet extends StatefulWidget {
+  const PreparationCuttingJobSheet({
+    super.key,
+    required this.job,
+    required this.canStart,
+    required this.onChanged,
+  });
+
+  final PreparationCuttingJob job;
+  final bool canStart;
+  final Future<void> Function() onChanged;
+
+  @override
+  State<PreparationCuttingJobSheet> createState() =>
+      _PreparationCuttingJobSheetState();
+}
+
+class _PreparationCuttingJobSheetState
+    extends State<PreparationCuttingJobSheet> {
+  final _scope = currentSessionReadScope();
+  late var _job = widget.job;
+  bool _busy = false;
+  bool _stale = false;
+  String? _error;
+
+  bool get _current => mounted && _scope == currentSessionReadScope();
+
+  Future<void> _run(String action) async {
+    if (!_current || _busy || _stale) return;
+    final report = action == 'remainder' || action == 'complete';
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final inputs = report
+          ? await showModalBottomSheet<Map<String, Object?>>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              showDragHandle: true,
+              sheetAnimationStyle: AppMotion.sheetEaseOut,
+              builder: (_) => _CuttingReportSheet(
+                  job: _job, complete: action == 'complete'),
+            )
+          : const <String, Object?>{};
+      if (!_current || inputs == null) return;
+      final command = <String, Object?>{
+        'action': action,
+        'revision': _job.revision,
+        ...inputs,
+      };
+      final requestId = sha256.convert(utf8.encode(jsonEncode(command)));
+      final next = await MobileApi.instance.preparationCuttingAction(_job.id, {
+        ...command,
+        'request_id': 'cut-$requestId',
+      });
+      if (!_current) return;
+      setState(() => _job = next);
+      unawaited(widget.onChanged());
+    } catch (error) {
+      if (!_current) return;
+      setState(() {
+        _error = cuttingWorkError(error);
+        _stale = error is MobileApiException &&
+            (error.statusCode == 403 || error.statusCode == 409);
+      });
+      if (_stale) unawaited(widget.onChanged());
+    } finally {
+      if (_current) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: AppSession.instance.revision,
+        builder: (_, __) {
+          if (!_current) return const SizedBox.shrink();
+          final plan = _job.plan;
+          final n = preparationCuttingNumber;
+          final completion = _job.completion;
+          final owner = _job.workerId == AppSession.instance.profile?.ref;
+          return ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            children: [
+              Text(cuttingJobTitle(_job),
+                  style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text('Keng rulon yurishi: ${n(plan.parentMetres)} m'),
+              if (plan.extraWidth > 0)
+                Text('Qo‘shimcha en: ${n(plan.extraWidth)} mm'),
+              const SizedBox(height: 8),
+              AppSegmentSurfaceCard(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final order in plan.orders)
+                        PreparationCuttingOrderSummary(
+                            label: order.label,
+                            lanes: order.lanes,
+                            width: order.width,
+                            metres: order.metres),
+                      for (final (index, variant) in plan.variants.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(variant.orderId == null
+                              ? '${_variantLabel(plan, index)} · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
+                              : '${_variantLabel(plan, index)} · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
+                                  ' · ${n(plan.parentMetres - variant.metresPerLane)} m da bobinani almashtiring'),
+                        ),
+                    ]),
+              ),
+              if (completion != null) ...[
+                const SizedBox(height: 12),
+                Text('Amalda ishlab chiqarilgan rulonlar',
+                    style: Theme.of(context).textTheme.titleMedium),
+                for (final roll in completion.rolls)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(roll.orderId != null
+                        ? plan.orders
+                            .firstWhere((order) => order.id == roll.orderId)
+                            .label
+                        : _variantLabel(plan, roll.variantIndex!)),
+                    trailing: Text('${n(roll.metres)} m'),
+                  ),
+                Text(
+                    'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
+                if (completion.note.isNotEmpty) Text(completion.note),
+              ] else ...[
+                if (_job.reportedRemainder > 0)
+                  Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
+                if (_job.status == 'pending')
+                  FilledButton(
+                    onPressed: widget.canStart && !_busy && !_stale
+                        ? () => _run('start')
+                        : null,
+                    child: const Text('Boshlash'),
+                  )
+                else if (owner) ...[
+                  OutlinedButton(
+                    onPressed: _busy || _stale
+                        ? null
+                        : () =>
+                            _run(_job.status == 'paused' ? 'resume' : 'pause'),
+                    child: Text(
+                        _job.status == 'paused' ? 'Davom ettirish' : 'Pauza'),
+                  ),
+                  OutlinedButton(
+                    onPressed: _busy || _stale ? null : () => _run('remainder'),
+                    child: const Text('Astatka topshirish'),
+                  ),
+                  FilledButton(
+                    onPressed: _busy || _stale ? null : () => _run('complete'),
+                    child: const Text('Tugatish'),
+                  ),
+                ] else
+                  const Text('Bu bichimni boshqa ishchi boshlagan.'),
+              ],
+              if (_error != null)
+                Text(_error!,
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
+          );
+        },
+      );
+}
+
+String _variantLabel(PreparationCuttingPlan plan, int index) {
+  final variant = plan.variants[index];
+  final label = variant.orderId == null
+      ? ''
+      : ' · ${plan.orders.firstWhere((order) => order.id == variant.orderId).label}';
+  return 'Variant ${index + 1}$label · ${preparationCuttingNumber(variant.width)} mm';
+}
+
+class _CuttingReportSheet extends StatefulWidget {
+  const _CuttingReportSheet({required this.job, required this.complete});
+
+  final PreparationCuttingJob job;
+  final bool complete;
+
+  @override
+  State<_CuttingReportSheet> createState() => _CuttingReportSheetState();
+}
+
+class _CuttingReportSheetState extends State<_CuttingReportSheet> {
+  final _form = GlobalKey<FormState>();
+  final _remainder = TextEditingController();
+  final _note = TextEditingController();
+  final _rolls = <TextEditingController>[];
+  late final _outputs = [
+    for (final order in widget.job.plan.orders)
+      (label: order.label, orderId: order.id, variantIndex: null as int?),
+    for (final (index, _) in widget.job.plan.variants.indexed)
+      (
+        label: _variantLabel(widget.job.plan, index),
+        orderId: null as String?,
+        variantIndex: index
+      ),
+  ];
+  final _selected = <int>[];
+  String? _error;
+
+  @override
+  void dispose() {
+    _remainder.dispose();
+    _note.dispose();
+    for (final roll in _rolls) {
+      roll.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _decimal(String? value) =>
+      double.tryParse((value ?? '').trim().replaceAll(',', '.'));
+
+  void _submit() {
+    if (!_form.currentState!.validate()) return;
+    if (widget.complete && _rolls.isEmpty && _note.text.trim().isEmpty) {
+      setState(
+          () => _error = 'Rulon qo‘shing yoki rulon chiqmaganini izohlang.');
+      return;
+    }
+    Navigator.of(context).pop(<String, Object?>{
+      'remainder_m': _decimal(_remainder.text)!,
+      'note': _note.text.trim(),
+      'rolls': [
+        for (final (index, controller) in _rolls.indexed)
+          {
+            if (_outputs[_selected[index]].orderId case final id?)
+              'order_id': id,
+            if (_outputs[_selected[index]].variantIndex case final i?)
+              'variant_index': i,
+            'metres': _decimal(controller.text)!,
+          },
+      ],
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+        key: _form,
+        child: ListView(
+          shrinkWrap: true,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.fromLTRB(
+              16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+          children: [
+            Text(widget.complete ? 'Ishni tugatish' : 'Astatka topshirish',
+                style: Theme.of(context).textTheme.titleLarge),
+            if (widget.complete) ...[
+              const SizedBox(height: 12),
+              for (final (index, roll) in _rolls.indexed)
+                Padding(
+                  key: ObjectKey(roll),
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(children: [
+                    DropdownButtonFormField<int>(
+                      initialValue: _selected[index],
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                          labelText: 'Buyurtma yoki variant'),
+                      items: [
+                        for (final (i, output) in _outputs.indexed)
+                          DropdownMenuItem(
+                              value: i,
+                              child: Text(output.label,
+                                  overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) _selected[index] = value;
+                      },
+                    ),
+                    Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                              child: TextFormField(
+                            controller: roll,
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            decoration: const InputDecoration(
+                                labelText: 'Rulon metraji', suffixText: 'm'),
+                            validator: (value) {
+                              final n = _decimal(value);
+                              return n != null && n.isFinite && n > 0
+                                  ? null
+                                  : 'Musbat metraj kiriting';
+                            },
+                          )),
+                          IconButton(
+                            tooltip: 'Rulonni olib tashlash',
+                            onPressed: () {
+                              setState(() {
+                                _rolls.removeAt(index);
+                                _selected.removeAt(index);
+                              });
+                              WidgetsBinding.instance
+                                  .addPostFrameCallback((_) => roll.dispose());
+                            },
+                            icon: const Icon(Icons.remove_circle_outline),
+                          ),
+                        ]),
+                  ]),
+                ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _rolls.length >= 500
+                      ? null
+                      : () => setState(() {
+                            _rolls.add(TextEditingController());
+                            _selected.add(0);
+                          }),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Rulon qo‘shish'),
+                ),
+              ),
+            ],
+            TextFormField(
+              controller: _remainder,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: widget.complete ? 'Yakuniy astatka' : 'Astatka',
+                suffixText: 'm',
+                helperText: widget.complete
+                    ? 'Hozir topshiriladigan qoldiq. Qolmagan bo‘lsa 0 yozing.'
+                    : null,
+                helperMaxLines: 2,
+              ),
+              validator: (value) {
+                final n = _decimal(value);
+                return n != null &&
+                        n.isFinite &&
+                        (widget.complete ? n >= 0 : n > 0)
+                    ? null
+                    : 'Astatka metrajini kiriting';
+              },
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _note,
+              maxLength: 1000,
+              decoration: const InputDecoration(labelText: 'Izoh'),
+            ),
+            if (_error != null)
+              Text(_error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            FilledButton(
+              onPressed: _submit,
+              child: Text(widget.complete ? 'Tugatish' : 'Topshirish'),
+            ),
+          ],
+        ),
+      );
+}

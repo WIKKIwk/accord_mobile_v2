@@ -137,6 +137,8 @@ class AppRoutes {
   static const String preparationApparatusWorkers =
       '/preparation-apparatus-workers';
   static const String preparationWorkers = '/preparation-workers';
+  static const String preparationWorkerQueue = '/preparation-worker-queue';
+  static const String preparationWorkerDaily = '/preparation-worker-daily';
   static const String preparationTransfers = '/preparation-transfers';
   static const String preparationTransferHistory = '/preparation-transfer-history';
   static const String rawMaterialSplit = '/raw-material-split';

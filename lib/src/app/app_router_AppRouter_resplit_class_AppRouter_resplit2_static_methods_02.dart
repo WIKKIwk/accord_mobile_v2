@@ -9,8 +9,14 @@ bool _AppRouter_canOpenRoute_resplit2AstPart(String? routeName) {
     return routeName == null ||
         routeName == AppRoutes.login ||
         routeName == AppRoutes.profile ||
+        routeName == AppRoutes.preparationWorkerQueue ||
+        routeName == AppRoutes.preparationWorkerDaily ||
         routeName == AppRoutes.pinSetupEntry ||
         routeName == AppRoutes.pinSetupConfirm;
+  }
+  if (routeName == AppRoutes.preparationWorkerQueue ||
+      routeName == AppRoutes.preparationWorkerDaily) {
+    return false;
   }
   if (routeName == null ||
       routeName == AppRoutes.login ||
