@@ -11,6 +11,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../models/preparation_cutting_work.dart';
+import '../models/preparation_models.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 
 String cuttingJobTitle(PreparationCuttingJob job) =>
@@ -102,6 +103,7 @@ class _PreparationCuttingJobSheetState
           final theme = Theme.of(context);
           final n = preparationCuttingNumber;
           final completion = _job.completion;
+          final formula = plan.formula;
           final owner = _job.workerId == AppSession.instance.profile?.ref;
           return ListView(
             shrinkWrap: true,
@@ -109,6 +111,10 @@ class _PreparationCuttingJobSheetState
             children: [
               _CuttingJobSetupCard(plan: plan),
               const SizedBox(height: 8),
+              if (formula != null) ...[
+                _CuttingJobFormulaCard(formula: formula),
+                const SizedBox(height: 8),
+              ],
               AppSegmentSurfaceCard(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,6 +231,54 @@ class _CuttingJobSetupCard extends StatelessWidget {
             value: '${n(plan.parentMetres)} m',
             labelWidth: 132,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CuttingJobFormulaCard extends StatelessWidget {
+  const _CuttingJobFormulaCard({required this.formula});
+
+  final PreparationCuttingFormula formula;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return AppSegmentSurfaceCard(
+      padding: EdgeInsets.zero,
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        leading: const Icon(Icons.functions_rounded),
+        title: Text(formula.name, style: text.titleSmall),
+        subtitle: Text('Shnek formulasi', style: text.bodySmall),
+        children: [
+          if (formula.code.isNotEmpty)
+            Text('Formula kodi: ${formula.code}', style: text.bodySmall),
+          for (final screw in formula.screws) ...[
+            const Divider(height: 16),
+            Text(
+              [
+                'Shnek ${screw.name}',
+                if (screw.sharePercent case final share?)
+                  '${preparationDisplay(share)}%',
+              ].join(' · '),
+              style: text.titleSmall,
+            ),
+            for (final line in screw.lines)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${line.name.isEmpty ? line.itemCode : line.name}'
+                  ' · ${preparationDisplay(line.percent)}%',
+                  style: text.bodyMedium,
+                ),
+              ),
+          ],
         ],
       ),
     );

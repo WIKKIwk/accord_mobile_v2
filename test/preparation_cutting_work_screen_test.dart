@@ -55,6 +55,26 @@ void main() {
         'width_mm': 2500,
         'parent_metres': 10000,
         'extra_width_mm': 10,
+        'preparation_formula': {
+          'variant_name': 'Asosiy',
+          'variant_code': '950400000003',
+          'formulas': [
+            {
+              'name': 'A',
+              'share_percent': '60.000000',
+              'lines': [
+                {'name': 'Polietilen', 'item_code': 'PE-1', 'percent': '100'},
+              ],
+            },
+            {
+              'name': 'B',
+              'share_percent': '40',
+              'lines': [
+                {'item_code': 'PE-2', 'percent': '100'},
+              ],
+            },
+          ],
+        },
         'orders': [
           {
             'order_id': 'zakaz-55',
@@ -71,7 +91,11 @@ void main() {
     final nextJob = {
       ...job,
       'id': 26,
-      'plan': {...job['plan'] as Map, 'material_name': 'PET'},
+      'plan': {
+        ...job['plan'] as Map,
+        'material_name': 'PET',
+        'preparation_formula': null,
+      },
     };
 
     Future<void> press(String text) async {
@@ -114,6 +138,7 @@ void main() {
           findsOneWidget);
       await tester.tap(nextRow);
       await tester.pumpAndSettle();
+      expect(find.text('Shnek formulasi'), findsNothing);
       expect(
           tester
               .widget<FilledButton>(
@@ -147,6 +172,16 @@ void main() {
               widget.label == 'Qalinlik' &&
               widget.value == '60 µm'),
           findsOneWidget);
+      expect(sheetText('Shnek formulasi'), findsOneWidget);
+      expect(sheetText('Shnek A · 60%'), findsNothing);
+      await press('Asosiy');
+      expect(sheetText('Formula kodi: 950400000003'), findsOneWidget);
+      expect(sheetText('Shnek A · 60%'), findsOneWidget);
+      expect(sheetText('Polietilen · 100%'), findsOneWidget);
+      expect(sheetText('Shnek B · 40%'), findsOneWidget);
+      expect(sheetText('PE-2 · 100%'), findsOneWidget);
+      await press('Asosiy');
+      expect(sheetText('Shnek A · 60%'), findsNothing);
       await press('Boshlash');
       await press('Pauza');
       await press('Astatka topshirish');

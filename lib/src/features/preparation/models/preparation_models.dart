@@ -330,13 +330,14 @@ class PreparationFormulaCatalogEntry {
         materialName = json['material_name'] as String,
         orderCodes = List<String>.from(json['order_codes'] as List),
         sortAt = (json['sort_at'] as int?) ?? 0,
+        sharesComplete = json['shares_complete'] == true,
         canCreate = json['can_create'] == true;
 
   final String id, code, name, productCode, productTitle, setName;
   final String materialId, materialName;
   final int sortAt;
   final List<String> orderCodes;
-  final bool canCreate;
+  final bool canCreate, sharesComplete;
 }
 
 class PreparationFormulaLine {

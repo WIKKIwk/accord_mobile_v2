@@ -943,7 +943,20 @@ void main() {
       await tester.ensureVisible(submit);
       await tester.tap(submit);
       await tester.pumpAndSettle();
+      expect(find.text('Shnek formulasini tanlang'), findsOneWidget);
+      expect(find.text('Asosiy'), findsOneWidget);
+      expect(find.text('Boshqa xomashyo'), findsNothing);
+      expect(find.text('Chala formula'), findsNothing);
+      expect(submitted, isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(submitted, isNull);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Asosiy'));
+      await tester.pumpAndSettle();
       expect(submitted, containsPair('material_id', 'cpp'));
+      expect(submitted, containsPair('formula_variant_id', 'fv-cutting'));
       expect(submitted, containsPair('micron', 12));
       expect(submitted, containsPair('parent_metres', 33000));
       expect(submitted?['orders'], [
@@ -1019,6 +1032,26 @@ void main() {
       expect(api.detailReads, isEmpty);
       await api.close(tester);
     }, () => MockClient((request) {
+      if (request.url.path.endsWith('/formula-catalog')) {
+        final recipe = {
+          'id': 'fv-cutting',
+          'name': 'Asosiy',
+          'formula_code': '950400000003',
+          'product_code': 'product-1',
+          'product_title': 'Master product 1',
+          'material_id': 'cpp',
+          'material_name': 'CPP',
+          'order_codes': ['ORDER-1'],
+          'shares_complete': true,
+        };
+        return Future.value(_response({'formulas': [
+          recipe,
+          {...recipe, 'id': 'fv-other', 'name': 'Boshqa xomashyo',
+            'material_id': 'pe', 'material_name': 'PE'},
+          {...recipe, 'id': 'fv-draft', 'name': 'Chala formula',
+            'shares_complete': false},
+        ]}));
+      }
       if (request.url.path.endsWith('/cutting/submit')) {
         submitted = jsonDecode(request.body) as Map<String, dynamic>;
         return Future.value(_response({'job': {

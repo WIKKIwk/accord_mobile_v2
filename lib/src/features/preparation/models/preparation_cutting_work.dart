@@ -1,3 +1,5 @@
+import 'preparation_models.dart';
+
 class PreparationCuttingJob {
   PreparationCuttingJob.fromJson(Map<String, dynamic> json)
       : id = json['id'] as int,
@@ -31,6 +33,10 @@ class PreparationCuttingPlan {
         width = (json['width_mm'] as num).toDouble(),
         parentMetres = (json['parent_metres'] as num).toDouble(),
         extraWidth = (json['extra_width_mm'] as num).toDouble(),
+        formula = json['preparation_formula'] == null
+            ? null
+            : PreparationCuttingFormula.fromJson(
+                _object(json['preparation_formula'])),
         orders = _objects(json['orders'])
             .map(PreparationCuttingOrder.fromJson)
             .toList(growable: false),
@@ -41,8 +47,19 @@ class PreparationCuttingPlan {
   final String material;
   final int micron;
   final double width, parentMetres, extraWidth;
+  final PreparationCuttingFormula? formula;
   final List<PreparationCuttingOrder> orders;
   final List<PreparationCuttingVariant> variants;
+}
+
+class PreparationCuttingFormula {
+  PreparationCuttingFormula.fromJson(Map<String, dynamic> json)
+      : name = json['variant_name'] as String,
+        code = json['variant_code'] as String? ?? '',
+        screws = PreparationFormula.listFromJson(json);
+
+  final String name, code;
+  final List<PreparationFormula> screws;
 }
 
 class PreparationCuttingOrder {

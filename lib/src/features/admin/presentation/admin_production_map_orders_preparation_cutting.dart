@@ -625,13 +625,68 @@ extension _PreparationCutting on _PreparationOrdersListState {
     return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(plan)))}'};
   }
 
+  Future<PreparationFormulaCatalogEntry?> _pickCutFormula(String materialId) {
+    Future<List<PreparationFormulaCatalogEntry>>? catalogRequest;
+    String subtitle(PreparationFormulaCatalogEntry entry) => [
+          entry.code,
+          entry.setName.isEmpty ? entry.productTitle : entry.setName,
+          ...entry.orderCodes,
+        ].where((text) => text.isNotEmpty).join(' • ');
+
+    return showModalBottomSheet<PreparationFormulaCatalogEntry>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.32),
+      sheetAnimationStyle: kM3PickerSheetAnimation,
+      builder: (sheetContext) =>
+          M3AsyncPickerSheet<PreparationFormulaCatalogEntry>(
+        title: 'Shnek formulasini tanlang',
+        hintText: 'Formula nomi, kodi yoki buyurtmani qidirish',
+        supportingText: 'Shu xomashyo uchun ulushlari to‘liq formulalar',
+        pageSize: 80,
+        loadPage: (query, offset, limit) async {
+          if (!_current) throw StateError('Akkaunt o‘zgargan');
+          try {
+            final entries = await (catalogRequest ??=
+                MobileApi.instance.preparationFormulaCatalog());
+            if (!_current) throw StateError('Akkaunt o‘zgargan');
+            return entries
+                .where((entry) =>
+                    entry.materialId.toLowerCase() == materialId.toLowerCase() &&
+                    entry.sharesComplete &&
+                    searchMatches(query, [entry.name, subtitle(entry)]))
+                .skip(offset)
+                .take(limit)
+                .toList();
+          } catch (_) {
+            catalogRequest = null;
+            rethrow;
+          }
+        },
+        itemTitle: (entry) => entry.name,
+        itemSubtitle: subtitle,
+        itemKey: (entry) => entry.id,
+        onSelected: (entry) => Navigator.of(sheetContext).pop(entry),
+      ),
+    );
+  }
+
   Future<void> _submitCut(Map<String, Object?> plan) async {
     if (!_current || !_cutDataReady || _submittingCutId != null) return;
     final id = plan['request_id'] as String;
     if (_submittedCutIds.contains(id)) return;
     _updateCut(() => _submittingCutId = id);
     try {
-      await MobileApi.instance.preparationSubmitCutting(plan);
+      final formula = await _pickCutFormula(plan['material_id'] as String);
+      if (formula == null || !_current) return;
+      final active = _activeCut;
+      if (active == null || _cutSubmission(active)['request_id'] != id) return;
+      await MobileApi.instance.preparationSubmitCutting({
+        ...plan,
+        'formula_variant_id': formula.id,
+      });
       if (!_current) return;
       _updateCut(() => _submittedCutIds.add(id));
       ScaffoldMessenger.of(context).showSnackBar(
