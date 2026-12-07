@@ -21,6 +21,7 @@ import '../../../core/production/preparation_orders_warm_store.dart';
 import '../../../core/widgets/navigation/app_navigation_bar.dart'
     show appNavigationBarPrimaryButtonSize;
 import 'widgets/worker_queue_limit_filter.dart';
+import 'widgets/worker_queue_list.dart';
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';

@@ -5,6 +5,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/production_sequence_row.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/worker_queue_list.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -66,6 +67,11 @@ void main() {
         'variants': [],
       },
     };
+    final nextJob = {
+      ...job,
+      'id': 26,
+      'plan': {...job['plan'] as Map, 'material_name': 'PET'},
+    };
 
     Future<void> press(String text) async {
       final target = find.text(text).last;
@@ -90,12 +96,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Chat'), findsNothing);
       expect(find.text('Kunlik ish'), findsNothing);
-      expect(find.byIcon(Icons.menu), findsOneWidget);
+      expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+      expect(find.byWidgetPredicate((widget) => widget is WorkerQueueList),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('worker-queue-limit')), findsOneWidget);
       final queueRow = find.byKey(const ValueKey('preparation-cut-job-25'));
       expect(
           find.descendant(
               of: queueRow, matching: find.byType(ProductionSequenceRow)),
           findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'PET');
+      await tester.pumpAndSettle();
+      expect(queueRow, findsNothing);
+      final nextRow = find.byKey(const ValueKey('preparation-cut-job-26'));
+      expect(find.descendant(of: nextRow, matching: find.text('2')),
+          findsOneWidget);
+      await tester.tap(nextRow);
+      await tester.pumpAndSettle();
+      expect(
+          tester
+              .widget<FilledButton>(
+                  find.widgetWithText(FilledButton, 'Boshlash'))
+              .onPressed,
+          isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), '');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await tester.tap(queueRow);
       await tester.pumpAndSettle();
       await press('Boshlash');
@@ -122,7 +150,7 @@ void main() {
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.menu));
+      await tester.tap(find.byIcon(Icons.menu_rounded));
       await tester.pumpAndSettle();
       await press('Kunlik ish');
       expect(find.text('1 ta rulon · 9\u202f150 m'), findsOneWidget);
@@ -144,7 +172,7 @@ void main() {
               final Object data;
               if (path.endsWith('/cutting/queue')) {
                 data = {
-                  'jobs': [if (job['status'] != 'completed') job]
+                  'jobs': [if (job['status'] != 'completed') job, nextJob]
                 };
               } else if (path.endsWith('/cutting/daily')) {
                 data = {

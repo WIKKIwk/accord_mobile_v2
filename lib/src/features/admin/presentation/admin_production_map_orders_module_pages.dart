@@ -1008,138 +1008,71 @@ class _AparatchiWatchSequencePage extends StatelessWidget {
   final ValueChanged<ProductionMapSaved> onLongPressOrder;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    // The delegate keeps element identity when a live delta inserts, removes or
-    // reorders rows. Only viewport/cache rows are built, not the whole queue.
-    final indexByKey = <Key, int>{
-      for (var index = 0; index < orders.length; index++)
-        ValueKey('worker-order-${orders[index].map.id.trim()}'): index,
-    };
-    return ColoredBox(
-      color: AppTheme.shellStart(context),
-      child: CustomScrollView(
-        key: PageStorageKey('worker-sequence-${apparatus.id.trim()}'),
-        slivers: [
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              _openedOrderPanelCardGap,
-              _openedOrderPanelTopGap,
-              _openedOrderPanelCardGap,
-              bottomPadding,
-            ),
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                if (isAssigned)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-                      child: Text(
-                        context.l10n.productionText(
-                          'worker.queue.your.apparatus',
-                        ),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+  Widget build(BuildContext context) => WorkerQueueList<ProductionMapSaved>(
+        scrollKey: PageStorageKey('worker-sequence-${apparatus.id.trim()}'),
+        items: orders,
+        itemId: (order) => 'worker-order-${order.map.id.trim()}',
+        bottomPadding: bottomPadding,
+        heading: isAssigned
+            ? context.l10n.productionText('worker.queue.your.apparatus')
+            : null,
+        emptyMessage: context.l10n.productionText(
+          'worker.queue.empty.orders',
+          values: {'apparatus': apparatus.name.trim()},
+        ),
+        rowBuilder: (context, order, index, slot) {
+          final id = order.map.id.trim();
+          final control = queueActionControls[id];
+          final state = queueStates[id];
+          final displayState = displayStates[order.map.id];
+          return _SequenceOrderRow(
+            slot: slot,
+            order: order,
+            showApparatusCount: !isWorkerListPresentationOrder(order),
+            index: index,
+            position: sequencePositions[id],
+            readOnly: true,
+            apparatusLabel: control?.temporarilyPaused == true ||
+                    (state == 'paused' &&
+                        isWorkerListOrderTemporarilyPaused(order, apparatus.id))
+                ? context.l10n.productionText('worker.temporary_pause.status')
+                : '',
+            onTap: () => onTapOrder(order),
+            onLongPress: () => onLongPressOrder(order),
+            tone: displayState != null
+                ? _adminSequenceTone(
+                    // A successful temporary-pause POST can
+                    // precede the next compact display snapshot.
+                    queueStates[order.map.id] == 'paused' &&
+                            displayState == 'in_progress'
+                        ? 'paused'
+                        : displayState)
+                : _resolveWorkerOrderCardTone(
+                    printPreflightPassed: _orderPrintPreflightPassed(
+                      orderId: order.map.id,
+                      apparatusId: apparatus.id,
+                      queueStates: {apparatus.id: queueStates},
+                      controls: {apparatus.id: queueActionControls},
+                    ),
+                    workActivity: workActivity[id],
+                    workerRole: workerRole,
+                    workerRef: workerRef,
+                    orderStatus: orderStatusesByOrderId[id],
+                    orderControl: adminProductionMapOrderControlFor(
+                      orderControlsByOrderId,
+                      id,
+                    ),
+                    apparatusState: _apparatusOrderCardState(
+                      map: order.map,
+                      apparatusId: apparatus.id,
+                      queueState: apparatusQueueOrderStateFromRaw(state),
+                      stageStates: stageStatesByOrderId[id] ?? const {},
+                      control: control,
                     ),
                   ),
-                if (orders.isEmpty)
-                  SliverToBoxAdapter(
-                    child: _EmptyOpenedOrders(
-                      message: context.l10n.productionText(
-                        'worker.queue.empty.orders',
-                        values: {'apparatus': apparatus.name.trim()},
-                      ),
-                    ),
-                  )
-                else
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) => Padding(
-                        key: ValueKey(
-                          'worker-order-${orders[index].map.id.trim()}',
-                        ),
-                        padding: EdgeInsets.only(
-                          top: index == 0 ? 0 : M3SegmentedListGeometry.gap,
-                        ),
-                        child: _SequenceOrderRow(
-                          slot:
-                              M3SegmentedListGeometry.standaloneListSlotForIndex(
-                                index,
-                                orders.length,
-                              ),
-                          order: orders[index],
-                          showApparatusCount: !isWorkerListPresentationOrder(orders[index]),
-                          index: index,
-                          position: sequencePositions[orders[index].map.id.trim()],
-                          readOnly: true,
-                          apparatusLabel: queueActionControls[
-                                      orders[index].map.id.trim()]
-                                  ?.temporarilyPaused == true ||
-                                  (queueStates[orders[index].map.id.trim()] == 'paused' &&
-                                      isWorkerListOrderTemporarilyPaused(
-                                          orders[index], apparatus.id))
-                              ? context.l10n.productionText(
-                                  'worker.temporary_pause.status')
-                              : '',
-                          onTap: () => onTapOrder(orders[index]),
-                          onLongPress: () => onLongPressOrder(orders[index]),
-                          tone: displayStates.containsKey(orders[index].map.id)
-                              ? _adminSequenceTone(
-                                  // A successful temporary-pause POST can
-                                  // precede the next compact display snapshot.
-                                  queueStates[orders[index].map.id] == 'paused' &&
-                                          displayStates[orders[index].map.id] ==
-                                              'in_progress'
-                                      ? 'paused'
-                                      : displayStates[orders[index].map.id]!)
-                              : _resolveWorkerOrderCardTone(
-                            printPreflightPassed: _orderPrintPreflightPassed(
-                              orderId: orders[index].map.id,
-                              apparatusId: apparatus.id,
-                              queueStates: {apparatus.id: queueStates},
-                              controls: {apparatus.id: queueActionControls},
-                            ),
-                            workActivity:
-                                workActivity[orders[index].map.id.trim()],
-                            workerRole: workerRole,
-                            workerRef: workerRef,
-                            orderStatus:
-                                orderStatusesByOrderId[orders[index].map.id
-                                    .trim()],
-                            orderControl: adminProductionMapOrderControlFor(
-                              orderControlsByOrderId,
-                              orders[index].map.id.trim(),
-                            ),
-                            apparatusState: _apparatusOrderCardState(
-                              map: orders[index].map,
-                              apparatusId: apparatus.id,
-                              queueState: apparatusQueueOrderStateFromRaw(
-                                queueStates[orders[index].map.id.trim()],
-                              ),
-                              stageStates: stageStatesByOrderId[
-                                      orders[index].map.id.trim()] ??
-                                  const {},
-                              control: queueActionControls[
-                                  orders[index].map.id.trim()],
-                            ),
-                          ),
-                        ),
-                      ),
-                      childCount: orders.length,
-                      findChildIndexCallback: (key) => indexByKey[key],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+          );
+        },
+      );
 }
 
 enum _LaminatsiyaWorkerLongPressChoice {

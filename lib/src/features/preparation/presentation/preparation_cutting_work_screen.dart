@@ -1,18 +1,26 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
 import '../../../core/api/mobile_api.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/production/worker_queue_limit_store.dart';
+import '../../../core/search/search_normalizer.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
+import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
+import '../../admin/presentation/widgets/worker_queue_limit_filter.dart';
+import '../../admin/presentation/widgets/worker_queue_list.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_navigation.dart';
@@ -31,6 +39,14 @@ class PreparationCuttingWorkScreen extends StatefulWidget {
 class _PreparationCuttingWorkScreenState
     extends State<PreparationCuttingWorkScreen> with WidgetsBindingObserver {
   final _scope = currentSessionReadScope();
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+  late final _limitAccount = jsonEncode([
+    MobileApi.baseUrl,
+    AppSession.instance.profile?.role.name,
+    AppSession.instance.profile?.ref,
+  ]);
+  int _queueLimit = WorkerQueueLimitStore.defaultLimit;
   List<PreparationCuttingJob> _jobs = const [];
   Timer? _refreshTimer;
   bool _foreground = true;
@@ -48,6 +64,7 @@ class _PreparationCuttingWorkScreenState
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (!widget.daily) {
+      unawaited(_loadLimit());
       _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
         if (_current &&
             _foreground &&
@@ -62,8 +79,25 @@ class _PreparationCuttingWorkScreenState
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    _search.dispose();
+    _searchFocus.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  Future<void> _loadLimit() async {
+    try {
+      final saved = await WorkerQueueLimitStore.load(_limitAccount);
+      if (_current) setState(() => _queueLimit = saved);
+    } catch (_) {
+      // Keep the standard default when device preferences are unavailable.
+    }
+  }
+
+  void _changeLimit(int value) {
+    setState(() => _queueLimit = value);
+    unawaited(WorkerQueueLimitStore.save(_limitAccount, value)
+        .catchError((Object _) {}));
   }
 
   @override
@@ -126,6 +160,7 @@ class _PreparationCuttingWorkScreenState
   }
 
   Future<void> _open(PreparationCuttingJob job, {required bool head}) async {
+    _searchFocus.unfocus();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -149,96 +184,167 @@ class _PreparationCuttingWorkScreenState
         title: widget.daily ? 'Kunlik ish' : 'Bichimlar navbati',
         subtitle: '',
         nativeTopBar: true,
-        preferDrawerLeading: true,
+        automaticallyImplyNativeLeading: widget.daily,
+        preferDrawerLeading: widget.daily,
+        nativeTitleTextStyle:
+            widget.daily ? null : AppTheme.werkaNativeAppBarTitleStyle(context),
+        profileActionListenable: widget.daily ? null : _searchFocus,
+        showProfileActionResolver:
+            widget.daily ? null : () => !_searchFocus.hasFocus,
+        titleWidget: widget.daily
+            ? null
+            : AdminCatalogSearchField(
+                controller: _search,
+                focusNode: _searchFocus,
+                hintText:
+                    context.l10n.productionText('worker.queue.search.open'),
+                onChanged: (_) => setState(() {}),
+                onClear: () => setState(_search.clear),
+                onBackWithContext: (context) =>
+                    AppShellDrawerScope.maybeOf(context)?.openDrawer(),
+                leadingIcon: Icons.menu_rounded,
+                leadingTooltip:
+                    MaterialLocalizations.of(context).openAppDrawerTooltip,
+              ),
+        contentPadding: widget.daily
+            ? const EdgeInsetsDirectional.fromSTEB(4, 0, 6, 0)
+            : EdgeInsets.zero,
         drawer: PreparationWorkerDrawer(tab: _tab),
         bottom: PreparationWorkerDock(tab: _tab),
         child: ListenableBuilder(
           listenable: AppSession.instance.revision,
-          builder: (_, __) => !_current
+          builder: (context, _) => !_current
               ? const SizedBox.shrink()
-              : AppRefreshIndicator(
-                  onRefresh: _read,
-                  allowRefreshOnShortContent: true,
-                  child: CustomScrollView(
-                    physics: const TopRefreshScrollPhysics(),
-                    slivers: [
-                      if (widget.daily)
-                        SliverToBoxAdapter(
-                            child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TextButton.icon(
-                            onPressed: _pickDate,
-                            icon: const Icon(Icons.calendar_today_outlined),
-                            label: Text(_date?.split('-').reversed.join('.') ??
-                                'Bugun'),
-                          ),
-                        )),
-                      if (_loading || _error != null || _jobs.isEmpty)
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: Center(
-                            child: _loading
-                                ? const AppLoadingIndicator()
-                                : _error != null
-                                    ? Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(_error!,
-                                              textAlign: TextAlign.center),
-                                          TextButton(
-                                            onPressed: () => unawaited(_read()),
-                                            child: const Text('Qayta urinish'),
-                                          ),
-                                        ],
-                                      )
-                                    : Text(widget.daily
-                                        ? 'Tanlangan kunda ish tugatilmagan.'
-                                        : 'Navbatda bichim yo‘q.'),
-                          ),
-                        )
-                      else
-                        SliverPadding(
-                          padding: widget.daily
-                              ? const EdgeInsets.all(6)
-                              : const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                          sliver: SliverList.builder(
-                            itemCount: _jobs.length,
-                            itemBuilder: (_, index) {
-                              final job = _jobs[index];
-                              if (!widget.daily) {
-                                return _queueRow(context, job, index);
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: M3SegmentFilledSurface(
-                                  key:
-                                      ValueKey('preparation-cut-job-${job.id}'),
-                                  slot: M3SegmentedListGeometry
-                                      .standaloneListSlotForIndex(
-                                          index, _jobs.length),
-                                  cornerRadius: 18,
-                                  onTap: () =>
-                                      unawaited(_open(job, head: false)),
-                                  child: ListTile(
-                                    leading: const CircleAvatar(
-                                        child: Icon(Icons.check_rounded)),
-                                    title: Text(cuttingJobTitle(job)),
-                                    subtitle: Text(_subtitle(job)),
-                                    trailing:
-                                        const Icon(Icons.chevron_right_rounded),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+              : widget.daily
+                  ? _dailyBody()
+                  : _queueBody(context),
         ),
       );
 
-  Widget _queueRow(BuildContext context, PreparationCuttingJob job, int index) {
+  Widget _dailyBody() => AppRefreshIndicator(
+        onRefresh: _read,
+        allowRefreshOnShortContent: true,
+        child: CustomScrollView(
+          physics: const TopRefreshScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+                child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: _pickDate,
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(_date?.split('-').reversed.join('.') ?? 'Bugun'),
+              ),
+            )),
+            if (_loading || _error != null || _jobs.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: _loading
+                      ? const AppLoadingIndicator()
+                      : _error != null
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(_error!, textAlign: TextAlign.center),
+                                TextButton(
+                                  onPressed: () => unawaited(_read()),
+                                  child: const Text('Qayta urinish'),
+                                ),
+                              ],
+                            )
+                          : const Text('Tanlangan kunda ish tugatilmagan.'),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.all(6),
+                sliver: SliverList.builder(
+                  itemCount: _jobs.length,
+                  itemBuilder: (_, index) {
+                    final job = _jobs[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: M3SegmentFilledSurface(
+                        key: ValueKey('preparation-cut-job-${job.id}'),
+                        slot:
+                            M3SegmentedListGeometry.standaloneListSlotForIndex(
+                                index, _jobs.length),
+                        cornerRadius: 18,
+                        onTap: () => unawaited(_open(job, head: false)),
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                              child: Icon(Icons.check_rounded)),
+                          title: Text(cuttingJobTitle(job)),
+                          subtitle: Text(_subtitle(job)),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      );
+
+  Widget _queueBody(BuildContext context) {
+    if (_loading) {
+      return const Center(child: AppLoadingIndicator());
+    }
+    if (_error case final error?) {
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(error, textAlign: TextAlign.center),
+          TextButton(
+            onPressed: () => unawaited(_read()),
+            child: const Text('Qayta urinish'),
+          ),
+        ]),
+      );
+    }
+
+    final query = _search.text;
+    final matching = _jobs.indexed.where((entry) {
+      final job = entry.$2;
+      return searchMatches(query, [
+        cuttingJobTitle(job),
+        for (final order in job.plan.orders) order.label,
+      ]);
+    });
+    final items = (_queueLimit == WorkerQueueLimitStore.allLimit
+            ? matching
+            : matching.take(_queueLimit))
+        .toList(growable: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WorkerQueueLimitFilter(limit: _queueLimit, onChanged: _changeLimit),
+        Expanded(
+          child: AppRefreshIndicator(
+            onRefresh: _read,
+            allowRefreshOnShortContent: true,
+            child: WorkerQueueList<(int, PreparationCuttingJob)>(
+              scrollKey: const PageStorageKey('preparation-worker-sequence'),
+              items: items,
+              itemId: (entry) => 'preparation-cut-job-${entry.$2.id}',
+              bottomPadding: MediaQuery.viewPaddingOf(context).bottom + 136,
+              heading: 'Jamoa navbati',
+              emptyMessage: query.trim().isEmpty
+                  ? 'Navbatda bichim yo‘q.'
+                  : 'Qidiruvga mos bichim topilmadi.',
+              physics: const TopRefreshScrollPhysics(),
+              rowBuilder: (context, entry, _, slot) =>
+                  _queueRow(context, entry.$2, entry.$1, slot),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _queueRow(BuildContext context, PreparationCuttingJob job, int index,
+      M3SegmentVerticalSlot slot) {
     final theme = Theme.of(context);
     final identity = 'preparation-cut-job-${job.id}';
     final accent = switch (job.status) {
@@ -246,31 +352,25 @@ class _PreparationCuttingWorkScreenState
       'paused' => productionSequencePausedAccent,
       _ => null,
     };
-    return Padding(
-      key: ValueKey(identity),
-      padding:
-          EdgeInsets.only(top: index == 0 ? 0 : M3SegmentedListGeometry.gap),
-      child: ProductionSequenceRow(
-        slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-            index, _jobs.length),
-        identity: identity,
-        index: index,
-        cover: AdminOrderCoverImage(
-          displayName: job.plan.material,
-          heroTag: identity,
-        ),
-        title: TransferItemTitle(
-          code: '',
-          title: cuttingJobTitle(job),
-          identity: identity,
-          theme: theme,
-          scheme: theme.colorScheme,
-        ),
-        subtitle: _subtitle(job),
-        backgroundColor:
-            accent == null ? null : productionSequenceTint(context, accent),
-        onTap: () => unawaited(_open(job, head: index == 0)),
+    return ProductionSequenceRow(
+      slot: slot,
+      identity: identity,
+      index: index,
+      cover: AdminOrderCoverImage(
+        displayName: job.plan.material,
+        heroTag: identity,
       ),
+      title: TransferItemTitle(
+        code: '',
+        title: cuttingJobTitle(job),
+        identity: identity,
+        theme: theme,
+        scheme: theme.colorScheme,
+      ),
+      subtitle: _subtitle(job),
+      backgroundColor:
+          accent == null ? null : productionSequenceTint(context, accent),
+      onTap: () => unawaited(_open(job, head: index == 0)),
     );
   }
 
