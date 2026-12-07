@@ -4,6 +4,7 @@ import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/core/widgets/display/app_info_row.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/production_sequence_row.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/worker_queue_list.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
@@ -49,18 +50,18 @@ void main() {
       'submitted_at': 1700000000,
       'reported_remainder_m': 0,
       'plan': {
-        'material_name': 'CPP',
-        'micron': 30,
-        'width_mm': 2250,
+        'material_name': 'PE PR',
+        'micron': 60,
+        'width_mm': 2500,
         'parent_metres': 10000,
-        'extra_width_mm': 0,
+        'extra_width_mm': 10,
         'orders': [
           {
             'order_id': 'zakaz-55',
             'code': '055',
             'title': 'Buyurtma',
             'lanes': 2,
-            'width_mm': 1125,
+            'width_mm': 1245,
             'metres': 20000
           }
         ],
@@ -126,6 +127,26 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(queueRow);
       await tester.pumpAndSettle();
+      final sheet = find.byType(BottomSheet);
+      Finder sheetText(String text) =>
+          find.descendant(of: sheet, matching: find.text(text));
+      expect(sheetText('Apparat og‘zini sozlash'), findsOneWidget);
+      expect(sheetText('2\u202f500 mm'), findsOneWidget);
+      expect(sheetText('Kadrlar eni 2\u202f490 mm + qo‘shimcha 10 mm'),
+          findsOneWidget);
+      expect(sheetText('2\u202f510 mm'), findsNothing);
+      expect(
+          find.byWidgetPredicate((widget) =>
+              widget is AppInfoRow &&
+              widget.label == 'Xomashyo turi' &&
+              widget.value == 'PE PR'),
+          findsOneWidget);
+      expect(
+          find.byWidgetPredicate((widget) =>
+              widget is AppInfoRow &&
+              widget.label == 'Qalinlik' &&
+              widget.value == '60 µm'),
+          findsOneWidget);
       await press('Boshlash');
       await press('Pauza');
       await press('Astatka topshirish');

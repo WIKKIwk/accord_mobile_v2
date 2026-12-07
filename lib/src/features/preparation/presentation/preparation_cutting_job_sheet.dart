@@ -8,6 +8,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/theme/app_motion.dart';
+import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../models/preparation_cutting_work.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
@@ -98,6 +99,7 @@ class _PreparationCuttingJobSheetState
         builder: (_, __) {
           if (!_current) return const SizedBox.shrink();
           final plan = _job.plan;
+          final theme = Theme.of(context);
           final n = preparationCuttingNumber;
           final completion = _job.completion;
           final owner = _job.workerId == AppSession.instance.profile?.ref;
@@ -105,23 +107,24 @@ class _PreparationCuttingJobSheetState
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
-              Text(cuttingJobTitle(_job),
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 4),
-              Text('Keng rulon yurishi: ${n(plan.parentMetres)} m'),
-              if (plan.extraWidth > 0)
-                Text('Qo‘shimcha en: ${n(plan.extraWidth)} mm'),
+              _CuttingJobSetupCard(plan: plan),
               const SizedBox(height: 8),
               AppSegmentSurfaceCard(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text('Buyurtmalar', style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 4),
                       for (final order in plan.orders)
                         PreparationCuttingOrderSummary(
                             label: order.label,
                             lanes: order.lanes,
                             width: order.width,
                             metres: order.metres),
+                      if (plan.variants.isNotEmpty) ...[
+                        const Divider(height: 16),
+                        Text('Variantlar', style: theme.textTheme.titleSmall),
+                      ],
                       for (final (index, variant) in plan.variants.indexed)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
@@ -188,6 +191,44 @@ class _PreparationCuttingJobSheetState
           );
         },
       );
+}
+
+class _CuttingJobSetupCard extends StatelessWidget {
+  const _CuttingJobSetupCard({required this.plan});
+
+  final PreparationCuttingPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final n = preparationCuttingNumber;
+    return AppSegmentSurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Apparat og‘zini sozlash', style: theme.textTheme.titleSmall),
+          Text('${n(plan.width)} mm', style: theme.textTheme.headlineSmall),
+          if (plan.extraWidth > 0)
+            Text(
+              'Kadrlar eni ${n(plan.width - plan.extraWidth)} mm'
+              ' + qo‘shimcha ${n(plan.extraWidth)} mm',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          const Divider(height: 16),
+          AppInfoRow(
+              label: 'Xomashyo turi', value: plan.material, labelWidth: 132),
+          AppInfoRow(
+              label: 'Qalinlik', value: '${plan.micron} µm', labelWidth: 132),
+          AppInfoRow(
+            label: 'Keng rulon metraji',
+            value: '${n(plan.parentMetres)} m',
+            labelWidth: 132,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 String _variantLabel(PreparationCuttingPlan plan, int index) {
