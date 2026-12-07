@@ -631,10 +631,18 @@ class _PreparationOrderFormulaScreenState
         ? _recipeAdditives
         : (error == null ? _linesFor(draft) : const <PreparationFormulaLine>[]);
     final masses = draft == null ? savedMasses : _recipeMasses(additives);
-    final text = Theme.of(context).textTheme;
-    return Card.filled(
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final showMixture = additives.isNotEmpty ||
+        (draft?.any((row) => row.material != null) ?? false);
+    const buttonShape = StadiumBorder();
+
+    return Card(
       key: const ValueKey('preparation-recipe-additives'),
       margin: const EdgeInsets.symmetric(horizontal: 4),
+      elevation: 0,
+      color: scheme.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -643,7 +651,11 @@ class _PreparationOrderFormulaScreenState
             Row(
               children: [
                 Expanded(
-                  child: UrduAwareText('Qo‘shimchalar', style: text.titleMedium),
+                  child: UrduAwareText(
+                    'Qo‘shimchalar',
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
                 ),
                 if (draft == null)
                   TextButton(
@@ -663,14 +675,23 @@ class _PreparationOrderFormulaScreenState
                   ),
               ],
             ),
-            if (draft != null || additives.isNotEmpty)
-              const UrduAwareText('Foiz butun tayyor aralashma massasidan olinadi.'),
+            if (draft != null || additives.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              UrduAwareText(
+                'Foiz butun tayyor aralashma massasidan olinadi.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             if (draft != null) ...[
-              for (final (index, row) in draft.indexed)
+              for (final (index, row) in draft.indexed) ...[
+                const SizedBox(height: 12),
                 _FormulaRowCard(
                   index: index,
                   row: row,
                   saving: _saving,
+                  inset: true,
                   onPick: () => _pickSeriya(row),
                   onChanged: (_) => setState(() {}),
                   onRemove: () {
@@ -678,35 +699,26 @@ class _PreparationOrderFormulaScreenState
                     row.dispose();
                   },
                 ),
+              ],
+              const SizedBox(height: 12),
               OutlinedButton.icon(
                 key: const ValueKey('preparation-formula-add-additive'),
+                style: OutlinedButton.styleFrom(shape: buttonShape),
                 onPressed: _saving || draft.length >= 100
                     ? null
                     : () => setState(() => draft.add(_FormulaRow(additive: true))),
                 icon: const Icon(Icons.add_rounded),
                 label: const UrduAwareText('Qo‘shimcha qo‘shish'),
               ),
-              if (error != null) _FormulaEditorError(message: error),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                children: [
-                  TextButton(
-                    onPressed: _saving ? null : _closeAdditiveEditor,
-                    child: const UrduAwareText('Bekor qilish'),
-                  ),
-                  FilledButton(
-                    key: const ValueKey('preparation-recipe-additives-save'),
-                    onPressed: _saving || error != null
-                        ? null
-                        : () => _saveRecipeAdditives(draft),
-                    child: const UrduAwareText('Qo‘shimchalarni saqlash'),
-                  ),
-                ],
-              ),
+              if (error != null &&
+                  draft.every((row) => row.material != null &&
+                      row.percentController.text.trim().isNotEmpty)) ...[
+                const SizedBox(height: 8),
+                _FormulaEditorError(message: error),
+              ],
             ],
-            if ((draft?.isNotEmpty ?? false) || additives.isNotEmpty) ...[
-              const SizedBox(height: 8),
+            if (showMixture) ...[
+              const SizedBox(height: 16),
               TextField(
                 key: const ValueKey('preparation-formula-mixture-kg'),
                 controller: _mixtureKg,
@@ -731,11 +743,39 @@ class _PreparationOrderFormulaScreenState
                 ),
               if (masses != null) ...[
                 const Divider(),
-                UrduAwareText('Shneklarga qoladi · ${preparationDisplay(masses.baseKg)} kg',
-                    style: text.titleSmall),
+                UrduAwareText(
+                  'Shneklarga qoladi · ${preparationDisplay(masses.baseKg)} kg',
+                  style: theme.textTheme.titleSmall,
+                ),
                 for (final entry in masses.screwKg.entries)
                   UrduAwareText('Shnek ${entry.key} · ${preparationDisplay(entry.value)} kg'),
               ],
+            ],
+            if (draft != null) ...[
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(shape: buttonShape),
+                      onPressed: _saving ? null : _closeAdditiveEditor,
+                      child: const UrduAwareText('Bekor qilish'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton(
+                      key: const ValueKey('preparation-recipe-additives-save'),
+                      style: FilledButton.styleFrom(shape: buttonShape),
+                      onPressed: _saving || error != null
+                          ? null
+                          : () => _saveRecipeAdditives(draft),
+                      child: const UrduAwareText('Saqlash'),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ],
         ),
@@ -1522,6 +1562,7 @@ class _FormulaRowCard extends StatelessWidget {
     required this.onPick,
     required this.onChanged,
     required this.onRemove,
+    this.inset = false,
   });
 
   final int index;
@@ -1530,6 +1571,7 @@ class _FormulaRowCard extends StatelessWidget {
   final VoidCallback onPick;
   final ValueChanged<String> onChanged;
   final VoidCallback? onRemove;
+  final bool inset;
 
   @override
   Widget build(BuildContext context) {
@@ -1540,11 +1582,13 @@ class _FormulaRowCard extends StatelessWidget {
         row.additive ? 'preparation-formula-additive' : 'preparation-formula';
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLowest,
+        color: inset ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
+        padding: inset
+            ? const EdgeInsets.fromLTRB(12, 4, 12, 12)
+            : const EdgeInsets.fromLTRB(0, 8, 0, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -344,6 +344,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(
           find.byKey(const ValueKey('preparation-formula-percent-0')), '100');
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 760);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpAndSettle();
       final scrollable =
           find.descendant(of: screen, matching: find.byType(Scrollable)).first;
       Future<void> show(Finder target, {double delta = 200}) async {
@@ -357,6 +362,23 @@ void main() {
       await show(openAdditives, delta: -200);
       await tester.tap(openAdditives);
       await tester.pumpAndSettle();
+      final additiveCard =
+          find.byKey(const ValueKey('preparation-recipe-additives'));
+      final cancelAdditives = find.descendant(
+        of: additiveCard,
+        matching: find.widgetWithText(OutlinedButton, 'Bekor qilish'),
+      );
+      final saveAdditives =
+          find.byKey(const ValueKey('preparation-recipe-additives-save'));
+      final cancelRect = tester.getRect(cancelAdditives);
+      final saveRect = tester.getRect(saveAdditives);
+      expect(cancelRect.top, saveRect.top);
+      expect(cancelRect.right, lessThan(saveRect.left));
+      expect(tester.widget<FilledButton>(saveAdditives).onPressed, isNull);
+      expect(find.text('1-qo‘shimchada seriyo tanlanmagan'), findsNothing);
+      final kg = find.byKey(const ValueKey('preparation-formula-mixture-kg'));
+      expect(kg, findsNothing);
+
       for (final (index, (_, name, percent, _)) in additives.indexed) {
         if (index > 0) {
           final add = find.byKey(const ValueKey('preparation-formula-add-additive'));
@@ -377,7 +399,6 @@ void main() {
         await tester.enterText(input, percent);
         await tester.pump();
       }
-      final kg = find.byKey(const ValueKey('preparation-formula-mixture-kg'));
       await show(kg);
       await tester.enterText(kg, '1000');
       await tester.pump();
@@ -385,9 +406,7 @@ void main() {
       for (final (_, name, percent, kg) in additives) {
         expect(find.text('$name · $percent% · $kg kg'), findsOneWidget);
       }
-      final saveAdditives =
-          find.byKey(const ValueKey('preparation-recipe-additives-save'));
-      await show(saveAdditives, delta: -200);
+      await show(saveAdditives);
       await tester.tap(saveAdditives);
       await tester.pumpAndSettle();
       expect(additivesSaved, isTrue);
