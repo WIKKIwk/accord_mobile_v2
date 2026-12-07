@@ -6,6 +6,8 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_list_row.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_order_formula_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -56,6 +58,91 @@ void main() {
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
     AppSession.instance.revision.value++;
+  });
+
+  testWidgets('material filter scopes saved recipes and product groups',
+      (tester) async {
+    final filter =
+        find.byKey(const ValueKey('preparation-formulas-material-filter'));
+    final product = find.byKey(const ValueKey('preparation-formula-set-set-1'));
+    final otherProduct =
+        find.byKey(const ValueKey('preparation-formula-set-set-3'));
+    await http.runWithClient(() async {
+      await tester.pumpWidget(
+          fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpAndSettle();
+      expect(find.byType(AdminExpandableFilterChip<String>), findsOneWidget);
+      expect(find.text('Xomashyo: Barchasi'), findsOneWidget);
+      expect(find.text('PET formula'), findsOneWidget);
+      await tester.tap(filter);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(
+          const ValueKey('preparation-formulas-material-mat-a')));
+      await tester.pumpAndSettle();
+      expect(find.text('Xomashyo: PE'), findsOneWidget);
+      expect(find.text('PE formulalari: 1 ta'), findsOneWidget);
+      expect(find.text('PE formula'), findsOneWidget);
+      expect(find.text('PET formula'), findsNothing);
+      await tester.enterText(find.byType(EditableText), 'PET');
+      await tester.pumpAndSettle();
+      expect(find.text('Formula topilmadi.'), findsOneWidget);
+      await tester.tap(find.text('Mahsulot bo‘yicha'));
+      await tester.pumpAndSettle();
+      expect(find.text('Xomashyo: PE'), findsOneWidget);
+      expect(tester.widget<AdminCatalogListRow>(product).value, '2 ta formula');
+      expect(otherProduct, findsNothing);
+      await tester.tap(product);
+      await tester.pumpAndSettle();
+      expect(find.text('PE formula'), findsOneWidget);
+      expect(find.text('PE • A'), findsOneWidget);
+      expect(find.text('PET formula'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(filter);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Barchasi'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AdminCatalogListRow>(product).value, '3 ta formula');
+      expect(otherProduct, findsOneWidget);
+    }, () => MockClient((request) async {
+      expect(request.url.path, '/v1/mobile/preparation/formula-catalog');
+      return fixtures.response({
+        'sets': [
+          {
+            'set_id': 'set-1',
+            'name': 'Grechka',
+            'product_title': 'Grechka',
+            'product_code': 'P1',
+            'order_codes': ['O-1'],
+            'formulas': [
+              {...part('A'), 'material_id': 'mat-a', 'material_name': 'PE'},
+            ],
+          },
+          {
+            'set_id': 'set-3',
+            'name': 'Mosh',
+            'product_title': 'Mosh',
+            'product_code': 'P3',
+            'order_codes': ['O-3'],
+            'formulas': [],
+          },
+        ],
+        'formulas': [
+          {...recipe(1, name: 'PE formula'), 'material_id': 'MAT-A'},
+          {
+            ...recipe(2, name: 'PET formula'),
+            'product_code': 'P1',
+            'material_id': 'mat-b',
+            'material_name': 'PET',
+          },
+          {
+            ...recipe(3),
+            'material_id': 'mat-b',
+            'material_name': 'PET',
+          },
+        ],
+      });
+    }));
   });
 
   testWidgets(

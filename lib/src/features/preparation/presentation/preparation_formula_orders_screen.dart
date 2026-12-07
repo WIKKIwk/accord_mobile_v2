@@ -2,6 +2,11 @@ part of 'preparation_screen.dart';
 
 String _formulaPageError(Object error) => preparationFormulaErrorMessage(error);
 
+String _formulaMaterialKey(String id) => id.trim().toLowerCase();
+
+bool _matchesFormulaMaterial(String id, String? selected) =>
+    selected == null || _formulaMaterialKey(id) == selected;
+
 const _sharedFormulaWarning =
     'Katalogdagi o‘zgarishlar formula keyingi safar buyurtmaga biriktirilganda olinadi.';
 
@@ -37,6 +42,8 @@ class _PreparationFormulaOrdersScreenState
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   String _query = '';
+  String? _materialId;
+  bool _materialFilterExpanded = false;
   String? get _error => !_sameScope
       ? 'Akkaunt o‘zgargan. Sahifani qayta oching'
       : _library.error == null
@@ -53,7 +60,14 @@ class _PreparationFormulaOrdersScreenState
     unawaited(_library.ensure(_saved));
   }
 
-  void _libraryChanged() => setState(() {});
+  void _libraryChanged() {
+    setState(() {
+      if (_materialId != null && !_materialOptions().containsKey(_materialId)) {
+        _materialId = null;
+        _materialFilterExpanded = false;
+      }
+    });
+  }
 
   void _tabChanged() {
     if (_lastTab == _saved) return;
@@ -78,16 +92,76 @@ class _PreparationFormulaOrdersScreenState
 
   Future<void> _open(PreparationFormulaSet formulaSet) async {
     if (_busy || !_sameScope) return;
+    final materialId = _materialId;
     await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => _PreparationFormulaSetDetails(
               formulaSet: formulaSet,
               library: _library,
+              materialId: materialId,
             )));
   }
 
   int _recipeCount(PreparationFormulaSet formulaSet) =>
-      _library.recipesFor(formulaSet.productCode).length +
-      formulaSet.formulas.where((entry) => entry.variantId.isEmpty).length;
+      _library
+          .recipesFor(formulaSet.productCode)
+          .where((entry) =>
+              _matchesFormulaMaterial(entry.materialId, _materialId))
+          .length +
+      formulaSet.formulas
+          .where((entry) =>
+              entry.variantId.isEmpty &&
+              _matchesFormulaMaterial(entry.materialId, _materialId))
+          .length;
+
+  Map<String, String> _materialOptions() {
+    final options = <String, String>{};
+    for (final (id, name) in [
+      for (final set in _sets)
+        for (final entry in set.formulas)
+          if (entry.variantId.isEmpty) (entry.materialId, entry.materialName),
+      for (final entry in _recipes) (entry.materialId, entry.materialName),
+    ]) {
+      final key = _formulaMaterialKey(id);
+      if (key.isEmpty) continue;
+      if (name.trim().isEmpty) {
+        options.putIfAbsent(key, () => id.trim());
+      } else {
+        options[key] = name.trim();
+      }
+    }
+    return options;
+  }
+
+  Widget _buildMaterialFilter(Map<String, String> materials) {
+    final options = materials.entries.toList()
+      ..sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
+    return AdminExpandableFilterChip<String>(
+      chipKey: const ValueKey('preparation-formulas-material-filter'),
+      label: 'Xomashyo',
+      emptyLabel: 'Barchasi',
+      icon: Icons.filter_alt_outlined,
+      selectedValue: _materialId,
+      options: [
+        const AdminFilterChipOption(value: '', label: 'Barchasi'),
+        for (final option in options)
+          AdminFilterChipOption(
+            key: ValueKey('preparation-formulas-material-${option.key}'),
+            value: option.key,
+            label: option.value,
+          ),
+      ],
+      expanded: _materialFilterExpanded,
+      onToggle: () {
+        _searchFocus.unfocus();
+        setState(() => _materialFilterExpanded = !_materialFilterExpanded);
+      },
+      onSelect: (value) => setState(() {
+        _materialId = value.isEmpty ? null : value;
+        _materialFilterExpanded = false;
+      }),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+    );
+  }
 
   Future<void> _actions(PreparationFormulaSet formulaSet) async {
     if (_loading || _busy || !_sameScope) return;
@@ -287,11 +361,15 @@ class _PreparationFormulaOrdersScreenState
 
   @override
   Widget build(BuildContext context) {
-    final sets = _sets
+    final materials = _materialOptions();
+    final query = _query.trim().toLowerCase();
+    final sets = (_saved ? const <PreparationFormulaSet>[] : _sets)
         .where((item) =>
             '${item.id} ${item.name} ${item.productTitle} ${item.productCode} ${item.orderCodes.join(' ')}'
                 .toLowerCase()
-                .contains(_query.trim().toLowerCase()))
+                .contains(query))
+        .map((set) => (set: set, count: _recipeCount(set)))
+        .where((entry) => _materialId == null || entry.count > 0)
         .toList();
     return AppShell(
       title: 'Formulalar',
@@ -337,12 +415,13 @@ class _PreparationFormulaOrdersScreenState
             Tab(child: UrduAwareText('Mahsulot bo‘yicha')),
           ]),
         ),
+        if (materials.isNotEmpty) _buildMaterialFilter(materials),
         if (_busy && !_saved) const LinearProgressIndicator(),
         Expanded(
             child: _loading
                 ? const Center(child: AppLoadingIndicator())
                 : _saved
-                    ? _savedRecipeList()
+                    ? _savedRecipeList(materials[_materialId])
                     : AppRefreshIndicator(
                         onRefresh: _load,
                         allowRefreshOnShortContent: true,
@@ -365,31 +444,31 @@ class _PreparationFormulaOrdersScreenState
                               if (_error == null && sets.isEmpty)
                                 Padding(
                                     padding: const EdgeInsets.all(16),
-                                    child: UrduAwareText(_query.trim().isEmpty
-                                        ? 'Saqlangan formulalar yo‘q.'
-                                        : 'Formula komplekti topilmadi.')),
+                                    child: UrduAwareText(
+                                        query.isEmpty && _materialId == null
+                                            ? 'Saqlangan formulalar yo‘q.'
+                                            : 'Formula komplekti topilmadi.')),
                               M3SegmentSpacedColumn(children: [
-                                for (var i = 0; i < sets.length; i++)
+                                for (final (index, entry) in sets.indexed)
                                   AdminCatalogListRow(
                                     key: ValueKey(
-                                        'preparation-formula-set-${sets[i].id}'),
+                                        'preparation-formula-set-${entry.set.id}'),
                                     slot: M3SegmentedListGeometry
                                         .standaloneListSlotForIndex(
-                                            i, sets.length),
+                                            index, sets.length),
                                     icon: Icons.functions_rounded,
-                                    title: sets[i].name,
-                                    subtitle: sets[i].orderCodes.isEmpty
-                                        ? '${sets[i].id}\nMos buyurtma yo‘q'
-                                        : sets[i].id,
+                                    title: entry.set.name,
+                                    subtitle: entry.set.orderCodes.isEmpty
+                                        ? '${entry.set.id}\nMos buyurtma yo‘q'
+                                        : entry.set.id,
                                     subtitleMaxLines:
-                                        sets[i].orderCodes.isEmpty ? 2 : 1,
-                                    value:
-                                        '${_recipeCount(sets[i])} ta formula',
+                                        entry.set.orderCodes.isEmpty ? 2 : 1,
+                                    value: '${entry.count} ta formula',
                                     onTap:
-                                        _busy ? null : () => _open(sets[i]),
+                                        _busy ? null : () => _open(entry.set),
                                     onLongPress: _busy
                                         ? null
-                                        : () => _actions(sets[i]),
+                                        : () => _actions(entry.set),
                                   ),
                               ]),
                             ]),
@@ -398,20 +477,21 @@ class _PreparationFormulaOrdersScreenState
     );
   }
 
-  Widget _savedRecipeList() {
+  Widget _savedRecipeList(String? materialName) {
     final query = _search.text.trim().toLowerCase();
     final setNames = {for (final set in _sets) set.productCode: set.name};
     final entries = [
       for (final entry in _recipes)
-        if ([
-          entry.name,
-          entry.code,
-          entry.materialName,
-          setNames[entry.productCode] ?? entry.setName,
-          entry.productTitle,
-          entry.productCode,
-          ...entry.orderCodes
-        ].join(' ').toLowerCase().contains(query))
+        if (_matchesFormulaMaterial(entry.materialId, _materialId) &&
+            [
+              entry.name,
+              entry.code,
+              entry.materialName,
+              setNames[entry.productCode] ?? entry.setName,
+              entry.productTitle,
+              entry.productCode,
+              ...entry.orderCodes
+            ].join(' ').toLowerCase().contains(query))
           entry,
     ];
     return AppRefreshIndicator(
@@ -429,15 +509,16 @@ class _PreparationFormulaOrdersScreenState
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    UrduAwareText(
-                        'Barcha buyurtmalarning formulalari: ${entries.length} ta'),
+                    UrduAwareText(materialName == null
+                        ? 'Barcha buyurtmalarning formulalari: ${entries.length} ta'
+                        : '$materialName formulalari: ${entries.length} ta'),
                     if (_error != null) ...[
                       Text(_error!),
                       TextButton(
                           onPressed: _load,
                           child: const UrduAwareText('Qayta urinish')),
                     ] else if (entries.isEmpty)
-                      UrduAwareText(query.isEmpty
+                      UrduAwareText(query.isEmpty && _materialId == null
                           ? 'Saqlangan formulalar yo‘q.'
                           : 'Formula topilmadi.'),
                   ]),
@@ -475,9 +556,11 @@ class _PreparationFormulaSetDetails extends StatefulWidget {
   const _PreparationFormulaSetDetails({
     required this.formulaSet,
     required this.library,
+    required this.materialId,
   });
   final PreparationFormulaSet formulaSet;
   final PreparationFormulaLibraryStore library;
+  final String? materialId;
   @override
   State<_PreparationFormulaSetDetails> createState() =>
       _PreparationFormulaSetDetailsState();
@@ -640,10 +723,15 @@ class _PreparationFormulaSetDetailsState
         ),
       );
     }
-    final formulas = _formulas;
-    final recipes = _recipes;
-    final legacyFormulas =
-        formulas.where((entry) => entry.variantId.isEmpty).toList();
+    final recipes = _recipes
+        .where((entry) =>
+            _matchesFormulaMaterial(entry.materialId, widget.materialId))
+        .toList();
+    final legacyFormulas = _formulas
+        .where((entry) =>
+            entry.variantId.isEmpty &&
+            _matchesFormulaMaterial(entry.materialId, widget.materialId))
+        .toList();
     final rowCount = recipes.length + legacyFormulas.length;
     return AppShell(
       title: _currentSet?.name ?? widget.formulaSet.name,
@@ -666,9 +754,11 @@ class _PreparationFormulaSetDetailsState
                 Padding(
                     padding: const EdgeInsets.all(12), child: Text(_error!)),
               if (rowCount == 0)
-                const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: UrduAwareText('Bu komplektda formula qolmadi.')),
+                Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: UrduAwareText(widget.materialId == null
+                        ? 'Bu komplektda formula qolmadi.'
+                        : 'Tanlangan xomashyo bo‘yicha formula qolmadi.')),
               M3SegmentSpacedColumn(children: [
                 for (final (index, entry) in recipes.indexed)
                   AdminCatalogListRow(
