@@ -163,7 +163,7 @@ class _PreparationFormulaOrdersScreenState
         _materialId = value.isEmpty ? null : value;
         _materialFilterExpanded = false;
       }),
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
     );
   }
 
@@ -328,6 +328,8 @@ class _PreparationFormulaOrdersScreenState
   @override
   Widget build(BuildContext context) {
     final materials = _materialOptions();
+    final materialFilter =
+        materials.isEmpty ? null : _buildMaterialFilter(materials);
     final query = _query.trim().toLowerCase();
     final sets = (_saved ? const <PreparationFormulaSet>[] : _sets)
         .where((item) =>
@@ -381,13 +383,12 @@ class _PreparationFormulaOrdersScreenState
             Tab(child: UrduAwareText('Mahsulot bo‘yicha')),
           ]),
         ),
-        if (materials.isNotEmpty) _buildMaterialFilter(materials),
         if (_busy && !_saved) const LinearProgressIndicator(),
         Expanded(
             child: _loading
                 ? const Center(child: AppLoadingIndicator())
                 : _saved
-                    ? _savedRecipeList(materials[_materialId])
+                    ? _savedRecipeList(materials[_materialId], materialFilter)
                     : AppRefreshIndicator(
                         onRefresh: _load,
                         allowRefreshOnShortContent: true,
@@ -397,6 +398,7 @@ class _PreparationFormulaOrdersScreenState
                             physics: const TopRefreshScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(4, 4, 4, 136),
                             children: [
+                              if (materialFilter != null) materialFilter,
                               if (_error != null)
                                 Padding(
                                     padding: const EdgeInsets.all(16),
@@ -443,7 +445,7 @@ class _PreparationFormulaOrdersScreenState
     );
   }
 
-  Widget _savedRecipeList(String? materialName) {
+  Widget _savedRecipeList(String? materialName, Widget? materialFilter) {
     final query = _search.text.trim().toLowerCase();
     final setNames = {for (final set in _sets) set.productCode: set.name};
     final entries = [
@@ -472,24 +474,31 @@ class _PreparationFormulaOrdersScreenState
         itemCount: entries.length + 1,
         itemBuilder: (context, index) {
           if (index == 0) {
-            return Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UrduAwareText(materialName == null
-                        ? 'Jami formulalar: ${entries.length} ta'
-                        : '$materialName formulalari: ${entries.length} ta'),
-                    if (_error != null) ...[
-                      Text(_error!),
-                      TextButton(
-                          onPressed: _load,
-                          child: const UrduAwareText('Qayta urinish')),
-                    ] else if (entries.isEmpty)
-                      UrduAwareText(query.isEmpty && _materialId == null
-                          ? 'Saqlangan formulalar yo‘q.'
-                          : 'Formula topilmadi.'),
-                  ]),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (materialFilter != null) materialFilter,
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      UrduAwareText(materialName == null
+                          ? 'Jami formulalar: ${entries.length} ta'
+                          : '$materialName formulalari: ${entries.length} ta'),
+                      if (_error != null) ...[
+                        Text(_error!),
+                        TextButton(
+                            onPressed: _load,
+                            child: const UrduAwareText('Qayta urinish')),
+                      ] else if (entries.isEmpty)
+                        UrduAwareText(query.isEmpty && _materialId == null
+                            ? 'Saqlangan formulalar yo‘q.'
+                            : 'Formula topilmadi.'),
+                    ],
+                  ),
+                ),
+              ],
             );
           }
           final entry = entries[index - 1];

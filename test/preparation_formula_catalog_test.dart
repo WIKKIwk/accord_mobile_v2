@@ -145,6 +145,50 @@ void main() {
     }));
   });
 
+  testWidgets('the material filter scrolls with both formula lists',
+      (tester) async {
+    final filter =
+        find.byKey(const ValueKey('preparation-formulas-material-filter'));
+
+    Future<void> checkScroll(String key) async {
+      final list = find.byKey(PageStorageKey(key));
+      expect(filter.hitTestable(), findsOneWidget);
+      await tester.drag(list, const Offset(0, -360));
+      await tester.pumpAndSettle();
+      expect(filter.hitTestable(), findsNothing);
+      expect(find.text('Mahsulot bo‘yicha').hitTestable(), findsOneWidget);
+      await tester.drag(list, const Offset(0, 360));
+      await tester.pumpAndSettle();
+      expect(filter.hitTestable(), findsOneWidget);
+    }
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(
+          fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpAndSettle();
+      await checkScroll('preparation-saved-formulas');
+      await tester.tap(find.text('Mahsulot bo‘yicha'));
+      await tester.pumpAndSettle();
+      await checkScroll('preparation-formula-sets');
+    }, () => MockClient((request) async {
+      expect(request.url.path, '/v1/mobile/preparation/formula-catalog');
+      return fixtures.response({
+        'formulas': [for (var i = 1; i <= 16; i++) recipe(i)],
+        'sets': [
+          for (var i = 1; i <= 16; i++)
+            {
+              'set_id': 'set-$i',
+              'name': 'Mahsulot $i',
+              'product_code': 'P$i',
+              'product_title': 'Mahsulot $i',
+              'order_codes': ['O-$i'],
+              'formulas': [],
+            },
+        ],
+      });
+    }));
+  });
+
   testWidgets(
       'drawer lists one row per named recipe, including an empty recipe',
       (tester) async {
