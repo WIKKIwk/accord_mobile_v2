@@ -10,6 +10,9 @@ import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+import '../../../core/widgets/transfer/transfer_list.dart';
+import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
+import '../../admin/presentation/widgets/production_sequence_row.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_navigation.dart';
@@ -195,11 +198,16 @@ class _PreparationCuttingWorkScreenState
                         )
                       else
                         SliverPadding(
-                          padding: const EdgeInsets.all(6),
+                          padding: widget.daily
+                              ? const EdgeInsets.all(6)
+                              : const EdgeInsets.fromLTRB(4, 8, 4, 0),
                           sliver: SliverList.builder(
                             itemCount: _jobs.length,
                             itemBuilder: (_, index) {
                               final job = _jobs[index];
+                              if (!widget.daily) {
+                                return _queueRow(context, job, index);
+                              }
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: M3SegmentFilledSurface(
@@ -209,13 +217,11 @@ class _PreparationCuttingWorkScreenState
                                       .standaloneListSlotForIndex(
                                           index, _jobs.length),
                                   cornerRadius: 18,
-                                  onTap: () => unawaited(_open(job,
-                                      head: !widget.daily && index == 0)),
+                                  onTap: () =>
+                                      unawaited(_open(job, head: false)),
                                   child: ListTile(
-                                    leading: CircleAvatar(
-                                        child: widget.daily
-                                            ? const Icon(Icons.check_rounded)
-                                            : Text('${index + 1}')),
+                                    leading: const CircleAvatar(
+                                        child: Icon(Icons.check_rounded)),
                                     title: Text(cuttingJobTitle(job)),
                                     subtitle: Text(_subtitle(job)),
                                     trailing:
@@ -231,6 +237,42 @@ class _PreparationCuttingWorkScreenState
                 ),
         ),
       );
+
+  Widget _queueRow(BuildContext context, PreparationCuttingJob job, int index) {
+    final theme = Theme.of(context);
+    final identity = 'preparation-cut-job-${job.id}';
+    final accent = switch (job.status) {
+      'in_progress' => productionSequenceInProgressAccent,
+      'paused' => productionSequencePausedAccent,
+      _ => null,
+    };
+    return Padding(
+      key: ValueKey(identity),
+      padding:
+          EdgeInsets.only(top: index == 0 ? 0 : M3SegmentedListGeometry.gap),
+      child: ProductionSequenceRow(
+        slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+            index, _jobs.length),
+        identity: identity,
+        index: index,
+        cover: AdminOrderCoverImage(
+          displayName: job.plan.material,
+          heroTag: identity,
+        ),
+        title: TransferItemTitle(
+          code: '',
+          title: cuttingJobTitle(job),
+          identity: identity,
+          theme: theme,
+          scheme: theme.colorScheme,
+        ),
+        subtitle: _subtitle(job),
+        backgroundColor:
+            accent == null ? null : productionSequenceTint(context, accent),
+        onTap: () => unawaited(_open(job, head: index == 0)),
+      ),
+    );
+  }
 
   String _subtitle(PreparationCuttingJob job) {
     final completion = job.completion;

@@ -45,7 +45,6 @@ import '../../../core/widgets/transfer/two_pane_transfer.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
 import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/display/image_fade.dart';
-import '../../../core/widgets/display/marquee_text.dart';
 import '../../../core/widgets/display/order_image_provider.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
@@ -102,6 +101,7 @@ import 'admin_production_map_test_screen.dart'
     show ProductionMapOrderContext, ProductionMapTestArgs;
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_order_image_thumb.dart';
+import 'widgets/production_sequence_row.dart';
 import 'widgets/admin_shell.dart';
 import 'widgets/admin_supplier_list_module.dart';
 import 'widgets/admin_catalog_search_field.dart';

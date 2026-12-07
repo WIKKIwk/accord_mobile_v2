@@ -515,137 +515,40 @@ class _SequenceOrderRow extends StatefulWidget {
       if (apparatusLabel.trim().isNotEmpty) apparatusLabel.trim(),
       if (orderSubtitle.isNotEmpty) orderSubtitle,
     ].join(' • ');
-    final resolvedStatusLabel = statusLabel?.trim();
-    final radius = M3SegmentedListGeometry.borderRadius(
-      slot,
-      M3SegmentedListGeometry.cornerRadiusForSlot(slot),
-    );
-
-    final resolvedGradient = _orderCardBackgroundGradient(tone);
-    final passed = tone == _OrderCardTone.printPreflightPassed;
-    final passedForeground = passed ? const Color(0xFF102A0B) : null;
-    return Material(
-      color: backgroundColor ??
-          (resolvedGradient == null
-              ? _orderCardBackgroundColor(context, tone) ??
-                  scheme.surfaceContainerLowest
-              : Colors.transparent),
-      elevation: 2,
-      shadowColor: scheme.shadow.withValues(alpha: 0.16),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: tap,
-        onLongPress: longPress,
-        child: Stack(
-          children: [
-            if (resolvedGradient != null)
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: resolvedGradient),
-                ),
-              ),
-            // Cover chapda suzadi (Positioned): qator balandligini faqat
-            // matn belgilaydi, rasm o'lchami ta'sir qilmaydi.
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: kAdminOrderCoverWidth,
-              child: imagesEnabled
-                  ? _ProductionMapOrderCoverImage(map: map)
-                  : AdminOrderCoverImage(
-                      displayName: map.title,
-                      heroTag: 'production-order-cover-${map.id.trim()}',
-                    ),
+    final gradient = _orderCardBackgroundGradient(tone);
+    final passedForeground = tone == _OrderCardTone.printPreflightPassed
+        ? const Color(0xFF102A0B)
+        : null;
+    return ProductionSequenceRow(
+      slot: slot,
+      identity: map.id,
+      index: (position ?? index + 1) - 1,
+      cover: imagesEnabled
+          ? _ProductionMapOrderCoverImage(map: map)
+          : AdminOrderCoverImage(
+              displayName: map.title,
+              heroTag: 'production-order-cover-${map.id.trim()}',
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                kAdminOrderCoverWidth + 12,
-                8,
-                12,
-                8,
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 45),
-                child: Row(
-                  children: [
-                    _OpenedOrderIndexBadge(index: (position ?? index + 1) - 1),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _OpenedOrderTitleLine(
-                            map: map,
-                            theme: theme,
-                            scheme: scheme,
-                            titleColor: titleColor ?? passedForeground,
-                            secondaryColor: secondaryColor ?? passedForeground,
-                          ),
-                          if (subtitle.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            OverflowMarqueeText(
-                              text: subtitle,
-                              startDelay: Duration(
-                                milliseconds:
-                                    1000 + (map.id.hashCode.abs() % 5) * 350,
-                              ),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: secondaryColor ??
-                                    passedForeground ??
-                                    scheme.onSurfaceVariant,
-                                height: 1.05,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    if (resolvedStatusLabel != null &&
-                        resolvedStatusLabel.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 8),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: statusBackgroundColor ??
-                                scheme.secondaryContainer,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 5,
-                            ),
-                            child: Text(
-                              resolvedStatusLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: statusForegroundColor ??
-                                    scheme.onSecondaryContainer,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    if (!readOnly && canReorder)
-                      M3SequenceDragHandle(index: index),
-                    if (trailing != null)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 6),
-                        child: trailing!,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+      title: _OpenedOrderTitleLine(
+        map: map,
+        theme: theme,
+        scheme: scheme,
+        titleColor: titleColor ?? passedForeground,
+        secondaryColor: secondaryColor ?? passedForeground,
       ),
+      subtitle: subtitle,
+      subtitleColor: secondaryColor ?? passedForeground,
+      backgroundColor: backgroundColor ??
+          (gradient == null ? _orderCardBackgroundColor(context, tone) : null),
+      backgroundGradient: gradient,
+      statusLabel: statusLabel,
+      statusBackgroundColor: statusBackgroundColor,
+      statusForegroundColor: statusForegroundColor,
+      dragHandle:
+          !readOnly && canReorder ? M3SequenceDragHandle(index: index) : null,
+      trailing: trailing,
+      onTap: tap,
+      onLongPress: longPress,
     );
   }
 }

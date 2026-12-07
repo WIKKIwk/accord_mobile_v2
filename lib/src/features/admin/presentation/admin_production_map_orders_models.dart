@@ -416,24 +416,19 @@ Color? _orderCardBackgroundColor(
   if (tone == _OrderCardTone.neutral) {
     return null;
   }
-  final theme = Theme.of(context);
   final accent = switch (tone) {
     _OrderCardTone.printPreflight ||
     _OrderCardTone.printPreflightPassed =>
       Colors.transparent,
-    _OrderCardTone.inProgress => const Color(0xFF2E7D32),
+    _OrderCardTone.inProgress => productionSequenceInProgressAccent,
     _OrderCardTone.waitingNextStage => const Color(0xFF1565C0),
-    _OrderCardTone.paused => const Color(0xFFF9A825),
+    _OrderCardTone.paused => productionSequencePausedAccent,
     _OrderCardTone.frozen => const Color(0xFFC62828),
     _OrderCardTone.issue => const Color(0xFFC62828),
     _OrderCardTone.completed => const Color(0xFF2E7D32),
     _OrderCardTone.neutral => Colors.transparent,
   };
-  final opacity = theme.brightness == Brightness.dark ? 0.30 : 0.16;
-  return Color.alphaBlend(
-    accent.withValues(alpha: opacity),
-    theme.colorScheme.surfaceContainerLowest,
-  );
+  return productionSequenceTint(context, accent);
 }
 
 Gradient? _orderCardBackgroundGradient(_OrderCardTone tone) {

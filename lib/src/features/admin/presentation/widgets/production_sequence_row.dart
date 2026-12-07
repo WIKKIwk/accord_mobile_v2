@@ -1,0 +1,176 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/widgets/display/marquee_text.dart';
+import '../../../../core/widgets/lists/m3_segmented_list.dart';
+import '../../../../core/widgets/transfer/transfer_list.dart';
+import 'admin_order_image_thumb.dart';
+
+const productionSequenceInProgressAccent = Color(0xFF2E7D32);
+const productionSequencePausedAccent = Color(0xFFF9A825);
+
+Color productionSequenceTint(BuildContext context, Color accent) {
+  final theme = Theme.of(context);
+  final opacity = theme.brightness == Brightness.dark ? 0.30 : 0.16;
+  return Color.alphaBlend(
+    accent.withValues(alpha: opacity),
+    theme.colorScheme.surfaceContainerLowest,
+  );
+}
+
+/// The row used in production queues. Callers supply the job labels and cover
+/// without converting the job into a production map.
+class ProductionSequenceRow extends StatelessWidget {
+  const ProductionSequenceRow({
+    super.key,
+    required this.slot,
+    required this.identity,
+    required this.index,
+    required this.cover,
+    required this.title,
+    required this.subtitle,
+    this.subtitleColor,
+    this.backgroundColor,
+    this.backgroundGradient,
+    this.statusLabel,
+    this.statusBackgroundColor,
+    this.statusForegroundColor,
+    this.dragHandle,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final M3SegmentVerticalSlot slot;
+  final String identity;
+  final int index;
+  final Widget cover;
+  final Widget title;
+  final String subtitle;
+  final Color? subtitleColor;
+  final Color? backgroundColor;
+  final Gradient? backgroundGradient;
+  final String? statusLabel;
+  final Color? statusBackgroundColor;
+  final Color? statusForegroundColor;
+  final Widget? dragHandle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final radius = M3SegmentedListGeometry.borderRadius(
+      slot,
+      M3SegmentedListGeometry.cornerRadiusForSlot(slot),
+    );
+    final status = statusLabel?.trim();
+
+    return Material(
+      color: backgroundColor ??
+          (backgroundGradient == null
+              ? scheme.surfaceContainerLowest
+              : Colors.transparent),
+      elevation: 2,
+      shadowColor: scheme.shadow.withValues(alpha: 0.16),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: radius),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Stack(
+          children: [
+            if (backgroundGradient != null)
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: backgroundGradient),
+                ),
+              ),
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: kAdminOrderCoverWidth,
+              child: cover,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                kAdminOrderCoverWidth + 12,
+                8,
+                12,
+                8,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 45),
+                child: Row(
+                  children: [
+                    TransferIndexBadge(index: index),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          title,
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            OverflowMarqueeText(
+                              text: subtitle,
+                              startDelay: Duration(
+                                milliseconds:
+                                    1000 + (identity.hashCode.abs() % 5) * 350,
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: subtitleColor ?? scheme.onSurfaceVariant,
+                                height: 1.05,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (status != null && status.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: statusBackgroundColor ??
+                                scheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 5,
+                            ),
+                            child: Text(
+                              status,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: statusForegroundColor ??
+                                    scheme.onSecondaryContainer,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (dragHandle case final handle?) handle,
+                    if (trailing case final widget?)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: widget,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

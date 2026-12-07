@@ -4,6 +4,7 @@ import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/production_sequence_row.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -90,7 +91,12 @@ void main() {
       expect(find.text('Chat'), findsNothing);
       expect(find.text('Kunlik ish'), findsNothing);
       expect(find.byIcon(Icons.menu), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('preparation-cut-job-25')));
+      final queueRow = find.byKey(const ValueKey('preparation-cut-job-25'));
+      expect(
+          find.descendant(
+              of: queueRow, matching: find.byType(ProductionSequenceRow)),
+          findsOneWidget);
+      await tester.tap(queueRow);
       await tester.pumpAndSettle();
       await press('Boshlash');
       await press('Pauza');
