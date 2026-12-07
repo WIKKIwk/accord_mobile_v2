@@ -50,6 +50,10 @@ class _PreparationCuttingJobSheetState
 
   Future<void> _run(String action) async {
     if (!_current || _busy || _stale) return;
+    if (_job.plan.formula == null &&
+        (action == 'start' || action == 'resume')) {
+      return;
+    }
     final report = action == 'remainder' || action == 'complete';
     setState(() {
       _busy = true;
@@ -104,6 +108,7 @@ class _PreparationCuttingJobSheetState
           final n = preparationCuttingNumber;
           final completion = _job.completion;
           final formula = plan.formula;
+          final paused = _job.status == 'paused';
           final owner = _job.workerId == AppSession.instance.profile?.ref;
           return ListView(
             shrinkWrap: true,
@@ -160,23 +165,24 @@ class _PreparationCuttingJobSheetState
                     'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
                 if (completion.note.isNotEmpty) Text(completion.note),
               ] else ...[
+                if (formula == null)
+                  const Text('Shnek formulasi biriktirilmagan.'),
                 if (_job.reportedRemainder > 0)
                   Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
                 if (_job.status == 'pending')
                   FilledButton(
-                    onPressed: widget.canStart && !_busy && !_stale
-                        ? () => _run('start')
-                        : null,
+                    onPressed:
+                        formula != null && widget.canStart && !_busy && !_stale
+                            ? () => _run('start')
+                            : null,
                     child: const Text('Boshlash'),
                   )
                 else if (owner) ...[
                   OutlinedButton(
-                    onPressed: _busy || _stale
+                    onPressed: _busy || _stale || (paused && formula == null)
                         ? null
-                        : () =>
-                            _run(_job.status == 'paused' ? 'resume' : 'pause'),
-                    child: Text(
-                        _job.status == 'paused' ? 'Davom ettirish' : 'Pauza'),
+                        : () => _run(paused ? 'resume' : 'pause'),
+                    child: Text(paused ? 'Davom ettirish' : 'Pauza'),
                   ),
                   OutlinedButton(
                     onPressed: _busy || _stale ? null : () => _run('remainder'),
@@ -321,6 +327,8 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   final _selected = <int>[];
   String? _error;
 
+  bool get _canAddRolls => widget.complete && widget.job.plan.formula != null;
+
   @override
   void dispose() {
     _remainder.dispose();
@@ -337,8 +345,9 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   void _submit() {
     if (!_form.currentState!.validate()) return;
     if (widget.complete && _rolls.isEmpty && _note.text.trim().isEmpty) {
-      setState(
-          () => _error = 'Rulon qo‘shing yoki rulon chiqmaganini izohlang.');
+      setState(() => _error = _canAddRolls
+          ? 'Rulon qo‘shing yoki rulon chiqmaganini izohlang.'
+          : 'Ishni yopish sababini yozing.');
       return;
     }
     Navigator.of(context).pop(<String, Object?>{
@@ -368,7 +377,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
           children: [
             Text(widget.complete ? 'Ishni tugatish' : 'Astatka topshirish',
                 style: Theme.of(context).textTheme.titleLarge),
-            if (widget.complete) ...[
+            if (_canAddRolls) ...[
               const SizedBox(height: 12),
               for (final (index, roll) in _rolls.indexed)
                 Padding(

@@ -382,6 +382,7 @@ class _PreparationCuttingWorkScreenState
       return '${completion.rolls.length} ta rulon · ${preparationCuttingNumber(metres)} m';
     }
     final status = switch (job.status) {
+      'pending' when job.plan.formula == null => 'Formula kerak',
       'in_progress' => 'Ishda',
       'paused' => 'Pauzada',
       _ => 'Navbatda',

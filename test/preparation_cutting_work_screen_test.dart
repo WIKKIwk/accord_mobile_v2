@@ -88,7 +88,7 @@ void main() {
         'variants': [],
       },
     };
-    final nextJob = {
+    final nextJob = <String, dynamic>{
       ...job,
       'id': 26,
       'plan': {
@@ -136,6 +136,7 @@ void main() {
       final nextRow = find.byKey(const ValueKey('preparation-cut-job-26'));
       expect(find.descendant(of: nextRow, matching: find.text('2')),
           findsOneWidget);
+      expect(find.textContaining('Formula kerak'), findsOneWidget);
       await tester.tap(nextRow);
       await tester.pumpAndSettle();
       expect(find.text('Shnek formulasi'), findsNothing);
@@ -204,6 +205,34 @@ void main() {
       ]);
       expect(commands.last['remainder_m'], 0);
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      // The remaining pending job cannot start even at the head of the queue.
+      await tester.tap(nextRow);
+      await tester.pumpAndSettle();
+      expect(sheetText('Shnek formulasi biriktirilmagan.'), findsOneWidget);
+      expect(
+          tester
+              .widget<FilledButton>(
+                  find.widgetWithText(FilledButton, 'Boshlash'))
+              .onPressed,
+          isNull);
+      nextJob['status'] = 'paused';
+      nextJob['worker_id'] = 'cut-worker';
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(nextRow);
+      await tester.pumpAndSettle();
+      expect(
+          tester
+              .widget<OutlinedButton>(
+                  find.widgetWithText(OutlinedButton, 'Davom ettirish'))
+              .onPressed,
+          isNull);
+      await press('Tugatish');
+      expect(find.text('Rulon qo‘shish'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.menu_rounded));
