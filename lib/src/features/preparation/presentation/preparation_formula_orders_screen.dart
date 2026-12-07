@@ -288,17 +288,31 @@ class _PreparationFormulaOrdersScreenState
               materialName: _materialOptions()[selected] ?? selected,
             );
       if (!mounted || !_sameScope || material == null) return;
-      var changed = false;
+      final materialId = _formulaMaterialKey(material.materialId);
+      final productCode = preparationMaterialRecipeScope(materialId);
+      final variant = await showPreparationFormulaCreateDialog(
+        context,
+        productCode: productCode,
+        materialId: materialId,
+      );
+      if (!mounted || !_sameScope || variant == null) return;
       await Navigator.of(context).push(
-        PreparationOrderFormulaRoute<void>(
-          builder: (_) => PreparationFormulaVariantsScreen.material(
-            materialId: material.materialId,
-            materialName: material.materialName,
-            onChanged: () => changed = true,
-          ),
+        PreparationOrderFormulaScreen.route(
+          orderId: '',
+          orderCode: '',
+          productCode: productCode,
+          productTitle: material.materialName,
+          materialId: materialId,
+          materialName: material.materialName,
+          manageSavedFormula: true,
+          variantId: variant.id,
+          variantName: variant.name,
+          variantCode: variant.code,
+          allowAddingFormula: true,
+          openEditorOnLoad: true,
         ),
       );
-      if (changed && mounted && _sameScope) {
+      if (mounted && _sameScope) {
         await _library.afterEdit(saved: _saved);
       }
     } catch (error) {

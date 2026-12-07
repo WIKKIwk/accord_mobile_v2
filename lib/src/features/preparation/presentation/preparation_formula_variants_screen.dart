@@ -26,21 +26,7 @@ class PreparationFormulaVariantsScreen extends StatefulWidget {
       required this.productTitle,
       required this.materialId,
       required this.materialName,
-      this.customerName})
-      : onChanged = null;
-
-  PreparationFormulaVariantsScreen.material({
-    super.key,
-    required String materialId,
-    required this.materialName,
-    this.onChanged,
-  })  : materialId = materialId.trim().toLowerCase(),
-        orderId = '',
-        orderCode = '',
-        productCode = preparationMaterialRecipeScope(materialId),
-        productTitle = materialName,
-        customerName = null;
-
+      this.customerName});
   final String orderId,
       orderCode,
       productCode,
@@ -48,7 +34,6 @@ class PreparationFormulaVariantsScreen extends StatefulWidget {
       materialId,
       materialName;
   final String? customerName;
-  final VoidCallback? onChanged;
 
   @override
   State<PreparationFormulaVariantsScreen> createState() =>
@@ -63,7 +48,6 @@ class _PreparationFormulaVariantsScreenState
   bool _loading = true, _creating = false, _opening = false, _copying = false;
   bool _removing = false;
   String? _error;
-  bool get _hasOrder => widget.orderId.isNotEmpty;
 
   @override
   void initState() {
@@ -105,10 +89,7 @@ class _PreparationFormulaVariantsScreenState
       variantId: variant.id,
       variantName: variant.name,
       variantCode: variant.code,
-      manageSavedFormula: !_hasOrder,
-      allowAddingFormula: !_hasOrder,
       openEditorOnLoad: edit,
-      onChanged: widget.onChanged,
     ));
     _opening = false;
     if (mounted) await _load();
@@ -129,10 +110,7 @@ class _PreparationFormulaVariantsScreenState
         _variants = [..._variants, variant];
       }
     });
-    if (variant != null) {
-      widget.onChanged?.call();
-      await _open(variant);
-    }
+    if (variant != null) await _open(variant);
   }
 
   Future<void> _reuse() async {
@@ -171,24 +149,15 @@ class _PreparationFormulaVariantsScreenState
             if (!_sameScope) throw StateError('Akkaunt o‘zgargan');
             try {
               final entries = await (catalogRequest ??=
-                  (_hasOrder
-                      ? MobileApi.instance.preparationFormulaCatalog(
-                          productCode: widget.productCode,
-                          materialId: widget.materialId,
-                          orderId: widget.orderId,
-                        )
-                      : MobileApi.instance.preparationFormulaCatalog()));
+                  MobileApi.instance.preparationFormulaCatalog(
+                    productCode: widget.productCode,
+                    materialId: widget.materialId,
+                    orderId: widget.orderId,
+                  ));
               if (!_sameScope) throw StateError('Akkaunt o‘zgargan');
-              return entries
-                  .where((entry) =>
-                      (_hasOrder ||
-                          (entry.productCode != widget.productCode &&
-                              entry.materialId.trim().toLowerCase() ==
-                                  widget.materialId)) &&
-                      searchMatches(query, [entry.name, subtitle(entry)]))
-                  .skip(offset)
-                  .take(limit)
-                  .toList();
+              return entries.where((entry) => searchMatches(
+                query, [entry.name, subtitle(entry)],
+              )).skip(offset).take(limit).toList();
             } catch (_) {
               catalogRequest = null;
               rethrow;
@@ -209,7 +178,6 @@ class _PreparationFormulaVariantsScreenState
         orderId: widget.orderId,
       );
       if (!mounted || !_sameScope) return;
-      widget.onChanged?.call();
       setState(() {
         _creating = false;
         _copying = false;
@@ -240,16 +208,11 @@ class _PreparationFormulaVariantsScreenState
       builder: (_) => AppActionSheet<String>(
         title: variant.name,
         subtitle: variant.code,
-        actions: [
-          const AppActionSheetAction(
-              title: 'Tahrirlash', icon: Icons.edit_outlined, value: 'edit'),
-          if (_hasOrder)
-            const AppActionSheetAction(
-                title: 'O‘chirish',
-                icon: Icons.delete_outline_rounded,
-                value: 'delete',
-                destructive: true),
-          const AppActionSheetAction(
+        actions: const [
+          AppActionSheetAction(title: 'Tahrirlash', icon: Icons.edit_outlined, value: 'edit'),
+          AppActionSheetAction(title: 'O‘chirish', icon: Icons.delete_outline_rounded,
+              value: 'delete', destructive: true),
+          AppActionSheetAction(
             title: 'Nomini o‘zgartirish',
             icon: Icons.drive_file_rename_outline,
             value: 'rename',
@@ -277,7 +240,6 @@ class _PreparationFormulaVariantsScreenState
         orderId: widget.orderId,
       );
       if (!mounted || !_sameScope || saved == null) return;
-      widget.onChanged?.call();
       setState(() => _variants = [
         for (final entry in _variants)
           if (entry.id == saved.id) saved else entry,
@@ -323,9 +285,7 @@ class _PreparationFormulaVariantsScreenState
   @override
   Widget build(BuildContext context) => AppShell(
         title: 'Shnek formulalar',
-        subtitle: _hasOrder
-            ? '${widget.materialName} • ${widget.orderCode}'
-            : widget.materialName,
+        subtitle: '${widget.materialName} • ${widget.orderCode}',
         nativeTopBar: true,
         contentPadding: EdgeInsets.zero,
         bottom: PreparationDock(primaryFabActions: [
@@ -350,12 +310,11 @@ class _PreparationFormulaVariantsScreenState
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 136),
                   children: [
                     if (_copying || _removing) const LinearProgressIndicator(),
-                    if (_hasOrder)
-                      Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: UrduAwareText(
-                              '${widget.orderCode} • ${widget.productTitle}',
-                              style: Theme.of(context).textTheme.titleSmall)),
+                    Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: UrduAwareText(
+                            '${widget.orderCode} • ${widget.productTitle}',
+                            style: Theme.of(context).textTheme.titleSmall)),
                     if (_error != null)
                       Padding(
                           padding: const EdgeInsets.all(12),
@@ -408,6 +367,7 @@ Future<PreparationFormulaVariant?> showPreparationFormulaCreateDialog(
   return showDialog<PreparationFormulaVariant>(
     context: context,
     builder: (_) => _VariantNameDialog(
+      materialOnly: productCode == preparationMaterialRecipeScope(materialId),
       onSave: (name) => MobileApi.instance.preparationCreateFormulaVariant(
         productCode: productCode,
         materialId: materialId,
@@ -447,11 +407,13 @@ class _VariantNameDialog extends StatefulWidget {
     required this.onSave,
     this.initialName,
     this.orderScoped = false,
+    this.materialOnly = false,
   });
 
   final Future<PreparationFormulaVariant> Function(String) onSave;
   final String? initialName;
   final bool orderScoped;
+  final bool materialOnly;
 
   @override
   State<_VariantNameDialog> createState() => _VariantNameDialogState();
@@ -502,7 +464,9 @@ class _VariantNameDialogState extends State<_VariantNameDialog> {
       canPop: !_saving,
       child: AlertDialog(
         title: UrduAwareText(widget.initialName == null
-            ? 'Shnek variantiga nom bering'
+            ? (widget.materialOnly
+                ? 'Shnek formulasiga nom bering'
+                : 'Shnek variantiga nom bering')
             : 'Nomini o‘zgartirish'),
         content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -512,7 +476,8 @@ class _VariantNameDialogState extends State<_VariantNameDialog> {
               autofocus: true,
               enabled: !_saving,
               maxLength: 160,
-              decoration: const InputDecoration(labelText: 'Variant nomi'),
+              decoration: InputDecoration(
+                  labelText: widget.materialOnly ? 'Formula nomi' : 'Variant nomi'),
               onChanged: (_) => setState(() => _error = null),
               onFieldSubmitted: (_) => _save()),
           if (widget.initialName != null)
