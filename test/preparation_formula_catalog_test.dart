@@ -83,8 +83,6 @@ void main() {
           matching: find.text('Formulalar')));
       await tester.pumpAndSettle();
       expect(find.byType(PreparationFormulaOrdersScreen), findsOneWidget);
-      await tester.tap(find.text('Saqlangan formulalar'));
-      await tester.pumpAndSettle();
       expect(find.textContaining('Barcha buyurtmalarning formulalari: 3 ta'),
           findsOneWidget);
       expect(find.text('LG'), findsOneWidget);
@@ -126,6 +124,149 @@ void main() {
                 ]
               });
             }));
+  });
+
+  testWidgets('formula list FAB saves a named recipe and opens its editor', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Map<String, dynamic>? created;
+    const orderId = 'zakaz-4';
+    await http
+        .runWithClient(
+          () async {
+            await tester.pumpWidget(
+              fixtures.app(home: const PreparationFormulaOrdersScreen()),
+            );
+            await tester.pumpAndSettle();
+            await tester.tap(find.bySemanticsLabel('Amallar'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Shnek formulasi qo‘shish').last);
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Mahsulot 4'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('PE'));
+            await tester.pumpAndSettle();
+            expect(created, isNull);
+            await tester.enterText(
+              find.byKey(const ValueKey('preparation-variant-name')),
+              'Aralashma',
+            );
+            await tester.pump();
+            await tester.tap(
+              find.byKey(const ValueKey('preparation-variant-create')),
+            );
+            await tester.pumpAndSettle();
+            expect(created, containsPair('product_code', 'P4'));
+            expect(created, containsPair('material_id', 'mat-a'));
+            expect(created, containsPair('name', 'Aralashma'));
+            final screen = find.byType(PreparationOrderFormulaScreen);
+            expect(
+              tester.widget<PreparationOrderFormulaScreen>(screen).variantId,
+              'v4',
+            );
+            expect(
+              find.byKey(const ValueKey('preparation-formula-pick-0')),
+              findsOneWidget,
+            );
+            Navigator.of(tester.element(screen)).pop();
+            await tester.pumpAndSettle();
+            expect(
+              find.byKey(const ValueKey('preparation-catalog-formula-v4')),
+              findsOneWidget,
+            );
+            expect(find.text('Aralashma'), findsOneWidget);
+          },
+          () => MockClient((request) async {
+            switch (request.url.path) {
+              case '/v1/mobile/preparation/formula-catalog':
+                return fixtures.response({
+                  'formulas': [
+                    if (created != null) recipe(4, name: 'Aralashma'),
+                  ],
+                });
+              case '/v1/mobile/preparation/orders':
+                return fixtures.response({
+                  'ok': true,
+                  'projection': 'preparation_order_list_v1',
+                  'scope': 'formula-orders',
+                  'epoch': 'test',
+                  'rev': 1,
+                  'version': '1',
+                  'total': 1,
+                  'all_apparatus': true,
+                  'apparatus_id': '',
+                  'apparatus': [],
+                  'rows': [
+                    {
+                      'id': orderId,
+                      'code': '004',
+                      'order_number': '004',
+                      'title': 'Mahsulot 4',
+                      'customer_name': '',
+                      'image_id': '',
+                      'position': 1,
+                    },
+                  ],
+                });
+              case '/v1/mobile/preparation/orders/$orderId':
+                return fixtures.response({
+                  'ok': true,
+                  'scope': 'formula-order-detail',
+                  'epoch': 'test',
+                  'rev': 1,
+                  'sequences': {},
+                  'visible_order_ids': {},
+                  'queue_states': {},
+                  'queue_action_controls': {},
+                  'queue_policies': [],
+                  'order_controls': {},
+                  'frozen_orders_by_apparatus': {},
+                  'maps': [
+                    {
+                      'map': {
+                        'id': orderId,
+                        'product_code': 'P4',
+                        'title': 'Mahsulot 4',
+                        'nodes': [],
+                        'edges': [],
+                      },
+                      'program': <String, dynamic>{},
+                    },
+                  ],
+                });
+              case '/v1/mobile/preparation/order-materials':
+                expect(request.url.queryParameters['order_id'], orderId);
+                return fixtures.response({
+                  'materials': [
+                    {'material_id': 'mat-a', 'material_name': 'PE'},
+                    {'material_id': 'mat-b', 'material_name': 'CPP'},
+                  ],
+                });
+              case '/v1/mobile/preparation/formula-variants':
+                expect(request.method, 'POST');
+                created = jsonDecode(request.body) as Map<String, dynamic>;
+                expect(created!['request_id'], isNotEmpty);
+                return fixtures.response(recipe(4, name: 'Aralashma'));
+              case '/v1/mobile/preparation/snapshot':
+                return fixtures.response({
+                  'warehouses': [],
+                  'materials': [],
+                  'orders': [],
+                  'history': [],
+                });
+              case '/v1/mobile/preparation/formulas/saved':
+                expect(request.url.queryParameters['variant_id'], 'v4');
+                return fixtures.response({
+                  'product_code': 'P4',
+                  'formulas': [],
+                });
+              default:
+                throw StateError('Unexpected request: ${request.url.path}');
+            }
+          }),
+        )
+        .whenComplete(semantics.dispose);
   });
 
   testWidgets('catalog rename saves the same recipe without an order scope',

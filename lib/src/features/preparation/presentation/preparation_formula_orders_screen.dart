@@ -8,7 +8,7 @@ const _sharedFormulaWarning =
 class PreparationFormulaOrdersScreen extends StatefulWidget {
   const PreparationFormulaOrdersScreen({
     super.key,
-    this.initialSaved = false,
+    this.initialSaved = true,
     this.library,
   });
   final bool initialSaved;
@@ -22,13 +22,13 @@ class _PreparationFormulaOrdersScreenState
     extends State<PreparationFormulaOrdersScreen>
     with SingleTickerProviderStateMixin {
   late final _tabs = TabController(
-      length: 2, initialIndex: widget.initialSaved ? 1 : 0, vsync: this);
+      length: 2, initialIndex: widget.initialSaved ? 0 : 1, vsync: this);
   late final _library =
       widget.library ?? PreparationFormulaLibraryStore.instance;
   final _scope = currentSessionReadScope();
   bool get _sameScope =>
       AppSession.instance.isLoggedIn && _scope == currentSessionReadScope();
-  bool get _saved => _tabs.index == 1;
+  bool get _saved => _tabs.index == 0;
   late bool _lastTab = widget.initialSaved;
   List<PreparationFormulaSet> get _sets =>
       _sameScope ? _library.sets : const [];
@@ -43,7 +43,7 @@ class _PreparationFormulaOrdersScreenState
           ? null
           : _formulaPageError(_library.error!);
   bool get _loading => _error == null && !_library.hasList(_saved);
-  bool _renaming = false;
+  bool _busy = false;
   @override
   void initState() {
     super.initState();
@@ -74,10 +74,10 @@ class _PreparationFormulaOrdersScreenState
   }
 
   Future<void> _load() =>
-      _renaming || !_sameScope ? Future.value() : _library.refresh(_saved);
+      _busy || !_sameScope ? Future.value() : _library.refresh(_saved);
 
   Future<void> _open(PreparationFormulaSet formulaSet) async {
-    if (_renaming || !_sameScope) return;
+    if (_busy || !_sameScope) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => _PreparationFormulaSetDetails(
               formulaSet: formulaSet,
@@ -90,7 +90,7 @@ class _PreparationFormulaOrdersScreenState
       formulaSet.formulas.where((entry) => entry.variantId.isEmpty).length;
 
   Future<void> _actions(PreparationFormulaSet formulaSet) async {
-    if (_loading || _renaming || !_sameScope) return;
+    if (_loading || _busy || !_sameScope) return;
     final action = await showSpringBottomSheet<String>(
       context: context,
       builder: (_) => AppActionSheet<String>(
@@ -117,8 +117,8 @@ class _PreparationFormulaOrdersScreenState
         !_sameScope ||
         name == null ||
         name == formulaSet.name ||
-        _renaming) return;
-    setState(() => _renaming = true);
+        _busy) return;
+    setState(() => _busy = true);
     try {
       final savedName = await MobileApi.instance.preparationRenameFormulaSet(
         setId: formulaSet.id,
@@ -136,13 +136,13 @@ class _PreparationFormulaOrdersScreenState
         );
       }
     } finally {
-      if (mounted) setState(() => _renaming = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _openRecipe(PreparationFormulaCatalogEntry entry) async {
-    if (_renaming || _loading || !_sameScope) return;
-    setState(() => _renaming = true);
+    if (_busy || _loading || !_sameScope) return;
+    setState(() => _busy = true);
     var changed = false;
     try {
       await Navigator.of(context).push(PreparationOrderFormulaScreen.route(
@@ -161,19 +161,128 @@ class _PreparationFormulaOrdersScreenState
       ));
     } finally {
       if (mounted) {
-        setState(() => _renaming = false);
+        setState(() => _busy = false);
         if (changed && _sameScope) await _library.afterEdit(saved: true);
       }
     }
   }
 
   Future<void> _rename(PreparationFormulaCatalogEntry entry) async {
-    if (_renaming || _loading || !_sameScope) return;
-    setState(() => _renaming = true);
+    if (_busy || _loading || !_sameScope) return;
+    setState(() => _busy = true);
     final renamed = await _renameCatalogRecipe(context, entry);
     if (!mounted) return;
-    setState(() => _renaming = false);
+    setState(() => _busy = false);
     if (renamed && _sameScope) await _library.afterEdit(saved: true);
+  }
+
+  Future<PreparationOrderListRow?> _pickFormulaOrder() {
+    final cursors = <(String, int), String>{};
+    return showModalBottomSheet<PreparationOrderListRow>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      sheetAnimationStyle: kM3PickerSheetAnimation,
+      builder: (sheetContext) => M3AsyncPickerSheet<PreparationOrderListRow>(
+        title: 'Buyurtmani tanlang',
+        hintText: 'Mahsulot yoki buyurtmani qidirish',
+        loadPage: (query, offset, limit) async {
+          if (!_sameScope) return const [];
+          final cursor = cursors[(query, offset)];
+          if (offset > 0 && cursor == null) return const [];
+          final page = await MobileApi.instance.preparationOrders(
+            search: query,
+            limit: limit,
+            cursor: cursor,
+          );
+          final nextKey = (query, offset + page.rows.length);
+          if (page.nextCursor case final next?) {
+            cursors[nextKey] = next;
+          } else {
+            cursors.remove(nextKey);
+          }
+          return page.rows;
+        },
+        itemTitle: (row) => row.title.isEmpty ? row.id : row.title,
+        itemSubtitle: (row) => [
+          row.orderNumber.isEmpty ? row.code : row.orderNumber,
+          row.customerName,
+        ].where((value) => value.isNotEmpty).join(' • '),
+        itemKey: (row) => row.id,
+        onSelected: (row) => Navigator.of(sheetContext).pop(row),
+      ),
+    );
+  }
+
+  Future<void> _createFormula() async {
+    if (_busy || !_sameScope) return;
+    _searchFocus.unfocus();
+    setState(() => _busy = true);
+    try {
+      final order = await _pickFormulaOrder();
+      if (!mounted || !_sameScope || order == null) return;
+      final api = MobileApi.instance;
+      final snapshot = await api.preparationOrderDetail(order.id);
+      if (!mounted || !_sameScope) return;
+      final productCode = snapshot.maps.single.map.productCode.trim();
+      if (productCode.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Buyurtmaga mahsulot biriktirilmagan.')),
+        );
+        return;
+      }
+      final materials = await api.preparationOrderMaterials(order.id);
+      if (!mounted || !_sameScope) return;
+      if (materials.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Bu buyurtmada sizga biriktirilgan xomashyo yo‘q.'),
+          ),
+        );
+        return;
+      }
+      final material = materials.length == 1
+          ? materials.single
+          : await _pickPreparationItem<PreparationResponsibility>(
+              context,
+              title: 'Xomashyoni tanlang',
+              items: materials,
+              label: (item) => item.materialName,
+              subtitle: (item) => item.materialId,
+            );
+      if (!mounted || !_sameScope || material == null) return;
+      final variant = await showPreparationFormulaCreateDialog(
+        context,
+        productCode: productCode,
+        materialId: material.materialId,
+      );
+      if (!mounted || !_sameScope || variant == null) return;
+      await Navigator.of(context).push(
+        PreparationOrderFormulaScreen.route(
+          orderId: '',
+          orderCode: '',
+          productCode: productCode,
+          productTitle: order.title.isEmpty ? productCode : order.title,
+          materialId: material.materialId,
+          materialName: material.materialName,
+          manageSavedFormula: true,
+          variantId: variant.id,
+          variantName: variant.name,
+          variantCode: variant.code,
+          allowAddingFormula: true,
+          openEditorOnLoad: true,
+        ),
+      );
+      if (mounted && _sameScope) await _library.afterEdit(saved: _saved);
+    } catch (error) {
+      if (mounted && _sameScope) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(_formulaPageError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -213,16 +322,22 @@ class _PreparationFormulaOrdersScreenState
         },
       ),
       contentPadding: EdgeInsets.zero,
-      bottom: const PreparationDock(showPrimaryFab: false),
+      bottom: PreparationDock(primaryFabActions: [
+        AdminFabMenuAction(
+          title: 'Shnek formulasi qo‘shish',
+          icon: Icons.functions_rounded,
+          onTap: _createFormula,
+        ),
+      ]),
       child: Column(children: [
         IgnorePointer(
-          ignoring: _renaming || !_sameScope,
+          ignoring: _busy || !_sameScope,
           child: AdminSurfaceTabBar(controller: _tabs, tabs: const [
-            Tab(child: UrduAwareText('Mahsulot bo‘yicha')),
             Tab(child: UrduAwareText('Saqlangan formulalar')),
+            Tab(child: UrduAwareText('Mahsulot bo‘yicha')),
           ]),
         ),
-        if (_renaming && !_saved) const LinearProgressIndicator(),
+        if (_busy && !_saved) const LinearProgressIndicator(),
         Expanded(
             child: _loading
                 ? const Center(child: AppLoadingIndicator())
@@ -271,8 +386,8 @@ class _PreparationFormulaOrdersScreenState
                                     value:
                                         '${_recipeCount(sets[i])} ta formula',
                                     onTap:
-                                        _renaming ? null : () => _open(sets[i]),
-                                    onLongPress: _renaming
+                                        _busy ? null : () => _open(sets[i]),
+                                    onLongPress: _busy
                                         ? null
                                         : () => _actions(sets[i]),
                                   ),
@@ -346,8 +461,8 @@ class _PreparationFormulaOrdersScreenState
                 if (entry.orderCodes.isNotEmpty)
                   'Buyurtmalar: ${entry.orderCodes.join(', ')}',
               ].join(' • '),
-              onTap: _renaming ? null : () => _openRecipe(entry),
-              onLongPress: _renaming ? null : () => _rename(entry),
+              onTap: _busy ? null : () => _openRecipe(entry),
+              onLongPress: _busy ? null : () => _rename(entry),
             ),
           );
         },

@@ -81,10 +81,11 @@ void main() {
       expect(cursors, [('test-epoch', 1)]);
       sockets.single.add({'type': 'checkpoint', 'cursor': _cursor(1)});
       await tester.pumpAndSettle();
-      expect(find.text('Product A'), findsOneWidget);
-      await tab('Saqlangan formulalar');
       expect(find.text('Recipe A'), findsOneWidget);
+      expect(tester.getCenter(find.text('Saqlangan formulalar')).dx,
+          lessThan(tester.getCenter(find.text('Mahsulot bo‘yicha')).dx));
       await tab('Mahsulot bo‘yicha');
+      expect(find.text('Product A'), findsOneWidget);
       await tab('Saqlangan formulalar');
       expect(reads, 1);
 
@@ -127,8 +128,9 @@ void main() {
       await tester.pumpWidget(page());
       await tester.pumpAndSettle();
       expect(cursors.last, ('test-epoch', 3));
-      expect(find.text('Product B'), findsOneWidget);
+      expect(find.text('Recipe B'), findsOneWidget);
       expect(reads, 1);
+      await tab('Mahsulot bo‘yicha');
       await tester.tap(find.text('Product B'));
       await tester.pumpAndSettle();
       expect(find.text('Recipe B'), findsOneWidget);
@@ -145,7 +147,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
         () => MockClient((request) async {
-              expect(request.url.path, '/v1/mobile/preparation/formula-sets');
+              expect(request.url.path, '/v1/mobile/preparation/formula-catalog');
               expect(request.url.queryParameters['library'], 'true');
               reads++;
               return fixtures.response({

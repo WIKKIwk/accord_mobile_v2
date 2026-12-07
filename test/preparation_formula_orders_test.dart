@@ -99,8 +99,8 @@ void main() {
         };
 
     await http.runWithClient(() async {
-      await tester.pumpWidget(
-          fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpWidget(fixtures.app(
+          home: const PreparationFormulaOrdersScreen(initialSaved: false)));
       await tester.pumpAndSettle();
       final product = find.byKey(
           const ValueKey('preparation-formula-set-950200000001'));
@@ -238,6 +238,8 @@ void main() {
       expect(tester.getSize(materialCard).height,
           lessThanOrEqualTo(tester.getSize(orderCard).height));
       await tester.tap(find.text('Formulalar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mahsulot bo‘yicha'));
       await tester.pumpAndSettle();
       expect(find.text('950200000001'), findsOneWidget);
       expect(find.text('Test product'), findsOneWidget);
@@ -389,8 +391,8 @@ void main() {
     var attempts = 0;
     var deleted = false;
     await http.runWithClient(() async {
-      await tester.pumpWidget(
-          fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpWidget(fixtures.app(
+          home: const PreparationFormulaOrdersScreen(initialSaved: false)));
       await tester.pumpAndSettle();
       await tester.tap(find.text('950200000001'));
       await tester.pumpAndSettle();
@@ -464,8 +466,8 @@ void main() {
       ]
     });
     await http.runWithClient(() async {
-      await tester.pumpWidget(
-          fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpWidget(fixtures.app(
+          home: const PreparationFormulaOrdersScreen(initialSaved: false)));
       await tester.pumpAndSettle();
       await tester.tap(find.text('950200000001'));
       await tester.pumpAndSettle();
@@ -508,8 +510,8 @@ void main() {
       'order_codes': <String>[],
     };
     await http.runWithClient(() async {
-      await tester.pumpWidget(
-          fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpWidget(fixtures.app(
+          home: const PreparationFormulaOrdersScreen(initialSaved: false)));
       await tester.pumpAndSettle();
       expect(find.textContaining('Mos buyurtma yo‘q'), findsOneWidget);
       expect(find.text('2 ta formula'), findsOneWidget);
@@ -611,8 +613,8 @@ void main() {
       (tester) async {
     var count = 0;
     await http.runWithClient(() async {
-      await tester.pumpWidget(
-          fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpWidget(fixtures.app(
+          home: const PreparationFormulaOrdersScreen(initialSaved: false)));
       await tester.pumpAndSettle();
       expect(find.text('Saqlangan formulalar yo‘q.'), findsNothing);
       await tester.tap(find.text('Qayta urinish'));
@@ -636,7 +638,8 @@ void main() {
     const id = '950200000001';
     final card = find.byKey(const ValueKey('preparation-formula-set-$id'));
     await http.runWithClient(() async {
-      await tester.pumpWidget(fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpWidget(fixtures.app(
+          home: const PreparationFormulaOrdersScreen(initialSaved: false)));
       await tester.pumpAndSettle();
       expect(find.text(id), findsOneWidget);
       expect(find.text(name), findsOneWidget);
@@ -690,7 +693,8 @@ void main() {
     const id = '950200000001';
     final card = find.byKey(const ValueKey('preparation-formula-set-$id'));
     await http.runWithClient(() async {
-      await tester.pumpWidget(fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpWidget(fixtures.app(
+          home: const PreparationFormulaOrdersScreen(initialSaved: false)));
       await tester.pumpAndSettle();
       await tester.longPress(card);
       await tester.pumpAndSettle();

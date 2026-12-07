@@ -98,17 +98,10 @@ class _PreparationFormulaVariantsScreenState
   Future<void> _create() async {
     if (_creating || _opening || _removing || !_sameScope) return;
     setState(() => _creating = true);
-    final requestId = newPreparationRequestId();
-    final variant = await showDialog<PreparationFormulaVariant>(
-      context: context,
-      builder: (_) => _VariantNameDialog(
-        onSave: (name) => MobileApi.instance.preparationCreateFormulaVariant(
-          productCode: widget.productCode,
-          materialId: widget.materialId,
-          name: name,
-          requestId: requestId,
-        ),
-      ),
+    final variant = await showPreparationFormulaCreateDialog(
+      context,
+      productCode: widget.productCode,
+      materialId: widget.materialId,
     );
     if (!mounted || !_sameScope) return;
     setState(() {
@@ -361,6 +354,25 @@ class _PreparationFormulaVariantsScreenState
                 ),
               ),
       );
+}
+
+Future<PreparationFormulaVariant?> showPreparationFormulaCreateDialog(
+  BuildContext context, {
+  required String productCode,
+  required String materialId,
+}) {
+  final requestId = newPreparationRequestId();
+  return showDialog<PreparationFormulaVariant>(
+    context: context,
+    builder: (_) => _VariantNameDialog(
+      onSave: (name) => MobileApi.instance.preparationCreateFormulaVariant(
+        productCode: productCode,
+        materialId: materialId,
+        name: name,
+        requestId: requestId,
+      ),
+    ),
+  );
 }
 
 Future<PreparationFormulaVariant?> showPreparationFormulaRenameDialog(
