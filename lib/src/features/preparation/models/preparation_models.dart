@@ -51,6 +51,46 @@ String preparationScrewLineKg(String materialKg, String screwPercent, String ser
   return preparationDecimalText(result);
 }
 
+/// Allocate the complete screw mixture at micro-kg precision.
+List<String> preparationFormulaLineMasses(
+  String mixtureKg,
+  List<PreparationFormulaLine> lines,
+) {
+  final mass = preparationDecimal(mixtureKg);
+  final hundred = BigInt.from(100000000);
+  final percents = lines.map((line) => preparationDecimal(line.percent)).toList();
+  var basePercent = BigInt.zero;
+  var additivePercent = BigInt.zero;
+  for (final (index, line) in lines.indexed) {
+    if (line.additive) {
+      additivePercent += percents[index];
+    } else {
+      basePercent += percents[index];
+    }
+  }
+  if (basePercent != hundred || additivePercent >= hundred) {
+    throw const FormatException('Aralashma foizlari noto‘g‘ri');
+  }
+
+  final divisor = hundred * hundred;
+  final numerators = [
+    for (final (index, line) in lines.indexed)
+      mass * percents[index] * (line.additive ? hundred : hundred - additivePercent),
+  ];
+  final quantities = [for (final numerator in numerators) numerator ~/ divisor];
+  final unallocated = mass - quantities.fold(BigInt.zero, (sum, kg) => sum + kg);
+  // Assign leftover micro-kg to the largest fractional remainders.
+  final order = List<int>.generate(lines.length, (index) => index)
+    ..sort((a, b) {
+      final remainder = (numerators[b] % divisor).compareTo(numerators[a] % divisor);
+      return remainder != 0 ? remainder : a.compareTo(b);
+    });
+  for (final index in order.take(unallocated.toInt())) {
+    quantities[index] += BigInt.one;
+  }
+  return quantities.map(preparationDecimalText).toList(growable: false);
+}
+
 BigInt? preparationFormulaShareTotal(List<PreparationFormula> formulas) {
   if (formulas.isEmpty) return null;
   var total = BigInt.zero;
@@ -354,17 +394,24 @@ class PreparationFormulaLine {
     required this.itemCode,
     required this.name,
     required this.percent,
+    this.additive = false,
   });
   factory PreparationFormulaLine.fromJson(Map<String, dynamic> json) =>
       PreparationFormulaLine(
         itemCode: (json['item_code'] as String? ?? '').trim(),
         name: (json['name'] as String? ?? '').trim(),
         percent: (json['percent'] as String? ?? '').trim(),
+        additive: json['additive'] == true,
       );
-  Map<String, String> toJson() => {'item_code': itemCode, 'percent': percent};
+  Map<String, Object> toJson() => {
+        'item_code': itemCode,
+        'percent': percent,
+        if (additive) 'additive': true,
+      };
   final String itemCode;
   final String name;
   final String percent;
+  final bool additive;
 }
 
 class PreparationFormula {
@@ -387,6 +434,7 @@ class PreparationFormula {
         : const <PreparationFormulaLine>[];
     final sorted = [...lines]
       ..sort((a, b) {
+        if (a.additive != b.additive) return a.additive ? 1 : -1;
         final byName =
             a.name.toLowerCase().compareTo(b.name.toLowerCase());
         return byName != 0

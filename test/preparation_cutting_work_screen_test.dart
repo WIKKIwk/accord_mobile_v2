@@ -64,6 +64,12 @@ void main() {
               'share_percent': '60.000000',
               'lines': [
                 {'name': 'Polietilen', 'item_code': 'PE-1', 'percent': '100'},
+                {
+                  'name': 'Masterbatch',
+                  'item_code': 'MB-1',
+                  'percent': '2',
+                  'additive': true,
+                },
               ],
             },
             {
@@ -196,6 +202,9 @@ void main() {
       expect(sheetText('Formula kodi: 950400000003'), findsOneWidget);
       expect(sheetText('Shnek A · 60%'), findsOneWidget);
       expect(sheetText('Polietilen · 100%'), findsOneWidget);
+      expect(sheetText('Asosiy seriyo nisbati'), findsOneWidget);
+      expect(sheetText('Qo‘shimcha · tayyor aralashma foizi'), findsOneWidget);
+      expect(sheetText('Masterbatch · 2%'), findsOneWidget);
       expect(sheetText('Shnek B · 40%'), findsOneWidget);
       expect(sheetText('PE-2 · 100%'), findsOneWidget);
       await press('Asosiy');

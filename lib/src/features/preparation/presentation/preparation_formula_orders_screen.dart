@@ -769,7 +769,7 @@ class _PreparationFormulaSetDetailsState
                       if (entry.materialId.isEmpty)
                         'Eski formula — homashyo turi belgilanmagan',
                       for (final line in entry.formula.lines)
-                        '${line.name} • ${preparationDisplay(line.percent)}%',
+                        '${line.name}${line.additive ? ' (qo‘shimcha)' : ''} • ${preparationDisplay(line.percent)}%',
                     ].join('\n'),
                     subtitleMaxLines: entry.formula.lines.length +
                         1 +

@@ -264,7 +264,25 @@ void main() {
     var compositionSaved = false;
     var snapshotReads = 0;
     const scope = '@preparation/material/mat-b';
-    final screwA = {...part('A'), 'share_percent': '100.000000'};
+    const additives = [
+      ('C2', 'Qo‘shimcha A', '2', '20'),
+      ('C3', 'Qo‘shimcha B', '1', '10'),
+      ('C4', 'Qo‘shimcha C', '4', '40'),
+    ];
+    final screwA = {
+      ...part('A'),
+      'share_percent': '100.000000',
+      'lines': [
+        {'item_code': 'C1', 'name': 'Seriya', 'percent': '100.000000'},
+        for (final (code, name, percent, _) in additives)
+          {
+            'item_code': code,
+            'name': name,
+            'percent': '$percent.000000',
+            'additive': true,
+          },
+      ],
+    };
     final pet = {
       ...recipe(2),
       'material_id': 'mat-b',
@@ -323,7 +341,32 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(
           find.byKey(const ValueKey('preparation-formula-percent-0')), '100');
+      for (final (index, (_, name, percent, _)) in additives.indexed) {
+        final add = find.byKey(const ValueKey('preparation-formula-add-additive'));
+        await tester.ensureVisible(add);
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+        final pick =
+            find.byKey(ValueKey('preparation-formula-additive-pick-$index'));
+        await tester.ensureVisible(pick);
+        await tester.tap(pick);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(name).last);
+        await tester.pumpAndSettle();
+        final input =
+            find.byKey(ValueKey('preparation-formula-additive-percent-$index'));
+        await tester.ensureVisible(input);
+        await tester.enterText(input, percent);
+        await tester.pump();
+      }
+      final kg = find.byKey(const ValueKey('preparation-formula-mixture-kg'));
+      await tester.ensureVisible(kg);
+      await tester.enterText(kg, '1000');
       await tester.pump();
+      expect(find.text('Seriya · 930 kg'), findsOneWidget);
+      for (final (_, name, _, kg) in additives) {
+        expect(find.text('$name (qo‘shimcha) · $kg kg'), findsOneWidget);
+      }
       final save = find.byKey(const ValueKey('preparation-formula-save'));
       await tester.ensureVisible(save);
       expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
@@ -356,6 +399,8 @@ void main() {
             'warehouses': [],
             'materials': [
               {'item_code': 'C1', 'name': 'Seriya', 'balances': []},
+              for (final (code, name, _, _) in additives)
+                {'item_code': code, 'name': name, 'balances': []},
             ],
             'orders': [],
             'history': [],
@@ -367,6 +412,15 @@ void main() {
           expect(body, containsPair('product_code', scope));
           expect(body, containsPair('material_id', 'mat-b'));
           expect(body, containsPair('name', 'A'));
+          expect(body['lines'], [
+            {'item_code': 'C1', 'percent': '100.000000'},
+            for (final (code, _, percent, _) in additives)
+              {
+                'item_code': code,
+                'percent': '$percent.000000',
+                'additive': true,
+              },
+          ]);
           compositionSaved = true;
           return fixtures.response({'product_code': scope, ...screwA});
         case '/v1/mobile/preparation/formulas/saved':

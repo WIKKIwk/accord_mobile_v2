@@ -1288,7 +1288,9 @@ class _ProductionRecipe extends StatelessWidget {
             Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: UrduAwareText(
-                    '${line['name'] ?? line['item_code']} — ${preparationDisplay(line['percent']?.toString() ?? '—')}%')),
+                    '${line['name'] ?? line['item_code']}'
+                    '${line['additive'] == true ? ' (qo‘shimcha)' : ''}'
+                    ' — ${preparationDisplay(line['percent']?.toString() ?? '—')}%')),
         ],
       ]),
     );

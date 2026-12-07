@@ -483,7 +483,7 @@ extension MobileApiPreparation on MobileApi {
 
   Future<PreparationFormula> preparationUpsertFormula(
     String productCode,
-    List<Map<String, String>> lines, {
+    List<Map<String, Object>> lines, {
     String? name,
     required String materialId,
     bool savedOnly = false,

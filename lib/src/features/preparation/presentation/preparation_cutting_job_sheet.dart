@@ -282,7 +282,18 @@ class _CuttingJobFormulaCard extends StatelessWidget {
               ].join(' · '),
               style: text.titleSmall,
             ),
-            for (final line in screw.lines)
+            for (final (index, line) in screw.lines.indexed) ...[
+              if (screw.lines.any((item) => item.additive) &&
+                  (index == 0 || line.additive != screw.lines[index - 1].additive))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    line.additive
+                        ? 'Qo‘shimcha · tayyor aralashma foizi'
+                        : 'Asosiy seriyo nisbati',
+                    style: text.labelLarge,
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
@@ -291,6 +302,7 @@ class _CuttingJobFormulaCard extends StatelessWidget {
                   style: text.bodyMedium,
                 ),
               ),
+            ],
           ],
         ],
       ),

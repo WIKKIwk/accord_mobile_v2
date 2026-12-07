@@ -87,6 +87,30 @@ void main() {
     expect(preparationEstimatedKgDisplay('0.000001'), '< 0.01');
   });
 
+  test('additives take their share of the finished mixture', () {
+    final lines = [
+      for (final (index, percent) in ['18', '64', '18', '2', '1', '4'].indexed)
+        PreparationFormulaLine(
+          itemCode: '$index',
+          name: '$index',
+          percent: percent,
+          additive: index >= 3,
+        ),
+    ];
+    expect(preparationFormulaLineMasses('1000', lines), [
+      '167.400000',
+      '595.200000',
+      '167.400000',
+      '20.000000',
+      '10.000000',
+      '40.000000',
+    ]);
+    final mass = preparationFormulaLineMasses('0.000007', lines)
+        .map((kg) => preparationDecimal(kg, allowZero: true))
+        .reduce((first, second) => first + second);
+    expect(mass, BigInt.from(7));
+  });
+
   for (final sample in [
     ('0278', '824.964000', ['82.50', '164.99', '577.47']),
     ('0277', '860.384000', ['86.04', '172.08', '602.27']),
