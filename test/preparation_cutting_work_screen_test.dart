@@ -27,7 +27,7 @@ void main() {
         role: UserRole.tayyorlovIshchisi,
         ref: 'cut-worker',
         displayName: 'Ishchi',
-          legalName: 'Ishchi',
+        legalName: 'Ishchi',
         phone: '',
         avatarUrl: '',
       );
@@ -88,6 +88,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.text('Chat'), findsNothing);
+      expect(find.text('Kunlik ish'), findsNothing);
+      expect(find.byIcon(Icons.menu), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('preparation-cut-job-25')));
       await tester.pumpAndSettle();
       await press('Boshlash');
@@ -114,8 +116,20 @@ void main() {
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
       await press('Kunlik ish');
       expect(find.text('1 ta rulon · 9\u202f150 m'), findsOneWidget);
+      expect(find.byIcon(Icons.menu), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(
+        of: find.byType(NavigationDrawer),
+        matching: find.text('Profil'),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Tayyorlov ishchisi'), findsWidgets);
+      expect(find.byIcon(Icons.menu), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },

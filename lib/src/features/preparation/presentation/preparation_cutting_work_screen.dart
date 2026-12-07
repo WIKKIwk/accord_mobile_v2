@@ -138,15 +138,17 @@ class _PreparationCuttingWorkScreenState
     if (_current && !widget.daily) await _read(quiet: true);
   }
 
+  PreparationWorkerTab get _tab =>
+      widget.daily ? PreparationWorkerTab.daily : PreparationWorkerTab.queue;
+
   @override
   Widget build(BuildContext context) => AppShell(
         title: widget.daily ? 'Kunlik ish' : 'Bichimlar navbati',
         subtitle: '',
         nativeTopBar: true,
-        bottom: PreparationWorkerDock(
-            tab: widget.daily
-                ? PreparationWorkerTab.daily
-                : PreparationWorkerTab.queue),
+        preferDrawerLeading: true,
+        drawer: PreparationWorkerDrawer(tab: _tab),
+        bottom: PreparationWorkerDock(tab: _tab),
         child: ListenableBuilder(
           listenable: AppSession.instance.revision,
           builder: (_, __) => !_current

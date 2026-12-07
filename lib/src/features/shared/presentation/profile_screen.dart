@@ -146,6 +146,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           title: l10n.profileTitle,
           subtitle: '',
           nativeTopBar: true,
+          preferDrawerLeading: shellKind == _ProfileShellKind.preparationWorker,
           actions: [
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 10),
@@ -190,11 +191,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                 onNavigate: _openBoyoqchiDrawerRoute,
               ),
             _ProfileShellKind.preparation => const PreparationDrawer(profile:true),
+            _ProfileShellKind.preparationWorker => const PreparationWorkerDrawer(
+                tab: PreparationWorkerTab.profile),
             _ProfileShellKind.rawMaterialSplit => const RawMaterialSplitDrawer(profile:true),
             _ProfileShellKind.metalayzer => const MetalayzerDrawer(profile:true),
             _ProfileShellKind.waste => const WasteDrawer(activeTab: WasteDockTab.profile),
-            _ProfileShellKind.admin || _ProfileShellKind.none ||
-            _ProfileShellKind.preparationWorker => null,
+            _ProfileShellKind.admin || _ProfileShellKind.none => null,
           },
           bottom: switch (shellKind) {
             _ProfileShellKind.supplier => const SupplierDock(

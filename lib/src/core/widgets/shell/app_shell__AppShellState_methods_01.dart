@@ -83,7 +83,7 @@ extension __AppShellStateAstPart01 on _AppShellState {
       final route = ModalRoute.of(context);
       final canNavigateBack =
           (route?.canPop ?? false) && !(route?.isFirst ?? true);
-      if (canNavigateBack) {
+      if (canNavigateBack && !widget.preferDrawerLeading) {
         if (useNativeBackButton(context)) {
           return const SizedBox.shrink();
         }

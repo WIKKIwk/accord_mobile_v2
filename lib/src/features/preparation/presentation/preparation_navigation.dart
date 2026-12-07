@@ -11,7 +11,18 @@ import '../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 
-enum PreparationWorkerTab { queue, daily, profile }
+enum PreparationWorkerTab {
+  queue(AppRoutes.preparationWorkerQueue, 'Navbat',
+      Icons.format_list_numbered_rounded),
+  daily(AppRoutes.preparationWorkerDaily, 'Kunlik ish', Icons.today_outlined),
+  profile(AppRoutes.profile, 'Profil', Icons.person_outline);
+
+  const PreparationWorkerTab(this.route, this.label, this.icon);
+
+  final String route;
+  final String label;
+  final IconData icon;
+}
 
 class PreparationWorkerDock extends StatelessWidget {
   const PreparationWorkerDock({super.key, required this.tab});
@@ -20,31 +31,52 @@ class PreparationWorkerDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const entries = [
-      (AppRoutes.preparationWorkerQueue, 'Navbat', Icons.format_list_numbered_rounded),
-      (AppRoutes.preparationWorkerDaily, 'Kunlik ish', Icons.today_outlined),
-      (AppRoutes.profile, 'Profil', Icons.person_outline),
-    ];
+    const tabs = [PreparationWorkerTab.queue, PreparationWorkerTab.profile];
     return RoleDock(
       compact: true,
       tightToEdges: true,
       showChat: false,
-      selectionVisible: true,
-      selectedIndex: tab.index,
+      selectionVisible: tab != PreparationWorkerTab.daily,
+      selectedIndex: tab == PreparationWorkerTab.profile ? 1 : 0,
       destinations: [
-        for (final (i, entry) in entries.indexed)
+        for (final entry in tabs)
           RoleDockDestination(
-            id: entry.$1,
-            routeName: entry.$1,
-            label: entry.$2,
-            icon: entry.$3,
-            selectedIcon: entry.$3,
-            active: tab.index == i,
-            onTap: () => AppRootNavigation.replaceRootRoute(context, entry.$1),
+            id: entry.route,
+            routeName: entry.route,
+            label: entry.label,
+            icon: entry.icon,
+            selectedIcon: entry.icon,
+            active: tab == entry,
+            onTap: () =>
+                AppRootNavigation.replaceRootRoute(context, entry.route),
           ),
       ],
     );
   }
+}
+
+class PreparationWorkerDrawer extends StatelessWidget {
+  const PreparationWorkerDrawer({super.key, required this.tab});
+
+  final PreparationWorkerTab tab;
+
+  @override
+  Widget build(BuildContext context) => RoleNavigationDrawer(
+        selectedIndex: tab.index,
+        selectedRouteName: tab.route,
+        headerLabel: 'Tayyorlov bo‘limlari',
+        onNavigate: (route) =>
+            AppRootNavigation.replaceRootRoute(context, route),
+        destinations: [
+          for (final entry in PreparationWorkerTab.values)
+            RoleNavigationDrawerDestination(
+              label: entry.label,
+              routeName: entry.route,
+              icon: entry.icon,
+              selectedIcon: entry.icon,
+            ),
+        ],
+      );
 }
 
 class PreparationDock extends StatelessWidget {

@@ -50,6 +50,7 @@ class AppShell extends StatefulWidget {
     this.nativeTitleTextStyle,
     this.titleWidget,
     this.automaticallyImplyNativeLeading = true,
+    this.preferDrawerLeading = false,
     this.backgroundColor,
     this.appBarBottomLoading = false,
     this.nativeTopBarBottomInset = 3,
@@ -80,6 +81,7 @@ class AppShell extends StatefulWidget {
   final bool preferNativeTitle;
   final bool nativeTopBar;
   final bool automaticallyImplyNativeLeading;
+  final bool preferDrawerLeading;
   final TextStyle? nativeTitleTextStyle;
   final Color? backgroundColor;
 
