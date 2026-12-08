@@ -5,6 +5,8 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
+import 'package:accord_mobile_v2/src/core/widgets/transfer/transfer_list.dart';
+import 'package:accord_mobile_v2/src/core/widgets/transfer/two_pane_transfer.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_work_map_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -96,6 +98,28 @@ void main() {
       await tester.pumpAndSettle();
 
       final tabs = find.byType(TabBar);
+      tester.widget<TabBar>(tabs).controller!.animateTo(2);
+      await tester.pumpAndSettle();
+      expect(find.byType(TwoPaneTransfer), findsOneWidget);
+      final source =
+          find.byKey(const ValueKey('preparation-roll-move-source-2'));
+      final destination =
+          find.byKey(const ValueKey('preparation-roll-move-before-3'));
+      expect(find.byKey(const ValueKey('preparation-roll-move-source-1')),
+          findsNothing);
+      final handle = find.descendant(
+          of: source, matching: find.byType(TransferDragHandle));
+      final origin = tester.getCenter(handle);
+      final drop = await tester.startGesture(origin);
+      await tester.pump(const Duration(milliseconds: 600));
+      await drop.moveTo(Offset(origin.dx, tester.getCenter(destination).dy));
+      await tester.pump();
+      await drop.up();
+      await tester.pumpAndSettle();
+      expect(writes.last,
+          {'job_id': 2, 'before_id': 3, 'sequence_version': 'next'});
+      expect(writes, hasLength(2));
+
       tester.widget<TabBar>(tabs).controller!.animateTo(3);
       await tester.pumpAndSettle();
       expect(historyReads, [null]);
@@ -117,7 +141,9 @@ void main() {
                     '/v1/mobile/preparation/cutting/work-map/sequence'
                   ):
                   writes.add(jsonDecode(request.body) as Map<String, dynamic>);
-                  queue = [active, second, first, legacy];
+                  queue = writes.length == 1
+                      ? [active, second, first, legacy]
+                      : [active, first, second, legacy];
                   version = 'next';
                   return _json({'jobs': queue, 'sequence_version': version});
                 case (

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Shared layout of the production order and mold transfer pages.
+/// Shared layout of the production order, roll and mold transfer pages.
 class TwoPaneTransfer extends StatefulWidget {
   const TwoPaneTransfer({
     super.key,
@@ -115,9 +115,11 @@ class TransferPickerHeader extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                 )),
-                const SizedBox(width: 6),
-                Icon(Icons.expand_more_rounded,
-                    size: 18, color: scheme.onPrimaryContainer),
+                if (onTap != null) ...[
+                  const SizedBox(width: 6),
+                  Icon(Icons.expand_more_rounded,
+                      size: 18, color: scheme.onPrimaryContainer),
+                ],
               ]),
             ),
           ),

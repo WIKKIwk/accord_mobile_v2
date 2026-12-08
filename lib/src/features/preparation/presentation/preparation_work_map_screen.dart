@@ -20,6 +20,7 @@ import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_navigation.dart';
+import 'preparation_roll_move_view.dart';
 import '../models/preparation_cutting_work.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 
@@ -223,43 +224,6 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
         _move(job.id, to + 1 < next.length ? next[to + 1].id : null, version));
   }
 
-  Future<void> _pickPosition(PreparationCuttingJob job) async {
-    final version = _workMap?.version;
-    final movable = _movable;
-    if (version == null || _moving || !job.canReorder || movable.length < 2) {
-      return;
-    }
-    final position = movable.indexWhere((item) => item.id == job.id);
-    final before = await showModalBottomSheet<int>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      sheetAnimationStyle: AppMotion.sheetEaseOut,
-      builder: (context) => ListView(
-        shrinkWrap: true,
-        children: [
-          ListTile(title: Text('Rulon #${job.id} ni ko‘chirish')),
-          for (final target in movable)
-            if (target.id != job.id)
-              ListTile(
-                title: Text('Rulon #${target.id} dan oldinga'),
-                subtitle: Text(cuttingJobTitle(target)),
-                onTap: () => Navigator.pop(context, target.id),
-              ),
-          if (position != movable.length - 1)
-            ListTile(
-              title: const Text('Navbat oxiriga'),
-              onTap: () => Navigator.pop(context, 0),
-            ),
-        ],
-      ),
-    );
-    if (before != null && _current) {
-      await _move(job.id, before == 0 ? null : before, version);
-    }
-  }
-
   Future<void> _open(PreparationCuttingJob job) async {
     FocusScope.of(context).unfocus();
     await showModalBottomSheet<void>(
@@ -337,7 +301,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
                         children: [
                           _sequence(),
                           _list(_WorkMapTab.rolls),
-                          _list(_WorkMapTab.move),
+                          _movePane(),
                           _list(_WorkMapTab.closed),
                           _list(_WorkMapTab.audit),
                         ],
@@ -409,6 +373,27 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     );
   }
 
+  Widget _movePane() {
+    final version = _workMap?.version;
+    if (version == null) return _list(_WorkMapTab.move);
+    final movable = _movable;
+    return Column(
+      children: [
+        if (_queueError case final error?) ListTile(title: Text(error)),
+        Expanded(
+          child: PreparationRollMoveView(
+            rolls: movable.where(_matches).toList(growable: false),
+            destinations: movable,
+            version: version,
+            moving: _moving,
+            onDragChanged: (dragging) => _dragging = dragging,
+            onMove: _move,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _list(_WorkMapTab tab) {
     final closed = tab == _WorkMapTab.closed;
     final data = closed ? _closed : _workMap?.jobs;
@@ -420,12 +405,10 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     final visible = (data ?? const <PreparationCuttingJob>[])
         .where((job) => switch (tab) {
               _WorkMapTab.closed => true,
-              _WorkMapTab.move => job.canReorder && _matches(job),
               _WorkMapTab.audit => job.plan.formula == null && _matches(job),
               _ => _matches(job),
             })
         .toList(growable: false);
-    final canMove = tab == _WorkMapTab.move && _movable.length > 1 && !_moving;
     final itemCount = visible.length;
     return AppRefreshIndicator(
       onRefresh: closed ? _readClosed : _readQueue,
@@ -442,7 +425,6 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
                   title: Text(switch (tab) {
                 _WorkMapTab.audit => 'Tekshiruvda muammo topilmadi.',
                 _WorkMapTab.closed => 'Yopilgan rulonlar topilmadi.',
-                _WorkMapTab.move => 'Ko‘chirish uchun rulon topilmadi.',
                 _ => 'Rulonlar topilmadi.',
               })),
             ),
@@ -453,19 +435,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
               itemBuilder: (context, index) => Padding(
                 padding:
                     const EdgeInsets.only(bottom: M3SegmentedListGeometry.gap),
-                child: _row(
-                  visible[index],
-                  index,
-                  itemCount,
-                  trailing: canMove
-                      ? IconButton(
-                          icon: const Icon(Icons.swap_vert_rounded),
-                          tooltip: 'Navbatdagi o‘rnini tanlash',
-                          onPressed: () =>
-                              unawaited(_pickPosition(visible[index])),
-                        )
-                      : null,
-                ),
+                child: _row(visible[index], index, itemCount),
               ),
             ),
           ),
@@ -493,7 +463,6 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     int index,
     int total, {
     Widget? dragHandle,
-    Widget? trailing,
   }) {
     final identity = 'master-cutting-roll-${job.id}';
     final accent = switch (job.status) {
@@ -520,7 +489,6 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
       backgroundColor:
           accent == null ? null : productionSequenceTint(context, accent),
       dragHandle: dragHandle,
-      trailing: trailing,
       onTap: () => unawaited(_open(job)),
     );
   }
