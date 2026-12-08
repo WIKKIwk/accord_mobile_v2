@@ -31,11 +31,13 @@ class PreparationCuttingJob {
   final PreparationCuttingCompletion? completion;
 
   bool get canReorder => status == 'pending' && plan.formula != null;
+  bool get canEdit => status == 'pending';
 }
 
 class PreparationCuttingPlan {
   PreparationCuttingPlan.fromJson(Map<String, dynamic> json)
-      : material = json['material_name'] as String,
+      : materialId = json['material_id'] as String? ?? '',
+        material = json['material_name'] as String,
         micron = json['micron'] as int,
         width = (json['width_mm'] as num).toDouble(),
         parentMetres = (json['parent_metres'] as num).toDouble(),
@@ -51,7 +53,7 @@ class PreparationCuttingPlan {
             .map(PreparationCuttingVariant.fromJson)
             .toList(growable: false);
 
-  final String material;
+  final String materialId, material;
   final int micron;
   final double width, parentMetres, extraWidth;
   final PreparationCuttingFormula? formula;

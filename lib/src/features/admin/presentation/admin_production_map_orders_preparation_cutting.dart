@@ -602,98 +602,30 @@ extension _PreparationCutting on _PreparationOrdersListState {
 
   Map<String, Object?> _cutSubmission(_MicronRun cut) {
     final run = cut.run;
-    final rows = _rows.where((row) => run.lanes.containsKey(row.id)).toList()
-      ..sort((a, b) => a.id.compareTo(b.id));
-    final plan = <String, Object?>{
-      'material_id': _window!.selectedMaterialId,
-      'micron': cut.micron,
-      'width_mm': run.width,
-      'parent_metres': run.metres,
-      'orders': [
-        for (final row in rows)
-          {'order_id': row.id, 'width_mm': row.cuttingWidthMm,
-            'lanes': run.lanes[row.id], 'metres': run.output(row.id)},
-      ],
-      'variants': [
-        for (final variant in run.variants)
-          {'order_id': variant.orderId, 'width_mm': variant.width,
-            'lanes': variant.lanes, 'metres_per_lane': variant.metres},
-      ],
-    };
+    final plan = preparationCuttingPlanPayload(
+      materialId: _window!.selectedMaterialId,
+      micron: cut.micron,
+      run: run,
+      widths: {for (final row in _rows) if (row.cuttingWidthMm case final width?) row.id: width},
+    );
     // A repeat tap or a missing response for the same approved plan must not
     // append another entry to the team's queue.
     return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(plan)))}'};
   }
 
-  Future<PreparationFormulaCatalogEntry?> _pickCutFormula(String materialId) {
-    Future<List<PreparationFormulaCatalogEntry>>? catalogRequest;
-    String subtitle(PreparationFormulaCatalogEntry entry) => [
-          entry.code,
-          if (entry.materialOnly)
-            entry.materialName
-          else
-            entry.setName.isEmpty ? entry.productTitle : entry.setName,
-          ...entry.orderCodes,
-        ].where((text) => text.isNotEmpty).join(' • ');
-
-    return showModalBottomSheet<PreparationFormulaCatalogEntry>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.32),
-      sheetAnimationStyle: kM3PickerSheetAnimation,
-      builder: (sheetContext) =>
-          M3AsyncPickerSheet<PreparationFormulaCatalogEntry>(
-        title: 'Shnek formulasini tanlang',
-        hintText: 'Formula nomi, kodi yoki buyurtmani qidirish',
-        supportingText: 'Shu xomashyo uchun ulushlari to‘liq formulalar',
-        pageSize: 80,
-        loadPage: (query, offset, limit) async {
-          if (!_current) throw StateError('Akkaunt o‘zgargan');
-          try {
-            final entries = await (catalogRequest ??=
-                MobileApi.instance.preparationFormulaCatalog());
-            if (!_current) throw StateError('Akkaunt o‘zgargan');
-            return entries
-                .where((entry) =>
-                    entry.materialId.toLowerCase() == materialId.toLowerCase() &&
-                    entry.sharesComplete &&
-                    searchMatches(query, [entry.name, subtitle(entry)]))
-                .skip(offset)
-                .take(limit)
-                .toList();
-          } catch (_) {
-            catalogRequest = null;
-            rethrow;
-          }
-        },
-        itemTitle: (entry) => entry.name,
-        itemSubtitle: subtitle,
-        itemKey: (entry) => entry.id,
-        onSelected: (entry) async {
-          if (!_current || ModalRoute.of(sheetContext)?.isCurrent != true) {
-            return;
-          }
-          FocusScope.of(sheetContext).unfocus();
-          final confirmed = await showM3ConfirmDialog(
-            context: sheetContext,
-            title: 'Bichimni topshirish',
-            message: '«${entry.name}» formulasi bilan bichim ishchilar '
-                'navbatiga qo‘shiladi.',
-            cancelLabel: 'Bekor qilish',
-            confirmLabel: 'Tasdiqlash',
-          );
-          if (confirmed == true &&
-              _current &&
-              sheetContext.mounted &&
-              ModalRoute.of(sheetContext)?.isCurrent == true) {
-            Navigator.of(sheetContext).pop(entry);
-          }
-        },
-      ),
-    );
-  }
+  Future<PreparationFormulaCatalogEntry?> _pickCutFormula(String materialId) =>
+      showPreparationCuttingFormulaPicker(
+        context: context,
+        materialId: materialId,
+        current: () => _current,
+        confirm: (sheetContext, entry) => showM3ConfirmDialog(
+          context: sheetContext,
+          title: 'Bichimni topshirish',
+          message: '«${entry.name}» formulasi bilan bichim ishchilar navbatiga qo‘shiladi.',
+          cancelLabel: 'Bekor qilish',
+          confirmLabel: 'Tasdiqlash',
+        ),
+      );
 
   Future<void> _submitCut(Map<String, Object?> plan) async {
     if (!_current || !_cutDataReady || _submittingCutId != null) return;

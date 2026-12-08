@@ -36,12 +36,14 @@ class PreparationCuttingJobSheet extends StatefulWidget {
     required this.canStart,
     required this.onChanged,
     this.readOnly = false,
+    this.onEdit,
   });
 
   final PreparationCuttingJob job;
   final bool canStart;
   final Future<void> Function() onChanged;
   final bool readOnly;
+  final VoidCallback? onEdit;
 
   @override
   State<PreparationCuttingJobSheet> createState() =>
@@ -125,8 +127,18 @@ class _PreparationCuttingJobSheetState
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
               if (widget.readOnly) ...[
-                Text('Rulon #${_job.id}', style: theme.textTheme.titleLarge),
-                Text(preparationCuttingStatus(_job)),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Rulon #${_job.id}', style: theme.textTheme.titleLarge),
+                  subtitle: Text(preparationCuttingStatus(_job)),
+                  trailing: widget.onEdit == null
+                      ? null
+                      : TextButton.icon(
+                          icon: const Icon(Icons.edit_outlined),
+                          label: const Text('Tahrirlash'),
+                          onPressed: widget.onEdit,
+                        ),
+                ),
                 const SizedBox(height: 8),
               ],
               _CuttingJobSetupCard(plan: plan),

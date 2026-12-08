@@ -49,6 +49,7 @@ import 'dart:math' as waste_math;
 import 'dart:convert';
 import '../realtime/sequence_delta.dart' as sequence_delta;
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';

@@ -20,6 +20,25 @@ extension MobileApiPreparationCutting on MobileApi {
   Future<PreparationWorkMap> preparationWorkMap() async => _preparationWorkMap(
       await _preparationSettingsRequest('cutting/work-map'));
 
+  Future<PreparationCuttingJob> preparationCuttingEditSource(int jobId) async =>
+      _preparationCuttingJob(
+          await _preparationSettingsRequest('cutting/work-map/$jobId/edit'));
+
+  Future<PreparationCuttingJob> preparationSaveCuttingEdit(
+    PreparationCuttingJob source,
+    Map<String, Object?> plan,
+  ) async {
+    final signature = sha256
+        .convert(utf8.encode(jsonEncode([source.id, source.revision, plan])));
+    return _preparationCuttingJob(await _preparationSettingsRequest(
+      'cutting/work-map/${source.id}/edit',
+      settings: {
+        'revision': source.revision,
+        'plan': {...plan, 'request_id': 'edit-$signature'},
+      },
+    ));
+  }
+
   Future<PreparationWorkMap> preparationMoveCuttingSequence({
     required String version,
     required int jobId,

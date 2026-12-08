@@ -100,6 +100,39 @@ class CuttingVariant {
   double get total => metres * lanes;
 }
 
+Map<String, Object?> preparationCuttingPlanPayload({
+  required String materialId,
+  required int micron,
+  required CuttingRun run,
+  required Map<String, double> widths,
+  String? formulaId,
+}) =>
+    {
+      'material_id': materialId,
+      'micron': micron,
+      'width_mm': run.width,
+      'parent_metres': run.metres,
+      'orders': [
+        for (final id in run.lanes.keys.toList()..sort())
+          {
+            'order_id': id,
+            'width_mm': widths[id]!,
+            'lanes': run.lanes[id],
+            'metres': run.output(id),
+          },
+      ],
+      'variants': [
+        for (final variant in run.variants)
+          {
+            'order_id': variant.orderId,
+            'width_mm': variant.width,
+            'lanes': variant.lanes,
+            'metres_per_lane': variant.metres,
+          },
+      ],
+      if (formulaId != null) 'formula_variant_id': formulaId,
+    };
+
 CuttingRun manualCuttingRun(
     List<CutOrder> orders, Map<String, int> lanes, CuttingLimits limits) {
   var width = 0.0;

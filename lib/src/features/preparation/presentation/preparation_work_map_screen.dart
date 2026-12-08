@@ -17,7 +17,9 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
 import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
+import '../../admin/presentation/widgets/admin_top_notice.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
+import 'preparation_cutting_edit_screen.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_navigation.dart';
 import 'preparation_roll_move_view.dart';
@@ -57,7 +59,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
   Timer? _refreshTimer, _searchTimer;
   int _queueRequest = 0, _closedRequest = 0;
   bool _foreground = true, _reading = false, _readingClosed = false;
-  bool _moving = false, _dragging = false;
+  bool _moving = false, _dragging = false, _openingEdit = false;
 
   bool get _current => mounted && _scope == currentSessionReadScope();
   String get _query => _search.text.trim();
@@ -226,19 +228,53 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
 
   Future<void> _open(PreparationCuttingJob job) async {
     FocusScope.of(context).unfocus();
-    await showModalBottomSheet<void>(
+    final edit = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
       sheetAnimationStyle: AppMotion.sheetEaseOut,
-      builder: (_) => PreparationCuttingJobSheet(
+      builder: (sheetContext) => PreparationCuttingJobSheet(
         job: job,
         canStart: false,
         readOnly: true,
         onChanged: _readQueue,
+        onEdit: job.canEdit ? () => Navigator.of(sheetContext).pop(true) : null,
       ),
     );
+    if (edit == true && _current) await _edit(job);
+  }
+
+  Future<void> _edit(PreparationCuttingJob job) async {
+    if (!_current || !job.canEdit || _openingEdit) return;
+    setState(() => _openingEdit = true);
+    try {
+      final source =
+          await MobileApi.instance.preparationCuttingEditSource(job.id);
+      if (!mounted || !_current) return;
+      final saved = await Navigator.of(context).push<PreparationCuttingJob>(
+        MaterialPageRoute(
+            builder: (_) => PreparationCuttingEditScreen(source: source)),
+      );
+      if (!mounted || !_current || saved == null) return;
+      if (_workMap case final map?) {
+        setState(() => _workMap = (
+              jobs: [
+                for (final row in map.jobs) row.id == saved.id ? saved : row
+              ],
+              version: map.version,
+            ));
+      }
+      showAdminTopNotice(context, 'Rulon o‘zgarishlari saqlandi',
+          tone: AdminTopNoticeTone.success);
+    } catch (error) {
+      if (_current) _notice(cuttingWorkError(error));
+    } finally {
+      if (_current) {
+        setState(() => _openingEdit = false);
+        await _readQueue();
+      }
+    }
   }
 
   void _notice(String message) {
@@ -291,6 +327,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
                       ],
                     ),
                     if (_moving ||
+                        (_openingEdit &&
+                            ModalRoute.of(context)?.isCurrent != false) ||
                         (_tab == _WorkMapTab.closed
                             ? _readingClosed
                             : _reading))
@@ -490,6 +528,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
           accent == null ? null : productionSequenceTint(context, accent),
       dragHandle: dragHandle,
       onTap: () => unawaited(_open(job)),
+      onLongPress: job.canEdit ? () => unawaited(_edit(job)) : null,
     );
   }
 }
