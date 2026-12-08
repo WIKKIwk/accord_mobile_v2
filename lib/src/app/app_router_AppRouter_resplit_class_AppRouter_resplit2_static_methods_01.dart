@@ -648,6 +648,8 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
           settings, const PreparationFormulaOrdersScreen());
     case AppRoutes.preparationProduction:
       return AppRouter._buildRoute(settings, const PreparationProductionScreen());
+    case AppRoutes.preparationWorkMap:
+      return AppRouter._buildRoute(settings, const PreparationWorkMapScreen());
     case AppRoutes.preparationApparatusWorkers:
       return AppRouter._buildRoute(
           settings, const PreparationApparatusWorkersScreen());

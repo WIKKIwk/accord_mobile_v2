@@ -17,6 +17,14 @@ import 'widgets/preparation_cutting_order_summary.dart';
 String cuttingJobTitle(PreparationCuttingJob job) =>
     '${job.plan.material} · ${job.plan.micron} µm · ${preparationCuttingNumber(job.plan.width)} mm';
 
+String preparationCuttingStatus(PreparationCuttingJob job) => switch (job.status) {
+      'pending' when job.plan.formula == null => 'Formula kerak',
+      'in_progress' => 'Ishda',
+      'paused' => 'Pauzada',
+      'completed' => 'Yopilgan',
+      _ => 'Navbatda',
+    };
+
 String cuttingWorkError(Object error) => error is MobileApiException
     ? error.message
     : 'Ma’lumotni olib bo‘lmadi. Qayta urinib ko‘ring.';
@@ -27,11 +35,13 @@ class PreparationCuttingJobSheet extends StatefulWidget {
     required this.job,
     required this.canStart,
     required this.onChanged,
+    this.readOnly = false,
   });
 
   final PreparationCuttingJob job;
   final bool canStart;
   final Future<void> Function() onChanged;
+  final bool readOnly;
 
   @override
   State<PreparationCuttingJobSheet> createState() =>
@@ -114,6 +124,11 @@ class _PreparationCuttingJobSheetState
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
+              if (widget.readOnly) ...[
+                Text('Rulon #${_job.id}', style: theme.textTheme.titleLarge),
+                Text(preparationCuttingStatus(_job)),
+                const SizedBox(height: 8),
+              ],
               _CuttingJobSetupCard(plan: plan),
               const SizedBox(height: 8),
               if (formula != null) ...[
@@ -171,12 +186,13 @@ class _PreparationCuttingJobSheetState
               ] else ...[
                 if (formula == null)
                   const Text('Shnek formulasi biriktirilmagan.')
-                else if (_job.status == 'pending' && !widget.canStart)
+                else if (!widget.readOnly &&
+                    _job.status == 'pending' && !widget.canStart)
                   const Text(
                       'Navbat boshidagi bichim tugagach boshlash mumkin.'),
                 if (_job.reportedRemainder > 0)
                   Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
-                if (_job.status == 'pending')
+                if (!widget.readOnly && _job.status == 'pending')
                   FilledButton(
                     onPressed:
                         formula != null && widget.canStart && !_busy && !_stale
@@ -184,7 +200,7 @@ class _PreparationCuttingJobSheetState
                             : null,
                     child: const Text('Boshlash'),
                   )
-                else if (owner) ...[
+                else if (!widget.readOnly && owner) ...[
                   OutlinedButton(
                     onPressed: _busy || _stale || (paused && formula == null)
                         ? null
@@ -199,7 +215,7 @@ class _PreparationCuttingJobSheetState
                     onPressed: _busy || _stale ? null : () => _run('complete'),
                     child: const Text('Tugatish'),
                   ),
-                ] else
+                ] else if (!widget.readOnly)
                   const Text('Bu bichimni boshqa ishchi boshlagan.'),
               ],
               if (_error != null)

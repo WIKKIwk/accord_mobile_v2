@@ -11,6 +11,8 @@ class M3SequenceList extends StatelessWidget {
     required this.itemKey,
     required this.itemBuilder,
     required this.onReorder,
+    this.onReorderStart,
+    this.onReorderEnd,
     this.reorderableItemCount,
     this.listKey,
     this.padding,
@@ -24,6 +26,8 @@ class M3SequenceList extends StatelessWidget {
   final Key Function(int index) itemKey;
   final IndexedWidgetBuilder itemBuilder;
   final ReorderCallback onReorder;
+  final ValueChanged<int>? onReorderStart;
+  final ValueChanged<int>? onReorderEnd;
   final EdgeInsets? padding;
   final Widget? header;
 
@@ -53,6 +57,8 @@ class M3SequenceList extends StatelessWidget {
       itemCount: movableCount,
       // onReorderItem supplies the final index, including downward moves.
       onReorderItem: onReorder,
+      onReorderStart: onReorderStart,
+      onReorderEnd: onReorderEnd,
       itemBuilder: (context, index) => row(index),
     );
   }

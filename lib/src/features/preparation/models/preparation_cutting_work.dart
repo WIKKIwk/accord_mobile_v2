@@ -1,5 +1,10 @@
 import 'preparation_models.dart';
 
+typedef PreparationWorkMap = ({
+  List<PreparationCuttingJob> jobs,
+  String version
+});
+
 class PreparationCuttingJob {
   PreparationCuttingJob.fromJson(Map<String, dynamic> json)
       : id = json['id'] as int,
@@ -24,6 +29,8 @@ class PreparationCuttingJob {
   final double reportedRemainder;
   final PreparationCuttingPlan plan;
   final PreparationCuttingCompletion? completion;
+
+  bool get canReorder => status == 'pending' && plan.formula != null;
 }
 
 class PreparationCuttingPlan {

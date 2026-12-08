@@ -249,6 +249,13 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
             selectedIcon: Icons.format_list_numbered_rounded,
             routeName: AppRoutes.supplySequence,
           ),
+        if (AppRouter.canOpenRoute(AppRoutes.preparationWorkMap))
+          RoleNavigationDrawerDestination(
+            label: l10n.adminWorkMapNavTitle,
+            icon: Icons.account_tree_outlined,
+            selectedIcon: Icons.account_tree_rounded,
+            routeName: AppRoutes.preparationWorkMap,
+          ),
         if (AppRouter.canOpenRoute(AppRoutes.preparationProduction))
           RoleNavigationDrawerDestination(
             label: l10n.uiText('Ishlab chiqarish'),

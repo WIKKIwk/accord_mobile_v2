@@ -18,6 +18,7 @@ import '../features/boyoqchi/presentation/boyoqchi_astatka_screen.dart';
 import '../features/boyoqchi/presentation/boyoqchi_home_screen.dart';
 import '../features/preparation/presentation/preparation_apparatus_workers_screen.dart';
 import '../features/preparation/presentation/preparation_cutting_work_screen.dart';
+import '../features/preparation/presentation/preparation_work_map_screen.dart';
 import '../features/preparation/presentation/preparation_screen.dart';
 import '../features/preparation/presentation/preparation_production_screen.dart';
 import '../features/raw_material_split/presentation/raw_material_split_screen.dart';

@@ -82,6 +82,7 @@ const _app_router_AppRouter_resplit_class_AppRouter__routeCapabilities_resplit2V
   AppRoutes.preparationWarehouse: {'preparation.access'},
   AppRoutes.preparationFormulas: {'preparation.access'},
   AppRoutes.preparationProduction: {'preparation.access'},
+  AppRoutes.preparationWorkMap: {'preparation.access'},
   AppRoutes.preparationApparatusWorkers: {'preparation.access'},
   AppRoutes.preparationWorkers: {'preparation.access'},
   AppRoutes.preparationTransfers: {'preparation.access'},

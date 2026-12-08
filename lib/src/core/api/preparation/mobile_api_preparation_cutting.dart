@@ -17,6 +17,38 @@ extension MobileApiPreparationCutting on MobileApi {
     return _preparationCuttingJobs(response);
   }
 
+  Future<PreparationWorkMap> preparationWorkMap() async => _preparationWorkMap(
+      await _preparationSettingsRequest('cutting/work-map'));
+
+  Future<PreparationWorkMap> preparationMoveCuttingSequence({
+    required String version,
+    required int jobId,
+    required int? beforeId,
+  }) async =>
+      _preparationWorkMap(await _preparationSettingsRequest(
+        'cutting/work-map/sequence',
+        method: 'POST',
+        settings: {
+          'sequence_version': version,
+          'job_id': jobId,
+          'before_id': beforeId,
+        },
+      ));
+
+  Future<({List<PreparationCuttingJob> jobs, int? nextBeforeId})>
+      preparationCompletedCuttingWork(
+          {String search = '', int? beforeId}) async {
+    final path = Uri(path: 'cutting/work-map/completed', queryParameters: {
+      if (search.isNotEmpty) 'q': search,
+      if (beforeId != null) 'before_id': '$beforeId',
+    });
+    final response = await _preparationSettingsRequest(path.toString());
+    return (
+      jobs: _preparationCuttingJobs(response),
+      nextBeforeId: response['next_before_id'] as int?,
+    );
+  }
+
   Future<({String date, List<PreparationCuttingJob> jobs})>
       preparationCuttingDaily({String? date}) async {
     final query = date == null ? '' : '?date=${Uri.encodeQueryComponent(date)}';
@@ -39,6 +71,11 @@ extension MobileApiPreparationCutting on MobileApi {
     return _preparationCuttingJob(response);
   }
 }
+
+PreparationWorkMap _preparationWorkMap(Map<String, dynamic> response) => (
+      jobs: _preparationCuttingJobs(response),
+      version: response['sequence_version'] as String,
+    );
 
 PreparationCuttingJob _preparationCuttingJob(Map<String, dynamic> response) =>
     PreparationCuttingJob.fromJson(response['job'] as Map<String, dynamic>);

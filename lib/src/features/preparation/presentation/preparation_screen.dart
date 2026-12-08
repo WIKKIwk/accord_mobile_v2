@@ -419,6 +419,13 @@ class _PreparationScreenState extends State<PreparationScreen> {
                             ),
                           (
                             M3SegmentVerticalSlot.middle,
+                            'Ish xaritasi',
+                            'Bichishga topshirilgan rulonlar',
+                            () => Navigator.of(context)
+                                .pushNamed(AppRoutes.preparationWorkMap)
+                          ),
+                          (
+                            M3SegmentVerticalSlot.middle,
                             'Ishlab chiqarish',
                             'Partiyalar, rulonlar va paddonlar',
                             () => Navigator.of(context)
