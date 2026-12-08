@@ -3,6 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+bool isTransientApiReadFailure(Object error) =>
+    error is TimeoutException ||
+    error is http.ClientException &&
+        !const {'transport_policy', 'tls'}.contains(_clientFailure(error));
+
 /// Retry only an explicitly supplied GET operation. Mutation callers never use
 /// this helper, because a lost response does not mean a write was not committed.
 Future<http.Response> resilientApiRead(
@@ -59,9 +64,7 @@ Future<http.Response> resilientApiRead(
       }
     } on http.ClientException catch (error) {
       failure ??= _clientFailure(error);
-      if (attempt == attempts ||
-          failure == 'transport_policy' ||
-          failure == 'tls') {
+      if (attempt == attempts || !isTransientApiReadFailure(error)) {
         _readDiagnostic(uri, attempt, failure);
         rethrow;
       }

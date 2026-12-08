@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app/app_router.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/inventory/inventory_view_store.dart';
+import '../../../core/network/resilient_api_read.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_theme.dart';
@@ -75,12 +76,15 @@ class PreparationScreen extends StatefulWidget {
 }
 
 class _PreparationScreenState extends State<PreparationScreen> {
+  static const _recoveryDelays = [2, 4, 8, 15];
   final _scope = currentSessionReadScope();
   bool get _current => mounted && _scope == currentSessionReadScope();
   PreparationSnapshot? _snapshot;
   PreparationPendingCommand? _pending;
   String? _warehouse, _error;
-  bool _loading = true, _saving = false;
+  bool _loading = false, _saving = false;
+  Timer? _recoveryTimer;
+  int _recoveryStep = 0;
   bool get _locked => !_current || _loading || _saving || _pending != null;
   void _update(VoidCallback action) => setState(action);
 
@@ -93,6 +97,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
 
   void _sessionChanged() {
     if (_current || !mounted) return;
+    _recoveryTimer?.cancel();
     setState(() {
       _snapshot = null;
       _pending = null;
@@ -104,15 +109,35 @@ class _PreparationScreenState extends State<PreparationScreen> {
 
   @override
   void dispose() {
+    _recoveryTimer?.cancel();
     AppSession.instance.revision.removeListener(_sessionChanged);
     super.dispose();
   }
 
-  Future<void> _reload() async {
-    if (!_current) return;
+  void _recoverWhenVisible() {
+    final delay = Duration(seconds: _recoveryDelays[_recoveryStep]);
+    _recoveryTimer = Timer(delay, () {
+      if (!_current) return;
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if ((lifecycle != null && lifecycle != AppLifecycleState.resumed) ||
+          ModalRoute.of(context)?.isCurrent == false ||
+          _loading ||
+          _saving) {
+        _recoverWhenVisible();
+        return;
+      }
+      if (_recoveryStep < _recoveryDelays.length - 1) _recoveryStep++;
+      unawaited(_reload(recovering: true));
+    });
+  }
+
+  Future<void> _reload({bool recovering = false}) async {
+    if (!_current || _loading || _saving) return;
+    _recoveryTimer?.cancel();
+    if (!recovering) _recoveryStep = 0;
     setState(() {
       _loading = true;
-      _error = null;
+      if (!recovering) _error = null;
     });
     try {
       final pending = await MobileApi.instance.preparationPendingCommand();
@@ -121,6 +146,8 @@ class _PreparationScreenState extends State<PreparationScreen> {
       if (!_current) return;
       setState(() {
         _snapshot = snapshot;
+        _error = null;
+        _recoveryStep = 0;
         if (!snapshot.assignedWarehouses.contains(_warehouse)) {
           _warehouse = snapshot.assignedWarehouses.length == 1
               ? snapshot.assignedWarehouses.first
@@ -128,7 +155,14 @@ class _PreparationScreenState extends State<PreparationScreen> {
         }
       });
     } catch (e) {
-      if (_current) setState(() => _error = e.toString());
+      if (!_current) return;
+      final transient = isTransientApiReadFailure(e) ||
+          e is MobileApiException &&
+              const {502, 503, 504}.contains(e.statusCode);
+      setState(() => _error = transient
+          ? 'ERP bilan aloqa uzildi. Qayta ulanmoqda.'
+          : e.toString());
+      if (transient) _recoverWhenVisible();
     } finally {
       if (_current) setState(() => _loading = false);
     }
@@ -272,12 +306,10 @@ class _PreparationScreenState extends State<PreparationScreen> {
       drawer: const PreparationDrawer(),
       bottom: PreparationDock(
           primaryFabActions: data == null ? null : _fabActions(data)),
-      child: data == null && _loading
+      child: data == null && _loading && _error == null
           ? const Center(child: AppLoadingIndicator())
           : AppRefreshIndicator(
-              onRefresh: () async {
-                if (!_saving && !_loading) await _reload();
-              },
+              onRefresh: _reload,
               allowRefreshOnShortContent: true,
               child: ListView(
                 physics: const TopRefreshScrollPhysics(),
@@ -298,7 +330,8 @@ class _PreparationScreenState extends State<PreparationScreen> {
                         backgroundColor: scheme.errorContainer,
                         title: 'Xatolik yuz berdi',
                         subtitle: _error,
-                        value: '',
+                        value: 'Qayta urinish',
+                        onTap: _loading || _saving ? null : _reload,
                         leading: Icon(
                           Icons.error_outline_rounded,
                           color: scheme.onErrorContainer,

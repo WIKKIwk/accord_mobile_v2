@@ -32,7 +32,8 @@ extension MobileApiPreparation on MobileApi {
       }
       return _get(
           Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/snapshot'),
-          headers: _headers(requireToken()));
+          headers: _headers(requireToken()),
+          retryTransient: true);
     });
     if (_preparationStorageKey() != key) throw StateError('Akkaunt o‘zgargan');
     return PreparationSnapshot.fromJson(_preparationResponse(response));
