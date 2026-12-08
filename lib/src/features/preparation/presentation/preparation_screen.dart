@@ -419,17 +419,15 @@ class _PreparationScreenState extends State<PreparationScreen> {
                         horizontal: _adminHomePanelCardGap,
                       ),
                       children: [
-                        for (final (slot, title, description, open) in [
+                        for (final (slot, title, open) in [
                           (
                             M3SegmentVerticalSlot.top,
                             'Ombor',
-                            'Seriyo va tayyor rulonlar',
                             () => _openWarehouse(data)
                           ),
                           (
                             M3SegmentVerticalSlot.middle,
                             'Seriyolarim',
-                            'Seriyo qo‘shish va omborga biriktirish',
                             () => _openAndReload(
                                 const PreparationMaterialsScreen())
                           ),
@@ -438,7 +436,6 @@ class _PreparationScreenState extends State<PreparationScreen> {
                             (
                               M3SegmentVerticalSlot.middle,
                               'Transfer va tarix',
-                              'Kiruvchi, chiquvchi va yakunlangan transferlar',
                               () => Navigator.of(context).pushNamed(
                                   AppRoutes.preparationTransfers)
                             ),
@@ -446,28 +443,24 @@ class _PreparationScreenState extends State<PreparationScreen> {
                             (
                               M3SegmentVerticalSlot.middle,
                               'Buyurtmalar',
-                              'Faol buyurtmalar navbati',
                               () => Navigator.of(context)
                                   .pushNamed(AppRoutes.supplySequence)
                             ),
                           (
                             M3SegmentVerticalSlot.middle,
                             'Ish xaritasi',
-                            'Bichishga topshirilgan rulonlar',
                             () => Navigator.of(context)
                                 .pushNamed(AppRoutes.preparationWorkMap)
                           ),
                           (
                             M3SegmentVerticalSlot.middle,
                             'Ishlab chiqarish',
-                            'Partiyalar, rulonlar va paddonlar',
                             () => Navigator.of(context)
                                 .pushNamed(AppRoutes.preparationProduction)
                           ),
                           (
                             M3SegmentVerticalSlot.bottom,
                             'Formulalar',
-                            'Mahsulot bo‘yicha va saqlangan formulalar',
                             () => _openAndReload(
                                 const PreparationFormulaOrdersScreen())
                           ),
@@ -479,11 +472,10 @@ class _PreparationScreenState extends State<PreparationScreen> {
                                 : M3SegmentedListGeometry.cornerLarge,
                             backgroundColor: scheme.surfaceContainerLowest,
                             title: localizeUrduUiText(title),
-                            subtitle: localizeUrduUiText(description),
                             titleStyle: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
-                            value: title == 'Ombor' ? (_warehouse ?? '') : '',
+                            value: '',
                             showChevron: false,
                             onTap: open,
                             elevation: 4,
