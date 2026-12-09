@@ -337,7 +337,7 @@ void main() {
       expect(find.byType(WorkerOrderDetailViewport), findsNWidgets(2));
       expect(find.widgetWithText(TextFormField, 'Astatka'), findsNothing);
       final rollWidth = find.widgetWithText(TextFormField, 'Keng rulon eni');
-      expect(tester.widget<TextFormField>(rollWidth).controller!.text, '2490');
+      expect(tester.widget<TextFormField>(rollWidth).controller!.text, '2500');
       expect(find.text('Buyurtma yoki variant'), findsNothing);
       final rollMetres = find.widgetWithText(TextFormField, 'Rulon metraji');
       final rollKg = find.widgetWithText(TextFormField, 'Sof og‘irlik');
@@ -400,7 +400,7 @@ void main() {
       expect(commands[2], commands[3]);
       expect(commands[2].containsKey('remainder_m'), isFalse);
       expect(commands.last['rolls'], [
-        {'width_mm': 2490, 'metres': 9150, 'kg': 90.5}
+        {'width_mm': 2500, 'metres': 9150, 'kg': 90.5}
       ]);
       expect(commands.last['remainder_m'], 0);
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);

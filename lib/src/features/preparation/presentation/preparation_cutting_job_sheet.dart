@@ -796,7 +796,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
 
   void _addRoll() {
     final plan = widget.job.plan;
-    _rolls.add(_CuttingRollInput(plan.rollWidth, plan.parentMetres));
+    _rolls.add(_CuttingRollInput(plan.width, plan.parentMetres));
   }
 
   @override
