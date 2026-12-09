@@ -59,11 +59,18 @@ Widget _app(Widget home, {RouteFactory? onGenerateRoute}) => MaterialApp(
       home: home,
     );
 
-void _resumeFromBackground(WidgetTester tester) {
+void _sendToBackground(WidgetTester tester) {
   for (final state in [
     AppLifecycleState.inactive,
     AppLifecycleState.hidden,
     AppLifecycleState.paused,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+}
+
+void _returnToForeground(WidgetTester tester) {
+  for (final state in [
     AppLifecycleState.hidden,
     AppLifecycleState.inactive,
     AppLifecycleState.resumed,
@@ -130,7 +137,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('worker queue drawer keeps assigned paddons after session refresh',
+  testWidgets(
+      'worker queue drawer keeps assigned paddons after session refresh',
       (tester) async {
     await TestModeController.instance.setEnabled(true);
     final live = StreamController<AdminProductionMapLiveSnapshot>.broadcast();
@@ -162,8 +170,10 @@ void main() {
     expect(catalogReads, 1);
 
     final profile = AppSession.instance.profile!;
-    await AppSession.instance.setSession(token: 'refreshed-token', profile: profile);
-    _resumeFromBackground(tester);
+    await AppSession.instance
+        .setSession(token: 'refreshed-token', profile: profile);
+    _sendToBackground(tester);
+    _returnToForeground(tester);
     await tester.pumpAndSettle();
 
     expect(catalogReads, 2, reason: 'resume is the only catalog refresh');
@@ -172,6 +182,89 @@ void main() {
     expect(find.text('Paddon Laminatsiya'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await live.close();
+  });
+
+  testWidgets('drawer recovers its catalog when the server comes back online',
+      (tester) async {
+    var online = false;
+    var reads = 0;
+    await tester.pumpWidget(_app(Scaffold(
+      body: AparatchiNavigationDrawer(
+        selectedIndex: 0,
+        onNavigate: (_) {},
+        apparatusLoader: () async {
+          reads++;
+          if (!online) throw TimeoutException('catalog offline');
+          return _catalog.map(AdminApparatus.fromJson).toList();
+        },
+      ),
+    )));
+    await tester.pumpAndSettle();
+    expect(reads, 1);
+    expect(find.text('Paddon Rezka'), findsNothing);
+
+    _sendToBackground(tester);
+    await tester.pump(const Duration(minutes: 5));
+    expect(reads, 1, reason: 'no retries in the background');
+
+    _returnToForeground(tester);
+    await tester.pumpAndSettle();
+    expect(reads, 2, reason: 'resume starts a catalog read immediately');
+    expect(find.text('Paddon Rezka'), findsNothing);
+
+    online = true;
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(reads, 3);
+    expect(find.text('Paddon Rezka'), findsOneWidget);
+    expect(find.text('Paddon Rezka 2'), findsOneWidget);
+    expect(find.text('Paddon Laminatsiya'), findsNothing);
+    await tester.pump(const Duration(minutes: 1));
+    expect(reads, 3, reason: 'a healthy drawer does not poll');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('drawer discards a late catalog from outdated assignments',
+      (tester) async {
+    final previous = Completer<List<AdminApparatus>>();
+    final current = Completer<List<AdminApparatus>>();
+    final catalog = _catalog.map(AdminApparatus.fromJson).toList();
+    var reads = 0;
+    await tester.pumpWidget(_app(Scaffold(
+      body: AparatchiNavigationDrawer(
+        selectedIndex: 0,
+        onNavigate: (_) {},
+        apparatusLoader: () => switch (++reads) {
+          1 => Future.value(catalog),
+          2 => previous.future,
+          _ => current.future,
+        },
+      ),
+    )));
+    await tester.pumpAndSettle();
+    expect(find.text('Paddon Rezka'), findsOneWidget);
+
+    _sendToBackground(tester);
+    _returnToForeground(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Paddon Rezka'), findsOneWidget,
+        reason: 'a pending same-scope refresh preserves known entries');
+    await AppSession.instance.updateProfile(
+      AppSession.instance.profile!.copyWith(assignedApparatus: [rezka2]),
+    );
+    await tester.pumpAndSettle();
+    previous.complete(catalog);
+    await tester.pumpAndSettle();
+    expect(find.text('Paddon Rezka'), findsNothing);
+    expect(find.text('Paddon Rezka 2'), findsNothing,
+        reason: 'an obsolete response cannot populate the new scope');
+
+    current.complete([catalog[1]]);
+    await tester.pumpAndSettle();
+    expect(reads, 3);
+    expect(find.text('Paddon Rezka'), findsNothing);
+    expect(find.text('Paddon Rezka 2'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('scoped route lists and creates only its apparatus paddons',
