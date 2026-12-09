@@ -14,6 +14,7 @@ import '../core/inventory/inventory_live_runtime.dart';
 import '../core/scanner/reliable_mobile_scanner.dart';
 import '../core/security/gate/app_lock_gate.dart';
 import '../features/chat/runtime/chat_runtime.dart';
+import '../features/preparation/presentation/preparation_navigation.dart';
 import '../core/theme/theme_controller.dart';
 import '../core/update/app_update_runtime.dart';
 import 'app_router.dart';
@@ -84,7 +85,9 @@ class ErpnextStockMobileApp extends StatelessWidget {
                     child: InventoryLiveRuntime(
                       child: ProductionQueueWarmRuntime(
                         child: NotificationRuntime(
-                          child: AppLockGate(child: current),
+                          child: AppLockGate(
+                            child: PreparationWorkersNavigation(child: current),
+                          ),
                         ),
                       ),
                     ),

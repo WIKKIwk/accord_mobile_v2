@@ -40,8 +40,9 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  testWidgets('preparation dock selects the current home, profile and chat',
+  testWidgets('preparation dock opens and selects the workers page',
       (tester) async {
+    var settingsReads = 0;
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('uz'),
@@ -54,6 +55,9 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         initialRoute: AppRoutes.preparation,
         navigatorObservers: [AppRootNavigation.navigatorObserver],
+        onGenerateRoute: AppRouter.onGenerateRoute,
+        builder: (context, child) =>
+            PreparationWorkersNavigation(child: child!),
         routes: {
           '/': (_) => const SizedBox.shrink(),
           AppRoutes.preparation: (_) => const PreparationScreen(),
@@ -66,8 +70,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      int selectedIndex() =>
-          tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+      int selectedIndex() => tester
+          .widget<NavigationBar>(find.byType(NavigationBar))
+          .selectedIndex;
       Future<void> tapTab(String label) async {
         await tester.tap(find.descendant(
           of: find.byType(NavigationBar),
@@ -77,55 +82,84 @@ void main() {
       }
 
       expect(selectedIndex(), 0);
+      await tapTab('Ishchilar');
+      expect(find.text('Ishchilar'), findsNWidgets(2));
+      expect(find.text('Ishchi topilmadi'), findsOneWidget);
+      expect(selectedIndex(), 1);
       await tapTab('Profil');
       expect(find.byType(ProfileScreen), findsOneWidget);
-      expect(selectedIndex(), 1);
+      expect(selectedIndex(), 2);
       await tapTab('Chat');
       expect(find.text('Chat sahifasi'), findsOneWidget);
-      expect(selectedIndex(), 2);
+      expect(selectedIndex(), 3);
       await tapTab('Profil');
       expect(find.byType(ProfileScreen), findsOneWidget);
-      expect(selectedIndex(), 1);
+      expect(selectedIndex(), 2);
       await tapTab('Tayyorlov');
       expect(find.byType(PreparationScreen), findsOneWidget);
       expect(selectedIndex(), 0);
+      expect(settingsReads, 1);
       expect(tester.takeException(), isNull);
-    }, () => MockClient((request) async {
-          expect(request.url.path, '/v1/mobile/preparation/snapshot');
-          return http.Response(
-            jsonEncode({
-              'warehouses': ['Ombor'],
-              'assigned_warehouses': ['Ombor'],
-              'material_warehouses': ['Ombor'],
-              'materials': [],
-              'orders': [],
-              'history': [],
-            }),
-            200,
-            headers: {'content-type': 'application/json; charset=utf-8'},
-          );
-        }));
+    },
+        () => MockClient((request) async {
+              if (request.url.path ==
+                  '/v1/mobile/preparation/apparatus-settings') {
+                settingsReads++;
+              }
+              final data = switch (request.url.path) {
+                '/v1/mobile/preparation/apparatus-settings' => {
+                    'settings': {'worker_required': true},
+                  },
+                '/v1/mobile/preparation/workers' => {'workers': []},
+                '/v1/mobile/preparation/snapshot' => {
+                    'warehouses': ['Ombor'],
+                    'assigned_warehouses': ['Ombor'],
+                    'material_warehouses': ['Ombor'],
+                    'materials': [],
+                    'orders': [],
+                    'history': [],
+                  },
+                final path => throw StateError('Unexpected request: $path'),
+              };
+              return http.Response(
+                jsonEncode(data),
+                200,
+                headers: {'content-type': 'application/json; charset=utf-8'},
+              );
+            }));
   });
 
-  testWidgets('profile remains selected when the primary action is present',
+  testWidgets('disabled workers are hidden when the primary action is present',
       (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        bottomNavigationBar: PreparationDock(
-          profile: true,
-          primaryFabActions: [
-            AdminFabMenuAction(
-              title: 'Amal',
-              icon: Icons.add,
-              onTap: () {},
-            ),
-          ],
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        builder: (context, child) =>
+            PreparationWorkersNavigation(child: child!),
+        home: Scaffold(
+          bottomNavigationBar: PreparationDock(
+            profile: true,
+            primaryFabActions: [
+              AdminFabMenuAction(
+                title: 'Amal',
+                icon: Icons.add,
+                onTap: () {},
+              ),
+            ],
+          ),
         ),
-      ),
-    ));
-    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(bar.selectedIndex, 1);
-    expect(bar.destinations.map((item) => (item as NavigationDestination).label),
-        ['Tayyorlov', 'Profil', 'Chat']);
+      ));
+      await tester.pumpAndSettle();
+      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+      expect(bar.selectedIndex, 1);
+      expect(
+          bar.destinations.map((item) => (item as NavigationDestination).label),
+          ['Tayyorlov', 'Profil', 'Chat']);
+    },
+        () => MockClient((request) async {
+              expect(request.url.path,
+                  '/v1/mobile/preparation/apparatus-settings');
+              return http.Response(
+                  '{"settings":{"worker_required":false}}', 200);
+            }));
   });
 }

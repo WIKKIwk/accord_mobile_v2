@@ -105,7 +105,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
         drawer: const PreparationDrawer(
           selectedRouteName: AppRoutes.preparationWorkers,
         ),
-        title: context.l10n.adminText('worker.preparation_mine'),
+        title: context.l10n.adminText('worker.tabs_workers'),
         subtitle: '',
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
@@ -114,6 +114,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
           builder: (context, _, __) => FutureBuilder<_WorkerSettingsData>(
             future: _future,
             builder: (context, snapshot) => PreparationDock(
+              selectedRouteName: AppRoutes.preparationWorkers,
               primaryFabActions: _currentPreparationSession &&
                       snapshot.connectionState == ConnectionState.done &&
                       snapshot.hasData

@@ -117,7 +117,10 @@ class _PreparationApparatusWorkersScreenState
     setState(() => _savingWorkerRequirement = true);
     try {
       await MobileApi.instance.savePreparationWorkerRequirement(required);
-      if (mounted && _current) setState(() => _workerRequired = required);
+      if (mounted && _current) {
+        setState(() => _workerRequired = required);
+        PreparationWorkersNavigation.update(context, required);
+      }
     } catch (error) {
       if (mounted && _current) {
         _notify(error is MobileApiException

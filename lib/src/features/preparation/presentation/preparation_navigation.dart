@@ -5,6 +5,7 @@ import '../../../app/app_router.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/navigation/app_root_navigation.dart';
+import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/navigation/role_dock.dart';
 import '../../../core/widgets/navigation/role_navigation_drawer.dart';
@@ -79,62 +80,170 @@ class PreparationWorkerDrawer extends StatelessWidget {
       );
 }
 
+class PreparationWorkersNavigation extends StatefulWidget {
+  const PreparationWorkersNavigation({super.key, required this.child});
+
+  final Widget child;
+
+  static void update(BuildContext context, bool enabled) {
+    context
+        .getInheritedWidgetOfExactType<_PreparationWorkersNavigationScope>()
+        ?.update(enabled);
+  }
+
+  @override
+  State<PreparationWorkersNavigation> createState() =>
+      _PreparationWorkersNavigationState();
+}
+
+class _PreparationWorkersNavigationState
+    extends State<PreparationWorkersNavigation> {
+  String _scope = currentSessionReadScope();
+  late Future<bool> _workersEnabled = _loadWorkerRequirement();
+  bool? _updatedWorkerRequirement;
+
+  @override
+  void initState() {
+    super.initState();
+    AppSession.instance.revision.addListener(_sessionChanged);
+  }
+
+  void _sessionChanged() {
+    final scope = currentSessionReadScope();
+    if (scope == _scope) return;
+    setState(() {
+      _scope = scope;
+      _updatedWorkerRequirement = null;
+      _workersEnabled = _loadWorkerRequirement();
+    });
+  }
+
+  Future<bool> _loadWorkerRequirement() async {
+    if (!AppRouter.canOpenRoute(AppRoutes.preparationWorkers)) return false;
+    try {
+      final settings = await MobileApi.instance.preparationApparatusSettings();
+      return settings?['worker_required'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  void dispose() {
+    AppSession.instance.revision.removeListener(_sessionChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _workersEnabled,
+      builder: (context, snapshot) => _PreparationWorkersNavigationScope(
+        enabled: _updatedWorkerRequirement ??
+            (snapshot.connectionState == ConnectionState.done &&
+                snapshot.data == true),
+        update: (enabled) =>
+            setState(() => _updatedWorkerRequirement = enabled),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+class _PreparationWorkersNavigationScope extends InheritedWidget {
+  const _PreparationWorkersNavigationScope({
+    required this.enabled,
+    required this.update,
+    required super.child,
+  });
+
+  final bool enabled;
+  final ValueChanged<bool> update;
+
+  @override
+  bool updateShouldNotify(_PreparationWorkersNavigationScope oldWidget) =>
+      enabled != oldWidget.enabled;
+}
+
 class PreparationDock extends StatelessWidget {
   const PreparationDock({
     super.key,
     this.profile = false,
+    this.selectedRouteName,
     this.showPrimaryFab = true,
     this.primaryFabActions,
   });
   final bool profile;
+  final String? selectedRouteName;
   final bool showPrimaryFab;
   final List<AdminFabMenuAction>? primaryFabActions;
 
   @override
   Widget build(BuildContext context) {
+    final workerNavigation = context.dependOnInheritedWidgetOfExactType<
+        _PreparationWorkersNavigationScope>();
+    final workersEnabled = workerNavigation?.enabled == true &&
+        AppRouter.canOpenRoute(AppRoutes.preparationWorkers);
     final hasActions =
         showPrimaryFab && (primaryFabActions?.isNotEmpty ?? false);
+    final workersSelected =
+        workersEnabled && selectedRouteName == AppRoutes.preparationWorkers;
+    final destinations = [
+      RoleDockDestination(
+        id: 'preparation-home',
+        label: 'Tayyorlov',
+        icon: Icons.science_outlined,
+        selectedIcon: Icons.science,
+        active: !profile && !workersSelected,
+        routeName: AppRoutes.preparation,
+        onTap: () =>
+            AppRootNavigation.replaceRootRoute(context, AppRoutes.preparation),
+      ),
+      if (hasActions)
+        RoleDockDestination(
+          id: 'preparation-primary',
+          label: 'Amallar',
+          icon: Icons.add_rounded,
+          selectedIcon: Icons.add_rounded,
+          active: false,
+          primary: true,
+          onTap: () => showAdminCreateHubSheet(
+            context,
+            actions: primaryFabActions,
+          ),
+        ),
+      if (workersEnabled)
+        RoleDockDestination(
+          id: 'preparation-workers',
+          label: context.l10n.adminText('worker.tabs_workers'),
+          icon: Icons.people_outline_rounded,
+          selectedIcon: Icons.people_rounded,
+          active: workersSelected,
+          routeName: AppRoutes.preparationWorkers,
+          onTap: () => AppRootNavigation.replaceRootRoute(
+              context, AppRoutes.preparationWorkers),
+        ),
+      RoleDockDestination(
+        id: 'preparation-profile',
+        label: 'Profil',
+        icon: Icons.person_outline,
+        selectedIcon: Icons.person,
+        active: profile,
+        routeName: AppRoutes.profile,
+        onTap: () =>
+            AppRootNavigation.replaceRootRoute(context, AppRoutes.profile),
+      ),
+    ];
     return ValueListenableBuilder<bool>(
       valueListenable: adminCreateHubMenuOpen,
       builder: (context, menuOpen, _) => RoleDock(
         compact: true,
         tightToEdges: true,
         selectionVisible: true,
-        selectedIndex: profile ? (hasActions ? 2 : 1) : 0,
+        selectedIndex:
+            destinations.indexWhere((destination) => destination.active),
         primaryVisible: !menuOpen && hasActions,
-        destinations: [
-          RoleDockDestination(
-              id: 'preparation-home',
-              label: 'Tayyorlov',
-              icon: Icons.science_outlined,
-              selectedIcon: Icons.science,
-              active: !profile,
-              routeName: AppRoutes.preparation,
-              onTap: () => AppRootNavigation.replaceRootRoute(
-                  context, AppRoutes.preparation)),
-          if (hasActions)
-            RoleDockDestination(
-              id: 'preparation-primary',
-              label: 'Amallar',
-              icon: Icons.add_rounded,
-              selectedIcon: Icons.add_rounded,
-              active: false,
-              primary: true,
-              onTap: () => showAdminCreateHubSheet(
-                context,
-                actions: primaryFabActions,
-              ),
-            ),
-          RoleDockDestination(
-              id: 'preparation-profile',
-              label: 'Profil',
-              icon: Icons.person_outline,
-              selectedIcon: Icons.person,
-              active: profile,
-              routeName: AppRoutes.profile,
-              onTap: () => AppRootNavigation.replaceRootRoute(
-                  context, AppRoutes.profile)),
-        ],
+        destinations: destinations,
       ),
     );
   }
