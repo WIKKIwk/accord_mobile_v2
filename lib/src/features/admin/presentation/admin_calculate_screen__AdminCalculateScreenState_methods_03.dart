@@ -553,20 +553,25 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
         onTap: _openPrintMethodPicker,
       ),
       if (!_isFlexo)
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Flexo lak'),
-          value: _productionOptions?.flexoLak ?? false,
-          onChanged: widget.openedOrder != null
-              ? null
-              : (enabled) => _applyStateChange(() {
-                    _productionOptions = CalculateOrderProductionOptions(
-                      printMethod: 'metal',
-                      coldGlue: _productionOptions?.coldGlue ?? false,
-                      diameterMm: _productionOptions?.diameterMm,
-                      flexoLak: enabled,
-                    );
-                  }),
+        Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Flexo lak'),
+            value: _productionOptions?.flexoLak ?? false,
+            onChanged: widget.openedOrder != null
+                ? (_savingOpenedOrder || (_productionOptions?.flexoLak ?? false)
+                    ? null
+                    : (_) => unawaited(_enableOpenedOrderFlexoLak()))
+                : (enabled) => _applyStateChange(() {
+                      _productionOptions = CalculateOrderProductionOptions(
+                        printMethod: 'metal',
+                        coldGlue: _productionOptions?.coldGlue ?? false,
+                        diameterMm: _productionOptions?.diameterMm,
+                        flexoLak: enabled,
+                      );
+                    }),
+          ),
         ),
       _ImageUploadInput(
         localPath: _imageLocalPath,

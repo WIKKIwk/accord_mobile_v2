@@ -355,7 +355,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       combo: _multipleProducts ? _combo : null,
       productionOptions: widget.openedOrder == null
           ? _productionOptions
-          : widget.openedOrder!.template.productionOptions,
+          : _openedOrderSource!.template.productionOptions,
       id: _templateId,
       code: _orderCode,
       name: _resolvedOrderName(),

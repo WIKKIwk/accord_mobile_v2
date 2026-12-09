@@ -141,7 +141,48 @@ class OpenedOrderEditRestrictions {
   final bool unresolvedMaterials;
 }
 
+class OpenedOrderFlexoLak {
+  OpenedOrderFlexoLak.fromJson(Map<String, dynamic> json)
+      : enabled = json['enabled'] == true,
+        blockedReason = json['blocked_reason'] as String?,
+        source = json['source'] is Map
+            ? OpenedOrderEditSource.fromJson(
+                (json['source'] as Map).cast<String, dynamic>())
+            : null;
+
+  final bool enabled;
+  final String? blockedReason;
+  final OpenedOrderEditSource? source;
+}
+
 extension MobileApiOpenedOrderEdit on MobileApi {
+  Future<OpenedOrderFlexoLak> adminOpenedOrderFlexoLak(
+    String orderId, {
+    bool enable = false,
+  }) async {
+    final endpoint = Uri.parse(
+      '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/order-edit',
+    ).replace(queryParameters: {'id': orderId, 'flexo_lak': 'true'});
+    final scope = currentSessionReadScope();
+    final response = await _sendAuthorized(() {
+      if (scope != currentSessionReadScope()) {
+        throw const MobileApiException(
+          code: 'session_changed',
+          message: 'Hisob o‘zgardi. Buyurtmani qayta oching.',
+        );
+      }
+      final headers = _headers(requireToken());
+      return enable
+          ? _put(endpoint, headers: headers, body: '')
+          : _get(endpoint, headers: headers);
+    });
+    if (response.statusCode != 200) throw _openedOrderEditException(response);
+    return OpenedOrderFlexoLak.fromJson(
+      (jsonDecode(response.body) as Map).cast<String, dynamic>(),
+    );
+  }
+
+
   Future<OpenedOrderEditSource> adminOpenedOrderEditSource(
       String orderId) async {
     if (await TestModeController.instance.isEnabled()) {

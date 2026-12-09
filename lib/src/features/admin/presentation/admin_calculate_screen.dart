@@ -113,8 +113,13 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
 
   void _updateComboState(VoidCallback action) => setState(action);
 
+  OpenedOrderEditSource? _openedOrderAfterFlexoLak;
+
+  OpenedOrderEditSource? get _openedOrderSource =>
+      _openedOrderAfterFlexoLak ?? widget.openedOrder;
+
   OpenedOrderEditRestrictions get _orderEditRestrictions =>
-      widget.openedOrder?.restrictions ?? const OpenedOrderEditRestrictions();
+      _openedOrderSource?.restrictions ?? const OpenedOrderEditRestrictions();
   bool get _orderEditDimensionsLocked => _orderEditRestrictions.dimensionsLocked;
   bool get _orderEditLayerStructureLocked =>
       _orderEditRestrictions.layerStructureLocked;
@@ -203,8 +208,37 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
       _plannedResult(_result) != null && _lastCalculatedSignature == _calculationSignature() &&
       (!_needsComboIdentity || _hasCurrentCombo);
 
+  Future<void> _enableOpenedOrderFlexoLak() async {
+    final source = _openedOrderSource;
+    if (source == null || _savingOpenedOrder) return;
+    setState(() => _savingOpenedOrder = true);
+    try {
+      final result = await MobileApi.instance.adminOpenedOrderFlexoLak(
+        source.orderId, enable: true,
+      );
+      if (!mounted) return;
+      final saved = result.source;
+      if (!result.enabled || saved == null) {
+        throw const FormatException('Flexo lak saqlangan holati olinmadi');
+      }
+      setState(() {
+        _openedOrderAfterFlexoLak = saved;
+        _productionOptions = saved.template.productionOptions;
+      });
+      showAdminTopNotice(context, 'Flexo lak qo‘shildi',
+          tone: AdminTopNoticeTone.success);
+    } catch (error) {
+      if (mounted) {
+        await showOpenedOrderEditErrorDialog(context,
+            error: error, orderNumber: source.template.orderNumber, saving: true);
+      }
+    } finally {
+      if (mounted) setState(() => _savingOpenedOrder = false);
+    }
+  }
+
   Future<void> _saveOpenedOrder() async {
-    final source = widget.openedOrder;
+    final source = _openedOrderSource;
     if (source == null ||
         _savingOpenedOrder ||
         !_hasFreshCalculation ||
