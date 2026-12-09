@@ -247,6 +247,9 @@ class _PreparationCuttingJobSheetState
               ) ==
               true;
           final canFinish = PreparationCuttingAction.complete.isAllowed(_job);
+          final showActions = !widget.readOnly &&
+              completion == null &&
+              (canUseFirst || canFinish || _error != null);
           final gap = SizedBox(height: widget.readOnly ? 8 : 4);
           final children = <Widget>[
             if (widget.readOnly) ...[
@@ -275,7 +278,41 @@ class _PreparationCuttingJobSheetState
               ),
               gap,
             ],
-            _CuttingJobOrdersCard(plan: plan, readOnly: widget.readOnly),
+            _CuttingJobOrdersCard(
+              plan: plan,
+              readOnly: widget.readOnly,
+              actions: showActions
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_error case final error?) ...[
+                          Text(error,
+                              style: TextStyle(color: theme.colorScheme.error)),
+                          if (_pendingCommand != null)
+                            TextButton(
+                              onPressed: _busy ? null : () => _run(),
+                              child: const Text('Qayta tekshirish'),
+                            ),
+                          if (canUseFirst || canFinish)
+                            const SizedBox(height: 8),
+                        ],
+                        if (canUseFirst || canFinish)
+                          WorkerOrderActionRow(
+                            first: canUseFirst
+                                ? _actionButton(firstAction!,
+                                    primary: !canFinish)
+                                : null,
+                            second: canFinish
+                                ? _actionButton(
+                                    PreparationCuttingAction.complete,
+                                    primary: true,
+                                  )
+                                : null,
+                          ),
+                      ],
+                    )
+                  : null,
+            ),
             gap,
             if (completion != null) ...[
               const SizedBox(height: 12),
@@ -330,45 +367,6 @@ class _PreparationCuttingJobSheetState
                       children: children,
                     ),
                   ),
-                  if (completion == null &&
-                      (canUseFirst || canFinish || _error != null)) ...[
-                    const Divider(height: 1),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (_error case final error?) ...[
-                            Text(error,
-                                style:
-                                    TextStyle(color: theme.colorScheme.error)),
-                            if (_pendingCommand != null)
-                              TextButton(
-                                onPressed: _busy ? null : () => _run(),
-                                child: const Text('Qayta tekshirish'),
-                              ),
-                            if (canUseFirst || canFinish)
-                              const SizedBox(height: 8),
-                          ],
-                          if (canUseFirst || canFinish)
-                            WorkerOrderActionRow(
-                              first: canUseFirst
-                                  ? _actionButton(
-                                      firstAction!,
-                                      primary: !canFinish,
-                                    )
-                                  : null,
-                              second: canFinish
-                                  ? _actionButton(
-                                      PreparationCuttingAction.complete,
-                                      primary: true,
-                                    )
-                                  : null,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -573,10 +571,15 @@ class _CuttingJobFormulaTile extends StatelessWidget {
 }
 
 class _CuttingJobOrdersCard extends StatelessWidget {
-  const _CuttingJobOrdersCard({required this.plan, required this.readOnly});
+  const _CuttingJobOrdersCard({
+    required this.plan,
+    required this.readOnly,
+    this.actions,
+  });
 
   final PreparationCuttingPlan plan;
   final bool readOnly;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -633,6 +636,10 @@ class _CuttingJobOrdersCard extends StatelessWidget {
             const Divider(height: 16),
             Text('Variantlar', style: text.titleSmall),
             for (final (index, _) in standaloneVariants) _variantRow(index),
+          ],
+          if (actions case final actions?) ...[
+            const Divider(height: 20),
+            actions,
           ],
         ],
       ),

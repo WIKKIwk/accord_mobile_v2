@@ -269,8 +269,19 @@ void main() {
       final detach = action('Rulonni yechish');
       final remainder = action('Astatka topshirish');
       final finish = action('Tugatish');
+      final ordersCard = find.ancestor(
+        of: sheetText('Buyurtmalar (2)'),
+        matching: find.byType(WorkerOrderDetailCard),
+      );
+      expect(find.descendant(of: ordersCard, matching: detach), findsOneWidget);
+      expect(find.descendant(of: ordersCard, matching: finish), findsOneWidget);
       final detachBounds = tester.getRect(detach);
       final finishBounds = tester.getRect(finish);
+      expect(
+        finishBounds.top,
+        greaterThan(
+            tester.getBottomLeft(sheetText('056 · Ikkinchi buyurtma')).dy),
+      );
       expect(detachBounds.center.dy, closeTo(finishBounds.center.dy, .01));
       expect(detachBounds.width, closeTo(finishBounds.width, .01));
       expect(finishBounds.left - detachBounds.right, closeTo(10, .01));
@@ -284,17 +295,13 @@ void main() {
       await tester.pumpAndSettle();
       final closeButton = find.byType(WorkerOrderDetailCloseButton);
       final pinnedClose = tester.getCenter(closeButton);
-      final pinnedFinish = tester.getCenter(finish);
       await press('Asosiy');
-      final formulaTitle = sheetText('Asosiy');
       final body = find.descendant(of: sheet, matching: find.byType(ListView));
-      final formulaBeforeScroll = tester.getCenter(formulaTitle);
-      await tester.drag(body, const Offset(0, -260));
+      final finishBeforeScroll = tester.getCenter(finish);
+      await tester.drag(body, const Offset(0, -360));
       await tester.pumpAndSettle();
-      expect(
-          tester.getCenter(formulaTitle).dy, lessThan(formulaBeforeScroll.dy));
+      expect(tester.getCenter(finish).dy, lessThan(finishBeforeScroll.dy));
       expect(tester.getCenter(closeButton), pinnedClose);
-      expect(tester.getCenter(finish), pinnedFinish);
       expect(detach.hitTestable(), findsOneWidget);
       expect(finish.hitTestable(), findsOneWidget);
       await tester.binding.setSurfaceSize(const Size(430, 980));
