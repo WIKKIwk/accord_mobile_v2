@@ -339,6 +339,8 @@ void main() {
       final rollWidth = find.widgetWithText(TextFormField, 'Keng rulon eni');
       expect(tester.widget<TextFormField>(rollWidth).controller!.text, '2500');
       expect(find.text('Buyurtma yoki variant'), findsNothing);
+      expect(find.text('Rulon qo‘shish'), findsNothing);
+      expect(find.byTooltip('Rulonni olib tashlash'), findsNothing);
       final rollMetres = find.widgetWithText(TextFormField, 'Rulon metraji');
       final rollKg = find.widgetWithText(TextFormField, 'Sof og‘irlik');
       expect(
@@ -373,13 +375,20 @@ void main() {
       await press('Topshirish');
       await press('Tugatish');
       expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
-      expect(find.text('Rulon qo‘shish'), findsNothing);
+      expect(find.text('Yakuniy rulon bor'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await press('Davom ettirish');
+      await press('Rulonni yechish');
+      expect(tester.widget<TextFormField>(rollWidth).controller!.text, '2500');
+      expect(
+          tester.widget<TextFormField>(rollMetres).controller!.text, '10000');
+      expect(tester.widget<TextFormField>(rollKg).controller!.text, isEmpty);
+      await press('Bekor qilish');
       await press('Tugatish');
       expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
-      await press('Rulon qo‘shish');
+      expect(rollWidth, findsNothing);
+      await press('Yakuniy rulon bor');
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Rulon metraji'), '9150');
       await tester.enterText(
@@ -431,7 +440,7 @@ void main() {
       expect(action('Davom ettirish'), findsNothing);
       expect(finish, findsOneWidget);
       await press('Tugatish');
-      expect(find.text('Rulon qo‘shish'), findsNothing);
+      expect(find.text('Yakuniy rulon bor'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();

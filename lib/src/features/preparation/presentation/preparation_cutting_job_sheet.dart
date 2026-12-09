@@ -778,34 +778,24 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   final _form = GlobalKey<FormState>();
   final _remainder = TextEditingController();
   final _note = TextEditingController();
-  final _rolls = <_CuttingRollInput>[];
+  late final _roll =
+      _CuttingRollInput(widget.job.plan.width, widget.job.plan.parentMetres);
+  bool _includeFinalRoll = false;
   String? _error;
 
   bool get _isComplete => widget.report == _CuttingReport.complete;
   bool get _isDetach => widget.report == _CuttingReport.detachRoll;
-  bool get _canAddRolls =>
+  bool get _canReportRoll =>
       (_isComplete || _isDetach) &&
       widget.job.plan.formula != null &&
       widget.job.rollDetached != true;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_isDetach && _canAddRolls) _addRoll();
-  }
-
-  void _addRoll() {
-    final plan = widget.job.plan;
-    _rolls.add(_CuttingRollInput(plan.width, plan.parentMetres));
-  }
+  bool get _showRoll => _canReportRoll && (_isDetach || _includeFinalRoll);
 
   @override
   void dispose() {
     _remainder.dispose();
     _note.dispose();
-    for (final roll in _rolls) {
-      roll.dispose();
-    }
+    _roll.dispose();
     super.dispose();
   }
 
@@ -814,16 +804,12 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    if (_isDetach && _rolls.isEmpty) {
-      setState(() => _error = 'Yechilgan rulonni qo‘shing.');
-      return;
-    }
     if (_isComplete &&
-        _rolls.isEmpty &&
+        !_showRoll &&
         widget.job.detachedRolls.isEmpty &&
         _note.text.trim().isEmpty) {
-      setState(() => _error = _canAddRolls
-          ? 'Rulon qo‘shing yoki rulon chiqmaganini izohlang.'
+      setState(() => _error = _canReportRoll
+          ? 'Yakuniy rulonni kiriting yoki rulon chiqmaganini izohlang.'
           : 'Ishni yopish sababini yozing.');
       return;
     }
@@ -831,11 +817,11 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
       if (!_isDetach) 'remainder_m': _decimal(_remainder.text)!,
       'note': _note.text.trim(),
       'rolls': [
-        for (final roll in _rolls)
+        if (_showRoll)
           {
-            'width_mm': _decimal(roll.width.text)!,
-            'metres': _decimal(roll.metres.text)!,
-            'kg': _decimal(roll.kg.text)!,
+            'width_mm': _decimal(_roll.width.text)!,
+            'metres': _decimal(_roll.metres.text)!,
+            'kg': _decimal(_roll.kg.text)!,
           },
       ],
     });
@@ -852,96 +838,64 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
           _cuttingRollRow(widget.job.plan, roll),
         const SizedBox(height: 8),
       ],
-      if (_canAddRolls) ...[
+      if (_isComplete && _canReportRoll)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Yakuniy rulon bor'),
+          value: _includeFinalRoll,
+          onChanged: (value) => setState(() {
+            _includeFinalRoll = value;
+            _error = null;
+          }),
+        ),
+      if (_showRoll) ...[
         const SizedBox(height: 12),
-        for (final (index, roll) in _rolls.indexed)
+        Text('${widget.job.plan.material} · ${widget.job.plan.micron} µm'),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _roll.width,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+              labelText: 'Keng rulon eni', suffixText: 'mm'),
+          validator: (value) {
+            final width = _decimal(value);
+            return width != null && width.isFinite && width > 0
+                ? null
+                : 'Musbat en kiriting';
+          },
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _roll.metres,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+              labelText: 'Rulon metraji', suffixText: 'm'),
+          validator: (value) {
+            final metres = _decimal(value);
+            return metres != null && metres.isFinite && metres > 0
+                ? null
+                : 'Musbat metraj kiriting';
+          },
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _roll.kg,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+              labelText: 'Sof og‘irlik', suffixText: 'kg'),
+          validator: (value) {
+            final kg = _decimal(value);
+            return kg != null && kg.isFinite && kg >= 0.1
+                ? null
+                : 'Kamida 0.1 kg kiriting';
+          },
+        ),
+        if (widget.job.plan.warehouse case final String warehouse)
           Padding(
-            key: ObjectKey(roll),
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Column(children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    '${widget.job.plan.material} · ${widget.job.plan.micron} µm',
-                  ),
-                ),
-              ),
-              TextFormField(
-                controller: roll.width,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                    labelText: 'Keng rulon eni', suffixText: 'mm'),
-                validator: (value) {
-                  final width = _decimal(value);
-                  return width != null && width.isFinite && width > 0
-                      ? null
-                      : 'Musbat en kiriting';
-                },
-              ),
-              const SizedBox(height: 8),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                    child: TextFormField(
-                  controller: roll.metres,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                      labelText: 'Rulon metraji', suffixText: 'm'),
-                  validator: (value) {
-                    final n = _decimal(value);
-                    return n != null && n.isFinite && n > 0
-                        ? null
-                        : 'Musbat metraj kiriting';
-                  },
-                )),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextFormField(
-                    controller: roll.kg,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                        labelText: 'Sof og‘irlik', suffixText: 'kg'),
-                    validator: (value) {
-                      final kg = _decimal(value);
-                      return kg != null && kg.isFinite && kg >= 0.1
-                          ? null
-                          : 'Kamida 0.1 kg kiriting';
-                    },
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Rulonni olib tashlash',
-                  onPressed: () {
-                    setState(() {
-                      _rolls.removeAt(index);
-                    });
-                    WidgetsBinding.instance
-                        .addPostFrameCallback((_) => roll.dispose());
-                  },
-                  icon: const Icon(Icons.remove_circle_outline),
-                ),
-              ]),
-            ]),
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('Ombor · $warehouse'),
           ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: _rolls.length >= 500 ? null : () => setState(_addRoll),
-            icon: const Icon(Icons.add),
-            label: const Text('Rulon qo‘shish'),
-          ),
-        ),
       ],
-      if (widget.job.plan.warehouse case final String warehouse
-          when _canAddRolls)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text('Ombor · $warehouse'),
-        ),
       if (!_isDetach)
         TextFormField(
           controller: _remainder,
