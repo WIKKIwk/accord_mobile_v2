@@ -31,6 +31,7 @@ class PreparationOrderListRow {
     required this.customerName,
     required this.imageId,
     required this.position,
+    this.documentOrderNumber = '',
     this.cuttingWidthMm,
     this.cuttingLengthM,
     this.cuttingMicrons = const [],
@@ -43,6 +44,7 @@ class PreparationOrderListRow {
   final String customerName;
   final String imageId;
   final int position;
+  final String documentOrderNumber;
   final double? cuttingWidthMm, cuttingLengthM;
   final List<int> cuttingMicrons;
 
@@ -77,6 +79,7 @@ class PreparationOrderListRow {
       customerName: json['customer_name'] as String,
       imageId: json['image_id'] as String,
       position: json['position'] as int,
+      documentOrderNumber: json['document_order_number'] as String? ?? '',
       cuttingWidthMm: (cutting?['width_mm'] as num?)?.toDouble(),
       cuttingLengthM: (cutting?['length_m'] as num?)?.toDouble(),
       cuttingMicrons: List<int>.unmodifiable(cutting?['microns'] ?? const []),
@@ -91,6 +94,8 @@ class PreparationOrderListRow {
         'customer_name': customerName,
         'image_id': imageId,
         'position': position,
+        if (documentOrderNumber.isNotEmpty)
+          'document_order_number': documentOrderNumber,
         if (cuttingWidthMm != null ||
             cuttingLengthM != null ||
             cuttingMicrons.isNotEmpty)
@@ -115,6 +120,7 @@ class PreparationOrderListRow {
         ),
         program: ProductionMapProgram(
             mapId: id, productCode: '', operations: const []),
+        documentOrderNumber: documentOrderNumber,
       );
 }
 

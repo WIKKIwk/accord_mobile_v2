@@ -476,6 +476,7 @@ class _SequenceOrderRow extends StatefulWidget {
   Object get _visualIdentity => (
         slot,
         order.map,
+        order.documentOrderNumber,
         showApparatusCount,
         imagesEnabled,
         apparatusCount,
@@ -537,6 +538,7 @@ class _SequenceOrderRow extends StatefulWidget {
         secondaryColor: secondaryColor ?? passedForeground,
       ),
       subtitle: subtitle,
+      documentOrderNumber: order.documentOrderNumber,
       subtitleColor: secondaryColor ?? passedForeground,
       backgroundColor: backgroundColor ??
           (gradient == null ? _orderCardBackgroundColor(context, tone) : null),

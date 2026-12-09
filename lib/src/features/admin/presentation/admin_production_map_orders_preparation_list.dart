@@ -93,6 +93,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       a.id == b.id &&
       a.code == b.code &&
       a.orderNumber == b.orderNumber &&
+      a.documentOrderNumber == b.documentOrderNumber &&
       a.title == b.title &&
       a.customerName == b.customerName &&
       a.imageId == b.imageId &&

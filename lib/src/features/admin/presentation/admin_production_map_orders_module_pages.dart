@@ -588,19 +588,22 @@ class _WorkflowAuditModulePage extends StatelessWidget {
                   _workflowAuditViolationText(violation.code),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                subtitle: Text(
-                  [
-                    if (violation.orderId.isNotEmpty)
-                      context.l10n.adminText(
-                        'production.audit_order',
-                        values: {'value': violation.orderId},
-                      ),
-                    if (violation.subject.isNotEmpty)
-                      context.l10n.adminText(
-                        'production.audit_object',
-                        values: {'value': violation.subject},
-                      ),
-                  ].join(' • '),
+                subtitle: OrderDocumentNumberLine(
+                  number: violation.documentOrderNumber,
+                  child: Text(
+                    [
+                      if (violation.orderId.isNotEmpty)
+                        context.l10n.adminText(
+                          'production.audit_order',
+                          values: {'value': violation.orderId},
+                        ),
+                      if (violation.subject.isNotEmpty)
+                        context.l10n.adminText(
+                          'production.audit_object',
+                          values: {'value': violation.subject},
+                        ),
+                    ].join(' • '),
+                  ),
                 ),
               ),
             ),

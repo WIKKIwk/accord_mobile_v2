@@ -16,6 +16,7 @@ Map<String, dynamic> _row(String id, int position,
       'id': id,
       'code': id,
       'order_number': '42',
+      'document_order_number': 'SUPPLY-$id',
       'title': 'Mahsulot 😀',
       'product_code': 'product',
       'customer_name': 'Mijoz',
@@ -108,6 +109,9 @@ void main() {
       final shell = window.rows.first.toPresentationOrder();
       expect(identical(shell, window.rows.first.toPresentationOrder()), isTrue);
       expect(isSupplyTaskPresentationOrder(shell), isTrue);
+      expect(shell.documentOrderNumber, 'SUPPLY-first');
+      final cachedRow = SupplyTaskWindow.fromJson(window.toJson()).rows.first;
+      expect(cachedRow.documentOrderNumber, 'SUPPLY-first');
       expect(shell.map.nodes, isEmpty);
       expect(shell.program.operations, isEmpty);
       expect(() => window.rows.clear(), throwsUnsupportedError);

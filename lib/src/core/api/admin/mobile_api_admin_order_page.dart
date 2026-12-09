@@ -35,6 +35,7 @@ class AdminSequenceListRow {
     required this.displayState,
     required this.canReorder,
     this.frozen = false,
+    this.documentOrderNumber = '',
   });
 
   final String id;
@@ -46,6 +47,7 @@ class AdminSequenceListRow {
   final String displayState;
   final bool canReorder;
   final bool frozen;
+  final String documentOrderNumber;
 
   factory AdminSequenceListRow.fromJson(Map<String, dynamic> json) {
     const strings = {
@@ -74,6 +76,7 @@ class AdminSequenceListRow {
       queueState: json['queue_state'] as String,
       displayState: json['display_state'] as String,
       canReorder: json['can_reorder'] as bool,
+      documentOrderNumber: json['document_order_number'] as String? ?? '',
       frozen: json['frozen'] as bool? ?? json['queue_state'] == 'frozen',
     );
   }
@@ -93,6 +96,7 @@ class AdminSequenceListRow {
             edges: const []),
         program: ProductionMapProgram(
             mapId: id, productCode: '', operations: const []),
+        documentOrderNumber: documentOrderNumber,
       );
 }
 

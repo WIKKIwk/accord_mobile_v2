@@ -453,7 +453,7 @@ class _OrderStartUnifiedCard extends StatelessWidget {
                       ),
                       if (documentOrderNumber.isNotEmpty) ...[
                         const SizedBox(height: 6),
-                        _OrderDocumentNumberLabel(
+                        OrderDocumentNumberLabel(
                           number: documentOrderNumber,
                           showFullNumber: true,
                         ),

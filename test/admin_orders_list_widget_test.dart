@@ -135,6 +135,7 @@ class _OrdersHarness {
           for (final id in orderIds)
             id: {
               ..._summaryRow(id),
+              ...?rowOverrides[id],
               'queue_state': 'pending',
               'can_reorder': true,
             }
@@ -1374,6 +1375,7 @@ void main() {
       (tester) async {
     final harness = _OrdersHarness()
       ..includeSequence = true
+      ..rowOverrides['order-a'] = {'document_order_number': 'SEQ-DOC-123'}
       ..pendingDetail = Completer<AdminApparatusQueueSnapshot>();
     await harness.mount(tester);
     expect(_row('order-a'), findsOneWidget);
@@ -1382,6 +1384,12 @@ void main() {
     final sequence =
         find.byKey(const ValueKey('sequence-row-$_apparatus-order-a'));
     expect(sequence, findsOneWidget);
+    expect(
+        find.descendant(of: sequence, matching: find.text('SEQ-DOC-123')),
+        findsOneWidget);
+    final secondSequence =
+        find.byKey(const ValueKey('sequence-row-$_apparatus-order-b'));
+    expect(tester.getSize(sequence), tester.getSize(secondSequence));
     await tester.longPress(sequence);
     await tester.pump();
     expect(harness.detailReads, [(apparatus: _apparatus, orderId: 'order-a')],

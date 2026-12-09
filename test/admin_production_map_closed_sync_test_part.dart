@@ -21,6 +21,7 @@ class _ClosedOrdersSyncHarness {
       AdminClosedProductionOrder.fromJson({
         'order_id': _closedSyncId,
         'order_number': '0009',
+        'document_order_number': 'ARCH-DOC-0009',
         'title': _closedSyncTitle,
         'completed_at_unix': 123,
         'logs': [],
@@ -125,6 +126,7 @@ void _registerClosedOrdersSyncTests() {
       await tester.pumpAndSettle();
       expect(h.archiveReads, reads + 1);
       expect(find.textContaining(_closedSyncTitle), findsOneWidget);
+      expect(find.text('ARCH-DOC-0009'), findsOneWidget);
       // New revisions for unrelated work must not reload the archive.
       h.revision = 3;
       h.events.add(h.snapshot());

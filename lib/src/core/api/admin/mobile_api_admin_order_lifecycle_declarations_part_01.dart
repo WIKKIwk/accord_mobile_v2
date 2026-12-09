@@ -367,6 +367,7 @@ class AdminProductionOrderFreezeDetails {
 class AdminClosedProductionOrder {
   const AdminClosedProductionOrder({
     this.historyVersion = '',
+    this.documentOrderNumber = '',
     required this.orderId,
     required this.orderNumber,
     required this.title,
@@ -382,6 +383,7 @@ class AdminClosedProductionOrder {
   final String orderId;
   final String historyVersion;
   final String orderNumber;
+  final String documentOrderNumber;
   final String title;
   final String productCode;
   final int completedAtUnix;
@@ -398,6 +400,7 @@ class AdminClosedProductionOrder {
       historyVersion: json['history_version']?.toString() ?? '',
       orderId: json['order_id']?.toString() ?? '',
       orderNumber: json['order_number']?.toString() ?? '',
+      documentOrderNumber: json['document_order_number'] as String? ?? '',
       title: json['title']?.toString() ?? '',
       productCode: json['product_code']?.toString() ?? '',
       completedAtUnix: (json['completed_at_unix'] as num?)?.toInt() ?? 0,

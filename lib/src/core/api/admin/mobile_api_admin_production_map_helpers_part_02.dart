@@ -550,12 +550,14 @@ class AdminProductionWorkflowAuditViolation {
     required this.orderId,
     required this.subject,
     required this.detail,
+    this.documentOrderNumber = '',
   });
 
   final String code;
   final String orderId;
   final String subject;
   final String detail;
+  final String documentOrderNumber;
 
   factory AdminProductionWorkflowAuditViolation.fromJson(
     Map<String, dynamic> json,
@@ -565,6 +567,7 @@ class AdminProductionWorkflowAuditViolation {
       orderId: json['order_id']?.toString().trim() ?? '',
       subject: json['subject']?.toString().trim() ?? '',
       detail: json['detail']?.toString().trim() ?? '',
+      documentOrderNumber: json['document_order_number'] as String? ?? '',
     );
   }
 }

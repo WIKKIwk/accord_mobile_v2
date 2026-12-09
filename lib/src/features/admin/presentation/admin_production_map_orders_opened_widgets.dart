@@ -193,27 +193,6 @@ class _OpenedOrderRow extends StatelessWidget {
       secondaryColor: passedForeground,
     );
 
-    Widget withDocumentNumber(Widget line, {bool numberFirst = true}) {
-      if (order.documentOrderNumber.isEmpty) return line;
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final number = ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.4),
-            child: _OrderDocumentNumberLabel(
-              number: order.documentOrderNumber,
-            ),
-          );
-          return Row(
-            children: [
-              if (numberFirst) ...[number, const SizedBox(width: 6)],
-              Expanded(child: line),
-              if (!numberFirst) ...[const SizedBox(width: 6), number],
-            ],
-          );
-        },
-      );
-    }
-
     return M3SegmentFilledSurface(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
@@ -260,12 +239,17 @@ class _OpenedOrderRow extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         if (subtitle.isEmpty)
-                          withDocumentNumber(title, numberFirst: false)
+                          OrderDocumentNumberLine(
+                            number: order.documentOrderNumber,
+                            numberFirst: false,
+                            child: title,
+                          )
                         else ...[
                           title,
                           const SizedBox(height: 4),
-                          withDocumentNumber(
-                            Text(
+                          OrderDocumentNumberLine(
+                            number: order.documentOrderNumber,
+                            child: Text(
                               subtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -292,47 +276,6 @@ class _OpenedOrderRow extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OrderDocumentNumberLabel extends StatelessWidget {
-  const _OrderDocumentNumberLabel({
-    required this.number,
-    this.showFullNumber = false,
-  });
-
-  final String number;
-  final bool showFullNumber;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final label = context.l10n.adminText('production.document_number_field');
-    final style = showFullNumber
-        ? theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)
-        : theme.textTheme.bodySmall?.copyWith(height: 1.05);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: dark ? const Color(0xFF213A29) : const Color(0xFFDFF3DF),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 6,
-          vertical: showFullNumber ? 2 : 0,
-        ),
-        child: Text(
-          showFullNumber ? '$label: $number' : number,
-          semanticsLabel: '$label: $number',
-          maxLines: showFullNumber ? null : 1,
-          overflow: showFullNumber ? TextOverflow.visible : TextOverflow.ellipsis,
-          style: style?.copyWith(
-            color: dark ? const Color(0xFFADDFB6) : const Color(0xFF1C512D),
-          ),
         ),
       ),
     );
@@ -736,20 +679,33 @@ class _OpenedOrderCardRow extends StatelessWidget {
   final bool disabled;
 
   @override
-  Widget build(BuildContext context) => TransferListRow(
-        slot: slot,
-        title: _OpenedOrderTitleLine(
-            map: order.map,
-            theme: Theme.of(context),
-            scheme: Theme.of(context).colorScheme),
-        subtitle: _openedOrderSubtitle(order.map, l10n: context.l10n),
-        identity: order.map.id,
-        leading: leading,
-        trailing: trailing,
-        onTap: onTap,
-        borderRadiusOverride: borderRadiusOverride,
-        disabled: disabled,
-      );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final subtitle = _openedOrderSubtitle(order.map, l10n: context.l10n);
+    return TransferListRow(
+      slot: slot,
+      title: OrderDocumentNumberLine(
+        number: subtitle.isEmpty ? order.documentOrderNumber : '',
+        numberFirst: false,
+        child: _OpenedOrderTitleLine(
+          map: order.map,
+          theme: theme,
+          scheme: theme.colorScheme,
+        ),
+      ),
+      subtitle: subtitle,
+      buildSubtitle: (line) => OrderDocumentNumberLine(
+        number: order.documentOrderNumber,
+        child: line,
+      ),
+      identity: order.map.id,
+      leading: leading,
+      trailing: trailing,
+      onTap: onTap,
+      borderRadiusOverride: borderRadiusOverride,
+      disabled: disabled,
+    );
+  }
 }
 
 class _OpenedOrderTitleLine extends StatelessWidget {

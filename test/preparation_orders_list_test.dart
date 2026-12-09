@@ -48,6 +48,7 @@ class _OrdersApi {
   int rowCount = 2;
   int revision = 7;
   String titlePrefix = 'Master product';
+  String? documentOrderNumber;
   Map<String, dynamic>? detailCombo;
   List<Map<String, dynamic>>? detailProducts;
   List<Map<String, dynamic>>? detailMaterialLayers;
@@ -56,6 +57,8 @@ class _OrdersApi {
         'id': 'zakaz-$number',
         'code': '0$number',
         'order_number': 'ORDER-$number',
+        if (number == 1 && documentOrderNumber != null)
+          'document_order_number': documentOrderNumber,
         'title': '$titlePrefix $number',
         'customer_name': 'Master customer $number',
         'image_id': 'master-image-$number',
@@ -524,6 +527,7 @@ void main() {
       (tester) async {
     final api = _OrdersApi()
       ..pendingList = Completer<http.Response>()
+      ..documentOrderNumber = 'PREP-DOC-123'
       ..rowCount = 30;
     var imagesStartedAfterRows = true;
     api.onImageRead = () {
@@ -541,6 +545,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Master product 1'), findsOneWidget);
       expect(find.text('Master customer 1'), findsOneWidget);
+      expect(find.text('PREP-DOC-123'), findsOneWidget);
       expect(find.text('11'), findsOneWidget,
           reason: 'The canonical position must not become the visible index');
       expect(api.imageReads, isNotEmpty);

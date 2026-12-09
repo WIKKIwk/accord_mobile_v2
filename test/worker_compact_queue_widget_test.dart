@@ -87,6 +87,7 @@ class _CompactHarness {
   String detailReportSessionId = 'report-session-one';
   bool includeHistory = true;
   final temporarilyPausedOrders = <String>{};
+  final documentNumbers = <String, String>{};
   final states = <String, String>{
     'zakaz-a': 'pending',
     'zakaz-b': 'in_progress'
@@ -133,6 +134,8 @@ class _CompactHarness {
           for (final id in {...visible, if (includeHistory) 'zakaz-history'})
             id: {
               ..._row(id),
+              if (documentNumbers.containsKey(id))
+                'document_order_number': documentNumbers[id],
               if (temporarilyPausedOrders.contains(id))
                 'temporarily_paused_apparatus': [stationId],
             },
@@ -1277,12 +1280,22 @@ void main() {
     final harness = _CompactHarness();
     await harness.mount(tester);
     final reads = harness.queueReads;
+    final sizeBefore = tester.getSize(_workerRow('zakaz-a'));
+    harness.documentNumbers['zakaz-a'] = 'WORKER-DOC-123';
     harness.states['zakaz-a'] = 'issue';
     harness.revision = 8;
     harness.events.add(harness.snapshot());
     await tester.pumpAndSettle();
     expect(_sequenceRow(tester, 'zakaz-a').tone.toString().split('.').last,
         'issue');
+    expect(
+      find.descendant(
+        of: _workerRow('zakaz-a'),
+        matching: find.text('WORKER-DOC-123'),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.getSize(_workerRow('zakaz-a')), sizeBefore);
     expect(harness.queueReads, reads);
     expect(harness.details, isEmpty);
     await harness.close(tester);

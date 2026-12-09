@@ -140,6 +140,9 @@ class _ClosedOrderTileState extends State<_ClosedOrderTile>
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final code = _closedOrderDisplayCode(order);
+    final documentNumber = widget.order.documentOrderNumber.isNotEmpty
+        ? widget.order.documentOrderNumber
+        : order.documentOrderNumber;
     final title = _closedOrderTitle(order);
     final closedBy = _closedActorLabel(
       displayName: order.closedByDisplayName,
@@ -176,12 +179,16 @@ class _ClosedOrderTileState extends State<_ClosedOrderTile>
           tilePadding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           leading: _OpenedOrderIndexBadge(index: index),
-          title: Text(
-            code.isEmpty ? title : '$code • $title',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+          title: OrderDocumentNumberLine(
+            number: documentNumber,
+            numberFirst: false,
+            child: Text(
+              code.isEmpty ? title : '$code • $title',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           subtitle: subtitle.isEmpty
@@ -196,6 +203,14 @@ class _ClosedOrderTileState extends State<_ClosedOrderTile>
                   ),
                 ),
           children: [
+            if (documentNumber.isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OrderDocumentNumberLabel(
+                  number: documentNumber,
+                  showFullNumber: true,
+                ),
+              ),
             if (_loading) const LinearProgressIndicator()
             else if (_error != null)
               TextButton(onPressed: _loadDetail, child: Text('$_error · Qayta yuklash'))

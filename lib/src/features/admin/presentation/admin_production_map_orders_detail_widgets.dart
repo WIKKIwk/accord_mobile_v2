@@ -285,6 +285,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                   if (summaryOnlyMode)
                     _TayyorlovSummaryOrderHeader(
                       map: map,
+                      documentOrderNumber: order.documentOrderNumber,
                       orderImageBytes: orderImageBytes,
                       orderImageLoading: orderImageLoading,
                       onViewOrderImage: onViewOrderImage,
@@ -354,6 +355,20 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                             onPressed: onClose,
                           ),
                         ],
+                      ),
+                    ),
+                  if (!summaryOnlyMode &&
+                      workerMode &&
+                      order.documentOrderNumber.isNotEmpty)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding:
+                            const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 10),
+                        child: OrderDocumentNumberLabel(
+                          number: order.documentOrderNumber,
+                          showFullNumber: true,
+                        ),
                       ),
                     ),
                   if (!summaryOnlyMode)
@@ -861,16 +876,18 @@ void _showProductionMapOrderImageDialog(
 }
 
 /// Tayyorlov masteri summary-only rejimi uchun ixcham sarlavha:
-/// faqat zakaz kodi + mahsulot nomi. Qolgan bo'limlar yashiriladi.
+/// Buyurtma kodlari va mahsulot nomi ko‘rsatiladi.
 class _TayyorlovSummaryOrderHeader extends StatelessWidget {
   const _TayyorlovSummaryOrderHeader({
     required this.map,
+    required this.documentOrderNumber,
     required this.orderImageBytes,
     required this.orderImageLoading,
     required this.onViewOrderImage,
     required this.customerName,
   });
   final ProductionMapDefinition map;
+  final String documentOrderNumber;
   final Uint8List? orderImageBytes;
   final bool orderImageLoading;
   final VoidCallback onViewOrderImage;
@@ -920,6 +937,13 @@ class _TayyorlovSummaryOrderHeader extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+                if (documentOrderNumber.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  OrderDocumentNumberLabel(
+                    number: documentOrderNumber,
+                    showFullNumber: true,
+                  ),
+                ],
                 if (orderProductLabel.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(

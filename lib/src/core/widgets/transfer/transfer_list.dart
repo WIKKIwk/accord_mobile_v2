@@ -28,6 +28,7 @@ class TransferListRow extends StatelessWidget {
     required this.slot,
     required this.title,
     required this.subtitle,
+    this.buildSubtitle,
     required this.identity,
     required this.leading,
     required this.trailing,
@@ -38,6 +39,7 @@ class TransferListRow extends StatelessWidget {
   final M3SegmentVerticalSlot slot;
   final Widget title;
   final String subtitle;
+  final Widget Function(Widget)? buildSubtitle;
   final String identity;
   final Widget leading;
   final Widget trailing;
@@ -49,6 +51,17 @@ class TransferListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+
+    final subtitleLine = OverflowMarqueeText(
+      text: subtitle,
+      startDelay: Duration(
+        milliseconds: 1000 + (identity.hashCode.abs() % 5) * 350,
+      ),
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: scheme.onSurfaceVariant,
+        height: 1.05,
+      ),
+    );
 
     return M3SegmentFilledSurface(
       slot: slot,
@@ -71,17 +84,7 @@ class TransferListRow extends StatelessWidget {
                     title,
                     if (subtitle.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      OverflowMarqueeText(
-                        text: subtitle,
-                        startDelay: Duration(
-                          milliseconds:
-                              1000 + (identity.hashCode.abs() % 5) * 350,
-                        ),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          height: 1.05,
-                        ),
-                      ),
+                      buildSubtitle?.call(subtitleLine) ?? subtitleLine,
                     ],
                   ],
                 ),

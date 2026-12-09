@@ -42,11 +42,13 @@ class SupplyTaskRow {
     required this.position,
     required this.apparatusCount,
     required this.taskState,
+    this.documentOrderNumber = '',
     this.combo,
     this.products = const [],
   });
   final String id, code, orderNumber, title, productCode, customerName, imageId;
   final int position, apparatusCount;
+  final String documentOrderNumber;
   final String taskState;
   final ProductionComboReference? combo;
   final List<OrderProduct> products;
@@ -71,6 +73,7 @@ class SupplyTaskRow {
       id: json['id'],
       code: json['code'],
       orderNumber: json['order_number'],
+      documentOrderNumber: json['document_order_number'] as String? ?? '',
       title: json['title'],
       productCode: json['product_code'],
       customerName: json['customer_name'],
@@ -87,6 +90,8 @@ class SupplyTaskRow {
         'id': id,
         'code': code,
         'order_number': orderNumber,
+        if (documentOrderNumber.isNotEmpty)
+          'document_order_number': documentOrderNumber,
         'title': title,
         'product_code': productCode,
         'customer_name': customerName,
@@ -116,6 +121,7 @@ class SupplyTaskRow {
           edges: const []),
       program: ProductionMapProgram(
           mapId: id, productCode: productCode, operations: const []),
+      documentOrderNumber: documentOrderNumber,
     );
     _supplyPresentationOrders[order] = true;
     return _supplyPresentationRows[this] = order;

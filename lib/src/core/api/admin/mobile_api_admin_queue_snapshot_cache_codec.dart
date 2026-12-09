@@ -183,6 +183,8 @@ Map<String, dynamic> _cachedQueueActionContract(
 }
 
 Map<String, dynamic> encodeCachedProductionMap(ProductionMapSaved saved) => {
+      if (saved.documentOrderNumber.isNotEmpty)
+        'document_order_number': saved.documentOrderNumber,
       'created_at_unix': saved.createdAtUnix,
       'created_by': saved.createdBy?.toJson(),
       'map': {

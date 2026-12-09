@@ -4,6 +4,7 @@ import '../../../../core/widgets/display/marquee_text.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../../core/widgets/transfer/transfer_list.dart';
 import 'admin_order_image_thumb.dart';
+import 'order_document_number_label.dart';
 
 const productionSequenceInProgressAccent = Color(0xFF2E7D32);
 const productionSequencePausedAccent = Color(0xFFF9A825);
@@ -29,6 +30,7 @@ class ProductionSequenceRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.subtitleColor,
+    this.documentOrderNumber = '',
     this.backgroundColor,
     this.backgroundGradient,
     this.statusLabel,
@@ -46,6 +48,7 @@ class ProductionSequenceRow extends StatelessWidget {
   final Widget cover;
   final Widget title;
   final String subtitle;
+  final String documentOrderNumber;
   final Color? subtitleColor;
   final Color? backgroundColor;
   final Gradient? backgroundGradient;
@@ -113,18 +116,25 @@ class ProductionSequenceRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          title,
+                          OrderDocumentNumberLine(
+                            number: subtitle.isEmpty ? documentOrderNumber : '',
+                            numberFirst: false,
+                            child: title,
+                          ),
                           if (subtitle.isNotEmpty) ...[
                             const SizedBox(height: 4),
-                            OverflowMarqueeText(
-                              text: subtitle,
-                              startDelay: Duration(
-                                milliseconds:
-                                    1000 + (identity.hashCode.abs() % 5) * 350,
-                              ),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: subtitleColor ?? scheme.onSurfaceVariant,
-                                height: 1.05,
+                            OrderDocumentNumberLine(
+                              number: documentOrderNumber,
+                              child: OverflowMarqueeText(
+                                text: subtitle,
+                                startDelay: Duration(
+                                  milliseconds:
+                                      1000 + (identity.hashCode.abs() % 5) * 350,
+                                ),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: subtitleColor ?? scheme.onSurfaceVariant,
+                                  height: 1.05,
+                                ),
                               ),
                             ),
                           ],

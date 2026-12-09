@@ -23,9 +23,11 @@ class WorkerOrderListRow {
     required this.customerName,
     required this.imageId,
     this.temporarilyPausedApparatus = const {},
+    this.documentOrderNumber = '',
   });
   final String id, code, title, customerName, imageId;
   final Set<String> temporarilyPausedApparatus;
+  final String documentOrderNumber;
 
   factory WorkerOrderListRow.fromJson(Map<String, dynamic> json) {
     _validateOrderListLabels(json);
@@ -43,6 +45,7 @@ class WorkerOrderListRow {
         title: json['title'] as String,
         customerName: json['customer_name'] as String,
         imageId: json['image_id'] as String,
+        documentOrderNumber: json['document_order_number'] as String? ?? '',
         temporarilyPausedApparatus: Set.unmodifiable(
             (paused as List? ?? const []).cast<String>()));
   }
@@ -53,6 +56,8 @@ class WorkerOrderListRow {
         'title': title,
         'customer_name': customerName,
         'image_id': imageId,
+        if (documentOrderNumber.isNotEmpty)
+          'document_order_number': documentOrderNumber,
         if (temporarilyPausedApparatus.isNotEmpty)
           'temporarily_paused_apparatus': temporarilyPausedApparatus.toList(),
       };
@@ -73,7 +78,8 @@ class WorkerOrderListRow {
             nodes: const [],
             edges: const []),
         program: ProductionMapProgram(
-            mapId: id, productCode: '', operations: const []));
+            mapId: id, productCode: '', operations: const []),
+        documentOrderNumber: documentOrderNumber);
     _workerPresentationOrders[saved] = this;
     return _workerPresentationRows[this] = saved;
   }
