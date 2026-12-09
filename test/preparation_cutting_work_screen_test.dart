@@ -336,17 +336,23 @@ void main() {
       await press('Rulonni yechish');
       expect(find.byType(WorkerOrderDetailViewport), findsNWidgets(2));
       expect(find.widgetWithText(TextFormField, 'Astatka'), findsNothing);
+      final rollMetres = find.widgetWithText(TextFormField, 'Rulon metraji');
+      final rollKg = find.widgetWithText(TextFormField, 'Sof og‘irlik');
+      expect(
+          tester.widget<TextFormField>(rollMetres).controller!.text, '10000');
+      expect(find.text('PE PR · 1\u202f000 mm · 60 µm'), findsOneWidget);
       await press('Yechishni saqlash');
-      expect(find.text('Yechilgan rulonni qo‘shing.'), findsOneWidget);
-      await press('Rulon qo‘shish');
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'Rulon metraji'), '750');
+      expect(find.text('Kamida 0.1 kg kiriting'), findsOneWidget);
+      expect(commands.last['action'], 'pause');
+      await tester.enterText(rollMetres, '750');
+      await tester.enterText(rollKg, '23,4');
       await press('Yechishni saqlash');
       expect(commands.last['action'], 'detach_roll');
       expect(tester.widget<WorkerSheetActionButton>(finish).onPressed, isNull);
       await press('Qayta tekshirish');
       expect(find.text('Yechilgan rulonlar'), findsOneWidget);
-      expect(sheetText('750 m'), findsOneWidget);
+      expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
+      expect(find.byTooltip('Etiketka chop etish'), findsOneWidget);
       expect(detach, findsNothing);
       await closeSheet();
       await openActions(queueRow);
@@ -369,6 +375,8 @@ void main() {
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Rulon metraji'), '9150');
       await tester.enterText(
+          find.widgetWithText(TextFormField, 'Sof og‘irlik'), '90.5');
+      await tester.enterText(
           find.widgetWithText(TextFormField, 'Yakuniy astatka'), '0');
       await press('Tugatish');
 
@@ -384,7 +392,7 @@ void main() {
       expect(commands[2], commands[3]);
       expect(commands[2].containsKey('remainder_m'), isFalse);
       expect(commands.last['rolls'], [
-        {'order_id': 'zakaz-55', 'metres': 9150}
+        {'order_id': 'zakaz-55', 'metres': 9150, 'kg': 90.5}
       ]);
       expect(commands.last['remainder_m'], 0);
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
@@ -475,7 +483,11 @@ void main() {
                     job['roll_detached'] = true;
                     job['detached_rolls'] = [
                       ...job['detached_rolls'] as List,
-                      ...command['rolls'] as List
+                      for (final roll in command['rolls'] as List)
+                        {
+                          ...roll as Map,
+                          'barcode': '300000000000000000000001',
+                        },
                     ];
                     // ERP saved the command before the response failed.
                     return http.Response('{"error":"offline"}', 503);

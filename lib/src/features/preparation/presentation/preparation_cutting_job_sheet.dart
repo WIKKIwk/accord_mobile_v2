@@ -5,13 +5,16 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/material.dart';
 
 import '../../../core/api/mobile_api.dart';
+import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/print_service.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
+import '../../admin/presentation/progress_printer_picker.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
@@ -97,6 +100,7 @@ class PreparationCuttingJobSheet extends StatefulWidget {
     required this.onChanged,
     this.readOnly = false,
     this.onEdit,
+    this.editLabel = 'Tahrirlash',
     this.initialAction,
   });
 
@@ -105,6 +109,7 @@ class PreparationCuttingJobSheet extends StatefulWidget {
   final Future<void> Function() onChanged;
   final bool readOnly;
   final VoidCallback? onEdit;
+  final String editLabel;
   final PreparationCuttingAction? initialAction;
 
   @override
@@ -118,6 +123,7 @@ class _PreparationCuttingJobSheetState
   late var _job = widget.job;
   bool _busy = false;
   bool _stale = false;
+  String? _printingBarcode;
   String? _error;
   Map<String, Object?>? _pendingCommand;
 
@@ -204,6 +210,64 @@ class _PreparationCuttingJobSheetState
     }
   }
 
+  Future<void> _printRoll(String barcode) async {
+    if (!_current || _printingBarcode != null) return;
+    setState(() => _printingBarcode = barcode);
+    try {
+      final printer = await pickProgressPrinter(context);
+      if (!_current || printer == null) return;
+      final label = await MobileApi.instance.preparationCuttingRollLabel(
+        _job.id,
+        barcode,
+        printer: printer.printer,
+        printMode: printer.printMode,
+        driverUrl: printer.transport.isLocal ? null : printer.driverUrl,
+      );
+      if (!_current) return;
+      if (!label.ok) throw StateError('Etiketka ma’lumoti olinmadi.');
+      if (printer.transport.isLocal) {
+        final result = await PrintService.printRps(
+          label.toUsbPrintRequest(labelKind: 'material_product'),
+          printerProfile: printer.offlinePrinter,
+          bluetoothPrinter: printer.bluetoothPrinter,
+          transport: printer.transport,
+        );
+        if (!result.ok) throw StateError('Printer chop etishni tasdiqlamadi.');
+      }
+      if (_current) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Etiketka chop etildi.')));
+      }
+    } catch (error) {
+      if (_current) {
+        final message = error is MobileApiException ? error.message : '';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(message.isEmpty
+              ? 'Rulon omborda saqlangan. Etiketkani qayta chop eting.'
+              : message),
+        ));
+      }
+    } finally {
+      if (_current) setState(() => _printingBarcode = null);
+    }
+  }
+
+  Widget _recordedRoll(PreparationCuttingRoll roll, bool owner) {
+    final barcode = roll.barcode;
+    return _cuttingRollRow(
+      _job.plan,
+      roll,
+      trailing: !widget.readOnly && owner && barcode != null
+          ? IconButton(
+              tooltip: 'Etiketka chop etish',
+              icon: const Icon(Icons.print_outlined),
+              onPressed:
+                  _printingBarcode == null ? () => _printRoll(barcode) : null,
+            )
+          : null,
+    );
+  }
+
   Widget _actionButton(PreparationCuttingAction action,
       {bool primary = false}) {
     return WorkerSheetActionButton(
@@ -262,7 +326,7 @@ class _PreparationCuttingJobSheetState
                     ? null
                     : TextButton.icon(
                         icon: const Icon(Icons.edit_outlined),
-                        label: const Text('Tahrirlash'),
+                        label: Text(widget.editLabel),
                         onPressed: widget.onEdit,
                       ),
               ),
@@ -318,7 +382,7 @@ class _PreparationCuttingJobSheetState
               const SizedBox(height: 12),
               Text('Amalda ishlab chiqarilgan rulonlar',
                   style: Theme.of(context).textTheme.titleMedium),
-              for (final roll in completion.rolls) _cuttingRollRow(plan, roll),
+              for (final roll in completion.rolls) _recordedRoll(roll, owner),
               Text(
                   'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
               if (completion.note.isNotEmpty) Text(completion.note),
@@ -326,7 +390,7 @@ class _PreparationCuttingJobSheetState
               if (_job.detachedRolls.isNotEmpty) ...[
                 Text('Yechilgan rulonlar', style: theme.textTheme.titleMedium),
                 for (final roll in _job.detachedRolls)
-                  _cuttingRollRow(plan, roll),
+                  _recordedRoll(roll, owner),
                 const SizedBox(height: 8),
               ],
               if (formula == null && widget.readOnly)
@@ -669,15 +733,20 @@ String _variantLabel(PreparationCuttingPlan plan, int index,
   return 'Variant ${index + 1}$label · ${preparationCuttingNumber(variant.width)} mm';
 }
 
-Widget _cuttingRollRow(
-    PreparationCuttingPlan plan, PreparationCuttingRoll roll) {
+Widget _cuttingRollRow(PreparationCuttingPlan plan, PreparationCuttingRoll roll,
+    {Widget? trailing}) {
+  final metres = '${preparationCuttingNumber(roll.metres)} m';
+  final kg = roll.kg;
+  final quantity =
+      kg == null ? metres : '$metres · ${preparationCuttingNumber(kg)} kg';
   return ListTile(
     dense: true,
     contentPadding: EdgeInsets.zero,
     title: Text(roll.orderId != null
         ? plan.orders.firstWhere((order) => order.id == roll.orderId).label
         : _variantLabel(plan, roll.variantIndex!)),
-    trailing: Text('${preparationCuttingNumber(roll.metres)} m'),
+    subtitle: trailing == null ? null : Text(quantity),
+    trailing: trailing ?? Text(quantity),
   );
 }
 
@@ -704,18 +773,25 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   final _form = GlobalKey<FormState>();
   final _remainder = TextEditingController();
   final _note = TextEditingController();
-  final _rolls = <TextEditingController>[];
+  final _rolls = <_CuttingRollInput>[];
   late final _outputs = [
     for (final order in widget.job.plan.orders)
-      (label: order.label, orderId: order.id, variantIndex: null as int?),
+      (
+        label: order.label,
+        orderId: order.id,
+        variantIndex: null as int?,
+        width: order.width,
+        metres: order.metres / order.lanes,
+      ),
     for (final (index, _) in widget.job.plan.variants.indexed)
       (
         label: _variantLabel(widget.job.plan, index),
         orderId: null as String?,
-        variantIndex: index
+        variantIndex: index,
+        width: widget.job.plan.variants[index].width,
+        metres: widget.job.plan.variants[index].metresPerLane,
       ),
   ];
-  final _selected = <int>[];
   String? _error;
 
   bool get _isComplete => widget.report == _CuttingReport.complete;
@@ -723,7 +799,19 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   bool get _canAddRolls =>
       (_isComplete || _isDetach) &&
       widget.job.plan.formula != null &&
-      widget.job.rollDetached != true;
+      widget.job.rollDetached != true &&
+      _outputs.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isDetach && _canAddRolls) _addRoll();
+  }
+
+  void _addRoll() {
+    final selection = _rolls.length % _outputs.length;
+    _rolls.add(_CuttingRollInput(selection, _outputs[selection].metres));
+  }
 
   @override
   void dispose() {
@@ -757,13 +845,13 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
       if (!_isDetach) 'remainder_m': _decimal(_remainder.text)!,
       'note': _note.text.trim(),
       'rolls': [
-        for (final (index, controller) in _rolls.indexed)
+        for (final roll in _rolls)
           {
-            if (_outputs[_selected[index]].orderId case final id?)
-              'order_id': id,
-            if (_outputs[_selected[index]].variantIndex case final i?)
+            if (_outputs[roll.selection].orderId case final id?) 'order_id': id,
+            if (_outputs[roll.selection].variantIndex case final i?)
               'variant_index': i,
-            'metres': _decimal(controller.text)!,
+            'metres': _decimal(roll.metres.text)!,
+            'kg': _decimal(roll.kg.text)!,
           },
       ],
     });
@@ -788,7 +876,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Column(children: [
               DropdownButtonFormField<int>(
-                initialValue: _selected[index],
+                initialValue: roll.selection,
                 isExpanded: true,
                 decoration:
                     const InputDecoration(labelText: 'Buyurtma yoki variant'),
@@ -800,13 +888,29 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
                             overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (value) {
-                  if (value != null) _selected[index] = value;
+                  if (value == null || value == roll.selection) return;
+                  setState(() {
+                    roll.selection = value;
+                    roll.metres.text =
+                        _CuttingRollInput.formatMetres(_outputs[value].metres);
+                  });
                 },
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(
+                    '${widget.job.plan.material} · '
+                    '${preparationCuttingNumber(_outputs[roll.selection].width)} mm · '
+                    '${widget.job.plan.micron} µm',
+                  ),
+                ),
               ),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                     child: TextFormField(
-                  controller: roll,
+                  controller: roll.metres,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(
@@ -818,12 +922,27 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
                         : 'Musbat metraj kiriting';
                   },
                 )),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextFormField(
+                    controller: roll.kg,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                        labelText: 'Sof og‘irlik', suffixText: 'kg'),
+                    validator: (value) {
+                      final kg = _decimal(value);
+                      return kg != null && kg.isFinite && kg >= 0.1
+                          ? null
+                          : 'Kamida 0.1 kg kiriting';
+                    },
+                  ),
+                ),
                 IconButton(
                   tooltip: 'Rulonni olib tashlash',
                   onPressed: () {
                     setState(() {
                       _rolls.removeAt(index);
-                      _selected.removeAt(index);
                     });
                     WidgetsBinding.instance
                         .addPostFrameCallback((_) => roll.dispose());
@@ -836,17 +955,18 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
-            onPressed: _rolls.length >= 500
-                ? null
-                : () => setState(() {
-                      _rolls.add(TextEditingController());
-                      _selected.add(0);
-                    }),
+            onPressed: _rolls.length >= 500 ? null : () => setState(_addRoll),
             icon: const Icon(Icons.add),
             label: const Text('Rulon qo‘shish'),
           ),
         ),
       ],
+      if (widget.job.plan.warehouse case final String warehouse
+          when _canAddRolls)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text('Ombor · $warehouse'),
+        ),
       if (!_isDetach)
         TextFormField(
           controller: _remainder,
@@ -905,5 +1025,22 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         ],
       ),
     );
+  }
+}
+
+class _CuttingRollInput {
+  _CuttingRollInput(this.selection, double plannedMetres)
+      : metres = TextEditingController(text: formatMetres(plannedMetres));
+
+  static String formatMetres(double value) =>
+      formatQuantity(value, decimalPlaces: 6, trimTrailingZeros: true);
+
+  int selection;
+  final TextEditingController metres;
+  final kg = TextEditingController();
+
+  void dispose() {
+    metres.dispose();
+    kg.dispose();
   }
 }

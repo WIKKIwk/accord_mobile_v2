@@ -633,6 +633,11 @@ extension _PreparationCutting on _PreparationOrdersListState {
     if (_submittedCutIds.contains(id)) return;
     _updateCut(() => _submittingCutId = id);
     try {
+      final snapshot = await MobileApi.instance.preparationSnapshot();
+      if (!_current) return;
+      final warehouse = await pickPreparationCuttingWarehouse(
+          context, snapshot.assignedWarehouses);
+      if (warehouse == null || !_current) return;
       final formula = await _pickCutFormula(plan['material_id'] as String);
       if (formula == null || !_current) return;
       final active = _activeCut;
@@ -640,6 +645,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
       await MobileApi.instance.preparationSubmitCutting({
         ...plan,
         'formula_variant_id': formula.id,
+        'warehouse': warehouse,
       });
       if (!_current) return;
       _updateCut(() => _submittedCutIds.add(id));

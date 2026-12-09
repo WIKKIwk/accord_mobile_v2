@@ -78,6 +78,7 @@ void main() {
       final plan = writes.single['plan'] as Map;
       expect(plan['parent_metres'], 850);
       expect(plan['width_mm'], 2100);
+      expect(plan['warehouse'], 'Tayyor rulon ombori');
       expect(plan.containsKey('formula_variant_id'), isFalse);
       expect(plan['orders'], [
         {'order_id': 'zakaz-1', 'width_mm': 1050, 'lanes': 2, 'metres': 1700},
@@ -99,6 +100,7 @@ void main() {
                 case ('GET', '/v1/mobile/preparation/snapshot'):
                   return _json({
                     'materials': [],
+                    'assigned_warehouses': ['Tayyor rulon ombori'],
                     'orders': [],
                     'history': [],
                     'responsibilities': [

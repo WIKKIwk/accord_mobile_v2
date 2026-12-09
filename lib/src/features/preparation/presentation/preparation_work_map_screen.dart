@@ -25,6 +25,7 @@ import 'preparation_navigation.dart';
 import 'preparation_roll_move_view.dart';
 import '../models/preparation_cutting_work.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
+import 'widgets/preparation_cutting_warehouse_picker.dart';
 
 enum _WorkMapTab {
   sequence('Ketma-ketlik'),
@@ -228,6 +229,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
 
   Future<void> _open(PreparationCuttingJob job) async {
     FocusScope.of(context).unfocus();
+    final canAssignWarehouse =
+        job.plan.warehouse == null && job.status != 'completed' && !job.canEdit;
     final edit = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -239,10 +242,42 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
         canStart: false,
         readOnly: true,
         onChanged: _readQueue,
-        onEdit: job.canEdit ? () => Navigator.of(sheetContext).pop(true) : null,
+        editLabel: canAssignWarehouse ? 'Ombor tanlash' : 'Tahrirlash',
+        onEdit: job.canEdit || canAssignWarehouse
+            ? () => Navigator.of(sheetContext).pop(true)
+            : null,
       ),
     );
-    if (edit == true && _current) await _edit(job);
+    if (edit != true || !_current) return;
+    if (canAssignWarehouse) {
+      await _assignLegacyWarehouse(job);
+    } else {
+      await _edit(job);
+    }
+  }
+
+  Future<void> _assignLegacyWarehouse(PreparationCuttingJob job) async {
+    if (!_current || _openingEdit) return;
+    setState(() => _openingEdit = true);
+    try {
+      final snapshot = await MobileApi.instance.preparationSnapshot();
+      if (!_current) return;
+      final warehouse = await pickPreparationCuttingWarehouse(
+          context, snapshot.assignedWarehouses);
+      if (!_current || warehouse == null) return;
+      await MobileApi.instance
+          .preparationSetLegacyCuttingWarehouse(job, warehouse);
+      if (!_current) return;
+      await _readQueue();
+      if (_current) {
+        showAdminTopNotice(context, 'Ombor biriktirildi',
+            tone: AdminTopNoticeTone.success);
+      }
+    } catch (error) {
+      if (_current) _notice(cuttingWorkError(error));
+    } finally {
+      if (_current) setState(() => _openingEdit = false);
+    }
   }
 
   Future<void> _edit(PreparationCuttingJob job) async {

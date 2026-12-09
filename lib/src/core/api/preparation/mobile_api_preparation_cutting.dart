@@ -39,6 +39,17 @@ extension MobileApiPreparationCutting on MobileApi {
     ));
   }
 
+  Future<void> preparationSetLegacyCuttingWarehouse(
+    PreparationCuttingJob job,
+    String warehouse,
+  ) async {
+    await _preparationSettingsRequest(
+      'cutting/work-map/${job.id}/edit',
+      method: 'PATCH',
+      settings: {'revision': job.revision, 'warehouse': warehouse},
+    );
+  }
+
   Future<PreparationWorkMap> preparationMoveCuttingSequence({
     required String version,
     required int jobId,
@@ -78,6 +89,27 @@ extension MobileApiPreparationCutting on MobileApi {
       jobs: _preparationCuttingJobs(response)
     );
   }
+
+  Future<GScaleMaterialReceiptPrintResponse> preparationCuttingRollLabel(
+    int jobId,
+    String barcode, {
+    required String printer,
+    required String printMode,
+    String? driverUrl,
+  }) async =>
+      GScaleMaterialReceiptPrintResponse.fromJson(
+        await _preparationSettingsRequest(
+          'cutting/queue/$jobId/label',
+          method: 'POST',
+          settings: {
+            'barcode': barcode,
+            'printer': printer,
+            'print_mode': printMode,
+            if (driverUrl != null) 'driver_url': driverUrl,
+          },
+          worker: true,
+        ),
+      );
 
   Future<PreparationCuttingJob> preparationCuttingAction(
       int jobId, Map<String, Object?> command) async {

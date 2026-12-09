@@ -45,6 +45,7 @@ class PreparationCuttingPlan {
         micron = json['micron'] as int,
         width = (json['width_mm'] as num).toDouble(),
         parentMetres = (json['parent_metres'] as num).toDouble(),
+        warehouse = json['warehouse'] as String?,
         extraWidth = (json['extra_width_mm'] as num).toDouble(),
         formula = json['preparation_formula'] == null
             ? null
@@ -59,6 +60,7 @@ class PreparationCuttingPlan {
 
   final String materialId, material;
   final int micron;
+  final String? warehouse;
   final double width, parentMetres, extraWidth;
   final PreparationCuttingFormula? formula;
   final List<PreparationCuttingOrder> orders;
@@ -121,6 +123,8 @@ typedef PreparationCuttingRoll = ({
   String? orderId,
   int? variantIndex,
   double metres,
+  double? kg,
+  String? barcode,
 });
 
 List<PreparationCuttingRoll> _readRolls(Object? value) {
@@ -130,6 +134,8 @@ List<PreparationCuttingRoll> _readRolls(Object? value) {
             orderId: roll['order_id'] as String?,
             variantIndex: roll['variant_index'] as int?,
             metres: (roll['metres'] as num).toDouble(),
+            kg: (roll['kg'] as num?)?.toDouble(),
+            barcode: roll['barcode'] as String?,
           ))
       .toList(growable: false);
 }

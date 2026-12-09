@@ -35,6 +35,8 @@ class _PreparationCuttingEditScreenState
   late final Map<String, _EditOrder> _orders;
   late final List<_EditVariant> _variants;
   List<PreparationResponsibility>? _materials;
+  List<String> _warehouses = const [];
+  String? _warehouse;
   Map<String, dynamic>? _settings;
   PreparationFormulaCatalogEntry? _formula;
   String? _loadError, _saveError;
@@ -53,6 +55,7 @@ class _PreparationCuttingEditScreenState
     super.initState();
     final plan = widget.source.plan;
     _materialId = plan.materialId;
+    _warehouse = plan.warehouse;
     _micron = '${plan.micron}';
     _parentMetres = _editNumber(plan.parentMetres);
     _orders = {
@@ -82,6 +85,10 @@ class _PreparationCuttingEditScreenState
       setState(() {
         _settings = settings;
         _materials = snapshot.responsibilities;
+        _warehouses = snapshot.assignedWarehouses;
+        if (!_warehouses.contains(_warehouse)) {
+          _warehouse = _warehouses.length == 1 ? _warehouses.single : null;
+        }
       });
     } catch (_) {
       if (_current) {
@@ -253,6 +260,9 @@ class _PreparationCuttingEditScreenState
     if (_formula == null && _savedFormula == null) {
       return (run: run, error: 'Shnek formulasini tanlang.');
     }
+    if (_warehouse == null) {
+      return (run: run, error: 'Tayyor rulonlar omborini tanlang.');
+    }
     return (run: run, error: null);
   }
 
@@ -265,15 +275,18 @@ class _PreparationCuttingEditScreenState
     try {
       final saved = await _api.preparationSaveCuttingEdit(
         widget.source,
-        preparationCuttingPlanPayload(
-          materialId: _materialId,
-          micron: _micronValue!,
-          run: run,
-          widths: {
-            for (final entry in _orders.entries) entry.key: entry.value.width
-          },
-          formulaId: _formula?.id,
-        ),
+        {
+          ...preparationCuttingPlanPayload(
+            materialId: _materialId,
+            micron: _micronValue!,
+            run: run,
+            widths: {
+              for (final entry in _orders.entries) entry.key: entry.value.width
+            },
+            formulaId: _formula?.id,
+          ),
+          'warehouse': _warehouse,
+        },
       );
       if (mounted && _current) Navigator.of(context).pop(saved);
     } catch (error) {
@@ -310,6 +323,21 @@ class _PreparationCuttingEditScreenState
                 padding: const EdgeInsets.fromLTRB(8, 12, 8, 24),
                 children: [
                   _section('Rulon parametrlari', [
+                    DropdownButtonFormField<String>(
+                      initialValue: _warehouse,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                          labelText: 'Tayyor rulonlar ombori'),
+                      items: [
+                        for (final warehouse in _warehouses)
+                          DropdownMenuItem(
+                              value: warehouse, child: Text(warehouse)),
+                      ],
+                      onChanged: _saving
+                          ? null
+                          : (warehouse) =>
+                              _change(() => _warehouse = warehouse),
+                    ),
                     DropdownButtonFormField<String>(
                       initialValue: _materials!
                               .any((item) => item.materialId == _materialId)

@@ -973,6 +973,7 @@ void main() {
       expect(submissions, 1);
       expect(submitted, containsPair('material_id', 'cpp'));
       expect(submitted, containsPair('formula_variant_id', 'fv-mix'));
+      expect(submitted, containsPair('warehouse', 'Tayyor rulon ombori'));
       expect(submitted, containsPair('micron', 12));
       expect(submitted, containsPair('parent_metres', 33000));
       expect(submitted?['orders'], [
@@ -1048,6 +1049,14 @@ void main() {
       expect(api.detailReads, isEmpty);
       await api.close(tester);
     }, () => MockClient((request) {
+      if (request.url.path.endsWith('/preparation/snapshot')) {
+        return Future.value(_response({
+          'assigned_warehouses': ['Tayyor rulon ombori'],
+          'materials': [],
+          'orders': [],
+          'history': [],
+        }));
+      }
       if (request.url.path.endsWith('/formula-catalog')) {
         final recipe = {
           'id': 'fv-cutting',
