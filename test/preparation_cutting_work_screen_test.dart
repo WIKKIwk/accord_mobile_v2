@@ -11,6 +11,7 @@ import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/worker_
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -24,6 +25,29 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(430, 980));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues({});
+    const usbPrinter = MethodChannel('accord/usb_printer');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final printCalls = <MethodCall>[];
+    final labels = <Map<String, dynamic>>[];
+    messenger.setMockMethodCallHandler(usbPrinter, (call) async {
+      switch (call.method) {
+        case 'detectPrinter':
+          return {
+            'ok': true,
+            'printer': 'zebra',
+            'deviceName': '/dev/mock-usb-printer',
+            'vendorId': 0x0a5f,
+            'productId': 1,
+            'manufacturerName': 'Zebra',
+            'productName': 'Test printer',
+          };
+        case 'printRaw':
+          printCalls.add(call);
+          return {'ok': true, 'status': 'done'};
+      }
+      throw StateError('Unexpected printer call: ${call.method}');
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(usbPrinter, null));
     await TestModeController.instance.setEnabled(false);
     final session = AppSession.instance
       ..token = 'cut-worker-token'
@@ -374,7 +398,22 @@ void main() {
         {'width_mm': 2485, 'metres': 750, 'kg': 23.4},
       ]);
       expect(tester.widget<WorkerSheetActionButton>(finish).onPressed, isNull);
+      expect(find.text('Qurilma tanlash'), findsNothing);
       await press('Qayta tekshirish');
+      expect(find.text('Qurilma tanlash'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.usb_rounded));
+      await tester.pumpAndSettle();
+      await press('USB printerni tanlash');
+      expect(find.text('Qurilma tanlash'), findsNothing);
+      expect(labels, [
+        {
+          'barcode': '300000000000000000000001',
+          'printer': 'zebra',
+          'print_mode': 'rfid',
+        }
+      ]);
+      expect(printCalls, hasLength(1));
+      expect((printCalls.single.arguments as Map)['label_count'], 1);
       expect(find.text('Yechilgan rulonlar'), findsOneWidget);
       expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
       expect(sheetText('Keng rulon · 2\u202f485 mm'), findsOneWidget);
@@ -412,6 +451,11 @@ void main() {
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Yakuniy astatka'), '0');
       await press('Tugatish');
+      expect(find.text('Qurilma tanlash'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(labels, hasLength(1));
+      expect(printCalls, hasLength(1));
 
       expect(commands.map((command) => command['action']), [
         'start',
@@ -535,11 +579,33 @@ void main() {
                       ...command,
                       'rolls': [
                         ...job['detached_rolls'] as List,
-                        ...command['rolls'] as List
+                        for (final roll in command['rolls'] as List)
+                          {
+                            ...roll as Map,
+                            'barcode': '300000000000000000000002',
+                          },
                       ],
                     };
                 }
                 data = {'job': job};
+              } else if (path.endsWith('/cutting/queue/25/label')) {
+                final requestBody =
+                    jsonDecode(request.body) as Map<String, dynamic>;
+                labels.add(requestBody);
+                data = {
+                  'ok': true,
+                  'status': 'prepared',
+                  'epc': requestBody['barcode'],
+                  'item_code': 'PE PR',
+                  'item_name': 'PE PR 2485/60',
+                  'warehouse': 'Ombor B',
+                  'qty': 23.4,
+                  'net_qty': 23.4,
+                  'gross_qty': 23.4,
+                  'width_mm': 2485,
+                  'micron': 60,
+                  'length_m': 750,
+                };
               } else {
                 throw StateError('Unexpected request: $path');
               }

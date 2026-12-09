@@ -54,6 +54,7 @@ class ProgressPrinterOption {
 Future<ProgressPrinterOption?> pickProgressPrinter(
   BuildContext context, {
   Future<String?> Function(BuildContext context)? driverUrlPicker,
+  bool reuseBluetoothPrinter = true,
 }) async {
   if (driverUrlPicker != null) {
     final driverUrl = await driverUrlPicker(context);
@@ -67,7 +68,9 @@ Future<ProgressPrinterOption?> pickProgressPrinter(
     );
   }
 
-  final sessionBluetooth = await SessionBluetoothPrinter.resolveCached();
+  final sessionBluetooth = reuseBluetoothPrinter
+      ? await SessionBluetoothPrinter.resolveCached()
+      : null;
   if (sessionBluetooth != null) {
     return ProgressPrinterOption.bluetooth(sessionBluetooth);
   }

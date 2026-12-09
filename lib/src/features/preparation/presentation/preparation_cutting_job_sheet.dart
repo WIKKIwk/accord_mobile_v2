@@ -191,6 +191,7 @@ class _PreparationCuttingJobSheetState
       final command = pending ?? await _buildCommand(action!);
       if (!_current || command == null) return;
       _pendingCommand = command;
+      final previousRolls = _job.detachedRolls;
       final next =
           await MobileApi.instance.preparationCuttingAction(_job.id, command);
       if (!_current) return;
@@ -199,6 +200,16 @@ class _PreparationCuttingJobSheetState
         _job = next;
       });
       unawaited(widget.onChanged());
+      if ((command['rolls'] as List?)?.isNotEmpty == true) {
+        final previousBarcodes =
+            previousRolls.map((roll) => roll.barcode).toSet();
+        final barcode = (next.completion?.rolls ?? next.detachedRolls)
+            .map((roll) => roll.barcode)
+            .whereType<String>()
+            .where((code) => !previousBarcodes.contains(code))
+            .firstOrNull;
+        if (barcode != null) await _printRoll(barcode, choosePrinter: true);
+      }
     } catch (error) {
       if (!_current) return;
       setState(() {
@@ -220,11 +231,14 @@ class _PreparationCuttingJobSheetState
     }
   }
 
-  Future<void> _printRoll(String barcode) async {
+  Future<void> _printRoll(String barcode, {bool choosePrinter = false}) async {
     if (!_current || _printingBarcode != null) return;
     setState(() => _printingBarcode = barcode);
     try {
-      final printer = await pickProgressPrinter(context);
+      final printer = await pickProgressPrinter(
+        context,
+        reuseBluetoothPrinter: !choosePrinter,
+      );
       if (!_current || printer == null) return;
       final label = await MobileApi.instance.preparationCuttingRollLabel(
         _job.id,
