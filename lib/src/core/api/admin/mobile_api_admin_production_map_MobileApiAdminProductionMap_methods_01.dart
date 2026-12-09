@@ -216,8 +216,10 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
     required CalculateOrderTemplate template,
     String pendingOrderId = '',
     String templateAction = '',
+    String documentOrderNumber = '',
   }) async {
     _requireCanonicalProductionMapApparatusIds(map);
+    final number = documentOrderNumber.trim();
     // Use the current draft photo for both the order and any template fork.
     map = map.copyWith(imageId: template.imageId.trim());
     if (await TestModeController.instance.isEnabled()) {
@@ -236,7 +238,8 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
         final fingerprint = jsonEncode({
           'map': map.toJson(),
           'template': requestTemplate,
-          'template_action': templateAction
+          'template_action': templateAction,
+          if (number.isNotEmpty) 'document_order_number': number,
         });
         final replay = _testModeOrderCreationReplies[requestKey];
         if (requestKey.isNotEmpty && replay != null) {
@@ -365,6 +368,10 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
             saved: savedMap,
             template: savedTemplate,
           );
+          if (number.isNotEmpty) {
+            _testModeOrderDocumentNumbers[savedMap.map.id] =
+                OrderDocumentNumber(number: number, revision: 1);
+          }
           if (requestKey.isNotEmpty)
             _testModeOrderCreationReplies[requestKey] = (fingerprint, result);
           return result;
@@ -401,6 +408,7 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
           'map': map.toJson(),
           'template': template.toJson(),
           if (templateAction.isNotEmpty) 'template_action': templateAction,
+          if (number.isNotEmpty) 'document_order_number': number,
           if (pendingOrderId.isNotEmpty) 'pending_order_id': pendingOrderId
         }),
       ),

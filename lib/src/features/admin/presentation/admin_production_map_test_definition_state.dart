@@ -112,18 +112,23 @@ extension _AdminProductionMapTestDefinitionState
     final templateStore = CalculateOrderTemplateStore.instance;
     final templateScope = templateStore.captureScope();
     final creatingOrder = _orderMode && !_orderNumberLocked;
-    if (creatingOrder) {
-      final confirmed = await _requestOrderConfirmation();
-      if (!mounted ||
-          !confirmed ||
-          !templateStore.isCurrentScope(templateScope)) {
-        return;
-      }
-    }
     final orderNumber =
         _orderMode && _orderNumberLocked ? _orderNumber.trim() : null;
     _updateScreenState(() => _savingMap = true);
     try {
+      var documentOrderNumber = '';
+      if (creatingOrder) {
+        if (_templateDraft != null) {
+          final number = await confirmProductionMapOrderWithDocumentNumber(context);
+          if (number == null) return;
+          documentOrderNumber = number;
+        } else if (!await showProductionMapOrderConfirmationSheet(context)) {
+          return;
+        }
+        if (!mounted || !templateStore.isCurrentScope(templateScope)) {
+          return;
+        }
+      }
       final definition = _currentMapDefinition(orderNumber: orderNumber);
       _validateCanonicalApparatusReferences(definition);
       _validateRezkaFrames(definition);
@@ -134,6 +139,7 @@ extension _AdminProductionMapTestDefinitionState
         final result = await MobileApi.instance.adminSaveProductionMapWithOrder(
           map: templateDefinition,
           template: draft,
+          documentOrderNumber: documentOrderNumber,
           pendingOrderId: widget.orderContext?.pendingOrderId ?? '',
           templateAction: _lastSavedTemplate == null
               ? (widget.orderContext?.templateAction ?? '')
@@ -263,10 +269,6 @@ extension _AdminProductionMapTestDefinitionState
 
   bool get _orderNumberLocked =>
       RegExp(r'^\d{4}$').hasMatch(_orderNumber.trim());
-
-  Future<bool> _requestOrderConfirmation() {
-    return showProductionMapOrderConfirmationSheet(context);
-  }
 
   String _mapSavedMessage(ProductionMapDefinition saved, bool creatingOrder) {
     final number = saved.orderNumber.trim();

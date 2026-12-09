@@ -10,6 +10,7 @@ enum _OrderLongPressAction {
   delete,
   editMap,
   editOrder,
+  editDocumentNumber,
   closeEarly,
 }
 

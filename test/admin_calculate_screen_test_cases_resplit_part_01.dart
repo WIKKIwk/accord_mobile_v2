@@ -328,6 +328,10 @@ void _registeradmin_calculate_screen_testCases01() {
       find.byKey(const ValueKey('production-map-order-confirm')),
     );
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('order-document-number-dismiss')),
+    );
+    await tester.pumpAndSettle();
 
     final maps = await MobileApi.instance.adminProductionMaps();
     final opened = maps.firstWhere((item) => item.map.id != sourceMapId);
@@ -379,6 +383,10 @@ void _registeradmin_calculate_screen_testCases01() {
     await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const ValueKey('production-map-order-confirm')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('order-document-number-dismiss')),
     );
     await tester.pumpAndSettle();
 

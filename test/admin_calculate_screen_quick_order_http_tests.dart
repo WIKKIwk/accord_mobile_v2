@@ -41,6 +41,16 @@ void _registerQuickOrderHttpTests() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('production-map-order-confirm')));
       await tester.pumpAndSettle();
+      expect(opened, isEmpty);
+      await tester.enterText(
+        find.byKey(const ValueKey('order-document-number-input')),
+        '0009/R-26',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('order-document-number-submit')));
+      await tester.pumpAndSettle();
+      expect(opened.single['document_order_number'], '0009/R-26');
+      expect(opened.single['map']['order_number'], isNull);
       expect(opened.single['template_action'], 'recover');
       expect(opened.single['template']['source_map_id'], orderId);
       expect(opened.single['template']['item_code'], 'NEW-SKU');
@@ -253,6 +263,10 @@ void _registerQuickOrderHttpTest(UserRole role) {
         await tester.tap(find.byKey(
           const ValueKey('production-map-order-confirm'),
         ));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('order-document-number-dismiss')),
+        );
         await tester.pumpAndSettle();
         expect(find.text('Zakaz ochilmadi'), findsNothing,
             reason: requests.join('\n'));

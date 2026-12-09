@@ -28,14 +28,15 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       showAdminTopNotice(context, error, tone: AdminTopNoticeTone.error);
       return;
     }
-    final confirmed = await showProductionMapOrderConfirmationSheet(context);
-    if (!mounted || !confirmed) {
-      return;
-    }
     _applyStateChange(() => _openingSavedOrder = true);
     final templateStore = CalculateOrderTemplateStore.instance;
     final templateScope = templateStore.captureScope();
     try {
+      final documentOrderNumber =
+          await confirmProductionMapOrderWithDocumentNumber(context);
+      if (!mounted ||
+          documentOrderNumber == null ||
+          !templateStore.isCurrentScope(templateScope)) return;
       final source = await MobileApi.instance.adminProductionMap(sourceMapId);
       if (!mounted || !templateStore.isCurrentScope(templateScope)) return;
       final sourceMap = _reusableSourceMap(source.map);
@@ -81,6 +82,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       final result = await MobileApi.instance.adminSaveProductionMapWithOrder(
         map: clonedMap,
         template: draft,
+        documentOrderNumber: documentOrderNumber,
         templateAction: _recoveringOrderTemplate
             ? 'recover'
             : (_templateIsFork ? 'fork' : 'use'),

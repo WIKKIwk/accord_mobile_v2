@@ -61,6 +61,18 @@ void _registeradmin_production_map_test_screen_testCases06() {
       find.byKey(const ValueKey('production-map-order-confirm')),
     );
     await tester.pumpAndSettle();
+    final documentInput =
+        find.byKey(const ValueKey('order-document-number-input'));
+    expect(documentInput, findsOneWidget);
+    expect(
+      (await MobileApi.instance.adminProductionMaps())
+          .where((item) => item.map.id == 'zakaz-0001'),
+      isEmpty,
+    );
+    await tester.enterText(documentInput, '0007-AB/26');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('order-document-number-submit')));
+    await tester.pumpAndSettle();
 
     expect(find.text('Map saqlandi. №0001 buyurtmasi ochildi.'), findsOneWidget);
     final maps = await MobileApi.instance.adminProductionMaps();
@@ -69,6 +81,11 @@ void _registeradmin_production_map_test_screen_testCases06() {
     );
     expect(saved.map.orderNumber, '0001');
     expect(saved.map.id, 'zakaz-0001');
+    expect(saved.map.code, '0001');
+    expect(
+      (await MobileApi.instance.adminOrderDocumentNumber(saved.map.id)).number,
+      '0007-AB/26',
+    );
     expect(saved.map.rollCount, 7);
     expect(saved.map.widthMm, 650);
     await tester.tap(find.byKey(const ValueKey('production-map-save')));
@@ -78,6 +95,10 @@ void _registeradmin_production_map_test_screen_testCases06() {
     expect(
       afterResave.where((item) => item.map.orderNumber == '0001'),
       hasLength(1),
+    );
+    expect(
+      (await MobileApi.instance.adminOrderDocumentNumber(saved.map.id)).number,
+      '0007-AB/26',
     );
     expect(
       find.byKey(const ValueKey('production-map-order-confirm')),
@@ -142,7 +163,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('opened production map orders page lists saved zakaz', (
+  testWidgets('opened order can skip, add and edit its document number', (
     tester,
   ) async {
     await TestModeController.instance.setEnabled(true);
@@ -207,7 +228,20 @@ void _registeradmin_production_map_test_screen_testCases06() {
       find.byKey(const ValueKey('production-map-order-confirm')),
     );
     await tester.pumpAndSettle();
+    final documentInput =
+        find.byKey(const ValueKey('order-document-number-input'));
+    await tester.enterText(documentInput, 'DISCARDED-001');
+    final dismiss = find.byKey(const ValueKey('order-document-number-dismiss'));
+    await tester.tap(dismiss);
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 3));
+    final saved = (await MobileApi.instance.adminProductionMaps())
+        .singleWhere((order) => order.map.id == 'zakaz-0001');
+    expect(saved.map.orderNumber, '0001');
+    expect(
+      (await MobileApi.instance.adminOrderDocumentNumber(saved.map.id)).number,
+      isEmpty,
+    );
 
     await tester.pumpWidget(
       MaterialApp(
@@ -231,6 +265,49 @@ void _registeradmin_production_map_test_screen_testCases06() {
     expect(find.textContaining('Zenit opened'), findsOneWidget);
     expect(find.textContaining('Customer 2'), findsOneWidget);
     expect(find.textContaining('ITEM-002'), findsNothing);
+
+    final action = find.byKey(const ValueKey('order-action-document-number'));
+    Future<void> openDocumentCard(String label) async {
+      await tester.longPress(find.byKey(ValueKey('opened-order-${saved.map.id}')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, label), findsOneWidget);
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+    }
+
+    await openDocumentCard('Hujjat raqamini qo‘shish');
+    await tester.enterText(documentInput, 'DOC-0002/26');
+    await tester.pump();
+    final submit = find.byKey(const ValueKey('order-document-number-submit'));
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    await openDocumentCard('Hujjat raqamini tahrirlash');
+    expect(
+      tester.widget<TextField>(documentInput).controller!.text,
+      'DOC-0002/26',
+    );
+    await tester.enterText(documentInput, 'DISCARDED-002');
+    await tester.tap(dismiss);
+    await tester.pumpAndSettle();
+    expect(
+      (await MobileApi.instance.adminOrderDocumentNumber(saved.map.id)).number,
+      'DOC-0002/26',
+    );
+
+    await openDocumentCard('Hujjat raqamini tahrirlash');
+    await tester.enterText(documentInput, 'DOC-0003/26');
+    await tester.pump();
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(
+      (await MobileApi.instance.adminOrderDocumentNumber(saved.map.id)).number,
+      'DOC-0003/26',
+    );
+    expect((await MobileApi.instance.adminProductionMap(saved.map.id)).map.code,
+        '0001');
+    await tester.pump(const Duration(seconds: 6));
   });
 
   testWidgets('opened production map orders transient load shows linear progress', (

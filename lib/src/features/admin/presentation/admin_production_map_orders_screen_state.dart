@@ -2569,6 +2569,48 @@ class _AdminProductionMapOrdersScreenState
     }
   }
 
+  Future<void> _editOrderDocumentNumber(
+    String orderId,
+    Future<OrderDocumentNumber?> initial,
+    String scope,
+  ) async {
+    if (!_orderControlActionsInFlight.add(orderId)) return;
+    bool isCurrent() => mounted && scope == currentSessionReadScope();
+    try {
+      final loaded = await initial;
+      if (!isCurrent()) return;
+      final current =
+          loaded ?? await MobileApi.instance.adminOrderDocumentNumber(orderId);
+      if (!isCurrent()) return;
+      final number = await showOrderDocumentNumberDialog(
+        context,
+        opening: false,
+        initialNumber: current.number,
+      );
+      if (!isCurrent() || number == null || number == current.number) return;
+      await MobileApi.instance.adminSaveOrderDocumentNumber(
+        orderId: orderId,
+        number: number,
+        expectedRevision: current.revision,
+      );
+      if (isCurrent()) {
+        showAdminTopNotice(context,
+            context.l10n.adminText('production.document_number_saved'),
+            tone: AdminTopNoticeTone.success);
+      }
+    } catch (error) {
+      if (isCurrent()) {
+        final key = error is MobileApiException && error.statusCode == 409
+            ? 'production.document_number_conflict'
+            : 'production.document_number_failed';
+        showAdminTopNotice(context, context.l10n.adminText(key),
+            tone: AdminTopNoticeTone.error);
+      }
+    } finally {
+      _orderControlActionsInFlight.remove(orderId);
+    }
+  }
+
   Future<void> _showOrderActions(ProductionMapSaved order,
       {AdminApparatus? apparatus, bool hydrated = false}) async {
     final orderId = order.map.id.trim();
@@ -2621,6 +2663,15 @@ class _AdminProductionMapOrdersScreenState
             _canonicalQueueSnapshot?.stageFreezeSupported != true);
     final closingEarly = _earlyClosingOrderIds.contains(orderId);
     final reopenApparatus = _printPreflightReopenApparatus(order);
+    final actionScope = currentSessionReadScope();
+    final canEditDocumentNumber = orderId.startsWith('zakaz-') &&
+        const ['admin.access', 'production.map.manage', 'production.order.edit']
+            .any(AppSession.instance.can);
+    final documentNumber = canEditDocumentNumber
+        ? MobileApi.instance.adminOrderDocumentNumber(orderId)
+            .then<OrderDocumentNumber?>((number) => number,
+                onError: (Object _) => null)
+        : null;
     final action = await showModalBottomSheet<_OrderLongPressAction>(
       context: context,
       showDragHandle: true,
@@ -2735,11 +2786,40 @@ class _AdminProductionMapOrdersScreenState
                 onTap: () =>
                     Navigator.pop(context, _OrderLongPressAction.editOrder),
               ),
+            if (documentNumber != null)
+              FutureBuilder<OrderDocumentNumber?>(
+                future: documentNumber,
+                builder: (context, snapshot) {
+                  final l10n = context.l10n;
+                  final number = snapshot.data?.number;
+                  return ListTile(
+                    key: const ValueKey('order-action-document-number'),
+                    leading: const Icon(Icons.tag_outlined),
+                    title: Text(l10n.adminText(switch (number) {
+                      null => 'production.document_number',
+                      '' => 'production.document_number_add',
+                      _ => 'production.document_number_edit',
+                    })),
+                    subtitle: number != null && number.isNotEmpty
+                        ? Text(number)
+                        : null,
+                    onTap: () => Navigator.pop(
+                      context, _OrderLongPressAction.editDocumentNumber,
+                    ),
+                  );
+                },
+              ),
           ],
         )),
       ),
     );
     if (!mounted || action == null) return;
+    if (action == _OrderLongPressAction.editDocumentNumber &&
+        documentNumber != null &&
+        actionScope == currentSessionReadScope()) {
+      await _editOrderDocumentNumber(orderId, documentNumber, actionScope);
+      return;
+    }
     if (_salesManager && action != _OrderLongPressAction.editMap &&
         action != _OrderLongPressAction.editOrder) return;
     if (action == _OrderLongPressAction.reopenPrintPreflight) {
@@ -2838,6 +2918,7 @@ class _AdminProductionMapOrdersScreenState
       _OrderLongPressAction.delete => AdminOrderControlAction.delete,
       _OrderLongPressAction.editMap ||
       _OrderLongPressAction.editOrder ||
+      _OrderLongPressAction.editDocumentNumber ||
       _OrderLongPressAction.reopenPrintPreflight ||
       _OrderLongPressAction.closeEarly =>
         null,

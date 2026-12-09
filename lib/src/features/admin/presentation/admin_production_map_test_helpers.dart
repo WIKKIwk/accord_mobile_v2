@@ -167,6 +167,14 @@ Future<bool> showProductionMapOrderConfirmationSheet(
   return confirmed ?? false;
 }
 
+Future<String?> confirmProductionMapOrderWithDocumentNumber(
+  BuildContext context,
+) async {
+  final confirmed = await showProductionMapOrderConfirmationSheet(context);
+  if (!context.mounted || !confirmed) return null;
+  return showOrderDocumentNumberDialog(context, opening: true);
+}
+
 String productionMapBranchDisplayLabel(String branch) {
   return switch (branch.trim().toLowerCase()) {
     'true' => 'Shunda',

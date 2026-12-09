@@ -33,6 +33,10 @@ void _registerWasteTests() {
           find.byKey(const ValueKey('production-map-order-confirm')),
         );
         await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('order-document-number-dismiss')),
+        );
+        await tester.pumpAndSettle();
 
         final maps = await MobileApi.instance.adminProductionMaps();
         final opened = maps.singleWhere((item) => item.map.id != sourceMapId);

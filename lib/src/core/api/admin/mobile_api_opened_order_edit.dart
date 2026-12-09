@@ -1,5 +1,82 @@
 part of '../mobile_api.dart';
 
+class OrderDocumentNumber {
+  const OrderDocumentNumber({this.number = '', this.revision = 0});
+
+  factory OrderDocumentNumber.fromJson(Map<String, dynamic> json) =>
+      OrderDocumentNumber(
+        number: json['number'] as String,
+        revision: json['revision'] as int,
+      );
+
+  final String number;
+  final int revision;
+}
+
+final _testModeOrderDocumentNumbers = <String, OrderDocumentNumber>{};
+
+extension MobileApiOrderDocumentNumber on MobileApi {
+  Uri _orderDocumentNumberUri(String orderId) => Uri.parse(
+        '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/order-document-number',
+      ).replace(queryParameters: {'id': orderId.trim()});
+
+  Future<OrderDocumentNumber> adminOrderDocumentNumber(String orderId) async {
+    if (await TestModeController.instance.isEnabled()) {
+      return _testModeOrderDocumentNumbers[orderId] ??
+          const OrderDocumentNumber();
+    }
+    final response = await _sendAuthorized(() => _get(
+          _orderDocumentNumberUri(orderId),
+          headers: _headers(requireToken()),
+        ));
+    if (response.statusCode != 200) throw _openedOrderEditException(response);
+    return OrderDocumentNumber.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<void> adminSaveOrderDocumentNumber({
+    required String orderId,
+    required String number,
+    required int expectedRevision,
+  }) async {
+    final scope = currentSessionReadScope();
+    if (await TestModeController.instance.isEnabled()) {
+      final current = _testModeOrderDocumentNumbers[orderId];
+      if ((current?.revision ?? 0) != expectedRevision) {
+        throw const MobileApiException(
+          code: 'order_document_number_conflict',
+          message: 'Order document number changed',
+          statusCode: 409,
+        );
+      }
+      _testModeOrderDocumentNumbers[orderId] = OrderDocumentNumber(
+        number: number.trim(),
+        revision: expectedRevision + 1,
+      );
+      return;
+    }
+    final response = await _sendAuthorized(() {
+      if (scope != currentSessionReadScope()) {
+        throw const MobileApiException(
+          code: 'session_changed',
+          message: 'Account changed before saving the document number',
+        );
+      }
+      return _put(
+        _orderDocumentNumberUri(orderId),
+        headers: _headers(requireToken())
+          ..['Content-Type'] = 'application/json',
+        body: jsonEncode({
+          'number': number.trim(),
+          'expected_revision': expectedRevision,
+        }),
+      );
+    });
+    if (response.statusCode != 200) throw _openedOrderEditException(response);
+  }
+}
+
 /// Keep the server snapshot losslessly for optimistic concurrency. Rebuilding
 /// it through UI models would discard fields unknown to older mobile clients.
 class OpenedOrderEditSource {
