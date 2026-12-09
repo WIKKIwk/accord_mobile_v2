@@ -1,12 +1,43 @@
 part of 'admin_production_map_orders_screen.dart';
 
 extension _RezkaFramePrint on _ProgressQtyDialogState {
-  String _rezkaLayoutLabel(int index) {
+  ({String name, List<String> orderNumbers, num? widthMm}) _rezkaFrameIdentity(
+    int index,
+  ) {
     final outputs = _rezkaReport?.layoutOutputs ?? const <Map<String, dynamic>>[];
-    if (index < 0 || index >= outputs.length) return '';
+    if (index < 0 || index >= outputs.length) {
+      return (name: '', orderNumbers: const [], widthMm: null);
+    }
     final output = outputs[index];
+    final lanes = output['lanes'];
+    final names = <String>{};
+    final orderNumbers = <String>{};
+    if (lanes is List) {
+      for (final lane in lanes) {
+        final product = lane is Map ? lane['product'] : null;
+        if (product is! String || product.trim().isEmpty) {
+          names.clear();
+          orderNumbers.clear();
+          break;
+        }
+        names.add(product.trim());
+        final orderNumber = lane['order_number'];
+        if (orderNumber is String && orderNumber.trim().isNotEmpty) {
+          orderNumbers.add(orderNumber.trim());
+        }
+      }
+    }
     final width = output['width_mm'];
-    return '${output['name'] ?? ''} · ${width is num ? formatRawQuantity(width.toDouble()) : ''} mm';
+    final fallbackName = output['name'];
+    return (
+      name: names.isNotEmpty
+          ? names.join(' + ')
+          : fallbackName is String
+              ? fallbackName.trim()
+              : '',
+      orderNumbers: orderNumbers.toList(),
+      widthMm: width is num && width.isFinite && width > 0 ? width : null,
+    );
   }
 
   bool get _canPrintRezkaFrames =>

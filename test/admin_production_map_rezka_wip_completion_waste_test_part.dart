@@ -85,7 +85,8 @@ void _registerRezkaWipCompletionWasteTests() {
       await tester.pumpAndSettle();
 
       expect(find.text('Chiqish rulonlari (1 ta)'), findsOneWidget);
-      expect(find.text('1-rulon — 3 kadrli'), findsOneWidget);
+      expect(find.text('1-rulon'), findsOneWidget);
+      expect(find.text('3 kadr'), findsOneWidget);
       final totalWasteFieldCount = find
               .widgetWithText(TextFormField, 'Chiqindi')
               .evaluate()

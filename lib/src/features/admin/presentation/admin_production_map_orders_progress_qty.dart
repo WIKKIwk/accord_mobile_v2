@@ -1249,6 +1249,22 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
         !_rezkaConfirmationBusy &&
         !_rezkaSyncRequired &&
         !_rezkaPrintBusy;
+    final identity = _rezkaFrameIdentity(index);
+    final rollNumber = index + 1;
+    final rollLabel = context.l10n.productionText(
+      'worker.progress.qty.rezka_roll_number',
+      values: {'index': rollNumber},
+    );
+    final details = [
+      for (final orderNumber in identity.orderNumbers) '№$orderNumber',
+      if (identity.widthMm case final width?)
+        '${formatRawQuantity(width.toDouble())} '
+            '${context.l10n.productionText('worker.progress.qty.unit.mm')}',
+      context.l10n.productionText(
+        'worker.progress.qty.rezka_roll_frames',
+        values: {'frames': widget.rezkaOutputKadrCounts[index]},
+      ),
+    ].join(' · ');
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
@@ -1262,53 +1278,59 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [
-            Expanded(
-                child: Text(
-              (_rezkaLayoutLabel(index).isEmpty
-                      ? ''
-                      : '${_rezkaLayoutLabel(index)}\n') +
-                  context.l10n.productionText(
-                    'worker.progress.qty.rezka_output_roll',
-                    values: {
-                      'index': index + 1,
-                      'frames': widget.rezkaOutputKadrCounts[index],
-                    },
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: scheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    identity.name.isEmpty ? rollLabel : identity.name,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: scheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: scheme.primary,
-                fontWeight: FontWeight.w800,
-              ),
-            )),
-            if (_canPrintRezkaFrames) ...[
-              IconButton(
-                key: ValueKey<String>('rezka-frame-$index-issue'),
-                tooltip: _rezkaText('issue'),
-                onPressed: fieldsEnabled && !_rezkaPrintBusy
-                    ? () => _showRezkaFrameIssueActions(index)
-                    : null,
-                icon: Icon(Icons.report_problem_outlined,
-                    color: fieldsEnabled && !_rezkaPrintBusy
-                        ? scheme.error
-                        : null),
-              ),
-              IconButton.filledTonal(
-                key: ValueKey<String>('rezka-frame-$index-print'),
-                tooltip: _rezkaText(isQueueRetry
-                    ? 'retry'
-                    : saved
-                        ? 'reprint'
-                        : 'print'),
-                onPressed: savedIssue || (!canQueuePrint && !canRetryPrint)
-                    ? null
-                    : () => _printRezkaFrame(index),
-                onLongPress: fieldsEnabled && canQueuePrint
-                    ? () => _confirmRezkaPeremotka(index)
-                    : null,
-                icon: const Icon(Icons.print_outlined),
-              ),
-            ],
-          ]),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (identity.name.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surface,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          rollLabel,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    Text(
+                      details,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
           if (frameStatus != null || saved) ...[
             const SizedBox(height: 6),
             Text(
@@ -1429,6 +1451,49 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
                   'worker.freeze.safe_stop.output_or_issue_required',
                 );
               },
+            ),
+          ],
+          if (_canPrintRezkaFrames) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                IconButton(
+                  key: ValueKey<String>('rezka-frame-$index-issue'),
+                  tooltip: _rezkaText('issue'),
+                  onPressed: fieldsEnabled && !_rezkaPrintBusy
+                      ? () => _showRezkaFrameIssueActions(index)
+                      : null,
+                  icon: Icon(
+                    Icons.report_problem_outlined,
+                    color: fieldsEnabled && !_rezkaPrintBusy
+                        ? scheme.error
+                        : null,
+                  ),
+                ),
+                FilledButton.tonalIcon(
+                  key: ValueKey<String>('rezka-frame-$index-print'),
+                  onPressed: savedIssue || (!canQueuePrint && !canRetryPrint)
+                      ? null
+                      : () => _printRezkaFrame(index),
+                  onLongPress: fieldsEnabled && canQueuePrint
+                      ? () => _confirmRezkaPeremotka(index)
+                      : null,
+                  icon: const Icon(Icons.print_outlined),
+                  label: Text(
+                    _rezkaText(
+                      isQueueRetry
+                          ? 'retry'
+                          : saved
+                              ? 'reprint'
+                              : 'print',
+                      values: {'index': rollNumber},
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ],

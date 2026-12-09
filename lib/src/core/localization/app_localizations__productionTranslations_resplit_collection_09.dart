@@ -330,14 +330,16 @@ const _app_localizations_declarations__productionTranslations_resplitPart09 = {
     'ru': '{healthy} рулонов · {issues} проблем · ожидается {pending}',
   },
   'worker.rezka.print.print': {
-    "uz": "Print",
-    "en": "Print",
-    "ru": "Печать",
+    'uz': '{index}-rulonni chop etish',
+    'en': 'Print roll {index}',
+    'ru': 'Печать рулона {index}',
+    'ur': 'رول {index} پرنٹ کریں',
   },
   'worker.rezka.print.retry': {
-    'uz': 'Qayta urinish',
-    'en': 'Retry',
-    'ru': 'Повторить',
+    'uz': '{index}-rulon · Qayta urinish',
+    'en': 'Retry roll {index}',
+    'ru': 'Повторить печать рулона {index}',
+    'ur': 'رول {index} دوبارہ آزمائیں',
   },
   'worker.rezka.print.printing': {
     'uz': 'Chop etilmoqda…',
@@ -399,9 +401,10 @@ const _app_localizations_declarations__productionTranslations_resplitPart09 = {
     'uz': 'Faol paddon saqlanmadi. Qayta tanlang.', 'en': 'Active pallet was not saved. Select it again.', 'ru': 'Активный поддон не сохранён. Выберите его снова.',
   },
   'worker.rezka.print.reprint': {
-    "uz": "Qayta chop etish",
-    "en": "Reprint",
-    "ru": "Повторная печать",
+    'uz': '{index}-rulonni qayta chop etish',
+    'en': 'Reprint roll {index}',
+    'ru': 'Повторная печать рулона {index}',
+    'ur': 'رول {index} دوبارہ پرنٹ کریں',
   },
   'worker.rezka.print.fill_roll': {
     "uz": "Shu rulonning metraj, og‘irlik, babina va diametrini kiriting.",
@@ -467,6 +470,18 @@ const _app_localizations_declarations__productionTranslations_resplitPart09 = {
     'uz': '{index}-rulon — {frames} kadrli',
     'en': 'Roll {index} — {frames} frame(s)',
     'ru': 'Рулон {index} — {frames} кадр(а)',
+  },
+  'worker.progress.qty.rezka_roll_number': {
+    'uz': '{index}-rulon',
+    'en': 'Roll {index}',
+    'ru': 'Рулон {index}',
+    'ur': 'رول {index}',
+  },
+  'worker.progress.qty.rezka_roll_frames': {
+    'uz': '{frames} kadr',
+    'en': '{frames} frame(s)',
+    'ru': '{frames} кадр(а)',
+    'ur': '{frames} فریم',
   },
   'worker.progress.qty.returned_paint_and_waste': {
     'uz': 'Qaytim va chiqindi',

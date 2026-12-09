@@ -196,8 +196,10 @@ void _registeradmin_production_map_test_screen_testCases19() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chiqish rulonlari (2 ta)'), findsOneWidget);
-    expect(find.text('1-rulon — 1 kadrli'), findsOneWidget);
-    expect(find.text('2-rulon — 2 kadrli'), findsOneWidget);
+    expect(find.text('1-rulon'), findsOneWidget);
+    expect(find.text('1 kadr'), findsOneWidget);
+    expect(find.text('2-rulon'), findsOneWidget);
+    expect(find.text('2 kadr'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Chiqindi'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Jami chiqindi'), findsNothing);
     expect(find.text('Bosma chiqindisi'), findsNothing);
@@ -339,8 +341,10 @@ void _registeradmin_production_map_test_screen_testCases19() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chiqish rulonlari (2 ta)'), findsOneWidget);
-    expect(find.text('1-rulon — 1 kadrli'), findsOneWidget);
-    expect(find.text('2-rulon — 2 kadrli'), findsOneWidget);
+    expect(find.text('1-rulon'), findsOneWidget);
+    expect(find.text('1 kadr'), findsOneWidget);
+    expect(find.text('2-rulon'), findsOneWidget);
+    expect(find.text('2 kadr'), findsOneWidget);
     expect(find.text('Diametr'), findsNWidgets(2));
     expect(find.text('Bosma chiqindisi'), findsOneWidget);
     expect(find.text('Laminatsiya chiqindisi'), findsOneWidget);

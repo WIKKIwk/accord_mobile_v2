@@ -212,6 +212,23 @@ void _registerRezkaRecordedRollTests() {
           apparatus: _rezkaId, orderId: order, action: 'start');
       final report = AdminRezkaOutputReport.tryFromJson({
         'cycle_id': 'run-output-cycle-1',
+        'layout_outputs': [
+          {
+            'name': 'Yashil · №0021/1',
+            'width_mm': 120,
+            'lanes': [
+              {'product': 'Yashil', 'order_number': '0021/1'},
+            ],
+          },
+          {
+            'name': '555 Kukuruz qora · №0021/2',
+            'width_mm': 240,
+            'lanes': [
+              {'product': '555 Kukuruz qora', 'order_number': '0021/2'},
+              {'product': '555 Kukuruz qora', 'order_number': '0021/2'},
+            ],
+          },
+        ],
         'frames': [
           {
             'frame_index': 1,
@@ -272,6 +289,10 @@ void _registerRezkaRecordedRollTests() {
                 ? '0 ta rulon · 1 ta muammo · 1 ta kutilmoqda'
                 : '1/2 rulon saqlandi · 1 ta kutilmoqda'),
             findsOneWidget);
+        expect(find.text('Yashil'), findsOneWidget);
+        expect(find.text('555 Kukuruz qora'), findsOneWidget);
+        expect(find.text('№0021/2 · 240 mm · 2 kadr'), findsOneWidget);
+        expect(find.text('2-rulonni chop etish'), findsOneWidget);
         if (savedIssue) expect(find.text('Kadr yirtilgan'), findsOneWidget);
         for (final field in ['meter', 'kg', 'bobina', 'diameter']) {
           final recordedField = find.byKey(ValueKey('rezka-frame-0-$field'));
@@ -301,7 +322,7 @@ void _registerRezkaRecordedRollTests() {
             isNull);
         expect(
             tester
-                .widget<IconButton>(
+                .widget<FilledButton>(
                     find.byKey(const ValueKey('rezka-frame-0-print')))
                 .onPressed,
             savedIssue ? isNull : isNotNull);
@@ -343,7 +364,9 @@ void _registerRezkaRecordedRollTests() {
       }
       await tester.tap(find.text('Rulonni yechish'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('rezka-frame-0-print')));
+      final print = find.byKey(const ValueKey('rezka-frame-0-print'));
+      await tester.ensureVisible(print);
+      await tester.tap(print);
       await tester.pumpAndSettle();
       expect(
           find.text(
@@ -921,9 +944,10 @@ void _registerRezkaRecordedRollTests() {
         expect(events, ['save:1', 'print:queued-roll-1']);
         expect(frames, hasLength(1));
         expect(finalActions, isEmpty);
-        expect(tester.widget<IconButton>(firstPrint).onPressed, isNotNull);
-        expect(tester.widget<IconButton>(secondPrint).onPressed, isNull);
+        expect(tester.widget<FilledButton>(firstPrint).onPressed, isNotNull);
+        expect(tester.widget<FilledButton>(secondPrint).onPressed, isNull);
 
+        await tester.ensureVisible(firstPrint);
         await tester.tap(firstPrint);
         await pumpUntil(() => find
             .byKey(const ValueKey('rezka-deviation-warning'))

@@ -549,7 +549,7 @@ void _registerRezkaPrintOptimizationTests() {
           expect(confirmationReadStarted.isCompleted, isTrue);
           await tester.pump();
           expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
-          expect(tester.widget<IconButton>(printButton).onPressed, isNull);
+          expect(tester.widget<FilledButton>(printButton).onPressed, isNull);
           expect(
               tester
                   .widget<OutlinedButton>(find.widgetWithText(
@@ -654,10 +654,10 @@ void _registerRezkaPrintOptimizationTests() {
           expect(frames, hasLength(1));
         } else if (scenario == 'committed input conflict') {
           expect(events, ['read', 'save', 'read']);
-          expect(tester.widget<IconButton>(printButton).onPressed, isNull);
+          expect(tester.widget<FilledButton>(printButton).onPressed, isNull);
         } else {
           expect(events, ['read', 'read']);
-          expect(tester.widget<IconButton>(printButton).onPressed, isNull);
+          expect(tester.widget<FilledButton>(printButton).onPressed, isNull);
         }
         if (scenario == 'local prepared label' || isWifi) {
           // Reopening keeps the committed card locked without a post-save read.
