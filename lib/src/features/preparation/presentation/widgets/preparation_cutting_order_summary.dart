@@ -19,12 +19,13 @@ class PreparationCuttingOrderSummary extends StatelessWidget {
     required this.width,
     required this.metres,
     this.detailed = false,
+    this.showTotal = true,
   });
 
   final String label;
   final int lanes;
   final double width, metres;
-  final bool detailed;
+  final bool detailed, showTotal;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +70,7 @@ class PreparationCuttingOrderSummary extends StatelessWidget {
                 '${n(lanes)} ta rulon · ${n(width)} mm'
                 ' · ${lanes > 1 ? 'har biri ' : ''}$metresPerRoll',
                 style: theme.textTheme.labelMedium),
-          if (lanes > 1) ...[
+          if (showTotal && lanes > 1) ...[
             if (detailed) const SizedBox(height: 4),
             Text(
               detailed

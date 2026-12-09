@@ -4,7 +4,6 @@ import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/core/widgets/display/app_info_row.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_action_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_sheet.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/production_sequence_row.dart';
@@ -111,7 +110,14 @@ void main() {
             'metres': 10000,
           },
         ],
-        'variants': [],
+        'variants': [
+          {
+            'order_id': 'zakaz-55',
+            'lanes': 1,
+            'width_mm': 1000,
+            'metres_per_lane': 3000,
+          },
+        ],
       },
     };
     final nextJob = <String, dynamic>{
@@ -215,34 +221,34 @@ void main() {
       final sheetBounds = tester.getRect(sheet);
       expect(setupCard.left - sheetBounds.left, closeTo(4, .01));
       expect(sheetBounds.right - setupCard.right, closeTo(4, .01));
+      expect(find.byType(WorkerOrderDetailCard), findsNWidgets(2));
       expect(find.byType(WorkerOrderDetailCloseButton), findsOneWidget);
+      expect(sheetText('Bichim sozlamalari'), findsOneWidget);
       expect(sheetText('Apparat og‘zini sozlash'), findsOneWidget);
       expect(sheetText('2\u202f500 mm'), findsOneWidget);
       expect(sheetText('Kadrlar eni 2\u202f490 mm + qo‘shimcha 10 mm'),
           findsOneWidget);
       expect(sheetText('2\u202f510 mm'), findsNothing);
-      expect(sheetText('055 · Buyurtma'), findsOneWidget);
-      expect(sheetText('056 · Ikkinchi buyurtma'), findsOneWidget);
-      expect(sheetText('Rulon soni'), findsNWidgets(2));
-      expect(sheetText('Rulon eni'), findsNWidgets(2));
-      expect(sheetText('Har bir rulon'), findsNWidgets(2));
-      expect(sheetText('2 ta'), findsOneWidget);
-      expect(sheetText('1\u202f000 mm'), findsOneWidget);
-      expect(sheetText('490 mm'), findsOneWidget);
-      expect(sheetText('10\u202f000 m'), findsNWidgets(3));
+      expect(sheetText('PE PR · 60 µm · 10\u202f000 m'), findsOneWidget);
+      expect(sheetText('Buyurtmalar (2)'), findsOneWidget);
+      expect(sheetText('2 ta rulon · 1\u202f000 mm · har biri 10\u202f000 m'),
+          findsOneWidget);
+      expect(sheetText('1 ta rulon · 490 mm · 10\u202f000 m'), findsOneWidget);
+      final switchBobbin = find.descendant(
+        of: sheet,
+        matching: find.textContaining('7\u202f000 m da bobinani almashtiring'),
+      );
+      expect(switchBobbin.hitTestable(), findsOneWidget);
+      expect(sheetText('Jami metraj · 20\u202f000 m'), findsNothing);
+      await press('055 · Buyurtma');
       expect(sheetText('Jami metraj · 20\u202f000 m'), findsOneWidget);
-      expect(
-          find.byWidgetPredicate((widget) =>
-              widget is AppInfoRow &&
-              widget.label == 'Xomashyo turi' &&
-              widget.value == 'PE PR'),
-          findsOneWidget);
-      expect(
-          find.byWidgetPredicate((widget) =>
-              widget is AppInfoRow &&
-              widget.label == 'Qalinlik' &&
-              widget.value == '60 µm'),
-          findsOneWidget);
+      expect(sheetText('Jami metraj · 10\u202f000 m'), findsNothing);
+      await press('056 · Ikkinchi buyurtma');
+      expect(sheetText('Jami metraj · 10\u202f000 m'), findsOneWidget);
+      await press('055 · Buyurtma');
+      expect(sheetText('Jami metraj · 20\u202f000 m'), findsNothing);
+      expect(switchBobbin.hitTestable(), findsOneWidget);
+      await press('056 · Ikkinchi buyurtma');
       expect(sheetText('Shnek formulasi'), findsOneWidget);
       expect(sheetText('Shnek A · 60%'), findsNothing);
       await press('Asosiy');
@@ -274,6 +280,26 @@ void main() {
       expect(remainder, findsNothing);
       expect(action('Davom ettirish'), findsNothing);
 
+      await tester.binding.setSurfaceSize(const Size(390, 680));
+      await tester.pumpAndSettle();
+      final closeButton = find.byType(WorkerOrderDetailCloseButton);
+      final pinnedClose = tester.getCenter(closeButton);
+      final pinnedFinish = tester.getCenter(finish);
+      await press('Asosiy');
+      final formulaTitle = sheetText('Asosiy');
+      final body = find.descendant(of: sheet, matching: find.byType(ListView));
+      final formulaBeforeScroll = tester.getCenter(formulaTitle);
+      await tester.drag(body, const Offset(0, -260));
+      await tester.pumpAndSettle();
+      expect(
+          tester.getCenter(formulaTitle).dy, lessThan(formulaBeforeScroll.dy));
+      expect(tester.getCenter(closeButton), pinnedClose);
+      expect(tester.getCenter(finish), pinnedFinish);
+      expect(detach.hitTestable(), findsOneWidget);
+      expect(finish.hitTestable(), findsOneWidget);
+      await tester.binding.setSurfaceSize(const Size(430, 980));
+      await tester.pumpAndSettle();
+
       await closeSheet();
       await openActions(queueRow);
       expect(pause, findsOneWidget);
@@ -281,10 +307,13 @@ void main() {
       expect(detach, findsNothing);
       expect(finish, findsNothing);
       job['revision'] = (job['revision'] as int) + 1;
-      await press('Pauza');
+      await tester.tap(pause);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
       expect(commands, hasLength(1));
       expect(find.text('Bichim holati o‘zgardi. Amalni qayta tanlang.'),
           findsOneWidget);
+      await tester.pumpAndSettle();
       await openActions(queueRow);
       await press('Pauza');
       expect(commands.last['action'], 'pause');

@@ -264,50 +264,18 @@ class _PreparationCuttingJobSheetState
                       ),
               ),
               const SizedBox(height: 8),
-            ] else
-              _CuttingWorkerSheetHeader(
-                title: 'Rulon #${_job.id}',
-                subtitle: preparationCuttingStatus(_job),
-              ),
+            ],
             _CuttingJobSetupCard(plan: plan, readOnly: widget.readOnly),
             gap,
-            if (formula != null) ...[
-              _CuttingJobFormulaCard(
-                formula: formula,
-                readOnly: widget.readOnly,
+            if (widget.readOnly && formula != null) ...[
+              _CuttingDetailCard(
+                readOnly: true,
+                padding: EdgeInsets.zero,
+                child: _CuttingJobFormulaTile(formula: formula),
               ),
               gap,
             ],
-            _CuttingDetailCard(
-              readOnly: widget.readOnly,
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Buyurtmalar', style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    for (final (index, order) in plan.orders.indexed) ...[
-                      if (index > 0) const Divider(height: 12),
-                      PreparationCuttingOrderSummary(
-                          label: order.label,
-                          lanes: order.lanes,
-                          width: order.width,
-                          metres: order.metres,
-                          detailed: true),
-                    ],
-                    if (plan.variants.isNotEmpty) ...[
-                      const Divider(height: 16),
-                      Text('Variantlar', style: theme.textTheme.titleSmall),
-                    ],
-                    for (final (index, variant) in plan.variants.indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(variant.orderId == null
-                            ? '${_variantLabel(plan, index)} · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
-                            : '${_variantLabel(plan, index)} · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
-                                ' · ${n(plan.parentMetres - variant.metresPerLane)} m da bobinani almashtiring'),
-                      ),
-                  ]),
-            ),
+            _CuttingJobOrdersCard(plan: plan, readOnly: widget.readOnly),
             gap,
             if (completion != null) ...[
               const SizedBox(height: 12),
@@ -324,48 +292,15 @@ class _PreparationCuttingJobSheetState
                   _cuttingRollRow(plan, roll),
                 const SizedBox(height: 8),
               ],
-              if (formula == null)
+              if (formula == null && widget.readOnly)
                 const Text('Shnek formulasi biriktirilmagan.')
-              else if (!widget.readOnly &&
+              else if (formula != null &&
+                  !widget.readOnly &&
                   _job.status == 'pending' &&
                   !widget.canStart)
                 const Text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
               if (_job.reportedRemainder > 0)
                 Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
-              if (!widget.readOnly &&
-                  (canUseFirst || canFinish || _error != null))
-                WorkerOrderDetailCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_error case final error?) ...[
-                        Text(error,
-                            style: TextStyle(color: theme.colorScheme.error)),
-                        if (_pendingCommand != null)
-                          TextButton(
-                            onPressed: _busy ? null : () => _run(),
-                            child: const Text('Qayta tekshirish'),
-                          ),
-                        const SizedBox(height: 10),
-                      ],
-                      if (canUseFirst || canFinish)
-                        WorkerOrderActionRow(
-                          first: canUseFirst
-                              ? _actionButton(
-                                  firstAction!,
-                                  primary: !canFinish,
-                                )
-                              : null,
-                          second: canFinish
-                              ? _actionButton(
-                                  PreparationCuttingAction.complete,
-                                  primary: true,
-                                )
-                              : null,
-                        ),
-                    ],
-                  ),
-                ),
               if (!widget.readOnly && _job.status != 'pending' && !owner)
                 const Text('Bu bichimni boshqa ishchi boshlagan.'),
             ],
@@ -377,7 +312,67 @@ class _PreparationCuttingJobSheetState
               children: children,
             );
           }
-          return WorkerOrderDetailList(children: children);
+          return WorkerOrderDetailViewport(
+            builder: (context, controller) => SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _CuttingWorkerSheetHeader(
+                    title: 'Rulon #${_job.id}',
+                    subtitle: preparationCuttingStatus(_job),
+                  ),
+                  Expanded(
+                    child: ListView(
+                      controller: controller,
+                      padding: const EdgeInsets.only(bottom: 8),
+                      children: children,
+                    ),
+                  ),
+                  if (completion == null &&
+                      (canUseFirst || canFinish || _error != null)) ...[
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_error case final error?) ...[
+                            Text(error,
+                                style:
+                                    TextStyle(color: theme.colorScheme.error)),
+                            if (_pendingCommand != null)
+                              TextButton(
+                                onPressed: _busy ? null : () => _run(),
+                                child: const Text('Qayta tekshirish'),
+                              ),
+                            if (canUseFirst || canFinish)
+                              const SizedBox(height: 8),
+                          ],
+                          if (canUseFirst || canFinish)
+                            WorkerOrderActionRow(
+                              first: canUseFirst
+                                  ? _actionButton(
+                                      firstAction!,
+                                      primary: !canFinish,
+                                    )
+                                  : null,
+                              second: canFinish
+                                  ? _actionButton(
+                                      PreparationCuttingAction.complete,
+                                      primary: true,
+                                    )
+                                  : null,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
         },
       );
 }
@@ -447,12 +442,20 @@ class _CuttingJobSetupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final n = preparationCuttingNumber;
+    final formula = plan.formula;
     return _CuttingDetailCard(
       readOnly: readOnly,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Apparat og‘zini sozlash', style: theme.textTheme.titleSmall),
+          if (!readOnly) ...[
+            Text('Bichim sozlamalari', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+          ],
+          Text('Apparat og‘zini sozlash',
+              style: readOnly
+                  ? theme.textTheme.titleSmall
+                  : theme.textTheme.bodySmall),
           Text('${n(plan.width)} mm', style: theme.textTheme.headlineSmall),
           if (plan.extraWidth > 0)
             Text(
@@ -462,90 +465,28 @@ class _CuttingJobSetupCard extends StatelessWidget {
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           const Divider(height: 16),
-          AppInfoRow(
-              label: 'Xomashyo turi', value: plan.material, labelWidth: 132),
-          AppInfoRow(
-              label: 'Qalinlik', value: '${plan.micron} µm', labelWidth: 132),
-          AppInfoRow(
-            label: 'Keng rulon metraji',
-            value: '${n(plan.parentMetres)} m',
-            labelWidth: 132,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CuttingJobFormulaCard extends StatelessWidget {
-  const _CuttingJobFormulaCard({required this.formula, required this.readOnly});
-
-  final PreparationCuttingFormula formula;
-  final bool readOnly;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return _CuttingDetailCard(
-      readOnly: readOnly,
-      padding: EdgeInsets.zero,
-      child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
-        tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-        leading: const Icon(Icons.functions_rounded),
-        title: Text(formula.name, style: text.titleSmall),
-        subtitle: Text('Shnek formulasi', style: text.bodySmall),
-        children: [
-          if (formula.code.isNotEmpty)
-            Text('Formula kodi: ${formula.code}', style: text.bodySmall),
-          if (formula.additives.isNotEmpty) ...[
-            const Divider(height: 16),
-            Text('Umumiy qo‘shimchalar', style: text.titleSmall),
-            Text('Butun tayyor aralashmadan', style: text.bodySmall),
-            for (final line in formula.additives)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '${line.name.isEmpty ? line.itemCode : line.name}'
-                  ' · ${preparationDisplay(line.percent)}%',
-                  style: text.bodyMedium,
-                ),
-              ),
-          ],
-          for (final screw in formula.screws) ...[
-            const Divider(height: 16),
-            Text(
-              [
-                'Shnek ${screw.name}',
-                if (screw.sharePercent case final share?)
-                  '${preparationDisplay(share)}%',
-              ].join(' · '),
-              style: text.titleSmall,
+          if (readOnly) ...[
+            AppInfoRow(
+                label: 'Xomashyo turi', value: plan.material, labelWidth: 132),
+            AppInfoRow(
+                label: 'Qalinlik', value: '${plan.micron} µm', labelWidth: 132),
+            AppInfoRow(
+              label: 'Keng rulon metraji',
+              value: '${n(plan.parentMetres)} m',
+              labelWidth: 132,
             ),
-            for (final (index, line) in screw.lines.indexed) ...[
-              if (screw.lines.any((item) => item.additive) &&
-                  (index == 0 ||
-                      line.additive != screw.lines[index - 1].additive))
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    line.additive
-                        ? 'Qo‘shimcha · shnek aralashmasidan'
-                        : 'Asosiy seriyo nisbati',
-                    style: text.labelLarge,
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '${line.name.isEmpty ? line.itemCode : line.name}'
-                  ' · ${preparationDisplay(line.percent)}%',
-                  style: text.bodyMedium,
-                ),
-              ),
+          ] else ...[
+            Text(
+              '${plan.material} · ${plan.micron} µm · ${n(plan.parentMetres)} m',
+              style: theme.textTheme.labelLarge,
+            ),
+            if (formula != null) ...[
+              const Divider(height: 16),
+              _CuttingJobFormulaTile(
+                  formula: formula, padding: EdgeInsets.zero),
+            ] else ...[
+              const SizedBox(height: 8),
+              const Text('Shnek formulasi biriktirilmagan.'),
             ],
           ],
         ],
@@ -554,9 +495,168 @@ class _CuttingJobFormulaCard extends StatelessWidget {
   }
 }
 
-String _variantLabel(PreparationCuttingPlan plan, int index) {
+class _CuttingJobFormulaTile extends StatelessWidget {
+  const _CuttingJobFormulaTile({
+    required this.formula,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14),
+  });
+
+  final PreparationCuttingFormula formula;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return ExpansionTile(
+      key: const PageStorageKey('preparation-cutting-formula'),
+      shape: const Border(),
+      collapsedShape: const Border(),
+      tilePadding: padding,
+      childrenPadding: padding.add(const EdgeInsets.only(bottom: 14)),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      leading: const Icon(Icons.functions_rounded),
+      title: Text(formula.name, style: text.titleSmall),
+      subtitle: Text('Shnek formulasi', style: text.bodySmall),
+      children: [
+        if (formula.code.isNotEmpty)
+          Text('Formula kodi: ${formula.code}', style: text.bodySmall),
+        if (formula.additives.isNotEmpty) ...[
+          const Divider(height: 16),
+          Text('Umumiy qo‘shimchalar', style: text.titleSmall),
+          Text('Butun tayyor aralashmadan', style: text.bodySmall),
+          for (final line in formula.additives)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${line.name.isEmpty ? line.itemCode : line.name}'
+                ' · ${preparationDisplay(line.percent)}%',
+                style: text.bodyMedium,
+              ),
+            ),
+        ],
+        for (final screw in formula.screws) ...[
+          const Divider(height: 16),
+          Text(
+            [
+              'Shnek ${screw.name}',
+              if (screw.sharePercent case final share?)
+                '${preparationDisplay(share)}%',
+            ].join(' · '),
+            style: text.titleSmall,
+          ),
+          for (final (index, line) in screw.lines.indexed) ...[
+            if (screw.lines.any((item) => item.additive) &&
+                (index == 0 ||
+                    line.additive != screw.lines[index - 1].additive))
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  line.additive
+                      ? 'Qo‘shimcha · shnek aralashmasidan'
+                      : 'Asosiy seriyo nisbati',
+                  style: text.labelLarge,
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${line.name.isEmpty ? line.itemCode : line.name}'
+                ' · ${preparationDisplay(line.percent)}%',
+                style: text.bodyMedium,
+              ),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _CuttingJobOrdersCard extends StatelessWidget {
+  const _CuttingJobOrdersCard({required this.plan, required this.readOnly});
+
+  final PreparationCuttingPlan plan;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final n = preparationCuttingNumber;
+    final standaloneVariants = plan.variants.indexed
+        .where((entry) => readOnly || entry.$2.orderId == null);
+    return _CuttingDetailCard(
+      readOnly: readOnly,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            readOnly ? 'Buyurtmalar' : 'Buyurtmalar (${plan.orders.length})',
+            style: text.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          for (final (index, order) in plan.orders.indexed) ...[
+            if (index > 0) const Divider(height: 12),
+            if (readOnly)
+              PreparationCuttingOrderSummary(
+                label: order.label,
+                lanes: order.lanes,
+                width: order.width,
+                metres: order.metres,
+                detailed: true,
+              )
+            else ...[
+              ExpansionTile(
+                key: PageStorageKey(order.id),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 4),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                title: PreparationCuttingOrderSummary(
+                  label: order.label,
+                  lanes: order.lanes,
+                  width: order.width,
+                  metres: order.metres,
+                  showTotal: false,
+                ),
+                children: [
+                  Text('Jami metraj · ${n(order.metres)} m',
+                      style: text.bodySmall),
+                ],
+              ),
+              for (final (variantIndex, variant) in plan.variants.indexed)
+                if (variant.orderId == order.id)
+                  _variantRow(variantIndex, showOrder: false),
+            ],
+          ],
+          if (standaloneVariants.isNotEmpty) ...[
+            const Divider(height: 16),
+            Text('Variantlar', style: text.titleSmall),
+            for (final (index, _) in standaloneVariants) _variantRow(index),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _variantRow(int index, {bool showOrder = true}) {
+    final variant = plan.variants[index];
+    final n = preparationCuttingNumber;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        '${_variantLabel(plan, index, showOrder: showOrder)}'
+        ' · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
+        '${variant.orderId == null ? '' : ' · ${n(plan.parentMetres - variant.metresPerLane)} m da bobinani almashtiring'}',
+      ),
+    );
+  }
+}
+
+String _variantLabel(PreparationCuttingPlan plan, int index,
+    {bool showOrder = true}) {
   final variant = plan.variants[index];
-  final label = variant.orderId == null
+  final label = !showOrder || variant.orderId == null
       ? ''
       : ' · ${plan.orders.firstWhere((order) => order.id == variant.orderId).label}';
   return 'Variant ${index + 1}$label · ${preparationCuttingNumber(variant.width)} mm';
