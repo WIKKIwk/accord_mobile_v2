@@ -349,9 +349,9 @@ void main() {
       await press('Yechishni saqlash');
       expect(find.text('Kamida 0.1 kg kiriting'), findsOneWidget);
       expect(commands.last['action'], 'pause');
-      await tester.enterText(rollWidth, '2485');
-      await tester.enterText(rollMetres, '750');
-      await tester.enterText(rollKg, '23,4');
+      await tester.enterText(rollWidth, '2485mm');
+      await tester.enterText(rollMetres, '750m');
+      await tester.enterText(rollKg, '23,4kg');
       await press('Yechishni saqlash');
       expect(commands.last['action'], 'detach_roll');
       expect(commands.last['rolls'], [
@@ -371,7 +371,7 @@ void main() {
       expect(remainder, findsOneWidget);
       await press('Astatka topshirish');
       await tester.enterText(
-          find.widgetWithText(TextFormField, 'Astatka'), '120');
+          find.widgetWithText(TextFormField, 'Astatka'), '120m');
       await press('Topshirish');
       await press('Tugatish');
       expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
@@ -392,7 +392,7 @@ void main() {
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Rulon metraji'), '9150');
       await tester.enterText(
-          find.widgetWithText(TextFormField, 'Sof og‘irlik'), '90.5');
+          find.widgetWithText(TextFormField, 'Sof og‘irlik'), '90.5kg');
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Yakuniy astatka'), '0');
       await press('Tugatish');

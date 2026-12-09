@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
@@ -775,6 +776,8 @@ class _CuttingReportSheet extends StatefulWidget {
 }
 
 class _CuttingReportSheetState extends State<_CuttingReportSheet> {
+  static final _quantityInput =
+      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'));
   final _form = GlobalKey<FormState>();
   final _remainder = TextEditingController();
   final _note = TextEditingController();
@@ -855,6 +858,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         TextFormField(
           controller: _roll.width,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [_quantityInput],
           decoration: const InputDecoration(
               labelText: 'Keng rulon eni', suffixText: 'mm'),
           validator: (value) {
@@ -868,6 +872,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         TextFormField(
           controller: _roll.metres,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [_quantityInput],
           decoration: const InputDecoration(
               labelText: 'Rulon metraji', suffixText: 'm'),
           validator: (value) {
@@ -881,6 +886,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         TextFormField(
           controller: _roll.kg,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [_quantityInput],
           decoration: const InputDecoration(
               labelText: 'Sof og‘irlik', suffixText: 'kg'),
           validator: (value) {
@@ -900,6 +906,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         TextFormField(
           controller: _remainder,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [_quantityInput],
           decoration: InputDecoration(
             labelText: _isComplete ? 'Yakuniy astatka' : 'Astatka',
             suffixText: 'm',
