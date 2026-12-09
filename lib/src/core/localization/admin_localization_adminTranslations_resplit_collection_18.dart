@@ -193,6 +193,42 @@ const _admin_localization_adminTranslations_resplitPart18 = {
     'ru': 'Увеличить изображение товара',
     'ur': 'مصنوعات کی تصویر بڑی کریں',
   },
+  'admin.detail.item_cover_replace': {
+    'uz': 'Rasmni almashtirish',
+    'en': 'Replace image',
+    'ru': 'Заменить изображение',
+    'ur': 'تصویر بدلیں',
+  },
+  'admin.detail.item_cover_size': {
+    'uz': 'Hajmi 6 MB dan oshmaydigan rasm tanlang.',
+    'en': 'Choose an image no larger than 6 MB.',
+    'ru': 'Выберите изображение размером до 6 МБ.',
+    'ur': '6 ایم بی تک کی تصویر منتخب کریں۔',
+  },
+  'admin.detail.item_cover_invalid': {
+    'uz': 'JPEG, PNG yoki WebP formatidagi rasm tanlang.',
+    'en': 'Choose a valid JPEG, PNG, or WebP image.',
+    'ru': 'Выберите корректное изображение JPEG, PNG или WebP.',
+    'ur': 'درست JPEG، PNG یا WebP تصویر منتخب کریں۔',
+  },
+  'admin.detail.item_cover_saved': {
+    'uz': 'Mahsulot rasmi yangilandi',
+    'en': 'Product image updated',
+    'ru': 'Изображение товара обновлено',
+    'ur': 'مصنوعات کی تصویر اپ ڈیٹ ہو گئی',
+  },
+  'admin.detail.item_cover_changed': {
+    'uz': 'Rasm boshqa joyda yangilangan. Yangi rasmni tekshirib, qayta urinib ko‘ring.',
+    'en': 'The image was updated elsewhere. Check the new image and try again.',
+    'ru': 'Изображение уже обновили. Проверьте его и попробуйте ещё раз.',
+    'ur': 'تصویر کہیں اور اپ ڈیٹ ہو چکی ہے۔ نئی تصویر دیکھ کر دوبارہ کوشش کریں۔',
+  },
+  'admin.detail.item_cover_failed': {
+    'uz': 'Rasmni saqlab bo‘lmadi',
+    'en': 'Could not save the image',
+    'ru': 'Не удалось сохранить изображение',
+    'ur': 'تصویر محفوظ نہیں ہو سکی',
+  },
   'admin.detail.edit_name_code': {
     'uz': 'Nom va codeni tahrirlash',
     'en': 'Edit name and code',

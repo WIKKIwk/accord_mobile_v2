@@ -153,12 +153,16 @@ class _ComboItemDetailViewState extends State<_ComboItemDetailView> {
   }
 }
 
-enum _ItemDetailAction { rename, customers, group, delete }
+enum _ItemDetailAction { rename, coverImage, customers, group, delete }
 
 class _ItemDetailActionsSheet extends StatelessWidget {
-  const _ItemDetailActionsSheet({required this.isCombo});
+  const _ItemDetailActionsSheet({
+    required this.isCombo,
+    this.canReplaceCover = false,
+  });
 
   final bool isCombo;
+  final bool canReplaceCover;
 
   @override
   Widget build(BuildContext context) {
@@ -204,6 +208,14 @@ class _ItemDetailActionsSheet extends StatelessWidget {
                     ? 'calculate.combo_action_rename'
                     : 'detail.edit_name_code')),
               ),
+              if (canReplaceCover)
+                ListTile(
+                  key: const ValueKey('admin-finished-action-cover'),
+                  onTap: () =>
+                      Navigator.pop(context, _ItemDetailAction.coverImage),
+                  leading: const Icon(Icons.photo_outlined),
+                  title: Text(l10n.adminText('detail.item_cover_replace')),
+                ),
               ListTile(
                 key: ValueKey(isCombo
                     ? 'admin-combo-action-customers'

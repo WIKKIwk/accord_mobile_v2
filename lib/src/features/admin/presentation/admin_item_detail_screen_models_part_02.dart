@@ -9,6 +9,8 @@ class _AdminItemDetailScreenState extends State<AdminItemDetailScreen> {
   bool _deleting = false;
   bool _changed = false;
 
+  void _applyStateChange(VoidCallback update) => setState(update);
+
   @override
   void initState() {
     super.initState();
@@ -46,13 +48,18 @@ class _AdminItemDetailScreenState extends State<AdminItemDetailScreen> {
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => const _ItemDetailActionsSheet(isCombo: false),
+      builder: (_) => _ItemDetailActionsSheet(
+        isCombo: false,
+        canReplaceCover: _canReplaceCover,
+      ),
     );
     if (!mounted || scope != currentSessionReadScope() ||
         _itemCode != detail.code) return;
     switch (action) {
       case _ItemDetailAction.rename:
         await _edit(detail);
+      case _ItemDetailAction.coverImage:
+        await _replaceCover(detail);
       case _ItemDetailAction.customers:
         await _manageCustomers(detail);
       case _ItemDetailAction.group:

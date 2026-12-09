@@ -18,6 +18,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -49,6 +50,87 @@ void main() {
 
   registerFinishedImageTest(useCover: false);
   registerFinishedImageTest(useCover: true);
+
+  testWidgets('cover replacement saves only after confirmation',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final asset =
+        await rootBundle.load('assets/branding/accord_pdf_wordmark.png');
+    final bytes =
+        asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes);
+    final uploads = <http.Request>[];
+    final actions = find.byKey(const ValueKey('admin-finished-item-actions'));
+    final replace = find.byKey(const ValueKey('admin-finished-action-cover'));
+    final confirm = find.byKey(const ValueKey('admin-item-cover-confirm'));
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AdminItemDetailScreen(
+          itemCode: 'ITEM-FG',
+          pickCoverImage: () async => XFile.fromData(bytes),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      Future<void> openPreview() async {
+        await tester.tap(actions);
+        await tester.pumpAndSettle();
+        await tester.tap(replace);
+        await tester.pumpAndSettle();
+        expect(confirm, findsOneWidget);
+        expect(uploads, isEmpty);
+      }
+
+      await openPreview();
+      await tester.tap(find.text('Bekor qilish'));
+      await tester.pumpAndSettle();
+      expect(uploads, isEmpty);
+      await openPreview();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      final upload = uploads.single;
+      expect(upload.url.queryParameters, {
+        'code': 'ITEM-FG',
+        'expected_image_id': 'old-cover',
+      });
+      expect(upload.bodyBytes, bytes);
+      final photo = find.byKey(const ValueKey('admin-finished-item-image'));
+      final fade = tester.widget<ImageFade>(
+        find.descendant(of: photo, matching: find.byType(ImageFade)),
+      );
+      expect((fade.image as OrderImageProvider).url,
+          contains('image_id=new-cover'));
+    },
+        () => MockClient((request) async {
+              if (request.method == 'PUT' &&
+                  request.url.path.endsWith('/items/image')) {
+                uploads.add(request);
+                return http.Response(
+                  '{"cover_image_id":"new-cover","updated_at_unix":1720000060}',
+                  200,
+                );
+              }
+              if (request.url.path.endsWith('/items/detail')) {
+                return http.Response(
+                  '{"code":"ITEM-FG","name":"Product","is_finished_goods":true,'
+                  '"item_group":"Tayyor mahsulot","cover_image_id":"old-cover"}',
+                  200,
+                );
+              }
+              return http.Response.bytes(bytes, 200,
+                  headers: {'content-type': 'image/png'});
+            }));
+  });
 
   testWidgets('finished item list loads visible thumbnails and keeps selection',
       (tester) async {

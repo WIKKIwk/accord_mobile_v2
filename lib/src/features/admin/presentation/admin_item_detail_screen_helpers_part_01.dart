@@ -41,6 +41,7 @@ class AdminItemDetailScreen extends StatefulWidget {
     this.loadCustomers,
     this.updateItemCustomer,
     this.deleteItem,
+    this.pickCoverImage,
   });
 
   final String itemCode;
@@ -51,6 +52,7 @@ class AdminItemDetailScreen extends StatefulWidget {
   final AdminCustomersLoader? loadCustomers;
   final AdminItemCustomerUpdater? updateItemCustomer;
   final AdminItemDeleter? deleteItem;
+  final Future<XFile?> Function()? pickCoverImage;
 
   @override
   State<AdminItemDetailScreen> createState() => _AdminItemDetailScreenState();

@@ -2,6 +2,47 @@
 part of '../mobile_api.dart';
 
 extension MobileApiAdminItemsAstPart05 on MobileApi {
+  Future<({String imageId, int updatedAtUnix})> adminReplaceItemCover({
+    required String itemCode,
+    required String expectedImageId,
+    required List<int> bytes,
+  }) async {
+    final scope = currentSessionReadScope();
+    if (await TestModeController.instance.isEnabled()) {
+      throw const MobileApiException(
+        code: 'item_cover_unsupported',
+        message: 'Item cover updates are unavailable in test mode',
+      );
+    }
+    final response = await _sendAuthorized(() {
+      if (scope != currentSessionReadScope()) {
+        throw const MobileApiException(
+          code: 'session_changed',
+          message: 'Account changed before saving the item cover',
+        );
+      }
+      return _put(
+        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/items/image').replace(
+          queryParameters: {
+            'code': itemCode.trim(),
+            'expected_image_id': expectedImageId.trim(),
+          },
+        ),
+        headers: _headers(requireToken())
+          ..['Content-Type'] = 'application/octet-stream',
+        body: bytes,
+      );
+    });
+    if (response.statusCode != 200) {
+      throw _adminItemDetailException(response);
+    }
+    final payload = jsonDecode(response.body) as Map<String, dynamic>;
+    return (
+      imageId: payload['cover_image_id'] as String,
+      updatedAtUnix: (payload['updated_at_unix'] as num).toInt(),
+    );
+  }
+
   Future<AdminItemDetail> adminUpdateItem({
     required String originalCode,
     required String code,
