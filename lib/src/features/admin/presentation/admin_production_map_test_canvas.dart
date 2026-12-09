@@ -144,6 +144,7 @@ class _ProductionMapCanvasState extends State<_ProductionMapCanvas> {
                                           node,
                                           widget.edges,
                                           widget.lockedNodeIds,
+                                          nodes: widget.nodes,
                                         )
                                     ? null
                                     : () => widget.onNodeDelete(node),
