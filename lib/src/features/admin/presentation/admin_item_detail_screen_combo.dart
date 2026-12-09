@@ -246,16 +246,23 @@ class _ItemDetailActionsSheet extends StatelessWidget {
 }
 
 class _ItemDetailImage extends StatelessWidget {
-  const _ItemDetailImage({super.key, required this.imageUrl});
+  const _ItemDetailImage({
+    super.key,
+    required this.imageUrl,
+    required this.displayName,
+    required this.heroTag,
+  });
 
   final String imageUrl;
+  final String displayName;
+  final String heroTag;
 
   @override
   Widget build(BuildContext context) {
     final placeholder = ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
     );
-    return SizedBox.square(
+    final thumbnail = SizedBox.square(
       dimension: 56,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
@@ -270,6 +277,18 @@ class _ItemDetailImage extends StatelessWidget {
                 errorBuilder: (_, __) => placeholder,
               ),
       ),
+    );
+    if (imageUrl.isEmpty) return thumbnail;
+    return ProfileAvatarPreview(
+      displayName: displayName,
+      avatarImage: OrderImageProvider(imageUrl),
+      semanticLabel: context.l10n.adminText('detail.view_item_image'),
+      heroTag: heroTag,
+      previewOnLongPress: true,
+      previewFit: BoxFit.contain,
+      previewMaxScale: 64,
+      previewFullScreen: true,
+      child: thumbnail,
     );
   }
 }

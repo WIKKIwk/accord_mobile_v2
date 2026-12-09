@@ -11,6 +11,7 @@ import 'package:accord_mobile_v2/src/core/widgets/display/order_image_provider.d
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_item_create_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_item_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -133,9 +134,9 @@ void main() {
               if (uri.path.endsWith('/items/image/view')) {
                 return http.Response.bytes(photo.buffer.asUint8List(), 200);
               }
-      if (uri.path.endsWith('/admin/items/uoms')) {
-        return http.Response('["Kg"]', 200);
-      }
+              if (uri.path.endsWith('/admin/items/uoms')) {
+                return http.Response('["Kg"]', 200);
+              }
               if (uri.path.endsWith('/admin/items')) {
                 expect(uri.queryParameters['include_images'], 'true');
                 return http.Response(
@@ -158,13 +159,14 @@ void main() {
 
 void registerFinishedImageTest({required bool useCover}) {
   testWidgets(
-      'finished item requests its ${useCover ? 'cover' : 'legacy order'} image',
+      'finished item can enlarge its ${useCover ? 'cover' : 'legacy order'} image',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final image =
         await rootBundle.load('assets/branding/accord_pdf_wordmark.png');
     final requests = <Uri>[];
+    final fullImageRequested = Completer<void>();
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData(useMaterial3: true),
@@ -236,6 +238,27 @@ void registerFinishedImageTest({required bool useCover}) {
           useCover
               ? '/v1/mobile/admin/items/image/view'
               : '/v1/mobile/admin/production-maps/order-image/view');
+
+      await tester.longPress(photo);
+      await tester.pumpAndSettle();
+      final viewer = tester.widget<OrderImageViewer>(
+        find.byType(OrderImageViewer),
+      );
+      final fullImage = viewer.image as OrderImageProvider;
+      final fullUri = uri.replace(
+        queryParameters: Map.of(uri.queryParameters)..remove('variant'),
+      );
+      expect(fullImage.url, fullUri.toString());
+      await tester.runAsync(
+        () => fullImageRequested.future.timeout(const Duration(seconds: 5)),
+      );
+      expect(images, hasLength(2));
+      expect(images.last.toString(), fullImage.url);
+      await tester.tap(find.byKey(const ValueKey('order-image-close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(OrderImageViewer), findsNothing);
+      expect(photo, findsOneWidget);
+
       await tester.binding.setSurfaceSize(const Size(320, 640));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -261,6 +284,10 @@ void registerFinishedImageTest({required bool useCover}) {
               if (request.url.path.endsWith('/admin/items/image/view') ||
                   request.url.path
                       .endsWith('/admin/production-maps/order-image/view')) {
+                if (!request.url.queryParameters.containsKey('variant') &&
+                    !fullImageRequested.isCompleted) {
+                  fullImageRequested.complete();
+                }
                 return http.Response.bytes(
                   image.buffer
                       .asUint8List(image.offsetInBytes, image.lengthInBytes),

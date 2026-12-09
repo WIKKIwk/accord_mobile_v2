@@ -27,6 +27,7 @@ class _ItemDetailHeader extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final displayName = detail.name.trim().isEmpty ? detail.code : detail.name;
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
@@ -48,6 +49,8 @@ class _ItemDetailHeader extends StatelessWidget {
                         ? 'admin-combo-item-image'
                         : 'admin-finished-item-image'),
                     imageUrl: detail.isCombo ? comboImageUrl : finishedImageUrl,
+                    displayName: displayName,
+                    heroTag: 'admin-item-detail-image-${detail.code}',
                   )
                 else
                   Container(
@@ -68,7 +71,7 @@ class _ItemDetailHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        detail.name.trim().isEmpty ? detail.code : detail.name,
+                        displayName,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),

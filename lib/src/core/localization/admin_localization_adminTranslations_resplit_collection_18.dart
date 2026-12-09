@@ -187,6 +187,12 @@ const _admin_localization_adminTranslations_resplitPart18 = {
     'en': 'Finished product',
     'ru': 'Готовый товар',
   },
+  'admin.detail.view_item_image': {
+    'uz': 'Mahsulot rasmini kattalashtirish',
+    'en': 'Enlarge product image',
+    'ru': 'Увеличить изображение товара',
+    'ur': 'مصنوعات کی تصویر بڑی کریں',
+  },
   'admin.detail.edit_name_code': {
     'uz': 'Nom va codeni tahrirlash',
     'en': 'Edit name and code',

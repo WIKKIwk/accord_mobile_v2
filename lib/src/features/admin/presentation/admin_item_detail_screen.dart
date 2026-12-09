@@ -11,6 +11,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
+import '../../shared/presentation/widgets/profile_avatar_preview.dart';
 import 'widgets/admin_dock.dart';
 import 'package:flutter/material.dart';
 
