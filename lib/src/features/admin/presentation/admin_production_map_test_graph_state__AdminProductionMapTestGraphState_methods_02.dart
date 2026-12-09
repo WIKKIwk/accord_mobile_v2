@@ -198,6 +198,7 @@ extension __AdminProductionMapTestGraphStateAstPart02
   }
 
   Future<void> _editNode(int index) async {
+    if (index >= 0 && index < nodes.length && nodes[index].flexoLak) return;
     if (index < 0) {
       return;
     }
@@ -368,7 +369,9 @@ extension __AdminProductionMapTestGraphStateAstPart02
     }
     final groupActions = [
       for (final group in canonicalApparatusGroups(_apparatusCatalog))
-        if (group.isClassified && _apparatusGroupMatchesOrder(group))
+        if (group.isClassified &&
+            _apparatusGroupMatchesOrder(group) &&
+            (group.operation != 'print' || !nodes.any((node) => node.flexoLak)))
           AdminFabMenuAction(
             title: canonicalApparatusGroupLabel(group, context.l10n),
             icon: _apparatusGroupMenuIcon(group.operation),

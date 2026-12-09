@@ -1928,7 +1928,8 @@ class _AdminProductionMapOrdersScreenState
             ),
             orderLabel: _busyOrderDisplayLabel(targetOrder, context.l10n),
             usesRollJoining:
-                station.usesLaminationWorkflow || station.operation == 'cut',
+                station.usesLaminationWorkflow || station.operation == 'cut' ||
+                    productionMapUsesFlexoLak(targetOrder.map, station.id),
             busyOrderLabel: busyIsOther
                 ? _busyOrderDisplayLabel(currentOrder, context.l10n)
                 : '',
@@ -2272,6 +2273,7 @@ class _AdminProductionMapOrdersScreenState
       await _hydrateWorkerActions(apparatus, order);
       return;
     }
+    apparatus = productionMapWorkflowApparatus(order.map, apparatus)!;
     final scope = currentSessionReadScope();
     final operation = apparatus.operation.trim().toLowerCase();
     final isLaminatsiya = apparatus.usesLaminationWorkflow;
@@ -3094,7 +3096,7 @@ class _AdminProductionMapOrdersScreenState
         assignedApparatusOutputOnly: true,
         sourceApparatusId: entry.apparatusId,
         progressDriverUrlPicker: widget.progressDriverUrlPicker,
-        allowReactivation: entry.apparatus?.usesLaminationWorkflow == true ||
+        allowReactivation: productionMapWorkflowApparatus(entry.order.map, entry.apparatus)?.usesLaminationWorkflow == true ||
             entry.apparatus?.operation.trim() == 'cut',
         onReactivationAttempted: _reconcileReactivatedWork,
       ),

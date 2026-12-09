@@ -239,7 +239,7 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
         _historyReadScope != currentSessionReadScope()) {
       return;
     }
-    final apparatus = widget.apparatus;
+    final apparatus = productionMapWorkflowApparatus(widget.order.map, widget.apparatus);
     if (!widget.workerMode ||
         !widget.allowReactivation ||
         apparatus == null ||

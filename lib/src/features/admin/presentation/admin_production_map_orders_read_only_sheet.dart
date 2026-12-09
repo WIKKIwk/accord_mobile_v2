@@ -3942,7 +3942,7 @@ class _MaterialAssignmentsSnapshot {
 }
 
 class _ReadOnlyOrderDetailSheet extends StatefulWidget {
-  const _ReadOnlyOrderDetailSheet({
+  _ReadOnlyOrderDetailSheet({
     this.scopedWorkerDetail = false,
     required this.order,
     this.detailPending = false,
@@ -3953,7 +3953,7 @@ class _ReadOnlyOrderDetailSheet extends StatefulWidget {
     this.orderKg,
     this.preparationMaterialLayers = const [],
     this.customerName,
-    this.apparatus,
+    AdminApparatus? apparatus,
     this.canManageQueue = false,
     this.stageFreezeSupported = false,
     this.workerMode = false,
@@ -3991,7 +3991,7 @@ class _ReadOnlyOrderDetailSheet extends StatefulWidget {
     this.startRollRemovalOnOpen = false,
     this.startResumeOnOpen = false,
     this.busyOrderTitleLookup,
-  });
+  }) : apparatus = productionMapWorkflowApparatus(order.map, apparatus);
   final ProductionMapSaved order;
 
   /// A list summary may render the real UI but cannot start detail effects or

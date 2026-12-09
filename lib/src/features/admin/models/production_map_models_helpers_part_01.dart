@@ -167,6 +167,7 @@ class ProductionMapNode {
     required this.kind,
     required this.title,
     this.apparatusId = '',
+    this.flexoLak = false,
     this.formula,
     this.roleCode = '',
     this.itemCode = '',
@@ -188,6 +189,7 @@ class ProductionMapNode {
   final String kind;
   final String title;
   final String apparatusId;
+  final bool flexoLak;
   final ProductionFormula? formula;
   final String roleCode;
   final String itemCode;
@@ -209,6 +211,7 @@ class ProductionMapNode {
     String? kind,
     String? title,
     String? apparatusId,
+    bool? flexoLak,
     ProductionFormula? formula,
     String? roleCode,
     String? itemCode,
@@ -231,6 +234,7 @@ class ProductionMapNode {
       kind: kind ?? this.kind,
       title: title ?? this.title,
       apparatusId: apparatusId ?? this.apparatusId,
+      flexoLak: flexoLak ?? this.flexoLak,
       formula: formula ?? this.formula,
       roleCode: roleCode ?? this.roleCode,
       itemCode: itemCode ?? this.itemCode,
@@ -271,6 +275,7 @@ class ProductionMapNode {
       kind: kind,
       title: json['title'] as String? ?? '',
       apparatusId: apparatusId,
+      flexoLak: json['flexo_lak'] == true,
       formula: json['formula'] is Map<String, dynamic>
           ? ProductionFormula.fromJson(json['formula'] as Map<String, dynamic>)
           : null,
@@ -302,6 +307,7 @@ class ProductionMapNode {
       'kind': kind,
       'title': title,
       if (apparatusId.trim().isNotEmpty) 'apparatus_id': apparatusId.trim(),
+      if (flexoLak) 'flexo_lak': true,
       if (formula != null) 'formula': formula!.toJson(),
       if (roleCode.trim().isNotEmpty) 'role_code': roleCode.trim(),
       if (itemCode.trim().isNotEmpty) 'item_code': itemCode.trim(),

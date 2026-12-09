@@ -68,6 +68,52 @@ void _registerPrintMethodRoutingTests() {
     }
   }
 
+  testWidgets('Flexo lak appears directly after the selected Temir bosma',
+      (tester) async {
+    await TestModeController.instance.setEnabled(true);
+    await _usePhoneViewport(tester);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('uz'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: AdminProductionMapTestScreen(
+        orderContext: ProductionMapOrderContext(
+          orderName: 'Lak',
+          productName: 'Lak',
+          itemCode: 'LAK',
+          rollCount: 7,
+          widthMm: 650,
+          templateDraft: CalculateOrderTemplate.fromJson({
+            'status': 'rulon',
+            'production_options': {
+              'print_method': 'metal',
+              'cold_glue': false,
+              'flexo_lak': true,
+            },
+          }),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Flexo lak'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Element qo‘shish'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('admin-fab-menu-Bosma aparat')));
+    await tester.pumpAndSettle();
+    expect(find.text('Flexo pechat'), findsNothing);
+    await tester.tap(find.text('7 ta rangli bosma aparat'));
+    await tester.pumpAndSettle();
+    final print = find.text('7 ta rangli bosma aparat');
+    final lak = find.text('Flexo lak');
+    expect(lak, findsOneWidget);
+    expect(tester.getCenter(lak).dy, greaterThan(tester.getCenter(print).dy));
+  });
+
   testWidgets('rulon order rejects an inherited package stage on save',
       (tester) async {
     await TestModeController.instance.setEnabled(true);

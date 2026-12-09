@@ -6,21 +6,25 @@ class CalculateOrderProductionOptions {
     required this.printMethod,
     required this.coldGlue,
     this.diameterMm,
+    this.flexoLak = false,
   });
   final String printMethod;
   final bool coldGlue;
+  final bool flexoLak;
   final double? diameterMm;
 
   factory CalculateOrderProductionOptions.fromJson(Map<String, dynamic> json) =>
       CalculateOrderProductionOptions(
         printMethod: _calculateText(json['print_method']),
         coldGlue: json['cold_glue'] == true,
+        flexoLak: json['flexo_lak'] == true,
         diameterMm: _calculateOptionalNumber(json['diameter_mm']),
       );
 
   Map<String, dynamic> toJson() => {
         'print_method': printMethod,
         'cold_glue': coldGlue,
+        if (flexoLak) 'flexo_lak': true,
         if (diameterMm != null) 'diameter_mm': diameterMm,
       };
 }

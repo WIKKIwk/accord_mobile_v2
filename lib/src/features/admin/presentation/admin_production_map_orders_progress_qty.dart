@@ -199,6 +199,7 @@ Future<_ProgressQtyInput?> _showProgressQtyDialogForApparatus(
   Future<String?> Function(BuildContext)? progressDriverUrlPicker,
 }) {
   final apparatusId = apparatus?.id ?? '';
+  apparatus = productionMapWorkflowApparatus(order.map, apparatus);
   final operation = apparatus?.operation.trim() ?? '';
   return _showProgressQtyDialog(
     context,
@@ -894,7 +895,7 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
     }
     if (_isComplete && _integratedLaminationAstatka && !formValid) return;
     final printLeftoverRolls = _parseQty(_printLeftoverController.text);
-    final filmLeftoverRolls = _parseQty(_filmLeftoverController.text);
+    final filmLeftoverRolls = _isFlexoLak ? 0.0 : _parseQty(_filmLeftoverController.text);
     final rezkaBosmaWaste = _parseQty(_rezkaBosmaWasteController.text);
     final rezkaLaminationWaste =
         _parseQty(_rezkaLaminationWasteController.text);
@@ -978,7 +979,7 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
     final hasWaste = totalWaste != null &&
         totalWaste.isFinite &&
         (totalWaste > 0 ||
-            (_requiresRezkaTotalWasteOnlyReport && totalWaste == 0));
+            ((_requiresRezkaTotalWasteOnlyReport || _isFlexoLak) && totalWaste == 0));
     if (_isAstatkaReport) {
       if (!formValid) {
         _revealDescriptionField();
@@ -1064,7 +1065,7 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
         ? hasWaste && hasMeter && hasKg && hasBobina && returnedPaintValid
         : hasMeter && hasKg && hasBobina;
     final laminatsiyaMetricsReady = _requiresFullCompletionReport
-        ? (_integratedLaminationAstatka
+        ? ((_integratedLaminationAstatka || _isFlexoLak)
                 ? printLeftoverRolls != null &&
                     printLeftoverRolls.isFinite &&
                     printLeftoverRolls >= 0 &&
@@ -1518,6 +1519,8 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
       !_requiresRezkaTotalWasteOnlyReport;
   bool get _isWorkerHandoff => widget.workerHandoff;
   bool get _isAstatkaReport => widget.astatkaReport;
+  bool get _isFlexoLak => productionMapUsesFlexoLak(widget.order.map, widget.apparatus);
+
   bool get _integratedLaminationAstatka => widget.laminationAstatka != null;
   bool get _astatkaOutputRequired =>
       _isAstatkaReport && widget.laminationAstatka?.outputRequired == true;
@@ -1754,12 +1757,12 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
                             ),
                             requiredField: (_isWorkerHandoff ||
                                     _isAstatkaReport ||
-                                    _integratedLaminationAstatka)
+                                    _integratedLaminationAstatka || _isFlexoLak)
                                 ? true
                                 : null,
                             allowZero: _isWorkerHandoff ||
                                 _isAstatkaReport ||
-                                _integratedLaminationAstatka,
+                                _integratedLaminationAstatka || _isFlexoLak,
                           ),
                           const SizedBox(height: 10),
                         ],
@@ -1767,7 +1770,8 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
                                 _isWorkerHandoff ||
                                 _isAstatkaReport) &&
                             isLaminatsiya &&
-                            !_isRollRemoval) ...[
+                            !_isRollRemoval &&
+                            !_isFlexoLak) ...[
                           _qtyField(
                             controller: _filmLeftoverController,
                             suffix: 'kg',
@@ -1961,12 +1965,12 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
                             ),
                             requiredField: (_isWorkerHandoff ||
                                     _isAstatkaReport ||
-                                    _integratedLaminationAstatka)
+                                    _integratedLaminationAstatka || _isFlexoLak)
                                 ? true
                                 : null,
                             allowZero: _isWorkerHandoff ||
                                 _isAstatkaReport ||
-                                _integratedLaminationAstatka,
+                                _integratedLaminationAstatka || _isFlexoLak,
                           ),
                           const SizedBox(height: 10),
                         ],

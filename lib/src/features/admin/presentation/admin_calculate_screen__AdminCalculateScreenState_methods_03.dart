@@ -552,6 +552,22 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
         height: _calculateFieldHeight,
         onTap: _openPrintMethodPicker,
       ),
+      if (!_isFlexo)
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Flexo lak'),
+          value: _productionOptions?.flexoLak ?? false,
+          onChanged: widget.openedOrder != null
+              ? null
+              : (enabled) => _applyStateChange(() {
+                    _productionOptions = CalculateOrderProductionOptions(
+                      printMethod: 'metal',
+                      coldGlue: _productionOptions?.coldGlue ?? false,
+                      diameterMm: _productionOptions?.diameterMm,
+                      flexoLak: enabled,
+                    );
+                  }),
+        ),
       _ImageUploadInput(
         localPath: _imageLocalPath,
         imageUrl: _imageUrl,

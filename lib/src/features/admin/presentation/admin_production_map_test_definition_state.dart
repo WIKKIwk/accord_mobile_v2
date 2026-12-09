@@ -35,6 +35,7 @@ extension _AdminProductionMapTestDefinitionState
           );
           _apparatusCatalogLoading = false;
           _apparatusCatalogError = null;
+          _syncFlexoLak();
         });
       }
     } catch (error, stackTrace) {
@@ -130,6 +131,10 @@ extension _AdminProductionMapTestDefinitionState
         }
       }
       final definition = _currentMapDefinition(orderNumber: orderNumber);
+      if ((_templateDraft?.productionOptions?.flexoLak ?? false) &&
+          !definition.nodes.any((node) => node.flexoLak)) {
+        throw StateError('Flexo lak uchun Temir bosma va faol Flexo apparati kerak');
+      }
       _validateCanonicalApparatusReferences(definition);
       _validateRezkaFrames(definition);
       final draft = _templateDraft;

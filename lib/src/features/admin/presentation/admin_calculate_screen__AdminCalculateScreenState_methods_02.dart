@@ -472,6 +472,7 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
     _applyStateChange(() {
       _productionOptions = CalculateOrderProductionOptions(
         printMethod: picked == 'Flexo' ? 'flexo' : 'metal',
+        flexoLak: picked == 'Temir' && (_productionOptions?.flexoLak ?? false),
         coldGlue: _productionOptions?.coldGlue ?? false,
         diameterMm: _productionOptions?.diameterMm,
       );

@@ -276,6 +276,7 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
       _productionOptions = CalculateOrderProductionOptions(
         printMethod: template.effectivePrintMethod == 'flexo' ? 'flexo' : 'metal',
         coldGlue: template.productionOptions?.coldGlue ?? false,
+        flexoLak: template.productionOptions?.flexoLak ?? false,
         diameterMm: template.productionOptions?.diameterMm,
       );
       _imageId = template.imageId;

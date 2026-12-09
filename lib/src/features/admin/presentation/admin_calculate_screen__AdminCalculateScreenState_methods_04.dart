@@ -159,6 +159,7 @@ extension __AdminCalculateScreenStateAstPart04 on _AdminCalculateScreenState {
         _imageId.trim(),
         _color.text.trim(),
         (_productionOptions?.coldGlue ?? false).toString(),
+        (_productionOptions?.flexoLak ?? false).toString(),
         _productionOptions?.diameterMm?.toString() ?? '',
       ],
       jsonEncode(_activeProducts.map((p) => p.toJson()).toList()),

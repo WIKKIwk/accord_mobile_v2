@@ -3,6 +3,19 @@ import '../models/production_map_models.dart';
 import 'apparatus_queue_state.dart';
 import 'canonical_apparatus_groups.dart';
 
+bool productionMapUsesFlexoLak(ProductionMapDefinition map, String apparatusId) =>
+    map.nodes.any((node) => node.flexoLak && node.apparatusId == apparatusId);
+
+AdminApparatus? productionMapWorkflowApparatus(
+  ProductionMapDefinition map,
+  AdminApparatus? apparatus,
+) {
+  if (apparatus == null || !productionMapUsesFlexoLak(map, apparatus.id)) {
+    return apparatus;
+  }
+  return apparatus.copyWith(name: 'Flexo lak', operation: 'laminate');
+}
+
 const int laminationColdGlueMaxRollDiameterMm = 600;
 
 class LaminationColdGlueDiameterWarning {

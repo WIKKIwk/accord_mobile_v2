@@ -65,7 +65,8 @@ bool productionMapCanDeleteNode(
   List<ProductionMapEdge> edges,
   Set<String> lockedNodeIds,
 ) {
-  if (node.kind == 'start' ||
+  if (node.flexoLak ||
+      node.kind == 'start' ||
       node.kind == 'end' ||
       lockedNodeIds.contains(node.id.trim())) {
     return false;

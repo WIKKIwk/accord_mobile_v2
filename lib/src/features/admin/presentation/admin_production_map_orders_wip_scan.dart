@@ -416,9 +416,10 @@ extension _ReadOnlyWorkerWipScan on _ReadOnlyOrderDetailSheetState {
     final stationId = wip.status == 'in_use' && wip.usedBy.isNotEmpty
         ? wip.usedBy
         : preferred;
-    final station = widget.apparatusCatalog
-        .where((station) => station.id == stationId)
-        .firstOrNull;
+    final station = productionMapWorkflowApparatus(
+      targetMap.map,
+      widget.apparatusCatalog.where((item) => item.id == stationId).firstOrNull,
+    );
     var targetSnapshot = snapshot;
     if ((!sameOrder || stationId != openedStation) && station != null &&
         _isAssignedWatchApparatus(station, assignedApparatus: assigned)) {
