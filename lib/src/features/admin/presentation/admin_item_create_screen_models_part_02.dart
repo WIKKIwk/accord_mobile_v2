@@ -335,11 +335,67 @@ class _AdminItemsListTabState extends State<AdminItemsListTab>
     await _loadFirstPage(forceRefresh: true);
   }
 
+  Widget? _buildListNotice(BuildContext context) {
+    final l10n = context.l10n;
+    if (_initialLoading) {
+      return SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.48,
+        child: const Center(child: AppLoadingIndicator()),
+      );
+    }
+    if (_error != null && _items.isEmpty) {
+      return _ItemListNotice(
+        text: l10n.adminText('item.loading_failed'),
+        actionText: l10n.adminText('item.retry'),
+        onAction: () => _loadFirstPage(forceRefresh: true),
+      );
+    }
+    if (_items.isEmpty) {
+      return _ItemListNotice(text: l10n.adminText('item.empty'));
+    }
+    if (_loadingMore) {
+      return const Padding(
+        padding: EdgeInsets.all(14),
+        child: AppLoadingIndicator(size: 48, glyphSize: 28),
+      );
+    }
+    if (_error != null) {
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: OutlinedButton.icon(
+          onPressed: () => _loadFirstPage(forceRefresh: true),
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(l10n.adminText('item.load_more')),
+        ),
+      );
+    }
+    if (_hasMore) {
+      final theme = Theme.of(context);
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          l10n.adminText('item.scroll_load_more'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final bottomPadding = MediaQuery.paddingOf(context).bottom + 240;
     final scheme = Theme.of(context).colorScheme;
+    final items = _items;
+    final searchRows = widget.embeddedSearchInAppBar ? 0 : 1;
+    final notice = _buildListNotice(context);
+    final canOpenItem = (_canSelect && _selectedCodes.isNotEmpty) ||
+        widget.onItemTap != null ||
+        (AppSession.instance.profile?.role != UserRole.salesManager &&
+            AppSession.instance.canUseAdminComponents);
     return ColoredBox(
       color: AppTheme.shellStart(context),
       child: Column(
@@ -415,7 +471,7 @@ class _AdminItemsListTabState extends State<AdminItemsListTab>
           Expanded(
             child: RefreshIndicator.noSpinner(
               onRefresh: () => _loadFirstPage(forceRefresh: true),
-              child: ListView(
+              child: ListView.separated(
                 controller: _scrollController,
                 padding: EdgeInsets.fromLTRB(
                   4,
@@ -424,9 +480,17 @@ class _AdminItemsListTabState extends State<AdminItemsListTab>
                   bottomPadding,
                 ),
                 physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  if (!widget.embeddedSearchInAppBar) ...[
-                    SearchBar(
+                itemCount: searchRows + items.length + (notice == null ? 0 : 1),
+                separatorBuilder: (_, index) {
+                  if (index < searchRows) return const SizedBox(height: 12);
+                  if (index == searchRows + items.length - 1) {
+                    return const SizedBox.shrink();
+                  }
+                  return const SizedBox(height: M3SegmentedListGeometry.gap);
+                },
+                itemBuilder: (context, index) {
+                  if (index < searchRows) {
+                    return SearchBar(
                       controller: _searchController,
                       hintText: context.l10n.adminText('item.search'),
                       constraints: const BoxConstraints(minHeight: 58),
@@ -440,26 +504,25 @@ class _AdminItemsListTabState extends State<AdminItemsListTab>
                       ),
                       elevation: const WidgetStatePropertyAll<double>(0),
                       onChanged: _handleSearchChanged,
+                    );
+                  }
+                  final itemIndex = index - searchRows;
+                  if (itemIndex == items.length) return notice!;
+                  final item = items[itemIndex];
+                  return _AdminItemRow(
+                    key: ValueKey(item.code),
+                    slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                      itemIndex,
+                      items.length,
                     ),
-                    const SizedBox(height: 12),
-                  ],
-                  _AdminItemsListBody(
-                    items: _items,
-                    initialLoading: _initialLoading,
-                    loadingMore: _loadingMore,
-                    hasMore: _hasMore,
-                    error: _error,
-                    onRetry: () => _loadFirstPage(forceRefresh: true),
-                    selectedCodes: _selectedCodes,
-                    onItemSelect: _canSelect && !_moving ? _toggleItem : null,
-                    onItemTap: (_canSelect && _selectedCodes.isNotEmpty) ||
-                            widget.onItemTap != null ||
-                            (AppSession.instance.profile?.role != UserRole.salesManager &&
-                                AppSession.instance.canUseAdminComponents)
-                        ? _openItem
-                        : null,
-                  ),
-                ],
+                    item: item,
+                    selected: _selectedCodes.contains(item.code),
+                    selectionMode: _selectedCodes.isNotEmpty,
+                    onSelect:
+                        _canSelect && !_moving ? () => _toggleItem(item) : null,
+                    onTap: canOpenItem ? () => _openItem(item) : null,
+                  );
+                },
               ),
             ),
           ),
@@ -485,139 +548,9 @@ class _AdminItemsMemoryCache {
   final bool hasMore;
 }
 
-class _AdminItemsListBody extends StatelessWidget {
-  const _AdminItemsListBody({
-    required this.items,
-    required this.initialLoading,
-    required this.loadingMore,
-    required this.hasMore,
-    required this.error,
-    required this.onRetry,
-    required this.onItemTap,
-    required this.selectedCodes,
-    required this.onItemSelect,
-  });
-
-  final List<SupplierItem> items;
-  final bool initialLoading;
-  final bool loadingMore;
-  final bool hasMore;
-  final Object? error;
-  final VoidCallback onRetry;
-  final AdminItemTapHandler? onItemTap;
-  final Set<String> selectedCodes;
-  final ValueChanged<SupplierItem>? onItemSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    if (initialLoading) {
-      return SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.48,
-        child: const Center(child: AppLoadingIndicator()),
-      );
-    }
-    if (error != null && items.isEmpty) {
-      return _ItemListNotice(
-        text: context.l10n.adminText('item.loading_failed'),
-        actionText: context.l10n.adminText('item.retry'),
-        onAction: onRetry,
-      );
-    }
-    return _AdminItemsList(
-      items: items,
-      loadingMore: loadingMore,
-      hasMore: hasMore,
-      pageError: error,
-      onRetry: onRetry,
-      onItemTap: onItemTap,
-      selectedCodes: selectedCodes,
-      onItemSelect: onItemSelect,
-    );
-  }
-}
-
-class _AdminItemsList extends StatelessWidget {
-  const _AdminItemsList({
-    required this.items,
-    required this.loadingMore,
-    required this.hasMore,
-    required this.pageError,
-    required this.onRetry,
-    required this.onItemTap,
-    required this.selectedCodes,
-    required this.onItemSelect,
-  });
-
-  final List<SupplierItem> items;
-  final bool loadingMore;
-  final bool hasMore;
-  final Object? pageError;
-  final VoidCallback onRetry;
-  final AdminItemTapHandler? onItemTap;
-  final Set<String> selectedCodes;
-  final ValueChanged<SupplierItem>? onItemSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    if (items.isEmpty) {
-      return _ItemListNotice(
-        text: context.l10n.adminText('item.empty'),
-      );
-    }
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        M3SegmentSpacedColumn(
-          padding: EdgeInsets.zero,
-          children: [
-            for (var index = 0; index < items.length; index++)
-              _AdminItemRow(
-                slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                  index,
-                  items.length,
-                ),
-                item: items[index],
-                selected: selectedCodes.contains(items[index].code),
-                selectionMode: selectedCodes.isNotEmpty,
-                onSelect: onItemSelect == null
-                    ? null
-                    : () => onItemSelect!(items[index]),
-                onTap:
-                    onItemTap == null ? null : () => onItemTap!(items[index]),
-              ),
-          ],
-        ),
-        if (loadingMore)
-          const Padding(
-            padding: EdgeInsets.all(14),
-            child: AppLoadingIndicator(size: 48, glyphSize: 28),
-          )
-        else if (pageError != null)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: OutlinedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(context.l10n.adminText('item.load_more')),
-            ),
-          )
-        else if (hasMore)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(
-              context.l10n.adminText('item.scroll_load_more'),
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _AdminItemRow extends StatelessWidget {
   const _AdminItemRow({
+    super.key,
     required this.slot,
     required this.item,
     required this.selected,
@@ -635,8 +568,43 @@ class _AdminItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const rowHeight = 61.0;
     final scheme = Theme.of(context).colorScheme;
     final title = item.name.trim().isEmpty ? item.code : item.name;
+    final coverId = item.coverImageId.trim();
+    final hasCover = coverId.isNotEmpty;
+    final icon = SizedBox.square(
+      dimension: 30,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected ? scheme.primary : scheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          selected ? Icons.check_rounded : Icons.inventory_2_rounded,
+          size: 16,
+          color: selected ? scheme.onPrimary : scheme.onSecondaryContainer,
+        ),
+      ),
+    );
+    final leading = hasCover
+        ? SizedBox(
+            width: kAdminOrderCoverWidth,
+            height: rowHeight,
+            child: selected
+                ? Center(child: icon)
+                : AdminOrderCoverThumb(
+                    imageUrl: MobileApi.instance.adminItemCoverImageUrl(
+                      item.code,
+                      coverId,
+                    ),
+                    displayName: title,
+                    heroTag: 'admin-item-cover-${item.code}',
+                    enablePreview: false,
+                    placeholder: Center(child: icon),
+                  ),
+          )
+        : icon;
     final subtitle = <String>[
       if (item.code.trim().isNotEmpty) item.code.trim(),
       if (item.uom.trim().isNotEmpty) item.uom.trim(),
@@ -648,8 +616,10 @@ class _AdminItemRow extends StatelessWidget {
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       backgroundColor:
           selected ? scheme.secondaryContainer : scheme.surfaceContainerLowest,
-      fixedHeight: 61,
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
+      fixedHeight: rowHeight,
+      padding: hasCover
+          ? const EdgeInsetsDirectional.only(end: 10)
+          : const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
       value: '',
       onTap: onTap,
       onLongPress: onSelect,
@@ -662,21 +632,7 @@ class _AdminItemRow extends StatelessWidget {
           key: ValueKey('admin-item-select-${item.code}'),
           onTap: onSelect,
           borderRadius: BorderRadius.circular(8),
-          child: SizedBox.square(
-            dimension: 30,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: selected ? scheme.primary : scheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                selected ? Icons.check_rounded : Icons.inventory_2_rounded,
-                size: 16,
-                color:
-                    selected ? scheme.onPrimary : scheme.onSecondaryContainer,
-              ),
-            ),
-          ),
+          child: leading,
         ),
       ),
       title: title,

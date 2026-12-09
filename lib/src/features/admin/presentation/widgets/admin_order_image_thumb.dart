@@ -102,6 +102,8 @@ class AdminOrderCoverThumb extends StatefulWidget {
     required this.heroTag,
     this.width = kAdminOrderCoverWidth,
     this.providerCache,
+    this.placeholder,
+    this.enablePreview = true,
   });
 
   final String imageUrl;
@@ -109,6 +111,9 @@ class AdminOrderCoverThumb extends StatefulWidget {
   final String heroTag;
   final double width;
   final OrderImageThumbCache? providerCache;
+  final Widget? placeholder;
+  final bool enablePreview;
+
   @override
   State<AdminOrderCoverThumb> createState() => _AdminOrderCoverThumbState();
 }
@@ -126,6 +131,8 @@ class _AdminOrderCoverThumbState extends State<AdminOrderCoverThumb> {
       displayName: widget.displayName,
       heroTag: widget.heroTag,
       width: widget.width,
+      placeholder: widget.placeholder,
+      enablePreview: widget.enablePreview,
     );
   }
 }
@@ -202,6 +209,8 @@ class AdminOrderCoverImage extends StatelessWidget {
     required this.displayName,
     required this.heroTag,
     this.width = kAdminOrderCoverWidth,
+    this.placeholder,
+    this.enablePreview = true,
   });
 
   final ImageProvider? image;
@@ -209,55 +218,59 @@ class AdminOrderCoverImage extends StatelessWidget {
   final String displayName;
   final String heroTag;
   final double width;
+  final Widget? placeholder;
+  final bool enablePreview;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final fallback = Container(
-      color: scheme.secondaryContainer,
-      alignment: Alignment.center,
-      child: Icon(
-        Icons.calculate_outlined,
-        size: 22,
-        color: scheme.onSecondaryContainer,
-      ),
-    );
+    final fallback = placeholder ??
+        Container(
+          color: scheme.secondaryContainer,
+          alignment: Alignment.center,
+          child: Icon(
+            Icons.calculate_outlined,
+            size: 22,
+            color: scheme.onSecondaryContainer,
+          ),
+        );
     final provider = image;
     if (provider == null) {
       return SizedBox(width: width, child: fallback);
     }
+    final thumbnail = LayoutBuilder(
+      builder: (context, constraints) {
+        final boxWidth =
+            constraints.maxWidth.isFinite ? constraints.maxWidth : width;
+        final boxHeight =
+            constraints.maxHeight.isFinite ? constraints.maxHeight : width;
+        return ImageFade(
+          image: provider,
+          width: boxWidth,
+          height: boxHeight,
+          fit: BoxFit.cover,
+          placeholder: fallback,
+          errorBuilder: (_, __) => fallback,
+        );
+      },
+    );
     return SizedBox(
       width: width,
-      child: ProfileAvatarPreview(
-        displayName: displayName,
-        avatarImage: previewImage ?? provider,
-        semanticLabel: context.l10n.productionText(
-          'worker.action.view_order_image',
-        ),
-        heroTag: heroTag,
-        previewOnLongPress: true,
-        previewFit: BoxFit.contain,
-        previewMaxScale: 64,
-        previewFullScreen: true,
-        // Aniq o'lcham beriladi: rasm ajratilgan joyni to'liq to'ldirib
-        // (cover/zoom-crop) chiqadi, chetda bo'shliq qolmaydi.
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final boxWidth =
-                constraints.maxWidth.isFinite ? constraints.maxWidth : width;
-            final boxHeight =
-                constraints.maxHeight.isFinite ? constraints.maxHeight : width;
-            return ImageFade(
-              image: provider,
-              width: boxWidth,
-              height: boxHeight,
-              fit: BoxFit.cover,
-              placeholder: fallback,
-              errorBuilder: (_, __) => fallback,
-            );
-          },
-        ),
-      ),
+      child: !enablePreview
+          ? thumbnail
+          : ProfileAvatarPreview(
+              displayName: displayName,
+              avatarImage: previewImage ?? provider,
+              semanticLabel: context.l10n.productionText(
+                'worker.action.view_order_image',
+              ),
+              heroTag: heroTag,
+              previewOnLongPress: true,
+              previewFit: BoxFit.contain,
+              previewMaxScale: 64,
+              previewFullScreen: true,
+              child: thumbnail,
+            ),
     );
   }
 }

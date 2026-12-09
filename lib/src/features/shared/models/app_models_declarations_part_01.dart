@@ -205,6 +205,7 @@ class SupplierItem {
     this.itemGroup = '',
     this.requiresDimensions = false,
     this.customerNames = const [],
+    this.coverImageId = '',
   });
 
   final String code;
@@ -217,6 +218,7 @@ class SupplierItem {
   final Map<String, String> orderApparatusOptions;
   final List<double> orderMicrons;
   final List<String> customerNames;
+  final String coverImageId;
 
   factory SupplierItem.fromJson(Map<String, dynamic> json) {
     return SupplierItem(
@@ -232,6 +234,7 @@ class SupplierItem {
       warehouse: json['warehouse'] as String? ?? '',
       itemGroup: json['item_group'] as String? ?? '',
       requiresDimensions: json['requires_dimensions'] == true,
+      coverImageId: json['cover_image_id'] as String? ?? '',
       customerNames: (json['customer_names'] as List<dynamic>? ?? const [])
           .map((item) => item.toString().trim())
           .where((item) => item.isNotEmpty)

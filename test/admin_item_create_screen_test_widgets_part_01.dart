@@ -139,7 +139,7 @@ class _AdminItemCreateHttpClient implements HttpClient {
       );
     }
 
-    if (key == 'GET /v1/mobile/admin/items?limit=80') {
+    if (key == 'GET /v1/mobile/admin/items?include_images=true&limit=80') {
       return _FakeHttpClientRequest(
         response: _FakeHttpClientResponse(
           body: jsonEncode(_itemsPage(1, 80)),
@@ -147,7 +147,8 @@ class _AdminItemCreateHttpClient implements HttpClient {
         ),
       );
     }
-    if (key == 'GET /v1/mobile/admin/items?limit=80&offset=80') {
+    if (key ==
+        'GET /v1/mobile/admin/items?include_images=true&limit=80&offset=80') {
       return _FakeHttpClientRequest(
         response: _FakeHttpClientResponse(
           body: jsonEncode(_itemsPage(81, 5)),

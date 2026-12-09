@@ -15,6 +15,7 @@ import 'widgets/admin_catalog_search_field.dart';
 import 'widgets/admin_expandable_filter_chip.dart';
 import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_dock.dart';
+import 'widgets/admin_order_image_thumb.dart';
 import 'widgets/admin_summary_card.dart';
 import 'widgets/admin_top_notice.dart';
 import 'admin_user_create_screen.dart';
@@ -153,6 +154,7 @@ class _AdminItemCreateScreenState extends State<AdminItemCreateScreen> {
           group: group,
           limit: limit,
           offset: offset,
+          includeImages: !_salesManager,
         ),
       ),
     );

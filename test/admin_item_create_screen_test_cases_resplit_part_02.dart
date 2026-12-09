@@ -76,7 +76,9 @@ void _registeradmin_item_create_screen_testCases02() {
       expect(
         seenRequests
             .where(
-              (request) => request == 'GET /v1/mobile/admin/items?limit=80',
+              (request) =>
+                  request ==
+                  'GET /v1/mobile/admin/items?include_images=true&limit=80',
             )
             .length,
         1,
@@ -90,7 +92,9 @@ void _registeradmin_item_create_screen_testCases02() {
       expect(
         seenRequests
             .where(
-              (request) => request == 'GET /v1/mobile/admin/items?limit=80',
+              (request) =>
+                  request ==
+                  'GET /v1/mobile/admin/items?include_images=true&limit=80',
             )
             .length,
         1,
@@ -108,7 +112,9 @@ void _registeradmin_item_create_screen_testCases02() {
         await tester.pump(const Duration(milliseconds: 100));
         final requestCount = seenRequests
             .where(
-              (request) => request == 'GET /v1/mobile/admin/items?limit=80',
+              (request) =>
+                  request ==
+                  'GET /v1/mobile/admin/items?include_images=true&limit=80',
             )
             .length;
         if (requestCount >= 2) {
@@ -119,7 +125,9 @@ void _registeradmin_item_create_screen_testCases02() {
       expect(
         seenRequests
             .where(
-              (request) => request == 'GET /v1/mobile/admin/items?limit=80',
+              (request) =>
+                  request ==
+                  'GET /v1/mobile/admin/items?include_images=true&limit=80',
             )
             .length,
         2,

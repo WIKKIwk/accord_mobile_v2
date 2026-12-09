@@ -209,8 +209,9 @@ void _registerAdminItemSelectionTests() {
       expect(find.text('Item 003'), findsOneWidget);
       expect(find.text('2 ta mahsulot ko‘chirildi'), findsOneWidget);
       expect(
-          client.seenRequests.where(
-              (r) => r == 'GET /v1/mobile/admin/items?group=Group+B&limit=80'),
+          client.seenRequests.where((r) =>
+              r ==
+              'GET /v1/mobile/admin/items?group=Group+B&include_images=true&limit=80'),
           hasLength(2));
       expect(tester.takeException(), isNull);
     }, createHttpClient: (_) => client);

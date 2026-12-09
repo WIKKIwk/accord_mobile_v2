@@ -8,6 +8,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/image_fade.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/order_image_provider.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/admin_item_create_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_item_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +35,7 @@ void main() {
       ref: 'ADMIN-FINISHED',
       phone: '',
       avatarUrl: '',
-      capabilities: ['admin.access'],
+      capabilities: ['admin.access', 'catalog.item.bulk_move'],
     );
   });
 
@@ -47,6 +48,112 @@ void main() {
 
   registerFinishedImageTest(useCover: false);
   registerFinishedImageTest(useCover: true);
+
+  testWidgets('finished item list loads visible thumbnails and keeps selection',
+      (tester) async {
+    AdminItemsListTab.clearMemoryCache();
+    addTearDown(AdminItemsListTab.clearMemoryCache);
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final photo =
+        await rootBundle.load('assets/branding/accord_pdf_wordmark.png');
+    final requests = <Uri>[];
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AdminItemCreateScreen(),
+      ));
+      await tester.pumpAndSettle();
+
+      final cover = find.byKey(const ValueKey('admin-item-select-ITEM-0'));
+      final withoutCover =
+          find.byKey(const ValueKey('admin-item-select-ITEM-1'));
+      final image =
+          find.descendant(of: cover, matching: find.byType(ImageFade));
+      await tester.runAsync(() async {
+        final provider = tester.widget<ImageFade>(image).image;
+        final ready = Completer<void>();
+        final stream = provider.resolve(ImageConfiguration.empty);
+        final listener = ImageStreamListener(
+          (_, __) {
+            if (!ready.isCompleted) ready.complete();
+          },
+          onError: (error, stack) {
+            if (!ready.isCompleted) ready.completeError(error, stack);
+          },
+        );
+        stream.addListener(listener);
+        try {
+          await ready.future.timeout(const Duration(seconds: 5));
+        } finally {
+          stream.removeListener(listener);
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+            of: image, matching: find.byKey(const ValueKey('image'))),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+            of: withoutCover, matching: find.byIcon(Icons.inventory_2_rounded)),
+        findsOneWidget,
+      );
+      final images =
+          requests.where((uri) => uri.path.endsWith('/items/image/view'));
+      expect(images.single.queryParameters, {
+        'code': 'ITEM-0',
+        'image_id': 'cover-0',
+        'variant': 'thumb-v1',
+      });
+      expect(
+          requests.any((uri) => uri.path.endsWith('/items/detail')), isFalse);
+
+      await tester.longPress(cover);
+      await tester.pumpAndSettle();
+      expect(
+          find.byKey(const ValueKey('admin-items-move-fab')), findsOneWidget);
+      expect(
+        find.descendant(of: cover, matching: find.byIcon(Icons.check_rounded)),
+        findsOneWidget,
+      );
+    },
+        () => MockClient((request) async {
+              final uri = request.url;
+              requests.add(uri);
+              if (uri.path.endsWith('/items/image/view')) {
+                return http.Response.bytes(photo.buffer.asUint8List(), 200);
+              }
+      if (uri.path.endsWith('/admin/items/uoms')) {
+        return http.Response('["Kg"]', 200);
+      }
+              if (uri.path.endsWith('/admin/items')) {
+                expect(uri.queryParameters['include_images'], 'true');
+                return http.Response(
+                    jsonEncode([
+                      for (var index = 0; index < 60; index++)
+                        {
+                          'code': 'ITEM-$index',
+                          'name': 'Item $index',
+                          'item_group': 'Tayyor mahsulot',
+                          if (index == 0 || index == 59)
+                            'cover_image_id': 'cover-$index',
+                        },
+                    ]),
+                    200);
+              }
+              return http.Response('[]', 200);
+            }));
+  });
 }
 
 void registerFinishedImageTest({required bool useCover}) {

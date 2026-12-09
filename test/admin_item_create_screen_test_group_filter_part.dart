@@ -38,7 +38,8 @@ void _registerAdminItemGroupFilterTests() {
 
       expect(
         seenRequests,
-        contains('GET /v1/mobile/admin/items?group=Homashyo&limit=80'),
+        contains(
+            'GET /v1/mobile/admin/items?group=Homashyo&include_images=true&limit=80'),
       );
       expect(find.text('Item 001'), findsOneWidget);
       expect(find.text('Item 002'), findsNothing);
@@ -53,7 +54,7 @@ void _registerAdminItemGroupFilterTests() {
       expect(
         seenRequests,
         contains(
-          'GET /v1/mobile/admin/items?group=Homashyo&limit=80&offset=80',
+          'GET /v1/mobile/admin/items?group=Homashyo&include_images=true&limit=80&offset=80',
         ),
       );
 
@@ -62,7 +63,7 @@ void _registerAdminItemGroupFilterTests() {
       expect(
         seenRequests,
         contains(
-          'GET /v1/mobile/admin/items?q=Item+161&group=Homashyo&limit=80',
+          'GET /v1/mobile/admin/items?q=Item+161&group=Homashyo&include_images=true&limit=80',
         ),
       );
       expect(find.widgetWithText(AdminSummaryCard, 'Item 161'), findsOneWidget);
@@ -75,7 +76,8 @@ void _registerAdminItemGroupFilterTests() {
       await _pumpAdminItemCreateScreen(tester);
       expect(
         seenRequests,
-        contains('GET /v1/mobile/admin/items?q=Item+161&limit=80'),
+        contains(
+            'GET /v1/mobile/admin/items?q=Item+161&include_images=true&limit=80'),
       );
       expect(find.widgetWithText(AdminSummaryCard, 'Item 161'), findsOneWidget);
       expect(

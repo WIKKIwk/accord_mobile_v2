@@ -373,7 +373,8 @@ void _registeradmin_item_create_screen_testCases01() {
 
       await _openItemsTab(tester);
 
-      expect(seenRequests, contains('GET /v1/mobile/admin/items?limit=80'));
+      expect(seenRequests,
+          contains('GET /v1/mobile/admin/items?include_images=true&limit=80'));
       expect(find.text('Item 001'), findsOneWidget);
       expect(find.text('Hamma itemlar'), findsNothing);
       expect(find.text('80 item'), findsNothing);
@@ -392,7 +393,8 @@ void _registeradmin_item_create_screen_testCases01() {
 
       expect(
         seenRequests,
-        contains('GET /v1/mobile/admin/items?limit=80&offset=80'),
+        contains(
+            'GET /v1/mobile/admin/items?include_images=true&limit=80&offset=80'),
       );
       expect(find.text('Item 085'), findsOneWidget);
       expect(tester.takeException(), isNull);

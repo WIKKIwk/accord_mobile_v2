@@ -173,6 +173,7 @@ extension MobileApiAdminItemsAstPart01 on MobileApi {
     int limit = 50,
     int offset = 0,
     bool includeCombos = false,
+    bool includeImages = false,
   }) async {
     if (await TestModeController.instance.isEnabled()) {
       final items = TestModeDemoData.itemPage(
@@ -202,6 +203,7 @@ extension MobileApiAdminItemsAstPart01 on MobileApi {
             if (query.trim().isNotEmpty) 'q': query.trim(),
             if (group.trim().isNotEmpty) 'group': group.trim(),
             if (includeCombos) 'include_combos': 'true',
+            if (includeImages) 'include_images': 'true',
             if (limit > 0) 'limit': '$limit',
             if (offset > 0) 'offset': '$offset',
           },
