@@ -171,6 +171,14 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> selectUsbPrinter() async {
+      expect(find.text('Qurilma tanlash'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.usb_rounded));
+      await tester.pumpAndSettle();
+      await press('USB printerni tanlash');
+      expect(find.text('Qurilma tanlash'), findsNothing);
+    }
+
     Finder action(String label) => find.byWidgetPredicate(
           (widget) =>
               widget is WorkerSheetActionButton && widget.label == label,
@@ -392,6 +400,9 @@ void main() {
       await tester.enterText(rollMetres, '750m');
       await tester.enterText(rollKg, '23,4kg');
       await press('Yechishni saqlash');
+      expect(find.text('Qurilma tanlash'), findsOneWidget);
+      expect(commands.last['action'], 'pause');
+      await selectUsbPrinter();
       expect(commands.last['action'], 'detach_roll');
       expect(commands.last['warehouse_id'], 'warehouse-b');
       expect(commands.last['rolls'], [
@@ -399,11 +410,8 @@ void main() {
       ]);
       expect(tester.widget<WorkerSheetActionButton>(finish).onPressed, isNull);
       expect(find.text('Qurilma tanlash'), findsNothing);
+      expect(printCalls, isEmpty);
       await press('Qayta tekshirish');
-      expect(find.text('Qurilma tanlash'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.usb_rounded));
-      await tester.pumpAndSettle();
-      await press('USB printerni tanlash');
       expect(find.text('Qurilma tanlash'), findsNothing);
       expect(labels, [
         {
@@ -440,22 +448,34 @@ void main() {
           tester.widget<TextFormField>(rollMetres).controller!.text, '10000');
       expect(tester.widget<TextFormField>(rollKg).controller!.text, isEmpty);
       await press('Bekor qilish');
-      await press('Tugatish');
-      expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
-      expect(rollWidth, findsNothing);
-      await press('Yakuniy rulon bor');
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'Rulon metraji'), '9150');
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'Sof og‘irlik'), '90.5kg');
-      await tester.enterText(
-          find.widgetWithText(TextFormField, 'Yakuniy astatka'), '0');
-      await press('Tugatish');
-      expect(find.text('Qurilma tanlash'), findsOneWidget);
+      Future<void> confirmFinalRoll() async {
+        await press('Tugatish');
+        expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
+        expect(rollWidth, findsNothing);
+        await press('Yakuniy rulon bor');
+        await tester.enterText(rollMetres, '9150');
+        await tester.enterText(rollKg, '90.5kg');
+        await tester.enterText(
+            find.widgetWithText(TextFormField, 'Yakuniy astatka'), '0');
+        await press('Tugatish');
+        expect(find.text('Qurilma tanlash'), findsOneWidget);
+        expect(commands.last['action'], 'resume');
+      }
+
+      await confirmFinalRoll();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      expect(commands.last['action'], 'resume');
       expect(labels, hasLength(1));
       expect(printCalls, hasLength(1));
+
+      await confirmFinalRoll();
+      await selectUsbPrinter();
+      expect(labels.map((label) => label['barcode']), [
+        '300000000000000000000001',
+        '300000000000000000000002',
+      ]);
+      expect(printCalls, hasLength(2));
 
       expect(commands.map((command) => command['action']), [
         'start',
