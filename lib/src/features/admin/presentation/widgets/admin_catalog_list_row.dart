@@ -15,6 +15,8 @@ class AdminCatalogListRow extends StatelessWidget {
     this.iconTint,
     this.onTap,
     this.onLongPress,
+    this.onIconTap,
+    this.iconTooltip,
     this.value = '',
     this.titleMaxLines = 1,
     this.subtitleMaxLines = 1,
@@ -28,6 +30,8 @@ class AdminCatalogListRow extends StatelessWidget {
   final Color? iconTint;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final VoidCallback? onIconTap;
+  final String? iconTooltip;
   final String value;
   final int titleMaxLines;
   final int subtitleMaxLines;
@@ -36,6 +40,20 @@ class AdminCatalogListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final badge = SizedBox.square(
+      dimension: 30,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: iconTint?.withValues(alpha: 0.18) ?? scheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icon,
+          size: 16,
+          color: iconTint ?? scheme.onSecondaryContainer,
+        ),
+      ),
+    );
     return AdminSummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
@@ -50,21 +68,14 @@ class AdminCatalogListRow extends StatelessWidget {
         color: scheme.onSurfaceVariant,
       ),
       showChevron: false,
-      leading: SizedBox.square(
-        dimension: 30,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color:
-                iconTint?.withValues(alpha: 0.18) ?? scheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            icon,
-            size: 16,
-            color: iconTint ?? scheme.onSecondaryContainer,
-          ),
-        ),
-      ),
+      leading: onIconTap == null
+          ? badge
+          : IconButton(
+              tooltip: iconTooltip,
+              padding: EdgeInsets.zero,
+              onPressed: onIconTap,
+              icon: badge,
+            ),
       title: title,
       subtitle: subtitle,
       titleMaxLines: titleMaxLines,

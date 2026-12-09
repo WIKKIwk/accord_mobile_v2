@@ -21,6 +21,8 @@ import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
 import '../../admin/presentation/widgets/admin_summary_card.dart';
 import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
+import '../../inventory/presentation/inventory_movements_screen.dart'
+    show showInventoryAssetPreview;
 import '../../shared/models/inventory_movement_models.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../../werka/presentation/widgets/m3_picker_sheet.dart';

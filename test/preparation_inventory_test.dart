@@ -107,13 +107,36 @@ void main() {
       final fab = find.byKey(const ValueKey('app-primary-navigation-button'));
       await tester.tap(find.text('QR kodisiz kirim'));
       await tester.pumpAndSettle();
+      expect(find.descendant(of: picker, matching: find.text('QR kodisiz')),
+          findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(fab, findsNothing);
-      await tester.tap(find.text('Boshqa master ruloni'));
+      expect(rollLookups, isEmpty);
+      await tester.longPress(find.text('Boshqa master ruloni'));
       await tester.pumpAndSettle();
       expect(rollLookups, ['other']);
       expect(fab, findsNothing);
       await tester.tap(find.text('Rulon QR-01'));
       await tester.pumpAndSettle();
+      expect(find.descendant(of: picker, matching: find.text('Identifikator')),
+          findsOneWidget);
+      expect(find.descendant(of: picker, matching: find.text('QR-01')),
+          findsOneWidget);
+      expect(find.descendant(of: picker, matching: find.text('12 kg')),
+          findsOneWidget);
+      expect(find.descendant(of: picker, matching: find.text('Umumiy ombor')),
+          findsOneWidget);
+      expect(rollLookups, ['other']);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(fab, findsNothing);
+      await tester.tap(find.descendant(
+        of: find.byKey(const ValueKey('warehouse-roll-roll-1')),
+        matching: find.byTooltip('Tanlash'),
+      ));
+      await tester.pumpAndSettle();
+      expect(rollLookups, ['other', 'qr-01']);
       await tester.tap(fab);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Paddonga biriktirish'));
@@ -183,6 +206,11 @@ void main() {
                   'identifier': 'QR-01',
                   'qty': 12,
                   'uom': 'kg',
+                  'physical_location': {
+                    'id': 'shared',
+                    'kind': 'warehouse',
+                    'name': 'Umumiy ombor',
+                  },
                 },
                 for (final (id, qr) in [('other', true), ('no-qr', false)])
                   {

@@ -456,13 +456,9 @@ extension __InventoryMovementsScreenStateAstPart02
                 AppSession.instance.can('raw_material.assign') &&
                 _assignedWarehouseNames
                     .contains(asset.custodyWarehouse.trim().toLowerCase())));
-    await showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.32),
-      builder: (sheetContext) => _InventoryAssetDetailsSheet(
+    await _showInventoryAssetSheet(
+      context,
+      (sheetContext) => _InventoryAssetDetailsSheet(
         asset: asset,
         busy: busy,
         showRelocation: !isPacked && !_preparationScoped,

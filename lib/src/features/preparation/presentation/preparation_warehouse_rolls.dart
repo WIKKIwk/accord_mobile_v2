@@ -81,6 +81,7 @@ class _PreparationWarehouseRolls extends StatefulWidget {
     required this.query,
     required this.selected,
     required this.refreshRevision,
+    required this.selectionEnabled,
     required this.onToggle,
   });
 
@@ -88,6 +89,7 @@ class _PreparationWarehouseRolls extends StatefulWidget {
   final String query;
   final Set<String> selected;
   final int refreshRevision;
+  final bool selectionEnabled;
   final ValueChanged<InventoryAsset> onToggle;
 
   @override
@@ -98,6 +100,7 @@ class _PreparationWarehouseRolls extends StatefulWidget {
 class _PreparationWarehouseRollsState
     extends State<_PreparationWarehouseRolls> {
   static const _pageSize = 50;
+  final _scope = currentSessionReadScope();
   int _offset = 0;
   Timer? _searchDebounce;
   late InventoryViewLease<InventoryAsset> _view = _openView();
@@ -201,6 +204,11 @@ class _PreparationWarehouseRollsState
                 );
               }
               final roll = rolls[index];
+              final selected = widget.selected.contains(roll.assetRef);
+              final VoidCallback? toggle =
+                  widget.selectionEnabled && roll.canSelectForPaddon
+                      ? () => widget.onToggle(roll)
+                      : null;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: AdminCatalogListRow(
@@ -208,13 +216,15 @@ class _PreparationWarehouseRollsState
                       index, count),
                   key: ValueKey('warehouse-roll-${roll.assetRef}'),
                   title: roll.itemName,
-                  onTap: roll.canSelectForPaddon
-                      ? () => widget.onToggle(roll)
-                      : null,
-                  onLongPress: roll.canSelectForPaddon
-                      ? () => widget.onToggle(roll)
-                      : null,
-                  backgroundColor: widget.selected.contains(roll.assetRef)
+                  onTap: () {
+                    if (_scope == currentSessionReadScope()) {
+                      showInventoryAssetPreview(context, roll);
+                    }
+                  },
+                  onLongPress: toggle,
+                  onIconTap: toggle,
+                  iconTooltip: selected ? 'Tanlovdan chiqarish' : 'Tanlash',
+                  backgroundColor: selected
                       ? Theme.of(context).colorScheme.primaryContainer
                       : null,
                   subtitle: roll.paddonCode != null
@@ -222,7 +232,7 @@ class _PreparationWarehouseRollsState
                       : roll.isPreparationReceiptWithoutQr
                           ? 'QR kodisiz kirim'
                           : roll.identifier,
-                  icon: widget.selected.contains(roll.assetRef)
+                  icon: selected
                       ? Icons.check_circle
                       : roll.canSelectForPaddon
                           ? Icons.radio_button_unchecked

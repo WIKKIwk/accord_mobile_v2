@@ -125,22 +125,44 @@ class _InventoryAssetListRow extends StatelessWidget {
   }
 }
 
+Future<void> showInventoryAssetPreview(
+  BuildContext context,
+  InventoryAsset asset,
+) =>
+    _showInventoryAssetSheet(
+      context,
+      (_) => _InventoryAssetDetailsSheet(asset: asset),
+    );
+
+Future<void> _showInventoryAssetSheet(
+  BuildContext context,
+  WidgetBuilder builder,
+) =>
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.32),
+      builder: builder,
+    );
+
 class _InventoryAssetDetailsSheet extends StatelessWidget {
   const _InventoryAssetDetailsSheet({
     required this.asset,
-    required this.busy,
-    required this.showRelocation,
-    required this.showTransfer,
+    this.busy = false,
+    this.showRelocation = false,
+    this.showTransfer = false,
     this.orderLabel,
-    required this.transferRequiresWarehouseLocation,
-    required this.showOrderAssignment,
-    required this.allowOrderAssignment,
-    required this.onOrderAssignmentChanged,
-    required this.onQrRequested,
-    required this.onPaddonRequested,
-    required this.onDelete,
-    required this.onRelocate,
-    required this.onTransfer,
+    this.transferRequiresWarehouseLocation = false,
+    this.showOrderAssignment = false,
+    this.allowOrderAssignment = false,
+    this.onOrderAssignmentChanged,
+    this.onQrRequested,
+    this.onPaddonRequested,
+    this.onDelete,
+    this.onRelocate,
+    this.onTransfer,
   });
 
   final InventoryAsset asset;
@@ -151,7 +173,7 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
   final bool transferRequiresWarehouseLocation;
   final bool showOrderAssignment;
   final bool allowOrderAssignment;
-  final Future<void> Function() onOrderAssignmentChanged;
+  final Future<void> Function()? onOrderAssignmentChanged;
   final Future<void> Function()? onQrRequested;
   final Future<void> Function()? onPaddonRequested;
   final Future<void> Function()? onDelete;
