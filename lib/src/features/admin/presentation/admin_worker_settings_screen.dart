@@ -10,7 +10,6 @@ import '../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
 import '../../preparation/models/preparation_models.dart'
     show newPreparationRequestId;
 import '../../preparation/presentation/preparation_navigation.dart';
-import '../../preparation/presentation/preparation_worker_login_screen.dart';
 
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -21,6 +20,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../../werka/presentation/widgets/m3_picker_sheet.dart';
+import 'admin_worker_detail_screen.dart';
 import '../logic/canonical_apparatus_display.dart';
 import 'widgets/admin_apparatus_scope_picker.dart';
 import 'widgets/admin_create_hub_sheet.dart';

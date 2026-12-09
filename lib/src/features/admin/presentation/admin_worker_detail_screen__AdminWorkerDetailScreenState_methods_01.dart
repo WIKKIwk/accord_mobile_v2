@@ -109,18 +109,22 @@ extension __AdminWorkerDetailScreenStateAstPart01
   }
 
   Future<void> _reload() async {
+    if (!_current) return;
     _applyStateChange(() {
       _loading = true;
       _loadError = null;
       _profileDetail = null;
       _profileDetailError = null;
-      _profileLoading = !_isSystemUser;
+      _profileLoading = _showActivity;
     });
     try {
-      final detail = await _loadDetail().timeout(
-        const Duration(seconds: 15),
-        onTimeout: () => throw Exception('Profil yuklash vaqti tugadi'),
-      );
+      final preparationLogin =
+          widget.preparation ? await _loadPreparationLogin() : null;
+      final detail = preparationLogin?.detail ??
+          await _loadDetail().timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw Exception('Profil yuklash vaqti tugadi'),
+          );
       final assignedWarehouses = _warehouseManagementEnabled
           ? await _loadAssignedWarehouses().timeout(
               const Duration(seconds: 15),
@@ -134,28 +138,29 @@ extension __AdminWorkerDetailScreenStateAstPart01
                   throw Exception('Homashyolar yuklash vaqti tugadi'),
             )
           : const <PreparationResponsibility>[];
-      if (!mounted) {
+      if (!_current) {
         return;
       }
       _setRetryAfter(detail.codeRetryAfterSec);
       _applyStateChange(() {
         _detail = detail;
+        _preparationLoginEnabled = preparationLogin?.enabled;
         _assignedWarehouses = assignedWarehouses;
         _assignedResponsibilities = assignedResponsibilities;
         _loadError = null;
         _loading = false;
       });
-      if (!_isSystemUser) {
+      if (_showActivity) {
         await _reloadProfileDetail();
       }
     } catch (error) {
-      if (!mounted) {
+      if (!_current) {
         return;
       }
       _applyStateChange(() {
         _loadError = error;
         _loading = false;
-        _profileDetailError = _isSystemUser ? null : error;
+        _profileDetailError = _showActivity ? error : null;
         _profileLoading = false;
       });
     }
@@ -165,6 +170,15 @@ extension __AdminWorkerDetailScreenStateAstPart01
     final trimmedPhone = phone.trim();
     if (trimmedPhone.isEmpty) {
       return false;
+    }
+    if (widget.preparation) {
+      if (trimmedPhone == detail.phone) return true;
+      return _changePreparationLogin(
+        {'action': 'phone', 'phone': trimmedPhone},
+        confirmationTitle: _preparationLoginEnabled == true
+            ? 'Telefon raqamini almashtirish'
+            : null,
+      );
     }
 
     _applyStateChange(() => _savingPhone = true);
@@ -215,6 +229,16 @@ extension __AdminWorkerDetailScreenStateAstPart01
   }
 
   Future<void> _regenerateCode() async {
+    if (widget.preparation) {
+      if (_detail?.phone.isNotEmpty != true) return;
+      await _changePreparationLogin(
+        {'action': 'generate'},
+        confirmationTitle: _preparationLoginEnabled == true
+            ? 'Kirish kodini yangilash'
+            : null,
+      );
+      return;
+    }
     _applyStateChange(() => _regeneratingCode = true);
     try {
       final updated = _isSystemUser

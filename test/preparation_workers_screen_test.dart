@@ -4,6 +4,7 @@ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_settings_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_top_notice.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -97,21 +98,44 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Profilni ochish'));
       await tester.pumpAndSettle();
-      expect(find.text('Ishchi profili'), findsOneWidget);
+      expect(find.byType(AdminWorkerDetailScreen), findsOneWidget);
+      expect(find.text('Tayyorlov ishchisi'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey('admin-worker-detail-admin-toggle')),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Kirish o‘chiq'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), '901238822');
+      final phoneAction =
+          find.byKey(const ValueKey('admin-worker-detail-phone-action'));
+      await tester.tap(phoneAction);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Telefonni saqlash'));
+      await tester.enterText(
+        find.byKey(const ValueKey('admin-worker-detail-phone-input')),
+        '901238822',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(phoneAction);
       await tester.pumpAndSettle();
       expect(workerPhone, '+998901238822');
-      await tester.tap(find.text('Kirish kodini yaratish'));
+      await tester.tap(find.byTooltip('Kirish kodini yaratish'));
       await tester.pumpAndSettle();
       expect(find.text('971234567890'), findsOneWidget);
       expect(find.text('Kirish yoqilgan'), findsOneWidget);
+      await tester.tap(find.text('Kirishni o‘chirish'));
+      await tester.pumpAndSettle();
+      expect(workerLoginEnabled, isTrue);
+      await tester.tap(find.text('Tasdiqlash'));
+      await tester.pumpAndSettle();
+      expect(workerLoginEnabled, isFalse);
+      expect(find.text('971234567890'), findsNothing);
+      expect(find.text('Kirish o‘chiq'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.text('+998901238822'), findsWidgets);
+      AppSession.instance.revision.value++;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     },
         () => MockClient((request) async {
               final path = request.url.path;
@@ -128,6 +152,8 @@ void main() {
                   if (patch['action'] == 'phone') {
                     expect(patch['phone'], '901238822');
                     workerPhone = '+998901238822';
+                  } else if (patch['action'] == 'disable') {
+                    workerLoginEnabled = false;
                   } else {
                     expect(patch['action'], 'generate');
                     workerLoginEnabled = true;

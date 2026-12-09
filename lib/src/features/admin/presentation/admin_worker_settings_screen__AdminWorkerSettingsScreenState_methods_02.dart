@@ -198,7 +198,8 @@ extension __AdminWorkerSettingsScreenStateAstPart02
                         onOpenProfile: widget.preparation &&
                                 (data?.loginWorkerIds.contains(workers[index].id) ??
                                     false)
-                            ? () => unawaited(_openPreparationWorkerLogin(workers[index]))
+                            ? () => unawaited(
+                                _openPreparationWorkerProfile(workers[index]))
                             : null,
                         showDeactivation: !widget.preparation,
                         showApparatusAssignment: !widget.preparation,

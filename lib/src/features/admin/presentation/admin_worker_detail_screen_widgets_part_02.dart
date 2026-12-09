@@ -10,6 +10,8 @@ class _WorkerAdminPanel extends StatelessWidget {
     required this.onSavePhone,
     required this.onRegenerateCode,
     required this.onCopyCode,
+    required this.preparationLoginEnabled,
+    required this.onDisablePreparationLogin,
   });
 
   final AdminWorkerDetail detail;
@@ -20,6 +22,8 @@ class _WorkerAdminPanel extends StatelessWidget {
       onSavePhone;
   final Future<void> Function() onRegenerateCode;
   final Future<void> Function(String code) onCopyCode;
+  final bool? preparationLoginEnabled;
+  final Future<void> Function() onDisablePreparationLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +72,16 @@ class _WorkerAdminPanel extends StatelessWidget {
                   icon: const Icon(Icons.content_copy_outlined),
                 ),
               IconButton(
-                onPressed: regeneratingCode ? null : onRegenerateCode,
+                tooltip: switch (preparationLoginEnabled) {
+                  true => 'Kodni yangilash',
+                  false => 'Kirish kodini yaratish',
+                  null => null,
+                },
+                onPressed: regeneratingCode ||
+                        (preparationLoginEnabled != null &&
+                            (savingPhone || detail.phone.isEmpty))
+                    ? null
+                    : onRegenerateCode,
                 icon: regeneratingCode
                     ? const SizedBox(
                         height: 18,
@@ -84,6 +97,17 @@ class _WorkerAdminPanel extends StatelessWidget {
           const SizedBox(height: 8),
           Text(l10n.adminText('profile.code_copy_hint'),
               style: theme.textTheme.bodySmall),
+        ],
+        if (preparationLoginEnabled case final enabled?) ...[
+          const SizedBox(height: 8),
+          Text(enabled ? 'Kirish yoqilgan' : 'Kirish o‘chiq'),
+          if (enabled)
+            TextButton(
+              onPressed: savingPhone || regeneratingCode
+                  ? null
+                  : onDisablePreparationLogin,
+              child: const Text('Kirishni o‘chirish'),
+            ),
         ],
         if (detail.codeRetryAfterSec > 0) ...[
           const SizedBox(height: 12),

@@ -247,11 +247,20 @@ extension __AdminWorkerSettingsScreenStateAstPart01
     }
   }
 
-  Future<void> _openPreparationWorkerLogin(AdminWorker worker) async {
+  Future<void> _openPreparationWorkerProfile(AdminWorker worker) async {
     if (!_currentPreparationSession) return;
-    await Navigator.of(context).push<void>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => PreparationWorkerLoginScreen(workerId: worker.id),
+        builder: (_) => AdminWorkerDetailScreen.preparation(
+          entry: AdminUserListEntry(
+            id: worker.id,
+            name: worker.name,
+            phone: worker.phone,
+            kind: AdminUserKind.worker,
+            principalRole: UserRole.tayyorlovIshchisi,
+            roleLabelOverride: worker.level,
+          ),
+        ),
       ),
     );
     if (mounted && _currentPreparationSession) {

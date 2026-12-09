@@ -24,9 +24,22 @@ class AdminWorkerDetailScreen extends StatefulWidget {
     this.warehouseAssignmentsLoader,
     this.warehouseAssigner,
     this.warehouseUnassigner,
-  });
+  }) : preparation = false;
+
+  const AdminWorkerDetailScreen.preparation({super.key, required this.entry})
+      : preparation = true,
+        readOnly = false,
+        chatTarget = null,
+        detailLoader = null,
+        profileDetailLoader = null,
+        apparatusLoader = null,
+        warehousesLoader = null,
+        warehouseAssignmentsLoader = null,
+        warehouseAssigner = null,
+        warehouseUnassigner = null;
 
   final AdminUserListEntry entry;
+  final bool preparation;
   final bool readOnly;
   final ChatDirectoryEntry? chatTarget;
   final AdminWorkerDetailLoader? detailLoader;
@@ -191,10 +204,12 @@ class _WorkerProfileExpandableCard extends StatelessWidget {
     required this.onSavePhone,
     required this.onRegenerateCode,
     required this.onCopyCode,
+    required this.preparationLoginEnabled,
+    required this.onDisablePreparationLogin,
   });
 
   final AdminWorkerDetail detail;
-  final Future<String> Function() refreshAvatarUrl;
+  final Future<String> Function()? refreshAvatarUrl;
   final bool readOnly;
   final ChatDirectoryEntry? chatTarget;
   final bool warehouseManagementEnabled;
@@ -209,6 +224,8 @@ class _WorkerProfileExpandableCard extends StatelessWidget {
       onSavePhone;
   final Future<void> Function() onRegenerateCode;
   final Future<void> Function(String code) onCopyCode;
+  final bool? preparationLoginEnabled;
+  final Future<void> Function() onDisablePreparationLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +378,8 @@ class _WorkerProfileExpandableCard extends StatelessWidget {
                     onSavePhone: onSavePhone,
                     onRegenerateCode: onRegenerateCode,
                     onCopyCode: onCopyCode,
+                    preparationLoginEnabled: preparationLoginEnabled,
+                    onDisablePreparationLogin: onDisablePreparationLogin,
                   ),
                 )
               : const SizedBox.shrink(),

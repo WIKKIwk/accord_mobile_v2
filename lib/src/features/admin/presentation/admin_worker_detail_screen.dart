@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../../app/app_router.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/session/session.dart';
+import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/timers/retry_after_countdown.dart';
 import '../../../core/widgets/buttons/app_action_button_styles.dart';
@@ -18,6 +20,7 @@ import '../../shared/presentation/widgets/profile_info_chip.dart';
 import '../../chat/models/chat_models.dart';
 import '../../chat/presentation/widgets/chat_profile_action_button.dart';
 import '../../preparation/models/preparation_models.dart';
+import '../../preparation/presentation/preparation_navigation.dart';
 import 'widgets/admin_preparation_responsibility_editor.dart';
 import '../logic/canonical_apparatus_display.dart';
 import 'widgets/admin_dock.dart';
@@ -27,6 +30,7 @@ import '../../../core/localization/urdu_aware_text.dart';
 
 part 'admin_worker_detail_screen__AdminWorkerDetailScreenState_methods_01.dart';
 part 'admin_worker_detail_screen_helpers_part_01.dart';
+part 'admin_worker_detail_screen_preparation.dart';
 part 'admin_worker_detail_screen_widgets_part_02.dart';
 
 const double _workerDetailPanelGap = 4;
@@ -46,6 +50,11 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
   bool _regeneratingCode = false;
   bool _adminPanelExpanded = false;
   bool _changed = false;
+  final _sessionScope = currentSessionReadScope();
+  bool? _preparationLoginEnabled;
+  bool get _current => mounted &&
+      (!widget.preparation || _sessionScope == currentSessionReadScope());
+  bool get _showActivity => !widget.preparation && !_isSystemUser;
   List<String> _assignedWarehouses = const <String>[];
   List<PreparationResponsibility> _assignedResponsibilities =
       const <PreparationResponsibility>[];
@@ -94,18 +103,33 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
   void initState() {
     super.initState();
     _retryAfter = RetryAfterCountdown(onChanged: _refreshRetryAfter);
+    if (widget.preparation) {
+      AppSession.instance.revision.addListener(_preparationSessionChanged);
+    }
     unawaited(_reload());
   }
 
   @override
   void dispose() {
+    if (widget.preparation) {
+      AppSession.instance.revision.removeListener(_preparationSessionChanged);
+    }
     _retryAfter.dispose();
     super.dispose();
+  }
+
+  void _preparationSessionChanged() {
+    if (_current) return;
+    setState(() {
+      _detail = null;
+      _preparationLoginEnabled = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (!_current) return const SizedBox.shrink();
     final detail = _detail ??
         AdminWorkerDetail(
           id: _workerId,
@@ -155,7 +179,12 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
         contentPadding: EdgeInsets.zero,
-        bottom: const AdminDock(activeTab: AdminDockTab.user),
+        bottom: widget.preparation
+            ? const PreparationDock(
+                selectedRouteName: AppRoutes.preparationWorkers,
+                showPrimaryFab: false,
+              )
+            : const AdminDock(activeTab: AdminDockTab.user),
         child: ColoredBox(
           color: AppTheme.shellStart(context),
           child: ListView(
@@ -171,8 +200,11 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
                 padding: EdgeInsets.zero,
                 child: _WorkerProfileExpandableCard(
                   detail: detail,
-                  refreshAvatarUrl: () async => (await _loadDetail()).avatarUrl,
-                  readOnly: widget.readOnly,
+                  refreshAvatarUrl: widget.preparation
+                      ? null
+                      : () async => (await _loadDetail()).avatarUrl,
+                  readOnly: widget.readOnly ||
+                      (widget.preparation && _preparationLoginEnabled == null),
                   chatTarget: widget.chatTarget,
                   warehouseManagementEnabled: _warehouseManagementEnabled,
                   assignedWarehouses: _assignedWarehouses,
@@ -191,6 +223,8 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
                   onSavePhone: _savePhone,
                   onRegenerateCode: _regenerateCode,
                   onCopyCode: _copyCode,
+                  preparationLoginEnabled: _preparationLoginEnabled,
+                  onDisablePreparationLogin: _disablePreparationLogin,
                 ),
               ),
               if (_isTayyorlovMasteri) ...[
@@ -243,7 +277,7 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
                         ),
                 ),
               ],
-              if (!_isSystemUser) ...[
+              if (_showActivity) ...[
                 const SizedBox(height: 12),
                 _WorkerAssignmentSummaryCard(
                   detail: _profileDetail,
@@ -253,7 +287,7 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
                   onRetry: _reloadProfileDetail,
                 ),
               ],
-              if (!widget.readOnly && !_isSystemUser) ...[
+              if (!widget.readOnly && _showActivity) ...[
                 const SizedBox(height: 12),
                 OutlinedButton(
                   style: appOutlinedActionButtonStyle(
