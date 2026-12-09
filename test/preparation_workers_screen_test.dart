@@ -10,6 +10,7 @@ import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_t
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/m3_picker_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -41,7 +42,18 @@ void main() {
     });
     Map<String, Object?>? submitted;
     var workerPhone = '';
-    var workerLoginEnabled = false;
+    String? workerCode;
+    String? copiedCode;
+    var generations = 0;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copiedCode = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(() =>
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
     final worker = {
       'id': 'new-worker',
       'name': 'Tayyorlov ishchisi',
@@ -122,12 +134,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('971234567890'), findsOneWidget);
       expect(find.text('Kirish yoqilgan'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Profilni ochish'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('admin-worker-detail-admin-toggle')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('971234567890'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.content_copy_outlined));
+      await tester.pumpAndSettle();
+      expect(copiedCode, '971234567890');
+      expect(generations, 1);
+
       await tester.tap(find.text('Kirishni o‘chirish'));
       await tester.pumpAndSettle();
-      expect(workerLoginEnabled, isTrue);
+      expect(workerCode, isNotNull);
       await tester.tap(find.text('Tasdiqlash'));
       await tester.pumpAndSettle();
-      expect(workerLoginEnabled, isFalse);
+      expect(workerCode, isNull);
       expect(find.text('971234567890'), findsNothing);
       expect(find.text('Kirish o‘chiq'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
@@ -146,18 +173,17 @@ void main() {
                 };
               } else if (path ==
                   '/v1/mobile/preparation/workers/new-worker/login') {
-                String? code;
                 if (request.method == 'PATCH') {
                   final patch = jsonDecode(request.body) as Map;
                   if (patch['action'] == 'phone') {
                     expect(patch['phone'], '901238822');
                     workerPhone = '+998901238822';
                   } else if (patch['action'] == 'disable') {
-                    workerLoginEnabled = false;
+                    workerCode = null;
                   } else {
                     expect(patch['action'], 'generate');
-                    workerLoginEnabled = true;
-                    code = '971234567890';
+                    generations++;
+                    workerCode = '971234567890';
                   }
                 } else {
                   expect(request.method, 'GET');
@@ -166,9 +192,9 @@ void main() {
                   'profile': {
                     ...worker,
                     'phone': workerPhone,
-                    'login_enabled': workerLoginEnabled,
+                    'login_enabled': workerCode != null,
                   },
-                  if (code != null) 'code': code,
+                  if (workerCode != null) 'code': workerCode,
                 };
               } else {
                 expect(path, '/v1/mobile/preparation/workers');
