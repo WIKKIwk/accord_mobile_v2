@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+import 'package:accord_mobile_v2/src/core/printing/session_bluetooth_printer.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_action_sheet.dart';
@@ -10,6 +11,7 @@ import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/product
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/worker_queue_list.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,34 +22,58 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets(
-      'worker completes the claimed cut and daily work shows actual rolls',
+      'worker saves each roll with a Bluetooth printer and prints the saved label',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 980));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues({});
-    const usbPrinter = MethodChannel('accord/usb_printer');
+    const bluetoothPrinter = MethodChannel('accord/bluetooth_printer');
+    const discovery = EventChannel('accord/bluetooth_printer/discovery');
+    const address = 'ios-preparation-printer';
+    const detachedBarcode = '300000000000000000000001';
+    const finalBarcode = '300000000000000000000002';
+    const printerSelection = {'printer': 'xp-p323b', 'print_mode': 'label'};
     final messenger = tester.binding.defaultBinaryMessenger;
-    final printCalls = <MethodCall>[];
-    final labels = <Map<String, dynamic>>[];
-    messenger.setMockMethodCallHandler(usbPrinter, (call) async {
-      switch (call.method) {
-        case 'detectPrinter':
-          return {
-            'ok': true,
-            'printer': 'zebra',
-            'deviceName': '/dev/mock-usb-printer',
-            'vendorId': 0x0a5f,
-            'productId': 1,
-            'manufacturerName': 'Zebra',
-            'productName': 'Test printer',
-          };
-        case 'printRaw':
-          printCalls.add(call);
-          return {'ok': true, 'status': 'done'};
-      }
-      throw StateError('Unexpected printer call: ${call.method}');
+    final prints = <Map<Object?, Object?>>[];
+    final reprints = <Map<String, dynamic>>[];
+    SessionBluetoothPrinter.forget();
+    messenger.setMockStreamHandler(
+      discovery,
+      MockStreamHandler.inline(onListen: (_, sink) {
+        sink.success(
+            {'type': 'printer', 'name': 'XP-P323B', 'address': address});
+        sink.success({'type': 'complete'});
+      }),
+    );
+    messenger.setMockMethodCallHandler(bluetoothPrinter, (call) async {
+      expect(call.method, 'printLabel');
+      prints.add(call.arguments as Map<Object?, Object?>);
+      return {'ok': true, 'status': 'done'};
     });
-    addTearDown(() => messenger.setMockMethodCallHandler(usbPrinter, null));
+    final initialPlatform = debugDefaultTargetPlatformOverride;
+    addTearDown(() {
+      SessionBluetoothPrinter.forget();
+      messenger.setMockStreamHandler(discovery, null);
+      messenger.setMockMethodCallHandler(bluetoothPrinter, null);
+    });
+
+    Map<String, dynamic> preparedLabel(String barcode) {
+      final detached = barcode == detachedBarcode;
+      return {
+        'ok': true,
+        'status': 'prepared',
+        'epc': barcode,
+        'item_code': 'PE PR',
+        'item_name': detached ? 'PE PR 2485/60' : 'PE PR 2500/60',
+        'warehouse': 'Ombor B',
+        'net_qty': detached ? 23.4 : 90.5,
+        'gross_qty': detached ? 23.4 : 90.5,
+        'width_mm': detached ? 2485 : 2500,
+        'micron': 60,
+        'length_m': detached ? 750 : 9150,
+      };
+    }
+
     await TestModeController.instance.setEnabled(false);
     final session = AppSession.instance
       ..token = 'cut-worker-token'
@@ -171,12 +197,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> selectUsbPrinter() async {
-      expect(find.text('Qurilma tanlash'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.usb_rounded));
-      await tester.pumpAndSettle();
-      await press('USB printerni tanlash');
+    void expectBluetoothPicker() {
+      expect(find.text('Bluetooth printer'), findsOneWidget);
       expect(find.text('Qurilma tanlash'), findsNothing);
+      expect(find.text('USB printer'), findsNothing);
+      expect(find.text('Wi-Fi qurilma'), findsNothing);
     }
 
     Finder action(String label) => find.byWidgetPredicate(
@@ -399,33 +424,44 @@ void main() {
       await tester.enterText(rollWidth, '2485mm');
       await tester.enterText(rollMetres, '750m');
       await tester.enterText(rollKg, '23,4kg');
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       await press('Yechishni saqlash');
-      expect(find.text('Qurilma tanlash'), findsOneWidget);
+      expectBluetoothPicker();
       expect(commands.last['action'], 'pause');
-      await selectUsbPrinter();
+      await press('XP-P323B');
       expect(commands.last['action'], 'detach_roll');
       expect(commands.last['warehouse_id'], 'warehouse-b');
+      expect(commands.last['bluetooth_printer'], printerSelection);
       expect(commands.last['rolls'], [
         {'width_mm': 2485, 'metres': 750, 'kg': 23.4},
       ]);
       expect(tester.widget<WorkerSheetActionButton>(finish).onPressed, isNull);
-      expect(find.text('Qurilma tanlash'), findsNothing);
-      expect(printCalls, isEmpty);
+      expect(find.text('Bluetooth printer'), findsNothing);
+      expect(prints, isEmpty);
       await press('Qayta tekshirish');
-      expect(find.text('Qurilma tanlash'), findsNothing);
-      expect(labels, [
-        {
-          'barcode': '300000000000000000000001',
-          'printer': 'zebra',
-          'print_mode': 'rfid',
-        }
-      ]);
-      expect(printCalls, hasLength(1));
-      expect((printCalls.single.arguments as Map)['label_count'], 1);
+      expect(find.text('Bluetooth printer'), findsNothing);
+      expect(reprints, isEmpty);
+      expect(prints.single, containsPair('mac_address', address));
+      expect(prints.single, containsPair('epc', detachedBarcode));
+      expect(prints.single, containsPair('label_kind', 'material_product'));
+      expect(prints.single, containsPair('item_name', 'PE PR 2485/60'));
+      expect(prints.single, containsPair('warehouse', 'OMBOR B'));
+      expect(prints.single, containsPair('progress_qty', 750));
+      expect(prints.single, containsPair('gross_qty', 23.4));
+      expect(prints.single, containsPair('print_count', 1));
+      expect(prints.single, containsPair('material_data_matrix', true));
       expect(find.text('Yechilgan rulonlar'), findsOneWidget);
       expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
       expect(sheetText('Keng rulon · 2\u202f485 mm'), findsOneWidget);
-      expect(find.byTooltip('Etiketka chop etish'), findsOneWidget);
+      final reprint = find.byTooltip('Etiketka chop etish');
+      expect(reprint, findsOneWidget);
+      await tester.ensureVisible(reprint);
+      await tester.tap(reprint);
+      await tester.pumpAndSettle();
+      expect(
+          reprints.single, {'barcode': detachedBarcode, ...printerSelection});
+      expect(prints, hasLength(2));
+      expect(prints.last, prints.first);
       expect(detach, findsNothing);
       await closeSheet();
       await openActions(queueRow);
@@ -458,24 +494,29 @@ void main() {
         await tester.enterText(
             find.widgetWithText(TextFormField, 'Yakuniy astatka'), '0');
         await press('Tugatish');
-        expect(find.text('Qurilma tanlash'), findsOneWidget);
+        expectBluetoothPicker();
         expect(commands.last['action'], 'resume');
       }
 
+      SessionBluetoothPrinter.forget();
       await confirmFinalRoll();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(commands.last['action'], 'resume');
-      expect(labels, hasLength(1));
-      expect(printCalls, hasLength(1));
+      expect(reprints, hasLength(1));
+      expect(prints, hasLength(2));
 
       await confirmFinalRoll();
-      await selectUsbPrinter();
-      expect(labels.map((label) => label['barcode']), [
-        '300000000000000000000001',
-        '300000000000000000000002',
+      await press('XP-P323B');
+      expect(reprints, hasLength(1));
+      expect(prints.map((print) => print['epc']), [
+        detachedBarcode,
+        detachedBarcode,
+        finalBarcode,
       ]);
-      expect(printCalls, hasLength(2));
+      expect(prints.last, containsPair('progress_qty', 9150));
+      expect(prints.last, containsPair('gross_qty', 90.5));
+      expect(commands.last['bluetooth_printer'], printerSelection);
 
       expect(commands.map((command) => command['action']), [
         'start',
@@ -566,8 +607,14 @@ void main() {
                     (saved) => saved['request_id'] == command['request_id']);
                 commands.add(command);
                 if (replay) {
-                  return http.Response(jsonEncode({'job': job}), 200,
-                      headers: {'content-type': 'application/json'});
+                  return http.Response(
+                    jsonEncode({
+                      'job': job,
+                      'print': preparedLabel(detachedBarcode),
+                    }),
+                    200,
+                    headers: {'content-type': 'application/json'},
+                  );
                 }
                 expect(command['revision'], job['revision']);
                 job['revision'] = (job['revision'] as int) + 1;
@@ -588,7 +635,7 @@ void main() {
                       for (final roll in command['rolls'] as List)
                         {
                           ...roll as Map,
-                          'barcode': '300000000000000000000001',
+                          'barcode': detachedBarcode,
                         },
                     ];
                     // ERP saved the command before the response failed.
@@ -602,35 +649,28 @@ void main() {
                         for (final roll in command['rolls'] as List)
                           {
                             ...roll as Map,
-                            'barcode': '300000000000000000000002',
+                            'barcode': finalBarcode,
                           },
                       ],
                     };
                 }
-                data = {'job': job};
+                data = {
+                  'job': job,
+                  if (command['action'] == 'complete')
+                    'print': preparedLabel(finalBarcode),
+                };
               } else if (path.endsWith('/cutting/queue/25/label')) {
                 final requestBody =
                     jsonDecode(request.body) as Map<String, dynamic>;
-                labels.add(requestBody);
-                data = {
-                  'ok': true,
-                  'status': 'prepared',
-                  'epc': requestBody['barcode'],
-                  'item_code': 'PE PR',
-                  'item_name': 'PE PR 2485/60',
-                  'warehouse': 'Ombor B',
-                  'qty': 23.4,
-                  'net_qty': 23.4,
-                  'gross_qty': 23.4,
-                  'width_mm': 2485,
-                  'micron': 60,
-                  'length_m': 750,
-                };
+                reprints.add(requestBody);
+                data = preparedLabel(requestBody['barcode'] as String);
               } else {
                 throw StateError('Unexpected request: $path');
               }
               return http.Response(jsonEncode(data), 200,
                   headers: {'content-type': 'application/json; charset=utf-8'});
-            }));
+            })).whenComplete(() {
+      debugDefaultTargetPlatformOverride = initialPlatform;
+    });
   });
 }

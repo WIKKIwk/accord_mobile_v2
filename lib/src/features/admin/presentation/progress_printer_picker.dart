@@ -54,6 +54,7 @@ class ProgressPrinterOption {
 Future<ProgressPrinterOption?> pickProgressPrinter(
   BuildContext context, {
   Future<String?> Function(BuildContext context)? driverUrlPicker,
+  bool bluetoothOnly = false,
 }) async {
   if (driverUrlPicker != null) {
     final driverUrl = await driverUrlPicker(context);
@@ -75,7 +76,8 @@ Future<ProgressPrinterOption?> pickProgressPrinter(
     return null;
   }
 
-  final selection = await showPrintDevicePicker(context);
+  final selection =
+      await showPrintDevicePicker(context, bluetoothOnly: bluetoothOnly);
   if (selection == null) {
     return null;
   }

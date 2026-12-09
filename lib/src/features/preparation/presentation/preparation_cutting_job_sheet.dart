@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/native_bluetooth_printer.dart';
 import '../../../core/print_service.dart';
+import '../../../core/print_transport.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/display/app_info_row.dart';
@@ -126,13 +128,12 @@ class _PreparationCuttingJobSheetState
   late var _job = widget.job;
   bool _busy = false;
   bool _stale = false;
-  String? _printingBarcode;
+  bool _printing = false;
   String? _error;
-  ({Map<String, Object?> command, ProgressPrinterOption? printer})? _pending;
+  ({Map<String, Object?> command, BluetoothPrinterProfile? printer})? _pending;
 
   bool get _current => mounted && _scope == currentSessionReadScope();
-  bool get _actionsBlocked =>
-      _busy || _stale || _pending != null || _printingBarcode != null;
+  bool get _actionsBlocked => _busy || _stale || _pending != null || _printing;
 
   @override
   void initState() {
@@ -163,7 +164,7 @@ class _PreparationCuttingJobSheetState
             ),
           );
     if (inputs == null) return null;
-    final command = <String, Object?>{
+    return <String, Object?>{
       'action': action.command,
       'revision': _job.revision,
       ...inputs,
@@ -171,16 +172,14 @@ class _PreparationCuttingJobSheetState
           widget.warehouse != null)
         'warehouse_id': widget.warehouse!.id,
     };
-    final requestId = sha256.convert(utf8.encode(jsonEncode(command)));
-    return {...command, 'request_id': 'cut-$requestId'};
   }
 
+  Future<BluetoothPrinterProfile?> _pickBluetoothPrinter() async =>
+      (await pickProgressPrinter(context, bluetoothOnly: true))
+          ?.bluetoothPrinter;
+
   Future<void> _run([PreparationCuttingAction? action]) async {
-    if (!_current ||
-        widget.readOnly ||
-        _busy ||
-        _stale ||
-        _printingBarcode != null) {
+    if (!_current || widget.readOnly || _busy || _stale || _printing) {
       return;
     }
     final pending = _pending;
@@ -198,29 +197,29 @@ class _PreparationCuttingJobSheetState
       final command = pending?.command ?? await _buildCommand(action!);
       if (!_current || command == null) return;
       var printer = pending?.printer;
-      if (pending == null && (command['rolls'] as List?)?.isNotEmpty == true) {
-        printer = await pickProgressPrinter(context);
-        if (!_current || printer == null) return;
+      if (pending == null) {
+        if ((command['rolls'] as List?)?.isNotEmpty == true) {
+          printer = await _pickBluetoothPrinter();
+          if (!_current || printer == null) return;
+          command['bluetooth_printer'] = {
+            'printer': printer.printer,
+            'print_mode': printer.printMode,
+          };
+        }
+        final requestId = sha256.convert(utf8.encode(jsonEncode(command)));
+        command['request_id'] = 'cut-$requestId';
+        _pending = (command: command, printer: printer);
       }
-      _pending = (command: command, printer: printer);
-      final previousRolls = _job.detachedRolls;
-      final next =
+      final result =
           await MobileApi.instance.preparationCuttingAction(_job.id, command);
       if (!_current) return;
       setState(() {
         _pending = null;
-        _job = next;
+        _job = result.job;
       });
       unawaited(widget.onChanged());
       if (printer != null) {
-        final previousBarcodes =
-            previousRolls.map((roll) => roll.barcode).toSet();
-        final barcode = (next.completion?.rolls ?? next.detachedRolls)
-            .map((roll) => roll.barcode)
-            .whereType<String>()
-            .where((code) => !previousBarcodes.contains(code))
-            .firstOrNull;
-        if (barcode != null) await _printRoll(barcode, printer: printer);
+        await _printRoll(printer: printer, label: result.label);
       }
     } catch (error) {
       if (!_current) return;
@@ -243,46 +242,50 @@ class _PreparationCuttingJobSheetState
     }
   }
 
-  Future<void> _printRoll(String barcode,
-      {ProgressPrinterOption? printer}) async {
-    if (!_current || _printingBarcode != null) return;
-    setState(() => _printingBarcode = barcode);
+  Future<void> _printRoll({
+    String? reprintBarcode,
+    BluetoothPrinterProfile? printer,
+    GScaleMaterialReceiptPrintResponse? label,
+  }) async {
+    if (!_current || _printing) return;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _printing = true);
     try {
-      final selected = printer ?? await pickProgressPrinter(context);
+      final selected = printer ?? await _pickBluetoothPrinter();
       if (!_current || selected == null) return;
-      final label = await MobileApi.instance.preparationCuttingRollLabel(
-        _job.id,
-        barcode,
-        printer: selected.printer,
-        printMode: selected.printMode,
-        driverUrl: selected.transport.isLocal ? null : selected.driverUrl,
-      );
+      final prepared = reprintBarcode == null
+          ? label
+          : await MobileApi.instance.preparationCuttingRollLabel(
+              _job.id,
+              reprintBarcode,
+              printer: selected.printer,
+              printMode: selected.printMode,
+            );
       if (!_current) return;
-      if (!label.ok) throw StateError('Etiketka ma’lumoti olinmadi.');
-      if (selected.transport.isLocal) {
-        final result = await PrintService.printRps(
-          label.toUsbPrintRequest(labelKind: 'material_product'),
-          printerProfile: selected.offlinePrinter,
-          bluetoothPrinter: selected.bluetoothPrinter,
-          transport: selected.transport,
-        );
-        if (!result.ok) throw StateError('Printer chop etishni tasdiqlamadi.');
+      if (prepared == null || !prepared.ok) {
+        throw StateError('Etiketka ma’lumoti olinmadi.');
       }
+      final result = await PrintService.printRps(
+        prepared.toUsbPrintRequest(labelKind: 'material_product'),
+        bluetoothPrinter: selected,
+        transport: PrintTransport.bluetooth,
+      );
+      if (!result.ok) throw StateError('Printer chop etishni tasdiqlamadi.');
       if (_current) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
             const SnackBar(content: Text('Etiketka chop etildi.')));
       }
     } catch (error) {
       if (_current) {
         final message = error is MobileApiException ? error.message : '';
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        messenger.showSnackBar(SnackBar(
           content: Text(message.isEmpty
               ? 'Rulon omborda saqlangan. Etiketkani qayta chop eting.'
               : message),
         ));
       }
     } finally {
-      if (_current) setState(() => _printingBarcode = null);
+      if (_current) setState(() => _printing = false);
     }
   }
 
@@ -295,8 +298,8 @@ class _PreparationCuttingJobSheetState
           ? IconButton(
               tooltip: 'Etiketka chop etish',
               icon: const Icon(Icons.print_outlined),
-              onPressed: !_busy && _printingBarcode == null
-                  ? () => _printRoll(barcode)
+              onPressed: !_busy && !_printing
+                  ? () => _printRoll(reprintBarcode: barcode)
                   : null,
             )
           : null,

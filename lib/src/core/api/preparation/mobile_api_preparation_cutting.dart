@@ -105,7 +105,6 @@ extension MobileApiPreparationCutting on MobileApi {
     String barcode, {
     required String printer,
     required String printMode,
-    String? driverUrl,
   }) async =>
       GScaleMaterialReceiptPrintResponse.fromJson(
         await _preparationSettingsRequest(
@@ -115,21 +114,30 @@ extension MobileApiPreparationCutting on MobileApi {
             'barcode': barcode,
             'printer': printer,
             'print_mode': printMode,
-            if (driverUrl != null) 'driver_url': driverUrl,
           },
           worker: true,
         ),
       );
 
-  Future<PreparationCuttingJob> preparationCuttingAction(
-      int jobId, Map<String, Object?> command) async {
+  Future<
+          ({
+            PreparationCuttingJob job,
+            GScaleMaterialReceiptPrintResponse? label,
+          })>
+      preparationCuttingAction(int jobId, Map<String, Object?> command) async {
     final response = await _preparationSettingsRequest(
       'cutting/queue/$jobId/action',
       method: 'POST',
       settings: command,
       worker: true,
     );
-    return _preparationCuttingJob(response);
+    final printData = response['print'] as Map<String, dynamic>?;
+    return (
+      job: _preparationCuttingJob(response),
+      label: printData == null
+          ? null
+          : GScaleMaterialReceiptPrintResponse.fromJson(printData),
+    );
   }
 }
 
