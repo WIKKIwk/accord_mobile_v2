@@ -1,6 +1,6 @@
 part of 'admin_production_map_orders_screen.dart';
 
-class _MoveModulePage extends StatefulWidget {
+class _MoveModulePage extends StatelessWidget {
   const _MoveModulePage({
     this.paneWrapper,
     required this.topApparatus,
@@ -49,50 +49,6 @@ class _MoveModulePage extends StatefulWidget {
   }) onMove;
 
   @override
-  State<_MoveModulePage> createState() => _MoveModulePageState();
-}
-
-class _MoveModulePageState extends State<_MoveModulePage> {
-  Widget _wrapPane(bool top, Widget child) => widget.paneWrapper?.call(top, child) ?? child;
-  AdminApparatus? get topApparatus => widget.topApparatus;
-
-  AdminApparatus? get bottomApparatus => widget.bottomApparatus;
-  List<ProductionMapSaved> get topOrders => widget.topOrders;
-  List<ProductionMapSaved> get bottomOrders => widget.bottomOrders;
-
-  Set<String> get selectedOrderIds => widget.selectedOrderIds;
-  List<ProductionMapSaved> get draggingOrders => widget.draggingOrders;
-
-  AdminApparatus? get draggingSource => widget.draggingSource;
-  bool Function(
-    ProductionMapSaved order,
-    AdminApparatus target,
-    AdminApparatus source,
-  ) get canMoveTo => widget.canMoveTo;
-
-  VoidCallback get onPickTop => widget.onPickTop;
-
-  VoidCallback get onPickBottom => widget.onPickBottom;
-
-  ValueChanged<String> get onToggleSelect => widget.onToggleSelect;
-
-  _MoveDragPayload Function({
-    required ProductionMapSaved order,
-    required AdminApparatus source,
-    required List<ProductionMapSaved> zoneOrders,
-  }) get buildDragPayload => widget.buildDragPayload;
-
-  ValueChanged<_MoveDragPayload> get onDragStarted => widget.onDragStarted;
-
-  VoidCallback get onDragEnded => widget.onDragEnded;
-
-  Future<void> Function({
-    required List<ProductionMapSaved> orders,
-    required AdminApparatus from,
-    required AdminApparatus to,
-  }) get onMove => widget.onMove;
-
-  @override
   Widget build(BuildContext context) {
     final top = topApparatus;
     final bottom = bottomApparatus;
@@ -103,55 +59,59 @@ class _MoveModulePageState extends State<_MoveModulePage> {
     }
     final allowUnassignedAlternativeMove =
         !_isMoveUnassignedApparatus(top) && !_isMoveUnassignedApparatus(bottom);
-    return Padding(
-      // AppShell already reserves the dock and system gesture area.
-      padding: const EdgeInsets.fromLTRB(
-        _openedOrderPanelCardGap,
-        _openedOrderPanelTopGap,
-        _openedOrderPanelCardGap,
-        _openedOrderPanelCardGap,
-      ),
-      child: TwoPaneTransfer(
-        topHeader: _MoveApparatusHeader(
-          key: const ValueKey('move-top-apparatus-picker'),
-          apparatus: top,
-          alignment: Alignment.center,
-          onTap: onPickTop,
-        ),
-        topBody: _wrapPane(true, _MoveDropZone(
-          apparatus: top,
-          orders: topOrders,
-          selectedOrderIds: selectedOrderIds,
-          draggingOrders: draggingOrders,
-          draggingSource: draggingSource,
-          canMoveTo: canMoveTo,
-          allowUnassignedAlternativeMove: allowUnassignedAlternativeMove,
-          onToggleSelect: onToggleSelect,
-          buildDragPayload: buildDragPayload,
-          onDragStarted: onDragStarted,
-          onDragEnded: onDragEnded,
-          onMove: onMove,
-        )),
-        bottomHeader: _MoveApparatusHeader(
-          key: const ValueKey('move-boundary-apparatus-picker'),
-          apparatus: bottom,
-          alignment: Alignment.center,
-          onTap: onPickBottom,
-        ),
-        bottomBody: _wrapPane(false, _MoveDropZone(
-          apparatus: bottom,
-          orders: bottomOrders,
-          selectedOrderIds: selectedOrderIds,
-          draggingOrders: draggingOrders,
-          draggingSource: draggingSource,
-          canMoveTo: canMoveTo,
-          allowUnassignedAlternativeMove: allowUnassignedAlternativeMove,
-          onToggleSelect: onToggleSelect,
-          buildDragPayload: buildDragPayload,
-          onDragStarted: onDragStarted,
-          onDragEnded: onDragEnded,
-          onMove: onMove,
-        )),
+    return WorkMapTransferPage<ProductionMapSaved, AdminApparatus,
+        _MoveDragPayload>(
+      top: top,
+      bottom: bottom,
+      topItems: topOrders,
+      bottomItems: bottomOrders,
+      paneWrapper: paneWrapper,
+      zoneTitle: (apparatus) => apparatus.name,
+      emptyMessage: (apparatus) => _isMoveUnassignedApparatus(apparatus)
+          ? 'Tanlanmagan zakaz yo‘q'
+          : '${apparatus.name} uchun zakaz yo‘q',
+      onPickTop: onPickTop,
+      onPickBottom: onPickBottom,
+      selectedItemIds: selectedOrderIds,
+      draggingItems: draggingOrders,
+      draggingSource: draggingSource,
+      canMoveTo: canMoveTo,
+      sameZone: _sameMoveApparatusIdentity,
+      itemId: (order) => order.map.id.trim(),
+      itemKey: (order, apparatus, disabled) => ValueKey(
+          '${disabled ? 'move-order-disabled' : 'move-order'}-${apparatus.name}-${order.map.id}'),
+      isItemDisabled: (order, apparatus) =>
+          !allowUnassignedAlternativeMove &&
+          _isUnassignedAlternativeCandidateForApparatus(
+              order: order, apparatus: apparatus),
+      batchLabel: (count) => '$count ta buyurtma',
+      onToggleSelect: onToggleSelect,
+      buildDragPayload: (
+              {required item, required source, required zoneItems}) =>
+          buildDragPayload(order: item, source: source, zoneOrders: zoneItems),
+      onDragStarted: onDragStarted,
+      onDragEnded: onDragEnded,
+      onMove: ({required items, required from, required to}) =>
+          onMove(orders: items, from: from, to: to),
+      itemCardBuilder: ({
+        required item,
+        required index,
+        required slot,
+        required selected,
+        required disabled,
+        required onToggleSelect,
+        required trailing,
+        required borderRadiusOverride,
+      }) =>
+          _MoveOrderCard(
+        order: item,
+        index: index,
+        slot: slot,
+        selected: selected,
+        disabled: disabled,
+        onToggleSelect: onToggleSelect,
+        trailing: trailing,
+        borderRadiusOverride: borderRadiusOverride,
       ),
     );
   }

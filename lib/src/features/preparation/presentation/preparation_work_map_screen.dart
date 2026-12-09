@@ -412,20 +412,12 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
   }
 
   Widget _movePane() {
-    final version = _workMap?.version;
-    if (version == null) return _list(_WorkMapTab.move);
-    final movable = _movable;
     return Column(
       children: [
         if (_queueError case final error?) ListTile(title: Text(error)),
         Expanded(
           child: PreparationRollMoveView(
-            rolls: movable.where(_matches).toList(growable: false),
-            destinations: movable,
-            version: version,
-            moving: _moving,
-            onDragChanged: (dragging) => _dragging = dragging,
-            onMove: _move,
+            rolls: _movable.where(_matches).toList(growable: false),
           ),
         ),
       ],

@@ -391,7 +391,8 @@ void _registeradmin_production_map_test_screen_testCases12() {
         '8 ta rangli bosma aparat',
       ]);
     }
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets(

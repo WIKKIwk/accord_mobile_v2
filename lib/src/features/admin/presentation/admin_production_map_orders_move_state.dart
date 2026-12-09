@@ -874,17 +874,29 @@ extension _AdminProductionMapOrdersMoveState
         anchor == null || _isMoveUnassignedApparatus(anchor)
             ? 0
             : _alternativeOrdersForApparatus(anchor).length;
-    final picked = await showModalBottomSheet<AdminApparatus>(
+    final selected = top ? _moveTopApparatus : _moveBottomApparatus;
+    final l10n = context.l10n;
+    final picked = await showWorkMapApparatusPicker<AdminApparatus>(
       context: context,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => _ApparatusPickerSheet(
-        apparatus: pickerApparatus,
-        selected: top ? _moveTopApparatus : _moveBottomApparatus,
-        orderCountFor: _adminPaging ? null : (apparatus) => _ordersForApparatus(apparatus).length,
-        showUnassigned: anchor != null && !_isMoveUnassignedApparatus(anchor),
-        unassignedOrderCount: _adminPaging ? null : unassignedOrderCount,
-      ),
+      options: [
+        if (anchor != null && !_isMoveUnassignedApparatus(anchor))
+          _moveUnassignedApparatus,
+        ...pickerApparatus,
+      ],
+      optionTitle: (apparatus) => _isMoveUnassignedApparatus(apparatus)
+          ? l10n.productionText('worker.queue.filter.unselected')
+          : apparatus.name.trim(),
+      optionSubtitle: _adminPaging
+          ? null
+          : (apparatus) => l10n.productionText(
+                'worker.queue.orders_count',
+                values: {
+                  'count': _isMoveUnassignedApparatus(apparatus)
+                      ? unassignedOrderCount
+                      : _ordersForApparatus(apparatus).length,
+                },
+              ),
+      isSelected: (apparatus) => selected?.id == apparatus.id,
     );
     if (picked == null || !mounted) {
       return;

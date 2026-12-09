@@ -8,12 +8,14 @@ class TwoPaneTransfer extends StatefulWidget {
     required this.topBody,
     required this.bottomHeader,
     required this.bottomBody,
+    this.bottomHeaderFlex = 1,
   });
 
   final Widget topHeader;
   final Widget topBody;
   final Widget bottomHeader;
   final Widget bottomBody;
+  final int bottomHeaderFlex;
 
   @override
   State<TwoPaneTransfer> createState() => _TwoPaneTransferState();
@@ -57,7 +59,10 @@ class _TwoPaneTransferState extends State<TwoPaneTransfer> {
                         child: Divider(
                             color:
                                 Theme.of(context).colorScheme.outlineVariant)),
-                    Flexible(child: widget.bottomHeader),
+                    Flexible(
+                      flex: widget.bottomHeaderFlex,
+                      child: widget.bottomHeader,
+                    ),
                     Expanded(
                         child: Divider(
                             color:
