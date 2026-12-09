@@ -62,6 +62,7 @@ class _OrdersHarness {
   int? detailCreatedAtUnix;
   Map<String, dynamic>? detailCreatedBy;
   bool? detailQolipInRework;
+  String? detailDocumentOrderNumber;
   Map<String, dynamic>? detailCombo;
   List<Map<String, dynamic>>? detailProducts;
   Duration detailDelay = Duration.zero;
@@ -184,6 +185,7 @@ class _OrdersHarness {
           ProductionMapSaved.fromJson({
             'created_at_unix': detailCreatedAtUnix,
             'created_by': detailCreatedBy,
+            'document_order_number': detailDocumentOrderNumber,
             if (detailQolipInRework != null)
               'qolip_in_rework': detailQolipInRework,
             'map': {
@@ -601,6 +603,53 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
     expect(harness.reads.length, reads, reason: 'No list polling');
+    await harness.dispose(tester);
+  });
+
+  testWidgets('long document number fits order list and wraps in detail',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final number = 'DOC-${'1234567890' * 11}';
+    final harness = _OrdersHarness()
+      ..rowOverrides['order-a'] = {'document_order_number': number}
+      ..detailDocumentOrderNumber = number;
+    await harness.mount(tester);
+
+    final row = _row('order-a');
+    final automaticCode =
+        find.descendant(of: row, matching: find.textContaining('0101'));
+    final listNumber = find.descendant(of: row, matching: find.text(number));
+    expect(automaticCode, findsOneWidget);
+    expect(tester.getTopLeft(listNumber).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(automaticCode).dy));
+    expect(tester.getSize(row).width, tester.getSize(_row('order-b')).width);
+    final listText = tester.widget<Text>(listNumber);
+    expect(listText.overflow, TextOverflow.ellipsis);
+    RenderParagraph paragraphFor(Finder text) =>
+        tester.renderObject<RenderParagraph>(
+            find.descendant(of: text, matching: find.byType(RichText)));
+    expect(paragraphFor(listNumber).didExceedMaxLines, isTrue);
+
+    final label = AppLocalizations(const Locale('uz'))
+        .adminText('production.document_number_field');
+    final detailText = '$label: $number';
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    final detailNumber =
+        find.descendant(of: _detailSheet(), matching: find.text(detailText));
+    expect(detailNumber, findsOneWidget);
+    final paragraph = paragraphFor(detailNumber);
+    expect(paragraph.didExceedMaxLines, isFalse);
+    final lastCharacter = paragraph.getBoxesForSelection(TextSelection(
+        baseOffset: detailText.length - 1, extentOffset: detailText.length));
+    expect(lastCharacter.single.right, lessThanOrEqualTo(paragraph.size.width));
+    expect(lastCharacter.single.top, greaterThan(0));
+    expect(tester.takeException(), isNull);
     await harness.dispose(tester);
   });
 

@@ -7,6 +7,7 @@ class _OrderStartUnifiedCard extends StatelessWidget {
     this.outputProgress,
     required this.apparatusCatalog,
     required this.orderCode,
+    required this.documentOrderNumber,
     required this.orderImageBytes,
     required this.orderImageLoading,
     required this.onViewOrderImage,
@@ -75,6 +76,7 @@ class _OrderStartUnifiedCard extends StatelessWidget {
   });
   final List<AdminApparatus> apparatusCatalog;
   final String orderCode;
+  final String documentOrderNumber;
   final Uint8List? orderImageBytes;
   final bool orderImageLoading;
   final VoidCallback onViewOrderImage;
@@ -398,47 +400,64 @@ class _OrderStartUnifiedCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width: 94,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.productionText('worker.order.code'),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: scheme.onSurface,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              orderCode.trim().isEmpty ? '-' : orderCode.trim(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 18),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 14),
-                          child: Text(
-                            orderProductLabel.isEmpty ? '-' : orderProductLabel,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 94,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.l10n
+                                      .productionText('worker.order.code'),
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurface,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  orderCode.trim().isEmpty
+                                      ? '-'
+                                      : orderCode.trim(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
+                          const SizedBox(width: 18),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 14),
+                              child: Text(
+                                orderProductLabel.isEmpty
+                                    ? '-'
+                                    : orderProductLabel,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                      if (documentOrderNumber.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        _OrderDocumentNumberLabel(
+                          number: documentOrderNumber,
+                          showFullNumber: true,
+                        ),
+                      ],
                     ],
                   ),
                 ),

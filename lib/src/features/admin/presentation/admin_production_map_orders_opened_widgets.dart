@@ -237,6 +237,12 @@ class _OpenedOrderRow extends StatelessWidget {
                           titleColor: passedForeground,
                           secondaryColor: passedForeground,
                         ),
+                        if (order.documentOrderNumber.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          _OrderDocumentNumberLabel(
+                            number: order.documentOrderNumber,
+                          ),
+                        ],
                         if (subtitle.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
@@ -265,6 +271,42 @@ class _OpenedOrderRow extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OrderDocumentNumberLabel extends StatelessWidget {
+  const _OrderDocumentNumberLabel({
+    required this.number,
+    this.showFullNumber = false,
+  });
+
+  final String number;
+  final bool showFullNumber;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final label = context.l10n.adminText('production.document_number_field');
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF213A29) : const Color(0xFFDFF3DF),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          showFullNumber ? '$label: $number' : number,
+          semanticsLabel: '$label: $number',
+          maxLines: showFullNumber ? null : 1,
+          overflow: showFullNumber ? TextOverflow.visible : TextOverflow.ellipsis,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: dark ? const Color(0xFFADDFB6) : const Color(0xFF1C512D),
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

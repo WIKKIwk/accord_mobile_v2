@@ -414,6 +414,7 @@ class ProductionMapSaved {
     this.createdAtUnix,
     this.createdBy,
     this.qolipInRework = false,
+    this.documentOrderNumber = '',
     this.editRevision,
     this.lockedNodeIds,
   });
@@ -423,6 +424,7 @@ class ProductionMapSaved {
   final int? createdAtUnix;
   final ProductionOrderCreator? createdBy;
   final bool qolipInRework;
+  final String documentOrderNumber;
   final String? editRevision;
   final Set<String>? lockedNodeIds;
 
@@ -440,6 +442,7 @@ class ProductionMapSaved {
               json['created_by'] as Map<String, dynamic>)
           : null,
       qolipInRework: json['qolip_in_rework'] == true,
+      documentOrderNumber: json['document_order_number'] as String? ?? '',
       editRevision: json['edit_revision'] as String?,
       lockedNodeIds: (json['locked_node_ids'] as List?)?.cast<String>().toSet(),
     );

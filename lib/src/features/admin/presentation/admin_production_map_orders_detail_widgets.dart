@@ -417,6 +417,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                       actionsEnabled: actionsEnabled,
                       apparatusCatalog: apparatusCatalog,
                       orderCode: _openedOrderDisplayCode(map),
+                      documentOrderNumber: order.documentOrderNumber,
                       orderImageBytes: orderImageBytes,
                       orderImageLoading: orderImageLoading,
                       onViewOrderImage: onViewOrderImage,

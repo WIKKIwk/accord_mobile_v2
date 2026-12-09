@@ -105,6 +105,7 @@ class AdminOrderListRow {
     required this.customerName,
     required this.imageId,
     required this.displayState,
+    this.documentOrderNumber = '',
     this.watermarks = const [],
   });
 
@@ -114,6 +115,7 @@ class AdminOrderListRow {
   final String customerName;
   final String imageId;
   final String displayState;
+  final String documentOrderNumber;
   final List<AdminOrderListWatermark> watermarks;
 
   factory AdminOrderListRow.fromJson(Map<String, dynamic> json) {
@@ -130,6 +132,7 @@ class AdminOrderListRow {
       customerName: json['customer_name'] as String,
       imageId: json['image_id'] as String,
       displayState: json['display_state'] as String,
+      documentOrderNumber: json['document_order_number'] as String? ?? '',
       watermarks: List.unmodifiable([
         for (final value in watermarks)
           if (value is Map)
@@ -154,6 +157,7 @@ class AdminOrderListRow {
             edges: const []),
         program: ProductionMapProgram(
             mapId: id, productCode: '', operations: const []),
+        documentOrderNumber: documentOrderNumber,
       );
 }
 
