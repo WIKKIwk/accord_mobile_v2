@@ -626,7 +626,12 @@ void main() {
     expect(automaticCode, findsOneWidget);
     expect(tester.getTopLeft(listNumber).dy,
         greaterThanOrEqualTo(tester.getBottomLeft(automaticCode).dy));
-    expect(tester.getSize(row).width, tester.getSize(_row('order-b')).width);
+    expect(tester.getSize(row), tester.getSize(_row('order-b')));
+    final customer =
+        find.descendant(of: row, matching: find.text('Alpha customer'));
+    expect(tester.getCenter(listNumber).dy, tester.getCenter(customer).dy);
+    expect(tester.getTopRight(listNumber).dx,
+        lessThan(tester.getTopLeft(customer).dx));
     final listText = tester.widget<Text>(listNumber);
     expect(listText.overflow, TextOverflow.ellipsis);
     RenderParagraph paragraphFor(Finder text) =>
@@ -649,6 +654,24 @@ void main() {
         baseOffset: detailText.length - 1, extentOffset: detailText.length));
     expect(lastCharacter.single.right, lessThanOrEqualTo(paragraph.size.width));
     expect(lastCharacter.single.top, greaterThan(0));
+    expect(tester.takeException(), isNull);
+    await harness.dispose(tester);
+  });
+
+  testWidgets('document number keeps a card without a subtitle one line tall',
+      (tester) async {
+    final harness = _OrdersHarness()
+      ..rowOverrides['order-a'] = {
+        'customer_name': '',
+        'document_order_number': 'DOC-123',
+      }
+      ..rowOverrides['order-b'] = {'customer_name': ''};
+    await harness.mount(tester);
+
+    final row = _row('order-a');
+    expect(find.descendant(of: row, matching: find.text('DOC-123')),
+        findsOneWidget);
+    expect(tester.getSize(row), tester.getSize(_row('order-b')));
     expect(tester.takeException(), isNull);
     await harness.dispose(tester);
   });

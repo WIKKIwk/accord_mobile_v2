@@ -185,6 +185,35 @@ class _OpenedOrderRow extends StatelessWidget {
       l10n: context.l10n,
     );
 
+    final title = _OpenedOrderTitleLine(
+      map: map,
+      theme: theme,
+      scheme: scheme,
+      titleColor: passedForeground,
+      secondaryColor: passedForeground,
+    );
+
+    Widget withDocumentNumber(Widget line, {bool numberFirst = true}) {
+      if (order.documentOrderNumber.isEmpty) return line;
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final number = ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.4),
+            child: _OrderDocumentNumberLabel(
+              number: order.documentOrderNumber,
+            ),
+          );
+          return Row(
+            children: [
+              if (numberFirst) ...[number, const SizedBox(width: 6)],
+              Expanded(child: line),
+              if (!numberFirst) ...[const SizedBox(width: 6), number],
+            ],
+          );
+        },
+      );
+    }
+
     return M3SegmentFilledSurface(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
@@ -230,29 +259,21 @@ class _OpenedOrderRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _OpenedOrderTitleLine(
-                          map: map,
-                          theme: theme,
-                          scheme: scheme,
-                          titleColor: passedForeground,
-                          secondaryColor: passedForeground,
-                        ),
-                        if (order.documentOrderNumber.isNotEmpty) ...[
+                        if (subtitle.isEmpty)
+                          withDocumentNumber(title, numberFirst: false)
+                        else ...[
+                          title,
                           const SizedBox(height: 4),
-                          _OrderDocumentNumberLabel(
-                            number: order.documentOrderNumber,
-                          ),
-                        ],
-                        if (subtitle.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color:
-                                  passedForeground ?? scheme.onSurfaceVariant,
-                              height: 1.05,
+                          withDocumentNumber(
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color:
+                                    passedForeground ?? scheme.onSurfaceVariant,
+                                height: 1.05,
+                              ),
                             ),
                           ),
                         ],
@@ -291,21 +312,26 @@ class _OrderDocumentNumberLabel extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final label = context.l10n.adminText('production.document_number_field');
+    final style = showFullNumber
+        ? theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700)
+        : theme.textTheme.bodySmall?.copyWith(height: 1.05);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: dark ? const Color(0xFF213A29) : const Color(0xFFDFF3DF),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: EdgeInsets.symmetric(
+          horizontal: 6,
+          vertical: showFullNumber ? 2 : 0,
+        ),
         child: Text(
           showFullNumber ? '$label: $number' : number,
           semanticsLabel: '$label: $number',
           maxLines: showFullNumber ? null : 1,
           overflow: showFullNumber ? TextOverflow.visible : TextOverflow.ellipsis,
-          style: theme.textTheme.labelSmall?.copyWith(
+          style: style?.copyWith(
             color: dark ? const Color(0xFFADDFB6) : const Color(0xFF1C512D),
-            fontWeight: FontWeight.w700,
           ),
         ),
       ),
