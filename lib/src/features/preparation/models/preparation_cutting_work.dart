@@ -5,6 +5,18 @@ typedef PreparationWorkMap = ({
   String version
 });
 
+class PreparationCuttingWarehouse {
+  const PreparationCuttingWarehouse({required this.id, required this.name});
+
+  factory PreparationCuttingWarehouse.fromJson(Map<String, dynamic> json) =>
+      PreparationCuttingWarehouse(
+        id: json['id'] as String,
+        name: json['name'] as String,
+      );
+
+  final String id, name;
+}
+
 class PreparationCuttingJob {
   PreparationCuttingJob.fromJson(Map<String, dynamic> json)
       : id = json['id'] as int,

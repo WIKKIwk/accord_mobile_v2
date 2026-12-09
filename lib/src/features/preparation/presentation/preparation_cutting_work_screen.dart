@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -42,11 +43,20 @@ class _PreparationCuttingWorkScreenState
   final _scope = currentSessionReadScope();
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
-  late final _limitAccount = jsonEncode([
+  late final _accountKey = jsonEncode([
     MobileApi.baseUrl,
     AppSession.instance.profile?.role.name,
     AppSession.instance.profile?.ref,
   ]);
+  String get _warehouseKey => 'preparation_cutting_warehouse_v1:$_accountKey';
+  String? _preferredWarehouseId;
+  List<PreparationCuttingWarehouse> _warehouses = const [];
+  bool _choosingWarehouse = false;
+
+  PreparationCuttingWarehouse? get _activeWarehouse =>
+      _warehouses.where((row) => row.id == _preferredWarehouseId).firstOrNull ??
+      (_warehouses.length == 1 ? _warehouses.single : null);
+
   int _queueLimit = WorkerQueueLimitStore.defaultLimit;
   List<PreparationCuttingJob> _jobs = const [];
   Timer? _refreshTimer;
@@ -67,6 +77,7 @@ class _PreparationCuttingWorkScreenState
     WidgetsBinding.instance.addObserver(this);
     if (!widget.daily) {
       unawaited(_loadLimit());
+      unawaited(_loadWarehouse());
       _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
         if (_current &&
             _foreground &&
@@ -89,16 +100,96 @@ class _PreparationCuttingWorkScreenState
 
   Future<void> _loadLimit() async {
     try {
-      final saved = await WorkerQueueLimitStore.load(_limitAccount);
+      final saved = await WorkerQueueLimitStore.load(_accountKey);
       if (_current) setState(() => _queueLimit = saved);
     } catch (_) {
       // Keep the standard default when device preferences are unavailable.
     }
   }
 
+  Future<void> _loadWarehouse() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_current && _preferredWarehouseId == null) {
+        setState(() => _preferredWarehouseId = prefs.getString(_warehouseKey));
+      }
+    } catch (_) {
+      // The worker can choose again if their device preferences are unavailable.
+    }
+  }
+
+  Future<void> _chooseWarehouse() async {
+    if (!_current || _choosingWarehouse) return;
+    setState(() => _choosingWarehouse = true);
+    try {
+      await _read();
+      if (!_current || _error != null) return;
+      final warehouses = _warehouses;
+      if (warehouses.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Tayyorlov masteriga ombor biriktirilmagan.'),
+        ));
+        return;
+      }
+      final selected = _activeWarehouse?.id;
+      final warehouse = await showModalBottomSheet<PreparationCuttingWarehouse>(
+        context: context,
+        showDragHandle: true,
+        useSafeArea: true,
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              const ListTile(title: Text('Tayyor rulonlar ombori')),
+              for (final row in warehouses)
+                ListTile(
+                  leading: const Icon(Icons.warehouse_outlined),
+                  title: Text(row.name),
+                  selected: row.id == selected,
+                  trailing: row.id == selected ? const Icon(Icons.check) : null,
+                  onTap: () => Navigator.of(sheetContext).pop(row),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (!_current || warehouse == null) return;
+      final prefs = await SharedPreferences.getInstance();
+      if (!_current) return;
+      if (!await prefs.setString(_warehouseKey, warehouse.id)) {
+        throw StateError('warehouse_preference_save_failed');
+      }
+      if (_current) setState(() => _preferredWarehouseId = warehouse.id);
+    } catch (_) {
+      if (_current) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Ombor tanlovi saqlanmadi. Qayta urinib ko‘ring.'),
+        ));
+      }
+    } finally {
+      if (_current) setState(() => _choosingWarehouse = false);
+    }
+  }
+
+  Widget _warehouseAction() {
+    final active = _activeWarehouse;
+    final primary = Theme.of(context).colorScheme.primary;
+    return IconButton(
+      key: const ValueKey('preparation-active-warehouse'),
+      tooltip: active == null ? 'Ombor tanlash' : 'Ombor: ${active.name}',
+      onPressed: !_current || _choosingWarehouse ? null : _chooseWarehouse,
+      color: active == null ? null : primary,
+      icon: Badge(
+        isLabelVisible: active != null,
+        backgroundColor: primary,
+        child: const Icon(Icons.warehouse_outlined, size: 22),
+      ),
+    );
+  }
+
   void _changeLimit(int value) {
     setState(() => _queueLimit = value);
-    unawaited(WorkerQueueLimitStore.save(_limitAccount, value)
+    unawaited(WorkerQueueLimitStore.save(_accountKey, value)
         .catchError((Object _) {}));
   }
 
@@ -113,17 +204,16 @@ class _PreparationCuttingWorkScreenState
     _readsInFlight++;
     final generation = ++_generation;
     try {
-      final result = widget.daily
-          ? await MobileApi.instance
-              .preparationCuttingDaily(date: _requestedDate)
-          : (
-              date: null,
-              jobs: await MobileApi.instance.preparationCuttingQueue()
-            );
+      final api = MobileApi.instance;
+      final daily = widget.daily
+          ? await api.preparationCuttingDaily(date: _requestedDate)
+          : null;
+      final queue = widget.daily ? null : await api.preparationCuttingQueue();
       if (!_current || generation != _generation) return;
       setState(() {
-        _jobs = result.jobs;
-        _date = result.date;
+        _jobs = daily?.jobs ?? queue!.jobs;
+        _warehouses = queue?.warehouses ?? const [];
+        _date = daily?.date;
         _error = null;
         _loading = false;
       });
@@ -132,7 +222,10 @@ class _PreparationCuttingWorkScreenState
       final forbidden = error is MobileApiException && error.statusCode == 403;
       if (quiet && !forbidden && _jobs.isNotEmpty) return;
       setState(() {
-        if (forbidden) _jobs = const [];
+        if (forbidden) {
+          _jobs = const [];
+          _warehouses = const [];
+        }
         _error = forbidden
             ? 'Tayyorlov jamoasi navbati mavjud emas.'
             : cuttingWorkError(error);
@@ -200,6 +293,7 @@ class _PreparationCuttingWorkScreenState
           canStart: head,
           onChanged: _read,
           initialAction: initialAction,
+          warehouse: _activeWarehouse,
         ),
       );
       if (_current && !widget.daily) await _read(quiet: true);
@@ -242,6 +336,7 @@ class _PreparationCuttingWorkScreenState
         title: widget.daily ? 'Kunlik ish' : 'Bichimlar navbati',
         subtitle: '',
         nativeTopBar: true,
+        actions: widget.daily ? null : [_warehouseAction()],
         automaticallyImplyNativeLeading: widget.daily,
         preferDrawerLeading: widget.daily,
         nativeTitleTextStyle:

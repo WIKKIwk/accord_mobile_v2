@@ -11,10 +11,20 @@ extension MobileApiPreparationCutting on MobileApi {
     return _preparationCuttingJob(response);
   }
 
-  Future<List<PreparationCuttingJob>> preparationCuttingQueue() async {
+  Future<
+      ({
+        List<PreparationCuttingJob> jobs,
+        List<PreparationCuttingWarehouse> warehouses
+      })> preparationCuttingQueue() async {
     final response =
         await _preparationSettingsRequest('cutting/queue', worker: true);
-    return _preparationCuttingJobs(response);
+    return (
+      jobs: _preparationCuttingJobs(response),
+      warehouses: [
+        for (final row in response['warehouses'] as List? ?? const [])
+          PreparationCuttingWarehouse.fromJson(row as Map<String, dynamic>),
+      ],
+    );
   }
 
   Future<PreparationWorkMap> preparationWorkMap() async => _preparationWorkMap(

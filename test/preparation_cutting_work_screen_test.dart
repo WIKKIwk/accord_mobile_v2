@@ -164,7 +164,7 @@ void main() {
     }
 
     await http.runWithClient(() async {
-      await tester.pumpWidget(MaterialApp(
+      final app = MaterialApp(
         locale: const Locale('uz'),
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -175,8 +175,22 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateRoute: AppRouter.onGenerateRoute,
         home: const PreparationCuttingWorkScreen(),
-      ));
+      );
+      await tester.pumpWidget(app);
       await tester.pumpAndSettle();
+      await tester
+          .tap(find.byKey(const ValueKey('preparation-active-warehouse')));
+      await tester.pumpAndSettle();
+      expect(find.text('Tayyor rulonlar ombori'), findsOneWidget);
+      expect(find.text('Ombor A'), findsOneWidget);
+      await press('Ombor B');
+      expect(find.byTooltip('Ombor: Ombor B'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Ombor: Ombor B'), findsOneWidget);
       expect(find.text('Chat'), findsNothing);
       expect(find.text('Kunlik ish'), findsNothing);
       expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
@@ -346,6 +360,7 @@ void main() {
       expect(
           tester.widget<TextFormField>(rollMetres).controller!.text, '10000');
       expect(find.text('PE PR · 60 µm'), findsOneWidget);
+      expect(find.text('Ombor · Ombor B'), findsOneWidget);
       await press('Yechishni saqlash');
       expect(find.text('Kamida 0.1 kg kiriting'), findsOneWidget);
       expect(commands.last['action'], 'pause');
@@ -354,6 +369,7 @@ void main() {
       await tester.enterText(rollKg, '23,4kg');
       await press('Yechishni saqlash');
       expect(commands.last['action'], 'detach_roll');
+      expect(commands.last['warehouse_id'], 'warehouse-b');
       expect(commands.last['rolls'], [
         {'width_mm': 2485, 'metres': 750, 'kg': 23.4},
       ]);
@@ -412,6 +428,7 @@ void main() {
         {'width_mm': 2500, 'metres': 9150, 'kg': 90.5}
       ]);
       expect(commands.last['remainder_m'], 0);
+      expect(commands.last['warehouse_id'], 'warehouse-b');
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
       (nextJob['plan'] as Map).remove('preparation_formula');
       await tester.binding.handlePopRoute();
@@ -467,7 +484,11 @@ void main() {
               final Object data;
               if (path.endsWith('/cutting/queue')) {
                 data = {
-                  'jobs': [if (job['status'] != 'completed') job, nextJob]
+                  'jobs': [if (job['status'] != 'completed') job, nextJob],
+                  'warehouses': [
+                    {'id': 'warehouse-a', 'name': 'Ombor A'},
+                    {'id': 'warehouse-b', 'name': 'Ombor B'},
+                  ],
                 };
               } else if (path.endsWith('/cutting/daily')) {
                 data = {

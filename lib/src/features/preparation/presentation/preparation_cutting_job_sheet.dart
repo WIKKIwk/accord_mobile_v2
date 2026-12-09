@@ -103,6 +103,7 @@ class PreparationCuttingJobSheet extends StatefulWidget {
     this.onEdit,
     this.editLabel = 'Tahrirlash',
     this.initialAction,
+    this.warehouse,
   });
 
   final PreparationCuttingJob job;
@@ -112,6 +113,7 @@ class PreparationCuttingJobSheet extends StatefulWidget {
   final VoidCallback? onEdit;
   final String editLabel;
   final PreparationCuttingAction? initialAction;
+  final PreparationCuttingWarehouse? warehouse;
 
   @override
   State<PreparationCuttingJobSheet> createState() =>
@@ -153,13 +155,20 @@ class _PreparationCuttingJobSheetState
         ? const <String, Object?>{}
         : await showWorkerOrderDetailSheet<Map<String, Object?>>(
             context: context,
-            builder: (_) => _CuttingReportSheet(job: _job, report: report),
+            builder: (_) => _CuttingReportSheet(
+              job: _job,
+              report: report,
+              warehouseName: widget.warehouse?.name ?? _job.plan.warehouse,
+            ),
           );
     if (inputs == null) return null;
     final command = <String, Object?>{
       'action': action.command,
       'revision': _job.revision,
       ...inputs,
+      if ((inputs['rolls'] as List?)?.isNotEmpty == true &&
+          widget.warehouse != null)
+        'warehouse_id': widget.warehouse!.id,
     };
     final requestId = sha256.convert(utf8.encode(jsonEncode(command)));
     return {...command, 'request_id': 'cut-$requestId'};
@@ -766,10 +775,15 @@ enum _CuttingReport {
 }
 
 class _CuttingReportSheet extends StatefulWidget {
-  const _CuttingReportSheet({required this.job, required this.report});
+  const _CuttingReportSheet({
+    required this.job,
+    required this.report,
+    required this.warehouseName,
+  });
 
   final PreparationCuttingJob job;
   final _CuttingReport report;
+  final String? warehouseName;
 
   @override
   State<_CuttingReportSheet> createState() => _CuttingReportSheetState();
@@ -896,7 +910,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
                 : 'Kamida 0.1 kg kiriting';
           },
         ),
-        if (widget.job.plan.warehouse case final String warehouse)
+        if (widget.warehouseName case final String warehouse)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text('Ombor · $warehouse'),
