@@ -5,10 +5,11 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/material.dart';
 
 import '../../../core/api/mobile_api.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/display/app_info_row.dart';
+import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
@@ -17,7 +18,8 @@ import 'widgets/preparation_cutting_order_summary.dart';
 String cuttingJobTitle(PreparationCuttingJob job) =>
     '${job.plan.material} · ${job.plan.micron} µm · ${preparationCuttingNumber(job.plan.width)} mm';
 
-String preparationCuttingStatus(PreparationCuttingJob job) => switch (job.status) {
+String preparationCuttingStatus(PreparationCuttingJob job) =>
+    switch (job.status) {
       'pending' when job.plan.formula == null => 'Formula kerak',
       'in_progress' => 'Ishda',
       'paused' => 'Pauzada',
@@ -73,12 +75,8 @@ class _PreparationCuttingJobSheetState
     });
     try {
       final inputs = report
-          ? await showModalBottomSheet<Map<String, Object?>>(
+          ? await showWorkerActionSheet<Map<String, Object?>>(
               context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              showDragHandle: true,
-              sheetAnimationStyle: AppMotion.sheetEaseOut,
               builder: (_) => _CuttingReportSheet(
                   job: _job, complete: action == 'complete'),
             )
@@ -122,120 +120,137 @@ class _PreparationCuttingJobSheetState
           final formula = plan.formula;
           final paused = _job.status == 'paused';
           final owner = _job.workerId == AppSession.instance.profile?.ref;
-          return ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: [
-              if (widget.readOnly) ...[
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('Rulon #${_job.id}', style: theme.textTheme.titleLarge),
-                  subtitle: Text(preparationCuttingStatus(_job)),
-                  trailing: widget.onEdit == null
-                      ? null
-                      : TextButton.icon(
-                          icon: const Icon(Icons.edit_outlined),
-                          label: const Text('Tahrirlash'),
-                          onPressed: widget.onEdit,
-                        ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              _CuttingJobSetupCard(plan: plan),
-              const SizedBox(height: 8),
-              if (formula != null) ...[
-                _CuttingJobFormulaCard(formula: formula),
-                const SizedBox(height: 8),
-              ],
-              AppSegmentSurfaceCard(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Buyurtmalar', style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 4),
-                      for (final (index, order) in plan.orders.indexed) ...[
-                        if (index > 0) const Divider(height: 12),
-                        PreparationCuttingOrderSummary(
-                            label: order.label,
-                            lanes: order.lanes,
-                            width: order.width,
-                            metres: order.metres,
-                            detailed: true),
-                      ],
-                      if (plan.variants.isNotEmpty) ...[
-                        const Divider(height: 16),
-                        Text('Variantlar', style: theme.textTheme.titleSmall),
-                      ],
-                      for (final (index, variant) in plan.variants.indexed)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text(variant.orderId == null
-                              ? '${_variantLabel(plan, index)} · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
-                              : '${_variantLabel(plan, index)} · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
-                                  ' · ${n(plan.parentMetres - variant.metresPerLane)} m da bobinani almashtiring'),
-                        ),
-                    ]),
+          final l10n = context.l10n;
+          final children = <Widget>[
+            if (widget.readOnly) ...[
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('Rulon #${_job.id}',
+                    style: theme.textTheme.titleLarge),
+                subtitle: Text(preparationCuttingStatus(_job)),
+                trailing: widget.onEdit == null
+                    ? null
+                    : TextButton.icon(
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Tahrirlash'),
+                        onPressed: widget.onEdit,
+                      ),
               ),
               const SizedBox(height: 8),
-              if (completion != null) ...[
-                const SizedBox(height: 12),
-                Text('Amalda ishlab chiqarilgan rulonlar',
-                    style: Theme.of(context).textTheme.titleMedium),
-                for (final roll in completion.rolls)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(roll.orderId != null
-                        ? plan.orders
-                            .firstWhere((order) => order.id == roll.orderId)
-                            .label
-                        : _variantLabel(plan, roll.variantIndex!)),
-                    trailing: Text('${n(roll.metres)} m'),
-                  ),
-                Text(
-                    'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
-                if (completion.note.isNotEmpty) Text(completion.note),
-              ] else ...[
-                if (formula == null)
-                  const Text('Shnek formulasi biriktirilmagan.')
-                else if (!widget.readOnly &&
-                    _job.status == 'pending' && !widget.canStart)
-                  const Text(
-                      'Navbat boshidagi bichim tugagach boshlash mumkin.'),
-                if (_job.reportedRemainder > 0)
-                  Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
-                if (!widget.readOnly && _job.status == 'pending')
-                  FilledButton(
-                    onPressed:
-                        formula != null && widget.canStart && !_busy && !_stale
-                            ? () => _run('start')
-                            : null,
-                    child: const Text('Boshlash'),
-                  )
-                else if (!widget.readOnly && owner) ...[
-                  OutlinedButton(
-                    onPressed: _busy || _stale || (paused && formula == null)
-                        ? null
-                        : () => _run(paused ? 'resume' : 'pause'),
-                    child: Text(paused ? 'Davom ettirish' : 'Pauza'),
-                  ),
-                  OutlinedButton(
-                    onPressed: _busy || _stale ? null : () => _run('remainder'),
-                    child: const Text('Astatka topshirish'),
-                  ),
-                  FilledButton(
-                    onPressed: _busy || _stale ? null : () => _run('complete'),
-                    child: const Text('Tugatish'),
-                  ),
-                ] else if (!widget.readOnly)
-                  const Text('Bu bichimni boshqa ishchi boshlagan.'),
-              ],
-              if (_error != null)
-                Text(_error!,
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
-          );
+            _CuttingJobSetupCard(plan: plan),
+            const SizedBox(height: 8),
+            if (formula != null) ...[
+              _CuttingJobFormulaCard(formula: formula),
+              const SizedBox(height: 8),
+            ],
+            AppSegmentSurfaceCard(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Buyurtmalar', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    for (final (index, order) in plan.orders.indexed) ...[
+                      if (index > 0) const Divider(height: 12),
+                      PreparationCuttingOrderSummary(
+                          label: order.label,
+                          lanes: order.lanes,
+                          width: order.width,
+                          metres: order.metres,
+                          detailed: true),
+                    ],
+                    if (plan.variants.isNotEmpty) ...[
+                      const Divider(height: 16),
+                      Text('Variantlar', style: theme.textTheme.titleSmall),
+                    ],
+                    for (final (index, variant) in plan.variants.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(variant.orderId == null
+                            ? '${_variantLabel(plan, index)} · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
+                            : '${_variantLabel(plan, index)} · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
+                                ' · ${n(plan.parentMetres - variant.metresPerLane)} m da bobinani almashtiring'),
+                      ),
+                  ]),
+            ),
+            const SizedBox(height: 8),
+            if (completion != null) ...[
+              const SizedBox(height: 12),
+              Text('Amalda ishlab chiqarilgan rulonlar',
+                  style: Theme.of(context).textTheme.titleMedium),
+              for (final roll in completion.rolls)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(roll.orderId != null
+                      ? plan.orders
+                          .firstWhere((order) => order.id == roll.orderId)
+                          .label
+                      : _variantLabel(plan, roll.variantIndex!)),
+                  trailing: Text('${n(roll.metres)} m'),
+                ),
+              Text(
+                  'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
+              if (completion.note.isNotEmpty) Text(completion.note),
+            ] else ...[
+              if (formula == null)
+                const Text('Shnek formulasi biriktirilmagan.')
+              else if (!widget.readOnly &&
+                  _job.status == 'pending' &&
+                  !widget.canStart)
+                const Text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
+              if (_job.reportedRemainder > 0)
+                Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
+              if (!widget.readOnly && _job.status == 'pending')
+                WorkerSheetActionButton(
+                  primary: true,
+                  icon: Icons.play_arrow_rounded,
+                  onPressed:
+                      formula != null && widget.canStart && !_busy && !_stale
+                          ? () => _run('start')
+                          : null,
+                  label: l10n.productionText('worker.action.start'),
+                )
+              else if (!widget.readOnly && owner) ...[
+                WorkerSheetActionButton(
+                  icon: paused
+                      ? Icons.play_arrow_rounded
+                      : Icons.pause_circle_outline,
+                  onPressed: _busy || _stale || (paused && formula == null)
+                      ? null
+                      : () => _run(paused ? 'resume' : 'pause'),
+                  label: l10n.productionText(
+                    paused ? 'worker.action.resume' : 'worker.action.pause',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                WorkerSheetActionButton(
+                  icon: Icons.assignment_outlined,
+                  onPressed: _busy || _stale ? null : () => _run('remainder'),
+                  label: l10n.productionText('worker.stage.astatka.submit'),
+                ),
+                const SizedBox(height: 8),
+                WorkerSheetActionButton(
+                  primary: true,
+                  icon: Icons.logout_rounded,
+                  onPressed: _busy || _stale ? null : () => _run('complete'),
+                  label: l10n.productionText('worker.action.complete'),
+                ),
+              ] else if (!widget.readOnly)
+                const Text('Bu bichimni boshqa ishchi boshlagan.'),
+            ],
+            if (_error != null)
+              Text(_error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ];
+          if (widget.readOnly) {
+            return ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              children: children,
+            );
+          }
+          return WorkerActionSheetBody(children: children);
         },
       );
 }
@@ -326,7 +341,8 @@ class _CuttingJobFormulaCard extends StatelessWidget {
             ),
             for (final (index, line) in screw.lines.indexed) ...[
               if (screw.lines.any((item) => item.additive) &&
-                  (index == 0 || line.additive != screw.lines[index - 1].additive))
+                  (index == 0 ||
+                      line.additive != screw.lines[index - 1].additive))
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
@@ -430,11 +446,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   @override
   Widget build(BuildContext context) => Form(
         key: _form,
-        child: ListView(
-          shrinkWrap: true,
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.fromLTRB(
-              16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        child: WorkerActionSheetBody(
           children: [
             Text(widget.complete ? 'Ishni tugatish' : 'Astatka topshirish',
                 style: Theme.of(context).textTheme.titleLarge),
@@ -537,9 +549,12 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
             if (_error != null)
               Text(_error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            FilledButton(
+            const SizedBox(height: 8),
+            WorkerSheetActionButton(
+              primary: true,
+              icon: Icons.check_rounded,
               onPressed: _submit,
-              child: Text(widget.complete ? 'Tugatish' : 'Topshirish'),
+              label: widget.complete ? 'Tugatish' : 'Topshirish',
             ),
           ],
         ),

@@ -113,12 +113,11 @@ class _WorkerTemporaryPauseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: OutlinedButton.icon(
+        child: WorkerSheetActionButton(
           key: const ValueKey('worker-temporary-pause'),
           onPressed: onPressed,
-          icon: const Icon(Icons.pause_circle_outline),
-          label: Text(
-              context.l10n.productionText('worker.temporary_pause.action')),
+          icon: Icons.pause_circle_outline,
+          label: context.l10n.productionText('worker.temporary_pause.action'),
         ),
       );
 }

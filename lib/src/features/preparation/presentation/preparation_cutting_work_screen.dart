@@ -9,8 +9,8 @@ import '../../../core/production/worker_queue_limit_store.dart';
 import '../../../core/search/search_normalizer.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
@@ -161,12 +161,8 @@ class _PreparationCuttingWorkScreenState
 
   Future<void> _open(PreparationCuttingJob job, {required bool head}) async {
     _searchFocus.unfocus();
-    await showModalBottomSheet<void>(
+    await showWorkerActionSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      sheetAnimationStyle: AppMotion.sheetEaseOut,
       builder: (_) => PreparationCuttingJobSheet(
         job: job,
         canStart: head,

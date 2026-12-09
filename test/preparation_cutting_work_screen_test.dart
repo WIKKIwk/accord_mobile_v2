@@ -5,6 +5,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/app_info_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_action_sheet.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/production_sequence_row.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/worker_queue_list.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
@@ -59,7 +60,12 @@ void main() {
           'variant_name': 'Asosiy',
           'variant_code': '950400000003',
           'additives': [
-            {'item_code': 'ADD-2', 'name': 'Stabilizator', 'percent': '4', 'additive': true},
+            {
+              'item_code': 'ADD-2',
+              'name': 'Stabilizator',
+              'percent': '4',
+              'additive': true
+            },
           ],
           'formulas': [
             {
@@ -121,6 +127,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Finder action(String label) => find.byWidgetPredicate(
+          (widget) =>
+              widget is WorkerSheetActionButton && widget.label == label,
+        );
+
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('uz'),
@@ -157,10 +168,7 @@ void main() {
       expect(find.text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
           findsOneWidget);
       expect(
-          tester
-              .widget<FilledButton>(
-                  find.widgetWithText(FilledButton, 'Boshlash'))
-              .onPressed,
+          tester.widget<WorkerSheetActionButton>(action('Boshlash')).onPressed,
           isNull);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -215,6 +223,18 @@ void main() {
       await press('Asosiy');
       expect(sheetText('Shnek A · 60%'), findsNothing);
       await press('Boshlash');
+      final pause = action('Pauza');
+      final remainder = action('Astatka topshirish');
+      final finish = action('Tugatish');
+      expect(tester.widget<WorkerSheetActionButton>(pause).icon,
+          Icons.pause_circle_outline);
+      expect(tester.widget<WorkerSheetActionButton>(remainder).icon,
+          Icons.assignment_outlined);
+      expect(tester.widget<WorkerSheetActionButton>(finish).primary, isTrue);
+      expect(tester.getRect(remainder).top,
+          greaterThan(tester.getRect(pause).bottom));
+      expect(tester.getRect(finish).top,
+          greaterThan(tester.getRect(remainder).bottom));
       await press('Pauza');
       await press('Astatka topshirish');
       await tester.enterText(
@@ -245,10 +265,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(sheetText('Shnek formulasi biriktirilmagan.'), findsOneWidget);
       expect(
-          tester
-              .widget<FilledButton>(
-                  find.widgetWithText(FilledButton, 'Boshlash'))
-              .onPressed,
+          tester.widget<WorkerSheetActionButton>(action('Boshlash')).onPressed,
           isNull);
       nextJob['status'] = 'paused';
       nextJob['worker_id'] = 'cut-worker';
@@ -258,8 +275,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
           tester
-              .widget<OutlinedButton>(
-                  find.widgetWithText(OutlinedButton, 'Davom ettirish'))
+              .widget<WorkerSheetActionButton>(action('Davom ettirish'))
               .onPressed,
           isNull);
       await press('Tugatish');

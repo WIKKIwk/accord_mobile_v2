@@ -2339,15 +2339,14 @@ class _AdminProductionMapOrdersScreenState
           }.contains(state)) {
         return;
       }
-      final choice = await showModalBottomSheet<_BosmaWorkerLongPressChoice>(
+      final choice = await showWorkerActionSheet<_BosmaWorkerLongPressChoice>(
         context: context,
-        useSafeArea: true,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (_) => SingleChildScrollView(child: _BosmaWorkerFinishSheet(
-            canFinish: control?.allows('complete') == true || reclose != null,
-            canTemporaryPause: temporaryPause != null,
-            canRePause: rePause != null, canReclose: reclose != null)),
+        builder: (_) => _BosmaWorkerFinishSheet(
+          canFinish: control?.allows('complete') == true || reclose != null,
+          canTemporaryPause: temporaryPause != null,
+          canRePause: rePause != null,
+          canReclose: reclose != null,
+        ),
       );
       if (!mounted || scope != currentSessionReadScope() || choice == null) return;
       if (choice == _BosmaWorkerLongPressChoice.temporaryPause) {

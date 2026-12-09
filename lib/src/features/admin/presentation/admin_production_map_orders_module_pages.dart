@@ -1109,49 +1109,43 @@ class _BosmaWorkerFinishSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.productionText('worker.bosma.astatka.title'),
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(l10n.productionText('worker.finish.description')),
-            const SizedBox(height: 16),
-            if (canTemporaryPause)
-              _WorkerTemporaryPauseButton(
-                onPressed: () => Navigator.of(context)
-                    .pop(_BosmaWorkerLongPressChoice.temporaryPause),
-              ),
-            if (canRePause)
-              _WorkerRePauseButton(onPressed: () => Navigator.of(context)
-                  .pop(_BosmaWorkerLongPressChoice.rePause)),
-            if (canReclose)
-              _WorkerRecloseButton(onPressed: () => Navigator.of(context)
-                  .pop(_BosmaWorkerLongPressChoice.reclose)),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.of(context)
-                  .pop(_BosmaWorkerLongPressChoice.astatkaReport),
-              icon: const Icon(Icons.assignment_outlined),
-              label: Text(l10n.productionText('worker.bosma.astatka.title')),
-            ),
-            if (canFinish) ...[
-              const SizedBox(height: 16),
-              Text(l10n.productionText('worker.bosma.finish.description')),
-              const SizedBox(height: 8),
-              FilledButton.icon(
-                onPressed: () => Navigator.of(context)
-                    .pop(_BosmaWorkerLongPressChoice.finishWork),
-                icon: const Icon(Icons.logout_rounded),
-                label: Text(l10n.productionText('worker.finish.title')),
-              ),
-            ],
-          ],
+    return WorkerActionSheetBody(
+      children: [
+        Text(l10n.productionText('worker.bosma.astatka.title'),
+            style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text(l10n.productionText('worker.finish.description')),
+        const SizedBox(height: 16),
+        if (canTemporaryPause)
+          _WorkerTemporaryPauseButton(
+            onPressed: () => Navigator.of(context)
+                .pop(_BosmaWorkerLongPressChoice.temporaryPause),
+          ),
+        if (canRePause)
+          _WorkerRePauseButton(onPressed: () => Navigator.of(context)
+              .pop(_BosmaWorkerLongPressChoice.rePause)),
+        if (canReclose)
+          _WorkerRecloseButton(onPressed: () => Navigator.of(context)
+              .pop(_BosmaWorkerLongPressChoice.reclose)),
+        WorkerSheetActionButton(
+          onPressed: () =>
+              Navigator.of(context).pop(_BosmaWorkerLongPressChoice.astatkaReport),
+          icon: Icons.assignment_outlined,
+          label: l10n.productionText('worker.bosma.astatka.title'),
         ),
-      ),
+        if (canFinish) ...[
+          const SizedBox(height: 16),
+          Text(l10n.productionText('worker.bosma.finish.description')),
+          const SizedBox(height: 8),
+          WorkerSheetActionButton(
+            primary: true,
+            onPressed: () =>
+                Navigator.of(context).pop(_BosmaWorkerLongPressChoice.finishWork),
+            icon: Icons.logout_rounded,
+            label: l10n.productionText('worker.finish.title'),
+          ),
+        ],
+      ],
     );
   }
 }
