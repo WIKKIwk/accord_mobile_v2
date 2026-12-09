@@ -120,6 +120,13 @@ class _AparatchiNavigationDrawerState extends State<AparatchiNavigationDrawer> {
               label: l10n.productionText('worker.daily'),
               routeName: AppRoutes.apparatusDailyWork,
             ),
+          if (AppRouter.canOpenRoute(AppRoutes.workerDailyWaste))
+            const RoleNavigationDrawerDestination(
+              icon: Icons.delete_outline_rounded,
+              selectedIcon: Icons.delete_rounded,
+              label: 'Kunlik chiqindi',
+              routeName: AppRoutes.workerDailyWaste,
+            ),
           for (final apparatus in assignedPaddonApparatus(
             snapshot.data ?? const [],
             profile?.assignedApparatus ?? const [],

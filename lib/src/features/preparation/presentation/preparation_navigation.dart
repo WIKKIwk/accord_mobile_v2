@@ -16,6 +16,8 @@ enum PreparationWorkerTab {
   queue(AppRoutes.preparationWorkerQueue, 'Navbat',
       Icons.format_list_numbered_rounded),
   daily(AppRoutes.preparationWorkerDaily, 'Kunlik ish', Icons.today_outlined),
+  dailyWaste(AppRoutes.workerDailyWaste, 'Kunlik chiqindi',
+      Icons.delete_outline_rounded),
   profile(AppRoutes.profile, 'Profil', Icons.person_outline);
 
   const PreparationWorkerTab(this.route, this.label, this.icon);
@@ -37,7 +39,7 @@ class PreparationWorkerDock extends StatelessWidget {
       compact: true,
       tightToEdges: true,
       showChat: false,
-      selectionVisible: tab != PreparationWorkerTab.daily,
+      selectionVisible: tabs.contains(tab),
       selectedIndex: tab == PreparationWorkerTab.profile ? 1 : 0,
       destinations: [
         for (final entry in tabs)

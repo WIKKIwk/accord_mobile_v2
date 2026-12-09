@@ -427,6 +427,8 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
           settings, const AparatchiWorkInstructionsScreen());
     case AppRoutes.apparatusDailyWork:
       return AppRouter._buildRoute(settings, const AparatchiDailyWorkScreen());
+    case AppRoutes.workerDailyWaste:
+      return AppRouter._buildRoute(settings, const WorkerDailyWasteScreen());
     case AppRoutes.apparatusPaddons:
       return AppRouter._buildRoute(
         settings,

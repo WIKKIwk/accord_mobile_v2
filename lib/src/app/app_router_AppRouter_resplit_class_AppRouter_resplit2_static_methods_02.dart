@@ -11,6 +11,7 @@ bool _AppRouter_canOpenRoute_resplit2AstPart(String? routeName) {
         routeName == AppRoutes.profile ||
         routeName == AppRoutes.preparationWorkerQueue ||
         routeName == AppRoutes.preparationWorkerDaily ||
+        routeName == AppRoutes.workerDailyWaste ||
         routeName == AppRoutes.pinSetupEntry ||
         routeName == AppRoutes.pinSetupConfirm;
   }
@@ -34,6 +35,10 @@ bool _AppRouter_canOpenRoute_resplit2AstPart(String? routeName) {
     return false;
   }
   final profile = session.profile!;
+  if (routeName == AppRoutes.workerDailyWaste) {
+    return profile.role == UserRole.aparatchi &&
+        profile.hasCapability('apparatus.queue.read');
+  }
   const wasteRoutes = {AppRoutes.wasteReceiving, AppRoutes.wasteWarehouses};
   if (wasteRoutes.contains(routeName) || profile.role == UserRole.chiqindiQabulchi) {
     return wasteRoutes.contains(routeName) &&

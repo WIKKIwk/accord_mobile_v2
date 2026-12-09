@@ -43,6 +43,7 @@ const _app_router_AppRouter_resplit_class_AppRouter_staticDockRoutes_resplit2Val
   AppRoutes.apparatusQueue,
   AppRoutes.apparatusWorkInstructions,
   AppRoutes.apparatusDailyWork,
+  AppRoutes.workerDailyWaste,
   AppRoutes.apparatusPaddons,
   AppRoutes.apparatusPaddonDetail,
   AppRoutes.adminSuppliers,

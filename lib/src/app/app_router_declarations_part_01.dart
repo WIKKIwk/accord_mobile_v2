@@ -145,6 +145,7 @@ class AppRoutes {
   static const String rawMaterialSplit = '/raw-material-split';
   static const String metalayzer = '/metalayzer';
   static const String wasteReceiving = '/waste-receiving';
+  static const String workerDailyWaste = '/worker-daily-waste';
   static const String wasteWarehouses = '/waste-warehouses';
   static const String metalayzerMaterials = '/metalayzer-materials';
   static const String rawMaterialSplitHistory = '/raw-material-split-history';

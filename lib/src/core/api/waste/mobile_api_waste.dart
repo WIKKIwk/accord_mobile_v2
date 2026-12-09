@@ -33,6 +33,37 @@ String wasteBinCode(String value) {
 
 enum WasteBinStatus { empty, open, sealed, received, reset }
 
+class WorkerDailyWaste {
+  WorkerDailyWaste.fromJson(Map<String, dynamic> json)
+      : unit = json['unit'] as String,
+        entries = (json['entries'] as List)
+            .map((row) =>
+                WorkerDailyWasteEntry.fromJson(row as Map<String, dynamic>))
+            .toList(growable: false);
+
+  final String unit;
+  final List<WorkerDailyWasteEntry> entries;
+
+  double get total => entries.fold(0.0, (sum, entry) => sum + entry.quantity);
+}
+
+class WorkerDailyWasteEntry {
+  WorkerDailyWasteEntry.fromJson(Map<String, dynamic> json)
+      : reference = json['reference'] as String?,
+        detail = json['detail'] as String?,
+        reason = json['reason'] as String,
+        quantity = (json['quantity'] as num).toDouble(),
+        recordedAt = DateTime.fromMillisecondsSinceEpoch(
+          (json['recorded_at'] as int) * 1000,
+          isUtc: true,
+        );
+
+  final String? reference, detail;
+  final String reason;
+  final double quantity;
+  final DateTime recordedAt;
+}
+
 class WasteBinApparatusOption {
   const WasteBinApparatusOption({required this.id, required this.name});
 
@@ -220,6 +251,11 @@ extension MobileApiWaste on MobileApi {
       WasteBinOptions.fromJson(await _wasteRequest('bins/options', query: {
         'apparatus_only': 'true',
       }));
+
+  Future<WorkerDailyWaste> workerDailyWaste(String date) async =>
+      WorkerDailyWaste.fromJson(
+        await _wasteRequest('daily', query: {'date': date}),
+      );
 
   Future<List<WasteWarehouse>> wasteWarehouses() async {
     final data = await _wasteRequest('warehouses');
