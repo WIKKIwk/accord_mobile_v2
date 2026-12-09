@@ -10,6 +10,7 @@ import '../../../core/search/search_normalizer.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
@@ -51,6 +52,7 @@ class _PreparationCuttingWorkScreenState
   Timer? _refreshTimer;
   bool _foreground = true;
   bool _loading = true;
+  bool _openingSheet = false;
   int _generation = 0;
   int _readsInFlight = 0;
   String? _date;
@@ -159,17 +161,77 @@ class _PreparationCuttingWorkScreenState
     await _read();
   }
 
-  Future<void> _open(PreparationCuttingJob job, {required bool head}) async {
+  Future<void> _open(
+    PreparationCuttingJob job, {
+    required bool head,
+    bool showActions = false,
+  }) async {
+    if (!_current || _openingSheet) return;
+    _openingSheet = true;
     _searchFocus.unfocus();
-    await showWorkerOrderDetailSheet<void>(
+    try {
+      var detailJob = job;
+      PreparationCuttingAction? initialAction;
+      if (showActions) {
+        initialAction = await _pickAction(job);
+        if (!_current || initialAction == null) return;
+        await _read();
+        if (!_current ||
+            ModalRoute.isCurrentOf(context) != true ||
+            _error != null) {
+          return;
+        }
+        final latest = _jobs.where((item) => item.id == job.id).firstOrNull;
+        if (latest == null ||
+            latest.revision != job.revision ||
+            !preparationCuttingMenuActions(latest).contains(initialAction)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('Bichim holati o‘zgardi. Amalni qayta tanlang.')),
+          );
+          return;
+        }
+        detailJob = latest;
+      }
+      await showWorkerOrderDetailSheet<void>(
+        context: context,
+        builder: (_) => PreparationCuttingJobSheet(
+          job: detailJob,
+          canStart: head,
+          onChanged: _read,
+          initialAction: initialAction,
+        ),
+      );
+      if (_current && !widget.daily) await _read(quiet: true);
+    } finally {
+      _openingSheet = false;
+    }
+  }
+
+  Future<PreparationCuttingAction?> _pickAction(
+      PreparationCuttingJob job) async {
+    final actions = preparationCuttingMenuActions(job);
+    if (actions.isEmpty) return null;
+    return showWorkerActionSheet<PreparationCuttingAction>(
       context: context,
-      builder: (_) => PreparationCuttingJobSheet(
-        job: job,
-        canStart: head,
-        onChanged: _read,
+      builder: (context) => WorkerActionSheetBody(
+        children: [
+          Text('Rulon #${job.id}',
+              style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(cuttingJobTitle(job)),
+          const SizedBox(height: 16),
+          for (final action in actions) ...[
+            WorkerSheetActionButton(
+              icon: action.icon,
+              label: context.l10n.productionText(action.labelKey),
+              onPressed: () => Navigator.of(context).pop(action),
+            ),
+            if (action != actions.last) const SizedBox(height: 8),
+          ],
+        ],
       ),
     );
-    if (_current && !widget.daily) await _read(quiet: true);
   }
 
   PreparationWorkerTab get _tab =>
@@ -367,6 +429,9 @@ class _PreparationCuttingWorkScreenState
       backgroundColor:
           accent == null ? null : productionSequenceTint(context, accent),
       onTap: () => unawaited(_open(job, head: index == 0)),
+      onLongPress: preparationCuttingMenuActions(job).isEmpty
+          ? null
+          : () => unawaited(_open(job, head: false, showActions: true)),
     );
   }
 

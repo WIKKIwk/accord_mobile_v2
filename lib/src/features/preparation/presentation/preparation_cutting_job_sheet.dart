@@ -12,6 +12,7 @@ import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
+import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
@@ -33,6 +34,61 @@ String cuttingWorkError(Object error) => error is MobileApiException
     ? error.message
     : 'Ma’lumotni olib bo‘lmadi. Qayta urinib ko‘ring.';
 
+enum PreparationCuttingAction {
+  start('start', 'worker.action.start', Icons.play_arrow_rounded),
+  pause('pause', 'worker.action.pause', Icons.pause_circle_outline),
+  resume('resume', 'worker.action.resume', Icons.play_arrow_rounded),
+  detachRoll(
+      'detach_roll', 'worker.action.detach_roll', Icons.unarchive_rounded),
+  remainder(
+      'remainder', 'worker.stage.astatka.submit', Icons.assignment_outlined),
+  complete('complete', 'worker.action.complete', Icons.logout_rounded);
+
+  const PreparationCuttingAction(this.command, this.labelKey, this.icon);
+
+  final String command, labelKey;
+  final IconData icon;
+
+  bool isAllowed(PreparationCuttingJob job, {bool isQueueHead = false}) {
+    final session = AppSession.instance;
+    final profile = session.profile;
+    if (!session.isLoggedIn ||
+        profile?.role != UserRole.tayyorlovIshchisi ||
+        job.completion != null) {
+      return false;
+    }
+    final hasFormula = job.plan.formula != null;
+    final ownsJob = job.workerId == profile!.ref;
+    final running = ownsJob && job.status == 'in_progress';
+    final paused = ownsJob && job.status == 'paused';
+    return switch (this) {
+      start => job.status == 'pending' &&
+          job.workerId == null &&
+          isQueueHead &&
+          hasFormula,
+      pause => running,
+      resume => paused && hasFormula,
+      detachRoll =>
+        (running || paused) && hasFormula && job.rollDetached == false,
+      remainder || complete => running || paused,
+    };
+  }
+}
+
+List<PreparationCuttingAction> preparationCuttingMenuActions(
+  PreparationCuttingJob job,
+) {
+  return [
+    if (PreparationCuttingAction.pause.isAllowed(job))
+      PreparationCuttingAction.pause,
+    if (job.status == 'paused' &&
+        PreparationCuttingAction.detachRoll.isAllowed(job))
+      PreparationCuttingAction.detachRoll,
+    if (PreparationCuttingAction.remainder.isAllowed(job))
+      PreparationCuttingAction.remainder,
+  ];
+}
+
 class PreparationCuttingJobSheet extends StatefulWidget {
   const PreparationCuttingJobSheet({
     super.key,
@@ -41,6 +97,7 @@ class PreparationCuttingJobSheet extends StatefulWidget {
     required this.onChanged,
     this.readOnly = false,
     this.onEdit,
+    this.initialAction,
   });
 
   final PreparationCuttingJob job;
@@ -48,6 +105,7 @@ class PreparationCuttingJobSheet extends StatefulWidget {
   final Future<void> Function() onChanged;
   final bool readOnly;
   final VoidCallback? onEdit;
+  final PreparationCuttingAction? initialAction;
 
   @override
   State<PreparationCuttingJobSheet> createState() =>
@@ -66,11 +124,22 @@ class _PreparationCuttingJobSheetState
   bool get _current => mounted && _scope == currentSessionReadScope();
   bool get _actionsBlocked => _busy || _stale || _pendingCommand != null;
 
-  Future<Map<String, Object?>?> _buildCommand(String action) async {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialAction case final action?) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => unawaited(_run(action)));
+    }
+  }
+
+  Future<Map<String, Object?>?> _buildCommand(
+    PreparationCuttingAction action,
+  ) async {
     final report = switch (action) {
-      'remainder' => _CuttingReport.remainder,
-      'detach_roll' => _CuttingReport.detachRoll,
-      'complete' => _CuttingReport.complete,
+      PreparationCuttingAction.remainder => _CuttingReport.remainder,
+      PreparationCuttingAction.detachRoll => _CuttingReport.detachRoll,
+      PreparationCuttingAction.complete => _CuttingReport.complete,
       _ => null,
     };
     final inputs = report == null
@@ -81,7 +150,7 @@ class _PreparationCuttingJobSheetState
           );
     if (inputs == null) return null;
     final command = <String, Object?>{
-      'action': action,
+      'action': action.command,
       'revision': _job.revision,
       ...inputs,
     };
@@ -89,13 +158,13 @@ class _PreparationCuttingJobSheetState
     return {...command, 'request_id': 'cut-$requestId'};
   }
 
-  Future<void> _run([String? action]) async {
-    if (!_current || _busy || _stale) return;
+  Future<void> _run([PreparationCuttingAction? action]) async {
+    if (!_current || widget.readOnly || _busy || _stale) return;
     final pending = _pendingCommand;
     if (action == null && pending == null) return;
     if (action != null && pending != null) return;
-    if (_job.plan.formula == null &&
-        const {'start', 'resume', 'detach_roll'}.contains(action)) {
+    if (action != null &&
+        !action.isAllowed(_job, isQueueHead: widget.canStart)) {
       return;
     }
     setState(() {
@@ -135,6 +204,22 @@ class _PreparationCuttingJobSheetState
     }
   }
 
+  Widget _actionButton(PreparationCuttingAction action,
+      {bool primary = false}) {
+    return WorkerSheetActionButton(
+      primary: primary,
+      icon: switch (action) {
+        PreparationCuttingAction.start ||
+        PreparationCuttingAction.resume =>
+          action.icon,
+        _ => null,
+      },
+      style: workerOrderActionStyle,
+      onPressed: _actionsBlocked ? null : () => _run(action),
+      label: context.l10n.productionText(action.labelKey),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: AppSession.instance.revision,
@@ -149,9 +234,19 @@ class _PreparationCuttingJobSheetState
           final n = preparationCuttingNumber;
           final completion = _job.completion;
           final formula = plan.formula;
-          final paused = _job.status == 'paused';
           final owner = _job.workerId == AppSession.instance.profile?.ref;
-          final l10n = context.l10n;
+          final firstAction = switch (_job.status) {
+            'pending' => PreparationCuttingAction.start,
+            'in_progress' => PreparationCuttingAction.detachRoll,
+            'paused' => PreparationCuttingAction.resume,
+            _ => null,
+          };
+          final canUseFirst = firstAction?.isAllowed(
+                _job,
+                isQueueHead: widget.canStart,
+              ) ==
+              true;
+          final canFinish = PreparationCuttingAction.complete.isAllowed(_job);
           final gap = SizedBox(height: widget.readOnly ? 8 : 4);
           final children = <Widget>[
             if (widget.readOnly) ...[
@@ -237,7 +332,8 @@ class _PreparationCuttingJobSheetState
                 const Text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
               if (_job.reportedRemainder > 0)
                 Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
-              if (!widget.readOnly && (_job.status == 'pending' || owner))
+              if (!widget.readOnly &&
+                  (canUseFirst || canFinish || _error != null))
                 WorkerOrderDetailCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -252,65 +348,21 @@ class _PreparationCuttingJobSheetState
                           ),
                         const SizedBox(height: 10),
                       ],
-                      if (_job.status == 'pending')
-                        WorkerSheetActionButton(
-                          primary: true,
-                          icon: Icons.play_arrow_rounded,
-                          style: workerOrderActionStyle,
-                          onPressed: formula != null &&
-                                  widget.canStart &&
-                                  !_actionsBlocked
-                              ? () => _run('start')
+                      if (canUseFirst || canFinish)
+                        WorkerOrderActionRow(
+                          first: canUseFirst
+                              ? _actionButton(
+                                  firstAction!,
+                                  primary: !canFinish,
+                                )
                               : null,
-                          label: l10n.productionText('worker.action.start'),
-                        )
-                      else ...[
-                        WorkerOrderActionRow(
-                          first: _job.rollDetached == null
-                              ? null
-                              : WorkerSheetActionButton(
-                                  style: workerOrderActionStyle,
-                                  onPressed: _actionsBlocked ||
-                                          _job.rollDetached == true ||
-                                          formula == null
-                                      ? null
-                                      : () => _run('detach_roll'),
-                                  label: l10n.productionText(
-                                      'worker.action.detach_roll'),
-                                ),
-                          second: WorkerSheetActionButton(
-                            style: workerOrderActionStyle,
-                            onPressed: _actionsBlocked
-                                ? null
-                                : () => _run('remainder'),
-                            label: l10n
-                                .productionText('worker.stage.astatka.submit'),
-                          ),
+                          second: canFinish
+                              ? _actionButton(
+                                  PreparationCuttingAction.complete,
+                                  primary: true,
+                                )
+                              : null,
                         ),
-                        const SizedBox(height: 10),
-                        WorkerOrderActionRow(
-                          first: WorkerSheetActionButton(
-                            style: workerOrderActionStyle,
-                            onPressed:
-                                _actionsBlocked || (paused && formula == null)
-                                    ? null
-                                    : () => _run(paused ? 'resume' : 'pause'),
-                            label: l10n.productionText(
-                              paused
-                                  ? 'worker.action.resume'
-                                  : 'worker.action.pause',
-                            ),
-                          ),
-                          second: WorkerSheetActionButton(
-                            primary: true,
-                            style: workerOrderActionStyle,
-                            onPressed:
-                                _actionsBlocked ? null : () => _run('complete'),
-                            label:
-                                l10n.productionText('worker.action.complete'),
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),

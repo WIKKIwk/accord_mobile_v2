@@ -146,6 +146,17 @@ void main() {
               widget is WorkerSheetActionButton && widget.label == label,
         );
 
+    Future<void> closeSheet() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openActions(Finder row) async {
+      await tester.longPress(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkerActionSheetBody), findsOneWidget);
+    }
+
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('uz'),
@@ -181,9 +192,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
           findsOneWidget);
-      expect(
-          tester.widget<WorkerSheetActionButton>(action('Boshlash')).onPressed,
-          isNull);
+      expect(action('Boshlash'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), '');
@@ -254,17 +263,40 @@ void main() {
       final detach = action('Rulonni yechish');
       final remainder = action('Astatka topshirish');
       final finish = action('Tugatish');
-      final pauseBounds = tester.getRect(pause);
+      final detachBounds = tester.getRect(detach);
       final finishBounds = tester.getRect(finish);
-      expect(pauseBounds.top, closeTo(finishBounds.top, .01));
-      expect(pauseBounds.width, closeTo(finishBounds.width, .01));
-      expect(finishBounds.left - pauseBounds.right, closeTo(10, .01));
+      expect(detachBounds.center.dy, closeTo(finishBounds.center.dy, .01));
+      expect(detachBounds.width, closeTo(finishBounds.width, .01));
+      expect(finishBounds.left - detachBounds.right, closeTo(10, .01));
       expect(finishBounds.height, greaterThanOrEqualTo(58));
-      expect(tester.getTopLeft(detach).dy,
-          closeTo(tester.getTopLeft(remainder).dy, .01));
-      expect(tester.getBottomLeft(remainder).dy, lessThan(pauseBounds.top));
       expect(tester.widget<WorkerSheetActionButton>(finish).primary, isTrue);
+      expect(pause, findsNothing);
+      expect(remainder, findsNothing);
+      expect(action('Davom ettirish'), findsNothing);
+
+      await closeSheet();
+      await openActions(queueRow);
+      expect(pause, findsOneWidget);
+      expect(remainder, findsOneWidget);
+      expect(detach, findsNothing);
+      expect(finish, findsNothing);
+      job['revision'] = (job['revision'] as int) + 1;
       await press('Pauza');
+      expect(commands, hasLength(1));
+      expect(find.text('Bichim holati o‘zgardi. Amalni qayta tanlang.'),
+          findsOneWidget);
+      await openActions(queueRow);
+      await press('Pauza');
+      expect(commands.last['action'], 'pause');
+      expect(action('Davom ettirish'), findsOneWidget);
+      expect(finish, findsOneWidget);
+      expect(detach, findsNothing);
+      expect(remainder, findsNothing);
+      await closeSheet();
+      await openActions(queueRow);
+      expect(pause, findsNothing);
+      expect(detach, findsOneWidget);
+      expect(remainder, findsOneWidget);
       await press('Rulonni yechish');
       expect(find.byType(WorkerOrderDetailViewport), findsNWidgets(2));
       expect(find.widgetWithText(TextFormField, 'Astatka'), findsNothing);
@@ -279,11 +311,12 @@ void main() {
       await press('Qayta tekshirish');
       expect(find.text('Yechilgan rulonlar'), findsOneWidget);
       expect(sheetText('750 m'), findsOneWidget);
-      expect(
-          tester
-              .widget<WorkerSheetActionButton>(action('Rulonni yechish'))
-              .onPressed,
-          isNull);
+      expect(detach, findsNothing);
+      await closeSheet();
+      await openActions(queueRow);
+      expect(detach, findsNothing);
+      expect(pause, findsNothing);
+      expect(remainder, findsOneWidget);
       await press('Astatka topshirish');
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Astatka'), '120');
@@ -327,20 +360,24 @@ void main() {
       await tester.tap(nextRow);
       await tester.pumpAndSettle();
       expect(sheetText('Shnek formulasi biriktirilmagan.'), findsOneWidget);
-      expect(
-          tester.widget<WorkerSheetActionButton>(action('Boshlash')).onPressed,
-          isNull);
+      expect(action('Boshlash'), findsNothing);
       nextJob['status'] = 'paused';
-      nextJob['worker_id'] = 'cut-worker';
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      nextJob['worker_id'] = 'other-worker';
+      await closeSheet();
+      final nextSequence = find.descendant(
+          of: nextRow, matching: find.byType(ProductionSequenceRow));
+      expect(tester.widget<ProductionSequenceRow>(nextSequence).onLongPress,
+          isNull);
       await tester.tap(nextRow);
       await tester.pumpAndSettle();
-      expect(
-          tester
-              .widget<WorkerSheetActionButton>(action('Davom ettirish'))
-              .onPressed,
-          isNull);
+      expect(finish, findsNothing);
+      expect(find.text('Bu bichimni boshqa ishchi boshlagan.'), findsOneWidget);
+      nextJob['worker_id'] = 'cut-worker';
+      await closeSheet();
+      await tester.tap(nextRow);
+      await tester.pumpAndSettle();
+      expect(action('Davom ettirish'), findsNothing);
+      expect(finish, findsOneWidget);
       await press('Tugatish');
       expect(find.text('Rulon qo‘shish'), findsNothing);
       await tester.binding.handlePopRoute();
