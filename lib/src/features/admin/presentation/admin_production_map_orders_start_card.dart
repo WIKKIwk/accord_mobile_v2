@@ -1080,61 +1080,37 @@ class _OrderStartUnifiedCard extends StatelessWidget {
                       ),
                       children: [
                         const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            if (uiState.showPause)
-                              Expanded(
-                                child: OutlinedButton(
+                        WorkerOrderActionRow(
+                          first: uiState.showPause
+                              ? OutlinedButton(
                                   onPressed: actionInFlight ? null : onPause,
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: Size.fromHeight(
-                                      workerMode ? 58 : 48,
-                                    ),
-                                    padding: workerMode
-                                        ? const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 16,
-                                          )
-                                        : null,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        workerMode ? 28 : 14,
-                                      ),
-                                    ),
-                                  ),
+                                  style: workerMode
+                                      ? workerOrderActionStyle
+                                      : OutlinedButton.styleFrom(
+                                          minimumSize: const Size.fromHeight(48),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                        ),
                                   child: Text(pauseLabel),
-                                ),
-                              ),
-                            if (uiState.showPause && uiState.showComplete)
-                              const SizedBox(width: 10),
-                            if (uiState.showComplete)
-                              Expanded(
-                                child: FilledButton(
+                                )
+                              : null,
+                          second: uiState.showComplete
+                              ? FilledButton(
                                   onPressed: actionInFlight ? null : onComplete,
-                                  style: FilledButton.styleFrom(
-                                    minimumSize: Size.fromHeight(
-                                      workerMode ? 58 : 48,
-                                    ),
-                                    padding: workerMode
-                                        ? const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 16,
-                                          )
-                                        : null,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        workerMode ? 28 : 14,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    context.l10n.productionText(
-                                      'worker.action.complete',
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
+                                  style: workerMode
+                                      ? workerOrderActionStyle
+                                      : FilledButton.styleFrom(
+                                          minimumSize: const Size.fromHeight(48),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                        ),
+                                  child: Text(context.l10n.productionText(
+                                    'worker.action.complete',
+                                  )),
+                                )
+                              : null,
                         ),
                       ],
                     )

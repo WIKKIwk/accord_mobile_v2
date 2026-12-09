@@ -6,6 +6,7 @@ import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/app_info_row.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_action_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_sheet.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/production_sequence_row.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/worker_queue_list.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
@@ -123,7 +124,18 @@ void main() {
     };
 
     Future<void> press(String text) async {
-      final target = find.text(text).last;
+      final labelled = find.text(text);
+      final sheets = find.byType(BottomSheet);
+      if (labelled.evaluate().isEmpty && sheets.evaluate().isNotEmpty) {
+        await tester.scrollUntilVisible(
+          labelled,
+          140,
+          scrollable: find
+              .descendant(of: sheets.last, matching: find.byType(Scrollable))
+              .first,
+        );
+      }
+      final target = labelled.last;
       await tester.ensureVisible(target);
       await tester.tap(target);
       await tester.pumpAndSettle();
@@ -182,6 +194,19 @@ void main() {
       final sheet = find.byType(BottomSheet);
       Finder sheetText(String text) =>
           find.descendant(of: sheet, matching: find.text(text));
+      expect(tester.widget<BottomSheet>(sheet).showDragHandle, isFalse);
+      expect(
+          tester
+              .widget<DraggableScrollableSheet>(
+                  find.byType(DraggableScrollableSheet))
+              .initialChildSize,
+          .86);
+      final setupCard =
+          tester.getRect(find.byType(WorkerOrderDetailCard).first);
+      final sheetBounds = tester.getRect(sheet);
+      expect(setupCard.left - sheetBounds.left, closeTo(4, .01));
+      expect(sheetBounds.right - setupCard.right, closeTo(4, .01));
+      expect(find.byType(WorkerOrderDetailCloseButton), findsOneWidget);
       expect(sheetText('Apparat og‘zini sozlash'), findsOneWidget);
       expect(sheetText('2\u202f500 mm'), findsOneWidget);
       expect(sheetText('Kadrlar eni 2\u202f490 mm + qo‘shimcha 10 mm'),
@@ -226,19 +251,22 @@ void main() {
       expect(sheetText('Shnek A · 60%'), findsNothing);
       await press('Boshlash');
       final pause = action('Pauza');
+      final detach = action('Rulonni yechish');
       final remainder = action('Astatka topshirish');
       final finish = action('Tugatish');
-      expect(tester.widget<WorkerSheetActionButton>(pause).icon,
-          Icons.pause_circle_outline);
-      expect(tester.widget<WorkerSheetActionButton>(remainder).icon,
-          Icons.assignment_outlined);
+      final pauseBounds = tester.getRect(pause);
+      final finishBounds = tester.getRect(finish);
+      expect(pauseBounds.top, closeTo(finishBounds.top, .01));
+      expect(pauseBounds.width, closeTo(finishBounds.width, .01));
+      expect(finishBounds.left - pauseBounds.right, closeTo(10, .01));
+      expect(finishBounds.height, greaterThanOrEqualTo(58));
+      expect(tester.getTopLeft(detach).dy,
+          closeTo(tester.getTopLeft(remainder).dy, .01));
+      expect(tester.getBottomLeft(remainder).dy, lessThan(pauseBounds.top));
       expect(tester.widget<WorkerSheetActionButton>(finish).primary, isTrue);
-      expect(tester.getRect(remainder).top,
-          greaterThan(tester.getRect(pause).bottom));
-      expect(tester.getRect(finish).top,
-          greaterThan(tester.getRect(remainder).bottom));
       await press('Pauza');
       await press('Rulonni yechish');
+      expect(find.byType(WorkerOrderDetailViewport), findsNWidgets(2));
       expect(find.widgetWithText(TextFormField, 'Astatka'), findsNothing);
       await press('Yechishni saqlash');
       expect(find.text('Yechilgan rulonni qo‘shing.'), findsOneWidget);
@@ -246,6 +274,7 @@ void main() {
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Rulon metraji'), '750');
       await press('Yechishni saqlash');
+      expect(commands.last['action'], 'detach_roll');
       expect(tester.widget<WorkerSheetActionButton>(finish).onPressed, isNull);
       await press('Qayta tekshirish');
       expect(find.text('Yechilgan rulonlar'), findsOneWidget);

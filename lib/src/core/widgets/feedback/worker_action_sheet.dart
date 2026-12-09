@@ -48,28 +48,39 @@ class WorkerSheetActionButton extends StatelessWidget {
   const WorkerSheetActionButton({
     super.key,
     required this.label,
-    required this.icon,
+    this.icon,
     required this.onPressed,
     this.primary = false,
+    this.style,
   });
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final VoidCallback? onPressed;
   final bool primary;
+  final ButtonStyle? style;
 
   @override
   Widget build(BuildContext context) {
+    final text = Text(label, textAlign: TextAlign.center);
+    final leading = icon;
+    if (leading == null) {
+      return primary
+          ? FilledButton(onPressed: onPressed, style: style, child: text)
+          : OutlinedButton(onPressed: onPressed, style: style, child: text);
+    }
     return primary
         ? FilledButton.icon(
             onPressed: onPressed,
-            icon: Icon(icon),
-            label: Text(label),
+            style: style,
+            icon: Icon(leading),
+            label: text,
           )
         : OutlinedButton.icon(
             onPressed: onPressed,
-            icon: Icon(icon),
-            label: Text(label),
+            style: style,
+            icon: Icon(leading),
+            label: text,
           );
   }
 }

@@ -1316,15 +1316,8 @@ class _AdminProductionMapOrdersScreenState
         _queueActionControlsByApparatus;
     final detailAccount = _adminPageAccount;
     final detailSearch = _adminPageSearch;
-    final sheetFuture = showModalBottomSheet<bool>(
+    final sheetFuture = showWorkerOrderDetailSheet<bool>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      isDismissible: false,
-      enableDrag: false,
-      shape: _orderDetailSheetShape,
-      clipBehavior: Clip.antiAlias,
-      sheetAnimationStyle: AppMotion.sheetEaseOut,
       builder: (context) {
         Widget detailBuilder(
           AdminApparatusQueueSnapshot? detail,

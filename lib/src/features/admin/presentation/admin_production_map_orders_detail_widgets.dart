@@ -257,25 +257,16 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
             apparatusCatalog: apparatusCatalog,
           )
         : null;
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.86,
-      minChildSize: 0.86,
-      maxChildSize: 0.86,
+    return WorkerOrderDetailViewport(
+      surfaceKey: noticeAnchorKey,
       builder: (context, controller) {
-        return ColoredBox(
-          key: noticeAnchorKey,
-          color: scheme.surfaceContainerHighest,
-          child: Stack(
+        return Stack(
             children: [
               ListView(
                 controller: controller,
-                padding: EdgeInsets.fromLTRB(
-                  4,
-                  workerMode ? 4 : 56,
-                  4,
-                  24,
-                ),
+                padding: workerMode
+                    ? WorkerOrderDetailViewport.listPadding
+                    : const EdgeInsets.fromLTRB(4, 56, 4, 24),
                 children: [
                   if (detailError != null)
                     Padding(
@@ -356,14 +347,11 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                           ],
-                          IconButton.filledTonal(
+                          WorkerOrderDetailCloseButton(
                             key: const ValueKey(
                               'production-order-detail-close',
                             ),
-                            tooltip: context.l10n
-                                .productionText('worker.action.close'),
                             onPressed: onClose,
-                            icon: const Icon(Icons.close_rounded),
                           ),
                         ],
                       ),
@@ -728,7 +716,6 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                   ),
                 ),
             ],
-          ),
         );
       },
     );
@@ -1768,16 +1755,7 @@ Widget _orderDetailSurfaceCard({
   required Widget child,
   EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(14, 14, 14, 14),
 }) {
-  final scheme = Theme.of(context).colorScheme;
-  return Material(
-    color: scheme.surface,
-    elevation: 2,
-    shadowColor: scheme.shadow.withValues(alpha: 0.16),
-    surfaceTintColor: Colors.transparent,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-    clipBehavior: Clip.antiAlias,
-    child: Padding(padding: padding, child: child),
-  );
+  return WorkerOrderDetailCard(padding: padding, child: child);
 }
 
 class _RawMaterialAssignmentsExpansionBody extends StatelessWidget {

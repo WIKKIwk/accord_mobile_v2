@@ -41,6 +41,7 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import '../../../core/widgets/feedback/spring_pressable.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
+import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/m3_sequence_list.dart';
 import '../../../core/widgets/transfer/work_map_apparatus_picker.dart';
@@ -201,6 +202,4 @@ part 'admin_production_map_orders_worker_output_progress.dart';
 
 const double _openedOrderPanelCardGap = 4;
 const double _openedOrderPanelTopGap = 8;
-const ShapeBorder _orderDetailSheetShape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-);
+const ShapeBorder _orderDetailSheetShape = workerOrderDetailSheetShape;

@@ -10,6 +10,7 @@ import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
+import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
@@ -74,7 +75,7 @@ class _PreparationCuttingJobSheetState
     };
     final inputs = report == null
         ? const <String, Object?>{}
-        : await showWorkerActionSheet<Map<String, Object?>>(
+        : await showWorkerOrderDetailSheet<Map<String, Object?>>(
             context: context,
             builder: (_) => _CuttingReportSheet(job: _job, report: report),
           );
@@ -138,7 +139,11 @@ class _PreparationCuttingJobSheetState
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: AppSession.instance.revision,
         builder: (_, __) {
-          if (!_current) return const SizedBox.shrink();
+          if (!_current) {
+            return widget.readOnly
+                ? const SizedBox.shrink()
+                : const _CuttingWorkerSheetHeader(title: '');
+          }
           final plan = _job.plan;
           final theme = Theme.of(context);
           final n = preparationCuttingNumber;
@@ -147,6 +152,7 @@ class _PreparationCuttingJobSheetState
           final paused = _job.status == 'paused';
           final owner = _job.workerId == AppSession.instance.profile?.ref;
           final l10n = context.l10n;
+          final gap = SizedBox(height: widget.readOnly ? 8 : 4);
           final children = <Widget>[
             if (widget.readOnly) ...[
               ListTile(
@@ -163,14 +169,22 @@ class _PreparationCuttingJobSheetState
                       ),
               ),
               const SizedBox(height: 8),
-            ],
-            _CuttingJobSetupCard(plan: plan),
-            const SizedBox(height: 8),
+            ] else
+              _CuttingWorkerSheetHeader(
+                title: 'Rulon #${_job.id}',
+                subtitle: preparationCuttingStatus(_job),
+              ),
+            _CuttingJobSetupCard(plan: plan, readOnly: widget.readOnly),
+            gap,
             if (formula != null) ...[
-              _CuttingJobFormulaCard(formula: formula),
-              const SizedBox(height: 8),
+              _CuttingJobFormulaCard(
+                formula: formula,
+                readOnly: widget.readOnly,
+              ),
+              gap,
             ],
-            AppSegmentSurfaceCard(
+            _CuttingDetailCard(
+              readOnly: widget.readOnly,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -199,7 +213,7 @@ class _PreparationCuttingJobSheetState
                       ),
                   ]),
             ),
-            const SizedBox(height: 8),
+            gap,
             if (completion != null) ...[
               const SizedBox(height: 12),
               Text('Amalda ishlab chiqarilgan rulonlar',
@@ -223,64 +237,86 @@ class _PreparationCuttingJobSheetState
                 const Text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
               if (_job.reportedRemainder > 0)
                 Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
-              if (!widget.readOnly && _job.status == 'pending')
-                WorkerSheetActionButton(
-                  primary: true,
-                  icon: Icons.play_arrow_rounded,
-                  onPressed:
-                      formula != null && widget.canStart && !_actionsBlocked
-                          ? () => _run('start')
-                          : null,
-                  label: l10n.productionText('worker.action.start'),
-                )
-              else if (!widget.readOnly && owner) ...[
-                WorkerSheetActionButton(
-                  icon: paused
-                      ? Icons.play_arrow_rounded
-                      : Icons.pause_circle_outline,
-                  onPressed: _actionsBlocked || (paused && formula == null)
-                      ? null
-                      : () => _run(paused ? 'resume' : 'pause'),
-                  label: l10n.productionText(
-                    paused ? 'worker.action.resume' : 'worker.action.pause',
+              if (!widget.readOnly && (_job.status == 'pending' || owner))
+                WorkerOrderDetailCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_error case final error?) ...[
+                        Text(error,
+                            style: TextStyle(color: theme.colorScheme.error)),
+                        if (_pendingCommand != null)
+                          TextButton(
+                            onPressed: _busy ? null : () => _run(),
+                            child: const Text('Qayta tekshirish'),
+                          ),
+                        const SizedBox(height: 10),
+                      ],
+                      if (_job.status == 'pending')
+                        WorkerSheetActionButton(
+                          primary: true,
+                          icon: Icons.play_arrow_rounded,
+                          style: workerOrderActionStyle,
+                          onPressed: formula != null &&
+                                  widget.canStart &&
+                                  !_actionsBlocked
+                              ? () => _run('start')
+                              : null,
+                          label: l10n.productionText('worker.action.start'),
+                        )
+                      else ...[
+                        WorkerOrderActionRow(
+                          first: _job.rollDetached == null
+                              ? null
+                              : WorkerSheetActionButton(
+                                  style: workerOrderActionStyle,
+                                  onPressed: _actionsBlocked ||
+                                          _job.rollDetached == true ||
+                                          formula == null
+                                      ? null
+                                      : () => _run('detach_roll'),
+                                  label: l10n.productionText(
+                                      'worker.action.detach_roll'),
+                                ),
+                          second: WorkerSheetActionButton(
+                            style: workerOrderActionStyle,
+                            onPressed: _actionsBlocked
+                                ? null
+                                : () => _run('remainder'),
+                            label: l10n
+                                .productionText('worker.stage.astatka.submit'),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        WorkerOrderActionRow(
+                          first: WorkerSheetActionButton(
+                            style: workerOrderActionStyle,
+                            onPressed:
+                                _actionsBlocked || (paused && formula == null)
+                                    ? null
+                                    : () => _run(paused ? 'resume' : 'pause'),
+                            label: l10n.productionText(
+                              paused
+                                  ? 'worker.action.resume'
+                                  : 'worker.action.pause',
+                            ),
+                          ),
+                          second: WorkerSheetActionButton(
+                            primary: true,
+                            style: workerOrderActionStyle,
+                            onPressed:
+                                _actionsBlocked ? null : () => _run('complete'),
+                            label:
+                                l10n.productionText('worker.action.complete'),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (_job.rollDetached != null) ...[
-                  const SizedBox(height: 8),
-                  WorkerSheetActionButton(
-                    icon: Icons.unarchive_rounded,
-                    onPressed: _actionsBlocked ||
-                            _job.rollDetached == true ||
-                            formula == null
-                        ? null
-                        : () => _run('detach_roll'),
-                    label: l10n.productionText('worker.action.detach_roll'),
-                  ),
-                ],
-                const SizedBox(height: 8),
-                WorkerSheetActionButton(
-                  icon: Icons.assignment_outlined,
-                  onPressed: _actionsBlocked ? null : () => _run('remainder'),
-                  label: l10n.productionText('worker.stage.astatka.submit'),
-                ),
-                const SizedBox(height: 8),
-                WorkerSheetActionButton(
-                  primary: true,
-                  icon: Icons.logout_rounded,
-                  onPressed: _actionsBlocked ? null : () => _run('complete'),
-                  label: l10n.productionText('worker.action.complete'),
-                ),
-              ] else if (!widget.readOnly)
+              if (!widget.readOnly && _job.status != 'pending' && !owner)
                 const Text('Bu bichimni boshqa ishchi boshlagan.'),
             ],
-            if (_error != null)
-              Text(_error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            if (_pendingCommand != null)
-              TextButton(
-                onPressed: _busy ? null : () => _run(),
-                child: const Text('Qayta tekshirish'),
-              ),
           ];
           if (widget.readOnly) {
             return ListView(
@@ -289,21 +325,78 @@ class _PreparationCuttingJobSheetState
               children: children,
             );
           }
-          return WorkerActionSheetBody(children: children);
+          return WorkerOrderDetailList(children: children);
         },
       );
 }
 
+class _CuttingWorkerSheetHeader extends StatelessWidget {
+  const _CuttingWorkerSheetHeader({required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 14, bottom: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (subtitle != null)
+                  Text(subtitle!,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      )),
+                Text(title,
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+          WorkerOrderDetailCloseButton(
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CuttingDetailCard extends StatelessWidget {
+  const _CuttingDetailCard({
+    required this.readOnly,
+    this.padding = const EdgeInsets.all(14),
+    required this.child,
+  });
+
+  final bool readOnly;
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => readOnly
+      ? AppSegmentSurfaceCard(padding: padding, child: child)
+      : WorkerOrderDetailCard(padding: padding, child: child);
+}
+
 class _CuttingJobSetupCard extends StatelessWidget {
-  const _CuttingJobSetupCard({required this.plan});
+  const _CuttingJobSetupCard({required this.plan, required this.readOnly});
 
   final PreparationCuttingPlan plan;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final n = preparationCuttingNumber;
-    return AppSegmentSurfaceCard(
+    return _CuttingDetailCard(
+      readOnly: readOnly,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -333,14 +426,16 @@ class _CuttingJobSetupCard extends StatelessWidget {
 }
 
 class _CuttingJobFormulaCard extends StatelessWidget {
-  const _CuttingJobFormulaCard({required this.formula});
+  const _CuttingJobFormulaCard({required this.formula, required this.readOnly});
 
   final PreparationCuttingFormula formula;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return AppSegmentSurfaceCard(
+    return _CuttingDetailCard(
+      readOnly: readOnly,
       padding: EdgeInsets.zero,
       child: ExpansionTile(
         shape: const Border(),
@@ -516,128 +611,140 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Form(
-        key: _form,
-        child: WorkerActionSheetBody(
-          children: [
-            Text(widget.report.title,
-                style: Theme.of(context).textTheme.titleLarge),
-            if (_isComplete && widget.job.detachedRolls.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text('Avval yechilgan rulonlar',
-                  style: Theme.of(context).textTheme.titleMedium),
-              for (final roll in widget.job.detachedRolls)
-                _cuttingRollRow(widget.job.plan, roll),
-              const SizedBox(height: 8),
-            ],
-            if (_canAddRolls) ...[
-              const SizedBox(height: 12),
-              for (final (index, roll) in _rolls.indexed)
-                Padding(
-                  key: ObjectKey(roll),
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Column(children: [
-                    DropdownButtonFormField<int>(
-                      initialValue: _selected[index],
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                          labelText: 'Buyurtma yoki variant'),
-                      items: [
-                        for (final (i, output) in _outputs.indexed)
-                          DropdownMenuItem(
-                              value: i,
-                              child: Text(output.label,
-                                  overflow: TextOverflow.ellipsis)),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) _selected[index] = value;
-                      },
-                    ),
-                    Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                              child: TextFormField(
-                            controller: roll,
-                            keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true),
-                            decoration: const InputDecoration(
-                                labelText: 'Rulon metraji', suffixText: 'm'),
-                            validator: (value) {
-                              final n = _decimal(value);
-                              return n != null && n.isFinite && n > 0
-                                  ? null
-                                  : 'Musbat metraj kiriting';
-                            },
-                          )),
-                          IconButton(
-                            tooltip: 'Rulonni olib tashlash',
-                            onPressed: () {
-                              setState(() {
-                                _rolls.removeAt(index);
-                                _selected.removeAt(index);
-                              });
-                              WidgetsBinding.instance
-                                  .addPostFrameCallback((_) => roll.dispose());
-                            },
-                            icon: const Icon(Icons.remove_circle_outline),
-                          ),
-                        ]),
-                  ]),
-                ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: _rolls.length >= 500
-                      ? null
-                      : () => setState(() {
-                            _rolls.add(TextEditingController());
-                            _selected.add(0);
-                          }),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Rulon qo‘shish'),
-                ),
-              ),
-            ],
-            if (!_isDetach)
-              TextFormField(
-                controller: _remainder,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: _isComplete ? 'Yakuniy astatka' : 'Astatka',
-                  suffixText: 'm',
-                  helperText: _isComplete
-                      ? 'Hozir topshiriladigan qoldiq. Qolmagan bo‘lsa 0 yozing.'
-                      : null,
-                  helperMaxLines: 2,
-                ),
-                validator: (value) {
-                  final n = _decimal(value);
-                  return n != null &&
-                          n.isFinite &&
-                          (_isComplete ? n >= 0 : n > 0)
-                      ? null
-                      : 'Astatka metrajini kiriting';
+  Widget build(BuildContext context) {
+    final fields = <Widget>[
+      if (_isComplete && widget.job.detachedRolls.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text('Avval yechilgan rulonlar',
+            style: Theme.of(context).textTheme.titleMedium),
+        for (final roll in widget.job.detachedRolls)
+          _cuttingRollRow(widget.job.plan, roll),
+        const SizedBox(height: 8),
+      ],
+      if (_canAddRolls) ...[
+        const SizedBox(height: 12),
+        for (final (index, roll) in _rolls.indexed)
+          Padding(
+            key: ObjectKey(roll),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(children: [
+              DropdownButtonFormField<int>(
+                initialValue: _selected[index],
+                isExpanded: true,
+                decoration:
+                    const InputDecoration(labelText: 'Buyurtma yoki variant'),
+                items: [
+                  for (final (i, output) in _outputs.indexed)
+                    DropdownMenuItem(
+                        value: i,
+                        child: Text(output.label,
+                            overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: (value) {
+                  if (value != null) _selected[index] = value;
                 },
               ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _note,
-              maxLength: 1000,
-              decoration: const InputDecoration(labelText: 'Izoh'),
-            ),
-            if (_error != null)
-              Text(_error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            const SizedBox(height: 8),
-            WorkerSheetActionButton(
-              primary: true,
-              icon: Icons.check_rounded,
-              onPressed: _submit,
-              label: widget.report.submitLabel,
-            ),
-          ],
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                    child: TextFormField(
+                  controller: roll,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                      labelText: 'Rulon metraji', suffixText: 'm'),
+                  validator: (value) {
+                    final n = _decimal(value);
+                    return n != null && n.isFinite && n > 0
+                        ? null
+                        : 'Musbat metraj kiriting';
+                  },
+                )),
+                IconButton(
+                  tooltip: 'Rulonni olib tashlash',
+                  onPressed: () {
+                    setState(() {
+                      _rolls.removeAt(index);
+                      _selected.removeAt(index);
+                    });
+                    WidgetsBinding.instance
+                        .addPostFrameCallback((_) => roll.dispose());
+                  },
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+              ]),
+            ]),
+          ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: _rolls.length >= 500
+                ? null
+                : () => setState(() {
+                      _rolls.add(TextEditingController());
+                      _selected.add(0);
+                    }),
+            icon: const Icon(Icons.add),
+            label: const Text('Rulon qo‘shish'),
+          ),
         ),
-      );
+      ],
+      if (!_isDetach)
+        TextFormField(
+          controller: _remainder,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: _isComplete ? 'Yakuniy astatka' : 'Astatka',
+            suffixText: 'm',
+            helperText: _isComplete
+                ? 'Hozir topshiriladigan qoldiq. Qolmagan bo‘lsa 0 yozing.'
+                : null,
+            helperMaxLines: 2,
+          ),
+          validator: (value) {
+            final n = _decimal(value);
+            return n != null && n.isFinite && (_isComplete ? n >= 0 : n > 0)
+                ? null
+                : 'Astatka metrajini kiriting';
+          },
+        ),
+      const SizedBox(height: 8),
+      TextField(
+        controller: _note,
+        maxLength: 1000,
+        decoration: const InputDecoration(labelText: 'Izoh'),
+      ),
+      if (_error != null)
+        Text(_error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      const SizedBox(height: 8),
+      WorkerOrderActionRow(
+        first: WorkerSheetActionButton(
+          style: workerOrderActionStyle,
+          onPressed: () => Navigator.of(context).pop(),
+          label: context.l10n.productionText('worker.action.cancel'),
+        ),
+        second: WorkerSheetActionButton(
+          primary: true,
+          style: workerOrderActionStyle,
+          onPressed: _submit,
+          label: widget.report.submitLabel,
+        ),
+      ),
+    ];
+    return Form(
+      key: _form,
+      child: WorkerOrderDetailList(
+        respectKeyboard: true,
+        children: [
+          _CuttingWorkerSheetHeader(title: widget.report.title),
+          WorkerOrderDetailCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: fields,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

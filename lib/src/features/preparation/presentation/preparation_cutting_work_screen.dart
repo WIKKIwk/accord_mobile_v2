@@ -10,7 +10,7 @@ import '../../../core/search/search_normalizer.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/feedback/worker_action_sheet.dart';
+import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
@@ -161,7 +161,7 @@ class _PreparationCuttingWorkScreenState
 
   Future<void> _open(PreparationCuttingJob job, {required bool head}) async {
     _searchFocus.unfocus();
-    await showWorkerActionSheet<void>(
+    await showWorkerOrderDetailSheet<void>(
       context: context,
       builder: (_) => PreparationCuttingJobSheet(
         job: job,
