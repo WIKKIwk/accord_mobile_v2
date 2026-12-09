@@ -197,6 +197,13 @@ class _AdminProductionMapOrdersScreenState
   }
 
   List<AdminApparatus> _apparatus = const [];
+  String? _apparatusReadScope;
+
+  void _setApparatusCatalog(List<AdminApparatus> apparatus, String readScope) {
+    _apparatus = apparatus;
+    _apparatusReadScope = readScope;
+  }
+
   final Map<String, List<String>> _sequenceByApparatus = {};
   final Map<String, String> _sequenceVersions = {};
   final Map<String, List<_PendingSequenceMove>> _pendingSequenceMoves = {};
@@ -487,7 +494,7 @@ class _AdminProductionMapOrdersScreenState
                   // The page already owns this catalog. Opening/rebuilding a
                   // drawer must not download it again or cross an account.
                   apparatusLoader: () async =>
-                      _canonicalCacheOwner == _canonicalCacheRuntimeScope
+                      _apparatusReadScope == currentSessionReadScope()
                           ? _apparatus
                           : const [],
                 )

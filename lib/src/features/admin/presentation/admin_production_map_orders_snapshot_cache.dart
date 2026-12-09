@@ -81,7 +81,7 @@ extension _ProductionOrdersSnapshotCache
       _recreateWorkerTabController(value.apparatus);
     }
     _updateScreenState(() {
-      _apparatus = value.apparatus;
+      _setApparatusCatalog(value.apparatus, currentSessionReadScope());
       _workerCatalogReady = true;
       _orders = _ordersInQueueSnapshot(snapshot);
       _replaceQueueSnapshotMaps(snapshot);
@@ -238,7 +238,7 @@ extension _ProductionOrdersSnapshotCache
       _canonicalCacheAwaitingValidation = true;
       _rememberSnapshotVersion(snapshot);
       _updateScreenState(() {
-        _apparatus = apparatus;
+        _setApparatusCatalog(apparatus, scope);
         _workerCatalogReady = true;
         _orders = _ordersInQueueSnapshot(snapshot);
         _replaceQueueSnapshotMaps(snapshot);

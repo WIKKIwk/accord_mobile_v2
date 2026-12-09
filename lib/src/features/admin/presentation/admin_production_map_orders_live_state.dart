@@ -1462,19 +1462,21 @@ extension _AdminProductionMapOrdersLiveState
       return;
     }
     _mapsRefreshInFlight = true;
+    final readScope = currentSessionReadScope();
     try {
       final loaded = await _loadProductionMapOrdersAndApparatus();
-      if (!mounted) {
+      if (!mounted || readScope != currentSessionReadScope()) {
         return;
       }
       final orders = loaded.orders;
       final apparatus = loaded.apparatus;
-      if (!_productionMapOrdersOrApparatusChanged(
-        currentOrders: _orders,
-        nextOrders: orders,
-        currentApparatus: _apparatus,
-        nextApparatus: apparatus,
-      )) {
+      if ((!widget.workerMode || _apparatusReadScope == readScope) &&
+          !_productionMapOrdersOrApparatusChanged(
+            currentOrders: _orders,
+            nextOrders: orders,
+            currentApparatus: _apparatus,
+            nextApparatus: apparatus,
+          )) {
         return;
       }
       if (widget.workerMode &&
@@ -1485,6 +1487,7 @@ extension _AdminProductionMapOrdersLiveState
       _applyLoadedProductionMapOrdersAndApparatus(
         orders: orders,
         apparatus: apparatus,
+        readScope: readScope,
         initial: false,
       );
       if (!widget.supplyViewerMode) {
@@ -1564,7 +1567,7 @@ extension _AdminProductionMapOrdersLiveState
           _recreateWorkerTabController(apparatus);
         }
         _updateScreenState(() {
-          _apparatus = apparatus;
+          _setApparatusCatalog(apparatus, readScope);
           _workerCatalogReady = true;
           _clearOrdersLoadError();
         });
@@ -1584,7 +1587,7 @@ extension _AdminProductionMapOrdersLiveState
         _queueSnapshotNeedsReconcile = false;
         _loadError = null;
         _orders = orders;
-        _apparatus = apparatus;
+        _setApparatusCatalog(apparatus, readScope);
         _replaceQueueSnapshotMaps(queueSnapshot);
         if (queueSnapshot is AdminProductionMapLiveSnapshot) {
           _replaceLiveSnapshotExtras(queueSnapshot);
@@ -1626,6 +1629,7 @@ extension _AdminProductionMapOrdersLiveState
       final apparatus = await _readOrdersApparatus();
       if (!isCurrent()) return;
       if (_workerCatalogReady &&
+          (!widget.workerMode || _apparatusReadScope == readScope) &&
           _apparatusListsHaveSameCanonicalRevisions(_apparatus, apparatus)) {
         return;
       }
@@ -1635,7 +1639,7 @@ extension _AdminProductionMapOrdersLiveState
         _recreateWorkerTabController(apparatus);
       }
       _updateScreenState(() {
-        _apparatus = apparatus;
+        _setApparatusCatalog(apparatus, readScope);
         _workerCatalogReady = true;
         if (_canonicalQueueSnapshot != null && !_queueSnapshotNeedsReconcile) {
           _clearOrdersLoadError();
@@ -1656,12 +1660,13 @@ extension _AdminProductionMapOrdersLiveState
   void _applyLoadedProductionMapOrdersAndApparatus({
     required List<ProductionMapSaved> orders,
     required List<AdminApparatus> apparatus,
+    required String readScope,
     required bool initial,
   }) {
     _updateScreenState(() {
       _loadError = null;
       _orders = orders;
-      _apparatus = apparatus;
+      _setApparatusCatalog(apparatus, readScope);
       if (!widget.workerMode) {
         _syncSelectedSequenceApparatus(apparatus);
         _syncMoveApparatusDefaults(apparatus);

@@ -1,8 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
+import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_scope.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_transfer_screen.dart';
@@ -54,6 +58,19 @@ Widget _app(Widget home, {RouteFactory? onGenerateRoute}) => MaterialApp(
       onGenerateRoute: onGenerateRoute,
       home: home,
     );
+
+void _resumeFromBackground(WidgetTester tester) {
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    tester.binding.handleAppLifecycleStateChanged(state);
+  }
+}
 
 void main() {
   setUp(() {
@@ -111,6 +128,50 @@ void main() {
     expect(uri.path, AppRoutes.apparatusPaddons);
     expect(uri.queryParameters['apparatus'], rezka2);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('worker queue drawer keeps assigned paddons after session refresh',
+      (tester) async {
+    await TestModeController.instance.setEnabled(true);
+    final live = StreamController<AdminProductionMapLiveSnapshot>.broadcast();
+    final catalog = _catalog.map(AdminApparatus.fromJson).toList();
+    var catalogReads = 0;
+    await tester.pumpWidget(_app(AdminProductionMapOrdersScreen(
+      readOnly: true,
+      workerMode: true,
+      apparatusLoader: () async {
+        catalogReads++;
+        return catalog;
+      },
+      queueSnapshotLoader: () async => const AdminApparatusQueueSnapshot(
+        sequences: {},
+        visibleOrderIds: {},
+        queueStates: {},
+        queuePolicies: {},
+        orderControls: {},
+        revision: 7,
+        epoch: 'paddon-session-refresh',
+      ),
+      liveEventsLoader: () => live.stream,
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu_rounded).hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('Paddon Rezka'), findsOneWidget);
+    expect(find.text('Paddon Rezka 2'), findsOneWidget);
+    expect(catalogReads, 1);
+
+    final profile = AppSession.instance.profile!;
+    await AppSession.instance.setSession(token: 'refreshed-token', profile: profile);
+    _resumeFromBackground(tester);
+    await tester.pumpAndSettle();
+
+    expect(catalogReads, 2, reason: 'resume is the only catalog refresh');
+    expect(find.text('Paddon Rezka'), findsOneWidget);
+    expect(find.text('Paddon Rezka 2'), findsOneWidget);
+    expect(find.text('Paddon Laminatsiya'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await live.close();
   });
 
   testWidgets('scoped route lists and creates only its apparatus paddons',
