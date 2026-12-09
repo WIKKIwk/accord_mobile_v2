@@ -22,6 +22,7 @@ String preparationCuttingStatus(PreparationCuttingJob job) =>
     switch (job.status) {
       'pending' when job.plan.formula == null => 'Formula kerak',
       'in_progress' => 'Ishda',
+      'paused' when job.rollDetached == true => 'Rulon yechilgan',
       'paused' => 'Pauzada',
       'completed' => 'Yopilgan',
       _ => 'Navbatda',
@@ -59,48 +60,73 @@ class _PreparationCuttingJobSheetState
   bool _busy = false;
   bool _stale = false;
   String? _error;
+  Map<String, Object?>? _pendingCommand;
 
   bool get _current => mounted && _scope == currentSessionReadScope();
+  bool get _actionsBlocked => _busy || _stale || _pendingCommand != null;
 
-  Future<void> _run(String action) async {
+  Future<Map<String, Object?>?> _buildCommand(String action) async {
+    final report = switch (action) {
+      'remainder' => _CuttingReport.remainder,
+      'detach_roll' => _CuttingReport.detachRoll,
+      'complete' => _CuttingReport.complete,
+      _ => null,
+    };
+    final inputs = report == null
+        ? const <String, Object?>{}
+        : await showWorkerActionSheet<Map<String, Object?>>(
+            context: context,
+            builder: (_) => _CuttingReportSheet(job: _job, report: report),
+          );
+    if (inputs == null) return null;
+    final command = <String, Object?>{
+      'action': action,
+      'revision': _job.revision,
+      ...inputs,
+    };
+    final requestId = sha256.convert(utf8.encode(jsonEncode(command)));
+    return {...command, 'request_id': 'cut-$requestId'};
+  }
+
+  Future<void> _run([String? action]) async {
     if (!_current || _busy || _stale) return;
+    final pending = _pendingCommand;
+    if (action == null && pending == null) return;
+    if (action != null && pending != null) return;
     if (_job.plan.formula == null &&
-        (action == 'start' || action == 'resume')) {
+        const {'start', 'resume', 'detach_roll'}.contains(action)) {
       return;
     }
-    final report = action == 'remainder' || action == 'complete';
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final inputs = report
-          ? await showWorkerActionSheet<Map<String, Object?>>(
-              context: context,
-              builder: (_) => _CuttingReportSheet(
-                  job: _job, complete: action == 'complete'),
-            )
-          : const <String, Object?>{};
-      if (!_current || inputs == null) return;
-      final command = <String, Object?>{
-        'action': action,
-        'revision': _job.revision,
-        ...inputs,
-      };
-      final requestId = sha256.convert(utf8.encode(jsonEncode(command)));
-      final next = await MobileApi.instance.preparationCuttingAction(_job.id, {
-        ...command,
-        'request_id': 'cut-$requestId',
-      });
+      final command = pending ?? await _buildCommand(action!);
+      if (!_current || command == null) return;
+      _pendingCommand = command;
+      final next =
+          await MobileApi.instance.preparationCuttingAction(_job.id, command);
       if (!_current) return;
-      setState(() => _job = next);
+      setState(() {
+        _pendingCommand = null;
+        _job = next;
+      });
       unawaited(widget.onChanged());
     } catch (error) {
       if (!_current) return;
       setState(() {
-        _error = cuttingWorkError(error);
-        _stale = error is MobileApiException &&
-            (error.statusCode == 403 || error.statusCode == 409);
+        final status = error is MobileApiException ? error.statusCode : null;
+        if (status != null &&
+            status >= 400 &&
+            status < 500 &&
+            !const {408, 425, 429}.contains(status)) {
+          _pendingCommand = null;
+        }
+        _error = _pendingCommand == null
+            ? cuttingWorkError(error)
+            : 'Natija tasdiqlanmadi. Shu amalni qayta tekshiring.';
+        _stale = const {401, 403, 404, 409}.contains(status);
       });
       if (_stale) unawaited(widget.onChanged());
     } finally {
@@ -178,21 +204,17 @@ class _PreparationCuttingJobSheetState
               const SizedBox(height: 12),
               Text('Amalda ishlab chiqarilgan rulonlar',
                   style: Theme.of(context).textTheme.titleMedium),
-              for (final roll in completion.rolls)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(roll.orderId != null
-                      ? plan.orders
-                          .firstWhere((order) => order.id == roll.orderId)
-                          .label
-                      : _variantLabel(plan, roll.variantIndex!)),
-                  trailing: Text('${n(roll.metres)} m'),
-                ),
+              for (final roll in completion.rolls) _cuttingRollRow(plan, roll),
               Text(
                   'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
               if (completion.note.isNotEmpty) Text(completion.note),
             ] else ...[
+              if (_job.detachedRolls.isNotEmpty) ...[
+                Text('Yechilgan rulonlar', style: theme.textTheme.titleMedium),
+                for (final roll in _job.detachedRolls)
+                  _cuttingRollRow(plan, roll),
+                const SizedBox(height: 8),
+              ],
               if (formula == null)
                 const Text('Shnek formulasi biriktirilmagan.')
               else if (!widget.readOnly &&
@@ -206,7 +228,7 @@ class _PreparationCuttingJobSheetState
                   primary: true,
                   icon: Icons.play_arrow_rounded,
                   onPressed:
-                      formula != null && widget.canStart && !_busy && !_stale
+                      formula != null && widget.canStart && !_actionsBlocked
                           ? () => _run('start')
                           : null,
                   label: l10n.productionText('worker.action.start'),
@@ -216,24 +238,36 @@ class _PreparationCuttingJobSheetState
                   icon: paused
                       ? Icons.play_arrow_rounded
                       : Icons.pause_circle_outline,
-                  onPressed: _busy || _stale || (paused && formula == null)
+                  onPressed: _actionsBlocked || (paused && formula == null)
                       ? null
                       : () => _run(paused ? 'resume' : 'pause'),
                   label: l10n.productionText(
                     paused ? 'worker.action.resume' : 'worker.action.pause',
                   ),
                 ),
+                if (_job.rollDetached != null) ...[
+                  const SizedBox(height: 8),
+                  WorkerSheetActionButton(
+                    icon: Icons.unarchive_rounded,
+                    onPressed: _actionsBlocked ||
+                            _job.rollDetached == true ||
+                            formula == null
+                        ? null
+                        : () => _run('detach_roll'),
+                    label: l10n.productionText('worker.action.detach_roll'),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 WorkerSheetActionButton(
                   icon: Icons.assignment_outlined,
-                  onPressed: _busy || _stale ? null : () => _run('remainder'),
+                  onPressed: _actionsBlocked ? null : () => _run('remainder'),
                   label: l10n.productionText('worker.stage.astatka.submit'),
                 ),
                 const SizedBox(height: 8),
                 WorkerSheetActionButton(
                   primary: true,
                   icon: Icons.logout_rounded,
-                  onPressed: _busy || _stale ? null : () => _run('complete'),
+                  onPressed: _actionsBlocked ? null : () => _run('complete'),
                   label: l10n.productionText('worker.action.complete'),
                 ),
               ] else if (!widget.readOnly)
@@ -242,6 +276,11 @@ class _PreparationCuttingJobSheetState
             if (_error != null)
               Text(_error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            if (_pendingCommand != null)
+              TextButton(
+                onPressed: _busy ? null : () => _run(),
+                child: const Text('Qayta tekshirish'),
+              ),
           ];
           if (widget.readOnly) {
             return ListView(
@@ -376,11 +415,32 @@ String _variantLabel(PreparationCuttingPlan plan, int index) {
   return 'Variant ${index + 1}$label · ${preparationCuttingNumber(variant.width)} mm';
 }
 
+Widget _cuttingRollRow(
+    PreparationCuttingPlan plan, PreparationCuttingRoll roll) {
+  return ListTile(
+    dense: true,
+    contentPadding: EdgeInsets.zero,
+    title: Text(roll.orderId != null
+        ? plan.orders.firstWhere((order) => order.id == roll.orderId).label
+        : _variantLabel(plan, roll.variantIndex!)),
+    trailing: Text('${preparationCuttingNumber(roll.metres)} m'),
+  );
+}
+
+enum _CuttingReport {
+  remainder('Astatka topshirish', 'Topshirish'),
+  detachRoll('Rulonni yechish', 'Yechishni saqlash'),
+  complete('Ishni tugatish', 'Tugatish');
+
+  const _CuttingReport(this.title, this.submitLabel);
+  final String title, submitLabel;
+}
+
 class _CuttingReportSheet extends StatefulWidget {
-  const _CuttingReportSheet({required this.job, required this.complete});
+  const _CuttingReportSheet({required this.job, required this.report});
 
   final PreparationCuttingJob job;
-  final bool complete;
+  final _CuttingReport report;
 
   @override
   State<_CuttingReportSheet> createState() => _CuttingReportSheetState();
@@ -404,7 +464,12 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   final _selected = <int>[];
   String? _error;
 
-  bool get _canAddRolls => widget.complete && widget.job.plan.formula != null;
+  bool get _isComplete => widget.report == _CuttingReport.complete;
+  bool get _isDetach => widget.report == _CuttingReport.detachRoll;
+  bool get _canAddRolls =>
+      (_isComplete || _isDetach) &&
+      widget.job.plan.formula != null &&
+      widget.job.rollDetached != true;
 
   @override
   void dispose() {
@@ -421,14 +486,21 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    if (widget.complete && _rolls.isEmpty && _note.text.trim().isEmpty) {
+    if (_isDetach && _rolls.isEmpty) {
+      setState(() => _error = 'Yechilgan rulonni qo‘shing.');
+      return;
+    }
+    if (_isComplete &&
+        _rolls.isEmpty &&
+        widget.job.detachedRolls.isEmpty &&
+        _note.text.trim().isEmpty) {
       setState(() => _error = _canAddRolls
           ? 'Rulon qo‘shing yoki rulon chiqmaganini izohlang.'
           : 'Ishni yopish sababini yozing.');
       return;
     }
     Navigator.of(context).pop(<String, Object?>{
-      'remainder_m': _decimal(_remainder.text)!,
+      if (!_isDetach) 'remainder_m': _decimal(_remainder.text)!,
       'note': _note.text.trim(),
       'rolls': [
         for (final (index, controller) in _rolls.indexed)
@@ -448,8 +520,16 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         key: _form,
         child: WorkerActionSheetBody(
           children: [
-            Text(widget.complete ? 'Ishni tugatish' : 'Astatka topshirish',
+            Text(widget.report.title,
                 style: Theme.of(context).textTheme.titleLarge),
+            if (_isComplete && widget.job.detachedRolls.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text('Avval yechilgan rulonlar',
+                  style: Theme.of(context).textTheme.titleMedium),
+              for (final roll in widget.job.detachedRolls)
+                _cuttingRollRow(widget.job.plan, roll),
+              const SizedBox(height: 8),
+            ],
             if (_canAddRolls) ...[
               const SizedBox(height: 12),
               for (final (index, roll) in _rolls.indexed)
@@ -519,27 +599,28 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
                 ),
               ),
             ],
-            TextFormField(
-              controller: _remainder,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: widget.complete ? 'Yakuniy astatka' : 'Astatka',
-                suffixText: 'm',
-                helperText: widget.complete
-                    ? 'Hozir topshiriladigan qoldiq. Qolmagan bo‘lsa 0 yozing.'
-                    : null,
-                helperMaxLines: 2,
+            if (!_isDetach)
+              TextFormField(
+                controller: _remainder,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: _isComplete ? 'Yakuniy astatka' : 'Astatka',
+                  suffixText: 'm',
+                  helperText: _isComplete
+                      ? 'Hozir topshiriladigan qoldiq. Qolmagan bo‘lsa 0 yozing.'
+                      : null,
+                  helperMaxLines: 2,
+                ),
+                validator: (value) {
+                  final n = _decimal(value);
+                  return n != null &&
+                          n.isFinite &&
+                          (_isComplete ? n >= 0 : n > 0)
+                      ? null
+                      : 'Astatka metrajini kiriting';
+                },
               ),
-              validator: (value) {
-                final n = _decimal(value);
-                return n != null &&
-                        n.isFinite &&
-                        (widget.complete ? n >= 0 : n > 0)
-                    ? null
-                    : 'Astatka metrajini kiriting';
-              },
-            ),
             const SizedBox(height: 8),
             TextField(
               controller: _note,
@@ -554,7 +635,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
               primary: true,
               icon: Icons.check_rounded,
               onPressed: _submit,
-              label: widget.complete ? 'Tugatish' : 'Topshirish',
+              label: widget.report.submitLabel,
             ),
           ],
         ),

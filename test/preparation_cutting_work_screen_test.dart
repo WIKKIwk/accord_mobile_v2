@@ -50,6 +50,8 @@ void main() {
       'status': 'pending',
       'submitted_at': 1700000000,
       'reported_remainder_m': 0,
+      'roll_detached': false,
+      'detached_rolls': <Map<String, dynamic>>[],
       'plan': {
         'material_name': 'PE PR',
         'micron': 60,
@@ -236,12 +238,35 @@ void main() {
       expect(tester.getRect(finish).top,
           greaterThan(tester.getRect(remainder).bottom));
       await press('Pauza');
+      await press('Rulonni yechish');
+      expect(find.widgetWithText(TextFormField, 'Astatka'), findsNothing);
+      await press('Yechishni saqlash');
+      expect(find.text('Yechilgan rulonni qo‘shing.'), findsOneWidget);
+      await press('Rulon qo‘shish');
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Rulon metraji'), '750');
+      await press('Yechishni saqlash');
+      expect(tester.widget<WorkerSheetActionButton>(finish).onPressed, isNull);
+      await press('Qayta tekshirish');
+      expect(find.text('Yechilgan rulonlar'), findsOneWidget);
+      expect(sheetText('750 m'), findsOneWidget);
+      expect(
+          tester
+              .widget<WorkerSheetActionButton>(action('Rulonni yechish'))
+              .onPressed,
+          isNull);
       await press('Astatka topshirish');
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Astatka'), '120');
       await press('Topshirish');
+      await press('Tugatish');
+      expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
+      expect(find.text('Rulon qo‘shish'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await press('Davom ettirish');
       await press('Tugatish');
+      expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
       await press('Rulon qo‘shish');
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Rulon metraji'), '9150');
@@ -249,8 +274,17 @@ void main() {
           find.widgetWithText(TextFormField, 'Yakuniy astatka'), '0');
       await press('Tugatish');
 
-      expect(commands.map((command) => command['action']),
-          ['start', 'pause', 'remainder', 'resume', 'complete']);
+      expect(commands.map((command) => command['action']), [
+        'start',
+        'pause',
+        'detach_roll',
+        'detach_roll',
+        'remainder',
+        'resume',
+        'complete'
+      ]);
+      expect(commands[2], commands[3]);
+      expect(commands[2].containsKey('remainder_m'), isFalse);
       expect(commands.last['rolls'], [
         {'order_id': 'zakaz-55', 'metres': 9150}
       ]);
@@ -287,7 +321,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.menu_rounded));
       await tester.pumpAndSettle();
       await press('Kunlik ish');
-      expect(find.text('1 ta rulon · 9\u202f150 m'), findsOneWidget);
+      expect(find.text('2 ta rulon · 9\u202f900 m'), findsOneWidget);
       expect(find.byIcon(Icons.menu), findsOneWidget);
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
@@ -316,20 +350,42 @@ void main() {
               } else if (path.endsWith('/cutting/queue/25/action')) {
                 final command =
                     jsonDecode(request.body) as Map<String, dynamic>;
-                expect(command['revision'], job['revision']);
+                final replay = commands.any(
+                    (saved) => saved['request_id'] == command['request_id']);
                 commands.add(command);
+                if (replay) {
+                  return http.Response(jsonEncode({'job': job}), 200,
+                      headers: {'content-type': 'application/json'});
+                }
+                expect(command['revision'], job['revision']);
                 job['revision'] = (job['revision'] as int) + 1;
                 switch (command['action']) {
                   case 'start' || 'resume':
                     job['worker_id'] = 'cut-worker';
                     job['status'] = 'in_progress';
+                    job['roll_detached'] = false;
                   case 'pause':
                     job['status'] = 'paused';
                   case 'remainder':
                     job['reported_remainder_m'] = command['remainder_m'];
+                  case 'detach_roll':
+                    job['status'] = 'paused';
+                    job['roll_detached'] = true;
+                    job['detached_rolls'] = [
+                      ...job['detached_rolls'] as List,
+                      ...command['rolls'] as List
+                    ];
+                    // ERP saved the command before the response failed.
+                    return http.Response('{"error":"offline"}', 503);
                   case 'complete':
                     job['status'] = 'completed';
-                    job['completion'] = command;
+                    job['completion'] = {
+                      ...command,
+                      'rolls': [
+                        ...job['detached_rolls'] as List,
+                        ...command['rolls'] as List
+                      ],
+                    };
                 }
                 data = {'job': job};
               } else {

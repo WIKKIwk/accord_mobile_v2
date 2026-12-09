@@ -15,6 +15,8 @@ class PreparationCuttingJob {
         startedAt = _readDate(json['started_at']),
         completedAt = _readDate(json['completed_at']),
         reportedRemainder = (json['reported_remainder_m'] as num).toDouble(),
+        rollDetached = json['roll_detached'] as bool?,
+        detachedRolls = _readRolls(json['detached_rolls']),
         plan = PreparationCuttingPlan.fromJson(_object(json['plan'])),
         completion = json['completion'] == null
             ? null
@@ -27,6 +29,8 @@ class PreparationCuttingJob {
   final DateTime submittedAt;
   final DateTime? startedAt, completedAt;
   final double reportedRemainder;
+  final bool? rollDetached;
+  final List<PreparationCuttingRoll> detachedRolls;
   final PreparationCuttingPlan plan;
   final PreparationCuttingCompletion? completion;
 
@@ -106,17 +110,28 @@ class PreparationCuttingCompletion {
   PreparationCuttingCompletion.fromJson(Map<String, dynamic> json)
       : remainder = (json['remainder_m'] as num).toDouble(),
         note = json['note'] as String,
-        rolls = _objects(json['rolls'])
-            .map((roll) => (
-                  orderId: roll['order_id'] as String?,
-                  variantIndex: roll['variant_index'] as int?,
-                  metres: (roll['metres'] as num).toDouble(),
-                ))
-            .toList(growable: false);
+        rolls = _readRolls(json['rolls']);
 
   final double remainder;
   final String note;
-  final List<({String? orderId, int? variantIndex, double metres})> rolls;
+  final List<PreparationCuttingRoll> rolls;
+}
+
+typedef PreparationCuttingRoll = ({
+  String? orderId,
+  int? variantIndex,
+  double metres,
+});
+
+List<PreparationCuttingRoll> _readRolls(Object? value) {
+  if (value == null) return const [];
+  return _objects(value)
+      .map((roll) => (
+            orderId: roll['order_id'] as String?,
+            variantIndex: roll['variant_index'] as int?,
+            metres: (roll['metres'] as num).toDouble(),
+          ))
+      .toList(growable: false);
 }
 
 Map<String, dynamic> _object(Object? value) =>
