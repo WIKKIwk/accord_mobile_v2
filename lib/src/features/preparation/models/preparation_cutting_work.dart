@@ -65,6 +65,8 @@ class PreparationCuttingPlan {
   final PreparationCuttingFormula? formula;
   final List<PreparationCuttingOrder> orders;
   final List<PreparationCuttingVariant> variants;
+
+  double get rollWidth => width - extraWidth;
 }
 
 class PreparationCuttingFormula {
@@ -123,6 +125,7 @@ typedef PreparationCuttingRoll = ({
   String? orderId,
   int? variantIndex,
   double metres,
+  double? width,
   double? kg,
   String? barcode,
 });
@@ -134,6 +137,7 @@ List<PreparationCuttingRoll> _readRolls(Object? value) {
             orderId: roll['order_id'] as String?,
             variantIndex: roll['variant_index'] as int?,
             metres: (roll['metres'] as num).toDouble(),
+            width: (roll['width_mm'] as num?)?.toDouble(),
             kg: (roll['kg'] as num?)?.toDouble(),
             barcode: roll['barcode'] as String?,
           ))

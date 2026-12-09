@@ -336,22 +336,30 @@ void main() {
       await press('Rulonni yechish');
       expect(find.byType(WorkerOrderDetailViewport), findsNWidgets(2));
       expect(find.widgetWithText(TextFormField, 'Astatka'), findsNothing);
+      final rollWidth = find.widgetWithText(TextFormField, 'Keng rulon eni');
+      expect(tester.widget<TextFormField>(rollWidth).controller!.text, '2490');
+      expect(find.text('Buyurtma yoki variant'), findsNothing);
       final rollMetres = find.widgetWithText(TextFormField, 'Rulon metraji');
       final rollKg = find.widgetWithText(TextFormField, 'Sof og‘irlik');
       expect(
           tester.widget<TextFormField>(rollMetres).controller!.text, '10000');
-      expect(find.text('PE PR · 1\u202f000 mm · 60 µm'), findsOneWidget);
+      expect(find.text('PE PR · 60 µm'), findsOneWidget);
       await press('Yechishni saqlash');
       expect(find.text('Kamida 0.1 kg kiriting'), findsOneWidget);
       expect(commands.last['action'], 'pause');
+      await tester.enterText(rollWidth, '2485');
       await tester.enterText(rollMetres, '750');
       await tester.enterText(rollKg, '23,4');
       await press('Yechishni saqlash');
       expect(commands.last['action'], 'detach_roll');
+      expect(commands.last['rolls'], [
+        {'width_mm': 2485, 'metres': 750, 'kg': 23.4},
+      ]);
       expect(tester.widget<WorkerSheetActionButton>(finish).onPressed, isNull);
       await press('Qayta tekshirish');
       expect(find.text('Yechilgan rulonlar'), findsOneWidget);
       expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
+      expect(sheetText('Keng rulon · 2\u202f485 mm'), findsOneWidget);
       expect(find.byTooltip('Etiketka chop etish'), findsOneWidget);
       expect(detach, findsNothing);
       await closeSheet();
@@ -392,7 +400,7 @@ void main() {
       expect(commands[2], commands[3]);
       expect(commands[2].containsKey('remainder_m'), isFalse);
       expect(commands.last['rolls'], [
-        {'order_id': 'zakaz-55', 'metres': 9150, 'kg': 90.5}
+        {'width_mm': 2490, 'metres': 9150, 'kg': 90.5}
       ]);
       expect(commands.last['remainder_m'], 0);
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);

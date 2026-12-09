@@ -521,7 +521,7 @@ class _CuttingJobSetupCard extends StatelessWidget {
           Text('${n(plan.width)} mm', style: theme.textTheme.headlineSmall),
           if (plan.extraWidth > 0)
             Text(
-              'Kadrlar eni ${n(plan.width - plan.extraWidth)} mm'
+              'Kadrlar eni ${n(plan.rollWidth)} mm'
               ' + qo‘shimcha ${n(plan.extraWidth)} mm',
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -742,9 +742,14 @@ Widget _cuttingRollRow(PreparationCuttingPlan plan, PreparationCuttingRoll roll,
   return ListTile(
     dense: true,
     contentPadding: EdgeInsets.zero,
-    title: Text(roll.orderId != null
-        ? plan.orders.firstWhere((order) => order.id == roll.orderId).label
-        : _variantLabel(plan, roll.variantIndex!)),
+    title: Text(switch ((roll.width, roll.orderId, roll.variantIndex)) {
+      (final double width, _, _) =>
+        'Keng rulon · ${preparationCuttingNumber(width)} mm',
+      (_, final String orderId, _) =>
+        plan.orders.firstWhere((order) => order.id == orderId).label,
+      (_, _, final int variantIndex) => _variantLabel(plan, variantIndex),
+      _ => 'Keng rulon',
+    }),
     subtitle: trailing == null ? null : Text(quantity),
     trailing: trailing ?? Text(quantity),
   );
@@ -774,24 +779,6 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   final _remainder = TextEditingController();
   final _note = TextEditingController();
   final _rolls = <_CuttingRollInput>[];
-  late final _outputs = [
-    for (final order in widget.job.plan.orders)
-      (
-        label: order.label,
-        orderId: order.id,
-        variantIndex: null as int?,
-        width: order.width,
-        metres: order.metres / order.lanes,
-      ),
-    for (final (index, _) in widget.job.plan.variants.indexed)
-      (
-        label: _variantLabel(widget.job.plan, index),
-        orderId: null as String?,
-        variantIndex: index,
-        width: widget.job.plan.variants[index].width,
-        metres: widget.job.plan.variants[index].metresPerLane,
-      ),
-  ];
   String? _error;
 
   bool get _isComplete => widget.report == _CuttingReport.complete;
@@ -799,8 +786,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   bool get _canAddRolls =>
       (_isComplete || _isDetach) &&
       widget.job.plan.formula != null &&
-      widget.job.rollDetached != true &&
-      _outputs.isNotEmpty;
+      widget.job.rollDetached != true;
 
   @override
   void initState() {
@@ -809,8 +795,8 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   }
 
   void _addRoll() {
-    final selection = _rolls.length % _outputs.length;
-    _rolls.add(_CuttingRollInput(selection, _outputs[selection].metres));
+    final plan = widget.job.plan;
+    _rolls.add(_CuttingRollInput(plan.rollWidth, plan.parentMetres));
   }
 
   @override
@@ -847,9 +833,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
       'rolls': [
         for (final roll in _rolls)
           {
-            if (_outputs[roll.selection].orderId case final id?) 'order_id': id,
-            if (_outputs[roll.selection].variantIndex case final i?)
-              'variant_index': i,
+            'width_mm': _decimal(roll.width.text)!,
             'metres': _decimal(roll.metres.text)!,
             'kg': _decimal(roll.kg.text)!,
           },
@@ -875,38 +859,29 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
             key: ObjectKey(roll),
             padding: const EdgeInsets.only(bottom: 12),
             child: Column(children: [
-              DropdownButtonFormField<int>(
-                initialValue: roll.selection,
-                isExpanded: true,
-                decoration:
-                    const InputDecoration(labelText: 'Buyurtma yoki variant'),
-                items: [
-                  for (final (i, output) in _outputs.indexed)
-                    DropdownMenuItem(
-                        value: i,
-                        child: Text(output.label,
-                            overflow: TextOverflow.ellipsis)),
-                ],
-                onChanged: (value) {
-                  if (value == null || value == roll.selection) return;
-                  setState(() {
-                    roll.selection = value;
-                    roll.metres.text =
-                        _CuttingRollInput.formatMetres(_outputs[value].metres);
-                  });
-                },
-              ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    '${widget.job.plan.material} · '
-                    '${preparationCuttingNumber(_outputs[roll.selection].width)} mm · '
-                    '${widget.job.plan.micron} µm',
+                    '${widget.job.plan.material} · ${widget.job.plan.micron} µm',
                   ),
                 ),
               ),
+              TextFormField(
+                controller: roll.width,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                    labelText: 'Keng rulon eni', suffixText: 'mm'),
+                validator: (value) {
+                  final width = _decimal(value);
+                  return width != null && width.isFinite && width > 0
+                      ? null
+                      : 'Musbat en kiriting';
+                },
+              ),
+              const SizedBox(height: 8),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                     child: TextFormField(
@@ -1029,17 +1004,19 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
 }
 
 class _CuttingRollInput {
-  _CuttingRollInput(this.selection, double plannedMetres)
-      : metres = TextEditingController(text: formatMetres(plannedMetres));
+  _CuttingRollInput(double plannedWidth, double plannedMetres)
+      : width = TextEditingController(text: _format(plannedWidth)),
+        metres = TextEditingController(text: _format(plannedMetres));
 
-  static String formatMetres(double value) =>
+  static String _format(double value) =>
       formatQuantity(value, decimalPlaces: 6, trimTrailingZeros: true);
 
-  int selection;
+  final TextEditingController width;
   final TextEditingController metres;
   final kg = TextEditingController();
 
   void dispose() {
+    width.dispose();
     metres.dispose();
     kg.dispose();
   }
