@@ -174,10 +174,12 @@ class _InventoryAssetQrSheet extends StatefulWidget {
   const _InventoryAssetQrSheet({
     required this.asset,
     required this.barcode,
+    this.allowReprint = true,
   });
 
   final InventoryAsset asset;
   final String barcode;
+  final bool allowReprint;
 
   @override
   State<_InventoryAssetQrSheet> createState() => _InventoryAssetQrSheetState();
@@ -297,7 +299,7 @@ class _InventoryAssetQrSheetState extends State<_InventoryAssetQrSheet> {
         RpsQrDetail('Holati', _statusLabel(asset.status)),
         RpsQrDetail('Metalayzer', asset.isMetalayzer ? 'Metalayzer bo‘ldi' : 'Metalayzer bo‘lmagan'),
       ],
-      onReprint: _reprint,
+      onReprint: widget.allowReprint ? _reprint : null,
       errorMessage: (error) => error is MobileApiException
           ? error.message
           : 'QR kodini qayta chop etib bo‘lmadi',

@@ -5,6 +5,7 @@ import 'package:accord_mobile_v2/src/core/inventory/inventory_view_store.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
 import 'package:accord_mobile_v2/src/features/inventory/presentation/inventory_movements_screen.dart';
@@ -109,6 +110,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.descendant(of: picker, matching: find.text('QR kodisiz')),
           findsOneWidget);
+      expect(find.byType(RpsQrPreview), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(fab, findsNothing);
@@ -119,10 +121,16 @@ void main() {
       expect(fab, findsNothing);
       await tester.tap(find.text('Rulon QR-01'));
       await tester.pumpAndSettle();
+      expect(find.text('Homashyo QR'), findsOneWidget);
+      final qr = find.byKey(const ValueKey('inventory-asset-qr-preview-roll-1'));
+      expect(tester.widget<RpsQrPreview>(qr).payload, 'QR-01');
+      expect(
+        find.byKey(const ValueKey('inventory-asset-qr-reprint-roll-1')),
+        findsNothing,
+      );
       expect(find.descendant(of: picker, matching: find.text('Identifikator')),
           findsOneWidget);
-      expect(find.descendant(of: picker, matching: find.text('QR-01')),
-          findsOneWidget);
+      expect(find.widgetWithText(SelectableText, 'QR-01'), findsOneWidget);
       expect(find.descendant(of: picker, matching: find.text('12 kg')),
           findsOneWidget);
       expect(find.descendant(of: picker, matching: find.text('Umumiy ombor')),

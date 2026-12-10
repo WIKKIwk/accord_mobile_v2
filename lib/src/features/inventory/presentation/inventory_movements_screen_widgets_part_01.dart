@@ -128,11 +128,22 @@ class _InventoryAssetListRow extends StatelessWidget {
 Future<void> showInventoryAssetPreview(
   BuildContext context,
   InventoryAsset asset,
-) =>
-    _showInventoryAssetSheet(
-      context,
-      (_) => _InventoryAssetDetailsSheet(asset: asset),
-    );
+) {
+  final barcode = asset.identifier.trim();
+  final hasQr = asset.kind == InventoryAssetKind.rawMaterial &&
+      barcode.isNotEmpty &&
+      !asset.isPreparationReceiptWithoutQr;
+  return _showInventoryAssetSheet(
+    context,
+    (_) => hasQr
+        ? _InventoryAssetQrSheet(
+            asset: asset,
+            barcode: barcode,
+            allowReprint: false,
+          )
+        : _InventoryAssetDetailsSheet(asset: asset),
+  );
+}
 
 Future<void> _showInventoryAssetSheet(
   BuildContext context,
