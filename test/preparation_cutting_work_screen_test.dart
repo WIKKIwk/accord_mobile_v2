@@ -87,7 +87,7 @@ void main() {
   });
 
   testWidgets(
-      'worker prints when saving a roll, and recorded rows cannot print again',
+      'worker swipes tabs, keeps the warehouse action, and reprints from QR',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 980));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -469,15 +469,42 @@ void main() {
           find.byKey(const ValueKey('preparation-history-job-25'));
       final historyTab = find.widgetWithText(Tab, 'Tugallangan');
       final queueTab = find.widgetWithText(Tab, 'Navbat');
-      await tester.tap(historyTab);
+      final warehouse =
+          find.byKey(const ValueKey('preparation-active-warehouse'));
+      final warehousePosition = tester.getCenter(warehouse);
+      final tabs = tester.widget<TabBar>(find.byType(TabBar));
+      expect(tabs.isScrollable, isTrue);
+      expect(tabs.tabAlignment, TabAlignment.start);
+      final pages = tester.getRect(find.byType(TabBarView));
+      await tester.flingFrom(
+        pages.centerRight - const Offset(30, 0),
+        const Offset(-310, 0),
+        900,
+      );
       await tester.pumpAndSettle();
       expect(find.text('0 ta rulon · Tugallanmoqda'), findsOneWidget);
+      expect(tester.getCenter(warehouse), warehousePosition);
+      expect(find.byTooltip('Ombor: Ombor B'), findsOneWidget);
+      await tester.tap(warehouse);
+      await tester.pumpAndSettle();
+      expect(find.text('Tayyor rulonlar ombori'), findsOneWidget);
+      await press('Ombor A');
+      expect(find.byTooltip('Ombor: Ombor A'), findsOneWidget);
+      await tester.tap(warehouse);
+      await tester.pumpAndSettle();
+      await press('Ombor B');
       await tester.tap(historyRow);
       await tester.pumpAndSettle();
       expect(find.text('Hali rulon yozilmagan.'), findsOneWidget);
       await closeSheet();
-      await tester.tap(queueTab);
+      await tester.flingFrom(
+        pages.centerLeft + const Offset(30, 0),
+        const Offset(310, 0),
+        900,
+      );
       await tester.pumpAndSettle();
+      expect(tester.getCenter(warehouse), warehousePosition);
+      expect(find.byTooltip('Ombor: Ombor B'), findsOneWidget);
       await openActions(queueRow);
       expect(pause, findsNothing);
       expect(detach, findsOneWidget);
