@@ -58,10 +58,17 @@ extension MobileApiPreparation on MobileApi {
     }
   }
 
-  Future<void> savePreparationWorkerRequirement(bool workerRequired) async {
+  Future<void> savePreparationWorkerRequirement(bool workerRequired) =>
+      _patchPreparationApparatusSettings({'worker_required': workerRequired});
+
+  Future<void> savePreparationRezkaApparatus(bool enabled) =>
+      _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled});
+
+  Future<void> _patchPreparationApparatusSettings(
+      Map<String, Object?> settings) async {
     final data = await _preparationSettingsRequest(
       'apparatus-settings',
-      settings: {'worker_required': workerRequired},
+      settings: settings,
       method: 'PATCH',
     );
     if (data['ok'] != true) {

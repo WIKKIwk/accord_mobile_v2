@@ -12,7 +12,8 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('edits the apparatus width range in millimetres', (tester) async {
+  testWidgets('edits apparatus widths and saves the Rezka switch separately',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 900));
     SharedPreferences.setMockInitialValues({});
     AppSession.instance.token = 'token';
@@ -102,6 +103,25 @@ void main() {
       expect(saves, 2);
       expect(settings['mouth_width_min_m'], 2.2);
       expect(settings['mouth_width_max_m'], 2.5);
+
+      final rezka = find.widgetWithText(SwitchListTile, 'Rezka aparat');
+      expect(tester.widget<SwitchListTile>(rezka).value, isFalse);
+      await tester.ensureVisible(rezka);
+      await tester.tap(rezka);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(rezka).value, isTrue);
+      expect(settings['rezka_apparatus_enabled'], isTrue);
+      expect(saves, 2);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(rezka).value, isTrue);
+      await tester.ensureVisible(rezka);
+      await tester.tap(rezka);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(rezka).value, isFalse);
+      expect(settings['rezka_apparatus_enabled'], isFalse);
     },
         () => MockClient((request) async {
               expect(request.url.path,
@@ -110,8 +130,12 @@ void main() {
                 saves++;
                 settings =
                     (jsonDecode(request.body) as Map).cast<String, Object?>();
+              } else if (request.method == 'PATCH') {
+                final patch = jsonDecode(request.body) as Map<String, dynamic>;
+                expect(patch.keys, ['rezka_apparatus_enabled']);
+                settings.addAll(patch);
               }
-              final data = request.method == 'PUT'
+              final data = request.method != 'GET'
                   ? {'ok': true}
                   : {'settings': settings};
               return http.Response(

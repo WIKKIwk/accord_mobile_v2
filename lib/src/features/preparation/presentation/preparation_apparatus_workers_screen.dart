@@ -30,8 +30,10 @@ class _PreparationApparatusWorkersScreenState
   String? _variantLimit;
   List<_WidthRule> _rules = [_WidthRule()];
   bool _workerRequired = false;
+  bool _rezkaApparatusEnabled = false;
   bool _saving = false;
   bool _savingWorkerRequirement = false;
+  bool _savingRezkaApparatus = false;
 
   bool get _current =>
       _session.isLoggedIn && _scope == currentSessionReadScope();
@@ -49,6 +51,7 @@ class _PreparationApparatusWorkersScreenState
     final rules = settings['width_rules'] as List?;
     setState(() {
       _workerRequired = settings['worker_required'] == true;
+      _rezkaApparatusEnabled = settings['rezka_apparatus_enabled'] == true;
       _mouthWidthMin = _widthFieldText(min);
       _mouthWidthMax = _widthFieldText(max);
       _variantLimit = settings.containsKey('variant_limit_m')
@@ -129,6 +132,23 @@ class _PreparationApparatusWorkersScreenState
       }
     } finally {
       if (mounted) setState(() => _savingWorkerRequirement = false);
+    }
+  }
+
+  Future<void> _setRezkaApparatus(bool enabled) async {
+    if (!_current || _savingRezkaApparatus) return;
+    setState(() => _savingRezkaApparatus = true);
+    try {
+      await MobileApi.instance.savePreparationRezkaApparatus(enabled);
+      if (mounted && _current) setState(() => _rezkaApparatusEnabled = enabled);
+    } catch (error) {
+      if (mounted && _current) {
+        _notify(error is MobileApiException
+            ? error.message
+            : 'Rezka aparat sozlamasini saqlab bo‘lmadi');
+      }
+    } finally {
+      if (mounted) setState(() => _savingRezkaApparatus = false);
     }
   }
 
@@ -353,6 +373,15 @@ class _PreparationApparatusWorkersScreenState
                     value: _workerRequired,
                     onChanged:
                         _savingWorkerRequirement ? null : _setWorkerRequirement,
+                  ),
+                ),
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Rezka aparat'),
+                    value: _rezkaApparatusEnabled,
+                    onChanged: _savingRezkaApparatus ? null : _setRezkaApparatus,
                   ),
                 ),
                 const SizedBox(height: 16),
