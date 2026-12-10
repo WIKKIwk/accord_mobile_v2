@@ -445,7 +445,7 @@ class _PreparationCuttingWorkScreenState
                         AdminSurfaceTabBar(
                           controller: _tabs!,
                           isScrollable: true,
-                          tabAlignment: TabAlignment.start,
+                          tabAlignment: TabAlignment.center,
                           tabs: const [
                             Tab(height: 38, text: 'Navbat'),
                             Tab(height: 38, text: 'Tugallangan'),
