@@ -2536,9 +2536,9 @@ class _AdminProductionMapOrdersScreenState
                         ? 'Keyingi bosqichga olinmagan ${initial.partialCount} ta rulon bor.'
                         : 'Temir bosmadan keyin Flexo lak bosqichi qo‘shiladi.')),
             value: initial.enabled,
-            onChanged: initial.enabled || initial.blockedReason != null
+            onChanged: initial.blockedReason != null
                 ? null
-                : (_) => Navigator.pop(context, true),
+                : (value) => Navigator.pop(context, value),
           ),
           actions: [
             TextButton(
@@ -2548,12 +2548,13 @@ class _AdminProductionMapOrdersScreenState
           ],
         ),
       );
-      if (!mounted || enable != true) return;
-      final result = await enableOpenedOrderFlexoLak(
+      if (!mounted || enable == null) return;
+      final result = await setOpenedOrderFlexoLak(
         context,
-        preview: initial,
-        enable: (token) => MobileApi.instance.adminOpenedOrderFlexoLak(
-          orderId, enable: true, confirmationToken: token,
+        enabled: enable,
+        preview: enable ? initial : null,
+        save: (token) => MobileApi.instance.adminOpenedOrderFlexoLak(
+          orderId, enabled: enable, confirmationToken: token,
         ),
       );
       if (!mounted || result == null) return;

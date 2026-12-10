@@ -144,6 +144,7 @@ class OpenedOrderEditRestrictions {
 class OpenedOrderFlexoLak {
   OpenedOrderFlexoLak.fromJson(Map<String, dynamic> json)
       : enabled = json['enabled'] == true,
+        historyRetained = json['history_retained'] == true,
         partialCount = json['partial_count'] as int?,
         confirmationToken = json['confirmation_token'] as String?,
         blockedReason = json['blocked_reason'] as String?,
@@ -153,9 +154,12 @@ class OpenedOrderFlexoLak {
             : null;
 
   final bool enabled;
+  final bool historyRetained;
   final int? partialCount;
   final String? confirmationToken;
-  String get savedMessage => partialCount == null
+  String get savedMessage => !enabled
+      ? 'Flexo lak o‘chirildi'
+      : partialCount == null
       ? 'Flexo lak qo‘shildi'
       : '$partialCount ta rulonga Flexo lak yoqildi';
   final String? blockedReason;
@@ -165,7 +169,7 @@ class OpenedOrderFlexoLak {
 extension MobileApiOpenedOrderEdit on MobileApi {
   Future<OpenedOrderFlexoLak> adminOpenedOrderFlexoLak(
     String orderId, {
-    bool enable = false,
+    bool? enabled,
     String? confirmationToken,
   }) async {
     final endpoint = Uri.parse(
@@ -180,10 +184,18 @@ extension MobileApiOpenedOrderEdit on MobileApi {
         );
       }
       final headers = _headers(requireToken());
-      return enable
-          ? _put(endpoint, headers: headers, body: confirmationToken == null
-              ? '' : jsonEncode({'confirmation_token': confirmationToken}))
-          : _get(endpoint, headers: headers);
+      if (enabled == null) return _get(endpoint, headers: headers);
+      // Older ERP versions accept an empty enable request and reject an
+      // explicit disable field. They cannot accidentally turn lacquer on.
+      if (enabled && confirmationToken == null) {
+        return _put(endpoint, headers: headers, body: '');
+      }
+      return _put(endpoint,
+          headers: headers..['Content-Type'] = 'application/json',
+          body: jsonEncode({
+            if (!enabled) 'enabled': false,
+            if (confirmationToken != null) 'confirmation_token': confirmationToken,
+          }));
     });
     if (response.statusCode != 200) throw _openedOrderEditException(response);
     return OpenedOrderFlexoLak.fromJson(

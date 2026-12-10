@@ -2,20 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/api/mobile_api.dart';
 
-/// A PUT either enables the entire untouched route or returns a read-only
-/// preview. A changed selection always requires a new operator decision.
-Future<OpenedOrderFlexoLak?> enableOpenedOrderFlexoLak(
+/// A changed roll selection always requires a new operator decision.
+Future<OpenedOrderFlexoLak?> setOpenedOrderFlexoLak(
   BuildContext context, {
-  required Future<OpenedOrderFlexoLak> Function(String? token) enable,
+  required bool enabled,
+  required Future<OpenedOrderFlexoLak> Function(String? token) save,
   OpenedOrderFlexoLak? preview,
 }) async {
-  var status =
-      preview?.confirmationToken != null ? preview! : await enable(null);
+  var status = preview?.confirmationToken != null ? preview! : await save(null);
   var changed = false;
-  while (!status.enabled && context.mounted) {
+  while (status.enabled != enabled && context.mounted) {
     final count = status.partialCount;
     final token = status.confirmationToken;
-    if (count == null || count < 1 || token == null || token.isEmpty) {
+    if (count == null ||
+        count < (enabled ? 1 : 0) ||
+        token == null ||
+        token.isEmpty) {
       throw const FormatException('Flexo lak uchun rulonlar tasdiqlanmadi');
     }
     final accepted = await showDialog<bool>(
@@ -23,9 +25,14 @@ Future<OpenedOrderFlexoLak?> enableOpenedOrderFlexoLak(
       builder: (dialog) => AlertDialog(
         title: const Text('Flexo lak'),
         content: Text(
-          '${changed ? 'Rulonlar ro‘yxati o‘zgardi.' : 'Keyingi bosqich boshlangan.'} '
-          'Hali keyingi bosqichga olinmagan $count ta rulon Flexo lakka yuborilsinmi? '
-          'Keyin bosmadan chiqadigan rulonlar avvalgi yo‘nalishda davom etadi.',
+          enabled
+              ? '${changed ? 'Rulonlar ro‘yxati o‘zgardi.' : 'Keyingi bosqich boshlangan.'} '
+                  'Hali keyingi bosqichga olinmagan $count ta rulon Flexo lakka yuborilsinmi? '
+                  'Keyin bosmadan chiqadigan rulonlar avvalgi yo‘nalishda davom etadi.'
+              : '${changed ? 'Rulonlar holati o‘zgardi. ' : ''}'
+                  '${status.historyRetained ? 'Ishga olingan rulonlar va Flexo lak bosqichi mapda saqlanadi.' : 'Flexo lak bosqichi mapdan olinadi.'} '
+                  '${count > 0 ? 'Kutayotgan $count ta rulon avvalgi yo‘nalishga qaytadi. ' : ''}'
+                  'Keyin bosmadan chiqadigan rulonlar lakni chetlab o‘tadi. Flexo lak o‘chirilsinmi?',
         ),
         actions: [
           TextButton(
@@ -33,13 +40,13 @@ Future<OpenedOrderFlexoLak?> enableOpenedOrderFlexoLak(
               child: const Text('Bekor qilish')),
           FilledButton(
               onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('Yuborish')),
+              child: Text(enabled ? 'Yuborish' : 'O‘chirish')),
         ],
       ),
     );
     if (accepted != true || !context.mounted) return null;
-    status = await enable(token);
+    status = await save(token);
     changed = true;
   }
-  return status.enabled ? status : null;
+  return status.enabled == enabled ? status : null;
 }

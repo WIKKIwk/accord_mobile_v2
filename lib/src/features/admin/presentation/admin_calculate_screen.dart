@@ -210,25 +210,26 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
       _plannedResult(_result) != null && _lastCalculatedSignature == _calculationSignature() &&
       (!_needsComboIdentity || _hasCurrentCombo);
 
-  Future<void> _enableOpenedOrderFlexoLak() async {
+  Future<void> _setOpenedOrderFlexoLak(bool enabled) async {
     final source = _openedOrderSource;
     if (source == null || _savingOpenedOrder) return;
     setState(() => _savingOpenedOrder = true);
     try {
-      final result = await enableOpenedOrderFlexoLak(
+      final result = await setOpenedOrderFlexoLak(
         context,
-        enable: (token) => MobileApi.instance.adminOpenedOrderFlexoLak(
-          source.orderId, enable: true, confirmationToken: token,
+        enabled: enabled,
+        save: (token) => MobileApi.instance.adminOpenedOrderFlexoLak(
+          source.orderId, enabled: enabled, confirmationToken: token,
         ),
       );
       if (!mounted || result == null) return;
       final saved = result.source;
-      if (!result.enabled || saved == null) {
+      if (result.enabled != enabled || saved == null) {
         throw const FormatException('Flexo lak saqlangan holati olinmadi');
       }
       setState(() {
         _openedOrderAfterFlexoLak = saved;
-        _flexoLakPartialCount = result.partialCount;
+        _flexoLakPartialCount = enabled ? result.partialCount : null;
         _productionOptions = saved.template.productionOptions;
       });
       showAdminTopNotice(context, result.savedMessage,

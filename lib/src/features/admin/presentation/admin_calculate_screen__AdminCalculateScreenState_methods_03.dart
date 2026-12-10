@@ -561,9 +561,9 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
             subtitle: _flexoLakPartialCount == null ? null : Text('$_flexoLakPartialCount ta rulonga yoqildi'),
             value: _productionOptions?.flexoLak ?? false,
             onChanged: widget.openedOrder != null
-                ? (_savingOpenedOrder || (_productionOptions?.flexoLak ?? false)
+                ? (_savingOpenedOrder
                     ? null
-                    : (_) => unawaited(_enableOpenedOrderFlexoLak()))
+                    : (enabled) => unawaited(_setOpenedOrderFlexoLak(enabled)))
                 : (enabled) => _applyStateChange(() {
                       _productionOptions = CalculateOrderProductionOptions(
                         printMethod: 'metal',

@@ -118,6 +118,10 @@ extension __AdminProductionMapTestGraphStateAstPart01
     final existing = nodes.where((node) => node.flexoLak).firstOrNull;
     if (options?.flexoLak != true) {
       if (existing == null || _isNodeLocked(existing.id)) return;
+      if (edges.any((edge) =>
+          edge.to == existing.id && edge.branch == 'flexo_lak_retained_rolls')) {
+        return;
+      }
       final outgoing = edges.where((edge) => edge.from == existing.id).toList();
       final incoming = edges.where((edge) => edge.to == existing.id).toList();
       edges.removeWhere((edge) =>
