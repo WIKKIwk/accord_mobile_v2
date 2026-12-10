@@ -30,6 +30,7 @@ import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import 'widgets/admin_top_notice.dart';
 import 'widgets/opened_order_edit_error_dialog.dart';
+import 'widgets/opened_order_flexo_lak.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -114,6 +115,7 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
   void _updateComboState(VoidCallback action) => setState(action);
 
   OpenedOrderEditSource? _openedOrderAfterFlexoLak;
+  int? _flexoLakPartialCount;
 
   OpenedOrderEditSource? get _openedOrderSource =>
       _openedOrderAfterFlexoLak ?? widget.openedOrder;
@@ -213,19 +215,23 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
     if (source == null || _savingOpenedOrder) return;
     setState(() => _savingOpenedOrder = true);
     try {
-      final result = await MobileApi.instance.adminOpenedOrderFlexoLak(
-        source.orderId, enable: true,
+      final result = await enableOpenedOrderFlexoLak(
+        context,
+        enable: (token) => MobileApi.instance.adminOpenedOrderFlexoLak(
+          source.orderId, enable: true, confirmationToken: token,
+        ),
       );
-      if (!mounted) return;
+      if (!mounted || result == null) return;
       final saved = result.source;
       if (!result.enabled || saved == null) {
         throw const FormatException('Flexo lak saqlangan holati olinmadi');
       }
       setState(() {
         _openedOrderAfterFlexoLak = saved;
+        _flexoLakPartialCount = result.partialCount;
         _productionOptions = saved.template.productionOptions;
       });
-      showAdminTopNotice(context, 'Flexo lak qo‘shildi',
+      showAdminTopNotice(context, result.savedMessage,
           tone: AdminTopNoticeTone.success);
     } catch (error) {
       if (mounted) {

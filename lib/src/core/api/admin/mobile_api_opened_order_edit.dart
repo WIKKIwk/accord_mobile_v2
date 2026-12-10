@@ -144,6 +144,8 @@ class OpenedOrderEditRestrictions {
 class OpenedOrderFlexoLak {
   OpenedOrderFlexoLak.fromJson(Map<String, dynamic> json)
       : enabled = json['enabled'] == true,
+        partialCount = json['partial_count'] as int?,
+        confirmationToken = json['confirmation_token'] as String?,
         blockedReason = json['blocked_reason'] as String?,
         source = json['source'] is Map
             ? OpenedOrderEditSource.fromJson(
@@ -151,6 +153,11 @@ class OpenedOrderFlexoLak {
             : null;
 
   final bool enabled;
+  final int? partialCount;
+  final String? confirmationToken;
+  String get savedMessage => partialCount == null
+      ? 'Flexo lak qo‘shildi'
+      : '$partialCount ta rulonga Flexo lak yoqildi';
   final String? blockedReason;
   final OpenedOrderEditSource? source;
 }
@@ -159,10 +166,11 @@ extension MobileApiOpenedOrderEdit on MobileApi {
   Future<OpenedOrderFlexoLak> adminOpenedOrderFlexoLak(
     String orderId, {
     bool enable = false,
+    String? confirmationToken,
   }) async {
     final endpoint = Uri.parse(
       '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/order-edit',
-    ).replace(queryParameters: {'id': orderId, 'flexo_lak': 'true'});
+    ).replace(queryParameters: {'id': orderId, 'flexo_lak': 'true', 'roll_confirmation': 'true'});
     final scope = currentSessionReadScope();
     final response = await _sendAuthorized(() {
       if (scope != currentSessionReadScope()) {
@@ -173,7 +181,8 @@ extension MobileApiOpenedOrderEdit on MobileApi {
       }
       final headers = _headers(requireToken());
       return enable
-          ? _put(endpoint, headers: headers, body: '')
+          ? _put(endpoint, headers: headers, body: confirmationToken == null
+              ? '' : jsonEncode({'confirmation_token': confirmationToken}))
           : _get(endpoint, headers: headers);
     });
     if (response.statusCode != 200) throw _openedOrderEditException(response);

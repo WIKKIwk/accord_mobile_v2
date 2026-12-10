@@ -2531,8 +2531,10 @@ class _AdminProductionMapOrdersScreenState
             title: const Text('Flexo lak'),
             subtitle: Text(initial.blockedReason ??
                 (initial.enabled
-                    ? 'Flexo lak buyurtmaga ulangan.'
-                    : 'Temir bosmadan keyin Flexo lak bosqichi qo‘shiladi.')),
+                    ? initial.savedMessage
+                    : initial.partialCount != null
+                        ? 'Keyingi bosqichga olinmagan ${initial.partialCount} ta rulon bor.'
+                        : 'Temir bosmadan keyin Flexo lak bosqichi qo‘shiladi.')),
             value: initial.enabled,
             onChanged: initial.enabled || initial.blockedReason != null
                 ? null
@@ -2547,9 +2549,15 @@ class _AdminProductionMapOrdersScreenState
         ),
       );
       if (!mounted || enable != true) return;
-      await MobileApi.instance.adminOpenedOrderFlexoLak(orderId, enable: true);
-      if (!mounted) return;
-      showAdminTopNotice(context, 'Flexo lak qo‘shildi',
+      final result = await enableOpenedOrderFlexoLak(
+        context,
+        preview: initial,
+        enable: (token) => MobileApi.instance.adminOpenedOrderFlexoLak(
+          orderId, enable: true, confirmationToken: token,
+        ),
+      );
+      if (!mounted || result == null) return;
+      showAdminTopNotice(context, result.savedMessage,
           tone: AdminTopNoticeTone.success);
       await _refreshLive();
     } catch (error) {

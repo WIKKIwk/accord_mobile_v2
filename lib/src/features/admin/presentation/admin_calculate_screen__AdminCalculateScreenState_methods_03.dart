@@ -558,6 +558,7 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
           child: SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: const Text('Flexo lak'),
+            subtitle: _flexoLakPartialCount == null ? null : Text('$_flexoLakPartialCount ta rulonga yoqildi'),
             value: _productionOptions?.flexoLak ?? false,
             onChanged: widget.openedOrder != null
                 ? (_savingOpenedOrder || (_productionOptions?.flexoLak ?? false)
