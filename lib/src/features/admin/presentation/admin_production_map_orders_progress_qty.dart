@@ -325,6 +325,7 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
   String _rezkaAtomicSaveEpoch = '';
   bool _rezkaPeremotkaSupported = false;
   _RezkaFrameInput? _rezkaAutofillReference;
+  final Set<int> _rezkaAutofilledWidths = {};
   int? _rezkaReferenceFrameIndex;
   String? _rezkaReferenceCycle;
   final Set<String> _rezkaAcknowledgedDeviations = <String>{};

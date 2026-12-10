@@ -27,7 +27,6 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
         }
       }
     }
-    final width = output['width_mm'];
     final fallbackName = output['name'];
     return (
       name: names.isNotEmpty
@@ -36,8 +35,13 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
               ? fallbackName.trim()
               : '',
       orderNumbers: orderNumbers.toList(),
-      widthMm: width is num && width.isFinite && width > 0 ? width : null,
+      widthMm: _rezkaOutputWidth(output),
     );
+  }
+
+  num? _rezkaOutputWidth(Map<String, dynamic> output) {
+    final width = output['width_mm'];
+    return width is num && width.isFinite && width > 0 ? width : null;
   }
 
   bool get _canPrintRezkaFrames =>
@@ -74,8 +78,11 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
   }
 
   void _autofillRezkaFrames(AdminRezkaOutputReport report) {
-    if (widget.order.map.products.isNotEmpty) return;
     if (!_showRezkaFrameInputs) return;
+    if (widget.order.map.products.isNotEmpty) {
+      _autofillRezkaFramesByWidth(report);
+      return;
+    }
     // Corrections refresh the reference without replacing draft measurements.
     if (_rezkaAutofillReference != null) {
       final saved = _rezkaReferenceFrameIndex == null
@@ -108,19 +115,66 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
         diameter: _parseQty(source.diameter.text),
       );
       for (var next = index + 1; next < _rezkaFrameControllers.length; next++) {
-        final target = _rezkaFrameControllers[next];
-        if (report.frameAt(next) != null ||
-            _rezkaFrameHasAnyMetric(target) ||
-            target.issueNote.text.trim().isNotEmpty) {
-          continue;
-        }
-        target.meter.text = source.meter.text;
-        target.kg.text = source.kg.text;
-        target.bobina.text = _rezkaNetIncludesBobina ? '' : source.bobina.text;
-        target.diameter.text = source.diameter.text;
+        _copyRezkaFrameToEmptyDraft(report, next, source);
       }
       return;
     }
+  }
+
+  void _autofillRezkaFramesByWidth(AdminRezkaOutputReport report) {
+    if (report.layoutOutputs.length != _rezkaFrameCount) return;
+    final widths = report.layoutOutputs.map((output) {
+      // Layout widths can be sums of lanes. Ignore floating point noise.
+      final width = _rezkaOutputWidth(output);
+      final scaled = width == null ? null : width * 1000000;
+      return scaled != null && scaled.isFinite ? scaled.round() : null;
+    }).toList(growable: false);
+    int saveOrder(AdminRecordedRezkaFrame frame) =>
+        frame.index == report.referenceFrameIndex
+            ? -1
+            : frame.recordedSequence ?? 0;
+    final savedInOrder = report.frames.toList()
+      ..sort((a, b) {
+        final bySave = saveOrder(a).compareTo(saveOrder(b));
+        return bySave == 0 ? a.index.compareTo(b.index) : bySave;
+      });
+    final sources = <int, _RezkaFrameControllers>{};
+    for (final saved in savedInOrder) {
+      final index = saved.index - 1;
+      if (index < 0 ||
+          index >= widths.length ||
+          saved.isIssue ||
+          saved.isPeremotka) {
+        continue;
+      }
+      final width = widths[index];
+      final source = _rezkaFrameControllers[index];
+      if (width != null &&
+          !_rezkaAutofilledWidths.contains(width) &&
+          _rezkaFrameMetricsComplete(source)) {
+        sources.putIfAbsent(width, () => source);
+      }
+    }
+    _rezkaAutofilledWidths.addAll(sources.keys);
+    for (var index = 0; index < widths.length; index++) {
+      final source = sources[widths[index]];
+      if (source != null) _copyRezkaFrameToEmptyDraft(report, index, source);
+    }
+  }
+
+  void _copyRezkaFrameToEmptyDraft(
+      AdminRezkaOutputReport report, int index, _RezkaFrameControllers source) {
+    final target = _rezkaFrameControllers[index];
+    if (report.frameAt(index) != null ||
+        _rezkaQueuedFrameIndexes.contains(index) ||
+        _rezkaFrameHasAnyMetric(target) ||
+        target.issueNote.text.trim().isNotEmpty) {
+      return;
+    }
+    target.meter.text = source.meter.text;
+    target.kg.text = source.kg.text;
+    target.bobina.text = _rezkaNetIncludesBobina ? '' : source.bobina.text;
+    target.diameter.text = source.diameter.text;
   }
 
   void _updateRezkaMeterFromWeight(int index, String value) {

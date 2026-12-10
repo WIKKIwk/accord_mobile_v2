@@ -1,6 +1,44 @@
 part of 'admin_production_map_test_screen_test.dart';
 
 void _registerRezkaDeviationWarningTests() {
+  testWidgets('Rezka combo autofills only empty drafts of the same width',
+      (tester) async {
+    await _withRezkaDeviationDialog(tester,
+        savedFirst: false,
+        layoutWidths: [500, 350, 500, 350, 350, 500, null],
+        run: (fixture) async {
+      await fixture.fill(0);
+      await fixture.edit(5, 'kg', '22');
+      expect(fixture.value(2, 'meter'), isEmpty);
+      await fixture.print(0);
+      for (final field in ['meter', 'kg', 'bobina', 'diameter']) {
+        expect(fixture.value(2, field), fixture.value(0, field));
+        expect(fixture.value(1, field), isEmpty);
+        expect(fixture.value(6, field), isEmpty);
+      }
+      expect(fixture.value(5, 'kg'), '22');
+      expect(fixture.value(5, 'meter'), isEmpty);
+
+      await fixture.fill(3);
+      await fixture.edit(3, 'bobina', '0.7');
+      await fixture.print(3);
+      expect(double.parse(fixture.value(1, 'bobina')), 0.7);
+      expect(double.parse(fixture.value(4, 'bobina')), 0.7);
+      await fixture.edit(1, 'bobina', '0.8');
+      await fixture.print(1);
+      expect(fixture.saves, hasLength(3));
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Bekor qilish'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rulonni yechish'));
+      await tester.pumpAndSettle();
+      expect(double.parse(fixture.value(1, 'bobina')), 0.8);
+      expect(double.parse(fixture.value(4, 'bobina')), 0.7);
+      expect(double.parse(fixture.value(2, 'bobina')), 0.5);
+      expect(fixture.value(6, 'meter'), isEmpty);
+    });
+  });
+
   testWidgets('Rezka deviation: first WIP prints without confirmation',
       (tester) async {
     await _withRezkaDeviationDialog(tester, savedFirst: false,
@@ -480,7 +518,7 @@ class _RezkaDeviationFixture {
 
   final WidgetTester tester;
   final List<Map<String, dynamic>> frames;
-  final int? referenceFrameIndex;
+  int? referenceFrameIndex;
   final saves = <Map<String, dynamic>>[];
   final finalActions = <Map<String, dynamic>>[];
   var reprints = 0;
@@ -544,6 +582,7 @@ Future<void> _withRezkaDeviationDialog(WidgetTester tester,
     bool savedFirstIssue = false,
     int? referenceFrameIndex,
     List<Map<String, dynamic>>? initialFrames,
+    List<num?>? layoutWidths,
     required Future<void> Function(_RezkaDeviationFixture) run}) async {
   const order = 'zakaz-rezka-deviation';
   const cycle = 'rezka-deviation-cycle';
@@ -558,12 +597,29 @@ Future<void> _withRezkaDeviationDialog(WidgetTester tester,
     capabilities: ['apparatus.queue.read', 'apparatus.queue.manage'],
     assignedApparatus: [_rezkaId],
   );
-  await MobileApi.instance.adminSaveProductionMap(_productionOrderMap(
+  final map = _productionOrderMap(
       id: order,
       title: 'Rezka deviation',
       productCode: 'DEVIATION',
       apparatusId: _rezkaId,
-      product: 'Deviation rolls'));
+      product: 'Deviation rolls');
+  final layout = layoutWidths == null
+      ? null
+      : [
+          for (final width in layoutWidths)
+            width == null ? null : {'width_mm': width},
+        ];
+  final kadrCounts = List.filled(layoutWidths?.length ?? 4, 1);
+  await MobileApi.instance.adminSaveProductionMap(layoutWidths == null
+      ? map
+      : map.copyWith(products: const [
+          OrderProduct(
+              id: 'a', itemCode: 'A', product: 'A',
+              frameProductSizeMm: 500, frameCount: 3),
+          OrderProduct(
+              id: 'b', itemCode: 'B', product: 'B',
+              frameProductSizeMm: 350, frameCount: 4),
+        ]));
   await MobileApi.instance
       .adminSaveProductionMapSequence(apparatus: _rezkaId, orderIds: [order]);
   await MobileApi.instance.adminApparatusQueueActionResult(
@@ -590,10 +646,11 @@ Future<void> _withRezkaDeviationDialog(WidgetTester tester,
     orderId: order,
     control: _inProgressQueueControl(
       allowRollComplete: true,
-      rezkaOutputKadrCounts: [1, 1, 1, 1],
+      rezkaOutputKadrCounts: kadrCounts,
       rezkaOutputReport: AdminRezkaOutputReport.tryFromJson({
         'cycle_id': cycle,
         'frames': frames,
+        if (layout != null) 'layout_outputs': layout,
         'reference_frame_index': referenceFrameIndex
       }),
     ),
@@ -615,9 +672,10 @@ Future<void> _withRezkaDeviationDialog(WidgetTester tester,
             'rezka_output_report': {
               'cycle_id': cycle,
               'frames': frames,
+              if (layout != null) 'layout_outputs': layout,
               'reference_frame_index': fixture.referenceFrameIndex
             },
-            'kadr_counts': [1, 1, 1, 1],
+            'kadr_counts': kadrCounts,
             'session_status': 'active',
             'order_control': 'active',
             'epoch': 'deviation-test',
@@ -629,7 +687,8 @@ Future<void> _withRezkaDeviationDialog(WidgetTester tester,
       return http.Response('', 404);
     if (request.method == 'GET') {
       return http.Response(
-          jsonEncode(_rezkaAutofillSnapshot(order, cycle, frames)), 200);
+          jsonEncode(_rezkaAutofillSnapshot(order, cycle, frames,
+              kadrCounts: kadrCounts, layoutOutputs: layout)), 200);
     }
     final body = jsonDecode(request.body) as Map<String, dynamic>;
     if (request.url.path.endsWith('/queue-action')) {
@@ -644,8 +703,14 @@ Future<void> _withRezkaDeviationDialog(WidgetTester tester,
         'frame_index': index,
         'batch_id': 'deviation-roll-$index',
         'qr_payload': 'QR-deviation-$index',
+        if (layout != null) 'recorded_sequence': frames.length + 1,
         'input': (body['rezka_frames'] as List).single,
       });
+      if (layout != null) {
+        fixture.referenceFrameIndex ??= index;
+        frames.sort((a, b) => (a['frame_index'] as int)
+            .compareTo(b['frame_index'] as int));
+      }
       return http.Response(
           jsonEncode({
             'states': {order: 'in_progress'},
@@ -654,6 +719,9 @@ Future<void> _withRezkaDeviationDialog(WidgetTester tester,
               'payload_json': {
                 'rezka_output_cycle': cycle,
                 'rezka_output_report': frames,
+                if (layout != null) 'rezka_layout_outputs': layout,
+                if (layout != null)
+                  'rezka_reference_frame_index': fixture.referenceFrameIndex,
               }
             },
           }),

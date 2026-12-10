@@ -99,6 +99,7 @@ extension _RezkaDeviationWarning on _ProgressQtyDialogState {
       _rezkaReferenceCycle = report.cycleId;
       _rezkaReferenceFrameIndex = null;
       _rezkaAutofillReference = null;
+      _rezkaAutofilledWidths.clear();
       _rezkaAcknowledgedDeviations.clear();
     }
     final current = _rezkaReferenceFrameIndex;

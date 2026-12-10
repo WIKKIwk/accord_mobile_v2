@@ -1199,6 +1199,7 @@ void _registerRezkaRecordedRollTests() {
 Map<String, dynamic> _rezkaAutofillSnapshot(
         String order, String cycle, List<Map<String, dynamic>> frames,
         {List<int> kadrCounts = const [1, 1, 1, 1],
+        List<Object?>? layoutOutputs,
         String state = 'in_progress'}) =>
     {
       'sequences': {
@@ -1222,7 +1223,11 @@ Map<String, dynamic> _rezkaAutofillSnapshot(
             'previous_stage_ready': true,
             'complete_requires_full_report': false,
             'rezka_output_kadr_counts': kadrCounts,
-            'rezka_output_report': {'cycle_id': cycle, 'frames': frames},
+            'rezka_output_report': {
+              'cycle_id': cycle,
+              'frames': frames,
+              if (layoutOutputs != null) 'layout_outputs': layoutOutputs,
+            },
             'interaction': {
               'mode': state,
               'resume_input_required': false,

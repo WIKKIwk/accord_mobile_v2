@@ -9,6 +9,7 @@ import 'package:accord_mobile_v2/src/core/cache/order_image_cache.dart';
 import 'package:accord_mobile_v2/src/core/cache/order_image_disk_store_stub.dart';
 
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+import 'package:accord_mobile_v2/src/core/models/order_product.dart';
 import 'package:accord_mobile_v2/src/core/production/production_data_revision.dart';
 import 'package:accord_mobile_v2/src/core/widgets/transfer/two_pane_transfer.dart';
 import 'package:accord_mobile_v2/src/app/app_router.dart';

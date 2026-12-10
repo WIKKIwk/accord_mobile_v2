@@ -6,12 +6,14 @@ class AdminRecordedRezkaFrame {
     required this.batchId,
     required this.qrPayload,
     required this.input,
+    this.recordedSequence,
   });
 
   final int index;
   final String batchId;
   final String qrPayload;
   final Map<String, dynamic> input;
+  final int? recordedSequence;
 
   String get issueNote => (input['issue_note'] as String? ?? '').trim();
   bool get isIssue => issueNote.isNotEmpty;
@@ -80,6 +82,7 @@ class AdminRezkaOutputReport {
       final index = slot['frame_index'] as int;
       final batchId = slot['batch_id']?.toString() ?? '';
       final qr = slot['qr_payload']?.toString() ?? '';
+      final recordedSequence = slot['recorded_sequence'];
       final input = slot['input'] as Map;
       final note = input['issue_note'];
       final peremotka = input['peremotka_reason'];
@@ -100,6 +103,9 @@ class AdminRezkaOutputReport {
         index: index,
         batchId: batchId,
         qrPayload: qr,
+        recordedSequence: recordedSequence is int && recordedSequence > 0
+            ? recordedSequence
+            : null,
         input: Map<String, dynamic>.unmodifiable(
             (slot['input'] as Map).cast<String, dynamic>()),
       ));
@@ -120,7 +126,10 @@ class AdminRezkaOutputReport {
         peremotkaSupported: peremotkaSupported || raw['peremotka_supported'] == true,
         cycleId: cycle, frames: List.unmodifiable(frames),
         layoutOutputs: (raw['layout_outputs'] is List ? raw['layout_outputs'] as List : const [])
-            .whereType<Map>().map((item) => Map<String, dynamic>.unmodifiable(item.cast<String, dynamic>())).toList(growable: false));
+            .map((item) => item is Map
+                ? Map<String, dynamic>.unmodifiable(item.cast<String, dynamic>())
+                : const <String, dynamic>{})
+            .toList(growable: false));
   }
 }
 
