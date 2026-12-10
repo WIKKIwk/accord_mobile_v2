@@ -41,6 +41,19 @@ String cuttingWorkError(Object error) => error is MobileApiException
     ? error.message
     : 'Ma’lumotni olib bo‘lmadi. Qayta urinib ko‘ring.';
 
+Future<void> printPreparationCuttingLabel(
+  GScaleMaterialReceiptPrintResponse label,
+  BluetoothPrinterProfile printer,
+) async {
+  if (!label.ok) throw StateError('Etiketka ma’lumoti olinmadi.');
+  final result = await PrintService.printRps(
+    label.toUsbPrintRequest(labelKind: 'material_product'),
+    bluetoothPrinter: printer,
+    transport: PrintTransport.bluetooth,
+  );
+  if (!result.ok) throw StateError('Printer chop etishni tasdiqlamadi.');
+}
+
 enum PreparationCuttingAction {
   start('start', 'worker.action.start', Icons.play_arrow_rounded),
   pause('pause', 'worker.action.pause', Icons.pause_circle_outline),
@@ -251,15 +264,8 @@ class _PreparationCuttingJobSheetState
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _printing = true);
     try {
-      if (label == null || !label.ok) {
-        throw StateError('Etiketka ma’lumoti olinmadi.');
-      }
-      final result = await PrintService.printRps(
-        label.toUsbPrintRequest(labelKind: 'material_product'),
-        bluetoothPrinter: printer,
-        transport: PrintTransport.bluetooth,
-      );
-      if (!result.ok) throw StateError('Printer chop etishni tasdiqlamadi.');
+      if (label == null) throw StateError('Etiketka ma’lumoti olinmadi.');
+      await printPreparationCuttingLabel(label, printer);
       if (_current) {
         messenger.showSnackBar(
             const SnackBar(content: Text('Etiketka chop etildi.')));
@@ -393,17 +399,11 @@ class _PreparationCuttingJobSheetState
               Text('Amalda ishlab chiqarilgan rulonlar',
                   style: Theme.of(context).textTheme.titleMedium),
               for (final roll in completion.rolls)
-                _cuttingRollRow(_job.plan, roll, quantityBelowTitle: true),
+                preparationCuttingRollRow(_job.plan, roll),
               Text(
                   'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
               if (completion.note.isNotEmpty) Text(completion.note),
             ] else ...[
-              if (_job.detachedRolls.isNotEmpty) ...[
-                Text('Yechilgan rulonlar', style: theme.textTheme.titleMedium),
-                for (final roll in _job.detachedRolls)
-                  _cuttingRollRow(_job.plan, roll, quantityBelowTitle: true),
-                const SizedBox(height: 8),
-              ],
               if (formula == null && widget.readOnly)
                 const Text('Shnek formulasi biriktirilmagan.')
               else if (formula != null &&
@@ -744,16 +744,9 @@ String _variantLabel(PreparationCuttingPlan plan, int index,
   return 'Variant ${index + 1}$label · ${preparationCuttingNumber(variant.width)} mm';
 }
 
-Widget _cuttingRollRow(PreparationCuttingPlan plan, PreparationCuttingRoll roll,
-    {bool quantityBelowTitle = false}) {
-  final metres = '${preparationCuttingNumber(roll.metres)} m';
-  final kg = roll.kg;
-  final quantity =
-      kg == null ? metres : '$metres · ${preparationCuttingNumber(kg)} kg';
-  return ListTile(
-    dense: true,
-    contentPadding: EdgeInsets.zero,
-    title: Text(switch ((roll.width, roll.orderId, roll.variantIndex)) {
+String preparationCuttingRollTitle(
+        PreparationCuttingPlan plan, PreparationCuttingRoll roll) =>
+    switch ((roll.width, roll.orderId, roll.variantIndex)) {
       (final double width, final String id, _) =>
         '${plan.orders.firstWhere((order) => order.id == id).label} · ${preparationCuttingNumber(width)} mm',
       (final double width, _, _) =>
@@ -762,9 +755,23 @@ Widget _cuttingRollRow(PreparationCuttingPlan plan, PreparationCuttingRoll roll,
         plan.orders.firstWhere((order) => order.id == orderId).label,
       (_, _, final int variantIndex) => _variantLabel(plan, variantIndex),
       _ => 'Keng rulon',
-    }),
-    subtitle: quantityBelowTitle ? Text(quantity) : null,
-    trailing: quantityBelowTitle ? null : Text(quantity),
+    };
+
+Widget preparationCuttingRollRow(
+  PreparationCuttingPlan plan,
+  PreparationCuttingRoll roll, {
+  VoidCallback? onTap,
+}) {
+  final metres = '${preparationCuttingNumber(roll.metres)} m';
+  final kg = roll.kg;
+  return ListTile(
+    dense: true,
+    contentPadding: EdgeInsets.zero,
+    title: Text(preparationCuttingRollTitle(plan, roll)),
+    subtitle: Text(
+        kg == null ? metres : '$metres · ${preparationCuttingNumber(kg)} kg'),
+    trailing: onTap == null ? null : const Icon(Icons.chevron_right_rounded),
+    onTap: onTap,
   );
 }
 
@@ -852,14 +859,6 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   @override
   Widget build(BuildContext context) {
     final fields = <Widget>[
-      if (_isComplete && widget.job.detachedRolls.isNotEmpty) ...[
-        const SizedBox(height: 12),
-        Text('Avval yechilgan rulonlar',
-            style: Theme.of(context).textTheme.titleMedium),
-        for (final roll in widget.job.detachedRolls)
-          _cuttingRollRow(widget.job.plan, roll),
-        const SizedBox(height: 8),
-      ],
       if (_isComplete && _canReportRoll)
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

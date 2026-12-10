@@ -67,15 +67,23 @@ void main() {
         '/v1/mobile/preparation/worker-apparatus',
         '/v1/mobile/raw-material-split/snapshot',
       ]);
-    }, () => MockClient((request) async {
-      final path = request.url.path;
-      paths.add(path);
-      return http.Response(jsonEncode(
-        path.endsWith('/worker-apparatus')
-            ? {'apparatus': 'small'}
-            : {'warehouses': ['Cutting'], 'history': [], 'issues': []},
-      ), 200, headers: {'content-type': 'application/json'});
-    }));
+    },
+        () => MockClient((request) async {
+              final path = request.url.path;
+              paths.add(path);
+              return http.Response(
+                  jsonEncode(
+                    path.endsWith('/worker-apparatus')
+                        ? {'apparatus': 'small'}
+                        : {
+                            'warehouses': ['Cutting'],
+                            'history': [],
+                            'issues': []
+                          },
+                  ),
+                  200,
+                  headers: {'content-type': 'application/json'});
+            }));
   });
 
   testWidgets(
@@ -150,6 +158,7 @@ void main() {
     expect(AppRouter.canOpenRoute(AppRoutes.preparationWorkerDaily), isTrue);
 
     final commands = <Map<String, dynamic>>[];
+    final labelRequests = <Map<String, dynamic>>[];
     final job = <String, dynamic>{
       'id': 25,
       'revision': 0,
@@ -456,6 +465,19 @@ void main() {
       expect(detach, findsNothing);
       expect(remainder, findsNothing);
       await closeSheet();
+      final historyRow =
+          find.byKey(const ValueKey('preparation-history-job-25'));
+      final historyTab = find.widgetWithText(Tab, 'Tugallangan');
+      final queueTab = find.widgetWithText(Tab, 'Navbat');
+      await tester.tap(historyTab);
+      await tester.pumpAndSettle();
+      expect(find.text('0 ta rulon · Tugallanmoqda'), findsOneWidget);
+      await tester.tap(historyRow);
+      await tester.pumpAndSettle();
+      expect(find.text('Hali rulon yozilmagan.'), findsOneWidget);
+      await closeSheet();
+      await tester.tap(queueTab);
+      await tester.pumpAndSettle();
       await openActions(queueRow);
       expect(pause, findsNothing);
       expect(detach, findsOneWidget);
@@ -505,17 +527,29 @@ void main() {
       expect(prints.single, containsPair('gross_qty', 23.4));
       expect(prints.single, containsPair('print_count', 1));
       expect(prints.single, containsPair('material_data_matrix', true));
-      expect(find.text('Yechilgan rulonlar'), findsOneWidget);
-      expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
-      final recordedRoll = sheetText('Keng rulon · 2\u202f485 mm');
-      expect(recordedRoll, findsOneWidget);
+      expect(find.text('Yechilgan rulonlar'), findsNothing);
+      expect(sheetText('750 m · 23.4 kg'), findsNothing);
       expect(find.byIcon(Icons.print_outlined), findsNothing);
-      await tester.ensureVisible(recordedRoll);
-      await tester.tap(recordedRoll);
-      await tester.pumpAndSettle();
-      expect(prints, hasLength(1));
       expect(detach, findsNothing);
       await closeSheet();
+      await tester.tap(historyTab);
+      await tester.pumpAndSettle();
+      expect(find.text('1 ta rulon · Tugallanmoqda'), findsOneWidget);
+      await tester.tap(historyRow);
+      await tester.pumpAndSettle();
+      expect(find.text('Rulonlar tarixi'), findsOneWidget);
+      expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
+      final reprint = find.byKey(const ValueKey('preparation-cutting-reprint'));
+      expect(reprint, findsNothing);
+      await press('Keng rulon · 2\u202f485 mm');
+      expect(find.text('Rulon QR kodi'), findsOneWidget);
+      expect(reprint, findsOneWidget);
+      expect(labelRequests, isEmpty);
+      expect(prints, hasLength(1));
+      await closeSheet();
+      await closeSheet();
+      await tester.tap(queueTab);
+      await tester.pumpAndSettle();
       await openActions(queueRow);
       expect(detach, findsNothing);
       expect(pause, findsNothing);
@@ -525,7 +559,7 @@ void main() {
           find.widgetWithText(TextFormField, 'Astatka'), '120m');
       await press('Topshirish');
       await press('Tugatish');
-      expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
+      expect(find.text('Avval yechilgan rulonlar'), findsNothing);
       expect(find.text('Yakuniy rulon bor'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -538,7 +572,7 @@ void main() {
       await press('Bekor qilish');
       Future<void> confirmFinalRoll() async {
         await press('Tugatish');
-        expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
+        expect(find.text('Avval yechilgan rulonlar'), findsNothing);
         expect(rollWidth, findsNothing);
         await press('Yakuniy rulon bor');
         await press('Keng rulon');
@@ -589,8 +623,36 @@ void main() {
       expect(commands.last['remainder_m'], 0);
       expect(commands.last['warehouse_id'], 'warehouse-b');
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
+      expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
       (nextJob['plan'] as Map).remove('preparation_formula');
-      await tester.binding.handlePopRoute();
+      await closeSheet();
+      expect(queueRow, findsNothing);
+      await tester.tap(historyTab);
+      await tester.pumpAndSettle();
+      expect(find.text('2 ta rulon · Tugallangan'), findsOneWidget);
+      await tester.tap(historyRow);
+      await tester.pumpAndSettle();
+      expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
+      expect(sheetText('9\u202f150 m · 90.5 kg'), findsOneWidget);
+      await press('Keng rulon · 2\u202f485 mm');
+      expect(labelRequests, isEmpty);
+      expect(prints, hasLength(2));
+      SessionBluetoothPrinter.forget();
+      await tester.ensureVisible(reprint);
+      await tester.tap(reprint);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expectBluetoothPicker();
+      await press('XP-P323B');
+      expect(labelRequests, [
+        {'barcode': detachedBarcode, ...printerSelection},
+      ]);
+      expect(prints, hasLength(3));
+      expect(prints.last, containsPair('epc', detachedBarcode));
+      expect(prints.last, containsPair('warehouse', 'OMBOR B'));
+      await closeSheet();
+      await closeSheet();
+      await tester.tap(queueTab);
       await tester.pumpAndSettle();
       // The remaining pending job cannot start even at the head of the queue.
       expect(find.textContaining('Formula kerak'), findsOneWidget);
@@ -649,6 +711,20 @@ void main() {
                     {'id': 'warehouse-b', 'name': 'Ombor B'},
                   ],
                 };
+              } else if (path.endsWith('/cutting/history')) {
+                expect(request.method, 'GET');
+                expect(request.url.queryParameters['limit'], '10');
+                final hasHistory = commands.any((command) =>
+                    command['action'] == 'pause' ||
+                    command['action'] == 'complete');
+                data = {
+                  'jobs': [if (hasHistory) job]
+                };
+              } else if (path.endsWith('/cutting/queue/25/label')) {
+                expect(request.method, 'POST');
+                final body = jsonDecode(request.body) as Map<String, dynamic>;
+                labelRequests.add(body);
+                data = preparedLabel(body['barcode'] as String);
               } else if (path.endsWith('/cutting/daily')) {
                 data = {
                   'date': '2026-12-07',

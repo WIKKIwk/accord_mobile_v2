@@ -27,6 +27,35 @@ extension MobileApiPreparationCutting on MobileApi {
     );
   }
 
+  Future<List<PreparationCuttingJob>> preparationCuttingHistory({
+    required int limit,
+    required String search,
+  }) async =>
+      _preparationCuttingJobs(await _preparationSettingsRequest(
+        'cutting/history',
+        query: {'limit': '$limit', if (search.isNotEmpty) 'q': search},
+        worker: true,
+      ));
+
+  Future<GScaleMaterialReceiptPrintResponse> preparationCuttingRollLabel(
+    int jobId, {
+    required String barcode,
+    required String printer,
+    required String printMode,
+  }) async =>
+      GScaleMaterialReceiptPrintResponse.fromJson(
+        await _preparationSettingsRequest(
+          'cutting/queue/$jobId/label',
+          method: 'POST',
+          settings: {
+            'barcode': barcode,
+            'printer': printer,
+            'print_mode': printMode,
+          },
+          worker: true,
+        ),
+      );
+
   Future<PreparationWorkMap> preparationWorkMap() async => _preparationWorkMap(
       await _preparationSettingsRequest('cutting/work-map'));
 
