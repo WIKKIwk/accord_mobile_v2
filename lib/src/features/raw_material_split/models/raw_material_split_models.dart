@@ -56,6 +56,10 @@ String _required(Map<String, dynamic> json, String key) {
 class RawSplitRoll {
   RawSplitRoll.fromJson(Map<String, dynamic> json)
       : stockId = _required(json, 'stock_id'),
+        guide = switch (json['guidance']) {
+          final Map<String, dynamic> value => RawSplitGuide.fromJson(value),
+          _ => null,
+        },
         cuttingOrders = [
           for (final order in json['cutting_orders'] as List? ?? const [])
             PreparationCuttingOrder.fromJson(order as Map<String, dynamic>),
@@ -86,6 +90,7 @@ class RawSplitRoll {
     }
   }
   final List<PreparationCuttingOrder> cuttingOrders;
+  final RawSplitGuide? guide;
   final String? revision;
   final String? grossKg, bobinaKg, lengthM;
   String get labelName {
@@ -103,6 +108,46 @@ class RawSplitRoll {
       kg,
       widthMm,
       micron;
+}
+
+class RawSplitGuide {
+  RawSplitGuide.fromJson(Map<String, dynamic> json)
+      : status = _required(json, 'status'),
+        apparatusName = json['apparatus_name'] as String?,
+        message = json['message'] as String?,
+        cut = switch (json['cut']) {
+          final Map<String, dynamic> value => RawSplitGuidedCut.fromJson(value),
+          _ => null,
+        };
+
+  final String status;
+  final String? apparatusName, message;
+  final RawSplitGuidedCut? cut;
+  bool get ready => status == 'ready' && cut != null;
+}
+
+class RawSplitGuidedCut {
+  RawSplitGuidedCut.fromJson(Map<String, dynamic> json)
+      : apparatusId = _required(json, 'apparatus_id'),
+        stage = _required(json, 'stage'),
+        trim = _required(json, 'trim_mm'),
+        cutPositions = (json['cut_positions_mm'] as List).cast<String>(),
+        outputs = [
+          for (final output in json['outputs'] as List)
+            (
+              width: output['width_mm'] as String,
+              orderId: output['order_id'] as String?,
+              lanes: [
+                for (final lane in output['lanes'] as List)
+                  (code: lane['code'] as String, width: lane['width_mm'] as String),
+              ],
+            ),
+        ];
+
+  final String apparatusId, stage, trim;
+  final List<String> cutPositions;
+  final List<({String width, String? orderId, List<({String code, String width})> lanes})> outputs;
+  bool get allowsZeroWaste => rawSplitQuantity(trim, allowZero: true) == BigInt.zero;
 }
 
 class RawSplitResult {
@@ -181,7 +226,8 @@ class RawSplitSnapshot {
 
 /// Waste is measured, never inferred or silently replaced by the difference.
 class RawSplitWasteCheck {
-  RawSplitWasteCheck(this.source, this.output, String enteredWaste) {
+  RawSplitWasteCheck(this.source, this.output, String enteredWaste,
+      {this.allowZeroWaste = false}) {
     try {
       waste = rawSplitQuantity(enteredWaste, allowZero: true);
     } on FormatException {
@@ -190,11 +236,12 @@ class RawSplitWasteCheck {
   }
 
   final BigInt source, output;
+  final bool allowZeroWaste;
   late final BigInt? waste;
   BigInt? get difference => waste == null ? null : source - output - waste!;
   String? get kind => waste == null
       ? 'invalid_waste'
-      : waste == BigInt.zero
+      : waste == BigInt.zero && !allowZeroWaste
           ? 'zero_waste'
           : difference! > BigInt.zero
               ? 'missing_weight'
@@ -204,10 +251,14 @@ class RawSplitWasteCheck {
 
   String get message {
     if (waste == null) {
-      return 'Atxot kg ni kiriting (0 dan katta, ko‘pi bilan 6 kasr xona).';
+      return allowZeroWaste
+          ? 'Atxot kg ni kiriting (atxot bo‘lmasa 0).'
+          : 'Atxot kg ni kiriting (0 dan katta, ko‘pi bilan 6 kasr xona).';
     }
     final lines = <String>[];
-    if (waste == BigInt.zero) lines.add('Atxot 0 dan katta bo‘lishi kerak.');
+    if (waste == BigInt.zero && !allowZeroWaste) {
+      lines.add('Atxot 0 dan katta bo‘lishi kerak.');
+    }
     final delta = difference!;
     final amount =
         rawSplitDecimal(delta.abs()).replaceFirst(RegExp(r'\.?0+$'), '');

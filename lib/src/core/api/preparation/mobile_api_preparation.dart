@@ -64,6 +64,52 @@ extension MobileApiPreparation on MobileApi {
   Future<void> savePreparationRezkaApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled});
 
+  Future<List<({String id, String name, int? maxWidth})>>
+      preparationRezkaMachines() async {
+    final response = await _preparationSettingsRequest('rezka-machines');
+    return [
+      for (final row in response['items'] as List)
+        (
+          id: row['id'] as String,
+          name: row['name'] as String,
+          maxWidth: row['max_width_mm'] as int?,
+        )
+    ];
+  }
+
+  Future<void> savePreparationRezkaSetup(Map<String, Object?> setup) =>
+      _patchPreparationApparatusSettings({'rezka_setup': setup});
+
+  Future<({String revision, List<PreparationCuttingOrder> orders})>
+      preparationLegacyRezkaLayout(String barcode) async {
+    final data = await _preparationSettingsRequest(
+      'rezka-layout',
+      query: {'barcode': barcode},
+    );
+    return (
+      revision: data['revision'] as String,
+      orders: [
+        for (final row in data['orders'] as List)
+          PreparationCuttingOrder.fromJson(row as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  Future<void> confirmPreparationLegacyRezkaLayout({
+    required String barcode,
+    required String revision,
+    required List<String> lanes,
+  }) async {
+    final data = await _preparationSettingsRequest('rezka-layout', settings: {
+      'barcode': barcode,
+      'revision': revision,
+      'lane_order': lanes,
+    });
+    if (data['ok'] != true) {
+      throw const FormatException('Rulon sxemasi saqlangani tasdiqlanmadi');
+    }
+  }
+
   Future<void> _patchPreparationApparatusSettings(
       Map<String, Object?> settings) async {
     final data = await _preparationSettingsRequest(
@@ -150,6 +196,7 @@ extension MobileApiPreparation on MobileApi {
   Future<Map<String, dynamic>> _preparationSettingsRequest(
     String path, {
     Map<String, Object?>? settings,
+    Map<String, String>? query,
     String method = 'PUT',
     bool worker = false,
   }) async {
@@ -164,7 +211,8 @@ extension MobileApiPreparation on MobileApi {
     }
 
     final key = sessionKey();
-    final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/$path');
+    final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/$path')
+        .replace(queryParameters: query);
     final response = await _sendAuthorized(() {
       if (sessionKey() != key) {
         throw StateError('Akkaunt o‘zgargan');

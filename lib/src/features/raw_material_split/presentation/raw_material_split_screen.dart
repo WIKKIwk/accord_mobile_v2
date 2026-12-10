@@ -76,6 +76,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   String _wifiPrinter = 'godex';
   String? _error;
   bool _busy = false;
+  bool _confirmedGuidedCut = false;
   late final String _scope;
   bool get _locked => _busy || _pending != null || _pendingIssue != null;
   @override
@@ -141,14 +142,23 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     try {
       final source = await MobileApi.instance.rawSplitSource(barcode);
       _checkScope();
+      final guide = source.guide;
       setState(() {
         _source = source;
         for (final o in _outputs) {
           o.dispose();
         }
-        _outputs
-          ..clear()
-          ..add(_OutputDraft());
+        _outputs.clear();
+        if (guide == null) {
+          _outputs.add(_OutputDraft());
+        } else if (guide.ready) {
+          for (final output in guide.cut!.outputs) {
+            _outputs.add(_OutputDraft()
+              ..orderId = output.orderId
+              ..width.text = rawSplitDisplay(output.width));
+          }
+        }
+        _confirmedGuidedCut = false;
         _waste.clear();
         _issueNote.clear();
         _showIssue = false;
@@ -174,7 +184,12 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
 
   Map<String, dynamic> _payload({bool issue = false}) {
     final source = _source!;
-    _widthPlan.validateForSave();
+    final guide = source.guide;
+    if (guide == null) {
+      _widthPlan.validateForSave();
+    } else if (!guide.ready || !_confirmedGuidedCut || issue) {
+      throw const FormatException('Apparat, kadrlar va kesimni tasdiqlang.');
+    }
     var sum = BigInt.zero;
     final outputs = <Map<String, String>>[];
     for (final o in _outputs) {
@@ -192,7 +207,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         throw const FormatException('Chiqish eni asl rulondan katta');
       }
       sum += kg;
-      if (source.cuttingOrders.isNotEmpty && o.orderId == null) {
+      if (guide == null && source.cuttingOrders.isNotEmpty && o.orderId == null) {
         throw const FormatException('Har bir rulon uchun buyurtma yoki omborni tanlang');
       }
       outputs.add({
@@ -205,8 +220,15 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         'length_m': rawSplitDecimal(length),
       });
     }
-    final check =
-        RawSplitWasteCheck(rawSplitQuantity(source.kg), sum, _waste.text);
+    final check = RawSplitWasteCheck(
+      rawSplitQuantity(source.kg),
+      sum,
+      _waste.text,
+      allowZeroWaste: guide?.cut?.allowsZeroWaste ?? false,
+    );
+    if (guide != null && check.kind != null) {
+      throw FormatException(check.message);
+    }
     final useIssue =
         !issue && check.kind != null && _issueSaved && _savedIssueId != null;
     if (!issue && check.kind != null && (!useIssue || check.waste == null)) {
@@ -218,6 +240,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     return {
       'request_id': newRawSplitRequestId(),
       if (useIssue) 'issue_id': _savedIssueId,
+      if (guide != null) 'guided_apparatus_id': guide.cut!.apparatusId,
       'source_barcode': source.barcode,
       'expected_revision': source.revision!,
       'expected_kg': source.kg,
@@ -403,7 +426,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       return 'Chiqish: ${rawSplitDisplay(rawSplitDecimal(sum))} kg · Chiqindi: ${rawSplitDisplay(rawSplitDecimal(waste))} kg'
           '\n${delta == BigInt.zero ? 'Hisob teng ✓' : delta.isNegative ? 'Asl kg dan oshib ketdi' : 'Kiritilmagan: ${rawSplitDisplay(rawSplitDecimal(delta))} kg'}';
     } catch (_) {
-      return 'Og‘irlik, babina va 0 dan katta atxot kg ni kiriting.';
+      return _source?.guide?.cut?.allowsZeroWaste == true
+          ? 'Og‘irlik, babina va atxot kg ni kiriting. Atxot bo‘lmasa 0 kiriting.'
+          : 'Og‘irlik, babina va 0 dan katta atxot kg ni kiriting.';
     }
   }
 
@@ -499,7 +524,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   }
 
   Widget _number(TextEditingController c, String label,
-      {VoidCallback? onDone, String? error}) {
+      {VoidCallback? onDone, String? error, bool readOnly = false}) {
     final inputTheme = Theme.of(context).inputDecorationTheme;
     final errorBorder = inputTheme.errorBorder ??
         OutlineInputBorder(
@@ -507,6 +532,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     return TextField(
         key: ObjectKey(c),
         controller: c,
+        readOnly: readOnly,
         enabled: !_locked,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         textInputAction: TextInputAction.done,
@@ -521,6 +547,29 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
               _issueSaved = false;
               _issueError = null;
             }));
+  }
+
+  Widget _guidedInstructions(RawSplitGuide guide) {
+    final cut = guide.cut;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (cut != null)
+          Text(
+            '${cut.stage == 'large' ? 'Katta Rezka' : 'Kichik Rezka'}'
+            '${guide.apparatusName == null ? '' : ' · ${guide.apparatusName}'}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        if (guide.message case final message?) Text(message),
+        if (guide.ready && cut != null) ...[
+          Text('Kesimlar foydali enning chap chetidan '
+              '${cut.cutPositions.map(rawSplitDisplay).join(', ')} mm'),
+          if (!cut.allowsZeroWaste)
+            Text('Chet qirqimi jami ${rawSplitDisplay(cut.trim)} mm. '
+                'Foydali enning chap chetini rulonda tekshiring.'),
+        ],
+      ],
+    );
   }
 
   @override
@@ -634,14 +683,19 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                 UrduAwareText('Ombor: ${_source!.warehouse}',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 16),
-                _widthSummary(),
+                if (_source!.guide case final guide?)
+                  _guidedInstructions(guide)
+                else
+                  _widthSummary(),
+              ],
+              if (_source != null && (_source!.guide?.ready ?? true)) ...[
                 const SizedBox(height: 8),
                 for (var i = 0; i < _outputs.length; i++) ...[
                   Row(children: [
                     Expanded(
                         child: UrduAwareText('${i + 1}-rulon',
                             style: Theme.of(context).textTheme.titleSmall)),
-                    IconButton(
+                    if (_source!.guide == null) IconButton(
                         tooltip: 'Rulonni olib tashlash',
                         onPressed: _locked || _outputs.length <= 1
                             ? null
@@ -654,7 +708,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                         icon: const Icon(Icons.close))
                   ]),
                   const SizedBox(height: 8),
-                  if (_source!.cuttingOrders.isNotEmpty) ...[
+                  if (_source!.guide?.cut case final cut?)
+                    Text(cut.outputs[i].lanes.map((lane) =>
+                        '${lane.code} · ${rawSplitDisplay(lane.width)} mm').join(' + ')),
+                  if (_source!.guide == null && _source!.cuttingOrders.isNotEmpty) ...[
                     PreparationCuttingOrderPicker(
                       key: ObjectKey(_outputs[i]),
                       orders: _source!.cuttingOrders,
@@ -672,8 +729,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                   Row(children: [
                     Expanded(
                         child: _number(_outputs[i].width, 'Eni (mm)',
-                            onDone: _confirmWidth,
-                            error: _widthPlan.errors[i])),
+                            readOnly: _source!.guide != null,
+                            onDone: _source!.guide == null ? _confirmWidth : null,
+                            error: _source!.guide == null ? _widthPlan.errors[i] : null)),
                     const SizedBox(width: 12),
                     Expanded(child: _number(_outputs[i].gross, 'Og‘irlik (kg)'))
                   ]),
@@ -698,7 +756,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                               child:
-                                  i == _outputs.length - 1 && _widthPlan.canAdd
+                                  _source!.guide == null &&
+                                          i == _outputs.length - 1 && _widthPlan.canAdd
                                       ? _addRollButton()
                                       : const SizedBox.shrink()),
                         ]),
@@ -708,7 +767,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                 const Divider(height: 32),
                 _number(_waste, 'Atxot (kg) *'),
                 const SizedBox(height: 16),
-                _issueForm(),
+                if (_source!.guide == null) _issueForm(),
+                if (_source!.guide == null)
                 for (var i = 0; i < _outputs.length; i++)
                   if (_widthPlan.errors[i] != null) ...[
                     UrduAwareText('${i + 1}-rulon: ${_widthPlan.errors[i]}',
@@ -718,15 +778,27 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                   ],
                 Text(_balance),
                 const SizedBox(height: 20),
-                if (_wasteWidthLabel != null) ...[
+                if (_source!.guide == null && _wasteWidthLabel != null) ...[
                   Align(
                       alignment: Alignment.center,
                       child: Text(_wasteWidthLabel!,
                           style: Theme.of(context).textTheme.bodySmall)),
                   const SizedBox(height: 8),
                 ],
+                if (_source!.guide != null)
+                  Material(
+                    type: MaterialType.transparency,
+                    child: CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Apparat va kadrlar mos. Kesim va o‘lchovlarni tasdiqlayman.'),
+                      value: _confirmedGuidedCut,
+                      onChanged: _locked ? null : (value) {
+                        setState(() => _confirmedGuidedCut = value == true);
+                      },
+                    ),
+                  ),
                 FilledButton.icon(
-                    onPressed: _locked ? null : () => _save(),
+                    onPressed: _locked || (_source!.guide != null && !_confirmedGuidedCut) ? null : () => _save(),
                     icon: const Icon(Icons.print_outlined),
                     label: const UrduAwareText('Saqlash va chop etish')),
               ],

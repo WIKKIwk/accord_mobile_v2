@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../admin/presentation/raw_material_scan_dialog.dart';
 import '../../../app/app_router.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
@@ -10,6 +11,8 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../logic/preparation_cutting.dart'
     show preparationApparatusWidthsMm, preparationVariantLimit;
 import 'preparation_navigation.dart';
+import 'preparation_rezka_setup_dialog.dart';
+import 'preparation_rezka_layout_dialog.dart';
 
 class PreparationApparatusWorkersScreen extends StatefulWidget {
   const PreparationApparatusWorkersScreen({super.key});
@@ -34,6 +37,7 @@ class _PreparationApparatusWorkersScreenState
   bool _saving = false;
   bool _savingWorkerRequirement = false;
   bool _savingRezkaApparatus = false;
+  Map<String, dynamic>? _rezkaSetup;
 
   bool get _current =>
       _session.isLoggedIn && _scope == currentSessionReadScope();
@@ -52,6 +56,7 @@ class _PreparationApparatusWorkersScreenState
     setState(() {
       _workerRequired = settings['worker_required'] == true;
       _rezkaApparatusEnabled = settings['rezka_apparatus_enabled'] == true;
+      _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
       _mouthWidthMin = _widthFieldText(min);
       _mouthWidthMax = _widthFieldText(max);
       _variantLimit = settings.containsKey('variant_limit_m')
@@ -146,6 +151,59 @@ class _PreparationApparatusWorkersScreenState
         _notify(error is MobileApiException
             ? error.message
             : 'Rezka aparat sozlamasini saqlab bo‘lmadi');
+      }
+    } finally {
+      if (mounted) setState(() => _savingRezkaApparatus = false);
+    }
+  }
+
+  Future<void> _configureRezka() async {
+    if (!_current || _savingRezkaApparatus) return;
+    setState(() => _savingRezkaApparatus = true);
+    try {
+      final machines = await MobileApi.instance.preparationRezkaMachines();
+      if (!mounted || !_current) return;
+      final setup = await showPreparationRezkaSetup(context, machines, _rezkaSetup);
+      if (setup == null || !mounted || !_current) return;
+      await MobileApi.instance.savePreparationRezkaSetup(setup);
+      if (mounted && _current) setState(() => _rezkaSetup = setup);
+    } catch (error) {
+      if (mounted && _current) {
+        _notify(error is MobileApiException
+            ? error.message
+            : 'Rezka apparatlarini sozlab bo‘lmadi');
+      }
+    } finally {
+      if (mounted) setState(() => _savingRezkaApparatus = false);
+    }
+  }
+
+  Future<void> _confirmLegacyLayout() async {
+    if (!_current || _savingRezkaApparatus) return;
+    setState(() => _savingRezkaApparatus = true);
+    try {
+      final scanned = await showRawMaterialScanDialog(context);
+      if (scanned == null || !mounted || !_current) return;
+      final barcode = rawMaterialBarcodeFromQr(scanned);
+      if (barcode.isEmpty) return;
+      final api = MobileApi.instance;
+      final layout = await api.preparationLegacyRezkaLayout(barcode);
+      if (!mounted || !_current) return;
+      final lanes = await pickPreparationRezkaLaneOrder(context, [
+        for (final order in layout.orders)
+          for (var i = 0; i < order.lanes; i++)
+            (orderId: order.id, label: order.label, width: order.width),
+      ]);
+      if (lanes == null || !mounted || !_current) return;
+      await api.confirmPreparationLegacyRezkaLayout(
+        barcode: barcode, revision: layout.revision, lanes: lanes,
+      );
+      if (mounted && _current) _notify('Rulonning Rezka sxemasi saqlandi');
+    } catch (error) {
+      if (mounted && _current) {
+        _notify(error is MobileApiException
+            ? error.message
+            : 'Rulon sxemasini tasdiqlab bo‘lmadi');
       }
     } finally {
       if (mounted) setState(() => _savingRezkaApparatus = false);
@@ -384,6 +442,24 @@ class _PreparationApparatusWorkersScreenState
                     onChanged: _savingRezkaApparatus ? null : _setRezkaApparatus,
                   ),
                 ),
+                if (_rezkaApparatusEnabled)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: _savingRezkaApparatus ? null : _configureRezka,
+                      child: Text(_rezkaSetup == null
+                          ? 'Katta va Kichik Rezka tanlash'
+                          : 'Rezka apparatlarini sozlash'),
+                    ),
+                  ),
+                if (_rezkaApparatusEnabled && _rezkaSetup != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: _savingRezkaApparatus ? null : _confirmLegacyLayout,
+                      child: const Text('Eski rulonning Rezka sxemasini tasdiqlash'),
+                    ),
+                  ),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _saving ? null : _saveSettings,

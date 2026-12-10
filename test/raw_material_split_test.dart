@@ -1015,6 +1015,102 @@ void main() {
                   : _json({'ok': true, 'status': 'done', 'barcode': 'child1'});
             }));
   });
+  testWidgets('guided QR fixes output widths and shows only the current lanes',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Map<String, Object> lane(String code, String width) =>
+        {'code': code, 'width_mm': width};
+    final a = lane('A', '600');
+    final b = lane('B', '700');
+    final c = lane('C', '400');
+    final d = lane('D', '800');
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RawMaterialSplitScreen(),
+      ));
+      await tester.pumpAndSettle();
+      Future<void> lookup(String code) async {
+        final barcode = find.widgetWithText(TextField, 'Rulon QR / shtrix-kodi');
+        await tester.ensureVisible(barcode);
+        await tester.enterText(barcode, code);
+        await tester.tap(find.byTooltip('Rulonni topish'));
+        await tester.pumpAndSettle();
+      }
+      final widths = find.widgetWithText(TextField, 'Eni (mm)');
+      await lookup('parent');
+      expect(find.text('Katta Rezka · Keng apparat'), findsOneWidget);
+      expect(find.textContaining('1300 mm'), findsOneWidget);
+      expect(find.text('A · 600 mm + B · 700 mm'), findsOneWidget);
+      expect(tester.widgetList<TextField>(widths).map((f) => f.controller!.text),
+          ['1300', '1200']);
+      expect(tester.widgetList<TextField>(widths).every((f) => f.readOnly), isTrue);
+      expect(find.byTooltip('Rulonni olib tashlash'), findsNothing);
+      final confirm = find.widgetWithText(CheckboxListTile,
+          'Apparat va kadrlar mos. Kesim va o‘lchovlarni tasdiqlayman.');
+      expect(tester.widget<CheckboxListTile>(confirm).value, isFalse);
+
+      await lookup('left');
+      expect(find.text('Kichik Rezka · Tor apparat'), findsOneWidget);
+      expect(find.text('A · 600 mm'), findsOneWidget);
+      expect(find.text('B · 700 mm'), findsOneWidget);
+      expect(find.textContaining('C · 400 mm'), findsNothing);
+      expect(tester.widgetList<TextField>(widths).map((f) => f.controller!.text),
+          ['600', '700']);
+      await lookup('blocked');
+      expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
+      expect(widths, findsNothing);
+      expect(confirm, findsNothing);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('/snapshot')) {
+        return _json({'warehouses': ['Raw W'], 'history': []});
+      }
+      if (request.url.path.endsWith('/notes/scan')) {
+        return _json({'notes': []});
+      }
+      expect(request.url.path, '/v1/mobile/raw-material-split/source');
+      final code = request.url.queryParameters['barcode'];
+      final parent = code == 'parent';
+      return _json({
+        ..._source,
+        'barcode': code,
+        'width_mm': parent ? '2500' : '1300',
+        'guidance': code == 'blocked'
+            ? {'status': 'blocked', 'message': 'Apparat biriktirilmagan'}
+            : {
+                'status': 'ready',
+                'apparatus_name': parent ? 'Keng apparat' : 'Tor apparat',
+                'cut': {
+                  'apparatus_id': parent ? 'large' : 'small',
+                  'stage': parent ? 'large' : 'small',
+                  'trim_mm': '0',
+                  'cut_positions_mm': [parent ? '1300' : '600'],
+                  'outputs': parent
+                      ? [
+                          {'width_mm': '1300', 'lanes': [a, b]},
+                          {'width_mm': '1200', 'lanes': [c, d]},
+                        ]
+                      : [
+                          {'width_mm': '600', 'order_id': 'A', 'lanes': [a]},
+                          {'width_mm': '700', 'order_id': 'B', 'lanes': [b]},
+                        ],
+                },
+              },
+      });
+    }));
+  });
+
   testWidgets('roll lookup shows preparation notes and keeps measured weights',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1800);
