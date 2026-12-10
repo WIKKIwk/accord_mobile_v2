@@ -64,19 +64,6 @@ extension MobileApiPreparation on MobileApi {
   Future<void> savePreparationRezkaApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled});
 
-  Future<List<({String id, String name, int? maxWidth})>>
-      preparationRezkaMachines() async {
-    final response = await _preparationSettingsRequest('rezka-machines');
-    return [
-      for (final row in response['items'] as List)
-        (
-          id: row['id'] as String,
-          name: row['name'] as String,
-          maxWidth: row['max_width_mm'] as int?,
-        )
-    ];
-  }
-
   Future<void> savePreparationRezkaSetup(Map<String, Object?> setup) =>
       _patchPreparationApparatusSettings({'rezka_setup': setup});
 

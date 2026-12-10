@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../admin/presentation/raw_material_scan_dialog.dart';
@@ -14,8 +12,6 @@ import '../logic/preparation_cutting.dart'
     show preparationApparatusWidthsMm, preparationVariantLimit;
 import 'preparation_navigation.dart';
 import 'preparation_rezka_layout_dialog.dart';
-
-typedef _RezkaMachine = ({String id, String name, int? maxWidth});
 
 class PreparationApparatusWorkersScreen extends StatefulWidget {
   const PreparationApparatusWorkersScreen({super.key});
@@ -41,8 +37,6 @@ class _PreparationApparatusWorkersScreenState
   bool _savingWorkerRequirement = false;
   bool _savingRezkaApparatus = false;
   Map<String, dynamic>? _rezkaSetup;
-  List<_RezkaMachine>? _rezkaMachines;
-  bool _loadingRezkaMachines = false;
   final _largeRezka = _RezkaFields('Katta Rezka', '');
   final _smallRezka = _RezkaFields('Kichik Rezka', '1600');
 
@@ -81,7 +75,6 @@ class _PreparationApparatusWorkersScreenState
         }).toList();
       }
     });
-    if (_rezkaApparatusEnabled) unawaited(_loadRezkaMachines());
   }
 
   String _fieldText(num value) =>
@@ -95,7 +88,6 @@ class _PreparationApparatusWorkersScreenState
     if (!_current ||
         _saving ||
         _savingRezkaApparatus ||
-        (_rezkaApparatusEnabled && _rezkaMachines == null) ||
         !_form.currentState!.validate()) {
       return;
     }
@@ -174,7 +166,6 @@ class _PreparationApparatusWorkersScreenState
       await MobileApi.instance.savePreparationRezkaApparatus(enabled);
       if (mounted && _current) {
         setState(() => _rezkaApparatusEnabled = enabled);
-        if (enabled) unawaited(_loadRezkaMachines());
       }
     } catch (error) {
       if (mounted && _current) {
@@ -184,23 +175,6 @@ class _PreparationApparatusWorkersScreenState
       }
     } finally {
       if (mounted) setState(() => _savingRezkaApparatus = false);
-    }
-  }
-
-  Future<void> _loadRezkaMachines() async {
-    if (!_current || _loadingRezkaMachines || _rezkaMachines != null) return;
-    setState(() => _loadingRezkaMachines = true);
-    try {
-      final machines = await MobileApi.instance.preparationRezkaMachines();
-      if (mounted && _current) setState(() => _rezkaMachines = machines);
-    } catch (error) {
-      if (mounted && _current) {
-        _notify(error is MobileApiException
-            ? error.message
-            : 'Rezka apparatlarini yuklab bo‘lmadi');
-      }
-    } finally {
-      if (mounted) setState(() => _loadingRezkaMachines = false);
     }
   }
 
@@ -281,44 +255,10 @@ class _PreparationApparatusWorkersScreenState
   }
 
   Widget _buildRezkaFields() {
-    final machines = _rezkaMachines;
-    if (machines == null) {
-      return _loadingRezkaMachines
-          ? const Padding(
-              padding: EdgeInsets.all(12),
-              child: Center(child: AppLoadingIndicator()),
-            )
-          : TextButton(
-              onPressed: _loadRezkaMachines,
-              child: const Text('Rezka apparatlarini qayta yuklash'),
-            );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final input in [_largeRezka, _smallRezka]) ...[
-          DropdownButtonFormField<String>(
-            initialValue: machines.any((m) => m.id == input.apparatusId)
-                ? input.apparatusId
-                : null,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: input.label,
-              border: const OutlineInputBorder(),
-            ),
-            items: [
-              for (final machine in machines)
-                DropdownMenuItem(value: machine.id, child: Text(machine.name)),
-            ],
-            onChanged: _saving ? null : (id) => input.apparatusId = id,
-            validator: (id) => id == null
-                ? 'Apparatni tanlang'
-                : _largeRezka.apparatusId == _smallRezka.apparatusId
-                    ? 'Apparatlar har xil bo‘lishi kerak'
-                    : null,
-          ),
-          const SizedBox(height: 8),
           TextFormField(
             initialValue: input.width,
             enabled: !_saving,
@@ -337,13 +277,6 @@ class _PreparationApparatusWorkersScreenState
               }
               if (input == _smallRezka && width > 1600) {
                 return 'Kichik Rezka limiti 1600 mm';
-              }
-              final limit = machines
-                  .where((machine) => machine.id == input.apparatusId)
-                  .firstOrNull
-                  ?.maxWidth;
-              if (limit != null && width > limit) {
-                return 'Apparat limiti $limit mm';
               }
               if (input == _largeRezka &&
                   width <= (int.tryParse(_smallRezka.width.trim()) ?? 0)) {
@@ -563,11 +496,8 @@ class _PreparationApparatusWorkersScreenState
                   ),
                 const SizedBox(height: 16),
                 FilledButton(
-                  onPressed: _saving ||
-                          _savingRezkaApparatus ||
-                          (_rezkaApparatusEnabled && _rezkaMachines == null)
-                      ? null
-                      : _saveSettings,
+                  onPressed:
+                      _saving || _savingRezkaApparatus ? null : _saveSettings,
                   child: const Text('Saqlash'),
                 ),
               ],
@@ -584,20 +514,16 @@ class _RezkaFields {
 
   final String label;
   final String defaultWidth;
-  String? apparatusId;
   String width;
 
   void load(Map? saved) {
-    apparatusId = saved?['apparatus_id'] as String?;
     width = saved?['max_width_mm']?.toString() ?? defaultWidth;
   }
 
   bool differsFrom(Map? saved) =>
-      apparatusId != saved?['apparatus_id'] ||
       int.parse(width.trim()) != saved?['max_width_mm'];
 
   Map<String, Object?> toJson() => {
-        'apparatus_id': apparatusId,
         'max_width_mm': int.parse(width.trim()),
       };
 }

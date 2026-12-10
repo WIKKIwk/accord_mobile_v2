@@ -12,7 +12,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('shows and saves both Rezka settings in the apparatus form',
+  testWidgets('configures the dedicated Rezka widths without an apparatus list',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 900));
     SharedPreferences.setMockInitialValues({});
@@ -105,10 +105,6 @@ void main() {
       expect(settings['mouth_width_max_m'], 2.5);
 
       final rezka = find.widgetWithText(SwitchListTile, 'Rezka aparat');
-      final large =
-          find.widgetWithText(DropdownButtonFormField<String>, 'Katta Rezka');
-      final small =
-          find.widgetWithText(DropdownButtonFormField<String>, 'Kichik Rezka');
       final largeWidth =
           find.widgetWithText(TextFormField, 'Katta Rezka maksimal kirish eni');
       final smallWidth = find.widgetWithText(
@@ -122,20 +118,11 @@ void main() {
       expect(settings['rezka_apparatus_enabled'], isTrue);
       expect(saves, 2);
       expect(find.byType(AlertDialog), findsNothing);
-      expect(
-          tester.getTopLeft(large).dy, lessThan(tester.getTopLeft(limit).dy));
+      expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+      expect(tester.getTopLeft(largeWidth).dy,
+          lessThan(tester.getTopLeft(limit).dy));
       expect(tester.widget<TextFormField>(smallWidth).initialValue, '1600');
 
-      await tester.ensureVisible(large);
-      await tester.tap(large);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rezka A').last);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(small);
-      await tester.tap(small);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rezka B').last);
-      await tester.pumpAndSettle();
       await tester.enterText(largeWidth, '2500');
       await tester.enterText(smallWidth, '1601');
       await tester.ensureVisible(save);
@@ -152,17 +139,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(saves, 3);
       expect(settings['rezka_setup'], {
-        'large': {'apparatus_id': 'rezka-a', 'max_width_mm': 2500},
-        'small': {'apparatus_id': 'rezka-b', 'max_width_mm': 1550},
+        'large': {'max_width_mm': 2500},
+        'small': {'max_width_mm': 1550},
       });
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(rezka).value, isTrue);
+      expect(tester.widget<TextFormField>(largeWidth).initialValue, '2500');
       expect(tester.widget<TextFormField>(smallWidth).initialValue, '1550');
-      expect(find.text('Rezka A'), findsWidgets);
-      expect(find.text('Rezka B'), findsWidgets);
       await tester.ensureVisible(rezka);
       await tester.tap(rezka);
       await tester.pumpAndSettle();
@@ -172,27 +158,6 @@ void main() {
       expect(smallWidth, findsNothing);
     },
         () => MockClient((request) async {
-              if (request.url.path == '/v1/mobile/preparation/rezka-machines') {
-                expect(request.method, 'GET');
-                return http.Response(
-                  jsonEncode({
-                    'items': [
-                      {
-                        'id': 'rezka-a',
-                        'name': 'Rezka A',
-                        'max_width_mm': 2500
-                      },
-                      {
-                        'id': 'rezka-b',
-                        'name': 'Rezka B',
-                        'max_width_mm': 1600
-                      },
-                    ],
-                  }),
-                  200,
-                  headers: {'content-type': 'application/json; charset=utf-8'},
-                );
-              }
               expect(request.url.path,
                   '/v1/mobile/preparation/apparatus-settings');
               if (request.method == 'PUT') {
