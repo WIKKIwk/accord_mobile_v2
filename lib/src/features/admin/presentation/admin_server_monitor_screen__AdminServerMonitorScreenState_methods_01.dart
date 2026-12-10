@@ -23,10 +23,6 @@ extension __AdminServerMonitorScreenStateAstPart01
       return;
     }
     final endpointStore = ServerEndpointStore.instance;
-    await endpointStore.saveEndpoint(MobileApi.baseUrl);
-    if (!mounted) {
-      return;
-    }
     await showSpringBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -36,8 +32,8 @@ extension __AdminServerMonitorScreenStateAstPart01
             maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.76,
           ),
           child: ServerEndpointSwitcherSheet(
-            endpoints: endpointStore.savedEndpoints,
-            activeBaseUrl: MobileApi.baseUrl,
+            endpoints: endpointStore.selectableEndpoints,
+            activeBaseUrl: endpointStore.baseUrl,
             onSwitch: (endpoint) => _switchServerEndpoint(endpoint.baseUrl),
             onSave: endpointStore.saveEndpoint,
           ),

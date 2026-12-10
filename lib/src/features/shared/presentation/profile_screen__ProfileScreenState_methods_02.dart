@@ -75,26 +75,6 @@ extension __ProfileScreenStateAstPart02 on _ProfileScreenState {
     final activeBaseUrl = store.baseUrl;
     final canSave =
         profile.role == UserRole.admin && profile.hasCapability('admin.access');
-    final fallbackDate = DateTime.utc(1970);
-    final endpoints = {
-      for (final endpoint in store.savedEndpoints) endpoint.baseUrl: endpoint,
-    };
-    endpoints.putIfAbsent(
-      activeBaseUrl,
-      () =>
-          SavedServerEndpoint(baseUrl: activeBaseUrl, lastUsedAt: fallbackDate),
-    );
-    const alternates = String.fromEnvironment('MOBILE_API_ALTERNATE_BASE_URLS');
-    for (final raw in alternates.split(',')) {
-      final baseUrl = ServerEndpointStore.normalize(raw);
-      if (baseUrl != null) {
-        endpoints.putIfAbsent(
-          baseUrl,
-          () => SavedServerEndpoint(baseUrl: baseUrl, lastUsedAt: fallbackDate),
-        );
-      }
-    }
-
     await showSpringBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -103,7 +83,7 @@ extension __ProfileScreenStateAstPart02 on _ProfileScreenState {
           maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.76,
         ),
         child: ServerEndpointSwitcherSheet(
-          endpoints: endpoints.values.toList(),
+          endpoints: store.selectableEndpoints,
           activeBaseUrl: activeBaseUrl,
           onSave: canSave ? store.saveEndpoint : null,
           onSwitch: (endpoint) async {

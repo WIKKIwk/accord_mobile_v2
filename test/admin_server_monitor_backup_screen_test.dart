@@ -118,6 +118,13 @@ void main() {
 
     expect(find.text('Saqlangan serverlar'), findsOneWidget);
     expect(find.text('https://erp-two.example.com'), findsOneWidget);
+    const configured = String.fromEnvironment('MOBILE_API_ALTERNATE_BASE_URLS');
+    for (final raw in configured.split(',')) {
+      final baseUrl = ServerEndpointStore.normalize(raw);
+      if (baseUrl != null) {
+        expect(find.byKey(ValueKey('saved-server-$baseUrl')), findsOneWidget);
+      }
+    }
     Navigator.of(tester.element(find.text('Saqlangan serverlar'))).pop();
     await tester.pump(const Duration(milliseconds: 300));
   });

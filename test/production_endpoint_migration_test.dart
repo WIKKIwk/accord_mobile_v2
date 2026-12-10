@@ -67,7 +67,7 @@ void main() {
   }, skip: _productionBuildRequired);
 
   test(
-      'replaces a saved test origin and restores the existing production session',
+      'restores the selected test session without removing its endpoint',
       () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'active_server_endpoint': retiredTestOrigin,
@@ -92,7 +92,7 @@ void main() {
     }
     final endpoints = ServerEndpointStore.instance;
     await endpoints.load();
-    expect(endpoints.baseUrl, newOrigin);
+    expect(endpoints.baseUrl, retiredTestOrigin);
     await SavedAccountRuntime.instance.initialize(
       preferences: prefs,
       secretStore: secrets,
@@ -100,27 +100,39 @@ void main() {
     );
     await AppSession.instance.load();
 
-    expect(AppSession.instance.token, 'production-token');
-    expect(prefs.containsKey('active_server_endpoint'), isFalse);
+    expect(AppSession.instance.token, 'test-token');
+    expect(prefs.getString('active_server_endpoint'), retiredTestOrigin);
     await endpoints.load();
-    expect(endpoints.baseUrl, newOrigin);
+    expect(endpoints.baseUrl, retiredTestOrigin);
     expect(endpoints.savedEndpoints.map((endpoint) => endpoint.baseUrl),
-        isNot(contains(retiredTestOrigin)));
+        contains(retiredTestOrigin));
   }, skip: _productionBuildRequired);
 
-  test('keeps the new test domain separate from production', () async {
-    const testOrigin = 'https://mini-rs-erp-test.confi.uz';
+  test('keeps saved domains across server switches and startup', () async {
+    const testOrigin = ServerEndpointStore.testBaseUrl;
+    const custom = 'https://custom.example.com';
+    const origins = [newOrigin, testOrigin, retiredTestOrigin, custom];
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'active_server_endpoint': testOrigin,
-      'saved_server_endpoints_v1':
-          '[{"base_url":"$testOrigin","last_used_at":"2026-12-02T00:00:00Z"}]',
+      'active_server_endpoint': custom,
+      'saved_server_endpoints_v1': jsonEncode([
+        for (final origin in origins)
+          {'base_url': origin, 'last_used_at': '2020-01-01T00:00:00Z'},
+      ]),
     });
     final endpoints = ServerEndpointStore.instance;
     await endpoints.load();
-    expect(endpoints.baseUrl, newOrigin);
-    expect(endpoints.retiredStartupBaseUrl, testOrigin);
+    expect(endpoints.baseUrl, custom);
     expect(endpoints.savedEndpoints.map((endpoint) => endpoint.baseUrl),
-        isNot(contains(testOrigin)));
+        unorderedEquals(origins));
+
+    for (final origin in [testOrigin, newOrigin, custom]) {
+      await endpoints.setBaseUrl(origin);
+      await endpoints.load();
+      expect(endpoints.baseUrl, origin);
+      expect(endpoints.retiredStartupBaseUrl, isNull);
+      expect(endpoints.savedEndpoints.map((endpoint) => endpoint.baseUrl),
+          unorderedEquals(origins));
+    }
   }, skip: _productionBuildRequired);
 
   test(
@@ -145,6 +157,8 @@ void main() {
     }
     await AppSession.instance.load();
 
+    expect(endpoints.savedEndpoints.map((endpoint) => endpoint.baseUrl),
+        unorderedEquals([newOrigin, retiredTestOrigin]));
     final store = SavedAccountRuntime.instance.store;
     expect(store.accountsForEndpoint(newOrigin), isEmpty);
     final testAccount = store.accountsForEndpoint(retiredTestOrigin).single;

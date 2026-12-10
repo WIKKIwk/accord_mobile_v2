@@ -78,6 +78,27 @@ class ServerEndpointStore {
     return values;
   }
 
+  List<SavedServerEndpoint> get selectableEndpoints {
+    const configured = String.fromEnvironment('MOBILE_API_ALTERNATE_BASE_URLS');
+    final endpoints = {
+      for (final endpoint in savedEndpoints) endpoint.baseUrl: endpoint,
+    };
+    final defaultLastUsed = DateTime.utc(1970);
+    for (final raw in [baseUrl, ...configured.split(',')]) {
+      final normalized = normalize(raw);
+      if (normalized != null) {
+        endpoints.putIfAbsent(
+          normalized,
+          () => SavedServerEndpoint(
+            baseUrl: normalized,
+            lastUsedAt: defaultLastUsed,
+          ),
+        );
+      }
+    }
+    return endpoints.values.toList(growable: false);
+  }
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _savedEndpoints.clear();
@@ -107,19 +128,18 @@ class ServerEndpointStore {
     }
     final stored = normalize(prefs.getString(_activeEndpointKey) ?? '');
     _retiredStartupBaseUrl = null;
-    if (_initialBaseUrl == productionBaseUrl) {
-      final mayHaveUsedTestDefault =
-          stored == null && !_savedEndpoints.containsKey(productionBaseUrl);
+    // Migrate legacy sessions from an implicit test default only.
+    if (_initialBaseUrl == productionBaseUrl &&
+        stored == null &&
+        !_savedEndpoints.containsKey(productionBaseUrl)) {
       for (final testOrigin in _testBaseUrls) {
-        if (stored == testOrigin ||
-            (mayHaveUsedTestDefault &&
-                _savedEndpoints.containsKey(testOrigin))) {
-          _retiredStartupBaseUrl ??= testOrigin;
+        if (_savedEndpoints.containsKey(testOrigin)) {
+          _retiredStartupBaseUrl = testOrigin;
+          break;
         }
-        _savedEndpoints.remove(testOrigin);
       }
     }
-    if (stored == null || _retiredStartupBaseUrl != null) {
+    if (stored == null) {
       _activeBaseUrl = _initialBaseUrl;
       _runtimeOverride = false;
     } else {
