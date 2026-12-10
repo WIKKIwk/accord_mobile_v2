@@ -37,6 +37,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen>
       MobileApi.instance.adminSuppliers(limit: 100),
       MobileApi.instance.adminCustomers(limit: 100),
       MobileApi.instance.adminApparatus(limit: 200),
+      _loadRezkaOperators(),
     ]);
     return _AdminRolesData(
       capabilities: results[0] as List<AdminCapability>,
@@ -46,7 +47,21 @@ class _AdminRolesScreenState extends State<AdminRolesScreen>
       suppliers: results[4] as List<AdminSupplier>,
       customers: results[5] as List<CustomerDirectoryEntry>,
       apparatus: results[6] as List<AdminApparatus>,
+      rezkaOperators: results[7] as List<AdminUserListEntry>,
     );
+  }
+
+  Future<List<AdminUserListEntry>> _loadRezkaOperators() async {
+    final users = <AdminUserListEntry>[];
+    while (true) {
+      final page = await MobileApi.instance.adminUserList(
+        role: 'homashyo_rezkachi',
+        limit: 50,
+        offset: users.length,
+      );
+      users.addAll(page.items);
+      if (!page.hasMore || page.items.isEmpty) return users;
+    }
   }
 
   Future<void> _load() async {

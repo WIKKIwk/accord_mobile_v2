@@ -98,7 +98,7 @@ void _largeLibrarySplitter_admin_roles_screen_test_main() {
       expect(seenBodies.last, isNot(contains('"base_role"')));
       expect(seenBodies.last, contains('"catalog.item.read"'));
       expect(find.text('Role saqlandi'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pump(const Duration(seconds: 6));
       expect(tester.takeException(), isNull);
     }, createHttpClient: (_) => client);
   });
@@ -151,7 +151,7 @@ void _largeLibrarySplitter_admin_roles_screen_test_main() {
       expect(seenBodies.last, contains('"principal_ref":"werka"'));
       expect(seenBodies.last, contains('"role_id":"catalog_reader"'));
       expect(find.text('Role biriktirildi'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pump(const Duration(seconds: 6));
       expect(tester.takeException(), isNull);
     }, createHttpClient: (_) => client);
   });
@@ -208,7 +208,7 @@ void _largeLibrarySplitter_admin_roles_screen_test_main() {
       expect(seenBodies.last, contains('"gscale.print"'));
       expect(seenBodies.last, isNot(contains('"base_role"')));
       expect(find.text('Role saqlandi'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pump(const Duration(seconds: 6));
       expect(tester.takeException(), isNull);
     }, createHttpClient: (_) => client);
   });
@@ -250,7 +250,7 @@ void _largeLibrarySplitter_admin_roles_screen_test_main() {
       expect(seenBodies.last, contains('"principal_ref":"werka"'));
       expect(seenBodies.last, contains('"role_id":"scale_operator"'));
       expect(find.text('Role biriktirildi'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pump(const Duration(seconds: 6));
       expect(tester.takeException(), isNull);
     }, createHttpClient: (_) => client);
   });

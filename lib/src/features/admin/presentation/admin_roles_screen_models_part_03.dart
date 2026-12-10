@@ -159,7 +159,9 @@ class _RoleAssignmentSheetBodyState extends State<_RoleAssignmentSheetBody> {
       widget.existingAssignment?.assignedApparatus.toSet() ?? <String>{};
 
   bool _allowsApparatus(AdminRoleDefinition role) =>
-      _roleNeedsApparatus(role) || role.id == 'tayyorlov_masteri';
+      _roleNeedsApparatus(role) ||
+      role.id == 'tayyorlov_masteri' ||
+      role.baseRole == UserRole.homashyoRezkachi;
 
   @override
   Widget build(BuildContext context) {
@@ -269,6 +271,7 @@ class _AdminRolesData {
     required this.suppliers,
     required this.customers,
     required this.apparatus,
+    required this.rezkaOperators,
   });
 
   final List<AdminCapability> capabilities;
@@ -278,6 +281,7 @@ class _AdminRolesData {
   final List<AdminSupplier> suppliers;
   final List<CustomerDirectoryEntry> customers;
   final List<AdminApparatus> apparatus;
+  final List<AdminUserListEntry> rezkaOperators;
 
   List<_RolePrincipal> get _principals {
     return <_RolePrincipal>[
@@ -303,6 +307,13 @@ class _AdminRolesData {
                   UserRole.aparatchi
               ? Icons.precision_manufacturing_outlined
               : Icons.person_outline_rounded,
+        ),
+      for (final operator in rezkaOperators)
+        _RolePrincipal(
+          role: UserRole.homashyoRezkachi,
+          ref: operator.id,
+          name: operator.name,
+          icon: Icons.content_cut,
         ),
     ];
   }
@@ -395,6 +406,7 @@ class _AdminRolesData {
       suppliers: suppliers,
       customers: customers,
       apparatus: apparatus,
+      rezkaOperators: rezkaOperators,
     );
   }
 }

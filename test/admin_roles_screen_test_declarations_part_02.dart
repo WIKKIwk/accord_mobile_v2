@@ -125,6 +125,8 @@ class _AdminRolesHttpClient implements HttpClient {
             'werka_name': blankWerkaName ? '' : 'Werka',
             'werka_phone': '+998',
           };
+        case 'GET /v1/mobile/admin/users/list?limit=50&role=homashyo_rezkachi':
+          body = {'items': [], 'has_more': false};
         case 'GET /v1/mobile/admin/suppliers/list?limit=100':
         case 'GET /v1/mobile/admin/suppliers/list?limit=100&offset=0':
           body = emptyDirectories
