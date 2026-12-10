@@ -100,25 +100,6 @@ extension MobileApiPreparationCutting on MobileApi {
     );
   }
 
-  Future<GScaleMaterialReceiptPrintResponse> preparationCuttingRollLabel(
-    int jobId,
-    String barcode, {
-    required String printer,
-    required String printMode,
-  }) async =>
-      GScaleMaterialReceiptPrintResponse.fromJson(
-        await _preparationSettingsRequest(
-          'cutting/queue/$jobId/label',
-          method: 'POST',
-          settings: {
-            'barcode': barcode,
-            'printer': printer,
-            'print_mode': printMode,
-          },
-          worker: true,
-        ),
-      );
-
   Future<
           ({
             PreparationCuttingJob job,

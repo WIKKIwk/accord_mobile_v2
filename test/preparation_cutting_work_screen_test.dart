@@ -79,7 +79,7 @@ void main() {
   });
 
   testWidgets(
-      'worker saves each roll with a Bluetooth printer and prints the saved label',
+      'worker prints when saving a roll, and recorded rows cannot print again',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 980));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -92,7 +92,6 @@ void main() {
     const printerSelection = {'printer': 'xp-p323b', 'print_mode': 'label'};
     final messenger = tester.binding.defaultBinaryMessenger;
     final prints = <Map<Object?, Object?>>[];
-    final reprints = <Map<String, dynamic>>[];
     SessionBluetoothPrinter.forget();
     messenger.setMockStreamHandler(
       discovery,
@@ -497,7 +496,6 @@ void main() {
       expect(prints, isEmpty);
       await press('Qayta tekshirish');
       expect(find.text('Bluetooth printer'), findsNothing);
-      expect(reprints, isEmpty);
       expect(prints.single, containsPair('mac_address', address));
       expect(prints.single, containsPair('epc', detachedBarcode));
       expect(prints.single, containsPair('label_kind', 'material_product'));
@@ -509,16 +507,13 @@ void main() {
       expect(prints.single, containsPair('material_data_matrix', true));
       expect(find.text('Yechilgan rulonlar'), findsOneWidget);
       expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
-      expect(sheetText('Keng rulon · 2\u202f485 mm'), findsOneWidget);
-      final reprint = find.byTooltip('Etiketka chop etish');
-      expect(reprint, findsOneWidget);
-      await tester.ensureVisible(reprint);
-      await tester.tap(reprint);
+      final recordedRoll = sheetText('Keng rulon · 2\u202f485 mm');
+      expect(recordedRoll, findsOneWidget);
+      expect(find.byIcon(Icons.print_outlined), findsNothing);
+      await tester.ensureVisible(recordedRoll);
+      await tester.tap(recordedRoll);
       await tester.pumpAndSettle();
-      expect(
-          reprints.single, {'barcode': detachedBarcode, ...printerSelection});
-      expect(prints, hasLength(2));
-      expect(prints.last, prints.first);
+      expect(prints, hasLength(1));
       expect(detach, findsNothing);
       await closeSheet();
       await openActions(queueRow);
@@ -564,17 +559,15 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(commands.last['action'], 'resume');
-      expect(reprints, hasLength(1));
-      expect(prints, hasLength(2));
+      expect(prints, hasLength(1));
 
       await confirmFinalRoll();
       await press('XP-P323B');
-      expect(reprints, hasLength(1));
       expect(prints.map((print) => print['epc']), [
-        detachedBarcode,
         detachedBarcode,
         finalBarcode,
       ]);
+      expect(find.byIcon(Icons.print_outlined), findsNothing);
       expect(prints.last, containsPair('progress_qty', 9150));
       expect(prints.last, containsPair('gross_qty', 90.5));
       expect(commands.last['bluetooth_printer'], printerSelection);
@@ -720,11 +713,6 @@ void main() {
                   if (command['action'] == 'complete')
                     'print': preparedLabel(finalBarcode),
                 };
-              } else if (path.endsWith('/cutting/queue/25/label')) {
-                final requestBody =
-                    jsonDecode(request.body) as Map<String, dynamic>;
-                reprints.add(requestBody);
-                data = preparedLabel(requestBody['barcode'] as String);
               } else {
                 throw StateError('Unexpected request: $path');
               }

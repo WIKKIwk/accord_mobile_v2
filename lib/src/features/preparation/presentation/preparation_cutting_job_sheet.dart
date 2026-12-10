@@ -244,31 +244,19 @@ class _PreparationCuttingJobSheetState
   }
 
   Future<void> _printRoll({
-    String? reprintBarcode,
-    BluetoothPrinterProfile? printer,
-    GScaleMaterialReceiptPrintResponse? label,
+    required BluetoothPrinterProfile printer,
+    required GScaleMaterialReceiptPrintResponse? label,
   }) async {
     if (!_current || _printing) return;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _printing = true);
     try {
-      final selected = printer ?? await _pickBluetoothPrinter();
-      if (!_current || selected == null) return;
-      final prepared = reprintBarcode == null
-          ? label
-          : await MobileApi.instance.preparationCuttingRollLabel(
-              _job.id,
-              reprintBarcode,
-              printer: selected.printer,
-              printMode: selected.printMode,
-            );
-      if (!_current) return;
-      if (prepared == null || !prepared.ok) {
+      if (label == null || !label.ok) {
         throw StateError('Etiketka ma’lumoti olinmadi.');
       }
       final result = await PrintService.printRps(
-        prepared.toUsbPrintRequest(labelKind: 'material_product'),
-        bluetoothPrinter: selected,
+        label.toUsbPrintRequest(labelKind: 'material_product'),
+        bluetoothPrinter: printer,
         transport: PrintTransport.bluetooth,
       );
       if (!result.ok) throw StateError('Printer chop etishni tasdiqlamadi.');
@@ -281,30 +269,13 @@ class _PreparationCuttingJobSheetState
         final message = error is MobileApiException ? error.message : '';
         messenger.showSnackBar(SnackBar(
           content: Text(message.isEmpty
-              ? 'Rulon omborda saqlangan. Etiketkani qayta chop eting.'
+              ? 'Rulon omborda saqlandi, etiketka chop etilmadi.'
               : message),
         ));
       }
     } finally {
       if (_current) setState(() => _printing = false);
     }
-  }
-
-  Widget _recordedRoll(PreparationCuttingRoll roll, bool owner) {
-    final barcode = roll.barcode;
-    return _cuttingRollRow(
-      _job.plan,
-      roll,
-      trailing: !widget.readOnly && owner && barcode != null
-          ? IconButton(
-              tooltip: 'Etiketka chop etish',
-              icon: const Icon(Icons.print_outlined),
-              onPressed: !_busy && !_printing
-                  ? () => _printRoll(reprintBarcode: barcode)
-                  : null,
-            )
-          : null,
-    );
   }
 
   Widget _actionButton(PreparationCuttingAction action,
@@ -421,7 +392,8 @@ class _PreparationCuttingJobSheetState
               const SizedBox(height: 12),
               Text('Amalda ishlab chiqarilgan rulonlar',
                   style: Theme.of(context).textTheme.titleMedium),
-              for (final roll in completion.rolls) _recordedRoll(roll, owner),
+              for (final roll in completion.rolls)
+                _cuttingRollRow(_job.plan, roll, quantityBelowTitle: true),
               Text(
                   'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
               if (completion.note.isNotEmpty) Text(completion.note),
@@ -429,7 +401,7 @@ class _PreparationCuttingJobSheetState
               if (_job.detachedRolls.isNotEmpty) ...[
                 Text('Yechilgan rulonlar', style: theme.textTheme.titleMedium),
                 for (final roll in _job.detachedRolls)
-                  _recordedRoll(roll, owner),
+                  _cuttingRollRow(_job.plan, roll, quantityBelowTitle: true),
                 const SizedBox(height: 8),
               ],
               if (formula == null && widget.readOnly)
@@ -773,7 +745,7 @@ String _variantLabel(PreparationCuttingPlan plan, int index,
 }
 
 Widget _cuttingRollRow(PreparationCuttingPlan plan, PreparationCuttingRoll roll,
-    {Widget? trailing}) {
+    {bool quantityBelowTitle = false}) {
   final metres = '${preparationCuttingNumber(roll.metres)} m';
   final kg = roll.kg;
   final quantity =
@@ -791,8 +763,8 @@ Widget _cuttingRollRow(PreparationCuttingPlan plan, PreparationCuttingRoll roll,
       (_, _, final int variantIndex) => _variantLabel(plan, variantIndex),
       _ => 'Keng rulon',
     }),
-    subtitle: trailing == null ? null : Text(quantity),
-    trailing: trailing ?? Text(quantity),
+    subtitle: quantityBelowTitle ? Text(quantity) : null,
+    trailing: quantityBelowTitle ? null : Text(quantity),
   );
 }
 
