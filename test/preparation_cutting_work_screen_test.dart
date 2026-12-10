@@ -472,11 +472,9 @@ void main() {
       final warehouse =
           find.byKey(const ValueKey('preparation-active-warehouse'));
       final warehousePosition = tester.getCenter(warehouse);
-      final tabBar = find.byType(TabBar);
-      expect(tester.widget<TabBar>(tabBar).isScrollable, isTrue);
-      final tabLabels =
-          tester.getRect(queueTab).expandToInclude(tester.getRect(historyTab));
-      expect(tabLabels.center.dx, closeTo(tester.getCenter(tabBar).dx, 1));
+      final bar = tester.getRect(find.byType(TabBar));
+      expect(tester.getCenter(queueTab).dx, closeTo(bar.left + bar.width / 4, 1));
+      expect(tester.getCenter(historyTab).dx, closeTo(bar.right - bar.width / 4, 1));
       final pages = tester.getRect(find.byType(TabBarView));
       await tester.flingFrom(
         pages.centerRight - const Offset(30, 0),

@@ -99,32 +99,6 @@ class _OrdersModulePage extends StatelessWidget {
   }
 }
 
-class _ProductionOrdersTabBar extends StatelessWidget {
-  const _ProductionOrdersTabBar({
-    required this.controller,
-    required this.labels,
-    required this.onTap,
-    this.isScrollable = false,
-  });
-
-  final TabController controller;
-  final Iterable<String> labels;
-  final ValueChanged<int> onTap;
-  final bool isScrollable;
-
-  @override
-  Widget build(BuildContext context) => Material(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        child: TabBar(
-          controller: controller,
-          onTap: onTap,
-          isScrollable: isScrollable,
-          tabAlignment: isScrollable ? TabAlignment.start : null,
-          tabs: [for (final label in labels) Tab(height: 38, text: label)],
-        ),
-      );
-}
-
 class _AdminModulesBody extends StatelessWidget {
   const _AdminModulesBody({
     this.pageLoading = false,
@@ -298,7 +272,7 @@ class _AdminModulesBody extends StatelessWidget {
     return Column(
       children: [
         if (modules.length > 1)
-          _ProductionOrdersTabBar(
+          ProductionOrdersTabBar(
             controller: tabController,
             onTap: (index) => onSetModule(modules[index]),
             labels: modules.map(_moduleLabel),

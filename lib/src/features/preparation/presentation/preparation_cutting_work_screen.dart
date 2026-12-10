@@ -20,7 +20,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
 import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
-import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
+import '../../admin/presentation/widgets/production_orders_tab_bar.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
 import '../../admin/presentation/widgets/worker_queue_limit_filter.dart';
 import '../../admin/presentation/widgets/worker_queue_list.dart';
@@ -442,14 +442,9 @@ class _PreparationCuttingWorkScreenState
                   ? _dailyBody()
                   : Column(
                       children: [
-                        AdminSurfaceTabBar(
+                        ProductionOrdersTabBar(
                           controller: _tabs!,
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.center,
-                          tabs: const [
-                            Tab(height: 38, text: 'Navbat'),
-                            Tab(height: 38, text: 'Tugallangan'),
-                          ],
+                          labels: const ['Navbat', 'Tugallangan'],
                         ),
                         Expanded(
                           child: TabBarView(

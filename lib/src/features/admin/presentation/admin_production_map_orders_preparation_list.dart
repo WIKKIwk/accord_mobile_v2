@@ -583,7 +583,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     if (controller == null) return list;
     return Column(
       children: [
-        _ProductionOrdersTabBar(
+        ProductionOrdersTabBar(
           controller: controller,
           labels: [
             'Barchasi',
