@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../../app/app_router.dart';
 import '../../../core/navigation/app_root_navigation.dart';
+import '../../../core/session/session.dart';
 import '../../../core/widgets/navigation/role_dock.dart';
 import '../../../core/widgets/navigation/role_navigation_drawer.dart';
+import '../../shared/models/app_models.dart';
+
+String get rawMaterialSplitHomeRoute =>
+    AppSession.instance.profile?.role == UserRole.tayyorlovIshchisi
+        ? AppRoutes.preparationWorkerQueue
+        : AppRoutes.rawMaterialSplit;
 
 class RawMaterialSplitDock extends StatelessWidget {
   const RawMaterialSplitDock({super.key, this.profile = false});
@@ -20,9 +27,9 @@ class RawMaterialSplitDock extends StatelessWidget {
                 icon: Icons.content_cut,
                 selectedIcon: Icons.content_cut,
                 active: !profile,
-                routeName: AppRoutes.rawMaterialSplit,
+                routeName: rawMaterialSplitHomeRoute,
                 onTap: () => AppRootNavigation.replaceRootRoute(
-                    context, AppRoutes.rawMaterialSplit)),
+                    context, rawMaterialSplitHomeRoute)),
             RoleDockDestination(
                 id: 'rawMaterialSplit-profile',
                 label: 'Profil',
@@ -53,18 +60,18 @@ class RawMaterialSplitDrawer extends StatelessWidget {
           headerLabel: 'Rezka',
           onNavigate: (route) =>
               AppRootNavigation.replaceRootRoute(context, route),
-          destinations: const [
+          destinations: [
             RoleNavigationDrawerDestination(
                 label: 'Rezka',
                 icon: Icons.content_cut,
                 selectedIcon: Icons.content_cut,
-                routeName: AppRoutes.rawMaterialSplit),
-            RoleNavigationDrawerDestination(
+                routeName: rawMaterialSplitHomeRoute),
+            const RoleNavigationDrawerDestination(
                 label: 'Rezka tarixi',
                 icon: Icons.history_outlined,
                 selectedIcon: Icons.history_rounded,
                 routeName: AppRoutes.rawMaterialSplitHistory),
-            RoleNavigationDrawerDestination(
+            const RoleNavigationDrawerDestination(
                 label: 'Profil',
                 icon: Icons.person_outline,
                 selectedIcon: Icons.person,

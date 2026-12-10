@@ -60,6 +60,9 @@ Future<Map<String, Object?>?> showPreparationRezkaSetup(
                       if (width == null || width < 1 || width > 4294967295) {
                         return 'Musbat butun en kiriting';
                       }
+                      if (key == 'small' && width > 1600) {
+                        return 'Kichik Rezka limiti 1600 mm';
+                      }
                       final limit = machines
                           .where((machine) => machine.id == selected[key])
                           .firstOrNull

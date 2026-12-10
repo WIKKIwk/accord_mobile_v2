@@ -132,6 +132,22 @@ extension __AdminWorkerSettingsScreenStateAstPart02
     return result ?? false;
   }
 
+  Widget _preparationApparatusField(_WorkerSettingsData data, String workerId) {
+    final assigned = data.preparationApparatusByWorker[workerId];
+    return ListTile(
+      key: ValueKey('worker-apparatus-picker-$workerId'),
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.precision_manufacturing_outlined),
+      title: const Text('Biriktirilgan apparat'),
+      subtitle: Text(assigned?.label ?? 'Biriktirilmagan'),
+      trailing: const Icon(Icons.expand_more_rounded),
+      enabled: !_savingApparatusWorkerIds.contains(workerId),
+      onTap: () => unawaited(
+        _pickPreparationWorkerApparatus(workerId, assigned, data.rezkaConfigured),
+      ),
+    );
+  }
+
   Widget _buildWorkersTab() {
     return ColoredBox(
       color: AppTheme.shellStart(context),
@@ -203,6 +219,11 @@ extension __AdminWorkerSettingsScreenStateAstPart02
                             : null,
                         showDeactivation: !widget.preparation,
                         showApparatusAssignment: !widget.preparation,
+                        preparationApparatus: data != null &&
+                                data.preparationApparatusByWorker
+                                    .containsKey(workers[index].id)
+                            ? _preparationApparatusField(data, workers[index].id)
+                            : null,
                         requireCutApparatus: _rezkaMaster,
                         apparatus: data?.apparatus ?? const <AdminApparatus>[],
                         assignedApparatus: data

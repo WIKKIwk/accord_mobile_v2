@@ -48,6 +48,8 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         editableWorkerIds: team.editableWorkerIds,
         renameableWorkerIds: team.renameableWorkerIds,
         loginWorkerIds: team.loginWorkerIds,
+        preparationApparatusByWorker: team.apparatusByWorker,
+        rezkaConfigured: team.rezkaConfigured,
       );
     }
     if (_rezkaMaster) {
@@ -80,6 +82,56 @@ extension __AdminWorkerSettingsScreenStateAstPart01
             assignment.principalRef.trim(): assignment,
       },
     );
+  }
+
+  Future<void> _pickPreparationWorkerApparatus(
+    String workerId,
+    PreparationWorkerApparatus? assigned,
+    bool rezkaConfigured,
+  ) async {
+    final options = rezkaConfigured
+        ? PreparationWorkerApparatus.values
+        : const [PreparationWorkerApparatus.preparation];
+    final chosen = await showModalBottomSheet<PreparationWorkerApparatus>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => M3PickerSheet<PreparationWorkerApparatus>(
+        title: 'Apparatni tanlash',
+        hintText: 'Apparatni qidirish',
+        items: options,
+        itemTitle: (item) => item.label,
+        itemSubtitle: (item) => item == assigned ? 'Biriktirilgan' : '',
+        matchesQuery: (item, query) =>
+            item.label.toLowerCase().contains(query.trim().toLowerCase()),
+        onSelected: (item) => Navigator.of(context).pop(item),
+      ),
+    );
+    if (chosen == null || chosen == assigned || !mounted ||
+        !_currentPreparationSession ||
+        _savingApparatusWorkerIds.contains(workerId)) {
+      return;
+    }
+    _applyStateChange(() => _savingApparatusWorkerIds.add(workerId));
+    try {
+      await MobileApi.instance.preparationAssignWorkerApparatus(workerId, chosen);
+      if (!mounted || !_currentPreparationSession) return;
+      _applyStateChange(() => _future = _load());
+      showAdminTopNotice(context, context.l10n.adminText('scope.saved'),
+          tone: AdminTopNoticeTone.success);
+    } catch (error) {
+      if (!mounted || !_currentPreparationSession) return;
+      showAdminTopNotice(
+        context,
+        error is MobileApiException ? error.message : 'Apparat saqlanmadi',
+        tone: AdminTopNoticeTone.error,
+      );
+    } finally {
+      if (mounted) {
+        _applyStateChange(() => _savingApparatusWorkerIds.remove(workerId));
+      }
+    }
   }
 
   void _reload() {

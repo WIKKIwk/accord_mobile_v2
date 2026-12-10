@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/app_router.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/print_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -150,7 +149,7 @@ class _RawMaterialSplitHistoryScreenState
     if (navigator.canPop()) {
       navigator.pop();
     } else {
-      navigator.pushReplacementNamed(AppRoutes.rawMaterialSplit);
+      navigator.pushReplacementNamed(rawMaterialSplitHomeRoute);
     }
   }
 

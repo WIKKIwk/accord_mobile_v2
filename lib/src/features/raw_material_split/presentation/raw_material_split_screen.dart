@@ -18,7 +18,9 @@ import 'raw_material_split_print.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class RawMaterialSplitScreen extends StatefulWidget {
-  const RawMaterialSplitScreen({super.key});
+  const RawMaterialSplitScreen({super.key, this.apparatusLabel});
+
+  final String? apparatusLabel;
   @override
   State<RawMaterialSplitScreen> createState() => _RawMaterialSplitScreenState();
 }
@@ -574,7 +576,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
 
   @override
   Widget build(BuildContext context) => AppShell(
-        title: 'Rezka',
+        title: widget.apparatusLabel ?? 'Rezka',
         subtitle: '',
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
@@ -583,7 +585,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         drawer: const RawMaterialSplitDrawer(),
         bottom: const RawMaterialSplitDock(),
         actions: [
-          const WasteOperatorAction(),
+          if (widget.apparatusLabel == null) const WasteOperatorAction(),
           IconButton(
               tooltip: 'Rezka tarixi',
               onPressed: _busy

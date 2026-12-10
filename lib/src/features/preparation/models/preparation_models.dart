@@ -1,5 +1,18 @@
 import 'dart:math';
 
+enum PreparationWorkerApparatus {
+  preparation('Asosiy tayyorlov apparati'),
+  large('Katta Rezka'),
+  small('Kichik Rezka');
+
+  const PreparationWorkerApparatus(this.label);
+
+  final String label;
+
+  static PreparationWorkerApparatus? fromJson(Object? value) =>
+      value == null ? null : values.byName(value as String);
+}
+
 BigInt preparationDecimal(String raw, {bool allowZero = false}) {
   final text = raw.trim().replaceAll(',', '.');
   if (!RegExp(r'^\d+(\.\d{1,6})?$').hasMatch(text)) {

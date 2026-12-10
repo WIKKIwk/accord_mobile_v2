@@ -14,6 +14,7 @@ class _WorkerSettingsCard extends StatelessWidget {
     required this.showNameEdit,
     required this.showDeactivation,
     required this.showApparatusAssignment,
+    this.preparationApparatus,
     required this.requireCutApparatus,
     required this.apparatus,
     required this.assignedApparatus,
@@ -34,6 +35,7 @@ class _WorkerSettingsCard extends StatelessWidget {
   final bool showNameEdit;
   final bool showDeactivation;
   final bool showApparatusAssignment;
+  final Widget? preparationApparatus;
   final bool requireCutApparatus;
   final List<AdminApparatus> apparatus;
   final List<String> assignedApparatus;
@@ -188,6 +190,10 @@ class _WorkerSettingsCard extends StatelessWidget {
                             saving: savingApparatus,
                             onSave: onSaveApparatus,
                           ),
+                        ],
+                        if (preparationApparatus case final field?) ...[
+                          const SizedBox(height: 4),
+                          field,
                         ],
                         if (onOpenProfile != null)
                           Align(

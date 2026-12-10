@@ -10,6 +10,7 @@ import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_s
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/production_sequence_row.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/worker_queue_list.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
+import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,62 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('a worker opens Rezka from their assigned workspace',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await TestModeController.instance.setEnabled(false);
+    final session = AppSession.instance
+      ..token = 'small-rezka-token'
+      ..profile = const SessionProfile(
+        role: UserRole.tayyorlovIshchisi,
+        ref: 'small-rezka-worker',
+        displayName: 'Ishchi',
+        legalName: 'Ishchi',
+        phone: '',
+        avatarUrl: '',
+      );
+    addTearDown(() {
+      session.token = null;
+      session.profile = null;
+    });
+    final paths = <String>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        onGenerateRoute: AppRouter.onGenerateRoute,
+        initialRoute: session.homeRoute,
+        onGenerateInitialRoutes: (name) => [
+          AppRouter.onGenerateRoute(RouteSettings(name: name)),
+        ],
+      ));
+      await tester.pumpAndSettle();
+      final screen = tester.widget<RawMaterialSplitScreen>(
+        find.byType(RawMaterialSplitScreen),
+      );
+      expect(screen.apparatusLabel, 'Kichik Rezka');
+      expect(find.byType(PreparationCuttingWorkScreen), findsNothing);
+      expect(paths, [
+        '/v1/mobile/preparation/worker-apparatus',
+        '/v1/mobile/raw-material-split/snapshot',
+      ]);
+    }, () => MockClient((request) async {
+      final path = request.url.path;
+      paths.add(path);
+      return http.Response(jsonEncode(
+        path.endsWith('/worker-apparatus')
+            ? {'apparatus': 'small'}
+            : {'warehouses': ['Cutting'], 'history': [], 'issues': []},
+      ), 200, headers: {'content-type': 'application/json'});
+    }));
+  });
+
   testWidgets(
       'worker saves each roll with a Bluetooth printer and prints the saved label',
       (tester) async {

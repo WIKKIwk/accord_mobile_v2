@@ -139,6 +139,8 @@ class _WorkerSettingsData {
     this.editableWorkerIds = const {},
     this.renameableWorkerIds = const {},
     this.loginWorkerIds = const {},
+    this.preparationApparatusByWorker = const {},
+    this.rezkaConfigured = false,
   });
 
   final List<AdminWorker> workers;
@@ -147,6 +149,8 @@ class _WorkerSettingsData {
   final Set<String> editableWorkerIds;
   final Set<String> renameableWorkerIds;
   final Set<String> loginWorkerIds;
+  final Map<String, PreparationWorkerApparatus?> preparationApparatusByWorker;
+  final bool rezkaConfigured;
 }
 
 class AdminWorkerSettingsScreen extends StatefulWidget {

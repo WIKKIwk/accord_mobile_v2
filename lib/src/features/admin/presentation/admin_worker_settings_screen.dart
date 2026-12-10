@@ -8,7 +8,7 @@ import '../../../core/session/session_read_scope.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
 import '../../preparation/models/preparation_models.dart'
-    show newPreparationRequestId;
+    show PreparationWorkerApparatus, newPreparationRequestId;
 import '../../preparation/presentation/preparation_navigation.dart';
 
 import '../../../core/api/mobile_api.dart';

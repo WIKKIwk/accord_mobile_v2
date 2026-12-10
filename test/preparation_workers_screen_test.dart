@@ -41,6 +41,7 @@ void main() {
       AppSession.instance.profile = null;
     });
     Map<String, Object?>? submitted;
+    String? apparatus;
     var workerPhone = '';
     String? workerCode;
     String? copiedCode;
@@ -108,6 +109,18 @@ void main() {
 
       await tester.tap(find.text('Tayyorlov ishchisi'));
       await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('worker-apparatus-picker-new-worker')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Asosiy tayyorlov apparati'), findsOneWidget);
+      expect(find.text('Katta Rezka'), findsOneWidget);
+      await tester.tap(find.text('Kichik Rezka'));
+      await tester.pumpAndSettle();
+      expect(apparatus, 'small');
+      expect(find.text('Kichik Rezka'), findsOneWidget);
+      dismissAdminTopNotice();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Profilni ochish'));
       await tester.pumpAndSettle();
       expect(find.byType(AdminWorkerDetailScreen), findsOneWidget);
@@ -171,6 +184,12 @@ void main() {
                 data = {
                   'settings': {'worker_required': true}
                 };
+              } else if (path.endsWith('/workers/new-worker/apparatus')) {
+                expect(request.method, 'PATCH');
+                final patch = jsonDecode(request.body) as Map;
+                expect(patch.keys, ['apparatus']);
+                apparatus = patch['apparatus'] as String;
+                data = {'apparatus': apparatus};
               } else if (path ==
                   '/v1/mobile/preparation/workers/new-worker/login') {
                 if (request.method == 'PATCH') {
@@ -214,6 +233,10 @@ void main() {
                     'renameable_worker_ids': [
                       if (submitted != null) 'new-worker'
                     ],
+                    'apparatus_by_worker': {
+                      if (submitted != null) 'new-worker': apparatus
+                    },
+                    'rezka_configured': true,
                   };
                 }
               }

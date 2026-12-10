@@ -11,6 +11,7 @@ bool _AppRouter_canOpenRoute_resplit2AstPart(String? routeName) {
         routeName == AppRoutes.profile ||
         routeName == AppRoutes.preparationWorkerQueue ||
         routeName == AppRoutes.preparationWorkerDaily ||
+        routeName == AppRoutes.rawMaterialSplitHistory ||
         routeName == AppRoutes.workerDailyWaste ||
         routeName == AppRoutes.pinSetupEntry ||
         routeName == AppRoutes.pinSetupConfirm;

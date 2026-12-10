@@ -659,7 +659,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       return AppRouter._buildRoute(
           settings, const AdminWorkerSettingsScreen.preparation());
     case AppRoutes.preparationWorkerQueue:
-      return AppRouter._buildRoute(settings, const PreparationCuttingWorkScreen());
+      return AppRouter._buildRoute(settings, const PreparationWorkerWorkspace());
     case AppRoutes.preparationWorkerDaily:
       return AppRouter._buildRoute(settings, const PreparationCuttingWorkScreen(daily: true));
     case AppRoutes.preparationTransfers:

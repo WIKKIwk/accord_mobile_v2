@@ -128,8 +128,11 @@ extension MobileApiPreparation on MobileApi {
         Set<String> editableWorkerIds,
         Set<String> renameableWorkerIds,
         Set<String> loginWorkerIds,
+        Map<String, PreparationWorkerApparatus?> apparatusByWorker,
+        bool rezkaConfigured,
       })> preparationWorkers() async {
     final data = await _preparationSettingsRequest('workers');
+    final assignments = data['apparatus_by_worker'] as Map<String, dynamic>?;
     return (
       workers: (data['workers'] as List)
           .map((row) => AdminWorker.fromJson(row as Map<String, dynamic>))
@@ -143,7 +146,32 @@ extension MobileApiPreparation on MobileApi {
       renameableWorkerIds: (data['renameable_worker_ids'] as List? ?? const [])
           .whereType<String>()
           .toSet(),
+      apparatusByWorker: {
+        for (final entry in (assignments ?? const <String, dynamic>{}).entries)
+          entry.key: PreparationWorkerApparatus.fromJson(entry.value),
+      },
+      rezkaConfigured: data['rezka_configured'] == true,
     );
+  }
+
+  Future<void> preparationAssignWorkerApparatus(
+    String workerId,
+    PreparationWorkerApparatus apparatus,
+  ) async {
+    final response = await _preparationSettingsRequest(
+      'workers/${Uri.encodeComponent(workerId)}/apparatus',
+      method: 'PATCH',
+      settings: {'apparatus': apparatus.name},
+    );
+    if (response['apparatus'] != apparatus.name) {
+      throw const FormatException('Apparat biriktirilgani tasdiqlanmadi');
+    }
+  }
+
+  Future<PreparationWorkerApparatus?> preparationWorkerApparatus() async {
+    final response =
+        await _preparationSettingsRequest('worker-apparatus', worker: true);
+    return PreparationWorkerApparatus.fromJson(response['apparatus']);
   }
 
   Future<({String name, String level, String phone, bool enabled, String? code})>

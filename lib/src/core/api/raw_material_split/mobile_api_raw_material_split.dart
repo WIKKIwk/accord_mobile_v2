@@ -6,9 +6,11 @@ bool _rawSplitIssueSending = false;
 extension MobileApiRawMaterialSplit on MobileApi {
   String rawSplitScope() {
     final profile = AppSession.instance.profile;
-    if (profile?.role != UserRole.homashyoRezkachi ||
-        profile!.ref.isEmpty ||
-        !profile.hasCapability('raw_material.split')) {
+    if (profile == null ||
+        profile.ref.isEmpty ||
+        (profile.role != UserRole.tayyorlovIshchisi &&
+            (profile.role != UserRole.homashyoRezkachi ||
+                !profile.hasCapability('raw_material.split')))) {
       throw StateError('Homashyo rezkachisi huquqi kerak');
     }
     return 'raw-material-split.pending.v1:${MobileApi.baseUrl}:${profile.ref}';
