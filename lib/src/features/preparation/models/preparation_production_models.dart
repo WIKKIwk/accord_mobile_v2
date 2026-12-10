@@ -1,4 +1,5 @@
 import '../../../core/models/preparation_output_note.dart';
+import 'preparation_cutting_work.dart';
 
 export '../../../core/models/preparation_output_note.dart';
 
@@ -84,9 +85,34 @@ class PreparationProductionOrder extends PreparationProductionRow {
   String get journalKey => id;
 }
 
+class PreparationJournalCut {
+  PreparationJournalCut.fromJson(Map<String, dynamic> json)
+      : jobId = _count(json, 'job_id'),
+        order = PreparationCuttingOrder.fromJson(_object(json, 'allocation')),
+        parents = _items(json, 'parents', PreparationJournalCutRoll.fromJson),
+        outputs = _items(json, 'outputs', PreparationJournalCutRoll.fromJson);
+
+  final int jobId;
+  final PreparationCuttingOrder order;
+  final List<PreparationJournalCutRoll> parents, outputs;
+}
+
+class PreparationJournalCutRoll {
+  PreparationJournalCutRoll.fromJson(Map<String, dynamic> json)
+      : barcode = _identity(json, 'barcode'),
+        width = _amount(json, 'width_mm'),
+        metres = _amount(json, 'metres'),
+        kg = json['kg'] == null ? null : _amount(json, 'kg'),
+        parentBarcode = json['parent_barcode'] as String?;
+
+  final String barcode, width, metres;
+  final String? kg, parentBarcode;
+}
+
 class PreparationProductionBatch extends PreparationProductionRow {
   PreparationProductionBatch.fromJson(Map<String, dynamic> json)
-      : id = _identity(json, 'batch_id'),
+      : cutting = json['cutting'] == null ? null : PreparationJournalCut.fromJson(_object(json, 'cutting')),
+        id = _identity(json, 'batch_id'),
         batchCode = _text(json, 'batch_code'),
         orderId = _text(json, 'order_id'),
         orderCode = _text(json, 'order_code'),
@@ -103,6 +129,7 @@ class PreparationProductionBatch extends PreparationProductionRow {
         lengthM = _amount(json, 'total_length_m'),
         formula = _recipe(json),
         note = PreparationOutputNote.fromJson(json['batch_note']);
+  final PreparationJournalCut? cutting;
   final String id,
       batchCode,
       orderId,

@@ -11,6 +11,8 @@ import '../../gscale/gscale_mobile_app.dart';
 import '../../shared/presentation/scanned_preparation_roll_notes.dart';
 import '../models/raw_material_split_models.dart';
 import '../models/raw_material_split_width_plan.dart';
+import '../../preparation/presentation/widgets/preparation_cutting_order_picker.dart';
+import '../../../core/formatters/quantity_formatters.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_print.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -22,12 +24,13 @@ class RawMaterialSplitScreen extends StatefulWidget {
 }
 
 class _OutputDraft {
+  String? orderId;
   final gross = TextEditingController();
   final bobina = TextEditingController();
   final width = TextEditingController();
   final length = TextEditingController();
   bool get isEmpty =>
-      [width, gross, bobina, length].every((c) => c.text.trim().isEmpty);
+      orderId == null && [width, gross, bobina, length].every((c) => c.text.trim().isEmpty);
   BigInt get net {
     final value = rawSplitQuantity(gross.text) -
         rawSplitQuantity(bobina.text, allowZero: true);
@@ -189,7 +192,11 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         throw const FormatException('Chiqish eni asl rulondan katta');
       }
       sum += kg;
+      if (source.cuttingOrders.isNotEmpty && o.orderId == null) {
+        throw const FormatException('Har bir rulon uchun buyurtma yoki omborni tanlang');
+      }
       outputs.add({
+        if (o.orderId?.isNotEmpty == true) 'order_id': o.orderId!,
         'kg': rawSplitDecimal(kg),
         'width_mm': rawSplitDecimal(width),
         'gross_kg': rawSplitDecimal(rawSplitQuantity(o.gross.text)),
@@ -400,8 +407,22 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     }
   }
 
-  RawSplitWidthPlan get _widthPlan => RawSplitWidthPlan(
-      _source!.widthMm, _outputs.map((o) => o.width.text).toList());
+  RawSplitWidthPlan get _widthPlan {
+    final source = _source!;
+    final widthsByOrder = {
+      for (final order in source.cuttingOrders)
+        order.id: rawSplitQuantity(formatRawQuantity(order.width)),
+    };
+    return RawSplitWidthPlan(
+      source.widthMm,
+      _outputs.map((output) => output.width.text).toList(),
+      plannedWidths: widthsByOrder.values.toList(),
+      orderedWidths: {
+        for (final (index, output) in _outputs.indexed)
+          if (widthsByOrder[output.orderId] case final width?) index: width,
+      },
+    );
+  }
 
   void _confirmWidth() {
     if (_locked || _source == null) return;
@@ -410,7 +431,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       _error = null;
       final plan = _widthPlan;
       // Never discard entered weights or widths when another row is edited.
-      if (plan.valid && plan.remaining < rawSplitMinimumWidth) {
+      if (plan.valid && !plan.canFitRoll) {
         final empty = _outputs.where((o) => o.isEmpty).toList();
         for (final output in empty) {
           if (_outputs.length <= 1) break;
@@ -450,6 +471,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   Widget _widthSummary() {
     final plan = _widthPlan;
     final remaining = plan.remaining;
+    if (_source!.cuttingOrders.isNotEmpty) {
+      return Text('Asl rulon eni: ${rawSplitDisplay(_source!.widthMm)} mm');
+    }
     final text = !plan.valid ||
             _outputs.every((o) => o.width.text.trim().isEmpty)
         ? 'Ko‘pi bilan ${plan.maxRolls} ta rulon · eng kam eni 355 mm'
@@ -466,6 +490,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     final plan = _widthPlan;
     if (!plan.valid || !plan.complete) return null;
     final remaining = plan.remaining;
+    if (remaining < rawSplitMinimumWidth && plan.canFitRoll) {
+      return 'Qolgan ${rawSplitDisplay(rawSplitDecimal(remaining))} mm dan buyurtma uchun rulon bichish mumkin';
+    }
     return remaining >= rawSplitMinimumWidth
         ? 'Yana rulon kerak: ${rawSplitDisplay(rawSplitDecimal(remaining))} mm'
         : 'Atxotga ketadi: ${rawSplitDisplay(rawSplitDecimal(remaining))} mm';
@@ -627,6 +654,21 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                         icon: const Icon(Icons.close))
                   ]),
                   const SizedBox(height: 8),
+                  if (_source!.cuttingOrders.isNotEmpty) ...[
+                    PreparationCuttingOrderPicker(
+                      key: ObjectKey(_outputs[i]),
+                      orders: _source!.cuttingOrders,
+                      value: _outputs[i].orderId,
+                      unassignedLabel: 'Ombor uchun',
+                      onChanged: _locked ? null : (id) => setState(() {
+                        _outputs[i].orderId = id;
+                        final order = _source!.cuttingOrders.where((o) => o.id == id).firstOrNull;
+                        if (order != null) _outputs[i].width.text = formatRawQuantity(order.width);
+                        _issueSaved = false;
+                      }),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   Row(children: [
                     Expanded(
                         child: _number(_outputs[i].width, 'Eni (mm)',

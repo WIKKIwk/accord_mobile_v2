@@ -506,6 +506,19 @@ void main() {
     expect(pending.validateForSave, throwsFormatException);
     expect(RawSplitWidthPlan('354.999999', ['']).maxRolls, 0);
   });
+  test('a narrow planned width can be cut only for its selected order', () {
+    final narrow = rawSplitQuantity('300');
+    final first = RawSplitWidthPlan('700', ['400'], plannedWidths: [narrow]);
+    expect(first.canAdd, isTrue);
+    RawSplitWidthPlan('700', ['400', '300'],
+        plannedWidths: [narrow], orderedWidths: {1: narrow}).validateForSave();
+    for (final widths in [['400', '299'], ['400', '300']]) {
+      final ordered = widths.last == '299' ? {1: narrow} : <int, BigInt>{};
+      expect(RawSplitWidthPlan('700', widths,
+          plannedWidths: [narrow], orderedWidths: ordered).validateForSave,
+          throwsFormatException);
+    }
+  });
   testWidgets(
       'field-sized plus adds only fitting rolls and preserves entered data',
       (tester) async {

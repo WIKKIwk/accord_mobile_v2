@@ -33,6 +33,7 @@ import '../models/preparation_models.dart';
 import 'material_paddon_details_sheet.dart';
 import 'material_paddon_receipt_dialog.dart';
 import 'preparation_navigation.dart';
+import 'widgets/preparation_journal_cut_card.dart';
 import 'preparation_production_paddon_picker.dart';
 
 part 'preparation_production_notes.dart';
@@ -944,13 +945,16 @@ class _ProductionOrderState extends _JournalState<
                         '${order.rollCount} ta rulon • ${preparationDisplay(order.netKg)} kg • ${preparationDisplay(order.lengthM)} m',
                   ),
                 for (final (index, batch) in items.indexed)
-                  _productionBatchRow(
-                    context,
-                    batch,
-                    M3SegmentedListGeometry.standaloneListSlotForIndex(
-                        index + (_order == null ? 0 : 1),
-                        items.length + (_order == null ? 0 : 1)),
-                  ),
+                  if (batch.cutting case final cut?)
+                    PreparationJournalCutCard(cut: cut)
+                  else
+                    _productionBatchRow(
+                      context,
+                      batch,
+                      M3SegmentedListGeometry.standaloneListSlotForIndex(
+                          index + (_order == null ? 0 : 1),
+                          items.length + (_order == null ? 0 : 1)),
+                    ),
               ]),
             ]),
       );

@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../../preparation/models/preparation_cutting_work.dart';
+
 final _scale = BigInt.from(1000000);
 final _maximum = BigInt.parse('999999999999999999');
 
@@ -54,6 +56,10 @@ String _required(Map<String, dynamic> json, String key) {
 class RawSplitRoll {
   RawSplitRoll.fromJson(Map<String, dynamic> json)
       : stockId = _required(json, 'stock_id'),
+        cuttingOrders = [
+          for (final order in json['cutting_orders'] as List? ?? const [])
+            PreparationCuttingOrder.fromJson(order as Map<String, dynamic>),
+        ],
         revision = json['revision'] as String?,
         barcode = _required(json, 'barcode'),
         warehouse = _required(json, 'warehouse'),
@@ -79,6 +85,7 @@ class RawSplitRoll {
       throw const FormatException('Brutto, babina va netto hisobi noto‘g‘ri');
     }
   }
+  final List<PreparationCuttingOrder> cuttingOrders;
   final String? revision;
   final String? grossKg, bobinaKg, lengthM;
   String get labelName {

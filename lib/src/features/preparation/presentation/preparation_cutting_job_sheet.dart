@@ -21,6 +21,7 @@ import '../../admin/presentation/progress_printer_picker.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
+import 'widgets/preparation_cutting_order_picker.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 
 String cuttingJobTitle(PreparationCuttingJob job) =>
@@ -781,6 +782,8 @@ Widget _cuttingRollRow(PreparationCuttingPlan plan, PreparationCuttingRoll roll,
     dense: true,
     contentPadding: EdgeInsets.zero,
     title: Text(switch ((roll.width, roll.orderId, roll.variantIndex)) {
+      (final double width, final String id, _) =>
+        '${plan.orders.firstWhere((order) => order.id == id).label} · ${preparationCuttingNumber(width)} mm',
       (final double width, _, _) =>
         'Keng rulon · ${preparationCuttingNumber(width)} mm',
       (_, final String orderId, _) =>
@@ -825,6 +828,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   final _note = TextEditingController();
   late final _roll =
       _CuttingRollInput(widget.job.plan.width, widget.job.plan.parentMetres);
+  PreparationCuttingOrder? _destination;
   bool _includeFinalRoll = false;
   String? _error;
 
@@ -864,6 +868,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
       'rolls': [
         if (_showRoll)
           {
+            if (_destination case final order?) 'order_id': order.id,
             'width_mm': _decimal(_roll.width.text)!,
             'metres': _decimal(_roll.metres.text)!,
             'kg': _decimal(_roll.kg.text)!,
@@ -897,14 +902,26 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         const SizedBox(height: 12),
         Text('${widget.job.plan.material} · ${widget.job.plan.micron} µm'),
         const SizedBox(height: 8),
+        PreparationCuttingOrderPicker(
+          orders: widget.job.plan.orders,
+          value: _destination?.id ?? '',
+          unassignedLabel: 'Keng rulon',
+          onChanged: (id) => setState(() {
+            _destination = widget.job.plan.orders.where((o) => o.id == id).firstOrNull;
+            _roll.width.text = _CuttingRollInput._format(_destination?.width ?? widget.job.plan.width);
+            _roll.metres.clear();
+          }),
+        ),
+        const SizedBox(height: 8),
         TextFormField(
           controller: _roll.width,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [_quantityInput],
-          decoration: const InputDecoration(
-              labelText: 'Keng rulon eni', suffixText: 'mm'),
+          decoration: InputDecoration(
+              labelText: _destination == null ? 'Keng rulon eni' : 'Bichilgan rulon eni', suffixText: 'mm'),
           validator: (value) {
             final width = _decimal(value);
+            if (_destination != null && width != _destination!.width) return 'Eni buyurtmaga mos kelmadi';
             return width != null && width.isFinite && width > 0
                 ? null
                 : 'Musbat en kiriting';

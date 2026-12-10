@@ -231,6 +231,34 @@ void main() {
     expect(AppRouter.canOpenRoute(AppRoutes.preparationProduction), isFalse);
   });
 
+  testWidgets('order detail separates the planned lanes, shared parent and measured child', (tester) async {
+    await _withApp(tester, () async {
+      await tester.pumpWidget(_app(const PreparationProductionOrderScreen(orderId: 'zakaz-0317')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bichim #3'), findsOneWidget);
+      expect(find.textContaining('2 ta rulon · 400 mm · har biri 600 m'), findsOneWidget);
+      expect(find.text('Keng rulon · 900 mm × 600 m'), findsOneWidget);
+      expect(find.text('Bichilgan rulon · 400 mm × 550 m'), findsOneWidget);
+      expect(find.textContaining('Asl rulon: PARENT'), findsOneWidget);
+    }, (request) => _json({
+      'order': _order(),
+      'has_more': false,
+      'batches': [
+        {
+          ..._batch(),
+          'cutting': {
+            'job_id': 3,
+            'allocation': {'order_id': 'zakaz-0317', 'code': '0317', 'title': 'Choy',
+              'lanes': 2, 'width_mm': 400, 'metres': 1200},
+            'parents': [{'barcode': 'PARENT', 'width_mm': 900, 'metres': 600}],
+            'outputs': [{'barcode': 'CHILD', 'parent_barcode': 'PARENT', 'width_mm': 400,
+              'metres': 550, 'kg': 23}],
+          }
+        }
+      ]
+    }));
+  });
+
   testWidgets('warehouse FAB stays in place while switching the Paddonlar tab',
       (tester) async {
     AppSession.instance.profile = _profile(

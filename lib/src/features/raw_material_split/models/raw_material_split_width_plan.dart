@@ -5,7 +5,9 @@ final rawSplitMinimumWidth = BigInt.from(355000000);
 /// Exact millimetres for one side-by-side cutting plan. Historical results are
 /// deliberately not validated here: older rolls may have narrower widths.
 class RawSplitWidthPlan {
-  RawSplitWidthPlan(String sourceWidth, List<String> inputs)
+  RawSplitWidthPlan(String sourceWidth, List<String> inputs,
+      {this.plannedWidths = const [],
+      Map<int, BigInt> orderedWidths = const {}})
       : source = rawSplitQuantity(sourceWidth),
         widths = [],
         errors = [] {
@@ -15,7 +17,10 @@ class RawSplitWidthPlan {
       if (input.trim().isNotEmpty) {
         try {
           width = rawSplitQuantity(input);
-          if (width < rawSplitMinimumWidth) {
+          final ordered = orderedWidths[widths.length];
+          if (ordered != null && ordered != width) {
+            error = 'Rulon eni tanlangan buyurtmaga mos emas';
+          } else if (ordered == null && width < rawSplitMinimumWidth) {
             error = 'Eni kamida 355 mm bo‘lsin';
           }
         } on FormatException {
@@ -37,13 +42,16 @@ class RawSplitWidthPlan {
   }
 
   final BigInt source;
+  final List<BigInt> plannedWidths;
+  bool get canFitRoll =>
+      remaining >= rawSplitMinimumWidth ||
+      plannedWidths.any((width) => width <= remaining);
   final List<BigInt?> widths;
   final List<String?> errors;
   late final BigInt remaining;
   bool get valid => errors.every((e) => e == null);
   bool get complete => valid && widths.isNotEmpty && !widths.contains(null);
-  bool get canAdd =>
-      complete && remaining >= rawSplitMinimumWidth && widths.length < 100;
+  bool get canAdd => complete && canFitRoll && widths.length < 100;
   int get maxRolls {
     final count = source ~/ rawSplitMinimumWidth;
     return count > BigInt.from(100) ? 100 : count.toInt();

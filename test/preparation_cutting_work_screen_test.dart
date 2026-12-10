@@ -489,6 +489,10 @@ void main() {
         expect(find.text('Avval yechilgan rulonlar'), findsOneWidget);
         expect(rollWidth, findsNothing);
         await press('Yakuniy rulon bor');
+        await press('Keng rulon');
+        await press('056 · Ikkinchi buyurtma · 490 mm');
+        expect(tester.widget<TextFormField>(
+            find.widgetWithText(TextFormField, 'Bichilgan rulon eni')).controller!.text, '490');
         await tester.enterText(rollMetres, '9150');
         await tester.enterText(rollKg, '90.5kg');
         await tester.enterText(
@@ -530,7 +534,7 @@ void main() {
       expect(commands[2], commands[3]);
       expect(commands[2].containsKey('remainder_m'), isFalse);
       expect(commands.last['rolls'], [
-        {'width_mm': 2500, 'metres': 9150, 'kg': 90.5}
+        {'order_id': 'zakaz-56', 'width_mm': 490, 'metres': 9150, 'kg': 90.5}
       ]);
       expect(commands.last['remainder_m'], 0);
       expect(commands.last['warehouse_id'], 'warehouse-b');
