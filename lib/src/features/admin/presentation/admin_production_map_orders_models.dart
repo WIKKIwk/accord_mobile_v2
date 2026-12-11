@@ -423,7 +423,7 @@ Color? _orderCardBackgroundColor(
     _OrderCardTone.inProgress => productionSequenceInProgressAccent,
     _OrderCardTone.waitingNextStage => const Color(0xFF1565C0),
     _OrderCardTone.paused => productionSequencePausedAccent,
-    _OrderCardTone.frozen => const Color(0xFFC62828),
+    _OrderCardTone.frozen => productionSequenceFrozenAccent,
     _OrderCardTone.issue => const Color(0xFFC62828),
     _OrderCardTone.completed => const Color(0xFF2E7D32),
     _OrderCardTone.neutral => Colors.transparent,

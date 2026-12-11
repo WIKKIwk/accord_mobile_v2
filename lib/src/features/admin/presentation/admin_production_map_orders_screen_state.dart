@@ -2730,14 +2730,9 @@ class _AdminProductionMapOrdersScreenState
             .then<OrderDocumentNumber?>((number) => number,
                 onError: (Object _) => null)
         : null;
-    final action = await showModalBottomSheet<_OrderLongPressAction>(
+    final action = await showProductionSequenceActions<_OrderLongPressAction>(
       context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-            child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+      actions: (context) => [
             if (!_salesManager) ...[
             if (reopenApparatus != null)
               _PrintPreflightReopenTile(
@@ -2874,9 +2869,7 @@ class _AdminProductionMapOrdersScreenState
                   );
                 },
               ),
-          ],
-        )),
-      ),
+      ],
     );
     if (!mounted || action == null) return;
     if (action == _OrderLongPressAction.editDocumentNumber &&

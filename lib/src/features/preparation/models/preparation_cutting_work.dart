@@ -5,6 +5,11 @@ typedef PreparationWorkMap = ({
   String version
 });
 
+PreparationCuttingJob? preparationCuttingQueueHead(
+        List<PreparationCuttingJob> jobs) =>
+    jobs.where((job) => job.occupiesMachine).firstOrNull ??
+    jobs.where((job) => job.canReorder).firstOrNull;
+
 class PreparationCuttingWarehouse {
   const PreparationCuttingWarehouse({required this.id, required this.name});
 
@@ -22,6 +27,8 @@ class PreparationCuttingJob {
       : id = json['id'] as int,
         revision = json['revision'] as int,
         status = json['status'] as String,
+        controlState = json['control_state'] as String? ?? 'active',
+        controlNote = json['control_note'] as String? ?? '',
         workerId = json['worker_id'] as String?,
         submittedAt = _readDate(json['submitted_at'])!,
         startedAt = _readDate(json['started_at']),
@@ -36,7 +43,7 @@ class PreparationCuttingJob {
                 _object(json['completion']));
 
   final int id, revision;
-  final String status;
+  final String status, controlState, controlNote;
   final String? workerId;
   final DateTime submittedAt;
   final DateTime? startedAt, completedAt;
@@ -46,8 +53,17 @@ class PreparationCuttingJob {
   final PreparationCuttingPlan plan;
   final PreparationCuttingCompletion? completion;
 
-  bool get canReorder => status == 'pending' && plan.formula != null;
-  bool get canEdit => status == 'pending';
+  bool get canReorder =>
+      controlState == 'active' &&
+      (status == 'pending' || status == 'paused') &&
+      plan.formula != null;
+  bool get canEdit => status == 'pending' && controlState == 'active';
+  bool get releaseRequested =>
+      controlState == 'freeze_requested' ||
+      controlState == 'early_close_requested';
+  bool get blocksSequence => status == 'in_progress' || releaseRequested;
+  bool get occupiesMachine =>
+      status == 'in_progress' || (status == 'paused' && rollDetached != true);
 }
 
 class PreparationCuttingPlan {
@@ -64,7 +80,8 @@ class PreparationCuttingPlan {
             : PreparationCuttingFormula.fromJson(
                 _object(json['preparation_formula'])),
         rezkaLaneOrder = [
-          for (final lane in (json['guided_roll'] as Map?)?['lanes'] as List? ?? const [])
+          for (final lane
+              in (json['guided_roll'] as Map?)?['lanes'] as List? ?? const [])
             lane['order_id'] as String,
         ],
         orders = _objects(json['orders'])

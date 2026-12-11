@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' show sha256;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -28,13 +29,20 @@ String cuttingJobTitle(PreparationCuttingJob job) =>
     '${job.plan.material} · ${job.plan.micron} µm · ${preparationCuttingNumber(job.plan.width)} mm';
 
 String preparationCuttingStatus(PreparationCuttingJob job) =>
-    switch (job.status) {
-      'pending' when job.plan.formula == null => 'Formula kerak',
-      'in_progress' => 'Ishda',
-      'paused' when job.rollDetached == true => 'Rulon yechilgan',
-      'paused' => 'Pauzada',
-      'completed' => 'Yopilgan',
-      _ => 'Navbatda',
+    switch (job.controlState) {
+      'frozen' => 'Muzlatilgan',
+      'freeze_requested' => 'Muzlatish so‘ralgan',
+      'early_close_requested' => 'Erta yopish so‘ralgan',
+      'early_closed' => 'Muammo bilan erta yopilgan',
+      'cancelled' => 'Bekor qilingan',
+      _ => switch (job.status) {
+          'pending' when job.plan.formula == null => 'Formula kerak',
+          'in_progress' => 'Ishda',
+          'paused' when job.rollDetached == true => 'Rulon yechilgan',
+          'paused' => 'Pauzada',
+          'completed' => 'Yopilgan',
+          _ => 'Navbatda',
+        },
     };
 
 String cuttingWorkError(Object error) => error is MobileApiException
@@ -74,7 +82,9 @@ enum PreparationCuttingAction {
     final profile = session.profile;
     if (!session.isLoggedIn ||
         profile?.role != UserRole.tayyorlovIshchisi ||
-        job.completion != null) {
+        job.completion != null ||
+        (job.controlState != 'active' &&
+            !(job.releaseRequested && this == detachRoll))) {
       return false;
     }
     final hasFormula = job.plan.formula != null;
@@ -87,9 +97,9 @@ enum PreparationCuttingAction {
           isQueueHead &&
           hasFormula,
       pause => running,
-      resume => paused && hasFormula,
+      resume => paused && isQueueHead && hasFormula,
       detachRoll =>
-        (running || paused) && hasFormula && job.rollDetached == false,
+        (running || paused) && hasFormula && job.rollDetached != true,
       remainder || complete => running || paused,
     };
   }
@@ -101,7 +111,7 @@ List<PreparationCuttingAction> preparationCuttingMenuActions(
   return [
     if (PreparationCuttingAction.pause.isAllowed(job))
       PreparationCuttingAction.pause,
-    if (job.status == 'paused' &&
+    if ((job.status == 'paused' || job.releaseRequested) &&
         PreparationCuttingAction.detachRoll.isAllowed(job))
       PreparationCuttingAction.detachRoll,
     if (PreparationCuttingAction.remainder.isAllowed(job))
@@ -120,10 +130,12 @@ class PreparationCuttingJobSheet extends StatefulWidget {
     this.editLabel = 'Tahrirlash',
     this.initialAction,
     this.warehouse,
+    this.queue,
   });
 
   final PreparationCuttingJob job;
   final bool canStart;
+  final ValueListenable<List<PreparationCuttingJob>>? queue;
   final Future<void> Function() onChanged;
   final bool readOnly;
   final VoidCallback? onEdit;
@@ -147,15 +159,41 @@ class _PreparationCuttingJobSheetState
   ({Map<String, Object?> command, BluetoothPrinterProfile? printer})? _pending;
 
   bool get _current => mounted && _scope == currentSessionReadScope();
+  bool get _queueHead => widget.queue == null
+      ? widget.canStart
+      : preparationCuttingQueueHead(widget.queue!.value)?.id == _job.id;
   bool get _actionsBlocked => _busy || _stale || _pending != null || _printing;
 
   @override
   void initState() {
     super.initState();
+    widget.queue?.addListener(_queueChanged);
     if (widget.initialAction case final action?) {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => unawaited(_run(action)));
     }
+  }
+
+  @override
+  void dispose() {
+    widget.queue?.removeListener(_queueChanged);
+    super.dispose();
+  }
+
+  void _queueChanged() {
+    if (!_current || _busy || _pending != null) return;
+    final row =
+        widget.queue?.value.where((row) => row.id == _job.id).firstOrNull;
+    setState(() {
+      if (row == null && _job.completion == null) {
+        _stale = true;
+        _error = 'Bichim holati o‘zgardi. Navbatni qayta oching.';
+      } else if (row != null && row.revision > _job.revision) {
+        _job = row;
+        _stale = false;
+        _error = null;
+      }
+    });
   }
 
   Future<Map<String, Object?>?> _buildCommand(
@@ -199,8 +237,7 @@ class _PreparationCuttingJobSheetState
     final pending = _pending;
     if (action == null && pending == null) return;
     if (action != null && pending != null) return;
-    if (action != null &&
-        !action.isAllowed(_job, isQueueHead: widget.canStart)) {
+    if (action != null && !action.isAllowed(_job, isQueueHead: _queueHead)) {
       return;
     }
     setState(() {
@@ -315,15 +352,17 @@ class _PreparationCuttingJobSheetState
           final completion = _job.completion;
           final formula = plan.formula;
           final owner = _job.workerId == AppSession.instance.profile?.ref;
-          final firstAction = switch (_job.status) {
-            'pending' => PreparationCuttingAction.start,
-            'in_progress' => PreparationCuttingAction.detachRoll,
-            'paused' => PreparationCuttingAction.resume,
-            _ => null,
-          };
+          final firstAction = _job.releaseRequested
+              ? PreparationCuttingAction.detachRoll
+              : switch (_job.status) {
+                  'pending' => PreparationCuttingAction.start,
+                  'in_progress' => PreparationCuttingAction.detachRoll,
+                  'paused' => PreparationCuttingAction.resume,
+                  _ => null,
+                };
           final canUseFirst = firstAction?.isAllowed(
                 _job,
-                isQueueHead: widget.canStart,
+                isQueueHead: _queueHead,
               ) ==
               true;
           final canFinish = PreparationCuttingAction.complete.isAllowed(_job);
@@ -332,6 +371,12 @@ class _PreparationCuttingJobSheetState
               (canUseFirst || canFinish || _error != null);
           final gap = SizedBox(height: widget.readOnly ? 8 : 4);
           final children = <Widget>[
+            if (!widget.readOnly && _job.controlNote.isNotEmpty)
+              ListTile(
+                title: Text(preparationCuttingStatus(_job)),
+                subtitle:
+                    _job.controlNote.isEmpty ? null : Text(_job.controlNote),
+              ),
             if (widget.readOnly) ...[
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -409,7 +454,7 @@ class _PreparationCuttingJobSheetState
               else if (formula != null &&
                   !widget.readOnly &&
                   _job.status == 'pending' &&
-                  !widget.canStart)
+                  !_queueHead)
                 const Text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
               if (_job.reportedRemainder > 0)
                 Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
@@ -878,8 +923,10 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
           value: _destination?.id ?? '',
           unassignedLabel: 'Keng rulon',
           onChanged: (id) => setState(() {
-            _destination = widget.job.plan.orders.where((o) => o.id == id).firstOrNull;
-            _roll.width.text = _CuttingRollInput._format(_destination?.width ?? widget.job.plan.width);
+            _destination =
+                widget.job.plan.orders.where((o) => o.id == id).firstOrNull;
+            _roll.width.text = _CuttingRollInput._format(
+                _destination?.width ?? widget.job.plan.width);
             _roll.metres.clear();
           }),
         ),
@@ -889,10 +936,14 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [_quantityInput],
           decoration: InputDecoration(
-              labelText: _destination == null ? 'Keng rulon eni' : 'Bichilgan rulon eni', suffixText: 'mm'),
+              labelText: _destination == null
+                  ? 'Keng rulon eni'
+                  : 'Bichilgan rulon eni',
+              suffixText: 'mm'),
           validator: (value) {
             final width = _decimal(value);
-            if (_destination != null && width != _destination!.width) return 'Eni buyurtmaga mos kelmadi';
+            if (_destination != null && width != _destination!.width)
+              return 'Eni buyurtmaga mos kelmadi';
             return width != null && width.isFinite && width > 0
                 ? null
                 : 'Musbat en kiriting';

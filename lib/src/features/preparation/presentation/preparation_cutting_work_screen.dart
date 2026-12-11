@@ -27,6 +27,7 @@ import '../../admin/presentation/widgets/worker_queue_list.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_history_sheet.dart';
 import 'preparation_cutting_job_sheet.dart';
+import 'preparation_cutting_live.dart';
 import 'preparation_navigation.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 
@@ -65,7 +66,13 @@ class _PreparationCuttingWorkScreenState
   List<PreparationCuttingJob>? _historyJobs;
   TabController? _tabs;
   bool _showHistory = false;
-  Timer? _refreshTimer;
+  final _activeQueue = ValueNotifier<List<PreparationCuttingJob>>(const []);
+  late final _live = PreparationCuttingLive(
+    active: () => _current && _foreground && !widget.daily,
+    onMap: _applyLiveQueue,
+    onDenied: () => unawaited(_read()),
+  );
+  int _liveUpdates = 0;
   Timer? _searchDebounce;
   bool _foreground = true;
   bool _loading = true;
@@ -89,20 +96,15 @@ class _PreparationCuttingWorkScreenState
       _tabs = TabController(length: 2, vsync: this)..addListener(_tabChanged);
       unawaited(_loadLimit());
       unawaited(_loadWarehouse());
-      _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-        if (_current &&
-            _foreground &&
-            ModalRoute.of(context)?.isCurrent == true) {
-          unawaited(_refresh(quiet: true));
-        }
-      });
+      _live.start();
     }
     unawaited(_read());
   }
 
   @override
   void dispose() {
-    _refreshTimer?.cancel();
+    _live.stop();
+    _activeQueue.dispose();
     _searchDebounce?.cancel();
     _tabs?.dispose();
     _search.dispose();
@@ -233,7 +235,12 @@ class _PreparationCuttingWorkScreenState
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
-    if (_foreground && _current) unawaited(_refresh());
+    if (_foreground && _current) {
+      _live.start();
+      unawaited(_refresh());
+    } else {
+      _live.stop();
+    }
   }
 
   Future<void> _refresh({bool quiet = false}) =>
@@ -266,10 +273,25 @@ class _PreparationCuttingWorkScreenState
     }
   }
 
+  bool _isQueueHead(PreparationCuttingJob job) =>
+      preparationCuttingQueueHead(_jobs)?.id == job.id;
+
+  void _applyLiveQueue(PreparationWorkMap map) {
+    _liveUpdates++;
+    _activeQueue.value = map.jobs;
+    setState(() {
+      _jobs = map.jobs;
+      _loading = false;
+      _error = null;
+    });
+    if (_showHistory) unawaited(_readHistory());
+  }
+
   Future<void> _read({bool quiet = false}) async {
     if (!_current || (quiet && _readsInFlight > 0)) return;
     _readsInFlight++;
     final generation = ++_generation;
+    final updates = _liveUpdates;
     try {
       final api = MobileApi.instance;
       final daily = widget.daily
@@ -278,14 +300,19 @@ class _PreparationCuttingWorkScreenState
       final queue = widget.daily ? null : await api.preparationCuttingQueue();
       if (!_current || generation != _generation) return;
       setState(() {
-        _jobs = daily?.jobs ?? queue!.jobs;
+        if (updates == _liveUpdates) _jobs = daily?.jobs ?? queue!.jobs;
         _warehouses = queue?.warehouses ?? const [];
         _date = daily?.date;
         _error = null;
         _loading = false;
       });
+      if (queue != null && updates == _liveUpdates) {
+        _activeQueue.value = queue.jobs;
+      }
     } catch (error) {
-      if (!_current || generation != _generation) return;
+      if (!_current || generation != _generation || updates != _liveUpdates) {
+        return;
+      }
       final forbidden = error is MobileApiException && error.statusCode == 403;
       if (quiet && !forbidden && _jobs.isNotEmpty && !_loading) return;
       setState(() {
@@ -358,6 +385,7 @@ class _PreparationCuttingWorkScreenState
         builder: (_) => PreparationCuttingJobSheet(
           job: detailJob,
           canStart: head,
+          queue: widget.daily ? null : _activeQueue,
           onChanged: _read,
           initialAction: initialAction,
           warehouse: _activeWarehouse,
@@ -559,9 +587,17 @@ class _PreparationCuttingWorkScreenState
         for (final order in job.plan.orders) order.label,
       ]);
     });
+    // A paused roll may be moved down in the plan while still on the machine.
+    // Keep it reachable even when the worker displays only the first few rows.
+    final attached = history
+        ? null
+        : matching.where((entry) => entry.$2.occupiesMachine).firstOrNull;
+    final visible = attached != null && attached.$1 != 0
+        ? [attached, ...matching.where((entry) => entry.$1 != attached.$1)]
+        : matching;
     final items = (_queueLimit == WorkerQueueLimitStore.allLimit
-            ? matching
-            : matching.take(_queueLimit))
+            ? visible
+            : visible.take(_queueLimit))
         .toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -636,10 +672,11 @@ class _PreparationCuttingWorkScreenState
           accent == null ? null : productionSequenceTint(context, accent),
       onTap: history
           ? () => unawaited(showPreparationCuttingHistory(context, job))
-          : () => unawaited(_open(job, head: index == 0)),
+          : () => unawaited(_open(job, head: _isQueueHead(job))),
       onLongPress: history || preparationCuttingMenuActions(job).isEmpty
           ? null
-          : () => unawaited(_open(job, head: false, showActions: true)),
+          : () =>
+              unawaited(_open(job, head: _isQueueHead(job), showActions: true)),
     );
   }
 

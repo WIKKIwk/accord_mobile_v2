@@ -6,6 +6,7 @@ import '../../../../core/widgets/transfer/transfer_list.dart';
 import 'admin_order_image_thumb.dart';
 import 'order_document_number_label.dart';
 
+const productionSequenceFrozenAccent = Color(0xFFC62828);
 const productionSequenceInProgressAccent = Color(0xFF2E7D32);
 const productionSequencePausedAccent = Color(0xFFF9A825);
 
@@ -17,6 +18,23 @@ Color productionSequenceTint(BuildContext context, Color accent) {
     theme.colorScheme.surfaceContainerLowest,
   );
 }
+
+Future<T?> showProductionSequenceActions<T>({
+  required BuildContext context,
+  required List<Widget> Function(BuildContext) actions,
+}) =>
+    showModalBottomSheet<T>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: actions(context),
+          ),
+        ),
+      ),
+    );
 
 /// The row used in production queues. Callers supply the job labels and cover
 /// without converting the job into a production map.
@@ -128,11 +146,12 @@ class ProductionSequenceRow extends StatelessWidget {
                               child: OverflowMarqueeText(
                                 text: subtitle,
                                 startDelay: Duration(
-                                  milliseconds:
-                                      1000 + (identity.hashCode.abs() % 5) * 350,
+                                  milliseconds: 1000 +
+                                      (identity.hashCode.abs() % 5) * 350,
                                 ),
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: subtitleColor ?? scheme.onSurfaceVariant,
+                                  color:
+                                      subtitleColor ?? scheme.onSurfaceVariant,
                                   height: 1.05,
                                 ),
                               ),

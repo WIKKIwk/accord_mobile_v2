@@ -266,7 +266,7 @@ class _PreparationFormulaOrdersScreenState
       return null;
     }
     if (materials.length == 1) return materials.single;
-    return _pickPreparationItem<PreparationResponsibility>(
+    return pickPreparationItem<PreparationResponsibility>(
       context,
       title: 'Xomashyoni tanlang',
       items: materials,

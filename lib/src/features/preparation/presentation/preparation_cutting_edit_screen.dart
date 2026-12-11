@@ -19,9 +19,14 @@ import 'widgets/preparation_cutting_formula_picker.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 
 class PreparationCuttingEditScreen extends StatefulWidget {
-  const PreparationCuttingEditScreen({super.key, required this.source});
+  const PreparationCuttingEditScreen({
+    super.key,
+    required this.source,
+    this.framesOnly = false,
+  });
 
   final PreparationCuttingJob source;
+  final bool framesOnly;
 
   @override
   State<PreparationCuttingEditScreen> createState() =>
@@ -87,7 +92,7 @@ class _PreparationCuttingEditScreenState
         _settings = settings;
         _materials = snapshot.responsibilities;
         _warehouses = snapshot.assignedWarehouses;
-        if (!_warehouses.contains(_warehouse)) {
+        if (!widget.framesOnly && !_warehouses.contains(_warehouse)) {
           _warehouse = _warehouses.length == 1 ? _warehouses.single : null;
         }
       });
@@ -261,7 +266,7 @@ class _PreparationCuttingEditScreenState
     if (_formula == null && _savedFormula == null) {
       return (run: run, error: 'Shnek formulasini tanlang.');
     }
-    if (_warehouse == null) {
+    if (_warehouse == null && !widget.framesOnly) {
       return (run: run, error: 'Tayyor rulonlar omborini tanlang.');
     }
     return (run: run, error: null);
@@ -315,7 +320,9 @@ class _PreparationCuttingEditScreenState
         canPop: !_saving,
         child: AppShell(
           title: 'Rulon #${widget.source.id}',
-          subtitle: 'Bichimni tahrirlash',
+          subtitle: widget.framesOnly
+              ? 'Kadrlarni tahrirlash'
+              : 'Bichimni tahrirlash',
           nativeTopBar: true,
           nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
           contentPadding: EdgeInsets.zero,
@@ -335,62 +342,66 @@ class _PreparationCuttingEditScreenState
               return ListView(
                 padding: const EdgeInsets.fromLTRB(8, 12, 8, 24),
                 children: [
-                  _section('Rulon parametrlari', [
-                    DropdownButtonFormField<String>(
-                      initialValue: _warehouse,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                          labelText: 'Tayyor rulonlar ombori'),
-                      items: [
-                        for (final warehouse in _warehouses)
-                          DropdownMenuItem(
-                              value: warehouse, child: Text(warehouse)),
-                      ],
-                      onChanged: _saving
-                          ? null
-                          : (warehouse) =>
-                              _change(() => _warehouse = warehouse),
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: _materials!
-                              .any((item) => item.materialId == _materialId)
-                          ? _materialId
-                          : null,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Xomashyo'),
-                      items: [
-                        for (final item in _materials!)
-                          DropdownMenuItem(
-                              value: item.materialId,
-                              child: Text(item.materialName)),
-                      ],
-                      onChanged: _saving
-                          ? null
-                          : (material) {
-                              if (material == null || material == _materialId) {
-                                return;
-                              }
-                              _change(() {
-                                _materialId = material;
-                                _formula = null;
-                              });
-                            },
-                    ),
-                    _number('Mikron', _micron, (value) => _micron = value,
-                        whole: true),
-                    _number('Rulon metraji (m)', _parentMetres,
-                        (value) => _parentMetres = value),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Shnek formulasi'),
-                      subtitle: Text(_formula?.name ??
-                          _savedFormula?.name ??
-                          'Formulani tanlang'),
-                      trailing: const Icon(Icons.edit_outlined),
-                      onTap:
-                          _saving || _materialId.isEmpty ? null : _pickFormula,
-                    ),
-                  ]),
+                  if (!widget.framesOnly)
+                    _section('Rulon parametrlari', [
+                      DropdownButtonFormField<String>(
+                        initialValue: _warehouse,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                            labelText: 'Tayyor rulonlar ombori'),
+                        items: [
+                          for (final warehouse in _warehouses)
+                            DropdownMenuItem(
+                                value: warehouse, child: Text(warehouse)),
+                        ],
+                        onChanged: _saving
+                            ? null
+                            : (warehouse) =>
+                                _change(() => _warehouse = warehouse),
+                      ),
+                      DropdownButtonFormField<String>(
+                        initialValue: _materials!
+                                .any((item) => item.materialId == _materialId)
+                            ? _materialId
+                            : null,
+                        isExpanded: true,
+                        decoration:
+                            const InputDecoration(labelText: 'Xomashyo'),
+                        items: [
+                          for (final item in _materials!)
+                            DropdownMenuItem(
+                                value: item.materialId,
+                                child: Text(item.materialName)),
+                        ],
+                        onChanged: _saving
+                            ? null
+                            : (material) {
+                                if (material == null ||
+                                    material == _materialId) {
+                                  return;
+                                }
+                                _change(() {
+                                  _materialId = material;
+                                  _formula = null;
+                                });
+                              },
+                      ),
+                      _number('Mikron', _micron, (value) => _micron = value,
+                          whole: true),
+                      _number('Rulon metraji (m)', _parentMetres,
+                          (value) => _parentMetres = value),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Shnek formulasi'),
+                        subtitle: Text(_formula?.name ??
+                            _savedFormula?.name ??
+                            'Formulani tanlang'),
+                        trailing: const Icon(Icons.edit_outlined),
+                        onTap: _saving || _materialId.isEmpty
+                            ? null
+                            : _pickFormula,
+                      ),
+                    ]),
                   _section('Buyurtmalar', [
                     for (final entry in _orders.entries)
                       KeyedSubtree(

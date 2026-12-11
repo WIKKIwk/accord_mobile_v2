@@ -9,11 +9,14 @@ import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/m3_sequence_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+import '../../admin/presentation/admin_production_map_orders_screen.dart'
+    show showProductionMapEarlyCloseDialog;
 import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
 import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
@@ -21,9 +24,12 @@ import '../../admin/presentation/widgets/admin_top_notice.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
 import 'preparation_cutting_edit_screen.dart';
 import 'preparation_cutting_job_sheet.dart';
+import 'preparation_cutting_live.dart';
+import 'widgets/preparation_item_picker.dart';
 import 'preparation_navigation.dart';
 import 'preparation_roll_move_view.dart';
 import '../models/preparation_cutting_work.dart';
+import '../models/preparation_models.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 import 'widgets/preparation_cutting_warehouse_picker.dart';
 
@@ -38,8 +44,20 @@ enum _WorkMapTab {
   final String label;
 }
 
+enum _RollAction {
+  freeze,
+  cancelFreeze,
+  unfreeze,
+  cancel,
+  closeEarly,
+  editSeriyo,
+  editFrames;
+}
+
 class PreparationWorkMapScreen extends StatefulWidget {
-  const PreparationWorkMapScreen({super.key});
+  const PreparationWorkMapScreen({super.key, this.liveSource});
+
+  final Stream<PreparationWorkMap> Function()? liveSource;
 
   @override
   State<PreparationWorkMapScreen> createState() =>
@@ -57,7 +75,16 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
   List<PreparationCuttingJob>? _closed;
   int? _beforeId;
   String? _queueError, _closedError;
-  Timer? _refreshTimer, _searchTimer;
+  Timer? _searchTimer;
+  late final _live = PreparationCuttingLive(
+    active: () => _current && _foreground,
+    onMap: _applyLiveMap,
+    onDenied: () => unawaited(_readQueue()),
+    source: widget.liveSource,
+  );
+  PreparationWorkMap? _deferredMap;
+  List<PreparationCuttingJob>? _pendingSequence;
+  bool _openingActions = false;
   int _queueRequest = 0, _closedRequest = 0;
   bool _foreground = true, _reading = false, _readingClosed = false;
   bool _moving = false, _dragging = false, _openingEdit = false;
@@ -75,21 +102,24 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
       ..addListener(_tabChanged);
     WidgetsBinding.instance.addObserver(this);
     unawaited(_readQueue());
-    _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (_foreground) unawaited(_readQueue(quiet: true));
-    });
+    _live.start();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
-    if (_foreground && _current) unawaited(_refresh());
+    if (_foreground && _current) {
+      _live.start();
+      unawaited(_refresh());
+    } else {
+      _live.stop();
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _refreshTimer?.cancel();
+    _live.stop();
     _searchTimer?.cancel();
     _search.dispose();
     _searchFocus.dispose();
@@ -124,6 +154,37 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
   Future<void> _refresh() =>
       _tab == _WorkMapTab.closed ? _readClosed() : _readQueue();
 
+  void _applyLiveMap(PreparationWorkMap map) {
+    if (_dragging || _moving) {
+      _deferredMap = map;
+      return;
+    }
+    _deferredMap = null;
+    _queueRequest++;
+    _replaceQueue(map);
+  }
+
+  void _replaceQueue(PreparationWorkMap map) {
+    final currentIds = map.jobs.map((job) => job.id).toSet();
+    final closedChanged = _jobs.any((job) => !currentIds.contains(job.id));
+    setState(() {
+      _workMap = map;
+      _queueError = null;
+      _reading = false;
+      if (closedChanged && _tab != _WorkMapTab.closed) _closed = null;
+    });
+    if (closedChanged && _tab == _WorkMapTab.closed) unawaited(_readClosed());
+  }
+
+  void _finishDrag() {
+    _dragging = false;
+    // Reorder callbacks run in the same frame and read the version held during drag.
+    scheduleMicrotask(() {
+      if (!_current || _moving || _dragging) return;
+      if (_deferredMap case final map?) _applyLiveMap(map);
+    });
+  }
+
   Future<void> _readQueue({bool quiet = false}) async {
     if (!_current || _moving || _dragging || (quiet && _reading)) return;
     final request = ++_queueRequest;
@@ -131,10 +192,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     try {
       final map = await MobileApi.instance.preparationWorkMap();
       if (!_current || request != _queueRequest || _dragging) return;
-      setState(() {
-        _workMap = map;
-        _queueError = null;
-      });
+      _replaceQueue(map);
     } catch (error) {
       if (!_current || request != _queueRequest) return;
       setState(() {
@@ -181,12 +239,14 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     }
   }
 
-  Future<void> _move(int jobId, int? beforeId, String version) async {
+  Future<void> _move(int jobId, int? beforeId, String version,
+      List<PreparationCuttingJob> projected) async {
     if (!_current || _moving) return;
     setState(() {
       _queueRequest++;
       _reading = false;
       _moving = true;
+      _pendingSequence = projected;
     });
     try {
       final map = await MobileApi.instance.preparationMoveCuttingSequence(
@@ -205,7 +265,11 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
       _notice(cuttingWorkError(error));
     } finally {
       if (_current) {
-        setState(() => _moving = false);
+        _deferredMap = null;
+        setState(() {
+          _moving = false;
+          _pendingSequence = null;
+        });
         await _readQueue(quiet: true);
       }
     }
@@ -223,8 +287,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     final next = [...movable];
     final job = next.removeAt(from);
     next.insert(to, job);
-    unawaited(
-        _move(job.id, to + 1 < next.length ? next[to + 1].id : null, version));
+    unawaited(_move(
+        job.id, to + 1 < next.length ? next[to + 1].id : null, version, next));
   }
 
   Future<void> _open(PreparationCuttingJob job) async {
@@ -280,7 +344,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     }
   }
 
-  Future<void> _edit(PreparationCuttingJob job) async {
+  Future<void> _edit(PreparationCuttingJob job,
+      {bool framesOnly = false}) async {
     if (!_current || !job.canEdit || _openingEdit) return;
     setState(() => _openingEdit = true);
     try {
@@ -289,7 +354,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
       if (!mounted || !_current) return;
       final saved = await Navigator.of(context).push<PreparationCuttingJob>(
         MaterialPageRoute(
-            builder: (_) => PreparationCuttingEditScreen(source: source)),
+            builder: (_) => PreparationCuttingEditScreen(
+                source: source, framesOnly: framesOnly)),
       );
       if (!mounted || !_current || saved == null) return;
       if (_workMap case final map?) {
@@ -310,6 +376,149 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
         await _readQueue();
       }
     }
+  }
+
+  Future<void> _showRollActions(PreparationCuttingJob job) async {
+    if (!_current || _openingActions) return;
+    _openingActions = true;
+    FocusScope.of(context).unfocus();
+    try {
+      final action = await showProductionSequenceActions<_RollAction>(
+        context: context,
+        actions: (sheetContext) {
+          Widget tile(_RollAction action, IconData icon, String label,
+                  {bool destructive = false}) =>
+              ListTile(
+                leading: Icon(icon,
+                    color: destructive
+                        ? Theme.of(sheetContext).colorScheme.error
+                        : null),
+                title: Text(label),
+                onTap: () => Navigator.of(sheetContext).pop(action),
+              );
+          return [
+            ListTile(
+              title: Text('Rulon #${job.id}'),
+              subtitle: Text(preparationCuttingStatus(job)),
+            ),
+            if (job.controlState == 'active')
+              tile(_RollAction.freeze, Icons.ac_unit_rounded,
+                  'Rulonni muzlatish'),
+            if (job.controlState == 'freeze_requested')
+              tile(_RollAction.cancelFreeze, Icons.cancel_outlined,
+                  'Muzlatishni bekor qilish'),
+            if (job.controlState == 'frozen')
+              tile(_RollAction.unfreeze, Icons.play_circle_outline_rounded,
+                  'Rulonni muzdan ochish'),
+            if (job.canEdit)
+              tile(_RollAction.cancel, Icons.delete_outline_rounded,
+                  'Bichimni bekor qilish',
+                  destructive: true),
+            if (job.controlState == 'active' &&
+                job.status != 'pending' &&
+                (!job.occupiesMachine || job.plan.formula != null))
+              tile(_RollAction.closeEarly, Icons.stop_circle_outlined,
+                  'Rulonni muammo bilan erta yopish',
+                  destructive: true),
+            if (job.releaseRequested)
+              const ListTile(
+                enabled: false,
+                leading: Icon(Icons.hourglass_bottom_rounded),
+                title: Text('Ishchining oxirgi rulonni yechishi kutilmoqda'),
+              ),
+            if (job.canEdit && job.plan.formula != null)
+              tile(_RollAction.editSeriyo, Icons.account_tree_outlined,
+                  'Seriyoni o‘zgartirish'),
+            if (job.canEdit)
+              tile(_RollAction.editFrames, Icons.edit_note_rounded,
+                  'Kadrlarni tahrirlash'),
+          ];
+        },
+      );
+      if (!_current || action == null) return;
+      final latest = _jobs.where((row) => row.id == job.id).firstOrNull;
+      if (latest?.revision != job.revision) {
+        _notice('Bichim holati o‘zgardi. Amalni qayta tanlang.');
+        return;
+      }
+      if (action == _RollAction.editFrames) {
+        await _edit(job, framesOnly: job.plan.formula != null);
+        return;
+      }
+      if (action == _RollAction.editSeriyo) {
+        if (await _changeSeriyo(job)) await _readQueue();
+        return;
+      }
+      String? reason;
+      if (action == _RollAction.closeEarly) {
+        if (!mounted) return;
+        reason = await showProductionMapEarlyCloseDialog(context);
+        if (reason == null || !_current) return;
+      }
+      if (action == _RollAction.cancel) {
+        if (!mounted) return;
+        final confirmed = await showM3ConfirmDialog(
+          context: context,
+          title: 'Bichimni bekor qilish',
+          message: 'Rulon #${job.id} navbatdan chiqariladi.',
+          cancelLabel: 'Qaytish',
+          confirmLabel: 'Bekor qilish',
+          destructive: true,
+        );
+        if (confirmed != true) return;
+      }
+      if (!_current) return;
+      final command = switch (action) {
+        _RollAction.closeEarly => 'close_early',
+        _RollAction.cancelFreeze => 'cancel_freeze',
+        _ => action.name,
+      };
+      await MobileApi.instance
+          .preparationControlCutting(job, command, reason: reason);
+      await _readQueue();
+    } catch (error) {
+      if (_current) {
+        _notice(cuttingWorkError(error));
+        await _readQueue();
+      }
+    } finally {
+      _openingActions = false;
+    }
+  }
+
+  Future<bool> _changeSeriyo(PreparationCuttingJob job) async {
+    final formula = job.plan.formula;
+    if (formula == null) return false;
+    final lines = <String, PreparationFormulaLine>{
+      for (final screw in formula.screws)
+        for (final line in screw.lines) line.itemCode.toLowerCase(): line,
+      for (final line in formula.additives) line.itemCode.toLowerCase(): line,
+    };
+    final from = await pickPreparationItem<PreparationFormulaLine>(
+      context,
+      title: 'Almashtiriladigan seriyo',
+      items: lines.values.toList(),
+      label: (line) => line.name,
+      subtitle: (line) => line.itemCode,
+    );
+    if (!_current || from == null) return false;
+    final snapshot = await MobileApi.instance.preparationSnapshot();
+    if (!mounted || !_current) return false;
+    final to = await pickPreparationItem<PreparationMaterial>(
+      context,
+      title: 'Yangi seriyo',
+      items: snapshot.materials
+          .where((item) =>
+              item.isSeriyo != false &&
+              !lines.containsKey(item.code.toLowerCase()))
+          .toList(),
+      label: (item) => item.name,
+      subtitle: (item) => item.code,
+    );
+    if (!_current || to == null) return false;
+    await MobileApi.instance
+        .preparationReplaceCuttingSeriyo(job, from.itemCode, to.code);
+    return true;
   }
 
   void _notice(String message) {
@@ -399,19 +608,19 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
 
   Widget _sequence() {
     final version = _workMap?.version;
-    final movable = _movable;
+    final movable = _pendingSequence ?? _movable;
     if (_query.isNotEmpty || version == null || movable.length < 2) {
       return _list(_WorkMapTab.sequence);
     }
     final fixed = _jobs.where((job) => !job.canReorder).toList();
-    final ongoing = fixed.where((job) => job.status != 'pending').toList();
-    final blocked = fixed.where((job) => job.status == 'pending');
+    final ongoing = fixed.where((job) => job.blocksSequence).toList();
+    final blocked = fixed.where((job) => !job.blocksSequence);
     final rows = [...movable, ...blocked];
     final total = ongoing.length + rows.length;
     return AppRefreshIndicator(
       onRefresh: _readQueue,
       child: Listener(
-        onPointerCancel: (_) => _dragging = false,
+        onPointerCancel: (_) => _finishDrag(),
         child: M3SequenceList(
           listKey: const PageStorageKey('preparation-work-map-sequence'),
           padding: _listPadding(),
@@ -439,7 +648,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
                 : null,
           ),
           onReorderStart: (_) => _dragging = true,
-          onReorderEnd: (_) => _dragging = false,
+          onReorderEnd: (_) => _finishDrag(),
           onReorder: (from, to) => _drag(from, to, movable, version),
         ),
       ),
@@ -452,7 +661,9 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
         if (_queueError case final error?) ListTile(title: Text(error)),
         Expanded(
           child: PreparationRollMoveView(
-            rolls: _movable.where(_matches).toList(growable: false),
+            rolls: _movable
+                .where((job) => job.status == 'pending' && _matches(job))
+                .toList(growable: false),
           ),
         ),
       ],
@@ -530,10 +741,16 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     Widget? dragHandle,
   }) {
     final identity = 'master-cutting-roll-${job.id}';
-    final accent = switch (job.status) {
-      'in_progress' => productionSequenceInProgressAccent,
-      'paused' => productionSequencePausedAccent,
-      _ => null,
+    final accent = switch (job.controlState) {
+      'frozen' => productionSequenceFrozenAccent,
+      'freeze_requested' ||
+      'early_close_requested' =>
+        productionSequencePausedAccent,
+      _ => switch (job.status) {
+          'in_progress' => productionSequenceInProgressAccent,
+          'paused' => productionSequencePausedAccent,
+          _ => null,
+        },
     };
     return ProductionSequenceRow(
       key: ValueKey(identity),
@@ -555,7 +772,11 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
           accent == null ? null : productionSequenceTint(context, accent),
       dragHandle: dragHandle,
       onTap: () => unawaited(_open(job)),
-      onLongPress: job.canEdit ? () => unawaited(_edit(job)) : null,
+      onLongPress: _tab == _WorkMapTab.sequence && job.status != 'completed'
+          ? () => unawaited(_showRollActions(job))
+          : job.canEdit
+              ? () => unawaited(_edit(job))
+              : null,
     );
   }
 }

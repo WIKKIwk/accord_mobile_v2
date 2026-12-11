@@ -59,6 +59,87 @@ extension MobileApiPreparationCutting on MobileApi {
   Future<PreparationWorkMap> preparationWorkMap() async => _preparationWorkMap(
       await _preparationSettingsRequest('cutting/work-map'));
 
+  Stream<PreparationWorkMap> preparationCuttingLive() {
+    var revision = 0;
+    var jobs = <int, PreparationCuttingJob>{};
+    return _productionMapDecodedLive(
+      () => privateLiveUri('/v1/mobile/preparation/cutting/live', const {}),
+      (event) {
+        final type = event['type'];
+        if (type == 'error') {
+          throw MobileApiException(
+            code: 'cutting_live_denied',
+            message: 'Tayyorlov jamoasi navbati mavjud emas.',
+            statusCode: event['status'] as int?,
+          );
+        }
+        final next = event['revision'];
+        if (next != revision + 1 ||
+            (revision == 0
+                ? type != 'snapshot'
+                : type != 'delta' || event['base_revision'] != revision)) {
+          throw const FormatException('Invalid cutting queue revision');
+        }
+        final rows = _preparationCuttingJobs(event);
+        final List<int> ids;
+        if (type == 'snapshot') {
+          ids = rows.map((job) => job.id).toList(growable: false);
+        } else if (event['sequence_edit'] case final edit?) {
+          ids = sequence_delta
+              .applySequenceEdit(
+                  jobs.keys.map((id) => '$id').toList(growable: false), edit)
+              .map(int.parse)
+              .toList(growable: false);
+        } else if (event['ids'] case final List order) {
+          ids = order.cast<String>().map(int.parse).toList(growable: false);
+        } else {
+          ids = jobs.keys.toList(growable: false);
+        }
+        final updated = {...jobs, for (final row in rows) row.id: row};
+        final visible = ids.toSet();
+        if (visible.length != ids.length ||
+            ids.any((id) => !updated.containsKey(id)) ||
+            rows.any((row) => !visible.contains(row.id))) {
+          throw const FormatException('Invalid cutting queue rows');
+        }
+        jobs = {for (final id in ids) id: updated[id]!};
+        revision = next as int;
+        return (
+          jobs: jobs.values.toList(growable: false),
+          version: event['sequence_version'] as String
+        );
+      },
+    );
+  }
+
+  Future<PreparationCuttingJob> preparationControlCutting(
+          PreparationCuttingJob job, String action,
+          {String? reason}) async =>
+      _preparationCuttingJob(await _preparationSettingsRequest(
+        'cutting/work-map/${job.id}/control',
+        method: 'POST',
+        settings: {
+          'revision': job.revision,
+          'action': action,
+          if (reason != null) 'reason': reason,
+        },
+      ));
+
+  Future<PreparationCuttingJob> preparationReplaceCuttingSeriyo(
+    PreparationCuttingJob job,
+    String from,
+    String to,
+  ) async =>
+      _preparationCuttingJob(await _preparationSettingsRequest(
+        'cutting/work-map/${job.id}/seriyo',
+        method: 'POST',
+        settings: {
+          'revision': job.revision,
+          'from': from,
+          'to': to,
+        },
+      ));
+
   Future<PreparationCuttingJob> preparationCuttingEditSource(int jobId) async =>
       _preparationCuttingJob(
           await _preparationSettingsRequest('cutting/work-map/$jobId/edit'));

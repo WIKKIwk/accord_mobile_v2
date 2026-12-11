@@ -1,11 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
+import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
+import 'package:accord_mobile_v2/src/core/realtime/sequence_delta.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/transfer/work_map_transfer_page.dart';
+import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cutting_work.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_work_map_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +21,81 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/live_ticket_server.dart';
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('cutting socket applies the shared Admin sequence edit and row deltas',
+      () async {
+    HttpOverrides.global = null;
+    SharedPreferences.setMockInitialValues({'test_mode_enabled': false});
+    await TestModeController.instance.setEnabled(false);
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final endpoint = ServerEndpointStore.instance;
+    final session = AppSession.instance;
+    await endpoint.setBaseUrl('http://127.0.0.1:${server.port}');
+    session.token = 'cutting-live-test';
+    addTearDown(() async {
+      await server.close(force: true);
+      await endpoint.clearOverride();
+      session.token = null;
+    });
+    liveUpgrades(server, '/v1/mobile/preparation/cutting/live', session.token!)
+        .listen((request) async {
+      final socket = await WebSocketTransformer.upgrade(request);
+      addTearDown(() => unawaited(socket.close()));
+      socket.listen((_) {});
+      for (final frame in [
+        {
+          'type': 'snapshot',
+          'revision': 1,
+          'sequence_version': 'one',
+          'jobs': [_roll(1, 'paused'), _roll(2, 'pending')],
+        },
+        {
+          'type': 'delta',
+          'base_revision': 1,
+          'revision': 2,
+          'sequence_version': 'two',
+          'jobs': [],
+          'sequence_edit': {
+            'base_len': 2,
+            'base_hash': sequenceFingerprint(['1', '2']),
+            'len': 2,
+            'hash': sequenceFingerprint(['2', '1']),
+            'ops': [
+              [0, 1, 1],
+              [0, 0, 1]
+            ],
+          },
+        },
+        {
+          'type': 'delta',
+          'base_revision': 2,
+          'revision': 3,
+          'sequence_version': 'three',
+          'jobs': [
+            {..._roll(1, 'paused'), 'control_state': 'frozen', 'revision': 1}
+          ],
+        },
+      ]) {
+        socket.add(jsonEncode(frame));
+      }
+    });
+    final updates = await MobileApi.instance
+        .preparationCuttingLive()
+        .take(3)
+        .toList()
+        .timeout(const Duration(seconds: 5));
+    expect(updates[0].jobs.map((job) => job.id), [1, 2]);
+    expect(updates[1].jobs.map((job) => job.id), [2, 1]);
+    expect(updates[1].jobs.first, same(updates[0].jobs.last));
+    expect(updates[2].jobs.map((job) => job.id), [2, 1]);
+    expect(updates[2].jobs.last.controlState, 'frozen');
+    expect(updates[2].version, 'three');
+  });
+
   testWidgets(
       'master keeps the active roll fixed and saves the new pending order',
       (tester) async {
@@ -48,8 +128,11 @@ void main() {
     var queue = [active, first, second, legacy];
     var version = 'initial';
     final writes = <Map<String, dynamic>>[];
+    final controls = <Map<String, dynamic>>[];
     final historyReads = <String?>[];
     final navigator = GlobalKey<NavigatorState>();
+    final live = StreamController<PreparationWorkMap>();
+    addTearDown(live.close);
 
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
@@ -62,7 +145,12 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        onGenerateRoute: AppRouter.onGenerateRoute,
+        onGenerateRoute: (settings) =>
+            settings.name == AppRoutes.preparationWorkMap
+                ? MaterialPageRoute<void>(
+                    builder: (_) =>
+                        PreparationWorkMapScreen(liveSource: () => live.stream))
+                : AppRouter.onGenerateRoute(settings),
         home: const SizedBox.shrink(),
       ));
       navigator.currentState!.pushNamed(AppRoutes.preparationWorkMap);
@@ -96,6 +184,37 @@ void main() {
       Navigator.of(tester.element(find.text('Buyurtmalar'))).pop();
       await tester.pumpAndSettle();
 
+      await tester.longPress(find.text('Rulon #3'));
+      await tester.pumpAndSettle();
+      expect(find.text('Seriyoni o‘zgartirish'), findsOneWidget);
+      expect(find.text('Kadrlarni tahrirlash'), findsOneWidget);
+      expect(find.text('Flexo lakni tahrirlash'), findsNothing);
+      await tester.tap(find.text('Rulonni muzlatish'));
+      await tester.pumpAndSettle();
+      expect(controls, [
+        {'revision': 0, 'action': 'freeze'}
+      ]);
+      expect(find.text('Muzlatilgan'), findsOneWidget);
+
+      final paused = _roll(1, 'paused')..['roll_detached'] = true;
+      queue = [paused, first, legacy];
+      version = 'paused';
+      live.add((
+        jobs: queue.map(PreparationCuttingJob.fromJson).toList(),
+        version: version,
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Rulon yechilgan'), findsOneWidget);
+      expect(find.byType(M3SequenceDragHandle), findsNWidgets(2));
+      tester
+          .widget<ReorderableListView>(find.byType(ReorderableListView))
+          .onReorderItem!(0, 1);
+      await tester.pumpAndSettle();
+      expect(writes.last,
+          {'job_id': 1, 'before_id': null, 'sequence_version': 'paused'});
+      expect(tester.getTopLeft(find.text('Rulon #2')).dy,
+          lessThan(tester.getTopLeft(find.text('Rulon #1')).dy));
+
       final tabs = find.byType(TabBar);
       tester.widget<TabBar>(tabs).controller!.animateTo(2);
       await tester.pumpAndSettle();
@@ -114,7 +233,7 @@ void main() {
       await tester.pumpAndSettle();
       final emptyMessage = find.text('Ko‘chirish uchun boshqa apparat yo‘q');
       expect(emptyMessage, findsOneWidget);
-      expect(writes, hasLength(1));
+      expect(writes, hasLength(2));
       Navigator.of(tester.element(emptyMessage)).pop();
       await tester.pumpAndSettle();
 
@@ -139,9 +258,25 @@ void main() {
                     '/v1/mobile/preparation/cutting/work-map/sequence'
                   ):
                   writes.add(jsonDecode(request.body) as Map<String, dynamic>);
-                  queue = [active, second, first, legacy];
+                  queue = version == 'paused'
+                      ? [first, queue.first, legacy]
+                      : [active, second, first, legacy];
                   version = 'next';
                   return _json({'jobs': queue, 'sequence_version': version});
+                case (
+                    'POST',
+                    '/v1/mobile/preparation/cutting/work-map/3/control'
+                  ):
+                  controls
+                      .add(jsonDecode(request.body) as Map<String, dynamic>);
+                  final frozen = {
+                    ...second,
+                    'control_state': 'frozen',
+                    'revision': 1
+                  };
+                  queue = [active, first, frozen, legacy];
+                  version = 'frozen';
+                  return _json({'job': frozen});
                 case (
                     'GET',
                     '/v1/mobile/preparation/cutting/work-map/completed'

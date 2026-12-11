@@ -1,33 +1,5 @@
 part of 'preparation_screen.dart';
 
-Future<T?> _pickPreparationItem<T>(BuildContext context,
-        {required String title,
-        required List<T> items,
-        required String Function(T) label,
-        required String Function(T) subtitle,
-        String Function(T)? searchText}) =>
-    showModalBottomSheet<T>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        backgroundColor: Colors.transparent,
-        sheetAnimationStyle: kM3PickerSheetAnimation,
-        builder: (sheetContext) => M3AsyncPickerSheet<T>(
-            title: title,
-            hintText: 'Qidirish',
-            pageSize: 50,
-            loadPage: (query, offset, limit) async => items
-                .where((item) => (searchText?.call(item) ??
-                        '${label(item)} ${subtitle(item)}')
-                    .toLowerCase()
-                    .contains(query.trim().toLowerCase()))
-                .skip(offset)
-                .take(limit)
-                .toList(),
-            itemTitle: label,
-            itemSubtitle: subtitle,
-            onSelected: (item) => Navigator.of(sheetContext).pop(item)));
-
 List<PreparationMaterial> _receivableSeriyo(List<PreparationMaterial> materials,
         String warehouse, List<String> materialWarehouses) =>
     materials
@@ -38,7 +10,7 @@ List<PreparationMaterial> _receivableSeriyo(List<PreparationMaterial> materials,
 
 Future<PreparationMaterial?> _pickSeriyo(BuildContext context, String warehouse,
         List<PreparationMaterial> materials, List<String> materialWarehouses) =>
-    _pickPreparationItem<PreparationMaterial>(
+    pickPreparationItem<PreparationMaterial>(
       context,
       title: 'Homashyo tanlang',
       items: _receivableSeriyo(materials, warehouse, materialWarehouses),

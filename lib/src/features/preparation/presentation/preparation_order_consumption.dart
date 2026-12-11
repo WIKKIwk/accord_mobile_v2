@@ -111,7 +111,7 @@ class _PreparationOrderConsumptionState
   Future<void> _pickMaterial() async {
     if (!_canEdit || _percent.length >= 100) return;
     final warehouse = _warehouse;
-    final material = await _pickPreparationItem<PreparationMaterial>(
+    final material = await pickPreparationItem<PreparationMaterial>(
       context,
       title: 'Seriyo tanlash',
       items: _materials.where((m) => !_percent.containsKey(m.code)).toList(),
