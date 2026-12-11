@@ -120,7 +120,6 @@ import 'widgets/admin_expandable_filter_chip.dart';
 import 'widgets/admin_sequence_apparatus_filter.dart';
 import 'widgets/admin_top_notice.dart';
 import 'widgets/opened_order_edit_error_dialog.dart';
-import 'widgets/opened_order_flexo_lak.dart';
 import 'progress_printer_picker.dart';
 import 'pending_order_widgets.dart';
 

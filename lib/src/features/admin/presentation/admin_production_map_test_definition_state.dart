@@ -35,7 +35,6 @@ extension _AdminProductionMapTestDefinitionState
           );
           _apparatusCatalogLoading = false;
           _apparatusCatalogError = null;
-          _syncFlexoLak();
         });
       }
     } catch (error, stackTrace) {
@@ -131,13 +130,18 @@ extension _AdminProductionMapTestDefinitionState
         }
       }
       final definition = _currentMapDefinition(orderNumber: orderNumber);
-      if ((_templateDraft?.productionOptions?.flexoLak ?? false) &&
-          !definition.nodes.any((node) => node.flexoLak)) {
-        throw StateError('Flexo lak uchun Temir bosma va faol Flexo apparati kerak');
-      }
       _validateCanonicalApparatusReferences(definition);
       _validateRezkaFrames(definition);
-      final draft = _templateDraft;
+      final currentDraft = _templateDraft;
+      final options = currentDraft?.productionOptions;
+      final draft = options == null ? currentDraft : currentDraft!.copyWith(
+        productionOptions: CalculateOrderProductionOptions(
+          printMethod: options.printMethod,
+          coldGlue: options.coldGlue,
+          diameterMm: options.diameterMm,
+          flexoLak: nodes.any((node) => node.flexoLak),
+        ),
+      );
       if (draft != null) {
         final templateDefinition = definition.withoutAlternativeAssignments();
         // Single server-side operation: map + zakaz saved together.
@@ -181,6 +185,7 @@ extension _AdminProductionMapTestDefinitionState
           return;
         }
         _editRevision = saved.editRevision ?? _editRevision;
+        _savedGraphSignature = _graphSignature;
         if (_orderMode) {
           _savedOrderMapId = saved.map.id.trim();
           _orderNumber = saved.map.orderNumber.trim();

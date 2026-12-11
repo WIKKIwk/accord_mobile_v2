@@ -198,7 +198,10 @@ extension __AdminProductionMapTestGraphStateAstPart02
   }
 
   Future<void> _editNode(int index) async {
-    if (index >= 0 && index < nodes.length && nodes[index].flexoLak) return;
+    if (index >= 0 && index < nodes.length && nodes[index].flexoLak) {
+      await _editMapFlexoLak();
+      return;
+    }
     if (index < 0) {
       return;
     }
@@ -326,6 +329,10 @@ extension __AdminProductionMapTestGraphStateAstPart02
 
   void _deleteNode(int index) {
     final node = nodes[index];
+    if (node.flexoLak) {
+      unawaited(_editMapFlexoLak(remove: true));
+      return;
+    }
     if (!productionMapCanDeleteNode(node, edges, _lockedNodeIds, nodes: nodes)) {
       return;
     }
@@ -369,9 +376,7 @@ extension __AdminProductionMapTestGraphStateAstPart02
     }
     final groupActions = [
       for (final group in canonicalApparatusGroups(_apparatusCatalog))
-        if (group.isClassified &&
-            _apparatusGroupMatchesOrder(group) &&
-            (group.operation != 'print' || !nodes.any((node) => node.flexoLak)))
+        if (group.isClassified && _apparatusGroupMatchesOrder(group))
           AdminFabMenuAction(
             title: canonicalApparatusGroupLabel(group, context.l10n),
             icon: _apparatusGroupMenuIcon(group.operation),
@@ -395,6 +400,12 @@ extension __AdminProductionMapTestGraphStateAstPart02
         )
       else
         ...groupActions,
+      if (_canEditMapFlexoLak)
+        AdminFabMenuAction(
+          title: 'Flexo lak',
+          icon: Icons.format_paint_outlined,
+          onTap: () => _runMapToolAction(() => unawaited(_editMapFlexoLak())),
+        ),
       _taskToolAction(),
       if (!_orderMode) ...[
         AdminFabMenuAction(
@@ -451,6 +462,9 @@ extension __AdminProductionMapTestGraphStateAstPart02
   }
 
   bool _apparatusMatchesCurrentMap(AdminApparatus apparatus) {
+    if (apparatus.id == _flexoLakApparatusId && nodes.any((node) => node.flexoLak)) {
+      return false;
+    }
     if (apparatus.operation == 'laminate') {
       return _productionMapLaminatsiyaMatchesCurrentMap(
         apparatus,

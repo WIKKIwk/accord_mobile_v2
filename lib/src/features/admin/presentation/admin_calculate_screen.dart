@@ -30,7 +30,6 @@ import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import 'widgets/admin_top_notice.dart';
 import 'widgets/opened_order_edit_error_dialog.dart';
-import 'widgets/opened_order_flexo_lak.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -114,11 +113,9 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
 
   void _updateComboState(VoidCallback action) => setState(action);
 
-  OpenedOrderEditSource? _openedOrderAfterFlexoLak;
-  int? _flexoLakPartialCount;
 
   OpenedOrderEditSource? get _openedOrderSource =>
-      _openedOrderAfterFlexoLak ?? widget.openedOrder;
+      widget.openedOrder;
 
   OpenedOrderEditRestrictions get _orderEditRestrictions =>
       _openedOrderSource?.restrictions ?? const OpenedOrderEditRestrictions();
@@ -209,40 +206,6 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
       !_calculating && !_loadingCombo &&
       _plannedResult(_result) != null && _lastCalculatedSignature == _calculationSignature() &&
       (!_needsComboIdentity || _hasCurrentCombo);
-
-  Future<void> _setOpenedOrderFlexoLak(bool enabled) async {
-    final source = _openedOrderSource;
-    if (source == null || _savingOpenedOrder) return;
-    setState(() => _savingOpenedOrder = true);
-    try {
-      final result = await setOpenedOrderFlexoLak(
-        context,
-        enabled: enabled,
-        save: (token) => MobileApi.instance.adminOpenedOrderFlexoLak(
-          source.orderId, enabled: enabled, confirmationToken: token,
-        ),
-      );
-      if (!mounted || result == null) return;
-      final saved = result.source;
-      if (result.enabled != enabled || saved == null) {
-        throw const FormatException('Flexo lak saqlangan holati olinmadi');
-      }
-      setState(() {
-        _openedOrderAfterFlexoLak = saved;
-        _flexoLakPartialCount = enabled ? result.partialCount : null;
-        _productionOptions = saved.template.productionOptions;
-      });
-      showAdminTopNotice(context, result.savedMessage,
-          tone: AdminTopNoticeTone.success);
-    } catch (error) {
-      if (mounted) {
-        await showOpenedOrderEditErrorDialog(context,
-            error: error, orderNumber: source.template.orderNumber, saving: true);
-      }
-    } finally {
-      if (mounted) setState(() => _savingOpenedOrder = false);
-    }
-  }
 
   Future<void> _saveOpenedOrder() async {
     final source = _openedOrderSource;

@@ -84,7 +84,6 @@ extension __AdminProductionMapTestGraphStateAstPart01
       }
       _updateScreenState(() {
         _insertAlternativeApparatusNodes(group, compatible, rezkaSettings: rezkaSettings);
-        _syncFlexoLak();
       });
       return;
     }
@@ -108,66 +107,7 @@ extension __AdminProductionMapTestGraphStateAstPart01
           apparatusId: selected.id,
         ),
       );
-      _syncFlexoLak();
     });
-  }
-
-  void _syncFlexoLak() {
-    final options = _templateDraft?.productionOptions;
-    if (widget.readOnly || _templateDraft == null) return;
-    final existing = nodes.where((node) => node.flexoLak).firstOrNull;
-    if (options?.flexoLak != true) {
-      if (existing == null || _isNodeLocked(existing.id)) return;
-      if (edges.any((edge) =>
-          edge.to == existing.id && edge.branch == 'flexo_lak_retained_rolls')) {
-        return;
-      }
-      final outgoing = edges.where((edge) => edge.from == existing.id).toList();
-      final incoming = edges.where((edge) => edge.to == existing.id).toList();
-      edges.removeWhere((edge) =>
-          edge.to == existing.id || edge.from == existing.id);
-      nodes.remove(existing);
-      for (final input in incoming) {
-        for (final output in outgoing) {
-          edges.add(ProductionMapEdge(from: input.from, to: output.to));
-        }
-      }
-      return;
-    }
-    if (existing != null) return;
-    final flexo = _apparatusCatalog.where((item) =>
-        item.id == 'apparatus:default:asset-005' &&
-        item.operation == 'print' &&
-        item.technology == 'flexographic').firstOrNull;
-    if (flexo == null) return;
-    final metalIds = _apparatusCatalog.where((item) =>
-        item.operation == 'print' && item.technology == 'rotogravure')
-        .map((item) => item.id).toSet();
-    final printers = nodes.where((node) =>
-        node.kind == 'apparatus' && metalIds.contains(node.apparatusId)).toList();
-    if (printers.isEmpty) return;
-    final printerIds = printers.map((node) => node.id).toSet();
-    final destinations = edges.where((edge) => printerIds.contains(edge.from))
-        .map((edge) => edge.to).toSet();
-    final bottom = printers.reduce((a, b) => a.y >= b.y ? a : b);
-    final node = _placeNode(
-      _newNode('apparatus_${_nextNodeIndex++}', 'apparatus').copyWith(
-        title: 'Flexo lak',
-        apparatusId: flexo.id,
-        flexoLak: true,
-        x: bottom.x,
-        y: bottom.y + _AdminProductionMapTestScreenState._nodeStepY,
-      ),
-      ignoreIds: nodes.where((item) => item.kind == 'end')
-          .map((item) => item.id).toSet(),
-    );
-    nodes.insert(nodes.lastIndexWhere((item) => printerIds.contains(item.id)) + 1, node);
-    edges.removeWhere((edge) => printerIds.contains(edge.from));
-    edges.addAll(printers.map((printer) =>
-        ProductionMapEdge(from: printer.id, to: node.id)));
-    edges.addAll(destinations.map((id) =>
-        ProductionMapEdge(from: node.id, to: id)));
-    _pushEndDown();
   }
 
   void _insertAlternativeApparatusNodes(
@@ -442,12 +382,7 @@ extension __AdminProductionMapTestGraphStateAstPart01
   }
 
   bool _canCreateEdge(ProductionMapNode from, ProductionMapNode to) {
-    final lak = nodes.where((node) => node.flexoLak).firstOrNull;
-    if (lak != null &&
-        (to.id == lak.id ||
-            edges.any((edge) => edge.from == from.id && edge.to == lak.id))) {
-      return false;
-    }
+    if (from.flexoLak || to.flexoLak) return false;
     return productionMapCanCreateEdge(from, to);
   }
 
@@ -460,7 +395,8 @@ extension __AdminProductionMapTestGraphStateAstPart01
   }
 
   void _removeEdge(ProductionMapEdge edge) {
-    if (nodes.any((node) => node.flexoLak && node.id == edge.to) ||
+    if (nodes.any((node) => node.flexoLak &&
+            (node.id == edge.from || node.id == edge.to)) ||
         productionMapIncomingEdgeIsLocked(edge, _lockedNodeIds)) {
       return;
     }

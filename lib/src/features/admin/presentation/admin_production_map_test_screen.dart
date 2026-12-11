@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import '../../../app/app_router.dart';
@@ -6,6 +7,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session_read_scope.dart';
+import '../../../core/test_mode/test_mode_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/navigation/app_navigation_bar.dart';
 import '../../../core/widgets/navigation/dock_gesture_overlay.dart';
@@ -36,6 +38,7 @@ part 'admin_production_map_test_painters.dart';
 part 'admin_production_map_test_canvas_actions.dart';
 part 'admin_production_map_test_canvas.dart';
 part 'admin_production_map_test_definition_state.dart';
+part 'admin_production_map_flexo_lak.dart';
 part 'admin_production_map_test_graph_state.dart';
 part 'admin_production_map_test_canvas__ProductionMapCanvasState_methods_01.dart';
 part 'admin_production_map_test_canvas_helpers_part_01.dart';
@@ -84,6 +87,7 @@ class _AdminProductionMapTestScreenState
   late final List<ProductionMapEdge> edges;
   late final Set<String> _lockedNodeIds;
   String? _editRevision;
+  late String _savedGraphSignature;
 
   int _nextNodeIndex = 1;
   String? _connectingFromNodeID;
@@ -125,6 +129,7 @@ class _AdminProductionMapTestScreenState
             ? _orderFlowEdges()
             : _defaultTestEdges();
     _syncNextNodeIndexFromExistingNodes();
+    _savedGraphSignature = _graphSignature;
     _orderNumber = (widget.orderContext?.pendingOrderId.isNotEmpty ?? false)
         ? widget.orderContext!.templateDraft!.orderNumber
         : savedMap?.orderNumber.trim() ?? '';

@@ -143,38 +143,39 @@ class OpenedOrderEditRestrictions {
 
 class OpenedOrderFlexoLak {
   OpenedOrderFlexoLak.fromJson(Map<String, dynamic> json)
-      : enabled = json['enabled'] == true,
-        historyRetained = json['history_retained'] == true,
+      : historyRetained = json['history_retained'] == true,
+        selectedRollsOnly = json['selected_rolls_only'] == true,
         partialCount = json['partial_count'] as int?,
         confirmationToken = json['confirmation_token'] as String?,
-        blockedReason = json['blocked_reason'] as String?,
-        source = json['source'] is Map
-            ? OpenedOrderEditSource.fromJson(
-                (json['source'] as Map).cast<String, dynamic>())
-            : null;
+        mapRevision = json['map_revision'] as String?,
+        map = switch (json['source']) {
+          {'map': final Map map} =>
+            ProductionMapDefinition.fromJson(map.cast<String, dynamic>()),
+          _ => null,
+        };
 
-  final bool enabled;
   final bool historyRetained;
+  final bool selectedRollsOnly;
   final int? partialCount;
   final String? confirmationToken;
-  String get savedMessage => !enabled
-      ? 'Flexo lak o‘chirildi'
-      : partialCount == null
-      ? 'Flexo lak qo‘shildi'
-      : '$partialCount ta rulonga Flexo lak yoqildi';
-  final String? blockedReason;
-  final OpenedOrderEditSource? source;
+  final String? mapRevision;
+  final ProductionMapDefinition? map;
 }
 
 extension MobileApiOpenedOrderEdit on MobileApi {
-  Future<OpenedOrderFlexoLak> adminOpenedOrderFlexoLak(
+  Future<OpenedOrderFlexoLak> adminEditMapFlexoLak(
     String orderId, {
-    bool? enabled,
+    required String expectedRevision,
+    required String? afterNodeId,
     String? confirmationToken,
   }) async {
     final endpoint = Uri.parse(
       '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/order-edit',
-    ).replace(queryParameters: {'id': orderId, 'flexo_lak': 'true', 'roll_confirmation': 'true'});
+    ).replace(queryParameters: {
+      'id': orderId,
+      'flexo_lak': 'true',
+      'roll_confirmation': 'true',
+    });
     final scope = currentSessionReadScope();
     final response = await _sendAuthorized(() {
       if (scope != currentSessionReadScope()) {
@@ -183,26 +184,24 @@ extension MobileApiOpenedOrderEdit on MobileApi {
           message: 'Hisob o‘zgardi. Buyurtmani qayta oching.',
         );
       }
-      final headers = _headers(requireToken());
-      if (enabled == null) return _get(endpoint, headers: headers);
-      // Older ERP versions accept an empty enable request and reject an
-      // explicit disable field. They cannot accidentally turn lacquer on.
-      if (enabled && confirmationToken == null) {
-        return _put(endpoint, headers: headers, body: '');
-      }
-      return _put(endpoint,
-          headers: headers..['Content-Type'] = 'application/json',
-          body: jsonEncode({
-            if (!enabled) 'enabled': false,
-            if (confirmationToken != null) 'confirmation_token': confirmationToken,
-          }));
+      return _put(
+        endpoint,
+        headers: _headers(requireToken())..['Content-Type'] = 'application/json',
+        body: jsonEncode({
+          'enabled': afterNodeId != null,
+          'map_edit': {
+            'expected_revision': expectedRevision,
+            if (afterNodeId != null) 'after_node_id': afterNodeId,
+          },
+          if (confirmationToken != null) 'confirmation_token': confirmationToken,
+        }),
+      );
     });
     if (response.statusCode != 200) throw _openedOrderEditException(response);
     return OpenedOrderFlexoLak.fromJson(
       (jsonDecode(response.body) as Map).cast<String, dynamic>(),
     );
   }
-
 
   Future<OpenedOrderEditSource> adminOpenedOrderEditSource(
       String orderId) async {

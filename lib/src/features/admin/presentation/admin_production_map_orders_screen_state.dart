@@ -2516,62 +2516,6 @@ class _AdminProductionMapOrdersScreenState
     );
   }
 
-  Future<void> _editOpenedOrderFlexoLak(ProductionMapSaved order) async {
-    final orderId = order.map.id.trim();
-    if (!_orderControlActionsInFlight.add(orderId)) return;
-    try {
-      final initial = await MobileApi.instance.adminOpenedOrderFlexoLak(orderId);
-      if (!mounted) return;
-      final enable = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Flexo lak'),
-          content: SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Flexo lak'),
-            subtitle: Text(initial.blockedReason ??
-                (initial.enabled
-                    ? initial.savedMessage
-                    : initial.partialCount != null
-                        ? 'Keyingi bosqichga olinmagan ${initial.partialCount} ta rulon bor.'
-                        : 'Temir bosmadan keyin Flexo lak bosqichi qo‘shiladi.')),
-            value: initial.enabled,
-            onChanged: initial.blockedReason != null
-                ? null
-                : (value) => Navigator.pop(context, value),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Yopish'),
-            ),
-          ],
-        ),
-      );
-      if (!mounted || enable == null) return;
-      final result = await setOpenedOrderFlexoLak(
-        context,
-        enabled: enable,
-        preview: enable ? initial : null,
-        save: (token) => MobileApi.instance.adminOpenedOrderFlexoLak(
-          orderId, enabled: enable, confirmationToken: token,
-        ),
-      );
-      if (!mounted || result == null) return;
-      showAdminTopNotice(context, result.savedMessage,
-          tone: AdminTopNoticeTone.success);
-      await _refreshLive();
-    } catch (error) {
-      if (mounted) {
-        await showOpenedOrderEditErrorDialog(
-          context, error: error, orderNumber: order.map.orderNumber, saving: true,
-        );
-      }
-    } finally {
-      _orderControlActionsInFlight.remove(orderId);
-    }
-  }
-
   Future<void> _openOrderProductionMapEditor(
     ProductionMapSaved selectedOrder,
   ) async {
@@ -2839,13 +2783,6 @@ class _AdminProductionMapOrdersScreenState
                 onTap: () =>
                     Navigator.pop(context, _OrderLongPressAction.editOrder),
               ),
-            if (!closingEarly)
-              ListTile(
-                leading: const Icon(Icons.tune),
-                title: const UrduAwareText('Flexo lakni tahrirlash'),
-                onTap: () =>
-                    Navigator.pop(context, _OrderLongPressAction.editFlexoLak),
-              ),
             if (documentNumber != null)
               FutureBuilder<OrderDocumentNumber?>(
                 future: documentNumber,
@@ -2879,8 +2816,7 @@ class _AdminProductionMapOrdersScreenState
       return;
     }
     if (_salesManager && action != _OrderLongPressAction.editMap &&
-        action != _OrderLongPressAction.editOrder &&
-        action != _OrderLongPressAction.editFlexoLak) return;
+        action != _OrderLongPressAction.editOrder) return;
     if (action == _OrderLongPressAction.reopenPrintPreflight) {
       if (reopenApparatus != null) {
         await _confirmPrintPreflightReopen(reopenApparatus, order);
@@ -2939,10 +2875,6 @@ class _AdminProductionMapOrdersScreenState
       }
       return;
     }
-    if (action == _OrderLongPressAction.editFlexoLak) {
-      await _editOpenedOrderFlexoLak(order);
-      return;
-    }
     if (action == _OrderLongPressAction.editOrder) {
       _orderControlActionsInFlight.add(orderId);
       try {
@@ -2981,7 +2913,6 @@ class _AdminProductionMapOrdersScreenState
       _OrderLongPressAction.delete => AdminOrderControlAction.delete,
       _OrderLongPressAction.editMap ||
       _OrderLongPressAction.editOrder ||
-      _OrderLongPressAction.editFlexoLak ||
       _OrderLongPressAction.editDocumentNumber ||
       _OrderLongPressAction.reopenPrintPreflight ||
       _OrderLongPressAction.closeEarly =>

@@ -159,6 +159,14 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
     if (!mounted) {
       return;
     }
+    if (_sourceMapId.trim().isNotEmpty && _productionOptions?.flexoLak == true) {
+      showAdminTopNotice(
+        context,
+        'Flexo lak joylashuvini saqlash uchun buyurtmani biriktirilgan mapdan oching.',
+        tone: AdminTopNoticeTone.error,
+      );
+      return;
+    }
     _applyStateChange(() => _openingAutomaticOrder = true);
     final templateStore = CalculateOrderTemplateStore.instance;
     final templateScope = templateStore.captureScope();

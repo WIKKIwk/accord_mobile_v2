@@ -98,7 +98,8 @@ class _ProductionMapCanvasState extends State<_ProductionMapCanvas> {
                                     enabled: !productionMapIncomingEdgeIsLocked(
                                       edge,
                                       widget.lockedNodeIds,
-                                    ),
+                                    ) && !widget.nodes.any((node) =>
+                                        node.flexoLak && (node.id == edge.from || node.id == edge.to)),
                                     onTap: () => widget.onEdgeDelete(edge),
                                   ),
                                 ),

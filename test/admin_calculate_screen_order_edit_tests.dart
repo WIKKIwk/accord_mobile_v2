@@ -1,15 +1,14 @@
 part of 'admin_calculate_screen_test.dart';
 
 void _registerOpenedOrderEditTests() {
-  testWidgets('opened Temir switch shows a downstream block and enables only after success',
-      (tester) async {
-    await TestModeController.instance.setEnabled(false);
+  testWidgets('opened Temir order keeps Flexo lak in the map editor', (tester) async {
     final template = _template(itemCode: 'ITEM-1').copyWith(
       status: 'Rulon',
       sourceMapId: 'zakaz-1234',
       productionOptions: const CalculateOrderProductionOptions(
         printMethod: 'metal',
         coldGlue: false,
+        flexoLak: true,
       ),
     );
     final source = OpenedOrderEditSource.fromJson({
@@ -17,176 +16,9 @@ void _registerOpenedOrderEditTests() {
       'map': {'id': 'zakaz-1234'},
       'template': template.toJson(),
     });
-    const warning = 'Bosmadan keyingi jarayon allaqachon boshlangan.';
-    var enableRequests = 0;
-    final client = MockClient((request) async {
-      if (request.url.path == '/v1/mobile/admin/production-maps/order-edit') {
-        expect(request.method, 'PUT');
-        expect(request.url.queryParameters['flexo_lak'], 'true');
-        if (++enableRequests == 1) {
-          return http.Response(jsonEncode({'error': warning}), 409);
-        }
-        return http.Response(jsonEncode({
-          'enabled': true,
-          'source': {
-            ...source.original,
-            'revision': 1,
-            'template': {
-              ...template.toJson(),
-              'production_options': {
-                'print_method': 'metal', 'cold_glue': false, 'flexo_lak': true,
-              },
-            },
-          },
-        }), 200);
-      }
-      if (request.url.path == '/v1/mobile/calculate/orders') {
-        return http.Response('{"templates":[]}', 200);
-      }
-      if (request.url.path == '/v1/mobile/calculate/print-side') {
-        return http.Response('{"standard_print_side":null}', 200);
-      }
-      throw StateError('Unexpected request ${request.url}');
-    });
-    await http.runWithClient(() async {
-      await _pumpCalculateScreen(tester, openedOrder: source);
-      final tile = find.widgetWithText(SwitchListTile, 'Flexo lak');
-      await tester.ensureVisible(tile);
-      await tester.tap(tile);
-      await tester.pumpAndSettle();
-      expect(find.text(warning), findsOneWidget);
-      Navigator.of(tester.element(find.byType(AlertDialog))).pop();
-      await tester.pumpAndSettle();
-      expect(tester.widget<SwitchListTile>(tile).value, isFalse);
-      await tester.tap(tile);
-      await tester.pumpAndSettle();
-      expect(tester.widget<SwitchListTile>(tile).value, isTrue);
-      expect(tester.widget<SwitchListTile>(tile).onChanged, isNotNull);
-      await tester.pump(const Duration(seconds: 6));
-    }, () => client);
-  });
-
-  testWidgets('Flexo lak asks again for changed rolls and cancel keeps the switch off',
-      (tester) async {
-    await TestModeController.instance.setEnabled(false);
-    final template = _template(itemCode: 'ITEM-1').copyWith(
-      status: 'Rulon', sourceMapId: 'zakaz-1234',
-      productionOptions: const CalculateOrderProductionOptions(printMethod: 'metal', coldGlue: false),
-    );
-    final source = OpenedOrderEditSource.fromJson({
-      'revision': 0, 'map': {'id': 'zakaz-1234'}, 'template': template.toJson(),
-    });
-    final tokens = <String?>[];
-    final client = MockClient((request) async {
-      if (request.url.path.endsWith('/order-edit')) {
-        expect(request.url.queryParameters['roll_confirmation'], 'true');
-        expect(request.method, 'PUT');
-        final token = request.body.isEmpty ? null : jsonDecode(request.body)['confirmation_token'] as String?;
-        tokens.add(token);
-        if (token != 'second') {
-          return http.Response(jsonEncode({
-            'enabled': false, 'partial_count': token == null ? 7 : 6,
-            'confirmation_token': token == null ? 'first' : 'second',
-          }), 200);
-        }
-        return http.Response(jsonEncode({
-          'enabled': true, 'partial_count': 6,
-          'source': {...source.original, 'revision': 1, 'template': {
-            ...template.toJson(), 'production_options': {
-              'print_method': 'metal', 'cold_glue': false, 'flexo_lak': true,
-            },
-          }},
-        }), 200);
-      }
-      return http.Response('{"templates":[],"standard_print_side":null}', 200);
-    });
-    await http.runWithClient(() async {
-      await _pumpCalculateScreen(tester, openedOrder: source);
-      final tile = find.widgetWithText(SwitchListTile, 'Flexo lak');
-      await tester.ensureVisible(tile);
-      await tester.tap(tile);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('7 ta rulon'), findsOneWidget);
-      await tester.tap(find.text('Bekor qilish'));
-      await tester.pumpAndSettle();
-      expect(tester.widget<SwitchListTile>(tile).value, isFalse);
-      expect(tokens, [null]);
-      await tester.tap(tile);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Yuborish'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Rulonlar ro‘yxati o‘zgardi.'), findsOneWidget);
-      expect(find.textContaining('6 ta rulon'), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(tile).value, isFalse);
-      await tester.tap(find.text('Yuborish'));
-      await tester.pumpAndSettle();
-      expect(tokens, [null, null, 'first', 'second']);
-      expect(tester.widget<SwitchListTile>(tile).value, isTrue);
-      expect(find.text('6 ta rulonga yoqildi'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 6));
-    }, () => client);
-  });
-
-  testWidgets('disabling lacquer keeps the switch on until the current roll selection is confirmed',
-      (tester) async {
-    await TestModeController.instance.setEnabled(false);
-    final template = _template(itemCode: 'ITEM-1').copyWith(
-      status: 'Rulon', sourceMapId: 'zakaz-1234',
-      productionOptions: const CalculateOrderProductionOptions(
-        printMethod: 'metal', coldGlue: false, flexoLak: true,
-      ),
-    );
-    final source = OpenedOrderEditSource.fromJson({
-      'revision': 1, 'map': {'id': 'zakaz-1234'}, 'template': template.toJson(),
-    });
-    final tokens = <String?>[];
-    final client = MockClient((request) async {
-      if (!request.url.path.endsWith('/order-edit')) {
-        return http.Response('{"templates":[],"standard_print_side":null}', 200);
-      }
-      expect(request.method, 'PUT');
-      final body = jsonDecode(request.body) as Map;
-      expect(body['enabled'], false);
-      final token = body['confirmation_token'] as String?;
-      tokens.add(token);
-      if (token != 'current') {
-        return http.Response(jsonEncode({
-          'enabled': true, 'partial_count': token == null ? 1 : 0,
-          'history_retained': token != null,
-          'confirmation_token': token == null ? 'previous' : 'current',
-        }), 200);
-      }
-      return http.Response(jsonEncode({
-        'enabled': false, 'history_retained': true, 'partial_count': 0,
-        'source': {...source.original, 'revision': 2, 'template': {
-          ...template.toJson(), 'production_options': {
-            'print_method': 'metal', 'cold_glue': false, 'flexo_lak': false,
-          },
-        }},
-      }), 200);
-    });
-    await http.runWithClient(() async {
-      await _pumpCalculateScreen(tester, openedOrder: source);
-      final tile = find.widgetWithText(SwitchListTile, 'Flexo lak');
-      await tester.ensureVisible(tile);
-      await tester.tap(tile);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Kutayotgan 1 ta rulon'), findsOneWidget);
-      await tester.tap(find.text('Bekor qilish'));
-      await tester.pumpAndSettle();
-      expect(tester.widget<SwitchListTile>(tile).value, isTrue);
-      await tester.tap(tile);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('O‘chirish'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Flexo lak bosqichi mapda saqlanadi'), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(tile).value, isTrue);
-      await tester.tap(find.text('O‘chirish'));
-      await tester.pumpAndSettle();
-      expect(tokens, [null, null, 'previous', 'current']);
-      expect(tester.widget<SwitchListTile>(tile).value, isFalse);
-      await tester.pump(const Duration(seconds: 6));
-    }, () => client);
+    await _pumpCalculateScreen(tester, openedOrder: source);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(SwitchListTile, 'Flexo lak'), findsNothing);
   });
 
   testWidgets('alternate micron results show thickness and save the confirmed plan',

@@ -1,6 +1,8 @@
 import '../models/production_map_models.dart';
 import 'apparatus_queue_state.dart';
 
+const productionMapRetainedFlexoLakBranch = 'flexo_lak_retained_rolls';
+
 Set<String> productionMapLockedNodeIds({
   required ProductionMapDefinition map,
   required Map<String, Map<String, String>> queueStatesByApparatus,
@@ -66,11 +68,14 @@ bool productionMapCanDeleteNode(
   Set<String> lockedNodeIds, {
   Iterable<ProductionMapNode> nodes = const [],
 }) {
-  if (node.flexoLak ||
-      node.kind == 'start' ||
+  if (node.kind == 'start' ||
       node.kind == 'end' ||
       lockedNodeIds.contains(node.id.trim())) {
     return false;
+  }
+  if (node.flexoLak) {
+    return !edges.any((edge) =>
+        edge.to == node.id && edge.branch == productionMapRetainedFlexoLakBranch);
   }
   final flexoLak = nodes.where((candidate) => candidate.flexoLak).firstOrNull;
   return !edges.any((edge) =>

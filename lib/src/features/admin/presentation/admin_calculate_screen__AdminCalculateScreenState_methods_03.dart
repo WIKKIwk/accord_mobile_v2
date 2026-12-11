@@ -552,28 +552,6 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
         height: _calculateFieldHeight,
         onTap: _openPrintMethodPicker,
       ),
-      if (!_isFlexo)
-        Material(
-          type: MaterialType.transparency,
-          child: SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Flexo lak'),
-            subtitle: _flexoLakPartialCount == null ? null : Text('$_flexoLakPartialCount ta rulonga yoqildi'),
-            value: _productionOptions?.flexoLak ?? false,
-            onChanged: widget.openedOrder != null
-                ? (_savingOpenedOrder
-                    ? null
-                    : (enabled) => unawaited(_setOpenedOrderFlexoLak(enabled)))
-                : (enabled) => _applyStateChange(() {
-                      _productionOptions = CalculateOrderProductionOptions(
-                        printMethod: 'metal',
-                        coldGlue: _productionOptions?.coldGlue ?? false,
-                        diameterMm: _productionOptions?.diameterMm,
-                        flexoLak: enabled,
-                      );
-                    }),
-          ),
-        ),
       _ImageUploadInput(
         localPath: _imageLocalPath,
         imageUrl: _imageUrl,
