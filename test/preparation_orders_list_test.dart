@@ -16,6 +16,7 @@ import 'package:accord_mobile_v2/src/features/admin/presentation/admin_productio
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_sequence_apparatus_filter.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/m3_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1169,8 +1170,10 @@ void main() {
       await tester.pumpAndSettle();
       await startCutSubmission();
       expect(find.byType(SimpleDialog), findsNothing);
-      final warehouseSearch =
-          find.byKey(const ValueKey('admin-material-warehouses-search'));
+      final warehousePicker = find.byType(M3PickerSheet<String>);
+      expect(warehousePicker, findsOneWidget);
+      final warehouseSearch = find.descendant(
+          of: warehousePicker, matching: find.byType(EditableText));
       await tester.enterText(warehouseSearch, 'tayyor');
       await tester.pumpAndSettle();
       expect(find.text('Zaxira ombori'), findsNothing);
