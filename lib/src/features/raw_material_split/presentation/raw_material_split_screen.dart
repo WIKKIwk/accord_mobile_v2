@@ -76,6 +76,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   Map<String, dynamic>? _pending;
   PrintDeviceSelection? _printer;
   String _wifiPrinter = 'godex';
+  String? _loadError;
   String? _error;
   bool _busy = false;
   bool _confirmedGuidedCut = false;
@@ -107,7 +108,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
 
   Future<void> _reload() async {
     if (_busy) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _loadError = null;
+    });
     try {
       final pending = await MobileApi.instance.rawSplitPending();
       _checkScope();
@@ -119,7 +123,13 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       _checkScope();
       setState(() => _snapshot = snapshot);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) {
+        setState(() {
+          _loadError = e is MobileApiException && e.statusCode == 403
+              ? 'Rezka omborlarini ko‘rishga ruxsat yo‘q.'
+              : 'Omborlarni yuklab bo‘lmadi.';
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -421,14 +431,15 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   }
 
   String get _balance {
+    final allowsZeroWaste = _source?.guide?.cut?.allowsZeroWaste ?? false;
     try {
       final sum = _outputs.fold(BigInt.zero, (a, o) => a + o.net);
-      final waste = rawSplitQuantity(_waste.text);
+      final waste = rawSplitQuantity(_waste.text, allowZero: allowsZeroWaste);
       final delta = rawSplitQuantity(_source!.kg) - sum - waste;
       return 'Chiqish: ${rawSplitDisplay(rawSplitDecimal(sum))} kg · Chiqindi: ${rawSplitDisplay(rawSplitDecimal(waste))} kg'
           '\n${delta == BigInt.zero ? 'Hisob teng ✓' : delta.isNegative ? 'Asl kg dan oshib ketdi' : 'Kiritilmagan: ${rawSplitDisplay(rawSplitDecimal(delta))} kg'}';
     } catch (_) {
-      return _source?.guide?.cut?.allowsZeroWaste == true
+      return allowsZeroWaste
           ? 'Og‘irlik, babina va atxot kg ni kiriting. Atxot bo‘lmasa 0 kiriting.'
           : 'Og‘irlik, babina va 0 dan katta atxot kg ni kiriting.';
     }
@@ -627,13 +638,25 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                     child: const UrduAwareText('Muammo qaydini tekshirish')),
                 const SizedBox(height: 24),
               ],
-              UrduAwareText(
-                  _snapshot == null
-                      ? 'Omborlar yuklanmoqda'
-                      : _snapshot!.warehouses.isEmpty
-                          ? 'Ombor biriktirilmagan'
-                          : 'Ombor: ${_snapshot!.warehouses.join(', ')}',
-                  style: Theme.of(context).textTheme.bodySmall),
+              if (_loadError case final message?) ...[
+                UrduAwareText(message,
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error)),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: _busy ? null : _reload,
+                    child: const UrduAwareText('Qayta urinish'),
+                  ),
+                ),
+              ] else
+                UrduAwareText(
+                    _snapshot == null
+                        ? 'Omborlar yuklanmoqda'
+                        : _snapshot!.warehouses.isEmpty
+                            ? 'Ombor biriktirilmagan'
+                            : 'Ombor: ${_snapshot!.warehouses.join(', ')}',
+                    style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 16),
               TextField(
                   controller: _barcode,

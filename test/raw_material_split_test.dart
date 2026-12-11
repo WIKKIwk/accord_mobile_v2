@@ -10,6 +10,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/features/gscale/gscale_mobile_app.dart';
+import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_worker_workspace.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_models.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_width_plan.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_screen.dart';
@@ -32,6 +33,13 @@ const _profile = SessionProfile(
     phone: '',
     avatarUrl: '',
     capabilities: ['raw_material.split']);
+const _preparationWorker = SessionProfile(
+    role: UserRole.tayyorlovIshchisi,
+    displayName: 'Tayyorlov ishchisi',
+    legalName: '',
+    ref: 'preparation-worker',
+    phone: '',
+    avatarUrl: '');
 const _source = {
   'revision': '1.000000',
   'stock_id': 'parent',
@@ -1015,8 +1023,52 @@ void main() {
                   : _json({'ok': true, 'status': 'done', 'barcode': 'child1'});
             }));
   });
+  for (final (stage, label) in [
+    ('large', 'Katta Rezka'),
+    ('small', 'Kichik Rezka'),
+  ]) {
+    testWidgets('$label retries a rejected warehouse load', (tester) async {
+      AppSession.instance.profile = _preparationWorker;
+      var warehouseRequests = 0;
+      await http.runWithClient(() async {
+        await tester.pumpWidget(const MaterialApp(
+          locale: Locale('uz'),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: PreparationWorkerWorkspace(),
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text(label), findsOneWidget);
+        expect(find.text('Rezka omborlarini ko‘rishga ruxsat yo‘q.'),
+            findsOneWidget);
+        expect(find.text('Omborlar yuklanmoqda'), findsNothing);
+
+        await tester.tap(find.text('Qayta urinish'));
+        await tester.pumpAndSettle();
+        expect(warehouseRequests, 2);
+        expect(find.text('Ombor: Raw W'), findsOneWidget);
+        expect(find.text('Qayta urinish'), findsNothing);
+      }, () => MockClient((request) async {
+        if (request.url.path == '/v1/mobile/preparation/worker-apparatus') {
+          return _json({'apparatus': stage});
+        }
+        expect(request.url.path, '/v1/mobile/raw-material-split/snapshot');
+        warehouseRequests++;
+        return warehouseRequests == 1
+            ? _json({'error': 'forbidden'}, 403)
+            : _json({'warehouses': ['Raw W'], 'history': []});
+      }));
+    });
+  }
+
   testWidgets('guided QR fixes output widths and shows only the current lanes',
       (tester) async {
+    AppSession.instance.profile = _preparationWorker;
     tester.view.physicalSize = const Size(800, 1500);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -1068,6 +1120,19 @@ void main() {
       expect(find.textContaining('C · 400 mm'), findsNothing);
       expect(tester.widgetList<TextField>(widths).map((f) => f.controller!.text),
           ['600', '700']);
+      for (var i = 0; i < 2; i++) {
+        await tester.enterText(
+            find.widgetWithText(TextField, 'Og‘irlik (kg)').at(i), '50');
+        await tester.enterText(
+            find.widgetWithText(TextField, 'Babina (kg)').at(i), '0');
+      }
+      await tester.enterText(
+          find.widgetWithText(TextField, 'Atxot (kg) *'), '0');
+      await tester.pump();
+      expect(find.textContaining('Chiqish: 100 kg · Chiqindi: 0 kg'),
+          findsOneWidget);
+      expect(find.textContaining('Hisob teng ✓'), findsOneWidget);
+
       await lookup('blocked');
       expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
       expect(widths, findsNothing);
