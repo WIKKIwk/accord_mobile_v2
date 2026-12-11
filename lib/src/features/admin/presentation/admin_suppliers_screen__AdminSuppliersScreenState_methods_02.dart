@@ -269,32 +269,27 @@ extension __AdminSuppliersScreenStateAstPart02 on _AdminSuppliersScreenState {
             }
             final item = visibleItems[index];
             final exiting = _exitingItems.containsKey(item.id);
-            return Padding(
-              padding: EdgeInsets.only(
-                top: index == 0 ? 0 : M3SegmentedListGeometry.gap,
+            return M3AnimatedListEntry(
+              key: ValueKey('admin-user-animation-${item.id}'),
+              visible: !exiting,
+              animateIn: _enteringItemKeys.contains(item.id),
+              transitionKey: ValueKey(
+                exiting
+                    ? 'admin-user-exiting-${item.id}'
+                    : 'admin-user-transition-${item.id}',
               ),
-              child: M3AnimatedListEntry(
-                key: ValueKey('admin-user-animation-${item.id}'),
-                visible: !exiting,
-                animateIn: _enteringItemKeys.contains(item.id),
-                transitionKey: ValueKey(
-                  exiting
-                      ? 'admin-user-exiting-${item.id}'
-                      : 'admin-user-transition-${item.id}',
-                ),
-                revision: '${item.name}:${item.phone}:${item.roleLabel}:'
-                    '${item.blocked}',
-                child: IgnorePointer(
-                  ignoring: exiting,
-                  child: AdminSupplierListRow(
-                    key: ValueKey('admin-user-${item.id}'),
-                    slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                      index,
-                      visibleItems.length,
-                    ),
-                    item: item,
-                    onTap: () => _openUser(item),
+              revision: '${item.name}:${item.phone}:${item.roleLabel}:'
+                  '${item.blocked}',
+              child: IgnorePointer(
+                ignoring: exiting,
+                child: AdminSupplierListRow(
+                  key: ValueKey('admin-user-${item.id}'),
+                  slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                    index,
+                    visibleItems.length,
                   ),
+                  item: item,
+                  onTap: () => _openUser(item),
                 ),
               ),
             );

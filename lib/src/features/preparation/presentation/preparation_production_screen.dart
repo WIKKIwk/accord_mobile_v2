@@ -1223,6 +1223,7 @@ class _JournalListRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return AdminCatalogListRow(
       slot: slot,
+      addLeadingGap: false,
       icon: icon,
       title: l10n.uiText(title),
       titleMaxLines: titleMaxLines,
@@ -1256,6 +1257,7 @@ class _ProductionRecipe extends StatelessWidget {
       if (slot != null) {
         return AdminCatalogListRow(
           slot: slot!,
+          addLeadingGap: false,
           icon: Icons.functions_rounded,
           title: AppLocalizations.of(context).uiText('Formula qayd etilmagan'),
           subtitle: '',

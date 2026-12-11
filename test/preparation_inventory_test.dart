@@ -115,6 +115,13 @@ void main() {
       final firstRoll = find.byKey(const ValueKey('warehouse-roll-roll-1'));
       final firstTitle = find.text('Rulon QR-01');
       final otherTitle = find.text('Boshqa master ruloni');
+      final otherRoll = find.byKey(const ValueKey('warehouse-roll-other'));
+      Finder card(Finder row) =>
+          find.descendant(of: row, matching: find.byType(AdminSummaryCard));
+      double rowGap() =>
+          tester.getTopLeft(card(otherRoll)).dy -
+          tester.getBottomLeft(card(firstRoll)).dy;
+      expect(rowGap(), M3SegmentedListGeometry.gap);
       (double, double) titlePositions() =>
           (tester.getTopLeft(firstTitle).dx, tester.getTopLeft(otherTitle).dx);
       final idlePositions = titlePositions();
@@ -178,6 +185,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(selectedMarker, findsOneWidget);
       expect(titlePositions(), idlePositions);
+      expect(rowGap(), M3SegmentedListGeometry.gap);
 
       await tester.tap(selectedMarker);
       await tester.pumpAndSettle();

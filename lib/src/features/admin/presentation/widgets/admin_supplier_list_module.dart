@@ -26,19 +26,22 @@ class AdminSupplierListModule extends StatelessWidget {
       );
     }
 
-    return M3SegmentSpacedColumn(
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      children: [
-        for (int index = 0; index < items.length; index++)
-          AdminSupplierListRow(
-            slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-              index,
-              items.length,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (int index = 0; index < items.length; index++)
+            AdminSupplierListRow(
+              slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                index,
+                items.length,
+              ),
+              item: items[index],
+              onTap: () => onTapUser(items[index]),
             ),
-            item: items[index],
-            onTap: () => onTapUser(items[index]),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

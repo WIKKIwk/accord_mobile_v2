@@ -12,6 +12,7 @@ class AdminCatalogListRow extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     this.backgroundColor,
+    this.addLeadingGap = true,
     this.iconTint,
     this.onTap,
     this.onLongPress,
@@ -27,6 +28,9 @@ class AdminCatalogListRow extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final Color? backgroundColor;
+
+  /// Let a mixed list provide its own spacing between different row widgets.
+  final bool addLeadingGap;
   final Color? iconTint;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -54,41 +58,48 @@ class AdminCatalogListRow extends StatelessWidget {
         ),
       ),
     );
-    return AdminSummaryCard(
-      slot: slot,
-      cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
-      onTap: onTap,
-      onLongPress: onLongPress,
-      backgroundColor: backgroundColor ?? scheme.surfaceContainerLowest,
-      fixedHeight: titleMaxLines == 1 && subtitleMaxLines == 1 ? 61 : null,
-      minHeight: 61,
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
-      value: value,
-      valueStyle: theme.textTheme.bodySmall?.copyWith(
-        color: scheme.onSurfaceVariant,
+    return Padding(
+      padding: EdgeInsets.only(
+        top: addLeadingGap && slot != M3SegmentVerticalSlot.top
+            ? M3SegmentedListGeometry.gap
+            : 0,
       ),
-      showChevron: false,
-      leading: onIconTap == null
-          ? badge
-          : IconButton(
-              tooltip: iconTooltip,
-              padding: EdgeInsets.zero,
-              onPressed: onIconTap,
-              icon: badge,
-            ),
-      title: title,
-      subtitle: subtitle,
-      titleMaxLines: titleMaxLines,
-      subtitleMaxLines: subtitleMaxLines,
-      titleStyle: theme.textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w700,
+      child: AdminSummaryCard(
+        slot: slot,
+        cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
+        onTap: onTap,
+        onLongPress: onLongPress,
+        backgroundColor: backgroundColor ?? scheme.surfaceContainerLowest,
+        fixedHeight: titleMaxLines == 1 && subtitleMaxLines == 1 ? 61 : null,
+        minHeight: 61,
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
+        value: value,
+        valueStyle: theme.textTheme.bodySmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+        showChevron: false,
+        leading: onIconTap == null
+            ? badge
+            : IconButton(
+                tooltip: iconTooltip,
+                padding: EdgeInsets.zero,
+                onPressed: onIconTap,
+                icon: badge,
+              ),
+        title: title,
+        subtitle: subtitle,
+        titleMaxLines: titleMaxLines,
+        subtitleMaxLines: subtitleMaxLines,
+        titleStyle: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+        subtitleStyle: theme.textTheme.bodySmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+          height: 1.05,
+        ),
+        elevation:
+            ThemeController.instance.variant == AppThemeVariant.white ? 1 : 0,
       ),
-      subtitleStyle: theme.textTheme.bodySmall?.copyWith(
-        color: scheme.onSurfaceVariant,
-        height: 1.05,
-      ),
-      elevation:
-          ThemeController.instance.variant == AppThemeVariant.white ? 1 : 0,
     );
   }
 }

@@ -278,12 +278,10 @@ class _ProductionPaddonPickerState extends State<_ProductionPaddonPicker> {
           },
           onSelected: (value) => Navigator.of(sheetContext).pop(value),
           listBuilder: (context, paddons, controller, loadingMore, select) =>
-              ListView.separated(
+              ListView.builder(
             controller: controller,
             shrinkWrap: true,
             itemCount: paddons.length + (loadingMore ? 1 : 0),
-            separatorBuilder: (context, index) =>
-                const SizedBox(height: M3SegmentedListGeometry.gap),
             itemBuilder: (context, index) {
               if (index == paddons.length) {
                 return const Padding(

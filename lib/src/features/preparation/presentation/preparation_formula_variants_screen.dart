@@ -329,29 +329,27 @@ class _PreparationFormulaVariantsScreenState
                           padding: EdgeInsets.all(16),
                           child: UrduAwareText(
                               'Hali shnek varianti yo‘q. FAB orqali variant qo‘shing.')),
-                    M3SegmentSpacedColumn(children: [
-                      for (var i = 0; i < _variants.length; i++)
-                        AdminCatalogListRow(
-                          key: ValueKey(
-                              'preparation-formula-variant-${_variants[i].id}'),
-                          slot: M3SegmentedListGeometry
-                              .standaloneListSlotForIndex(i, _variants.length),
-                          icon: Icons.functions_rounded,
-                          title: _variants[i].name,
-                          subtitle: [
-                            if (_variants[i].code.isNotEmpty) _variants[i].code,
-                            _variants[i].formulaCount == 0
-                                ? 'Tarkib hali kiritilmagan'
-                                : '${_variants[i].formulaCount} ta ichki formula • ${_variants[i].sharesComplete ? 'jami 100%' : 'ulushlar belgilanmagan'}',
-                          ].join(' • '),
-                          onTap: _creating || _opening || _removing
-                              ? null
-                              : () => _open(_variants[i]),
-                          onLongPress: _creating || _opening || _removing
-                              ? null
-                              : () => _actions(_variants[i]),
-                        ),
-                    ]),
+                    for (var i = 0; i < _variants.length; i++)
+                      AdminCatalogListRow(
+                        key: ValueKey(
+                            'preparation-formula-variant-${_variants[i].id}'),
+                        slot: M3SegmentedListGeometry
+                            .standaloneListSlotForIndex(i, _variants.length),
+                        icon: Icons.functions_rounded,
+                        title: _variants[i].name,
+                        subtitle: [
+                          if (_variants[i].code.isNotEmpty) _variants[i].code,
+                          _variants[i].formulaCount == 0
+                              ? 'Tarkib hali kiritilmagan'
+                              : '${_variants[i].formulaCount} ta ichki formula • ${_variants[i].sharesComplete ? 'jami 100%' : 'ulushlar belgilanmagan'}',
+                        ].join(' • '),
+                        onTap: _creating || _opening || _removing
+                            ? null
+                            : () => _open(_variants[i]),
+                        onLongPress: _creating || _opening || _removing
+                            ? null
+                            : () => _actions(_variants[i]),
+                      ),
                   ],
                 ),
               ),

@@ -584,7 +584,8 @@ class _WasteReceivingScreenState extends State<WasteReceivingScreen> {
           ],
           if (visible.isNotEmpty) ...[
             const SizedBox(height: 8),
-            M3SegmentSpacedColumn(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (index, item) in visible.indexed)
                   Semantics(

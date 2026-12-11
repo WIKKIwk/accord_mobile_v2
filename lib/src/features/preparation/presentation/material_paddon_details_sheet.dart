@@ -269,9 +269,7 @@ class _MaterialPaddonDetailsState extends State<_MaterialPaddonDetailsSheet> {
             const SizedBox(height: 20),
             UrduAwareText('Xomashyo', style: textTheme.titleSmall),
             const SizedBox(height: 8),
-            for (final (index, item) in paddon.contents.indexed) ...[
-              if (index > 0)
-                const SizedBox(height: M3SegmentedListGeometry.gap),
+            for (final (index, item) in paddon.contents.indexed)
               _PaddonContentRow(
                 item,
                 slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
@@ -279,7 +277,6 @@ class _MaterialPaddonDetailsState extends State<_MaterialPaddonDetailsSheet> {
                   paddon.contents.length,
                 ),
               ),
-            ],
           ],
           const SizedBox(height: 12),
           TextButton.icon(

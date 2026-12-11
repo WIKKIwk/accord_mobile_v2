@@ -10,6 +10,7 @@ import 'package:accord_mobile_v2/src/core/widgets/navigation/app_navigation_bar.
 import 'package:accord_mobile_v2/src/core/widgets/navigation/role_dock.dart';
 import 'package:accord_mobile_v2/src/core/widgets/printing/bluetooth_printer_list.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_list_row.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/waste/presentation/waste_receiving_screen.dart';
 import 'package:accord_mobile_v2/src/features/waste/presentation/waste_warehouses_screen.dart';
@@ -249,20 +250,24 @@ void main() {
       expect(navigation.destinations.map((item) => item.label),
           ['Qabul', 'Omborlar', 'Profil', 'Chat']);
 
-      final rows = find.descendant(
-        of: find.byType(M3SegmentSpacedColumn),
-        matching: find.byType(AdminCatalogListRow),
-      );
+      final rows = find.byType(AdminCatalogListRow);
       expect(
           tester.widgetList<AdminCatalogListRow>(rows).map((row) => row.slot), [
         M3SegmentVerticalSlot.top,
         M3SegmentVerticalSlot.middle,
         M3SegmentVerticalSlot.bottom,
       ]);
-      expect(
-        tester.getRect(rows.at(1)).top - tester.getRect(rows.first).bottom,
-        M3SegmentedListGeometry.gap,
+      final cards = find.descendant(
+        of: rows,
+        matching: find.byType(AdminSummaryCard),
       );
+      for (var index = 1; index < 3; index++) {
+        expect(
+          tester.getRect(cards.at(index)).top -
+              tester.getRect(cards.at(index - 1)).bottom,
+          M3SegmentedListGeometry.gap,
+        );
+      }
 
       final newBin = find.text('Yangi quti');
       final actionCard = find.ancestor(

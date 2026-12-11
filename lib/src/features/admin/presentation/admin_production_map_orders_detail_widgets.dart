@@ -1177,26 +1177,21 @@ class _OrderHomashyoPickerSheetState extends State<_OrderHomashyoPickerSheet> {
                         final name = item.materialName.trim().isEmpty
                             ? item.materialId.trim()
                             : item.materialName.trim();
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            top: index == 0 ? 0 : M3SegmentedListGeometry.gap,
+                        return AdminSupplierListRow(
+                          key: ValueKey('order-homashyo-${item.materialId}'),
+                          slot: M3SegmentedListGeometry
+                              .standaloneListSlotForIndex(
+                            index,
+                            filtered.length,
                           ),
-                          child: AdminSupplierListRow(
-                            key: ValueKey('order-homashyo-${item.materialId}'),
-                            slot: M3SegmentedListGeometry
-                                .standaloneListSlotForIndex(
-                              index,
-                              filtered.length,
-                            ),
-                            item: AdminUserListEntry(
-                              id: item.materialId,
-                              name: name,
-                              phone: '',
-                              kind: AdminUserKind.supplier,
-                              roleLabelOverride: 'Homashyo formulasi',
-                            ),
-                            onTap: () => Navigator.of(context).pop(item),
+                          item: AdminUserListEntry(
+                            id: item.materialId,
+                            name: name,
+                            phone: '',
+                            kind: AdminUserKind.supplier,
+                            roleLabelOverride: 'Homashyo formulasi',
                           ),
+                          onTap: () => Navigator.of(context).pop(item),
                         );
                       },
                     ),

@@ -416,29 +416,27 @@ class _PreparationFormulaOrdersScreenState
                                         query.isEmpty && _materialId == null
                                             ? 'Saqlangan formulalar yo‘q.'
                                             : 'Formula komplekti topilmadi.')),
-                              M3SegmentSpacedColumn(children: [
-                                for (final (index, entry) in sets.indexed)
-                                  AdminCatalogListRow(
-                                    key: ValueKey(
-                                        'preparation-formula-set-${entry.set.id}'),
-                                    slot: M3SegmentedListGeometry
-                                        .standaloneListSlotForIndex(
-                                            index, sets.length),
-                                    icon: Icons.functions_rounded,
-                                    title: entry.set.name,
-                                    subtitle: entry.set.orderCodes.isEmpty
-                                        ? '${entry.set.id}\nMos buyurtma yo‘q'
-                                        : entry.set.id,
-                                    subtitleMaxLines:
-                                        entry.set.orderCodes.isEmpty ? 2 : 1,
-                                    value: '${entry.count} ta formula',
-                                    onTap:
-                                        _busy ? null : () => _open(entry.set),
-                                    onLongPress: _busy
-                                        ? null
-                                        : () => _actions(entry.set),
-                                  ),
-                              ]),
+                              for (final (index, entry) in sets.indexed)
+                                AdminCatalogListRow(
+                                  key: ValueKey(
+                                      'preparation-formula-set-${entry.set.id}'),
+                                  slot: M3SegmentedListGeometry
+                                      .standaloneListSlotForIndex(
+                                          index, sets.length),
+                                  icon: Icons.functions_rounded,
+                                  title: entry.set.name,
+                                  subtitle: entry.set.orderCodes.isEmpty
+                                      ? '${entry.set.id}\nMos buyurtma yo‘q'
+                                      : entry.set.id,
+                                  subtitleMaxLines:
+                                      entry.set.orderCodes.isEmpty ? 2 : 1,
+                                  value: '${entry.count} ta formula',
+                                  onTap:
+                                      _busy ? null : () => _open(entry.set),
+                                  onLongPress: _busy
+                                      ? null
+                                      : () => _actions(entry.set),
+                                ),
                             ]),
                       )),
       ]),
@@ -502,26 +500,21 @@ class _PreparationFormulaOrdersScreenState
             );
           }
           final entry = entries[index - 1];
-          return Padding(
-            padding: EdgeInsets.only(
-              top: index == 1 ? 0 : M3SegmentedListGeometry.gap,
-            ),
-            child: AdminCatalogListRow(
-              key: ValueKey('preparation-catalog-formula-${entry.id}'),
-              slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                  index - 1, entries.length),
-              icon: Icons.functions_rounded,
-              title: entry.name,
-              subtitle: [
-                if (entry.code.isNotEmpty) entry.code,
-                if (!entry.materialOnly) entry.productTitle,
-                if (entry.materialName.isNotEmpty) entry.materialName,
-                if (entry.orderCodes.isNotEmpty)
-                  'Buyurtmalar: ${entry.orderCodes.join(', ')}',
-              ].join(' • '),
-              onTap: _busy ? null : () => _openRecipe(entry),
-              onLongPress: _busy ? null : () => _rename(entry),
-            ),
+          return AdminCatalogListRow(
+            key: ValueKey('preparation-catalog-formula-${entry.id}'),
+            slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                index - 1, entries.length),
+            icon: Icons.functions_rounded,
+            title: entry.name,
+            subtitle: [
+              if (entry.code.isNotEmpty) entry.code,
+              if (!entry.materialOnly) entry.productTitle,
+              if (entry.materialName.isNotEmpty) entry.materialName,
+              if (entry.orderCodes.isNotEmpty)
+                'Buyurtmalar: ${entry.orderCodes.join(', ')}',
+            ].join(' • '),
+            onTap: _busy ? null : () => _openRecipe(entry),
+            onLongPress: _busy ? null : () => _rename(entry),
           );
         },
       ),
@@ -736,47 +729,45 @@ class _PreparationFormulaSetDetailsState
                     child: UrduAwareText(widget.materialId == null
                         ? 'Bu komplektda formula qolmadi.'
                         : 'Tanlangan xomashyo bo‘yicha formula qolmadi.')),
-              M3SegmentSpacedColumn(children: [
-                for (final (index, entry) in recipes.indexed)
-                  AdminCatalogListRow(
-                    key: ValueKey('preparation-product-recipe-${entry.id}'),
-                    slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                        index, rowCount),
-                    icon: Icons.functions_rounded,
-                    title: entry.name,
-                    subtitle: [entry.code, entry.materialName]
-                        .where((part) => part.isNotEmpty)
-                        .join(' • '),
-                    onTap: _busy ? null : () => _openRecipe(entry),
-                    onLongPress: _busy ? null : () => _renameRecipe(entry),
-                  ),
-                for (final (index, entry) in legacyFormulas.indexed)
-                  AdminCatalogListRow(
-                    key: ValueKey(
-                        'preparation-order-formula-${entry.materialId}-${entry.variantId.isEmpty ? '' : '${entry.variantId}-'}${entry.formula.name}'),
-                    slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                        recipes.length + index, rowCount),
-                    icon: Icons.functions_rounded,
-                    title: [
-                      entry.variantName,
-                      entry.materialName,
-                      entry.formula.name
-                    ].where((part) => part.isNotEmpty).join(' • '),
-                    subtitle: [
-                      entry.formula.sharePercent == null
-                          ? 'Shnek ulushi belgilanmagan'
-                          : 'Shnek ulushi: ${preparationDisplay(entry.formula.sharePercent!)}%',
-                      if (entry.materialId.isEmpty)
-                        'Eski formula — homashyo turi belgilanmagan',
-                      for (final line in entry.formula.lines)
-                        '${line.name}${line.additive ? ' (qo‘shimcha)' : ''} • ${preparationDisplay(line.percent)}%',
-                    ].join('\n'),
-                    subtitleMaxLines: entry.formula.lines.length +
-                        1 +
-                        (entry.materialId.isEmpty ? 1 : 0),
-                    onTap: _busy ? null : () => _actions(entry),
-                  ),
-              ]),
+              for (final (index, entry) in recipes.indexed)
+                AdminCatalogListRow(
+                  key: ValueKey('preparation-product-recipe-${entry.id}'),
+                  slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                      index, rowCount),
+                  icon: Icons.functions_rounded,
+                  title: entry.name,
+                  subtitle: [entry.code, entry.materialName]
+                      .where((part) => part.isNotEmpty)
+                      .join(' • '),
+                  onTap: _busy ? null : () => _openRecipe(entry),
+                  onLongPress: _busy ? null : () => _renameRecipe(entry),
+                ),
+              for (final (index, entry) in legacyFormulas.indexed)
+                AdminCatalogListRow(
+                  key: ValueKey(
+                      'preparation-order-formula-${entry.materialId}-${entry.variantId.isEmpty ? '' : '${entry.variantId}-'}${entry.formula.name}'),
+                  slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                      recipes.length + index, rowCount),
+                  icon: Icons.functions_rounded,
+                  title: [
+                    entry.variantName,
+                    entry.materialName,
+                    entry.formula.name
+                  ].where((part) => part.isNotEmpty).join(' • '),
+                  subtitle: [
+                    entry.formula.sharePercent == null
+                        ? 'Shnek ulushi belgilanmagan'
+                        : 'Shnek ulushi: ${preparationDisplay(entry.formula.sharePercent!)}%',
+                    if (entry.materialId.isEmpty)
+                      'Eski formula — homashyo turi belgilanmagan',
+                    for (final line in entry.formula.lines)
+                      '${line.name}${line.additive ? ' (qo‘shimcha)' : ''} • ${preparationDisplay(line.percent)}%',
+                  ].join('\n'),
+                  subtitleMaxLines: entry.formula.lines.length +
+                      1 +
+                      (entry.materialId.isEmpty ? 1 : 0),
+                  onTap: _busy ? null : () => _actions(entry),
+                ),
             ]),
       ),
     );
