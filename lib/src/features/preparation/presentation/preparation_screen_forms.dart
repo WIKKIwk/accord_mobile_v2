@@ -332,6 +332,8 @@ class _PreparationWarehouseScreenState
             query: _query.trim(),
             selected: _selectedReceipts.keys.toSet(),
             refreshRevision: _rollRefresh,
+            selectionMode: _canPack &&
+                (_selectedReceipts.isNotEmpty || _resolvingRoll),
             selectionEnabled: _canPack && !_resolvingRoll,
             onToggle: _toggleWarehouseRoll,
           )

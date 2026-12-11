@@ -81,6 +81,7 @@ class _PreparationWarehouseRolls extends StatefulWidget {
     required this.query,
     required this.selected,
     required this.refreshRevision,
+    required this.selectionMode,
     required this.selectionEnabled,
     required this.onToggle,
   });
@@ -89,6 +90,7 @@ class _PreparationWarehouseRolls extends StatefulWidget {
   final String query;
   final Set<String> selected;
   final int refreshRevision;
+  final bool selectionMode;
   final bool selectionEnabled;
   final ValueChanged<InventoryAsset> onToggle;
 
@@ -205,40 +207,46 @@ class _PreparationWarehouseRollsState
               }
               final roll = rolls[index];
               final selected = widget.selected.contains(roll.assetRef);
+              final showSelection = widget.selectionMode && roll.canSelectForPaddon;
               final VoidCallback? toggle =
                   widget.selectionEnabled && roll.canSelectForPaddon
                       ? () => widget.onToggle(roll)
                       : null;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: AdminCatalogListRow(
-                  slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                      index, count),
-                  key: ValueKey('warehouse-roll-${roll.assetRef}'),
-                  title: roll.itemName,
-                  onTap: () {
-                    if (_scope == currentSessionReadScope()) {
-                      showInventoryAssetPreview(context, roll);
-                    }
-                  },
-                  onLongPress: toggle,
-                  onIconTap: toggle,
-                  iconTooltip: selected ? 'Tanlovdan chiqarish' : 'Tanlash',
-                  backgroundColor: selected
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : null,
-                  subtitle: roll.paddonCode != null
-                      ? 'Paddonda · ${roll.paddonCode}'
-                      : roll.isPreparationReceiptWithoutQr
-                          ? 'QR kodisiz kirim'
-                          : roll.identifier,
-                  icon: selected
-                      ? Icons.check_circle
-                      : roll.canSelectForPaddon
-                          ? Icons.radio_button_unchecked
-                          : Icons.inventory_2_outlined,
-                  value:
-                      '${preparationDisplay(roll.qty.toString())} ${roll.uom}',
+                child: Semantics(
+                  selected: showSelection ? selected : null,
+                  child: AdminCatalogListRow(
+                    slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                        index, count),
+                    key: ValueKey('warehouse-roll-${roll.assetRef}'),
+                    title: roll.itemName,
+                    onTap: widget.selectionMode
+                        ? toggle
+                        : () {
+                            if (_scope == currentSessionReadScope()) {
+                              showInventoryAssetPreview(context, roll);
+                            }
+                          },
+                    onLongPress: toggle,
+                    backgroundColor: selected
+                        ? Theme.of(context).colorScheme.primaryContainer
+                        : null,
+                    subtitle: roll.paddonCode != null
+                        ? 'Paddonda · ${roll.paddonCode}'
+                        : roll.isPreparationReceiptWithoutQr
+                            ? 'QR kodisiz kirim'
+                            : roll.identifier,
+                    // The row handles all taps, so the leading badge retains
+                    // the same width while a receipt lookup is pending.
+                    icon: showSelection
+                        ? selected
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked
+                        : Icons.inventory_2_outlined,
+                    value:
+                        '${preparationDisplay(roll.qty.toString())} ${roll.uom}',
+                  ),
                 ),
               );
             },

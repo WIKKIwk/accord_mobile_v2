@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
@@ -56,6 +57,7 @@ void main() {
     final receipts = <Map<String, dynamic>>[];
     final rollLookups = <String>[];
     const splitQr = '30F01D66957A78680A3414DB';
+    Completer<void>? rollLookupGate;
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('uz'),
@@ -107,6 +109,17 @@ void main() {
       expect(find.text('Rulon QR-01'), findsOneWidget);
       expect(find.text('Master granulasi'), findsNothing);
       final fab = find.byKey(const ValueKey('app-primary-navigation-button'));
+      final firstRoll = find.byKey(const ValueKey('warehouse-roll-roll-1'));
+      final firstTitle = find.text('Rulon QR-01');
+      final otherTitle = find.text('Boshqa master ruloni');
+      (double, double) titlePositions() =>
+          (tester.getTopLeft(firstTitle).dx, tester.getTopLeft(otherTitle).dx);
+      final idlePositions = titlePositions();
+      final selector = find.descendant(
+          of: firstRoll, matching: find.byIcon(Icons.radio_button_unchecked));
+      final selectedMarker = find.descendant(
+          of: firstRoll, matching: find.byIcon(Icons.check_circle));
+      expect(selector, findsNothing);
       final splitRoll = find.byKey(const ValueKey('warehouse-roll-split-roll'));
       expect(find.descendant(of: splitRoll, matching: find.text(splitQr)),
           findsOneWidget);
@@ -150,12 +163,27 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(fab, findsNothing);
-      await tester.tap(find.descendant(
-        of: find.byKey(const ValueKey('warehouse-roll-roll-1')),
-        matching: find.byTooltip('Tanlash'),
-      ));
+      final lookupGate = Completer<void>();
+      rollLookupGate = lookupGate;
+      await tester.longPress(firstTitle);
       await tester.pumpAndSettle();
       expect(rollLookups, ['other', 'qr-01']);
+      expect(selector, findsOneWidget);
+      expect(titlePositions(), idlePositions);
+      lookupGate.complete();
+      rollLookupGate = null;
+      await tester.pumpAndSettle();
+      expect(selectedMarker, findsOneWidget);
+      expect(titlePositions(), idlePositions);
+
+      await tester.tap(selectedMarker);
+      await tester.pumpAndSettle();
+      expect(fab, findsNothing);
+      expect(selector, findsNothing);
+      expect(titlePositions(), idlePositions);
+      await tester.longPress(firstTitle);
+      await tester.pumpAndSettle();
+      expect(rollLookups, ['other', 'qr-01', 'qr-01']);
       await tester.tap(fab);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Paddonga biriktirish'));
@@ -256,6 +284,7 @@ void main() {
               final search = request.url.queryParameters['q'];
               expect(search, anyOf('qr-01', 'other'));
               rollLookups.add(search!);
+              await rollLookupGate?.future;
               return _json({'has_more': false, 'rolls': [
                 if (search == 'qr-01') {
                   'epc': 'QR-01', 'receipt_name': 'REC-1', 'net_kg': '12',
