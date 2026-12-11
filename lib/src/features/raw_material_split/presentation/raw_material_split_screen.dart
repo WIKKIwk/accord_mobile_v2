@@ -13,6 +13,7 @@ import '../models/raw_material_split_models.dart';
 import '../models/raw_material_split_width_plan.dart';
 import '../../preparation/presentation/widgets/preparation_cutting_order_picker.dart';
 import '../../../core/formatters/quantity_formatters.dart';
+import 'raw_split_cut_plan_card.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_print.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -564,6 +565,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
 
   Widget _guidedInstructions(RawSplitGuide guide) {
     final cut = guide.cut;
+    if (guide.ready && cut != null) {
+      return RawSplitCutPlanCard(cut: cut, apparatusName: guide.apparatusName);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -574,13 +578,6 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
         if (guide.message case final message?) Text(message),
-        if (guide.ready && cut != null) ...[
-          Text('Kesimlar foydali enning chap chetidan '
-              '${cut.cutPositions.map(rawSplitDisplay).join(', ')} mm'),
-          if (!cut.allowsZeroWaste)
-            Text('Chet qirqimi jami ${rawSplitDisplay(cut.trim)} mm. '
-                'Foydali enning chap chetini rulonda tekshiring.'),
-        ],
       ],
     );
   }
@@ -697,24 +694,32 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                         ]),
                 ]),
               ],
-              if (_source != null) ...[
+              if (_source case final source?) ...[
                 const Divider(height: 32),
-                Text(_source!.itemName,
+                Text(
+                    source.guide == null
+                        ? source.itemName
+                        : '${source.itemName} · ${rawSplitDisplay(source.widthMm)} mm',
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
-                UrduAwareText(
-                    '${rawSplitDisplay(_source!.kg)} kg · ${rawSplitDisplay(_source!.widthMm)} mm · ${rawSplitDisplay(_source!.micron)} mkm'
-                    '${_source!.lengthM != null && _source!.lengthM!.isNotEmpty ? ' · ${rawSplitDisplay(_source!.lengthM!)} m' : ''}'),
-                UrduAwareText('Ombor: ${_source!.warehouse}',
+                UrduAwareText([
+                  '${rawSplitDisplay(source.kg)} kg',
+                  if (source.guide == null)
+                    '${rawSplitDisplay(source.widthMm)} mm',
+                  '${rawSplitDisplay(source.micron)} mkm',
+                  if (source.lengthM case final length? when length.isNotEmpty)
+                    '${rawSplitDisplay(length)} m',
+                ].join(' · ')),
+                UrduAwareText('Ombor: ${source.warehouse}',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 16),
-                if (_source!.guide case final guide?)
+                if (source.guide case final guide?)
                   _guidedInstructions(guide)
                 else
                   _widthSummary(),
               ],
               if (_source != null && (_source!.guide?.ready ?? true)) ...[
-                const SizedBox(height: 8),
+                SizedBox(height: _source!.guide == null ? 8 : 16),
                 for (var i = 0; i < _outputs.length; i++) ...[
                   Row(children: [
                     Expanded(
@@ -732,10 +737,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                               },
                         icon: const Icon(Icons.close))
                   ]),
-                  const SizedBox(height: 8),
                   if (_source!.guide?.cut case final cut?)
-                    Text(cut.outputs[i].lanes.map((lane) =>
-                        '${lane.code} · ${rawSplitDisplay(lane.width)} mm').join(' + ')),
+                    Text(rawSplitLaneSummary(cut.outputs[i].lanes),
+                        style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 8),
                   if (_source!.guide == null && _source!.cuttingOrders.isNotEmpty) ...[
                     PreparationCuttingOrderPicker(
                       key: ObjectKey(_outputs[i]),

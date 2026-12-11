@@ -16,6 +16,7 @@ import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_mate
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_screen.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_history_screen.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_print.dart';
+import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_split_cut_plan_card.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1076,10 +1077,8 @@ void main() {
 
     Map<String, Object> lane(String code, String width) =>
         {'code': code, 'width_mm': width};
-    final a = lane('A', '600');
-    final b = lane('B', '700');
-    final c = lane('C', '400');
-    final d = lane('D', '800');
+    final a = lane('0126', '505');
+    final b = lane('0183', '750');
     await http.runWithClient(() async {
       await tester.pumpWidget(const MaterialApp(
         locale: Locale('uz'),
@@ -1101,12 +1100,22 @@ void main() {
         await tester.pumpAndSettle();
       }
       final widths = find.widgetWithText(TextField, 'Eni (mm)');
+      final card = find.byType(RawSplitCutPlanCard);
+      Finder inCard(String value) =>
+          find.descendant(of: card, matching: find.text(value));
       await lookup('parent');
       expect(find.text('Katta Rezka · Keng apparat'), findsOneWidget);
-      expect(find.textContaining('1300 mm'), findsOneWidget);
-      expect(find.text('A · 600 mm + B · 700 mm'), findsOneWidget);
+      expect(find.text('Film · 2520 mm'), findsOneWidget);
+      expect(inCard('1010 mm da kesing'), findsOneWidget);
+      expect(inCard('O‘lchovni birinchi kadrning chap chetidan boshlang.'),
+          findsOneWidget);
+      expect(inCard('Chet qirqimi jami · 10 mm'), findsOneWidget);
+      expect(tester.getCenter(inCard('1010 mm')).dx,
+          lessThan(tester.getCenter(inCard('1500 mm')).dx));
+      expect(find.text('0126 · 2 × 505 mm'), findsOneWidget);
+      expect(find.text('0183 · 2 × 750 mm'), findsOneWidget);
       expect(tester.widgetList<TextField>(widths).map((f) => f.controller!.text),
-          ['1300', '1200']);
+          ['1010', '1500']);
       expect(tester.widgetList<TextField>(widths).every((f) => f.readOnly), isTrue);
       expect(find.byTooltip('Rulonni olib tashlash'), findsNothing);
       final confirm = find.widgetWithText(CheckboxListTile,
@@ -1115,11 +1124,13 @@ void main() {
 
       await lookup('left');
       expect(find.text('Kichik Rezka · Tor apparat'), findsOneWidget);
-      expect(find.text('A · 600 mm'), findsOneWidget);
-      expect(find.text('B · 700 mm'), findsOneWidget);
-      expect(find.textContaining('C · 400 mm'), findsNothing);
+      expect(inCard('505 mm da kesing'), findsOneWidget);
+      expect(inCard('505 mm'), findsNWidgets(2));
+      expect(find.text('0126 · 505 mm'), findsNWidgets(2));
+      expect(find.textContaining('0183'), findsNothing);
+      expect(inCard('Chet qirqimi jami · 10 mm'), findsNothing);
       expect(tester.widgetList<TextField>(widths).map((f) => f.controller!.text),
-          ['600', '700']);
+          ['505', '505']);
       for (var i = 0; i < 2; i++) {
         await tester.enterText(
             find.widgetWithText(TextField, 'Og‘irlik (kg)').at(i), '50');
@@ -1135,6 +1146,7 @@ void main() {
 
       await lookup('blocked');
       expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
+      expect(card, findsNothing);
       expect(widths, findsNothing);
       expect(confirm, findsNothing);
     }, () => MockClient((request) async {
@@ -1150,7 +1162,7 @@ void main() {
       return _json({
         ..._source,
         'barcode': code,
-        'width_mm': parent ? '2500' : '1300',
+        'width_mm': parent ? '2520' : '1010',
         'guidance': code == 'blocked'
             ? {'status': 'blocked', 'message': 'Apparat biriktirilmagan'}
             : {
@@ -1159,21 +1171,57 @@ void main() {
                 'cut': {
                   'apparatus_id': parent ? 'large' : 'small',
                   'stage': parent ? 'large' : 'small',
-                  'trim_mm': '0',
-                  'cut_positions_mm': [parent ? '1300' : '600'],
+                  'trim_mm': parent ? '10' : '0',
+                  'cut_positions_mm': [parent ? '1010' : '505'],
                   'outputs': parent
                       ? [
-                          {'width_mm': '1300', 'lanes': [a, b]},
-                          {'width_mm': '1200', 'lanes': [c, d]},
+                          {'width_mm': '1010', 'lanes': [a, a]},
+                          {'width_mm': '1500', 'lanes': [b, b]},
                         ]
                       : [
-                          {'width_mm': '600', 'order_id': 'A', 'lanes': [a]},
-                          {'width_mm': '700', 'order_id': 'B', 'lanes': [b]},
+                          {'width_mm': '505', 'order_id': '0126', 'lanes': [a]},
+                          {'width_mm': '505', 'order_id': '0126', 'lanes': [a]},
                         ],
                 },
               },
       });
     }));
+  });
+
+  testWidgets('multiple cut positions fit with large text on a narrow screen',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final cut = RawSplitGuidedCut.fromJson({
+      'apparatus_id': 'small',
+      'stage': 'small',
+      'trim_mm': '0',
+      'cut_positions_mm': ['400', '950'],
+      'outputs': [
+        for (final width in ['400', '550', '550']) {'width_mm': width, 'lanes': []},
+      ],
+    });
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('uz'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData.dark(useMaterial3: true),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.8)),
+        child: child!,
+      ),
+      home: Scaffold(body: RawSplitCutPlanCard(cut: cut)),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Kesim nuqtalari'), findsOneWidget);
+    expect(find.text('400 mm'), findsOneWidget);
+    expect(find.text('950 mm'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('roll lookup shows preparation notes and keeps measured weights',
