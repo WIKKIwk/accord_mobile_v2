@@ -165,10 +165,13 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         if (guide == null) {
           _outputs.add(_OutputDraft());
         } else if (guide.ready) {
+          final length = source.lengthM?.trim() ?? '';
+          final initialLength = length.isEmpty ? '' : rawSplitDisplay(length);
           for (final output in guide.cut!.outputs) {
             _outputs.add(_OutputDraft()
               ..orderId = output.orderId
-              ..width.text = rawSplitDisplay(output.width));
+              ..width.text = rawSplitDisplay(output.width)
+              ..length.text = initialLength);
           }
         }
         _confirmedGuidedCut = false;
@@ -707,7 +710,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                   if (source.guide == null)
                     '${rawSplitDisplay(source.widthMm)} mm',
                   '${rawSplitDisplay(source.micron)} mkm',
-                  if (source.lengthM case final length? when length.isNotEmpty)
+                  if (source.lengthM case final length?
+                      when length.trim().isNotEmpty)
                     '${rawSplitDisplay(length)} m',
                 ].join(' · ')),
                 UrduAwareText('Ombor: ${source.warehouse}',
@@ -763,13 +767,21 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                             onDone: _source!.guide == null ? _confirmWidth : null,
                             error: _source!.guide == null ? _widthPlan.errors[i] : null)),
                     const SizedBox(width: 12),
-                    Expanded(child: _number(_outputs[i].gross, 'Og‘irlik (kg)'))
+                    Expanded(
+                      child: _source!.guide == null
+                          ? _number(_outputs[i].gross, 'Og‘irlik (kg)')
+                          : _number(_outputs[i].length, 'Metraj (m)'),
+                    ),
                   ]),
                   const SizedBox(height: 12),
                   Row(children: [
                     Expanded(child: _number(_outputs[i].bobina, 'Babina (kg)')),
                     const SizedBox(width: 12),
-                    Expanded(child: _number(_outputs[i].length, 'Metraj (m)')),
+                    Expanded(
+                      child: _source!.guide == null
+                          ? _number(_outputs[i].length, 'Metraj (m)')
+                          : _number(_outputs[i].gross, 'Og‘irlik (kg)'),
+                    ),
                   ]),
                   const SizedBox(height: 12),
                   IntrinsicHeight(

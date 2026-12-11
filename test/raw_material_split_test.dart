@@ -1067,7 +1067,7 @@ void main() {
     });
   }
 
-  testWidgets('guided QR fixes output widths and shows only the current lanes',
+  testWidgets('guided QR sets widths and prefills editable lengths',
       (tester) async {
     AppSession.instance.profile = _preparationWorker;
     tester.view.physicalSize = const Size(800, 1500);
@@ -1100,6 +1100,11 @@ void main() {
         await tester.pumpAndSettle();
       }
       final widths = find.widgetWithText(TextField, 'Eni (mm)');
+      final lengths = find.widgetWithText(TextField, 'Metraj (m)');
+      final weights = find.widgetWithText(TextField, 'Og‘irlik (kg)');
+      final bobinas = find.widgetWithText(TextField, 'Babina (kg)');
+      Iterable<String> fieldValues(Finder fields) =>
+          tester.widgetList<TextField>(fields).map((f) => f.controller!.text);
       final card = find.byType(RawSplitCutPlanCard);
       Finder inCard(String value) =>
           find.descendant(of: card, matching: find.text(value));
@@ -1117,6 +1122,13 @@ void main() {
       expect(tester.widgetList<TextField>(widths).map((f) => f.controller!.text),
           ['1010', '1500']);
       expect(tester.widgetList<TextField>(widths).every((f) => f.readOnly), isTrue);
+      expect(fieldValues(lengths), ['4750', '4750']);
+      expect(tester.getTopLeft(lengths.first).dy,
+          tester.getTopLeft(widths.first).dy);
+      expect(tester.getTopLeft(weights.first).dy,
+          tester.getTopLeft(bobinas.first).dy);
+      expect(tester.getTopLeft(weights.first).dy,
+          greaterThan(tester.getTopLeft(lengths.first).dy));
       expect(find.byTooltip('Rulonni olib tashlash'), findsNothing);
       final confirm = find.widgetWithText(CheckboxListTile,
           'Apparat va kadrlar mos. Kesim va o‘lchovlarni tasdiqlayman.');
@@ -1131,11 +1143,11 @@ void main() {
       expect(inCard('Chet qirqimi jami · 10 mm'), findsNothing);
       expect(tester.widgetList<TextField>(widths).map((f) => f.controller!.text),
           ['505', '505']);
+      expect(fieldValues(lengths), ['4749.5', '4749.5']);
+      await tester.enterText(lengths.first, '4700');
       for (var i = 0; i < 2; i++) {
-        await tester.enterText(
-            find.widgetWithText(TextField, 'Og‘irlik (kg)').at(i), '50');
-        await tester.enterText(
-            find.widgetWithText(TextField, 'Babina (kg)').at(i), '0');
+        await tester.enterText(weights.at(i), '50');
+        await tester.enterText(bobinas.at(i), '0');
       }
       await tester.enterText(
           find.widgetWithText(TextField, 'Atxot (kg) *'), '0');
@@ -1143,7 +1155,10 @@ void main() {
       expect(find.textContaining('Chiqish: 100 kg · Chiqindi: 0 kg'),
           findsOneWidget);
       expect(find.textContaining('Hisob teng ✓'), findsOneWidget);
+      expect(fieldValues(lengths), ['4700', '4749.5']);
 
+      await lookup('without-length');
+      expect(fieldValues(lengths), ['', '']);
       await lookup('blocked');
       expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
       expect(card, findsNothing);
@@ -1163,6 +1178,8 @@ void main() {
         ..._source,
         'barcode': code,
         'width_mm': parent ? '2520' : '1010',
+        if (code != 'without-length')
+          'length_m': parent ? '4750.000000' : '4749.500000',
         'guidance': code == 'blocked'
             ? {'status': 'blocked', 'message': 'Apparat biriktirilmagan'}
             : {
