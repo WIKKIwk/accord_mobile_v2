@@ -154,9 +154,15 @@ void main() {
     ).pop();
     await tester.pumpAndSettle();
 
-    await tester.longPressAt(tester.getTopLeft(find.widgetWithText(QolipCodeRow, 'Q-LOCKED')) + const Offset(16, 16));
+    await tester.longPressAt(
+      tester.getTopLeft(find.widgetWithText(QolipCodeRow, 'Q-LOCKED')) +
+          const Offset(16, 16),
+    );
     await tester.pumpAndSettle();
     expect(find.text('1 ta tanlandi'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Qaytarish'), findsOneWidget);
+    await tester.tap(find.text('Bekor qilish'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Q-FREE'));
     await tester.pumpAndSettle();

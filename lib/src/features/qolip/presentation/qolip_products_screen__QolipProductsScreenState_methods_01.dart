@@ -373,6 +373,46 @@ extension __QolipProductsScreenStateAstPart01 on _QolipProductsScreenState {
     );
   }
 
+  Future<void> _returnFromCatalog(
+    QolipProductContainer container,
+    QolipProduct product,
+  ) async {
+    if (_returnFlowOpen) return;
+    _returnFlowOpen = true;
+    final scope = currentSessionReadScope();
+    try {
+      final checkout =
+          await showQolipReturnPreviewSheet(context, product.qolipCode);
+      if (!mounted || checkout == null || scope != currentSessionReadScope()) {
+        return;
+      }
+      final target = await resolveQolipReturnTarget(context, checkout);
+      if (!mounted || target == null || scope != currentSessionReadScope()) {
+        return;
+      }
+      await target.submit();
+      if (!mounted || scope != currentSessionReadScope()) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.qolipText('checkouts.returned', values: {
+          'item': product.qolipCode,
+          'cell': target.cellLabel,
+        })),
+      ));
+      if (_expandedContainerKey == container.key) await _ensureDetails(container);
+    } catch (error) {
+      if (!mounted || scope != currentSessionReadScope()) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(qolipErrorMessage(
+          error,
+          fallback: context.l10n.qolipText('checkouts.return_failed'),
+          l10n: context.l10n,
+        )),
+      ));
+    } finally {
+      _returnFlowOpen = false;
+    }
+  }
+
   int? _availablePantonNumber(QolipProduct product) {
     final currentCode = product.qolipCode.trim().toLowerCase();
     final currentSetId = product.setId;

@@ -204,6 +204,102 @@ void main() {
             }));
   });
 
+  for (final blocked in [false, true]) {
+    testWidgets(
+        blocked
+            ? 'catalog return stays disabled while the machine blocks the checkout'
+            : 'catalog return chooses a missing cell and refreshes the open product',
+        (tester) async {
+      final mold =
+          (jsonDecode(detail().body)['products'] as List).single as Map;
+      const checkout = {
+        'id': 'checkout-1',
+        'item_name': 'Product 000',
+        'qolip_code': 'MOLD-001',
+        'issued_to_name': 'Qodir',
+        'block': 'A blok',
+        'status': 'open',
+      };
+      var previews = 0;
+      var returns = 0;
+      await http.runWithClient(() async {
+        await pumpScreen(tester);
+        await tester.tap(find.text('Product 000'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('MOLD-001'));
+        await tester.pumpAndSettle();
+
+        expect(previews, 1);
+        expect(returns, 0);
+        expect(find.textContaining('Qodir'), findsOneWidget);
+        final button = find.widgetWithText(FilledButton, 'Qaytarish');
+        if (blocked) {
+          expect(find.text('Bosma 8'), findsOneWidget);
+          expect(tester.widget<FilledButton>(button).onPressed, isNull);
+          await tester.tap(find.text('Bekor qilish'));
+          await tester.pumpAndSettle();
+          expect(find.byType(BottomSheet), findsNothing);
+          expect(returns, 0);
+        } else {
+          await tester.tap(button);
+          await tester.pumpAndSettle();
+          expect(find.text('MOLD-001 uchun yacheyka tanlang'), findsOneWidget);
+          expect(returns, 0);
+          await tester.tap(find.text('A4').last);
+          await tester.pumpAndSettle();
+          expect(returns, 1);
+          expect(find.text('MOLD-001'), findsOneWidget);
+          expect(find.text('Qarzda'), findsNothing);
+        }
+      },
+          () => qolipCatalogClient((request) async {
+                if (request.url.path.endsWith('/page')) return page(0, 1);
+                if (request.url.path.endsWith('/return-preview')) {
+                  previews++;
+                  expect(request.url.queryParameters['qolip_code'], 'MOLD-001');
+                  return http.Response(
+                      jsonEncode({
+                        'checkout': checkout,
+                        'can_return': !blocked,
+                        'apparatus_names': blocked ? ['Bosma 8'] : [],
+                      }),
+                      200);
+                }
+                if (request.url.path.endsWith('/checkouts/return')) {
+                  returns++;
+                  expect(request.method, 'POST');
+                  expect(jsonDecode(request.body), {
+                    'checkout_id': 'checkout-1',
+                    'row_letter': 'A',
+                    'column_number': 4,
+                  });
+                  return http.Response(
+                      jsonEncode({
+                        'checkout': {...checkout, 'status': 'returned'},
+                      }),
+                      200);
+                }
+                if (request.url.path.endsWith('/detail')) {
+                  return returns > 0
+                      ? detail()
+                      : http.Response(
+                          jsonEncode({
+                            'products': [
+                              {
+                                ...mold,
+                                'is_in_use': true,
+                                'in_use_source': 'checkout',
+                                'unavailable_reason': 'qolip_in_use',
+                              },
+                            ],
+                          }),
+                          200);
+                }
+                return http.Response('{"error":"forbidden"}', 403);
+              }));
+    });
+  }
+
   testWidgets(
       'a mutation response updates the visible list with no refresh read',
       (tester) async {

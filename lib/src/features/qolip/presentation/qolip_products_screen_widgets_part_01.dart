@@ -184,6 +184,7 @@ class QolipProductContainerCard extends StatelessWidget {
     this.codeRowBuilder,
     this.emptyContent,
     this.onViewInformation,
+    this.onViewReturn,
     this.showMoldCount = true,
     this.showExpandIcon = true,
   });
@@ -215,8 +216,42 @@ class QolipProductContainerCard extends StatelessWidget {
   final Widget Function(QolipProduct product)? codeRowBuilder;
   final Widget? emptyContent;
   final VoidCallback? onViewInformation;
+  final ValueChanged<QolipProduct>? onViewReturn;
   final bool showMoldCount;
   final bool showExpandIcon;
+
+  Widget _buildMoldRow(QolipProduct product, AppLocalizations l10n) {
+    final isInRework =
+        reworkCodes.contains(product.qolipCode.trim().toLowerCase());
+    final viewReturn = onViewReturn;
+    final openReturn = product.availabilityError == 'qolip_in_use' &&
+            viewReturn != null &&
+            !qolipSelectionMode &&
+            !containerSelectionMode
+        ? () => viewReturn(product)
+        : null;
+    return QolipCodeRow(
+      product: product,
+      isInRework: isInRework,
+      selectionMode: qolipSelectionMode,
+      selected: selectedQolipCodes.contains(_productMoldKey(product)),
+      onTap: openReturn ??
+          () => qolipSelectionMode
+              ? onToggleQolip(product)
+              : onPrintCodeQr(product),
+      onCodeTap: openReturn ??
+          () => qolipSelectionMode
+              ? onToggleQolip(product)
+              : onCopyCode(product),
+      onLongPress: openReturn ??
+          (product.availabilityError.isNotEmpty || isInRework
+              ? () {}
+              : () => onToggleQolip(product)),
+      onEdit: () => onEditQolip(product),
+      codeTooltip:
+          openReturn != null ? l10n.qolipStorageText('return_details') : null,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -482,27 +517,7 @@ class QolipProductContainerCard extends StatelessWidget {
                                           padding: const EdgeInsets.fromLTRB(
                                               14, 9, 14, 0),
                                           child: codeRowBuilder?.call(child) ??
-                                              QolipCodeRow(
-                                            product: child,
-                                            isInRework: reworkCodes.contains(
-                                                child.qolipCode.trim().toLowerCase()),
-                                            selectionMode: qolipSelectionMode,
-                                            selected:
-                                                selectedQolipCodes.contains(
-                                              _productMoldKey(child),
-                                            ),
-                                            onTap: () => qolipSelectionMode
-                                                ? onToggleQolip(child)
-                                                : onPrintCodeQr(child),
-                                            onCodeTap: () => qolipSelectionMode
-                                                ? onToggleQolip(child)
-                                                : onCopyCode(child),
-                                            onLongPress: child.availabilityError.isNotEmpty || reworkCodes.contains(
-                                                child.qolipCode.trim().toLowerCase())
-                                                ? () {}
-                                                : () => onToggleQolip(child),
-                                            onEdit: () => onEditQolip(child),
-                                          ),
+                                              _buildMoldRow(child, l10n),
                                         ),
                                     ],
                                     const SizedBox(height: 10),

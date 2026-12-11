@@ -27,6 +27,8 @@ import 'qolip_home_screen.dart'
         showQolipProductSpecSheet;
 import 'qolip_color_picker.dart';
 import 'qolip_code_details_sheet.dart';
+import 'qolip_checkout_return.dart';
+import 'qolip_return_preview_sheet.dart';
 import 'qolip_product_pdf.dart';
 import 'qolip_product_information_sheet.dart';
 import 'qolip_management_dialogs.dart';
@@ -79,6 +81,7 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
   String? _reworkRequestId;
   String? _catalogScope;
   String? _sharingContainerKey;
+  bool _returnFlowOpen = false;
 
   void _update(VoidCallback action) {
     if (mounted) {
@@ -257,6 +260,7 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
                         : null,
                     onToggleQolip: _toggleQolipSelection,
                     onPrintCodeQr: _showQolipCodeQr,
+                    onViewReturn: (product) => _returnFromCatalog(container, product),
                     onCopyCode: _copyQolipCode,
                     onEditQolip: _editQolip,
                     onAdd: () => _addQolip(container.catalogProduct),

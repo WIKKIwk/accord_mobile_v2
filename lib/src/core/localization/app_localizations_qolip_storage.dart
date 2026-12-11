@@ -140,6 +140,27 @@ extension AppLocalizationsQolipStorage on AppLocalizations {
         'available' => _t('Bo‘sh qolip', 'Available mold', 'Свободная форма'),
         'on_loan' => _t('Qarzda', 'On loan', 'В долгу', 'ادھار پر'),
         'on_apparatus' => _t('Apparatda', 'At the machine', 'На станке', 'مشین پر'),
+        'return_action' => _t('Qaytarish', 'Return', 'Вернуть', 'واپس کریں'),
+        'return_details' => _t('Qaytarish tafsilotlari', 'Return details',
+            'Сведения о возврате', 'واپسی کی تفصیلات'),
+        'return_preview_failed' => _t('Qolip holatini yuklab bo‘lmadi.',
+            'Could not load the mold status.', 'Не удалось загрузить состояние формы.'),
+        'return_ready' => _t(
+            'Qolipni qabul qilganingizdan so‘ng ko‘rsatilgan yacheykaga qaytaring.',
+            'Once you receive the mold, return it to the cell shown.',
+            'Получив форму, верните её в указанную ячейку.'),
+        'return_choose_cell' => _t(
+            'Qolipni qabul qilganingizdan so‘ng qaytarish yacheykasini tanlang.',
+            'Once you receive the mold, choose a cell to return it to.',
+            'Получив форму, выберите ячейку для возврата.'),
+        'return_wait_apparatus' => _t(
+            'Qaytarish uchun apparatchi ishni yakunlab, qolipni topshirishi kerak.',
+            'The operator must finish the job and hand over the mold before it can be returned.',
+            'Для возврата оператор должен завершить работу и передать форму.'),
+        'return_no_checkout' => _t(
+            'Ochiq qarz yoki apparat bandligi topilmadi. Ro‘yxatni yangilang.',
+            'No open checkout or machine hold was found. Refresh the list.',
+            'Открытая выдача и блокировка станком не найдены. Обновите список.'),
         'in_use' => _t('Ishlab chiqarishga berilgan', 'Issued to production',
             'Выдана в производство'),
         'in_rework' => _t('Peredelkada', 'In rework', 'На переделке'),

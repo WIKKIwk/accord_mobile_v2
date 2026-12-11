@@ -25,13 +25,6 @@ class _QolipDebtEntry {
   List<String> get qolipCodes => <String>[checkout.qolipCode];
 }
 
-class _QolipReturnTarget {
-  const _QolipReturnTarget({required this.checkout, required this.cellLabel});
-
-  final QolipCheckoutEntry checkout;
-  final String cellLabel;
-}
-
 class QolipCheckoutsScreen extends StatefulWidget {
   const QolipCheckoutsScreen({super.key});
 
@@ -96,13 +89,13 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
     if (_returning.contains(checkout.id)) {
       return;
     }
-    final target = await _resolveReturnTarget(checkout);
+    final target = await resolveQolipReturnTarget(context, checkout);
     if (!mounted || target == null) {
       return;
     }
     setState(() => _returning.add(checkout.id));
     try {
-      await _returnToTarget(target);
+      await target.submit();
       if (!mounted) {
         return;
       }
@@ -146,50 +139,6 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
     await _returnCheckout(debt.checkout);
   }
 
-  String? _knownReturnCell(QolipCheckoutEntry checkout) {
-    final row = checkout.rowLetter.trim();
-    final column = checkout.columnNumber;
-    if (row.isNotEmpty && column != null) {
-      final cell = normalizeQolipCellLabel('$row$column');
-      if (cell != null) {
-        return cell;
-      }
-    }
-    return normalizeQolipCellLabel(checkout.locationLabel);
-  }
-
-  Future<_QolipReturnTarget?> _resolveReturnTarget(
-    QolipCheckoutEntry checkout,
-  ) async {
-    var cellLabel = _knownReturnCell(checkout);
-    if (cellLabel == null) {
-      cellLabel = await showQolipCellPickerSheet(
-        context,
-        title: context.l10n.qolipText(
-          'checkouts.return_to_mold',
-          values: {'qolip': checkout.qolipCode},
-        ),
-      );
-    }
-    if (!mounted || cellLabel == null) {
-      return null;
-    }
-    final normalized = normalizeQolipCellLabel(cellLabel);
-    if (normalized == null) {
-      return null;
-    }
-    return _QolipReturnTarget(checkout: checkout, cellLabel: normalized);
-  }
-
-  Future<void> _returnToTarget(_QolipReturnTarget target) async {
-    final columnNumber = int.parse(target.cellLabel.substring(1));
-    await MobileApi.instance.qolipReturnCheckout(
-      target.checkout.id,
-      rowLetter: target.cellLabel.substring(0, 1),
-      columnNumber: columnNumber,
-    );
-  }
-
   void _toggleDebtSelection(_QolipDebtEntry debt) {
     if (_bulkReturning || _returning.contains(debt.id)) {
       return;
@@ -221,9 +170,9 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
       return;
     }
 
-    final targets = <_QolipReturnTarget>[];
+    final targets = <QolipReturnTarget>[];
     for (final checkout in selected) {
-      final target = await _resolveReturnTarget(checkout);
+      final target = await resolveQolipReturnTarget(context, checkout);
       if (!mounted || target == null) {
         return;
       }
@@ -238,7 +187,7 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
     var successCount = 0;
     for (final target in targets) {
       try {
-        await _returnToTarget(target);
+        await target.submit();
         successCount += 1;
       } catch (_) {
         failedIds.add(target.checkout.id);
