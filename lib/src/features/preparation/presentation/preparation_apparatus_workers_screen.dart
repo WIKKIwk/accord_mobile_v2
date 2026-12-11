@@ -31,9 +31,11 @@ class _PreparationApparatusWorkersScreenState
   List<_WidthRule> _rules = [_WidthRule()];
   bool _workerRequired = false;
   bool _rezkaApparatusEnabled = false;
+  bool _cppApparatusEnabled = false;
   bool _saving = false;
   bool _savingWorkerRequirement = false;
   bool _savingRezkaApparatus = false;
+  bool _savingCppApparatus = false;
   Map<String, dynamic>? _rezkaSetup;
   final _largeRezka = _RezkaFields('Katta Rezka', '');
   final _smallRezka = _RezkaFields('Kichik Rezka', '1600');
@@ -55,6 +57,7 @@ class _PreparationApparatusWorkersScreenState
     setState(() {
       _workerRequired = settings['worker_required'] == true;
       _rezkaApparatusEnabled = settings['rezka_apparatus_enabled'] == true;
+      _cppApparatusEnabled = settings['cpp_apparatus_enabled'] == true;
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
       _largeRezka.load(_rezkaSetup?['large'] as Map?);
       _smallRezka.load(_rezkaSetup?['small'] as Map?);
@@ -173,6 +176,23 @@ class _PreparationApparatusWorkersScreenState
       }
     } finally {
       if (mounted) setState(() => _savingRezkaApparatus = false);
+    }
+  }
+
+  Future<void> _setCppApparatus(bool enabled) async {
+    if (!_current || _savingCppApparatus) return;
+    setState(() => _savingCppApparatus = true);
+    try {
+      await MobileApi.instance.savePreparationCppApparatus(enabled);
+      if (_current && mounted) setState(() => _cppApparatusEnabled = enabled);
+    } catch (error) {
+      if (_current && mounted) {
+        _notify(error is MobileApiException
+            ? error.message
+            : 'CPP apparat sozlamasini saqlab bo‘lmadi');
+      }
+    } finally {
+      if (mounted) setState(() => _savingCppApparatus = false);
     }
   }
 
@@ -414,6 +434,16 @@ class _PreparationApparatusWorkersScreenState
                   ),
                 ),
                 if (_rezkaApparatusEnabled) _buildRezkaFields(),
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('CPP apparat'),
+                    subtitle: const Text('Barchasi tabida birga bichish'),
+                    value: _cppApparatusEnabled,
+                    onChanged: _savingCppApparatus ? null : _setCppApparatus,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 _numberField(
                   label: 'Variant uchun maksimal metraj',

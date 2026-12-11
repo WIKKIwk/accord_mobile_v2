@@ -7,16 +7,22 @@ import '../../models/preparation_models.dart';
 
 Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({
   required BuildContext context,
-  required String materialId,
+  required String? materialId,
   required bool Function() current,
+  Iterable<String> assignedMaterialIds = const [],
   Future<bool?> Function(BuildContext, PreparationFormulaCatalogEntry)? confirm,
 }) {
   Future<List<PreparationFormulaCatalogEntry>>? catalogRequest;
+  final allowedMaterials = {
+    if (materialId != null)
+      materialId.toLowerCase()
+    else
+      ...assignedMaterialIds.map((id) => id.toLowerCase()),
+  };
   String subtitle(PreparationFormulaCatalogEntry entry) => [
         entry.code,
-        if (entry.materialOnly)
-          entry.materialName
-        else
+        if (entry.materialOnly || materialId == null) entry.materialName,
+        if (!entry.materialOnly)
           entry.setName.isEmpty ? entry.productTitle : entry.setName,
         ...entry.orderCodes,
       ].where((text) => text.isNotEmpty).join(' • ');
@@ -32,7 +38,9 @@ Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({
         M3AsyncPickerSheet<PreparationFormulaCatalogEntry>(
       title: 'Shnek formulasini tanlang',
       hintText: 'Formula nomi, kodi yoki buyurtmani qidirish',
-      supportingText: 'Shu xomashyo uchun ulushlari to‘liq formulalar',
+      supportingText: materialId == null
+          ? 'Biriktirilgan xomashyolarning ulushlari to‘liq formulalari'
+          : 'Shu xomashyo uchun ulushlari to‘liq formulalar',
       pageSize: 80,
       loadPage: (query, offset, limit) async {
         if (!current()) throw StateError('Akkaunt o‘zgargan');
@@ -42,7 +50,7 @@ Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({
           if (!current()) throw StateError('Akkaunt o‘zgargan');
           return entries
               .where((entry) =>
-                  entry.materialId.toLowerCase() == materialId.toLowerCase() &&
+                  allowedMaterials.contains(entry.materialId.toLowerCase()) &&
                   entry.sharesComplete &&
                   searchMatches(query, [entry.name, subtitle(entry)]))
               .skip(offset)

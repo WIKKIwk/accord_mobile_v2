@@ -138,6 +138,7 @@ class PreparationOrderListWindow {
     this.selectedMaterialId = '',
     this.materials = const [],
     this.hasMaterialMetadata = false,
+    this.mixedCutting = false,
     this.micron,
     this.micronCounts = const {},
   });
@@ -155,6 +156,7 @@ class PreparationOrderListWindow {
   final String selectedMaterialId;
   final List<PreparationResponsibility> materials;
   final bool hasMaterialMetadata;
+  final bool mixedCutting;
   final int? micron;
   final Map<int, int> micronCounts;
 
@@ -232,9 +234,13 @@ class PreparationOrderListWindow {
     }
     final micron = json['micron'];
     final rawCounts = json['micron_counts'];
-    if ((micron != null && (micron is! int || micron <= 0)) ||
+    final mixedCutting = json['mixed_cutting'] == true;
+    if ((mixedCutting && materialId != null) ||
+        (micron != null && (micron is! int || micron <= 0)) ||
         (rawCounts != null && rawCounts is! Map) ||
-        ((micron != null || rawCounts != null) && materialId == null)) {
+        ((micron != null || rawCounts != null) &&
+            materialId == null &&
+            !mixedCutting)) {
       throw _invalidPreparationOrderList();
     }
     final micronCounts = <int, int>{};
@@ -264,6 +270,7 @@ class PreparationOrderListWindow {
       selectedMaterialId: selectedMaterialId as String? ?? '',
       materials: List.unmodifiable(materials),
       hasMaterialMetadata: json.containsKey('materials'),
+      mixedCutting: mixedCutting,
       micron: micron as int?,
       micronCounts: Map.unmodifiable(micronCounts),
     );
@@ -288,6 +295,9 @@ class PreparationOrderListWindow {
         if (materialId != null) ...{
           'material_id': materialId,
           'selected_material_id': selectedMaterialId,
+        },
+        if (mixedCutting) 'mixed_cutting': true,
+        if (mixedCutting || materialId != null) ...{
           'micron': micron,
           'micron_counts':
               micronCounts.map((key, count) => MapEntry('$key', count)),
@@ -318,6 +328,7 @@ class PreparationOrderListWindow {
         materials:
             materials == null ? this.materials : List.unmodifiable(materials),
         hasMaterialMetadata: materials != null || hasMaterialMetadata,
+        mixedCutting: mixedCutting,
         micron: micron,
         micronCounts: micronCounts,
       );
@@ -393,6 +404,7 @@ class PreparationOrderListWindow {
       'rows': const [],
     });
     if (metadata.materialId != materialId ||
+        metadata.mixedCutting != mixedCutting ||
         metadata.selectedMaterialId != selectedMaterialId ||
         metadata.micron != micron ||
         orderIds.length > metadata.total) {
@@ -441,6 +453,7 @@ extension MobileApiPreparationOrders on MobileApi {
           'limit': '$limit',
           'all_apparatus': 'true',
           if (materialId != null) 'material_id': materialId,
+          if (materialId == null) 'cpp_cutting': 'true',
           if (micron != null) 'micron': '$micron',
           if (normalizedSearch.isNotEmpty) 'search': normalizedSearch,
           if (cursor != null) 'cursor': cursor,
@@ -521,8 +534,8 @@ extension MobileApiPreparationOrders on MobileApi {
       _productionMapDecodedLive(() {
         return privateLiveUri('/v1/mobile/preparation/orders/live', {
             'all_apparatus': 'true',
-            if (window.materialId case final materialId?)
-              'material_id': materialId,
+            if (window.materialId case final materialId?) 'material_id': materialId,
+            if (window.materialId == null) 'cpp_cutting': 'true',
             if (window.micron != null) 'micron': '${window.micron}',
             'search': search,
             'limit': '30',

@@ -70,6 +70,7 @@ class PreparationCuttingPlan {
   PreparationCuttingPlan.fromJson(Map<String, dynamic> json)
       : materialId = json['material_id'] as String? ?? '',
         material = json['material_name'] as String,
+        mixedMaterials = json['mixed_materials'] == true,
         micron = json['micron'] as int,
         width = (json['width_mm'] as num).toDouble(),
         parentMetres = (json['parent_metres'] as num).toDouble(),
@@ -87,6 +88,7 @@ class PreparationCuttingPlan {
             .toList(growable: false);
 
   final String materialId, material;
+  final bool mixedMaterials;
   final int micron;
   final String? warehouse;
   final double width, parentMetres, extraWidth;

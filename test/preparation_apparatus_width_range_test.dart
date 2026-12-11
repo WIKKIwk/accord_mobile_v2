@@ -156,6 +156,21 @@ void main() {
       expect(settings['rezka_apparatus_enabled'], isFalse);
       expect(largeWidth, findsNothing);
       expect(smallWidth, findsNothing);
+
+      final cpp = find.widgetWithText(SwitchListTile, 'CPP apparat');
+      expect(tester.widget<SwitchListTile>(cpp).value, isFalse);
+      await tester.ensureVisible(cpp);
+      await tester.tap(cpp);
+      await tester.pumpAndSettle();
+      expect(settings['cpp_apparatus_enabled'], isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(cpp).value, isTrue);
+      await tester.ensureVisible(cpp);
+      await tester.tap(cpp);
+      await tester.pumpAndSettle();
+      expect(settings['cpp_apparatus_enabled'], isFalse);
     },
         () => MockClient((request) async {
               expect(request.url.path,
@@ -169,7 +184,8 @@ void main() {
               } else if (request.method == 'PATCH') {
                 final patch = jsonDecode(request.body) as Map<String, dynamic>;
                 expect(patch.keys.single,
-                    isIn(['rezka_apparatus_enabled', 'rezka_setup']));
+                    isIn(['rezka_apparatus_enabled', 'rezka_setup',
+                      'cpp_apparatus_enabled']));
                 settings.addAll(patch);
               }
               final data = request.method != 'GET'

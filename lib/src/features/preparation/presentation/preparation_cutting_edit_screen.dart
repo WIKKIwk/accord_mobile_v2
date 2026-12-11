@@ -48,6 +48,7 @@ class _PreparationCuttingEditScreenState
   bool _saving = false;
 
   bool get _current => mounted && _scope == currentSessionReadScope();
+  bool get _mixedMaterials => widget.source.plan.mixedMaterials;
   int? get _micronValue => int.tryParse(_micron.trim());
   double? get _parentLength => _positiveNumber(_parentMetres);
   PreparationCuttingFormula? get _savedFormula =>
@@ -128,7 +129,7 @@ class _PreparationCuttingEditScreenState
           final cursor = cursors[(query, offset)];
           if (offset > 0 && cursor == null) return [];
           final window = await _api.preparationOrders(
-            materialId: material,
+            materialId: _mixedMaterials ? null : material,
             micron: micron,
             search: query,
             limit: limit,
@@ -164,11 +165,16 @@ class _PreparationCuttingEditScreenState
   Future<void> _pickFormula() async {
     final formula = await showPreparationCuttingFormulaPicker(
       context: context,
-      materialId: _materialId,
+      materialId: _mixedMaterials ? null : _materialId,
+      assignedMaterialIds: _materials?.map((material) => material.materialId) ??
+          const [],
       current: () => _current,
     );
     if (_current && formula != null) {
-      _change(() => _formula = formula);
+      _change(() {
+        _formula = formula;
+        if (_mixedMaterials) _materialId = formula.materialId;
+      });
     }
   }
 
@@ -283,6 +289,7 @@ class _PreparationCuttingEditScreenState
         {
           ...preparationCuttingPlanPayload(
             materialId: _materialId,
+            mixedMaterials: _mixedMaterials,
             micron: _micronValue!,
             run: run,
             widths: {
@@ -346,33 +353,34 @@ class _PreparationCuttingEditScreenState
                             : (warehouse) =>
                                 _change(() => _warehouse = warehouse),
                       ),
-                      DropdownButtonFormField<String>(
-                        initialValue: _materials!
-                                .any((item) => item.materialId == _materialId)
-                            ? _materialId
-                            : null,
-                        isExpanded: true,
-                        decoration:
-                            const InputDecoration(labelText: 'Xomashyo'),
-                        items: [
-                          for (final item in _materials!)
-                            DropdownMenuItem(
-                                value: item.materialId,
-                                child: Text(item.materialName)),
-                        ],
-                        onChanged: _saving
-                            ? null
-                            : (material) {
-                                if (material == null ||
-                                    material == _materialId) {
-                                  return;
-                                }
-                                _change(() {
-                                  _materialId = material;
-                                  _formula = null;
-                                });
-                              },
-                      ),
+                      if (!_mixedMaterials)
+                        DropdownButtonFormField<String>(
+                          initialValue: _materials!
+                                  .any((item) => item.materialId == _materialId)
+                              ? _materialId
+                              : null,
+                          isExpanded: true,
+                          decoration:
+                              const InputDecoration(labelText: 'Xomashyo'),
+                          items: [
+                            for (final item in _materials!)
+                              DropdownMenuItem(
+                                  value: item.materialId,
+                                  child: Text(item.materialName)),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (material) {
+                                  if (material == null ||
+                                      material == _materialId) {
+                                    return;
+                                  }
+                                  _change(() {
+                                    _materialId = material;
+                                    _formula = null;
+                                  });
+                                },
+                        ),
                       _number('Mikron', _micron, (value) => _micron = value,
                           whole: true),
                       _number('Rulon metraji (m)', _parentMetres,

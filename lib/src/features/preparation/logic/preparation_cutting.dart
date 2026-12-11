@@ -102,6 +102,7 @@ class CuttingVariant {
 
 Map<String, Object?> preparationCuttingPlanPayload({
   required String materialId,
+  bool mixedMaterials = false,
   required int micron,
   required CuttingRun run,
   required Map<String, double> widths,
@@ -109,6 +110,7 @@ Map<String, Object?> preparationCuttingPlanPayload({
 }) =>
     {
       'material_id': materialId,
+      if (mixedMaterials) 'mixed_materials': true,
       'micron': micron,
       'width_mm': run.width,
       'parent_metres': run.metres,

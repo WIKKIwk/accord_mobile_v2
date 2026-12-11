@@ -1112,6 +1112,134 @@ void main() {
     }));
   });
 
+  testWidgets('CPP apparatus mixes orders and formulas only in Barchasi',
+      (tester) async {
+    final api = _OrdersApi();
+    Map<String, dynamic>? submitted;
+    const materials = [
+      {'material_id': 'cpp', 'material_name': 'CPP'},
+      {'material_id': 'mcp', 'material_name': 'MCP'},
+      {'material_id': 'pe', 'material_name': 'PE'},
+    ];
+    api.listResponse = (request) async {
+      final query = request.url.queryParameters;
+      final material = query['material_id'];
+      final mixed = material == null;
+      expect(query['cpp_cutting'], mixed ? 'true' : null);
+      return _response({
+        ...api.window(),
+        'scope': 'cut|$material',
+        if (mixed) 'mixed_cutting': true,
+        if (!mixed) ...{
+          'material_id': material,
+          'selected_material_id': material,
+        },
+        'materials': materials,
+        'micron_counts': {'12': mixed ? 2 : 1},
+        'total': mixed ? 2 : 1,
+        'rows': [
+          for (final i in [1, if (mixed) 2])
+            {
+              ...api.row(i),
+              'cutting': {
+                'width_mm': i == 1 ? 1100 : 1300,
+                'length_m': 3000,
+                'microns': [12],
+              },
+            },
+        ],
+      });
+    };
+    Future<void> openFormulaPicker() async {
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Avtomatik bichish'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Bichim tafsilotlari'));
+      await tester.pumpAndSettle();
+      final submit = find.byKey(const ValueKey('preparation-cut-submit'));
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+    }
+
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      await openFormulaPicker();
+      for (final name in ['CPP formulasi', 'MCP formulasi', 'PE formulasi']) {
+        expect(find.text(name), findsOneWidget);
+      }
+      expect(find.text('Boshqa xomashyo formulasi'), findsNothing);
+      await tester.tap(find.text('PE formulasi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tasdiqlash'));
+      await tester.pumpAndSettle();
+      expect(submitted, containsPair('mixed_materials', true));
+      expect(submitted, containsPair('material_id', 'pe'));
+      expect(submitted, containsPair('formula_variant_id', 'fv-pe'));
+      expect((submitted!['orders'] as List).map((row) => row['order_id']),
+          ['zakaz-1', 'zakaz-2']);
+
+      await tester.tap(find.text('CPP').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Master product 2'), findsNothing);
+      await openFormulaPicker();
+      expect(find.text('CPP formulasi'), findsOneWidget);
+      expect(find.text('MCP formulasi'), findsNothing);
+      expect(find.text('PE formulasi'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      final path = request.url.path;
+      if (path.endsWith('/apparatus-settings')) {
+        return _response({'settings': {
+          'mouth_width_min_m': 2.1, 'mouth_width_max_m': 2.5,
+          'cpp_apparatus_enabled': true,
+        }});
+      }
+      if (path.endsWith('/snapshot')) {
+        return _response({
+          'assigned_warehouses': ['Tayyor rulon ombori'],
+          'materials': [],
+          'orders': [],
+          'history': [],
+        });
+      }
+      if (path.endsWith('/formula-catalog')) {
+        return _response({'formulas': [
+          for (final material in [
+            ...materials,
+            {'material_id': 'other', 'material_name': 'Boshqa xomashyo'}
+          ])
+            {
+              ...material,
+              'id': 'fv-${material['material_id']}',
+              'name': '${material['material_name']} formulasi',
+              'product_code': '',
+              'product_title': '',
+              'order_codes': [],
+              'shares_complete': true,
+            },
+        ]});
+      }
+      if (path.endsWith('/cutting/submit')) {
+        submitted = jsonDecode(request.body) as Map<String, dynamic>;
+        return _response({'job': {
+          'id': 42, 'revision': 0, 'status': 'pending', 'submitted_at': 1700000000,
+          'reported_remainder_m': 0,
+          'plan': {
+            ...submitted!, 'material_name': 'PE', 'extra_width_mm': 0,
+            'orders': [for (final order in submitted!['orders'] as List)
+              {...order as Map, 'code': '', 'title': ''}],
+          },
+        }});
+      }
+      return api.respond(request);
+    }));
+  });
+
   testWidgets('variants produce in-range automatic and manual runs after approval',
       (tester) async {
     final api = _OrdersApi();

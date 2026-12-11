@@ -119,6 +119,10 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
               _window!.epoch != next.epoch)) {
         _clearCutSelection();
       }
+      if (next.materialId == null && !next.mixedCutting && _cutMode != null) {
+        _cutMode = null;
+        _cutRequest++;
+      }
       if (_cutMode == _CutMode.manual &&
           _micron == null &&
           !setEquals(
@@ -515,7 +519,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
     _stopLive();
     setState(() {
       _clearCutSelection();
-      if (materialId == null) {
+      if (materialId == null && (_materialId != null || !_mixedCutting)) {
         _cutMode = null;
         _cutRequest++;
       }

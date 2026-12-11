@@ -56,6 +56,8 @@ _CutPlan _planCutGroups(
 }
 
 extension _PreparationCutting on _PreparationOrdersListState {
+  bool get _mixedCutting => _materialId == null && _window?.mixedCutting == true;
+
   List<AdminFabMenuAction> get _cutActions => [
         for (final mode in _CutMode.values)
           AdminFabMenuAction(
@@ -79,7 +81,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
 
   Future<void> _startCut(_CutMode mode) async {
     if (!_current) return;
-    if (_materialId == null) {
+    if (_materialId == null && !_mixedCutting) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Bichish uchun xomashyo tabini tanlang.')),
       );
@@ -132,6 +134,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
 
   bool get _cutDataReady =>
       _window != null &&
+      (_materialId != null || _mixedCutting) &&
       _window!.nextCursor == null &&
       _window!.total == _rows.length &&
       _error == null &&
@@ -604,6 +607,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final run = cut.run;
     final plan = preparationCuttingPlanPayload(
       materialId: _window!.selectedMaterialId,
+      mixedMaterials: _mixedCutting,
       micron: cut.micron,
       run: run,
       widths: {for (final row in _rows) if (row.cuttingWidthMm case final width?) row.id: width},
@@ -613,10 +617,11 @@ extension _PreparationCutting on _PreparationOrdersListState {
     return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(plan)))}'};
   }
 
-  Future<PreparationFormulaCatalogEntry?> _pickCutFormula(String materialId) =>
+  Future<PreparationFormulaCatalogEntry?> _pickCutFormula(String? materialId) =>
       showPreparationCuttingFormulaPicker(
         context: context,
         materialId: materialId,
+        assignedMaterialIds: _materials.map((material) => material.materialId),
         current: () => _current,
         confirm: (sheetContext, entry) => showM3ConfirmDialog(
           context: sheetContext,
@@ -640,12 +645,15 @@ extension _PreparationCutting on _PreparationOrdersListState {
       final warehouse = await pickPreparationCuttingWarehouse(
           context, snapshot.assignedWarehouses);
       if (warehouse == null || !_current) return;
-      final formula = await _pickCutFormula(plan['material_id'] as String);
+      final mixed = plan['mixed_materials'] == true;
+      final formula =
+          await _pickCutFormula(mixed ? null : plan['material_id'] as String);
       if (formula == null || !_current) return;
       final active = _activeCut;
       if (active == null || _cutSubmission(active)['request_id'] != id) return;
       await MobileApi.instance.preparationSubmitCutting({
         ...plan,
+        if (mixed) 'material_id': formula.materialId,
         'formula_variant_id': formula.id,
         'warehouse': warehouse,
       });
