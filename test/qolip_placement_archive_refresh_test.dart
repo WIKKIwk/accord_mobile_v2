@@ -19,30 +19,92 @@ http.Response _json(Map<String, Object?> body) => http.Response(
     );
 
 void main() {
+  for (final sourceHasCell in [false, true]) {
+    final action = sourceHasCell ? 'Move from another cell' : 'Unplaced molds';
+    testWidgets('$action drops archived molds from the open list',
+        (tester) async {
+      _setUpQolipSession(tester, 'location-archive-$sourceHasCell');
+      final watch = <String, Completer<http.Response>>{};
+      final archiveRead = Completer<void>();
+      var revision = 'locations.0';
+      var archived = false;
+
+      await http.runWithClient(() async {
+        await _pumpQolipHome(tester);
+        final cell = find.byKey(const ValueKey('qolip-grid-cell-A1'));
+        await tester.tap(cell);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('$action (2)'));
+        await tester.pumpAndSettle();
+        final candidate = find.widgetWithText(ListTile, 'Archive test mold');
+        final remaining = find.widgetWithText(ListTile, 'Available mold');
+        expect(candidate, findsOneWidget);
+        expect(remaining, findsOneWidget);
+
+        archived = true;
+        revision = 'locations.1';
+        watch['locations.0']!.complete(_json({'storage_revision': revision}));
+        await tester.pump();
+        await tester.pump();
+        expect(candidate, findsNothing);
+
+        archiveRead.complete();
+        await tester.pumpAndSettle();
+        expect(candidate, findsNothing);
+        expect(remaining, findsOneWidget);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tester.tap(cell);
+        await tester.pumpAndSettle();
+        expect(find.text('$action (1)'), findsOneWidget);
+        await tester.tap(find.text('$action (1)'));
+        await tester.pumpAndSettle();
+        expect(candidate, findsNothing);
+        expect(remaining, findsOneWidget);
+
+        archived = false;
+        revision = 'locations.2';
+        watch['locations.1']!.complete(_json({'storage_revision': revision}));
+        await tester.pumpAndSettle();
+        expect(candidate, findsOneWidget);
+        expect(remaining, findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        watch['locations.2']!.complete(_json({'storage_revision': 'closed'}));
+        await tester.pumpAndSettle();
+      },
+          () => MockClient((request) async {
+                switch (request.url.path) {
+                  case '/v1/mobile/qolip/blocks':
+                    return _blocks(revision);
+                  case '/v1/mobile/qolip/locations':
+                    final wasArchived = archived;
+                    if (wasArchived) await archiveRead.future;
+                    return _json({
+                      'locations': [
+                        _location('Q-TARGET', 'Target mold', 1),
+                        if (!wasArchived)
+                          _location('Q-ARCH', 'Archive test mold',
+                              sourceHasCell ? 2 : null),
+                        _location('Q-AVAILABLE', 'Available mold',
+                            sourceHasCell ? 3 : null),
+                      ],
+                    });
+                  case '/v1/mobile/qolip/storage/revision':
+                    final after = request.url.queryParameters['after']!;
+                    return (watch[after] = Completer<http.Response>()).future;
+                  default:
+                    return _json({'ok': true, 'items': [], 'entries': []});
+                }
+              }));
+    });
+  }
+
   testWidgets('open placement search drops a remotely archived mold',
       (tester) async {
-    tester.view.physicalSize = const Size(950, 1300);
-    tester.view.devicePixelRatio = 1;
-    SharedPreferences.setMockInitialValues({});
-    AppSession.instance.token = 'placement-archive-test';
-    AppSession.instance.profile = const SessionProfile(
-      role: UserRole.qolipchi,
-      ref: 'placement-archive-test',
-      displayName: 'Qolipchi',
-      legalName: '',
-      phone: '',
-      avatarUrl: '',
-      capabilities: ['qolip.manage'],
-      assignedWarehouses: ['Molds A'],
-    );
-    AppSession.instance.revision.value++;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-      AppSession.instance.token = null;
-      AppSession.instance.profile = null;
-      AppSession.instance.revision.value++;
-    });
+    _setUpQolipSession(tester, 'placement-archive-test');
 
     final watch = <String, Completer<http.Response>>{};
     var revision = 'test.0';
@@ -51,18 +113,7 @@ void main() {
     var locationReads = 0;
 
     await http.runWithClient(() async {
-      await tester.pumpWidget(const MaterialApp(
-        locale: Locale('en'),
-        localizationsDelegates: [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: QolipHomeScreen(),
-      ));
-      await tester.pumpAndSettle();
+      await _pumpQolipHome(tester);
       final initialLocationReads = locationReads;
       expect(watch.keys, ['test.0']);
       await tester.tap(find.byKey(const ValueKey('qolip-grid-cell-A1')));
@@ -101,13 +152,7 @@ void main() {
         () => MockClient((request) async {
               switch (request.url.path) {
                 case '/v1/mobile/qolip/blocks':
-                  return _json({
-                    'warehouses': ['Molds A'],
-                    'blocks': [
-                      {'name': 'A', 'warehouse': 'Molds A'}
-                    ],
-                    'storage_revision': revision,
-                  });
+                  return _blocks(revision);
                 case '/v1/mobile/qolip/locations':
                   locationReads++;
                   return _json({'locations': []});
@@ -141,3 +186,65 @@ void main() {
             }));
   });
 }
+
+void _setUpQolipSession(WidgetTester tester, String ref) {
+  tester.view.physicalSize = const Size(950, 1300);
+  tester.view.devicePixelRatio = 1;
+  SharedPreferences.setMockInitialValues({});
+  AppSession.instance.token = ref;
+  AppSession.instance.profile = SessionProfile(
+    role: UserRole.qolipchi,
+    ref: ref,
+    displayName: 'Qolipchi',
+    legalName: '',
+    phone: '',
+    avatarUrl: '',
+    capabilities: const ['qolip.manage'],
+    assignedWarehouses: const ['Molds A'],
+  );
+  AppSession.instance.revision.value++;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+    AppSession.instance.token = null;
+    AppSession.instance.profile = null;
+    AppSession.instance.revision.value++;
+  });
+}
+
+Future<void> _pumpQolipHome(WidgetTester tester) async {
+  await tester.pumpWidget(const MaterialApp(
+    locale: Locale('en'),
+    localizationsDelegates: [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: QolipHomeScreen(),
+  ));
+  await tester.pumpAndSettle();
+}
+
+http.Response _blocks(String revision) => _json({
+      'warehouses': ['Molds A'],
+      'blocks': [
+        {'name': 'A', 'warehouse': 'Molds A'}
+      ],
+      'storage_revision': revision,
+    });
+
+Map<String, Object?> _location(String code, String name, int? column) => {
+      'id': code,
+      'block': 'A',
+      'warehouse': 'Molds A',
+      'item_code': code,
+      'item_name': name,
+      'qolip_code': code,
+      'size': 40,
+      'quantity': 1,
+      'row_letter': column == null ? '' : 'A',
+      'column_number': column,
+      'location_label': column == null ? '' : 'A$column',
+    };

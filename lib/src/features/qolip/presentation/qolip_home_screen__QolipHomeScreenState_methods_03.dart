@@ -318,11 +318,13 @@ extension __QolipHomeScreenStateAstPart03 on _QolipHomeScreenState {
       _locations[blockKey] = Future.value(_resolvedLocations[blockKey]!);
     });
     _refreshSearchMatches();
-    final cellItems = locations.where((item) {
+    bool isInCell(QolipLocationEntry item) {
       return item.rowLetter.trim().toLowerCase() ==
               cell.rowLetter.trim().toLowerCase() &&
           item.columnNumber == cell.columnNumber;
-    }).toList(growable: false);
+    }
+
+    final cellItems = locations.where(isInCell).toList(growable: false);
     final action = await showModalBottomSheet<_ScannedCellAction>(
       context: context,
       showDragHandle: true,
@@ -396,11 +398,12 @@ extension __QolipHomeScreenStateAstPart03 on _QolipHomeScreenState {
         ? cellItems.single
         : await _QolipBlockGrid._pickQolipLocation(
             context,
+            block: block.name,
             title: l10n.qolipText(
               'home.choose_mold_from_cell',
               values: {'cell': cell.locationLabel},
             ),
-            options: cellItems,
+            matches: isInCell,
           );
     if (selected != null && mounted) {
       await _takeQolip(selected);

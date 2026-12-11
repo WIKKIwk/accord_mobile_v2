@@ -62,10 +62,8 @@ class _QolipBlockGrid extends StatelessWidget {
 
   static Future<void> _openCellDetail(
     BuildContext context,
-    String cellLabel,
-    List<QolipLocationEntry> items, {
-    required List<QolipLocationEntry> unplaced,
-    required List<QolipLocationEntry> movableIn,
+    String block,
+    String cellLabel, {
     required Future<void> Function(QolipLocationEntry item) onTake,
     required Future<void> Function(QolipLocationEntry item) onMoveOut,
     required Future<void> Function(List<QolipLocationEntry> items)
@@ -74,9 +72,7 @@ class _QolipBlockGrid extends StatelessWidget {
     required Future<void> Function() onAdd,
   }) =>
       __QolipBlockGrid__openCellDetail_resplit2AstPart(
-          context, cellLabel, items,
-          unplaced: unplaced,
-          movableIn: movableIn,
+          context, block, cellLabel,
           onTake: onTake,
           onMoveOut: onMoveOut,
           onMoveSelected: onMoveSelected,
@@ -85,9 +81,10 @@ class _QolipBlockGrid extends StatelessWidget {
 
   static Future<QolipLocationEntry?> _pickQolipLocation(
     BuildContext context, {
+    required String block,
     required String title,
-    required List<QolipLocationEntry> options,
+    required bool Function(QolipLocationEntry item) matches,
   }) =>
       __QolipBlockGrid__pickQolipLocation_resplit2AstPart(context,
-          title: title, options: options);
+          block: block, title: title, matches: matches);
 }

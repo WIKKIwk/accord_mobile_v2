@@ -88,7 +88,7 @@ extension __QolipBlockGridAstPart01 on _QolipBlockGrid {
                     byCell: byCell,
                     searchCounts: searchCounts,
                     onCellTap: (cellLabel, items) =>
-                        _openCellAction(context, cellLabel, items, locations),
+                        _openCellAction(context, cellLabel, items),
                     onCellLongPress: (cellLabel) =>
                         _openCellQrPrint(context, cellLabel),
                   ),

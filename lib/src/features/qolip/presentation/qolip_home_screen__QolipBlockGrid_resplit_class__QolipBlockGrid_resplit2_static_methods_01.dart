@@ -15,27 +15,33 @@ int? __QolipBlockGrid__cellColumnNumber_resplit2AstPart(String cellLabel) {
 
 Future<void> __QolipBlockGrid__openCellDetail_resplit2AstPart(
   BuildContext context,
-  String cellLabel,
-  List<QolipLocationEntry> items, {
-  required List<QolipLocationEntry> unplaced,
-  required List<QolipLocationEntry> movableIn,
+  String block,
+  String cellLabel, {
   required Future<void> Function(QolipLocationEntry item) onTake,
   required Future<void> Function(QolipLocationEntry item) onMoveOut,
   required Future<void> Function(List<QolipLocationEntry> items) onMoveSelected,
   required Future<bool> Function(QolipLocationEntry item) onMoveToCell,
   required Future<void> Function() onAdd,
 }) async {
-  final scheme = Theme.of(context).colorScheme;
   final l10n = context.l10n;
   final selectedKeys = <String>{};
-  final action = await showModalBottomSheet<Object>(
-    context: context,
-    showDragHandle: true,
+  bool isUnplaced(QolipLocationEntry item) => item.locationLabel.trim().isEmpty;
+  bool isInCell(QolipLocationEntry item) =>
+      item.locationLabel.trim().toUpperCase() == cellLabel;
+  bool isMovableIn(QolipLocationEntry item) =>
+      !isUnplaced(item) && !isInCell(item);
+
+  final action = await _showQolipLocationSheet<Object>(
+    context,
+    block: block,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: scheme.surface,
-    builder: (context) {
+    builder: (context, locations) {
       final maxHeight = MediaQuery.sizeOf(context).height * 0.82;
+      final items = locations.where(isInCell).toList(growable: false);
+      final unplacedCount = locations.where(isUnplaced).length;
+      final movableInCount = locations.where(isMovableIn).length;
+      selectedKeys.retainAll(items.map((item) => item.id));
       return StatefulBuilder(
         builder: (context, setSheetState) {
           final selectionMode = selectedKeys.isNotEmpty;
@@ -128,7 +134,7 @@ Future<void> __QolipBlockGrid__openCellDetail_resplit2AstPart(
                     ),
                   ),
                   const SizedBox(height: 10),
-                  if (unplaced.isNotEmpty) ...[
+                  if (unplacedCount > 0) ...[
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.tonalIcon(
@@ -140,14 +146,14 @@ Future<void> __QolipBlockGrid__openCellDetail_resplit2AstPart(
                         label: Text(
                           l10n.qolipText(
                             'home.unplaced_molds',
-                            values: {'count': unplaced.length},
+                            values: {'count': unplacedCount},
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 8),
                   ],
-                  if (movableIn.isNotEmpty) ...[
+                  if (movableInCount > 0) ...[
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.tonalIcon(
@@ -159,7 +165,7 @@ Future<void> __QolipBlockGrid__openCellDetail_resplit2AstPart(
                         label: Text(
                           l10n.qolipText(
                             'home.move_from_other',
-                            values: {'count': movableIn.length},
+                            values: {'count': movableInCount},
                           ),
                         ),
                       ),
@@ -192,22 +198,16 @@ Future<void> __QolipBlockGrid__openCellDetail_resplit2AstPart(
     await onAdd();
     return;
   }
-  if (action == _QolipCellSheetAction.placeUnplaced) {
+  if (action == _QolipCellSheetAction.placeUnplaced ||
+      action == _QolipCellSheetAction.moveIn) {
+    final placeUnplaced = action == _QolipCellSheetAction.placeUnplaced;
     final picked = await _QolipBlockGrid._pickQolipLocation(
       context,
-      title: l10n.qolipText('home.choose_unplaced'),
-      options: unplaced,
-    );
-    if (picked != null && context.mounted) {
-      await onMoveToCell(picked);
-    }
-    return;
-  }
-  if (action == _QolipCellSheetAction.moveIn) {
-    final picked = await _QolipBlockGrid._pickQolipLocation(
-      context,
-      title: l10n.qolipText('home.choose_move'),
-      options: movableIn,
+      block: block,
+      title: l10n.qolipText(
+        placeUnplaced ? 'home.choose_unplaced' : 'home.choose_move',
+      ),
+      matches: placeUnplaced ? isUnplaced : isMovableIn,
     );
     if (picked != null && context.mounted) {
       await onMoveToCell(picked);
@@ -230,15 +230,16 @@ Future<void> __QolipBlockGrid__openCellDetail_resplit2AstPart(
 
 Future<QolipLocationEntry?> __QolipBlockGrid__pickQolipLocation_resplit2AstPart(
   BuildContext context, {
+  required String block,
   required String title,
-  required List<QolipLocationEntry> options,
+  required bool Function(QolipLocationEntry item) matches,
 }) {
   final l10n = context.l10n;
-  return showModalBottomSheet<QolipLocationEntry>(
-    context: context,
-    showDragHandle: true,
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    builder: (context) {
+  return _showQolipLocationSheet<QolipLocationEntry>(
+    context,
+    block: block,
+    builder: (context, locations) {
+      final options = locations.where(matches);
       return SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -251,6 +252,7 @@ Future<QolipLocationEntry?> __QolipBlockGrid__pickQolipLocation_resplit2AstPart(
                   ),
             ),
             const SizedBox(height: 12),
+            if (options.isEmpty) Text(l10n.noRecordsYet),
             for (final item in options)
               ListTile(
                 leading: const Icon(Icons.layers_rounded),
@@ -273,4 +275,83 @@ Future<QolipLocationEntry?> __QolipBlockGrid__pickQolipLocation_resplit2AstPart(
       );
     },
   );
+}
+
+Future<T?> _showQolipLocationSheet<T>(
+  BuildContext context, {
+  required String block,
+  required Widget Function(BuildContext, List<QolipLocationEntry>) builder,
+  bool isScrollControlled = false,
+  bool useSafeArea = false,
+}) =>
+    showModalBottomSheet<T>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: isScrollControlled,
+      useSafeArea: useSafeArea,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) => _QolipLiveLocations(block: block, builder: builder),
+    );
+
+class _QolipLiveLocations extends StatefulWidget {
+  const _QolipLiveLocations({required this.block, required this.builder});
+
+  final String block;
+  final Widget Function(BuildContext, List<QolipLocationEntry>) builder;
+
+  @override
+  State<_QolipLiveLocations> createState() => _QolipLiveLocationsState();
+}
+
+class _QolipLiveLocationsState extends State<_QolipLiveLocations> {
+  final _storage = QolipStorageWatch.instance;
+  List<QolipLocationEntry>? _locations;
+  int _loadGeneration = 0;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _storage.addListener(_reload);
+    unawaited(_reload());
+  }
+
+  @override
+  void dispose() {
+    _storage.removeListener(_reload);
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    final generation = ++_loadGeneration;
+    final scope = currentSessionReadScope();
+    bool isCurrent() =>
+        mounted &&
+        generation == _loadGeneration &&
+        scope == currentSessionReadScope();
+
+    setState(() {
+      _locations = null;
+      _failed = false;
+    });
+    try {
+      final locations = await MobileApi.instance.qolipLocations(widget.block);
+      if (isCurrent()) setState(() => _locations = locations);
+    } catch (_) {
+      if (isCurrent()) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) return AppRetryState(onRetry: _reload);
+    final locations = _locations;
+    if (locations == null) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(heightFactor: 1, child: AppLoadingIndicator()),
+      );
+    }
+    return widget.builder(context, locations);
+  }
 }

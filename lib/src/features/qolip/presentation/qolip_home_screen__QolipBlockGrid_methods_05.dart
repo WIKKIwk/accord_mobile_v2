@@ -6,7 +6,6 @@ extension __QolipBlockGridAstPart05 on _QolipBlockGrid {
     BuildContext context,
     String cellLabel,
     List<QolipLocationEntry> items,
-    List<QolipLocationEntry> blockLocations,
   ) async {
     final rowLetter = _QolipBlockGrid._cellRowLetter(cellLabel);
     final columnNumber = _QolipBlockGrid._cellColumnNumber(cellLabel);
@@ -21,19 +20,10 @@ extension __QolipBlockGridAstPart05 on _QolipBlockGrid {
       return;
     }
     final normalizedCell = cellLabel.trim().toUpperCase();
-    final unplaced = blockLocations
-        .where((item) => item.locationLabel.trim().isEmpty)
-        .toList(growable: false);
-    final movableIn = blockLocations.where((item) {
-      final label = item.locationLabel.trim().toUpperCase();
-      return label.isNotEmpty && label != normalizedCell;
-    }).toList(growable: false);
     await _QolipBlockGrid._openCellDetail(
       context,
-      cellLabel,
-      items,
-      unplaced: unplaced,
-      movableIn: movableIn,
+      block.name,
+      normalizedCell,
       onTake: onTake,
       onMoveOut: (item) => onMove(item, excludeCellLabel: cellLabel),
       onMoveSelected: onMoveSelected,
