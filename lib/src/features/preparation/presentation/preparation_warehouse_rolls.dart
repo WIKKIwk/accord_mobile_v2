@@ -12,13 +12,17 @@ extension _WarehouseRollAttachment on _PreparationWarehouseScreenState {
   Future<void> _toggleWarehouseRoll(InventoryAsset roll) async {
     if (!_canPack ||
         _resolvingRoll ||
-        !roll.canSelectForPaddon ||
+        !roll.canSelectForPreparationPaddon ||
         roll.custodyWarehouseId != _warehouseIds[_warehouse]) return;
     if (_selectedReceipts.containsKey(roll.assetRef)) {
       _updateWarehouse(() => _selectedReceipts.remove(roll.assetRef));
       return;
     }
     if (_selectedReceipts.length >= preparationNoteSelectionLimit) return;
+    if (roll.splitOutputQr) {
+      _updateWarehouse(() => _selectedReceipts[roll.assetRef] = null);
+      return;
+    }
     final generation = _selectionGeneration;
     bool current() => _canPack && _selectionGeneration == generation;
     _updateWarehouse(() => _resolvingRoll = true);
@@ -62,9 +66,15 @@ extension _WarehouseRollAttachment on _PreparationWarehouseScreenState {
     if (!_canPack || _selectedReceipts.isEmpty || _resolvingRoll) return;
     final generation = _selectionGeneration;
     bool current() => _canPack && _selectionGeneration == generation;
-    final result = await showProductionPaddonPicker(context,
-        receiptNames: _selectedReceipts.values.toList(),
-        currentAccount: current);
+    final includesSplitRoll = _selectedReceipts.containsValue(null);
+    final result = includesSplitRoll
+        ? await showInventoryPaddonPicker(context,
+            assetRefs: _selectedReceipts.keys.toList(),
+            emptyPaddonWarehouse: _warehouse,
+            currentAccount: current)
+        : await showProductionPaddonPicker(context,
+            receiptNames: _selectedReceipts.values.whereType<String>().toList(),
+            currentAccount: current);
     if (result != null && current()) {
       _updateWarehouse(() {
         _clearRollSelection();
@@ -207,11 +217,11 @@ class _PreparationWarehouseRollsState
               }
               final roll = rolls[index];
               final selected = widget.selected.contains(roll.assetRef);
-              final showSelection = widget.selectionMode && roll.canSelectForPaddon;
-              final VoidCallback? toggle =
-                  widget.selectionEnabled && roll.canSelectForPaddon
-                      ? () => widget.onToggle(roll)
-                      : null;
+              final selectable = roll.canSelectForPreparationPaddon;
+              final showSelection = widget.selectionMode && selectable;
+              final VoidCallback? toggle = widget.selectionEnabled && selectable
+                  ? () => widget.onToggle(roll)
+                  : null;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Semantics(

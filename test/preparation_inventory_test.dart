@@ -57,6 +57,9 @@ void main() {
     final receipts = <Map<String, dynamic>>[];
     final rollLookups = <String>[];
     const splitQr = '30F01D66957A78680A3414DB';
+    const paddonCode = 'XP-ABCDEF0123456789';
+    final attachments = <Map<String, dynamic>>[];
+    var paddonOptionCalls = 0;
     Completer<void>? rollLookupGate;
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
@@ -189,6 +192,54 @@ void main() {
       await tester.tap(find.text('Paddonga biriktirish'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('production-attach-paddon-save')), findsOneWidget);
+      await tester.tap(find.text('Bekor qilish'));
+      await tester.pumpAndSettle();
+      await tester.tap(firstTitle);
+      await tester.pumpAndSettle();
+
+      final splitTitle = find.text('PE PR 545/30');
+      final splitPosition = tester.getTopLeft(splitTitle).dx;
+      final splitMarker = find.descendant(
+          of: splitRoll, matching: find.byIcon(Icons.check_circle));
+      await tester.longPress(splitTitle);
+      await tester.pumpAndSettle();
+      expect(splitMarker, findsOneWidget);
+      expect(rollLookups, ['other', 'qr-01', 'qr-01']);
+      expect(tester.getTopLeft(splitTitle).dx, splitPosition);
+      expect(titlePositions(), idlePositions);
+      await tester.tap(firstTitle);
+      await tester.tap(find.text('Kodsiz rulon'));
+      await tester.pumpAndSettle();
+      expect(selectedMarker, findsOneWidget);
+      expect(find.byType(RpsQrPreview), findsNothing);
+      await tester.tap(fab);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Paddonga biriktirish'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 ta tanlangan rulon'), findsOneWidget);
+      expect(find.byKey(const ValueKey('production-open-paddon-Umumiy ombor')),
+          findsOneWidget);
+      await tester.tap(find.text('Bekor qilish'));
+      await tester.pumpAndSettle();
+      await tester.tap(fab);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Paddonga biriktirish'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+          find.byKey(const ValueKey('production-attach-paddon-$paddonCode')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('production-attach-paddon-save')));
+      await tester.pumpAndSettle();
+      expect(attachments.single, {
+        'asset_refs': ['roll-1', 'split-roll'],
+        'code': paddonCode,
+        'request_id': isNotEmpty,
+      });
+      expect(splitMarker, findsNothing);
+      expect(find.descendant(of: splitRoll, matching: find.text(splitQr)),
+          findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     }, () => MockClient((request) async {
@@ -297,6 +348,27 @@ void main() {
                   'total_rolls': 1, 'batch_ids': [], 'skipped': {},
                   'receipt_names_by_warehouse': {'Umumiy ombor': ['REC-1']},
                 },
+              });
+            case '/v1/mobile/raw-material-paddons/roll-options':
+              expect(jsonDecode(request.body)['asset_refs'],
+                  unorderedEquals(['roll-1', 'split-roll']));
+              paddonOptionCalls++;
+              return _json({
+                'paddons': [
+                  if (paddonOptionCalls > 1)
+                    {
+                      'paddon_id': 'paddon-1', 'paddon_code': paddonCode,
+                      'warehouse': 'Umumiy ombor', 'remaining_kg': '0', 'contents': [],
+                    },
+                ],
+                'has_more': false,
+              });
+            case '/v1/mobile/raw-material-paddons/roll-attach':
+              attachments.add(jsonDecode(request.body) as Map<String, dynamic>);
+              return _json({
+                'paddon_code': paddonCode,
+                'warehouse': 'Umumiy ombor',
+                'asset_refs': ['roll-1', 'split-roll'],
               });
           }
           return _json([]);

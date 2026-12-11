@@ -264,11 +264,16 @@ class InventoryAsset {
       !splitOutputQr &&
       !_hasPreparationQrLabel;
 
-  bool get canSelectForPaddon => kind == InventoryAssetKind.rawMaterial &&
+  bool get _isAvailablePaddonRoll => kind == InventoryAssetKind.rawMaterial &&
       isAvailable &&
       identifier.trim().isNotEmpty &&
-      (stockUse == null || stockUse == InventoryStockUse.preparedRoll) &&
-      _hasPreparationQrLabel;
+      (stockUse == null || stockUse == InventoryStockUse.preparedRoll);
+
+  bool get canSelectForPaddon =>
+      _isAvailablePaddonRoll && _hasPreparationQrLabel;
+
+  bool get canSelectForPreparationPaddon =>
+      _isAvailablePaddonRoll && (_hasPreparationQrLabel || splitOutputQr);
 
   factory InventoryAsset.fromJson(Map<String, dynamic> json) {
     final location = json['physical_location'];

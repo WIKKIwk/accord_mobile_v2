@@ -116,7 +116,8 @@ class _PreparationWarehouseScreenState
   bool _managingWarehouse = false;
   late final TabController _stockTabs;
   final _scope = currentSessionReadScope();
-  final _selectedReceipts = <String, String>{};
+  // Stock ID to receipt name. A Rezka output has no receipt of its own.
+  final _selectedReceipts = <String, String?>{};
   int _selectionGeneration = 0;
   int _rollRefresh = 0;
   bool _resolvingRoll = false;

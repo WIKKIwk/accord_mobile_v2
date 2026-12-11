@@ -118,7 +118,11 @@ extension MobileApiMaterialPaddons on MobileApi {
   }
 
   String _inventoryPaddonAttachmentKey() {
-    if (!canPackInventoryPaddon) {
+    final profile = AppSession.instance.profile;
+    final isPreparationMaster = profile != null &&
+        profile.role == UserRole.tayyorlovMasteri &&
+        profile.hasCapability('preparation.access');
+    if (!canPackInventoryPaddon && !isPreparationMaster) {
       throw const MobileApiException(
           code: 'forbidden', message: 'Rulonlarni biriktirishga ruxsat yo‘q');
     }

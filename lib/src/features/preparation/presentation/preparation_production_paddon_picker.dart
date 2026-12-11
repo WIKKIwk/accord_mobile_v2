@@ -42,12 +42,14 @@ Future<PaddonAttachment?> showInventoryPaddonPicker(
   required bool Function() currentAccount,
   required List<String> assetRefs,
   List<PreparationPackedRoll> packedRolls = const [],
+  String? emptyPaddonWarehouse,
 }) =>
     _showPaddonPicker(
       context,
       _ProductionPaddonPicker(
         inventoryAssetRefs: assetRefs,
         inventoryPackedRolls: packedRolls,
+        emptyPaddonWarehouse: emptyPaddonWarehouse,
         currentAccount: currentAccount,
       ),
     );
@@ -79,6 +81,7 @@ class _ProductionPaddonPicker extends StatefulWidget {
     this.batchIds = const [],
     this.inventoryAssetRefs,
     this.inventoryPackedRolls = const [],
+    this.emptyPaddonWarehouse,
     required this.currentAccount,
   });
 
@@ -86,6 +89,7 @@ class _ProductionPaddonPicker extends StatefulWidget {
   final List<String> batchIds;
   final List<String>? inventoryAssetRefs;
   final List<PreparationPackedRoll> inventoryPackedRolls;
+  final String? emptyPaddonWarehouse;
   final bool Function() currentAccount;
 
   @override
@@ -134,6 +138,23 @@ class _ProductionPaddonPickerState extends State<_ProductionPaddonPicker> {
       return selection.receiptsFor(_selectedPaddon?.warehouse);
     }
     return _fromBatches ? const [] : _requestedRolls;
+  }
+
+  Map<String, int> _warehousesForEmptyPaddon(
+    PreparationPaddonSelection? selection,
+  ) {
+    if (selection == null) {
+      final warehouse = widget.emptyPaddonWarehouse;
+      return warehouse == null ? const {} : {warehouse: _requestedRolls.length};
+    }
+    return {
+      for (final warehouse in {
+        ...selection.receiptNamesByWarehouse.keys,
+        ...selection.transferWarehouses,
+        ...selection.transferReceiptNamesByWarehouse.keys,
+      })
+        warehouse: selection.receiptsFor(warehouse).length,
+    };
   }
 
   @override
@@ -535,14 +556,10 @@ class _ProductionPaddonPickerState extends State<_ProductionPaddonPicker> {
                         ? 'Shu omborda paddon topilmadi.'
                         : 'Mos paddon topilmadi.',
                   ),
-                if (!_loading && _error == null && nextOffset == null &&
-                    selection != null)
-                  for (final warehouse in {
-                    ...selection.receiptNamesByWarehouse.keys,
-                    ...selection.transferWarehouses,
-                    ...selection.transferReceiptNamesByWarehouse.keys,
-                  })
-                    if (selection.receiptsFor(warehouse).isNotEmpty &&
+                if (!_loading && _error == null && nextOffset == null)
+                  for (final MapEntry(key: warehouse, value: count)
+                      in _warehousesForEmptyPaddon(selection).entries)
+                    if (count > 0 &&
                         !_paddons.any((paddon) => paddon.warehouse == warehouse))
                       ListTile(
                         key: ValueKey('production-open-paddon-$warehouse'),
@@ -550,7 +567,7 @@ class _ProductionPaddonPickerState extends State<_ProductionPaddonPicker> {
                         leading: const Icon(Icons.add_rounded),
                         title: const UrduAwareText('Bo‘sh paddon ochish'),
                         subtitle: UrduAwareText(
-                          '$warehouse • ${selection.receiptsFor(warehouse).length} ta rulon',
+                          '$warehouse • $count ta rulon',
                         ),
                         onTap: _saving || _paddonDialogOpen
                             ? null
