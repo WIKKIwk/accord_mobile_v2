@@ -949,6 +949,7 @@ void main() {
       await tester.ensureVisible(submit);
       await tester.tap(submit);
       await tester.pumpAndSettle();
+      expect(find.text('Kadrlarning chapdan o‘ngga tartibi'), findsNothing);
       expect(find.text('Shnek formulasini tanlang'), findsOneWidget);
       expect(find.text('Asosiy'), findsOneWidget);
       expect(find.text('Boshqa xomashyo'), findsNothing);
@@ -981,6 +982,7 @@ void main() {
       expect(submitted, containsPair('warehouse', 'Tayyor rulon ombori'));
       expect(submitted, containsPair('micron', 12));
       expect(submitted, containsPair('parent_metres', 33000));
+      expect(submitted!.containsKey('lane_order'), isFalse);
       expect(submitted?['orders'], [
         {'order_id': 'zakaz-1', 'width_mm': 795, 'lanes': 2, 'metres': 66000},
         {'order_id': 'zakaz-2', 'width_mm': 900, 'lanes': 1, 'metres': 33000},
@@ -1099,6 +1101,11 @@ void main() {
       if (request.url.path.endsWith('/apparatus-settings')) {
         return Future.value(_response({'ok': true, 'settings': {
           'mouth_width_min_m': 2.4, 'mouth_width_max_m': 2.52, 'width_rules': [],
+          'rezka_apparatus_enabled': true,
+          'rezka_setup': {
+            'large': {'max_width_mm': 2500},
+            'small': {'max_width_mm': 1600},
+          },
         }}));
       }
       return api.respond(request);

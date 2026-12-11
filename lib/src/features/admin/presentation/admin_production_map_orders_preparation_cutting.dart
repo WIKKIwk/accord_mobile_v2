@@ -608,7 +608,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
       run: run,
       widths: {for (final row in _rows) if (row.cuttingWidthMm case final width?) row.id: width},
     );
-    // A repeat tap or a missing response for the same approved plan must not
+    // A repeat tap or a missing response for the same plan must not
     // append another entry to the team's queue.
     return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(plan)))}'};
   }
@@ -635,24 +635,6 @@ extension _PreparationCutting on _PreparationOrdersListState {
     try {
       final cut = _activeCut;
       if (cut == null || _cutSubmission(cut)['request_id'] != id) return;
-      final laneOrder = await confirmPreparationRezkaLayout(
-        context,
-        settings: _cutSettings,
-        run: cut.run,
-        orders: {
-          for (final row in _rows)
-            if (row.cuttingWidthMm case final width?)
-              row.id: (label: _cutOrderLabel(row), width: width),
-        },
-      );
-      if (laneOrder == null || !_current) return;
-      final confirmedPlan = {
-        ...plan,
-        if (laneOrder.isNotEmpty) 'lane_order': laneOrder,
-      };
-      if (laneOrder.isNotEmpty) {
-        confirmedPlan['request_id'] = 'cut-${sha256.convert(utf8.encode(jsonEncode(confirmedPlan)))}';
-      }
       final snapshot = await MobileApi.instance.preparationSnapshot();
       if (!_current) return;
       final warehouse = await pickPreparationCuttingWarehouse(
@@ -663,7 +645,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
       final active = _activeCut;
       if (active == null || _cutSubmission(active)['request_id'] != id) return;
       await MobileApi.instance.preparationSubmitCutting({
-        ...confirmedPlan,
+        ...plan,
         'formula_variant_id': formula.id,
         'warehouse': warehouse,
       });

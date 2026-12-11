@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'preparation_rezka_layout_dialog.dart';
 
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session.dart';
@@ -279,17 +278,6 @@ class _PreparationCuttingEditScreenState
       _saveError = null;
     });
     try {
-      final laneOrder = await confirmPreparationRezkaLayout(
-        context,
-        settings: _settings,
-        run: run,
-        orders: {
-          for (final entry in _orders.entries)
-            entry.key: (label: entry.value.label, width: entry.value.width),
-        },
-        previousOrder: widget.source.plan.rezkaLaneOrder,
-      );
-      if (laneOrder == null || !mounted || !_current) return;
       final saved = await _api.preparationSaveCuttingEdit(
         widget.source,
         {
@@ -303,7 +291,6 @@ class _PreparationCuttingEditScreenState
             formulaId: _formula?.id,
           ),
           'warehouse': _warehouse,
-          if (laneOrder.isNotEmpty) 'lane_order': laneOrder,
         },
       );
       if (mounted && _current) Navigator.of(context).pop(saved);

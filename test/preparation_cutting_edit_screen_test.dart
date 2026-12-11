@@ -73,6 +73,7 @@ void main() {
       await tester.tap(save);
       await tester.pumpAndSettle();
 
+      expect(find.text('Kadrlarning chapdan o‘ngga tartibi'), findsNothing);
       expect(writes, hasLength(1));
       expect(writes.single['revision'], 4);
       final plan = writes.single['plan'] as Map;
@@ -80,6 +81,7 @@ void main() {
       expect(plan['width_mm'], 2100);
       expect(plan['warehouse'], 'Tayyor rulon ombori');
       expect(plan.containsKey('formula_variant_id'), isFalse);
+      expect(plan.containsKey('lane_order'), isFalse);
       expect(plan['orders'], [
         {'order_id': 'zakaz-1', 'width_mm': 1050, 'lanes': 2, 'metres': 1700},
       ]);
@@ -111,7 +113,12 @@ void main() {
                   return _json({
                     'settings': {
                       'mouth_width_min_m': 2.1,
-                      'mouth_width_max_m': 2.5
+                      'mouth_width_max_m': 2.5,
+                      'rezka_apparatus_enabled': true,
+                      'rezka_setup': {
+                        'large': {'max_width_mm': 2500},
+                        'small': {'max_width_mm': 1600},
+                      },
                     }
                   });
                 case ('PUT', '/v1/mobile/preparation/cutting/work-map/2/edit'):

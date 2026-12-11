@@ -79,11 +79,6 @@ class PreparationCuttingPlan {
             ? null
             : PreparationCuttingFormula.fromJson(
                 _object(json['preparation_formula'])),
-        rezkaLaneOrder = [
-          for (final lane
-              in (json['guided_roll'] as Map?)?['lanes'] as List? ?? const [])
-            lane['order_id'] as String,
-        ],
         orders = _objects(json['orders'])
             .map(PreparationCuttingOrder.fromJson)
             .toList(growable: false),
@@ -96,7 +91,6 @@ class PreparationCuttingPlan {
   final String? warehouse;
   final double width, parentMetres, extraWidth;
   final PreparationCuttingFormula? formula;
-  final List<String> rezkaLaneOrder;
   final List<PreparationCuttingOrder> orders;
   final List<PreparationCuttingVariant> variants;
 

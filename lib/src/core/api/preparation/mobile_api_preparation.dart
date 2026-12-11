@@ -67,36 +67,6 @@ extension MobileApiPreparation on MobileApi {
   Future<void> savePreparationRezkaSetup(Map<String, Object?> setup) =>
       _patchPreparationApparatusSettings({'rezka_setup': setup});
 
-  Future<({String revision, List<PreparationCuttingOrder> orders})>
-      preparationLegacyRezkaLayout(String barcode) async {
-    final data = await _preparationSettingsRequest(
-      'rezka-layout',
-      query: {'barcode': barcode},
-    );
-    return (
-      revision: data['revision'] as String,
-      orders: [
-        for (final row in data['orders'] as List)
-          PreparationCuttingOrder.fromJson(row as Map<String, dynamic>),
-      ],
-    );
-  }
-
-  Future<void> confirmPreparationLegacyRezkaLayout({
-    required String barcode,
-    required String revision,
-    required List<String> lanes,
-  }) async {
-    final data = await _preparationSettingsRequest('rezka-layout', settings: {
-      'barcode': barcode,
-      'revision': revision,
-      'lane_order': lanes,
-    });
-    if (data['ok'] != true) {
-      throw const FormatException('Rulon sxemasi saqlangani tasdiqlanmadi');
-    }
-  }
-
   Future<void> _patchPreparationApparatusSettings(
       Map<String, Object?> settings) async {
     final data = await _preparationSettingsRequest(
