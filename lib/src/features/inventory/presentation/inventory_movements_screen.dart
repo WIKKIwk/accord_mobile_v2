@@ -48,6 +48,7 @@ import '../../shared/models/inventory_movement_models.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/localization/urdu_aware_text.dart';
+import 'inventory_transfer.dart';
 
 part 'inventory_movements_screen__InventoryMovementsScreenState_methods_01.dart';
 part 'inventory_movements_screen__InventoryMovementsScreenState_methods_02.dart';

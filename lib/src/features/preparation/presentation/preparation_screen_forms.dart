@@ -116,15 +116,15 @@ class _PreparationWarehouseScreenState
   bool _managingWarehouse = false;
   late final TabController _stockTabs;
   final _scope = currentSessionReadScope();
-  // Stock ID to receipt name. A Rezka output has no receipt of its own.
-  final _selectedReceipts = <String, String?>{};
+  final _selectedRolls = <String, _WarehouseRollSelection>{};
   int _selectionGeneration = 0;
   int _rollRefresh = 0;
   bool _resolvingRoll = false;
+  bool _transferringRolls = false;
 
   void _clearRollSelection() {
     _selectionGeneration++;
-    _selectedReceipts.clear();
+    _selectedRolls.clear();
     _resolvingRoll = false;
   }
 
@@ -331,11 +331,14 @@ class _PreparationWarehouseScreenState
             key: ValueKey(warehouseId),
             warehouseId: warehouseId,
             query: _query.trim(),
-            selected: _selectedReceipts.keys.toSet(),
+            selected: _selectedRolls.keys.toSet(),
             refreshRevision: _rollRefresh,
-            selectionMode: _canPack &&
-                (_selectedReceipts.isNotEmpty || _resolvingRoll),
-            selectionEnabled: _canPack && !_resolvingRoll,
+            selectionMode: _canManageWarehouseRolls &&
+                (_selectedRolls.isNotEmpty || _resolvingRoll),
+            selectionEnabled: _canManageWarehouseRolls &&
+                !_resolvingRoll &&
+                !_transferringRolls,
+            isSelectable: _canSelectWarehouseRoll,
             onToggle: _toggleWarehouseRoll,
           )
         : null;
@@ -372,7 +375,7 @@ class _PreparationWarehouseScreenState
             ? null
             : [
                 if (showPreparedRolls && _warehouse != null &&
-                    _selectedReceipts.isEmpty && !widget.locked &&
+                    _selectedRolls.isEmpty && !widget.locked &&
                     AppRouter.canOpenRoute(AppRoutes.gscaleMode))
                   AdminFabMenuAction(
                     title: 'Rulonni tortish',
@@ -382,17 +385,26 @@ class _PreparationWarehouseScreenState
                       if (mounted) setState(() => _rollRefresh++);
                     },
                   ),
-                if (showPreparedRolls && _selectedReceipts.isNotEmpty &&
-                    !widget.locked && _scope == currentSessionReadScope()) ...[
-                  AdminFabMenuAction(
-                    title: 'Paddonga biriktirish',
-                    icon: Icons.inventory_2_outlined,
-                    onTap: _attachWarehouseRolls,
-                  ),
+                if (_canManageWarehouseRolls && _selectedRolls.isNotEmpty) ...[
+                  if (_canPackSelectedRolls)
+                    AdminFabMenuAction(
+                      title: 'Paddonga biriktirish',
+                      icon: Icons.inventory_2_outlined,
+                      onTap: _attachWarehouseRolls,
+                      enabled: !_resolvingRoll && !_transferringRolls,
+                    ),
+                  if (_canTransferSelectedRolls)
+                    AdminFabMenuAction(
+                      title: 'Boshqa omborga ko‘chirish',
+                      icon: Icons.swap_horiz_rounded,
+                      onTap: _transferWarehouseRolls,
+                      enabled: !_resolvingRoll && !_transferringRolls,
+                    ),
                   AdminFabMenuAction(
                     title: 'Tanlovni bekor qilish',
                     icon: Icons.close_rounded,
                     onTap: () => setState(_clearRollSelection),
+                    enabled: !_transferringRolls,
                   ),
                 ],
                 if (!showPreparedRolls &&

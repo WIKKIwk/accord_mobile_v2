@@ -23,6 +23,7 @@ import '../../admin/presentation/widgets/admin_summary_card.dart';
 import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
 import '../../inventory/presentation/inventory_movements_screen.dart'
     show showInventoryAssetPreview;
+import '../../inventory/presentation/inventory_transfer.dart';
 import '../../shared/models/inventory_movement_models.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_models.dart';

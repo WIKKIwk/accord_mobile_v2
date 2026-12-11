@@ -224,7 +224,8 @@ extension __InventoryMovementsScreenStateAstPart02
     }
     if (!assets.every((asset) =>
         _canBulkRelocate(asset, fromQrLookup: _qrLookupOpen))) return;
-    final selected = await _pickLocation(
+    final selected = await showInventoryLocationPicker(
+      context,
       title: 'Qaysi State’ga ko‘chirasiz?',
       locations: _stateLocations,
       emptyMessage: 'Faol State topilmadi',
@@ -312,7 +313,8 @@ extension __InventoryMovementsScreenStateAstPart02
             location.id != asset.physicalLocation.id,
       ),
     ];
-    final selected = await _pickLocation(
+    final selected = await showInventoryLocationPicker(
+      context,
       title: 'Fizik joylashuv',
       locations: destinations,
       emptyMessage: 'Faol state topilmadi',
@@ -334,52 +336,22 @@ extension __InventoryMovementsScreenStateAstPart02
   }
 
   Future<void> _requestTransfer(InventoryAsset asset) async {
-    final destinations = _warehouseLocations
-        .where(
-          (location) =>
-              location.warehouseId != asset.custodyWarehouseId &&
-              location.active,
-        )
-        .toList(growable: false);
-    final selected = await _pickLocation(
-      title: 'Qabul qiluvchi ombor',
-      locations: destinations,
-      emptyMessage: 'Boshqa ombor topilmadi',
+    if (!mounted) return;
+    final scope = currentSessionReadScope();
+    bool current() => mounted && scope == currentSessionReadScope();
+    final draft = await showInventoryTransfer(
+      context,
+      assets: [asset],
+      locations: _warehouseLocations,
+      assignedWarehouseNames: _assignedWarehouseNames,
+      isCurrent: current,
     );
-    if (selected == null || !mounted) {
-      return;
-    }
-    final internalTransfer = _assignedWarehouseNames.contains(
-          asset.custodyWarehouse.trim().toLowerCase(),
-        ) &&
-        _assignedWarehouseNames.contains(selected.name.trim().toLowerCase());
-    final transferExplanation = internalTransfer
-        ? 'Ikkala ombor ham sizga biriktirilgan. Mahsulot darhol '
-            'qabul qiluvchi omborga ko‘chiriladi.'
-        : 'Qabul qiluvchi tasdiqlamaguncha mahsulot manba omborda '
-            'band holatda qoladi.';
-    final confirmed = await showM3ConfirmDialog(
-          context: context,
-          title: internalTransfer ? 'Ichki ko‘chirish' : 'Transfer so‘rovi',
-          message: '${asset.itemName} (${_qty(asset.qty)} ${asset.uom})\n'
-              '${asset.custodyWarehouse} → ${selected.name}\n\n'
-              '$transferExplanation',
-          cancelLabel: 'Bekor qilish',
-          confirmLabel: internalTransfer ? 'Ko‘chirish' : 'So‘rov yuborish',
-          verticalActions: true,
-        ) ??
-        false;
-    if (!confirmed || !mounted) {
-      return;
-    }
+    if (draft == null || !current()) return;
+    final selected = draft.destination;
     final busyKey = 'transfer:${asset.kind.apiValue}:${asset.assetRef}';
     await _runBusy(busyKey, () async {
-      final transfer = await MobileApi.instance.inventoryCreateTransfer(
-        sourceWarehouseId: asset.custodyWarehouseId,
-        destinationWarehouseId: selected.warehouseId,
-        assets: [asset],
-        idempotencyKey: _idempotencyKey('transfer'),
-      );
+      final transfer = await draft.submit();
+      if (!current()) return;
       _showMessage(
         transfer.status == InventoryTransferStatus.received
             ? '${asset.itemName} — ${selected.name} omboriga ko‘chirildi'

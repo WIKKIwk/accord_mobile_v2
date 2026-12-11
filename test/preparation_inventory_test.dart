@@ -383,6 +383,148 @@ void main() {
         }));
   });
 
+  testWidgets('master transfers selected prepared rolls from the warehouse tab',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const source = 'Tayyorlov ombori';
+    const destination = 'Ikkinchi ombor';
+    const locations = [
+      {'id': 'loc:a', 'kind': 'warehouse', 'name': source, 'warehouse_id': 'a'},
+      {'id': 'loc:b', 'kind': 'warehouse', 'name': destination, 'warehouse_id': 'b'},
+    ];
+    const first = 'QR kodsiz rulon';
+    const second = 'Kesilgan rulon';
+    final transfers = <Map<String, dynamic>>[];
+    AppSession.instance.profile = AppSession.instance.profile!.copyWith(
+      assignedWarehouses: [source, destination],
+    );
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        initialRoute: AppRoutes.preparation,
+        onGenerateRoute: AppRouter.onGenerateRoute,
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ombor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tayyor rulonlar').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(
+        const ValueKey('preparation-warehouse-filter-chip'),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(
+        const ValueKey('preparation-warehouse-filter-option-$source'),
+      ));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text(first));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(second));
+      await tester.pumpAndSettle();
+
+      Future<void> openTransfer() async {
+        await tester.tap(find.byKey(
+          const ValueKey('app-primary-navigation-button'),
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text('Paddonga biriktirish'), findsNothing);
+        await tester.tap(find.text('Boshqa omborga ko‘chirish'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('inventory-location-loc:a')), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('inventory-location-loc:b')));
+        await tester.pumpAndSettle();
+      }
+
+      await openTransfer();
+      expect(find.textContaining('2 ta rulon (15 kg)'), findsOneWidget);
+      expect(find.textContaining('$source → $destination'), findsOneWidget);
+      await tester.tap(find.text('Bekor qilish'));
+      await tester.pumpAndSettle();
+      expect(transfers, isEmpty);
+
+      await openTransfer();
+      await tester.tap(find.text('Ko‘chirish'));
+      await tester.pumpAndSettle();
+      expect(transfers.single, {
+        'source_warehouse_id': 'a',
+        'destination_warehouse_id': 'b',
+        'assets': [
+          {'asset_kind': 'raw_material', 'asset_ref': 'no-qr'},
+          {'asset_kind': 'raw_material', 'asset_ref': 'split'},
+        ],
+        'idempotency_key': isNotEmpty,
+      });
+      expect(find.text(first), findsNothing);
+      expect(find.text(second), findsNothing);
+      expect(find.text('2 ta rulon $destination omboriga ko‘chirildi'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    }, () => MockClient((request) async {
+          switch (request.url.path) {
+            case '/v1/mobile/preparation/snapshot':
+              return _json({
+                'warehouses': [source, destination],
+                'assigned_warehouses': [source, destination],
+                'assigned_warehouse_ids': {source: 'a', destination: 'b'},
+                'material_warehouses': [],
+                'materials': [],
+                'orders': [],
+                'history': [],
+              });
+            case '/v1/mobile/admin/inventory/locations':
+              return _json(locations);
+            case '/v1/mobile/admin/inventory/assets':
+              final current = transfers.isEmpty ? locations.first : locations.last;
+              if (request.url.queryParameters['warehouse_id'] != current['warehouse_id']) {
+                return _json([]);
+              }
+              return _json([
+                for (final (ref, name, kg, split) in [
+                  ('no-qr', first, 5, false),
+                  ('split', second, 10, true),
+                ])
+                  {
+                    'kind': 'raw_material',
+                    'stock_use': 'prepared_roll',
+                    'asset_ref': ref,
+                    'identifier': split ? '30F01D66957A78680A3414DB' : 'PREP-1',
+                    'custody_warehouse_id': current['warehouse_id'],
+                    'custody_warehouse': current['name'],
+                    'physical_location': current,
+                    'item_name': name,
+                    'qty': kg,
+                    'uom': 'kg',
+                    'status': 'available',
+                    'preparation_qr': false,
+                    'split_output_qr': split,
+                  },
+              ]);
+            case '/v1/mobile/admin/inventory/transfers':
+              expect(request.method, 'POST');
+              transfers.add(jsonDecode(request.body) as Map<String, dynamic>);
+              return _json({
+                'id': 'transfer:bulk',
+                'source_warehouse_id': 'a',
+                'destination_warehouse_id': 'b',
+                'source_warehouse': source,
+                'destination_warehouse': destination,
+                'status': 'received',
+              });
+          }
+          fail('Unexpected request: ${request.method} ${request.url.path}');
+        }));
+  });
+
   testWidgets('home Seriyo receipt continues from the selected warehouse to its materials', (tester) async {
     final writes = <Map<String, dynamic>>[];
     await http.runWithClient(() async {

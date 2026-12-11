@@ -1,7 +1,13 @@
 part of 'preparation_screen.dart';
 
-extension _WarehouseRollAttachment on _PreparationWarehouseScreenState {
-  bool get _canPack =>
+typedef _WarehouseRollSelection = ({
+  InventoryAsset asset,
+  bool packable,
+  String? receiptName,
+});
+
+extension _WarehouseRollActions on _PreparationWarehouseScreenState {
+  bool get _canManageWarehouseRolls =>
       mounted &&
       _scope == currentSessionReadScope() &&
       !widget.locked &&
@@ -9,22 +15,49 @@ extension _WarehouseRollAttachment on _PreparationWarehouseScreenState {
       AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
       AppSession.instance.can('preparation.access');
 
+  bool _canTransferWarehouseRoll(InventoryAsset roll) =>
+      roll.isAvailable &&
+      roll.qty > 0 &&
+      roll.paddonCode == null &&
+      roll.physicalLocation.kind == InventoryLocationKind.warehouse &&
+      roll.physicalLocation.id.isNotEmpty &&
+      roll.custodyWarehouseId == _warehouseIds[_warehouse];
+
+  bool _canSelectWarehouseRoll(InventoryAsset roll) =>
+      roll.custodyWarehouseId == _warehouseIds[_warehouse] &&
+      (roll.canSelectForPreparationPaddon || _canTransferWarehouseRoll(roll));
+
+  bool get _canPackSelectedRolls =>
+      _selectedRolls.isNotEmpty &&
+      _selectedRolls.values.every((selection) => selection.packable);
+
+  bool get _canTransferSelectedRolls =>
+      _selectedRolls.isNotEmpty &&
+      _selectedRolls.values
+          .every((selection) => _canTransferWarehouseRoll(selection.asset));
+
   Future<void> _toggleWarehouseRoll(InventoryAsset roll) async {
-    if (!_canPack ||
+    if (!_canManageWarehouseRolls ||
         _resolvingRoll ||
-        !roll.canSelectForPreparationPaddon ||
-        roll.custodyWarehouseId != _warehouseIds[_warehouse]) return;
-    if (_selectedReceipts.containsKey(roll.assetRef)) {
-      _updateWarehouse(() => _selectedReceipts.remove(roll.assetRef));
+        _transferringRolls ||
+        !_canSelectWarehouseRoll(roll)) return;
+    if (_selectedRolls.containsKey(roll.assetRef)) {
+      _updateWarehouse(() => _selectedRolls.remove(roll.assetRef));
       return;
     }
-    if (_selectedReceipts.length >= preparationNoteSelectionLimit) return;
-    if (roll.splitOutputQr) {
-      _updateWarehouse(() => _selectedReceipts[roll.assetRef] = null);
+    if (_selectedRolls.length >= preparationNoteSelectionLimit) return;
+    final packable = roll.canSelectForPreparationPaddon;
+    if (!packable || roll.splitOutputQr) {
+      _updateWarehouse(() => _selectedRolls[roll.assetRef] =
+          (asset: roll, packable: packable, receiptName: null));
       return;
     }
     final generation = _selectionGeneration;
-    bool current() => _canPack && _selectionGeneration == generation;
+    bool current() =>
+        _canManageWarehouseRolls && _selectionGeneration == generation;
+    final transferable = _canTransferWarehouseRoll(roll);
+    String? receiptName;
+    String? errorMessage;
     _updateWarehouse(() => _resolvingRoll = true);
     try {
       final barcode = roll.identifier.trim().toLowerCase();
@@ -41,45 +74,122 @@ extension _WarehouseRollAttachment on _PreparationWarehouseScreenState {
                 r.receiptName.isNotEmpty)
             .firstOrNull;
         if (ownRoll != null) {
-          _updateWarehouse(
-              () => _selectedReceipts[roll.assetRef] = ownRoll.receiptName);
-          return;
+          receiptName = ownRoll.receiptName;
+          break;
         }
         final next = page.nextOffset;
         if (!page.hasMore || next == null || next <= offset) break;
         offset = next;
       }
-      if (current())
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: UrduAwareText(
-                'Bu rulon sizning ishlab chiqarish jurnalingizda topilmadi.')));
     } catch (error) {
-      if (current())
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.toString())));
+      errorMessage = error.toString();
     } finally {
-      if (current()) _updateWarehouse(() => _resolvingRoll = false);
+      if (mounted && _selectionGeneration == generation) {
+        _updateWarehouse(() {
+          _resolvingRoll = false;
+          if (current() && (receiptName != null || transferable)) {
+            _selectedRolls[roll.assetRef] = (
+              asset: roll,
+              packable: receiptName != null,
+              receiptName: receiptName
+            );
+          }
+        });
+      }
+    }
+    if (current() && receiptName == null && !transferable) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: UrduAwareText(errorMessage ??
+            'Bu rulon sizning ishlab chiqarish jurnalingizda topilmadi.'),
+      ));
     }
   }
 
   Future<void> _attachWarehouseRolls() async {
-    if (!_canPack || _selectedReceipts.isEmpty || _resolvingRoll) return;
+    if (!_canManageWarehouseRolls ||
+        !_canPackSelectedRolls ||
+        _resolvingRoll ||
+        _transferringRolls) return;
     final generation = _selectionGeneration;
-    bool current() => _canPack && _selectionGeneration == generation;
-    final includesSplitRoll = _selectedReceipts.containsValue(null);
+    bool current() =>
+        _canManageWarehouseRolls && _selectionGeneration == generation;
+    final receiptNames = _selectedRolls.values
+        .map((selection) => selection.receiptName)
+        .whereType<String>()
+        .toList();
+    final includesSplitRoll = receiptNames.length != _selectedRolls.length;
     final result = includesSplitRoll
         ? await showInventoryPaddonPicker(context,
-            assetRefs: _selectedReceipts.keys.toList(),
+            assetRefs: _selectedRolls.keys.toList(),
             emptyPaddonWarehouse: _warehouse,
             currentAccount: current)
         : await showProductionPaddonPicker(context,
-            receiptNames: _selectedReceipts.values.whereType<String>().toList(),
-            currentAccount: current);
+            receiptNames: receiptNames, currentAccount: current);
     if (result != null && current()) {
       _updateWarehouse(() {
         _clearRollSelection();
         _rollRefresh++;
       });
+    }
+  }
+
+  Future<void> _transferWarehouseRolls() async {
+    if (!_canManageWarehouseRolls ||
+        !_canTransferSelectedRolls ||
+        _resolvingRoll ||
+        _transferringRolls) return;
+    final generation = _selectionGeneration;
+    bool current() =>
+        _canManageWarehouseRolls && _selectionGeneration == generation;
+    final rolls =
+        _selectedRolls.values.map((selection) => selection.asset).toList();
+    _updateWarehouse(() => _transferringRolls = true);
+    try {
+      final locations = await MobileApi.instance.inventoryLocations();
+      if (!mounted || !current()) return;
+      if (!locations.any((location) =>
+          location.isWarehouse &&
+          location.active &&
+          location.warehouseId == rolls.first.custodyWarehouseId)) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: UrduAwareText('Bu omborda oddiy transfer mavjud emas.'),
+        ));
+        return;
+      }
+      final draft = await showInventoryTransfer(
+        context,
+        assets: rolls,
+        locations: locations,
+        assignedWarehouseNames:
+            _warehouses.map((name) => name.trim().toLowerCase()).toSet(),
+        isCurrent: current,
+      );
+      if (draft == null || !current()) return;
+      final transfer = await draft.submit();
+      if (!mounted || _scope != currentSessionReadScope()) {
+        return;
+      }
+      unawaited(InventoryViewStore.instance
+          .reconcileAfterWrite()
+          .onError((_, __) {}));
+      if (!current()) return;
+      _updateWarehouse(_clearRollSelection);
+      final received = transfer.status == InventoryTransferStatus.received;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: UrduAwareText(received
+            ? '${rolls.length} ta rulon ${draft.destination.name} omboriga ko‘chirildi'
+            : 'Transfer so‘rovi yuborildi'),
+      ));
+    } catch (error) {
+      if (mounted && current()) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: UrduAwareText(error is MobileApiException
+              ? error.message
+              : 'Transfer bajarilmadi. Qayta urinib ko‘ring.'),
+        ));
+      }
+    } finally {
+      if (mounted) _updateWarehouse(() => _transferringRolls = false);
     }
   }
 }
@@ -93,6 +203,7 @@ class _PreparationWarehouseRolls extends StatefulWidget {
     required this.refreshRevision,
     required this.selectionMode,
     required this.selectionEnabled,
+    required this.isSelectable,
     required this.onToggle,
   });
 
@@ -102,6 +213,7 @@ class _PreparationWarehouseRolls extends StatefulWidget {
   final int refreshRevision;
   final bool selectionMode;
   final bool selectionEnabled;
+  final bool Function(InventoryAsset) isSelectable;
   final ValueChanged<InventoryAsset> onToggle;
 
   @override
@@ -217,7 +329,7 @@ class _PreparationWarehouseRollsState
               }
               final roll = rolls[index];
               final selected = widget.selected.contains(roll.assetRef);
-              final selectable = roll.canSelectForPreparationPaddon;
+              final selectable = widget.isSelectable(roll);
               final showSelection = widget.selectionMode && selectable;
               final VoidCallback? toggle = widget.selectionEnabled && selectable
                   ? () => widget.onToggle(roll)
