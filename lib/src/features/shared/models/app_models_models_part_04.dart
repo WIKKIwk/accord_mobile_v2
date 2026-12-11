@@ -9,6 +9,7 @@ class QolipCheckoutEntry {
     this.warehouse = '',
     this.itemCode = '',
     required this.itemName,
+    this.compatibleProductNames = const [],
     required this.qolipCode,
     required this.size,
     required this.quantity,
@@ -26,6 +27,7 @@ class QolipCheckoutEntry {
   final String warehouse;
   final String itemCode;
   final String itemName;
+  final List<String> compatibleProductNames;
   final String qolipCode;
   final int size;
   final int quantity;
@@ -46,6 +48,10 @@ class QolipCheckoutEntry {
       warehouse: json['warehouse']?.toString() ?? '',
       itemCode: json['item_code']?.toString() ?? '',
       itemName: json['item_name']?.toString() ?? '',
+      compatibleProductNames:
+          (json['compatible_product_names'] as List<dynamic>? ?? const [])
+              .whereType<String>()
+              .toList(growable: false),
       qolipCode: json['qolip_code']?.toString() ?? '',
       size: (json['size'] as num?)?.toInt() ?? 0,
       quantity: (json['quantity'] as num?)?.toInt() ?? 0,

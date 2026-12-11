@@ -1,11 +1,14 @@
 part of 'app_localizations.dart';
 
 extension AppLocalizationsQolipStorage on AppLocalizations {
-  String qolipAvailabilityText(String reason) => qolipStorageText(switch (reason) {
+  String qolipAvailabilityText(String reason, {String inUseSource = ''}) =>
+      qolipStorageText(switch (reason) {
         'qolip_archived' => 'archived',
         'qolip_in_paddon' => 'in_paddon',
         'qolip_in_rework' => 'in_rework',
         'qolip_in_transfer' => 'transferring',
+        'qolip_in_use' when inUseSource == 'checkout' => 'on_loan',
+        'qolip_in_use' when inUseSource == 'apparatus' => 'on_apparatus',
         'qolip_in_use' => 'in_use',
         _ => 'available',
       });
@@ -135,6 +138,8 @@ extension AppLocalizationsQolipStorage on AppLocalizations {
         'mold_details' =>
           _t('Qolip ma’lumotlari', 'Mold details', 'Информация о форме'),
         'available' => _t('Bo‘sh qolip', 'Available mold', 'Свободная форма'),
+        'on_loan' => _t('Qarzda', 'On loan', 'В долгу', 'ادھار پر'),
+        'on_apparatus' => _t('Apparatda', 'At the machine', 'На станке', 'مشین پر'),
         'in_use' => _t('Ishlab chiqarishga berilgan', 'Issued to production',
             'Выдана в производство'),
         'in_rework' => _t('Peredelkada', 'In rework', 'На переделке'),

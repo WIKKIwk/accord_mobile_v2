@@ -175,6 +175,35 @@ void main() {
             }));
   });
 
+  testWidgets('catalog shows Qarzda and Apparatda for the respective holds',
+      (tester) async {
+    final mold = (jsonDecode(detail().body)['products'] as List).single as Map;
+    await http.runWithClient(() async {
+      await pumpScreen(tester);
+      await tester.tap(find.text('Product 000'));
+      await tester.pumpAndSettle();
+      expect(find.text('Qarzda'), findsOneWidget);
+      expect(find.text('Apparatda'), findsOneWidget);
+    },
+        () => qolipCatalogClient((request) async {
+              if (request.url.path.endsWith('/page')) return page(0, 1);
+              return http.Response(
+                  jsonEncode({
+                    'products': [
+                      for (final source in ['checkout', 'apparatus'])
+                        {
+                          ...mold,
+                          'qolip_code': 'MOLD-$source',
+                          'is_in_use': true,
+                          'unavailable_reason': 'qolip_in_use',
+                          'in_use_source': source,
+                        },
+                    ],
+                  }),
+                  200);
+            }));
+  });
+
   testWidgets(
       'a mutation response updates the visible list with no refresh read',
       (tester) async {

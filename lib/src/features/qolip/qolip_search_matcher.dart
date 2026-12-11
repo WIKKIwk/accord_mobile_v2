@@ -39,6 +39,7 @@ QolipSearchDocument qolipCheckoutSearchDocument(QolipCheckoutEntry checkout) =>
     _checkoutDocuments[checkout] ??= QolipSearchDocument([
       checkout.issuedToName,
       checkout.itemName,
+      ...checkout.compatibleProductNames,
       checkout.itemCode,
       checkout.qolipCode,
       checkout.block,

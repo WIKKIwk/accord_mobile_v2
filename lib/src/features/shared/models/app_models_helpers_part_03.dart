@@ -272,6 +272,7 @@ class QolipProduct {
     this.isInUse = false,
     this.isInRework = false,
     this.unavailableReason = '',
+    this.inUseSource = '',
     this.orderImageOrderId = '',
     this.coverImageUrl = '',
   });
@@ -297,6 +298,7 @@ class QolipProduct {
   final bool isInUse;
   final bool isInRework;
   final String unavailableReason;
+  final String inUseSource;
   final String orderImageOrderId;
   final String coverImageUrl;
 
@@ -327,6 +329,7 @@ class QolipProduct {
       isInUse: json['is_in_use'] == true,
       isInRework: json['is_in_rework'] == true,
       unavailableReason: json['unavailable_reason']?.toString() ?? '',
+      inUseSource: json['in_use_source']?.toString() ?? '',
       orderImageOrderId: json['order_image_order_id']?.toString() ?? '',
       coverImageUrl: json['cover_image_url']?.toString() ?? '',
     );

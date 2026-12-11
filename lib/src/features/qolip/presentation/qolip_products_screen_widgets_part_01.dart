@@ -660,7 +660,10 @@ class QolipCodeRow extends StatelessWidget {
                     Text(
                       subtitle ??
                           (reason.isNotEmpty
-                              ? l10n.qolipAvailabilityText(reason)
+                              ? l10n.qolipAvailabilityText(
+                                  reason,
+                                  inUseSource: product.inUseSource,
+                                )
                               : product.qolipSize > 0
                                       ? l10n.qolipText(
                                           'products.size_value',

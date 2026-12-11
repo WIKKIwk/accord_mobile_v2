@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
@@ -7,6 +9,8 @@ import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -32,6 +36,55 @@ void main() {
     AppSession.instance.profile = null;
     resetMobileApiTestModeData();
     await TestModeController.instance.setEnabled(false);
+  });
+
+  testWidgets('all compatible product names find the same checkout', (
+    tester,
+  ) async {
+    await TestModeController.instance.setEnabled(false);
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: QolipCheckoutsScreen(),
+      ));
+      await tester.pumpAndSettle();
+
+      for (final query in ['Qora paket', 'Olma yorlig‘i', 'Uzum etiketi']) {
+        await tester.enterText(find.byType(EditableText), query);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('SHARED-MOLD'), findsOneWidget);
+      }
+      await tester.enterText(find.byType(EditableText), 'Shokolad qutisi');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('SHARED-MOLD'), findsNothing);
+    },
+        () => MockClient((request) async {
+              expect(request.url.path, '/v1/mobile/qolip/checkouts');
+              return http.Response(
+                  jsonEncode({
+                    'checkouts': [
+                      {
+                        'id': 'shared-mold-debt',
+                        'status': 'open',
+                        'item_name': 'Qora paket',
+                        'qolip_code': 'SHARED-MOLD',
+                        'compatible_product_names': [
+                          'Olma yorlig‘i',
+                          'Uzum etiketi'
+                        ],
+                      },
+                    ],
+                  }),
+                  200,
+                  headers: {'content-type': 'application/json; charset=utf-8'});
+            }));
   });
 
   testWidgets('qarz daftari only lists and returns a physical checkout', (
