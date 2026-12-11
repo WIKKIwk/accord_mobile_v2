@@ -785,6 +785,7 @@ extension __InventoryMovementsScreenStateAstPart01
           isMetalayzer: current?.isMetalayzer ?? false,
           stockUse: current?.stockUse,
           preparationQr: current?.preparationQr,
+          splitOutputQr: current?.splitOutputQr ?? false,
           batchNote: current?.batchNote,
           rollNote: current?.rollNote,
           identifier: current?.identifier ?? line.identifier,

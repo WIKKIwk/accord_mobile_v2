@@ -223,6 +223,7 @@ class InventoryAsset {
     this.isMetalayzer = false,
     this.stockUse,
     this.preparationQr,
+    this.splitOutputQr = false,
     this.paddonCode,
     this.batchNote,
     this.rollNote,
@@ -247,6 +248,7 @@ class InventoryAsset {
   final bool isMetalayzer;
   final InventoryStockUse? stockUse;
   final bool? preparationQr;
+  final bool splitOutputQr;
   final String? paddonCode;
   final PreparationOutputNote? batchNote;
   final PreparationOutputNote? rollNote;
@@ -258,7 +260,9 @@ class InventoryAsset {
       preparationQr ?? !identifier.trim().toUpperCase().startsWith('PREP-');
 
   bool get isPreparationReceiptWithoutQr =>
-      stockUse == InventoryStockUse.preparedRoll && !_hasPreparationQrLabel;
+      stockUse == InventoryStockUse.preparedRoll &&
+      !splitOutputQr &&
+      !_hasPreparationQrLabel;
 
   bool get canSelectForPaddon => kind == InventoryAssetKind.rawMaterial &&
       isAvailable &&
@@ -286,6 +290,7 @@ class InventoryAsset {
       isMetalayzer: json['is_metalayzer'] == true,
       stockUse: InventoryStockUse.fromJson(json['stock_use']),
       preparationQr: json['preparation_qr'] as bool?,
+      splitOutputQr: json['split_output_qr'] == true,
       paddonCode: json['paddon_code'] as String?,
       batchNote: PreparationOutputNote.fromJson(json['batch_note']),
       rollNote: PreparationOutputNote.fromJson(json['roll_note']),
@@ -334,6 +339,7 @@ class InventoryAsset {
       isMetalayzer: isMetalayzer,
       stockUse: stockUse,
       preparationQr: preparationQr,
+      splitOutputQr: splitOutputQr,
       paddonCode: paddonCode,
       batchNote: batchNote,
       rollNote: rollNote ?? this.rollNote,

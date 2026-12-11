@@ -55,6 +55,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final receipts = <Map<String, dynamic>>[];
     final rollLookups = <String>[];
+    const splitQr = '30F01D66957A78680A3414DB';
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('uz'),
@@ -106,6 +107,16 @@ void main() {
       expect(find.text('Rulon QR-01'), findsOneWidget);
       expect(find.text('Master granulasi'), findsNothing);
       final fab = find.byKey(const ValueKey('app-primary-navigation-button'));
+      final splitRoll = find.byKey(const ValueKey('warehouse-roll-split-roll'));
+      expect(find.descendant(of: splitRoll, matching: find.text(splitQr)),
+          findsOneWidget);
+      expect(find.text('QR kodisiz kirim'), findsOneWidget);
+      await tester.tap(find.text('PE PR 545/30'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<RpsQrPreview>(find.byType(RpsQrPreview)).payload, splitQr);
+      expect(rollLookups, isEmpty);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('QR kodisiz kirim'));
       await tester.pumpAndSettle();
       expect(find.descendant(of: picker, matching: find.text('QR kodisiz')),
@@ -227,6 +238,19 @@ void main() {
                     'item_name': qr ? 'Boshqa master ruloni' : 'Kodsiz rulon',
                     'preparation_qr': qr, 'status': 'available', 'qty': 2, 'uom': 'kg',
                   },
+                {
+                  'kind': 'raw_material',
+                  'stock_use': 'prepared_roll',
+                  'asset_ref': 'split-roll',
+                  'identifier': splitQr,
+                  'custody_warehouse_id': 'shared',
+                  'item_name': 'PE PR 545/30',
+                  'preparation_qr': false,
+                  'split_output_qr': true,
+                  'status': 'available',
+                  'qty': 21,
+                  'uom': 'kg',
+                },
               ]);
             case '/v1/mobile/preparation/production/rolls':
               final search = request.url.queryParameters['q'];
