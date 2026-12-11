@@ -5,20 +5,32 @@ import '../../../../core/localization/app_localizations.dart';
 Future<String?> showAdminWarehousePicker(
   BuildContext context, {
   required List<String> available,
+  String? title,
+  bool confirmSelection = true,
 }) {
   return showModalBottomSheet<String>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _AdminWarehousePickerSheet(available: available),
+    builder: (_) => _AdminWarehousePickerSheet(
+      available: available,
+      title: title,
+      confirmSelection: confirmSelection,
+    ),
   );
 }
 
 class _AdminWarehousePickerSheet extends StatefulWidget {
-  const _AdminWarehousePickerSheet({required this.available});
+  const _AdminWarehousePickerSheet({
+    required this.available,
+    required this.title,
+    required this.confirmSelection,
+  });
 
   final List<String> available;
+  final String? title;
+  final bool confirmSelection;
 
   @override
   State<_AdminWarehousePickerSheet> createState() =>
@@ -68,7 +80,7 @@ class _AdminWarehousePickerSheetState
                 children: [
                   Expanded(
                     child: Text(
-                      l10n.adminText('warehouse.picker_title'),
+                      widget.title ?? l10n.adminText('warehouse.picker_title'),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -114,37 +126,41 @@ class _AdminWarehousePickerSheetState
                           leading: const Icon(Icons.warehouse_outlined),
                           title: Text(warehouse),
                           selected: selected,
-                          trailing: Icon(
-                            selected
-                                ? Icons.check_circle_rounded
-                                : Icons.radio_button_unchecked_rounded,
-                          ),
+                          trailing: widget.confirmSelection
+                              ? Icon(
+                                  selected
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                )
+                              : null,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
                           tileColor: scheme.surfaceContainerHighest,
                           selectedTileColor: scheme.primaryContainer,
-                          onTap: () {
-                            setState(() => _selectedWarehouse = warehouse);
-                          },
+                          onTap: widget.confirmSelection
+                              ? () =>
+                                  setState(() => _selectedWarehouse = warehouse)
+                              : () => Navigator.of(context).pop(warehouse),
                         );
                       },
                     ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  key: const ValueKey('admin-material-warehouse-confirm'),
-                  onPressed: _selectedWarehouse == null
-                      ? null
-                      : () => Navigator.of(context).pop(_selectedWarehouse),
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(l10n.adminText('action.confirm')),
+            if (widget.confirmSelection)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    key: const ValueKey('admin-material-warehouse-confirm'),
+                    onPressed: _selectedWarehouse == null
+                        ? null
+                        : () => Navigator.of(context).pop(_selectedWarehouse),
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(l10n.adminText('action.confirm')),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

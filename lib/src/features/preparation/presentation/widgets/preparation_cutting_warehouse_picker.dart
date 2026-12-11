@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../admin/presentation/widgets/admin_warehouse_picker_sheet.dart';
+
 Future<String?> pickPreparationCuttingWarehouse(
     BuildContext context, List<String> warehouses) async {
   if (warehouses.isEmpty) {
@@ -8,17 +10,10 @@ Future<String?> pickPreparationCuttingWarehouse(
     return null;
   }
   if (warehouses.length == 1) return warehouses.single;
-  return showDialog<String>(
-    context: context,
-    builder: (dialogContext) => SimpleDialog(
-      title: const Text('Tayyor rulonlar ombori'),
-      children: [
-        for (final warehouse in warehouses)
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(dialogContext, warehouse),
-            child: Text(warehouse),
-          ),
-      ],
-    ),
+  return showAdminWarehousePicker(
+    context,
+    available: warehouses,
+    title: 'Tayyor rulonlar ombori',
+    confirmSelection: false,
   );
 }

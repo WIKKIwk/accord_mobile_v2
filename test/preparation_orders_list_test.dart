@@ -1116,6 +1116,7 @@ void main() {
       (tester) async {
     final api = _OrdersApi();
     Map<String, dynamic>? submitted;
+    var offerMultipleWarehouses = true;
     const materials = [
       {'material_id': 'cpp', 'material_name': 'CPP'},
       {'material_id': 'mcp', 'material_name': 'MCP'},
@@ -1150,7 +1151,7 @@ void main() {
         ],
       });
     };
-    Future<void> openFormulaPicker() async {
+    Future<void> startCutSubmission() async {
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Avtomatik bichish'));
@@ -1166,7 +1167,15 @@ void main() {
     await http.runWithClient(() async {
       await api.mount(tester);
       await tester.pumpAndSettle();
-      await openFormulaPicker();
+      await startCutSubmission();
+      expect(find.byType(SimpleDialog), findsNothing);
+      final warehouseSearch =
+          find.byKey(const ValueKey('admin-material-warehouses-search'));
+      await tester.enterText(warehouseSearch, 'tayyor');
+      await tester.pumpAndSettle();
+      expect(find.text('Zaxira ombori'), findsNothing);
+      await tester.tap(find.text('Tayyor rulon ombori'));
+      await tester.pumpAndSettle();
       for (final name in ['CPP formulasi', 'MCP formulasi', 'PE formulasi']) {
         expect(find.text(name), findsOneWidget);
       }
@@ -1178,13 +1187,16 @@ void main() {
       expect(submitted, containsPair('mixed_materials', true));
       expect(submitted, containsPair('material_id', 'pe'));
       expect(submitted, containsPair('formula_variant_id', 'fv-pe'));
+      expect(submitted, containsPair('warehouse', 'Tayyor rulon ombori'));
       expect((submitted!['orders'] as List).map((row) => row['order_id']),
           ['zakaz-1', 'zakaz-2']);
 
       await tester.tap(find.text('CPP').first);
       await tester.pumpAndSettle();
       expect(find.text('Master product 2'), findsNothing);
-      await openFormulaPicker();
+      offerMultipleWarehouses = false;
+      await startCutSubmission();
+      expect(warehouseSearch, findsNothing);
       expect(find.text('CPP formulasi'), findsOneWidget);
       expect(find.text('MCP formulasi'), findsNothing);
       expect(find.text('PE formulasi'), findsNothing);
@@ -1201,7 +1213,10 @@ void main() {
       }
       if (path.endsWith('/snapshot')) {
         return _response({
-          'assigned_warehouses': ['Tayyor rulon ombori'],
+          'assigned_warehouses': [
+            'Tayyor rulon ombori',
+            if (offerMultipleWarehouses) 'Zaxira ombori',
+          ],
           'materials': [],
           'orders': [],
           'history': [],
