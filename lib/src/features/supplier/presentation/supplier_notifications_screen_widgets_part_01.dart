@@ -33,22 +33,11 @@ class _SupplierNotificationsScreenState
   }
 
   Future<void> _clearAll() async {
-    final confirmed = await showM3ConfirmDialog(
-      context: context,
-      title: context.l10n.clearTitle,
-      message: context.l10n.clearAllNotificationsPrompt,
-      cancelLabel: context.l10n.no,
-      confirmLabel: context.l10n.yes,
-    );
-    if (confirmed != true) {
+    if (!await confirmClearNotifications(context)) {
       return;
     }
     final current = SupplierStore.instance.historyItems;
-    await NotificationHiddenStore.instance.hideAll(
-      profile: AppSession.instance.profile,
-      ids: current.map((item) => item.id),
-    );
-    await NotificationUnreadStore.instance.markSeen(
+    await hideNotifications(
       profile: AppSession.instance.profile,
       ids: current.map((item) => item.id),
     );
@@ -112,25 +101,11 @@ class _SupplierNotificationsScreenState
 
   Future<void> _syncFromStore() async {
     final items = SupplierStore.instance.historyItems;
-    final hidden = NotificationHiddenStore.instance.hiddenIdsForProfile(
-      AppSession.instance.profile,
-    );
-    if (hidden.isNotEmpty) {
-      await NotificationUnreadStore.instance.markSeen(
-        profile: AppSession.instance.profile,
-        ids: hidden,
-      );
-    }
-    await NotificationUnreadStore.instance.retainForProfile(
+    final unread = await syncNotificationHistory(
       profile: AppSession.instance.profile,
       ids: items.map((item) => item.id),
     );
-    final unread = NotificationUnreadStore.instance.unreadIdsForProfile(
-      AppSession.instance.profile,
-    );
-    _applyHighlightedUnreadIds(
-      items.map((item) => item.id).where((id) => unread.contains(id)).toSet(),
-    );
+    _applyHighlightedUnreadIds(unread);
   }
 
   void _handleStoreChanged() {

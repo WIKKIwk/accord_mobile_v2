@@ -1,6 +1,7 @@
 import '../../../core/cache/json_cache_store.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/notifications/store/notification_hidden_store.dart';
+import '../../../core/notifications/store/notification_history.dart';
 import '../../../core/notifications/store/notification_unread_store.dart';
 import '../../../core/notifications/hub/refresh_hub.dart';
 import '../../../core/session/session.dart';
@@ -10,7 +11,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/lists/refreshable_retry_list.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../../core/widgets/feedback/confirm_clear_notifications.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../shared/models/app_models.dart';
