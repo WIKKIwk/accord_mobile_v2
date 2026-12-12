@@ -58,9 +58,8 @@ class _SupplierNotificationRow extends StatelessWidget {
                         ),
                   ),
                 ),
-                _NotificationStatusBadge(
-                  status: record.status,
-                  note: record.note,
+                DispatchStatusBadge(
+                  status: _notificationBadgeStatus(record.status, record.note),
                 ),
               ],
             ),
@@ -127,51 +126,6 @@ String notificationTitle(DispatchRecord record) {
   }
 }
 
-class _NotificationStatusBadge extends StatelessWidget {
-  const _NotificationStatusBadge({required this.status, required this.note});
-
-  final DispatchStatus status;
-  final String note;
-
-  IconData get icon {
-    if (note.contains('Supplier tasdiqladi:') ||
-        note.contains('Tasdiqlayman, shu holat')) {
-      return Icons.done_all_rounded;
-    }
-    switch (status) {
-      case DispatchStatus.draft:
-        return Icons.schedule_rounded;
-      case DispatchStatus.pending:
-        return Icons.schedule_outlined;
-      case DispatchStatus.accepted:
-        return Icons.done_all_rounded;
-      case DispatchStatus.partial:
-        return Icons.check_rounded;
-      case DispatchStatus.rejected:
-        return Icons.close_rounded;
-      case DispatchStatus.cancelled:
-        return Icons.remove_rounded;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 36,
-      width: 36,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        icon,
-        size: 18,
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
-    );
-  }
-}
-
 IconData notificationIcon(DispatchStatus status) {
   switch (status) {
     case DispatchStatus.accepted:
@@ -204,4 +158,12 @@ Color notificationColor(DispatchStatus status) {
     case DispatchStatus.pending:
       return const Color(0xFFFFD54F);
   }
+}
+
+DispatchStatus _notificationBadgeStatus(DispatchStatus status, String note) {
+  if (note.contains('Supplier tasdiqladi:') ||
+      note.contains('Tasdiqlayman, shu holat')) {
+    return DispatchStatus.accepted;
+  }
+  return status;
 }

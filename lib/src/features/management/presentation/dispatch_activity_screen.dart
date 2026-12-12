@@ -9,6 +9,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
+import '../../shared/presentation/widgets/dispatch_status_badge.dart';
 import '../../shared/models/app_models.dart';
 import '../state/management_overview_store.dart';
 import 'widgets/management_dock.dart';
@@ -224,49 +225,9 @@ class _DispatchActivityCard extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
       subtitle: _metricLine(context.l10n),
-      leading: _ActivityStatusBadge(status: item.status),
+      leading: DispatchStatusBadge(status: item.status),
       showChevron: false,
       backgroundColor: scheme.surfaceContainerLowest,
-    );
-  }
-}
-
-class _ActivityStatusBadge extends StatelessWidget {
-  const _ActivityStatusBadge({required this.status});
-
-  final DispatchStatus status;
-
-  IconData get icon {
-    switch (status) {
-      case DispatchStatus.draft:
-        return Icons.schedule_rounded;
-      case DispatchStatus.pending:
-        return Icons.schedule_outlined;
-      case DispatchStatus.accepted:
-        return Icons.done_all_rounded;
-      case DispatchStatus.partial:
-        return Icons.check_rounded;
-      case DispatchStatus.rejected:
-        return Icons.close_rounded;
-      case DispatchStatus.cancelled:
-        return Icons.remove_rounded;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 36,
-      width: 36,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        icon,
-        size: 18,
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
     );
   }
 }

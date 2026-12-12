@@ -96,7 +96,7 @@ class _WerkaNotificationSegmentTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                _NotificationStatusBadge(status: record.status),
+                DispatchStatusBadge(status: record.status, size: 32),
               ],
             ),
             const SizedBox(height: 2),
@@ -141,45 +141,5 @@ String _notificationTitle(BuildContext context, DispatchRecord record) {
     case DispatchStatus.cancelled:
     case DispatchStatus.draft:
       return record.itemCode;
-  }
-}
-
-class _NotificationStatusBadge extends StatelessWidget {
-  const _NotificationStatusBadge({required this.status});
-
-  final DispatchStatus status;
-
-  IconData get icon {
-    switch (status) {
-      case DispatchStatus.draft:
-        return Icons.schedule_rounded;
-      case DispatchStatus.pending:
-        return Icons.schedule_outlined;
-      case DispatchStatus.accepted:
-        return Icons.done_all_rounded;
-      case DispatchStatus.partial:
-        return Icons.check_rounded;
-      case DispatchStatus.rejected:
-        return Icons.close_rounded;
-      case DispatchStatus.cancelled:
-        return Icons.remove_rounded;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 32,
-      width: 32,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        icon,
-        size: 16,
-        color: Theme.of(context).colorScheme.onSurface,
-      ),
-    );
   }
 }

@@ -12,6 +12,7 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
+import '../../shared/presentation/widgets/dispatch_status_badge.dart';
 import '../../shared/models/app_models.dart';
 import '../state/supplier_store.dart';
 import 'widgets/supplier_dock.dart';
