@@ -34,6 +34,7 @@ import '../../../../core/widgets/feedback/top_notice.dart';
 import '../../logic/calculator/input_validation.dart';
 import '../../logic/calculator/material_search.dart';
 import '../../logic/calculator/order_fields.dart';
+import '../../logic/calculator/product_layout.dart';
 import '../../logic/order_edit_error.dart';
 import '../widgets/opened_order_edit_error_dialog.dart';
 import 'package:flutter/foundation.dart';

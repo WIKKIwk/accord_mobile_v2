@@ -45,12 +45,10 @@ extension _CalculateProducts on _OrderCalculatorScreenState {
   double get _activeFrameSize =>
       _multipleProducts ? 0 : parseCalculatorNumber(_frameProductSizeMm.text);
   double get _activeFrameCount => _multipleProducts
-      ? _activeProducts
-          .fold<int>(0, (sum, row) => sum + row.frameCount)
-          .toDouble()
+      ? layoutFrameCount(_activeProducts).toDouble()
       : parseCalculatorNumber(_frameCount.text);
   double get _usefulWidth => _multipleProducts
-      ? _activeProducts.fold<double>(0, (sum, row) => sum + row.widthMm)
+      ? layoutWidthMm(_activeProducts)
       : _activeFrameSize * _activeFrameCount;
 
   void _replaceProducts(List<OrderProduct> values) {
@@ -152,21 +150,15 @@ extension _CalculateProducts on _OrderCalculatorScreenState {
   String? _productsValidationError() {
     if (!_multipleProducts) return null;
     final l10n = context.l10n;
-    if (_customerRef.isEmpty)
-      return l10n.adminText('calculate.products_customer');
-    if (_products.isEmpty || _activeFrameCount > 1024 || !_usefulWidth.isFinite)
-      return l10n.adminText('calculate.products_invalid');
-    for (final row in _activeProducts) {
-      if (row.itemCode.isEmpty ||
-          row.product.isEmpty ||
-          !row.frameProductSizeMm.isFinite ||
-          row.frameProductSizeMm <= 0 ||
-          row.frameCount < 1 ||
-          row.frameCount > 1024) {
-        return l10n.adminText('calculate.products_invalid');
-      }
-    }
-    return null;
+    final error = validateProductLayout(
+      customerRef: _customerRef,
+      products: _activeProducts,
+    );
+    return switch (error) {
+      ProductLayoutError.missingCustomer => l10n.adminText('calculate.products_customer'),
+      ProductLayoutError.invalidProducts => l10n.adminText('calculate.products_invalid'),
+      null => null,
+    };
   }
 
   List<Widget> _productChildren(AppLocalizations l10n) => [
@@ -229,7 +221,7 @@ extension _CalculateProducts on _OrderCalculatorScreenState {
                       required: true,
                       validator: (value) {
                         final count = int.tryParse(value?.trim() ?? '');
-                        return count == null || count < 1 || count > 1024
+                        return !isValidFrameCount(count)
                             ? l10n.adminText('calculate.invalid')
                             : null;
                       }),
