@@ -13,6 +13,7 @@ import '../../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../logic/assignment_scope.dart';
 import '../../../shared/models/app_models.dart';
+import '../../../shared/presentation/widgets/access_code_field.dart';
 import '../../../shared/presentation/widgets/profile_info_chip.dart';
 import '../../../chat/models/chat_models.dart';
 import '../../../chat/presentation/widgets/chat_profile_action_button.dart';

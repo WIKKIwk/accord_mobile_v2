@@ -28,7 +28,6 @@ class _WerkaAdminPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -60,57 +59,13 @@ class _WerkaAdminPanel extends StatelessWidget {
           },
         ),
         const SizedBox(height: 14),
-        Text(
-          l10n.adminText('profile.access_code'),
-          style: theme.textTheme.bodySmall,
+        AccessCodeField(
+          code: code,
+          regenerating: regenerating,
+          retryAfterSec: retryAfterSec,
+          onCopyCode: onCopyCode,
+          onRegenerateCode: onRegenerateCode,
         ),
-        const SizedBox(height: 6),
-        AppDetailField(
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  code.trim().isEmpty
-                      ? l10n.adminText('profile.code_not_shown')
-                      : code,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              if (code.trim().isNotEmpty)
-                IconButton(
-                  onPressed: onCopyCode,
-                  icon: const Icon(Icons.content_copy_outlined),
-                ),
-              IconButton(
-                onPressed: regenerating ? null : onRegenerateCode,
-                icon: regenerating
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.refresh_rounded),
-              ),
-            ],
-          ),
-        ),
-        if (code.trim().isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(l10n.adminText('profile.code_copy_hint'),
-              style: theme.textTheme.bodySmall),
-        ],
-        if (retryAfterSec > 0) ...[
-          const SizedBox(height: 12),
-          Text(
-            l10n.adminText(
-              'profile.code_wait',
-              values: {'seconds': retryAfterSec},
-            ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ],
         const SizedBox(height: 18),
         SizedBox(
           width: double.infinity,

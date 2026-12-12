@@ -56,74 +56,34 @@ class _WorkerPanel extends StatelessWidget {
           onSave: (phone) => onSavePhone(detail, phone),
         ),
         const SizedBox(height: 14),
-        _WorkerDetailLabel(l10n.adminText('profile.access_code')),
-        const SizedBox(height: 6),
-        AppDetailField(
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  detail.code.trim().isEmpty
-                      ? l10n.adminText('profile.code_not_shown')
-                      : detail.code,
-                  style: theme.textTheme.titleMedium,
+        AccessCodeField(
+          code: detail.code,
+          regenerating: regeneratingCode,
+          retryAfterSec: detail.codeRetryAfterSec,
+          onCopyCode: () => onCopyCode(detail.code),
+          onRegenerateCode: preparationLoginEnabled != null &&
+                  (savingPhone || detail.phone.isEmpty)
+              ? null
+              : onRegenerateCode,
+          regenerateTooltip: switch (preparationLoginEnabled) {
+            true => 'Kodni yangilash',
+            false => 'Kirish kodini yaratish',
+            null => null,
+          },
+          additionalControls: [
+            if (preparationLoginEnabled case final enabled?) ...[
+              const SizedBox(height: 8),
+              Text(enabled ? 'Kirish yoqilgan' : 'Kirish o‘chiq'),
+              if (enabled)
+                TextButton(
+                  onPressed: savingPhone || regeneratingCode
+                      ? null
+                      : onDisablePreparationLogin,
+                  child: const Text('Kirishni o‘chirish'),
                 ),
-              ),
-              if (detail.code.trim().isNotEmpty)
-                IconButton(
-                  onPressed: () => onCopyCode(detail.code),
-                  icon: const Icon(Icons.content_copy_outlined),
-                ),
-              IconButton(
-                tooltip: switch (preparationLoginEnabled) {
-                  true => 'Kodni yangilash',
-                  false => 'Kirish kodini yaratish',
-                  null => null,
-                },
-                onPressed: regeneratingCode ||
-                        (preparationLoginEnabled != null &&
-                            (savingPhone || detail.phone.isEmpty))
-                    ? null
-                    : onRegenerateCode,
-                icon: regeneratingCode
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.refresh_rounded),
-              ),
             ],
-          ),
+          ],
         ),
-        if (detail.code.trim().isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(l10n.adminText('profile.code_copy_hint'),
-              style: theme.textTheme.bodySmall),
-        ],
-        if (preparationLoginEnabled case final enabled?) ...[
-          const SizedBox(height: 8),
-          Text(enabled ? 'Kirish yoqilgan' : 'Kirish o‘chiq'),
-          if (enabled)
-            TextButton(
-              onPressed: savingPhone || regeneratingCode
-                  ? null
-                  : onDisablePreparationLogin,
-              child: const Text('Kirishni o‘chirish'),
-            ),
-        ],
-        if (detail.codeRetryAfterSec > 0) ...[
-          const SizedBox(height: 12),
-          Text(
-            l10n.adminText(
-              'profile.code_wait',
-              values: {'seconds': detail.codeRetryAfterSec},
-            ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ],
         if (warehouseEditor != null) ...[
           const SizedBox(height: 18),
           warehouseEditor!,
