@@ -22,7 +22,7 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../production/logic/production_map_chain.dart';
 import '../../production/models/production_map_models.dart';
 import '../../shared/models/app_models.dart';
-import 'admin_calculate_screen.dart';
+import '../../production/presentation/calculator/order_calculator_screen.dart';
 import 'admin_training_order_helpers.dart';
 import '../../../core/printing/progress_printer_option.dart';
 import '../../shared/presentation/progress_printer_picker.dart';

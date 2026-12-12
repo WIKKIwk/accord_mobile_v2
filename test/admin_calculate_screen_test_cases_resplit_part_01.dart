@@ -394,7 +394,7 @@ void _registeradmin_calculate_screen_testCases01() {
     expect(
         find.text('Tezkor buyurtma mapi topilmadi. Qayta ulang'), findsOneWidget);
     final attachMapText = tester
-        .element(find.byType(AdminCalculateScreen))
+        .element(find.byType(OrderCalculatorScreen))
         .l10n.adminText('calculate.map_attach');
     await tester.scrollUntilVisible(
       find.text(attachMapText),

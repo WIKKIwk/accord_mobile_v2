@@ -249,7 +249,7 @@ extension __AdminTrainingScreenStateAstPart01 on _AdminTrainingScreenState {
     try {
       final result = await Navigator.of(context).pushNamed(
         AppRoutes.adminCalculate,
-        arguments: AdminCalculateArgs(
+        arguments: OrderCalculatorArgs(
           trainingMode: true,
           trainingApparatus: apparatus.name,
           trainingApparatusId: apparatus.id,

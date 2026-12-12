@@ -2882,7 +2882,7 @@ class _ProductionOrdersScreenState
             await MobileApi.instance.adminOpenedOrderEditSource(orderId);
         if (!mounted) return;
         final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-          builder: (_) => AdminCalculateScreen(openedOrder: source),
+          builder: (_) => OrderCalculatorScreen(openedOrder: source),
         ));
         if (mounted && saved == true) {
           showTopNotice(context, 'Buyurtma o‘zgarishlari saqlandi', tone: TopNoticeTone.success);

@@ -7,7 +7,7 @@ import '../../../../app/app_router.dart';
 import '../../../../core/widgets/display/icon_detail_section.dart';
 import '../../../../core/widgets/lists/empty_list_card.dart';
 import '../widgets/rezka_order_option_switches.dart';
-import '../../../admin/presentation/admin_calculate_screen.dart';
+import '../calculator/order_calculator_screen.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/network/live_reconnect_delay.dart';
 import '../../../material_link/presentation/material_link_request_panel.dart';
@@ -136,7 +136,7 @@ import '../../../../core/widgets/feedback/top_notice.dart';
 import '../widgets/opened_order_edit_error_dialog.dart';
 import '../../../../core/printing/progress_printer_option.dart';
 import '../../../shared/presentation/progress_printer_picker.dart';
-import '../../../admin/presentation/pending_order_widgets.dart';
+import '../widgets/pending_order_widgets.dart';
 
 import '../../models/progress_qr_scan_args.dart';
 

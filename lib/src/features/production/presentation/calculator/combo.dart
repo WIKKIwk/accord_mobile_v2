@@ -1,6 +1,6 @@
-part of 'admin_calculate_screen.dart';
+part of 'order_calculator_screen.dart';
 
-extension _CalculateCombo on _AdminCalculateScreenState {
+extension _CalculateCombo on _OrderCalculatorScreenState {
   bool get _needsComboIdentity =>
       _multipleProducts &&
       !widget.trainingMode &&

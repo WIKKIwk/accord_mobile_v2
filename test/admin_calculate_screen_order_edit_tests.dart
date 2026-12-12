@@ -411,7 +411,7 @@ void _registerOpenedOrderEditTests() {
     await tester.tap(find.text('Tushunarli'));
     await tester.pumpAndSettle();
     expect(tester.widget<TextFormField>(kg).controller!.text, submittedKg);
-    expect(find.byType(AdminCalculateScreen), findsOneWidget);
+    expect(find.byType(OrderCalculatorScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpWidget(const SizedBox.shrink());

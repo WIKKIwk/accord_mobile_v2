@@ -24,7 +24,7 @@ Future<void> _pumpCalculateScreen(
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminCalculateScreen(
+      home: OrderCalculatorScreen(
           template: template, pendingOrderId: pendingOrderId, openedOrder: openedOrder),
       onGenerateRoute: (settings) {
         if (settings.name == AppRoutes.adminProductionMapTest &&

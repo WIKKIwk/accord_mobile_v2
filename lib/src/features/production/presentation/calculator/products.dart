@@ -1,4 +1,4 @@
-part of 'admin_calculate_screen.dart';
+part of 'order_calculator_screen.dart';
 
 class _ProductControllers {
   _ProductControllers({OrderProduct? value})
@@ -36,7 +36,7 @@ class _ProductControllers {
   }
 }
 
-extension _CalculateProducts on _AdminCalculateScreenState {
+extension _CalculateProducts on _OrderCalculatorScreenState {
   List<OrderProduct> get _activeProducts => _multipleProducts
       ? _products.map((row) => row.value).toList(growable: false)
       : const [];

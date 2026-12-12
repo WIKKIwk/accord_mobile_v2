@@ -12,8 +12,8 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/pending_order_widgets.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/widgets/pending_order_widgets.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/calculator/order_calculator_screen.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_editor_args.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
@@ -1210,7 +1210,7 @@ void main() {
           hasLength(1));
       expect(find.byType(PendingOrderDetailSheet), findsNothing,
           reason: 'No summary template can become calculation authority');
-      expect(find.byType(AdminCalculateScreen), findsNothing);
+      expect(find.byType(OrderCalculatorScreen), findsNothing);
       detailReply.complete(http.Response(
           jsonEncode({
             'id': 'pending-a',
@@ -1249,7 +1249,7 @@ void main() {
       await tester.tap(find.text('Order ochishni tugallash'));
       await tester.pumpAndSettle();
       final calculation = tester
-          .widget<AdminCalculateScreen>(find.byType(AdminCalculateScreen));
+          .widget<OrderCalculatorScreen>(find.byType(OrderCalculatorScreen));
       expect(calculation.pendingOrderId, 'pending-a');
       expect(calculation.template!.layers.single.material, 'Detail-only OPP');
       expect(calculation.template!.frameProductSizeMm, 145);

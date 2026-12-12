@@ -27,7 +27,7 @@ void _registerAdminItemOrderReturnTests() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AdminCalculateScreen(),
+            home: const OrderCalculatorScreen(),
           ));
           await tester.pumpAndSettle();
           final productField = find.byWidgetPredicate(

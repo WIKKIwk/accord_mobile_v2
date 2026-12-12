@@ -259,12 +259,12 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       return AppRouter._buildRoute(settings, const AdminActivityScreen());
     case AppRoutes.adminCalculate:
       final args = settings.arguments;
-      final calculateArgs = args is AdminCalculateArgs ? args : null;
+      final calculateArgs = args is OrderCalculatorArgs ? args : null;
       final template =
           args is CalculateOrderTemplate ? args : calculateArgs?.template;
       return AppRouter._buildRoute(
         settings,
-        AdminCalculateScreen(
+        OrderCalculatorScreen(
           pendingOrderId: calculateArgs?.pendingOrderId ?? '',
           template: template,
           trainingMode: calculateArgs?.trainingMode ?? false,

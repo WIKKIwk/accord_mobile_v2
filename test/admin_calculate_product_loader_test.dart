@@ -1,4 +1,4 @@
-import 'package:accord_mobile_v2/src/features/admin/presentation/calculate_product_picker_loader.dart';
+import 'package:accord_mobile_v2/src/features/production/data/calculate_product_picker_loader.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 

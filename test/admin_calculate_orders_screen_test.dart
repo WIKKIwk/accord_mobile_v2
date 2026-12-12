@@ -5,7 +5,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/calculator/order_calculator_screen.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
 import 'package:accord_mobile_v2/src/features/production/state/calculate_order_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -160,16 +160,16 @@ void main() {
 
     await tester.tap(find.text('Back navigation'));
     await tester.pumpAndSettle();
-    expect(find.byType(AdminCalculateScreen), findsOneWidget);
+    expect(find.byType(OrderCalculatorScreen), findsOneWidget);
     expect(find.byIcon(Icons.menu), findsNothing);
     final backTooltip = MaterialLocalizations.of(
-      tester.element(find.byType(AdminCalculateScreen)),
+      tester.element(find.byType(OrderCalculatorScreen)),
     ).backButtonTooltip;
     expect(find.byTooltip(backTooltip), findsOneWidget);
 
     await tester.tap(find.byTooltip(backTooltip));
     await tester.pumpAndSettle();
-    expect(find.byType(AdminCalculateScreen), findsNothing);
+    expect(find.byType(OrderCalculatorScreen), findsNothing);
     expect(
       tester.state(find.byType(AdminCalculateOrdersScreen)),
       same(listState),

@@ -9,7 +9,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_materials_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/calculator/order_calculator_screen.dart';
 import 'package:accord_mobile_v2/src/core/navigation/drawer_navigation.dart';
 import 'package:accord_mobile_v2/src/features/production/state/calculate_order_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -86,7 +86,7 @@ void main() {
     await http.runWithClient(() async {
       final navigator = await _pumpOrderForm(tester);
       void openManager() => DrawerNavigation.openRoute(
-            tester.element(find.byType(AdminCalculateScreen)),
+            tester.element(find.byType(OrderCalculatorScreen)),
             AppRoutes.adminCalculateMaterials,
           );
       openManager();
@@ -154,7 +154,7 @@ void main() {
     await http.runWithClient(() async {
       final navigator = await _pumpOrderForm(tester);
       DrawerNavigation.openRoute(
-          tester.element(find.byType(AdminCalculateScreen)),
+          tester.element(find.byType(OrderCalculatorScreen)),
           AppRoutes.adminCalculateMaterials);
       await tester.pumpAndSettle();
       await _dragMaterial(tester, 'CPP', 'PET', upward: true);
@@ -179,7 +179,7 @@ void main() {
     }
     final navigator = await _pumpOrderForm(tester);
     DrawerNavigation.openRoute(
-        tester.element(find.byType(AdminCalculateScreen)),
+        tester.element(find.byType(OrderCalculatorScreen)),
         AppRoutes.adminCalculateMaterials);
     await tester.pumpAndSettle();
     expect(
@@ -204,7 +204,7 @@ void main() {
     );
     final navigator = await _pumpOrderForm(tester);
     DrawerNavigation.openRoute(
-        tester.element(find.byType(AdminCalculateScreen)),
+        tester.element(find.byType(OrderCalculatorScreen)),
         AppRoutes.adminCalculateMaterials);
     await tester.pumpAndSettle();
     await tester.tap(find.text('CPP'));
@@ -233,7 +233,7 @@ void main() {
       'saved visibility applies when returning through drawer navigation',
       (tester) async {
     final navigator = await _pumpOrderForm(tester);
-    final orderState = tester.state(find.byType(AdminCalculateScreen));
+    final orderState = tester.state(find.byType(OrderCalculatorScreen));
     await _openMaterialPicker(tester);
     expect(_pickerMaterial('BOPP'), findsOneWidget);
     navigator.currentState!.pop();
@@ -241,7 +241,7 @@ void main() {
 
     for (final active in [false, true]) {
       DrawerNavigation.openRoute(
-        tester.element(find.byType(AdminCalculateScreen)),
+        tester.element(find.byType(OrderCalculatorScreen)),
         AppRoutes.adminCalculateMaterials,
       );
       await tester.pumpAndSettle();
@@ -260,7 +260,7 @@ void main() {
           materials.firstWhere((item) => item.name == 'BOPP').active, active);
       navigator.currentState!.pop();
       await tester.pumpAndSettle();
-      expect(tester.state(find.byType(AdminCalculateScreen)), same(orderState));
+      expect(tester.state(find.byType(OrderCalculatorScreen)), same(orderState));
 
       await _openMaterialPicker(tester);
       expect(_pickerMaterial('CPP'), findsOneWidget);
@@ -379,7 +379,7 @@ Future<GlobalKey<NavigatorState>> _pumpOrderForm(WidgetTester tester) async {
       GlobalWidgetsLocalizations.delegate,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
-    home: const AdminCalculateScreen(),
+    home: const OrderCalculatorScreen(),
     routes: {
       AppRoutes.adminCalculateMaterials: (_) =>
           const AdminCalculateMaterialsScreen(),

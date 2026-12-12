@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import '../../../core/api/mobile_api.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/widgets/lists/m3_segmented_list.dart';
-import 'admin_calculate_screen.dart';
-import '../../shared/presentation/widgets/order_image_thumb.dart';
-import '../../../core/localization/urdu_aware_text.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/widgets/lists/m3_segmented_list.dart';
+import '../calculator/order_calculator_screen.dart';
+import '../../../shared/presentation/widgets/order_image_thumb.dart';
+import '../../../../core/localization/urdu_aware_text.dart';
 
 class PendingOrderCard extends StatelessWidget {
   const PendingOrderCard({
@@ -260,7 +260,7 @@ class _PendingOrderDetailSheetState extends State<PendingOrderDetailSheet> {
                           setState(() => _opening = true);
                           final completed = await Navigator.of(context)
                               .push<bool>(MaterialPageRoute(
-                                  builder: (_) => AdminCalculateScreen(
+                                  builder: (_) => OrderCalculatorScreen(
                                       template: t,
                                       pendingOrderId: widget.order.id)));
                           if (!context.mounted) return;
