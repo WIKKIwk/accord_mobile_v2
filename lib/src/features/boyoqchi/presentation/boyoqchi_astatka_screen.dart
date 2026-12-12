@@ -2,17 +2,10 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/session/state/app_session.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/feedback/action_message.dart';
-import '../../../core/widgets/lists/m3_segmented_list.dart';
-import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
-import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../core/widgets/shell/app_shell.dart';
 import '../models/returned_paint_models.dart';
 import '../state/returned_paint_draft_store.dart';
-import 'widgets/paint_request_card.dart';
+import 'widgets/paint_request_list_page.dart';
 import 'widgets/boyoqchi_dock.dart';
-import 'widgets/boyoqchi_navigation_drawer.dart';
 import 'widgets/returned_paint_sheet.dart';
 import 'package:flutter/material.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -37,42 +30,15 @@ class BoyoqchiAstatkaScreen extends StatefulWidget {
 }
 
 class _BoyoqchiAstatkaScreenState extends State<BoyoqchiAstatkaScreen> {
-  late Future<ReturnedPaintRequestPage> _requests;
-  String? _expandedRequestKey;
-
-  @override
-  void initState() {
-    super.initState();
-    _requests = _load();
-  }
-
   Future<ReturnedPaintRequestPage> _load() {
     return widget.loader?.call() ??
         MobileApi.instance.boyoqchiReturnedPaintRequests(limit: 100);
   }
 
-  Future<void> _refresh() async {
-    final requests = _load();
-    setState(() {
-      _requests = requests;
-      _expandedRequestKey = null;
-    });
-    await requests;
-  }
-
-  String _requestKey(ReturnedPaintRequest request) {
-    final id = request.id.trim();
-    if (id.isNotEmpty) return id;
-    return '${request.orderId.trim()}|${request.orderCode.trim()}|${request.createdAt.toIso8601String()}';
-  }
-
-  void _onRequestExpanded(ReturnedPaintRequest request, bool expanded) {
-    setState(() {
-      _expandedRequestKey = expanded ? _requestKey(request) : null;
-    });
-  }
-
-  Future<void> _openReturnedPaintInput(ReturnedPaintRequest request) async {
+  Future<void> _openReturnedPaintInput(
+    ReturnedPaintRequest request,
+    RefreshCallback refresh,
+  ) async {
     final scope = returnedPaintBoyoqchiDraftScope(
       actorRef: AppSession.instance.profile?.ref ?? '',
       requestId: request.id,
@@ -100,85 +66,27 @@ class _BoyoqchiAstatkaScreenState extends State<BoyoqchiAstatkaScreen> {
           await (widget.completer?.call(input) ??
               MobileApi.instance.completeReturnedPaint(input));
           await ReturnedPaintDraftStore.instance.clear(scope);
-          if (mounted) await _refresh();
+          if (mounted) await refresh();
         },
       ),
     );
   }
 
-  void _openDrawerRoute(String route) {
-    if (ModalRoute.of(context)?.settings.name == route) return;
-    Navigator.of(context).pushReplacementNamed(route);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 128.0;
-    return AppShell(
+    return PaintRequestListPage(
       title: 'Astatka',
-      subtitle: '',
-      nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      preferNativeTitle: true,
-      contentPadding: EdgeInsets.zero,
-      drawer: BoyoqchiNavigationDrawer(
-        selectedRouteName: AppRoutes.boyoqchiAstatka,
-        onNavigate: _openDrawerRoute,
-      ),
-      bottom: const BoyoqchiDock(activeTab: BoyoqchiDockTab.astatka),
-      child: FutureBuilder<ReturnedPaintRequestPage>(
-        future: _requests,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: AppLoadingIndicator());
-          }
-          if (snapshot.hasError) {
-            return ActionMessage(
-              icon: Icons.cloud_off_rounded,
-              title: 'Astatka ma’lumotlari yuklanmadi',
-              actionLabel: 'Qayta yuklash',
-              onAction: _refresh,
-            );
-          }
-          final requests = snapshot.data?.items ?? const [];
-          if (requests.isEmpty) {
-            return ActionMessage(
-              icon: Icons.inventory_2_outlined,
-              title: 'Hisoblangan Astatka ma’lumotlari hali yo‘q',
-              actionLabel: 'Yangilash',
-              onAction: _refresh,
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView.separated(
-              physics: const TopRefreshScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(8, 8, 8, bottomPadding),
-              itemCount: requests.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: M3SegmentedListGeometry.gap),
-              itemBuilder: (context, index) {
-                final request = requests[index];
-                return PaintRequestCard(
-                  request: request,
-                  slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                    index,
-                    requests.length,
-                  ),
-                  expanded: _expandedRequestKey == _requestKey(request),
-                  onExpandedChanged: (expanded) =>
-                      _onRequestExpanded(request, expanded),
-                  details: _AstatkaRequestDetails(
-                    request: request,
-                    onReturnedPaintRequested: request.waitingForBoyoqchiInput
-                        ? () => _openReturnedPaintInput(request)
-                        : null,
-                  ),
-                );
-              },
-            ),
-          );
-        },
+      routeName: AppRoutes.boyoqchiAstatka,
+      activeTab: BoyoqchiDockTab.astatka,
+      load: _load,
+      errorTitle: 'Astatka ma’lumotlari yuklanmadi',
+      emptyTitle: 'Hisoblangan Astatka ma’lumotlari hali yo‘q',
+      emptyIcon: Icons.inventory_2_outlined,
+      detailsBuilder: (request, refresh) => _AstatkaRequestDetails(
+        request: request,
+        onReturnedPaintRequested: request.waitingForBoyoqchiInput
+            ? () => _openReturnedPaintInput(request, refresh)
+            : null,
       ),
     );
   }

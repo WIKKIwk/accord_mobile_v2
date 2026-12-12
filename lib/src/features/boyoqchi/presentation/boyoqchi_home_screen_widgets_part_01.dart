@@ -9,14 +9,11 @@ class BoyoqchiHomeScreen extends StatefulWidget {
 }
 
 class _BoyoqchiHomeScreenState extends State<BoyoqchiHomeScreen> {
-  late Future<ReturnedPaintRequestPage> _requests;
   List<AdminApparatus> _apparatusCatalog = const [];
-  String? _expandedRequestKey;
 
   @override
   void initState() {
     super.initState();
-    _requests = _load();
     unawaited(_loadApparatusCatalog());
   }
 
@@ -34,101 +31,22 @@ class _BoyoqchiHomeScreenState extends State<BoyoqchiHomeScreen> {
     return MobileApi.instance.boyoqchiReturnedPaintRequests(limit: 100);
   }
 
-  Future<void> _refresh() async {
-    final requests = _load();
-    setState(() {
-      _requests = requests;
-      _expandedRequestKey = null;
-    });
-    await requests;
-  }
-
-  String _requestKey(ReturnedPaintRequest request) {
-    final id = request.id.trim();
-    if (id.isNotEmpty) return id;
-    return '${request.orderId.trim()}|${request.orderCode.trim()}|${request.createdAt.toIso8601String()}';
-  }
-
-  void _onRequestExpanded(ReturnedPaintRequest request, bool expanded) {
-    setState(() {
-      _expandedRequestKey = expanded ? _requestKey(request) : null;
-    });
-  }
-
-  void _openDrawerRoute(String route) {
-    if (ModalRoute.of(context)?.settings.name == route) return;
-    Navigator.of(context).pushReplacementNamed(route);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 128.0;
-    return AppShell(
+    return PaintRequestListPage(
       title: 'Bo‘yoqchi',
-      subtitle: '',
-      nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      preferNativeTitle: true,
-      contentPadding: EdgeInsets.zero,
-      drawer: BoyoqchiNavigationDrawer(
-        selectedRouteName: AppRoutes.boyoqchiHome,
-        onNavigate: _openDrawerRoute,
-      ),
-      bottom: const BoyoqchiDock(activeTab: BoyoqchiDockTab.home),
-      child: FutureBuilder<ReturnedPaintRequestPage>(
-        future: _requests,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: AppLoadingIndicator());
-          }
-          if (snapshot.hasError) {
-            return ActionMessage(
-              icon: Icons.cloud_off_rounded,
-              title: 'Ma’lumotlar yuklanmadi',
-              actionLabel: 'Qayta yuklash',
-              onAction: _refresh,
-            );
-          }
-          final requests = snapshot.data?.items ?? const [];
-          if (requests.isEmpty) {
-            return ActionMessage(
-              icon: Icons.inbox_outlined,
-              title: 'Qaytarilgan bo‘yoq ma’lumotlari hali yo‘q',
-              actionLabel: 'Yangilash',
-              onAction: _refresh,
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView.separated(
-              physics: const TopRefreshScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(8, 8, 8, bottomPadding),
-              itemCount: requests.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: M3SegmentedListGeometry.gap),
-              itemBuilder: (context, index) {
-                final request = requests[index];
-                return PaintRequestCard(
-                  request: request,
-                  slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                    index,
-                    requests.length,
-                  ),
-                  expanded: _expandedRequestKey == _requestKey(request),
-                  onExpandedChanged: (expanded) =>
-                      _onRequestExpanded(request, expanded),
-                  details: _ReturnedPaintRequestDetails(
-                    request: request,
-                    apparatusLabel: canonicalApparatusDisplayLabel(
-                      request.apparatus,
-                      _apparatusCatalog,
-                    ),
-                  ),
-                );
-              },
-            ),
-          );
-        },
+      routeName: AppRoutes.boyoqchiHome,
+      activeTab: BoyoqchiDockTab.home,
+      load: _load,
+      errorTitle: 'Ma’lumotlar yuklanmadi',
+      emptyTitle: 'Qaytarilgan bo‘yoq ma’lumotlari hali yo‘q',
+      emptyIcon: Icons.inbox_outlined,
+      detailsBuilder: (request, _) => _ReturnedPaintRequestDetails(
+        request: request,
+        apparatusLabel: canonicalApparatusDisplayLabel(
+          request.apparatus,
+          _apparatusCatalog,
+        ),
       ),
     );
   }
