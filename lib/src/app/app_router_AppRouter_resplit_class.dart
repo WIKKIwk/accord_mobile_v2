@@ -8,11 +8,7 @@ class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) =>
       _AppRouter_onGenerateRoute_resplit2AstPart(settings);
 
-  static bool canOpenRoute(String? routeName) =>
-      _AppRouter_canOpenRoute_resplit2AstPart(routeName);
-
-  static const Map<String, Set<String>> _routeCapabilities =
-      _app_router_AppRouter_resplit_class_AppRouter__routeCapabilities_resplit2Value;
+  static bool canOpenRoute(String? routeName) => RouteAccess.canOpen(routeName);
 
   static PageRoute<dynamic> _buildRoute(RouteSettings settings, Widget child) =>
       _AppRouter__buildRoute_resplit2AstPart(settings, child);
