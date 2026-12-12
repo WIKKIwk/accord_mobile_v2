@@ -94,3 +94,21 @@ Mavjud komponentni topgach, chaqiruvlarini ham ko‘ring. Masalan, `rg -n 'Detai
 ```sh
 accord-ssd v2 flutter test --no-pub test/reusable_components_architecture_test.dart test/route_access_test.dart
 ```
+
+## UI takrorlarini tekshirish
+
+Yangi komponent yaratishdan oldin katalogdan shu vazifani bajaradigan komponentni qidiring. O‘zgarishdan so‘ng quyidagi tekshiruvni bajaring.
+
+```sh
+accord-ssd v2 make check-ui-reuse
+```
+
+[UI tekshiruvi](../tool/ui_reuse/lib/ui_reuse.dart) alohida Dart paketida ishlaydi va Dart 3.13 yoki yangiroq 3.x versiyasini talab qiladi. GitHub Actions ham tegishli fayllar o‘zgarganida shu buyruqni bajaradi.
+
+Tekshiruv `build` va `Widget` yoki `PreferredSizeWidget` qaytaradigan funksiyalarning tuzilishini solishtiradi. Boshqa nom bilan ko‘chirilgan komponent yoki sahifa ichiga ko‘chirilgan nusxa topilsa, fayllar va satrlar ko‘rsatiladi. Umumiy qismini mavjud komponentda saqlang. Rolga xos qiymat va amallarni parametr orqali uzating.
+
+```sh
+accord-ssd v2 make check-ui-reuse UI_REUSE_FLAGS=--show-inline
+```
+
+Bu rejim turli sahifalar ichidagi o‘xshash bo‘laklarni ham ko‘rsatadi. Ular sinovni to‘xtatmaydi. Har birida vazifa, holat va foydalanuvchi amallarini alohida solishtiring. Juda kichik bo‘laklar yoki turlicha kod bilan chizilgan bir xil ko‘rinishlar tekshiruvdan o‘tib ketishi mumkin.

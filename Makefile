@@ -389,6 +389,13 @@ ios-release-install:
 analyze:
 	@$(FLUTTER_BIN) analyze
 
+.PHONY: check-ui-reuse
+check-ui-reuse:
+	@cd tool/ui_reuse && "$(DART_BIN)" pub get --enforce-lockfile $(PUB_GET_FLAGS)
+	@cd tool/ui_reuse && "$(DART_BIN)" analyze --fatal-infos
+	@cd tool/ui_reuse && "$(DART_BIN)" test --reporter expanded
+	@"$(DART_BIN)" --packages=tool/ui_reuse/.dart_tool/package_config.json tool/ui_reuse/bin/check.dart lib $(UI_REUSE_FLAGS)
+
 test:
 	@$(FLUTTER_BIN) test
 	@$(MAKE) test-production-endpoint

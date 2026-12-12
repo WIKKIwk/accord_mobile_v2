@@ -1,0 +1,26 @@
+name: UI reuse
+
+on:
+  push:
+    paths:
+      - 'lib/**/*.dart'
+      - 'tool/ui_reuse/**'
+      - 'Makefile'
+      - '.github/workflows/ui-reuse.yml'
+  pull_request:
+    paths:
+      - 'lib/**/*.dart'
+      - 'tool/ui_reuse/**'
+      - 'Makefile'
+      - '.github/workflows/ui-reuse.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: make check-ui-reuse
