@@ -8,6 +8,7 @@ const _domains = {
   'management',
   'paddons',
   'production',
+  'raw_materials',
 };
 
 final _directive = RegExp(
@@ -82,6 +83,7 @@ void main() {
         [
           'core/widgets',
           'features/shared',
+          'features/material_taminotchi',
           for (final domain in _domains) 'features/$domain',
         ],
         (target) =>

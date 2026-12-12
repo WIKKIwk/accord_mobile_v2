@@ -1,7 +1,7 @@
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
-import 'package:accord_mobile_v2/src/features/raw_materials/presentation/assignment/raw_material_assignment_panel.dart';
+import 'package:accord_mobile_v2/src/features/raw_materials/models/raw_material_assignment_args.dart';
 import 'package:accord_mobile_v2/src/features/gscale/presentation/gscale_mode_screen.dart';
 import 'package:accord_mobile_v2/src/features/gscale/material_receipt_defaults.dart';
 import 'package:accord_mobile_v2/src/features/material_taminotchi/presentation/material_taminotchi_home_screen.dart';

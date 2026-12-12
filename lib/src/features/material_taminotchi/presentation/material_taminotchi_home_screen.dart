@@ -12,7 +12,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
-import '../../raw_materials/presentation/assignment/raw_material_assignment_panel.dart';
+import '../../raw_materials/models/raw_material_assignment_args.dart';
 import '../../../core/scanner/raw_material_barcode.dart';
 import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import '../../shared/models/app_models.dart';

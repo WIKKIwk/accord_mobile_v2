@@ -1,3 +1,5 @@
+import '../../logic/material_taminotchi/assignment_scope.dart';
+import '../assignment/raw_material_assignment_screen.dart';
 import '../assignment/raw_material_assignment_panel.dart';
 import '../../../../app/app_routes.dart';
 import '../../../../core/api/mobile_api.dart';
@@ -10,8 +12,6 @@ import '../../../../core/widgets/lists/lists.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../../core/widgets/shell/app_retry_state.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
-import '../../../material_taminotchi/presentation/widgets/material_taminotchi_dock.dart';
-import '../../../material_taminotchi/presentation/widgets/material_taminotchi_navigation_drawer.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../production/logic/canonical_apparatus_display.dart';
 import '../../../catalog/models/item_group_tree_entry.dart';
@@ -27,6 +27,31 @@ part 'rule_editor.dart';
 part 'requirement_widgets.dart';
 
 const double _rawMaterialRulesPanelGap = 4;
+
+enum RawMaterialSettingsTab { rules, requiredMaterial, assignments }
+
+int _rawMaterialSettingsTabIndex(RawMaterialSettingsTab tab) {
+  return switch (tab) {
+    RawMaterialSettingsTab.assignments => 0,
+    RawMaterialSettingsTab.rules => 1,
+    RawMaterialSettingsTab.requiredMaterial => 2,
+  };
+}
+
+class RawMaterialSettingsScreen extends StatefulWidget {
+  const RawMaterialSettingsScreen({
+    super.key,
+    this.initialTab = RawMaterialSettingsTab.assignments,
+    this.initialBarcode = '',
+  });
+
+  final RawMaterialSettingsTab initialTab;
+  final String initialBarcode;
+
+  @override
+  State<RawMaterialSettingsScreen> createState() =>
+      _RawMaterialSettingsScreenState();
+}
 
 class _RawMaterialSettingsScreenState
     extends State<RawMaterialSettingsScreen>
@@ -71,33 +96,14 @@ class _RawMaterialSettingsScreenState
   bool get _isMaterialAssignmentMode {
     final profile = AppSession.instance.profile;
     return widget.initialTab == RawMaterialSettingsTab.assignments &&
-        profile?.role == UserRole.materialTaminotchi;
+        RawMaterialAssignmentScope(profile).useSupplyLayout;
   }
 
   @override
   Widget build(BuildContext context) {
     if (_materialAssignmentMode) {
-      final profile = AppSession.instance.profile;
-      final hasMaterialGroupScope =
-          (profile?.assignedItemGroups ?? const <String>[]).isNotEmpty;
-      final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 128;
-      return AppShell(
-        drawer: MaterialTaminotchiNavigationDrawer(
-          selectedRouteName: AppRoutes.adminRawMaterialAssignments,
-          onNavigate: _openMaterialDrawerRoute,
-        ),
-        title: context.l10n.adminText('raw_material.assign_title'),
-        subtitle: '',
-        nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-        preferNativeTitle: true,
-        bottom: const MaterialTaminotchiDock(),
-        contentPadding: EdgeInsets.zero,
-        child: RawMaterialAssignmentPanel(
-          bottomPadding: bottomPadding,
-          groupScopeReady: hasMaterialGroupScope,
-          initialBarcode: widget.initialBarcode,
-        ),
+      return RawMaterialAssignmentScreen.supplyOnly(
+        initialBarcode: widget.initialBarcode,
       );
     }
     return AppShell(

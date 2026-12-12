@@ -53,7 +53,7 @@ import '../features/admin/presentation/admin_training_screen.dart';
 import '../features/admin/telegram/presentation/admin_telegram_screen.dart';
 import '../features/production/models/progress_qr_scan_args.dart';
 import '../features/production/presentation/progress_qr/progress_qr_scan_screen.dart';
-import '../features/raw_materials/presentation/assignment/raw_material_assignment_panel.dart';
+import '../features/raw_materials/models/raw_material_assignment_args.dart';
 import '../features/production/models/production_map_editor_args.dart';
 import '../features/production/presentation/map_editor/production_map_editor_screen.dart';
 import '../features/production/models/worker_wip_qr_scan_args.dart';

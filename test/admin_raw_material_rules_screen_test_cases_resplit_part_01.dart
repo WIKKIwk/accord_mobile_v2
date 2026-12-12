@@ -46,7 +46,7 @@ void _registeradmin_raw_material_rules_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const RawMaterialRulesScreen(
+          home: const RawMaterialSettingsScreen(
             initialTab: RawMaterialSettingsTab.rules,
           ),
         ),
@@ -242,7 +242,7 @@ void _registeradmin_raw_material_rules_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const RawMaterialRulesScreen(
+          home: const RawMaterialSettingsScreen(
             initialTab: RawMaterialSettingsTab.rules,
           ),
         ),
@@ -280,7 +280,7 @@ void _registeradmin_raw_material_rules_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const RawMaterialRulesScreen(
+          home: const RawMaterialSettingsScreen(
             initialTab: RawMaterialSettingsTab.rules,
           ),
         ),
@@ -369,7 +369,7 @@ void _registeradmin_raw_material_rules_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const RawMaterialRulesScreen(
+          home: const RawMaterialSettingsScreen(
             initialTab: RawMaterialSettingsTab.rules,
           ),
         ),
