@@ -4,8 +4,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 
-class AdminPartyCreateScaffold extends StatefulWidget {
-  const AdminPartyCreateScaffold({
+class PartyCreateScaffold extends StatefulWidget {
+  const PartyCreateScaffold({
     super.key,
     required this.title,
     required this.nameLabel,
@@ -27,11 +27,11 @@ class AdminPartyCreateScaffold extends StatefulWidget {
   final VoidCallback? onCreated;
 
   @override
-  State<AdminPartyCreateScaffold> createState() =>
-      _AdminPartyCreateScaffoldState();
+  State<PartyCreateScaffold> createState() =>
+      _PartyCreateScaffoldState();
 }
 
-class _AdminPartyCreateScaffoldState extends State<AdminPartyCreateScaffold> {
+class _PartyCreateScaffoldState extends State<PartyCreateScaffold> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _phone = TextEditingController();
   bool _saving = false;
