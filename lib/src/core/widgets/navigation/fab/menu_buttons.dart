@@ -1,5 +1,47 @@
 part of '../fab_action_menu.dart';
 
+class _FabMenuItem {
+  const _FabMenuItem({
+    required this.key,
+    required this.title,
+    required this.icon,
+    required this.routeName,
+    required this.row,
+    required this.staggerOrder,
+    this.enabled = true,
+    this.onTap,
+  });
+
+  final Key key;
+  final String title;
+  final IconData icon;
+  final String routeName;
+  final int row;
+  final int staggerOrder;
+  final bool enabled;
+  final VoidCallback? onTap;
+}
+
+List<_FabMenuItem> _fabMenuItems(
+  List<FabMenuAction> actions, {
+  String keyPrefix = 'admin-fab-menu',
+}) {
+  final n = actions.length;
+  return [
+    for (var i = 0; i < actions.length; i++)
+      _FabMenuItem(
+        key: ValueKey('$keyPrefix-${actions[i].title}'),
+        title: actions[i].title,
+        icon: actions[i].icon,
+        routeName: '',
+        row: i,
+        staggerOrder: n - 1 - i,
+        enabled: actions[i].enabled,
+        onTap: actions[i].onTap,
+      ),
+  ];
+}
+
 class _FabMenuPill extends StatelessWidget {
   const _FabMenuPill({
     super.key,

@@ -18,8 +18,15 @@ part 'fab/fab_overlay_action_menu.dart';
 part 'fab/action_overlay.dart';
 part 'fab/inline_action_menu.dart';
 part 'fab/menu_buttons.dart';
+part 'fab/menu_motion.dart';
 
 final ValueNotifier<bool> dockActionMenuOpen = ValueNotifier<bool>(false);
+const double _fabClosedSize = 80.0;
+const double _fabOpenSize = 56.0;
+const double _menuItemGap = 4.0;
+const double _groupButtonGap = 10.0;
+const double _menuTrailingInset = 16.0;
+const double _stackTrailingInset = 16.0;
 const double _fabMenuItemHeight = 56.0;
 const double _fabActionPaddingStart = 14.0;
 const double _fabActionPaddingEnd = 14.0;

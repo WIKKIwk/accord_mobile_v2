@@ -21,8 +21,7 @@ class FabOverlayActionMenu extends StatefulWidget {
   final int columns;
 
   @override
-  State<FabOverlayActionMenu> createState() =>
-      _FabOverlayActionMenuState();
+  State<FabOverlayActionMenu> createState() => _FabOverlayActionMenuState();
 }
 
 class _FabOverlayActionMenuState extends State<FabOverlayActionMenu> {
@@ -78,16 +77,16 @@ class _FabOverlayActionMenuState extends State<FabOverlayActionMenu> {
   Widget build(BuildContext context) {
     if (_entry != null) {
       return const SizedBox(
-        width: _DockActionOverlayState._fabClosedSize,
-        height: _DockActionOverlayState._fabClosedSize,
+        width: _fabClosedSize,
+        height: _fabClosedSize,
       );
     }
     return _MorphFabButton(
       fabMorphAnimation: const AlwaysStoppedAnimation<double>(0),
       effectsAnimation: const AlwaysStoppedAnimation<double>(0),
       onTap: _showOverlay,
-      closedSize: _DockActionOverlayState._fabClosedSize,
-      openSize: _DockActionOverlayState._fabOpenSize,
+      closedSize: _fabClosedSize,
+      openSize: _fabOpenSize,
       shapeTween: ShapeBorderTween(
         begin: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(

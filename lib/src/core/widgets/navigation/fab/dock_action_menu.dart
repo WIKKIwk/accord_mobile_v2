@@ -4,22 +4,10 @@ void showDockActionMenu(
   BuildContext context, {
   required List<FabMenuAction> actions,
 }) {
-  _showDockMenu(context, (_) {
-    final n = actions.length;
-    return [
-      for (var i = 0; i < actions.length; i++)
-        _FabMenuItem(
-          key: ValueKey('admin-hub-custom-${actions[i].title}'),
-          title: actions[i].title,
-          icon: actions[i].icon,
-          routeName: '',
-          row: i,
-          staggerOrder: n - 1 - i,
-          enabled: actions[i].enabled,
-          onTap: actions[i].onTap,
-        ),
-    ];
-  });
+  _showDockMenu(
+    context,
+    (_) => _fabMenuItems(actions, keyPrefix: 'admin-hub-custom'),
+  );
 }
 
 /// Rebuild route labels and permissions with the overlay's current context.

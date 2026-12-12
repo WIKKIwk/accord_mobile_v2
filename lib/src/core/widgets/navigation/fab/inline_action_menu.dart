@@ -1,151 +1,58 @@
 part of '../fab_action_menu.dart';
 
+class FabActionMenu extends StatefulWidget {
+  const FabActionMenu({
+    super.key,
+    required this.open,
+    required this.actions,
+    required this.onToggle,
+    required this.closedLabel,
+    required this.openLabel,
+    required this.closedIcon,
+    this.openIcon = Icons.close_rounded,
+    this.alignEnd = true,
+    this.columns = 1,
+  });
+
+  final bool open;
+  final List<FabMenuAction> actions;
+  final VoidCallback onToggle;
+  final String closedLabel;
+  final String openLabel;
+  final IconData closedIcon;
+  final IconData openIcon;
+  final bool alignEnd;
+  final int columns;
+
+  @override
+  State<FabActionMenu> createState() => _FabActionMenuState();
+}
+
 class _FabActionMenuState extends State<FabActionMenu>
-    with TickerProviderStateMixin {
-  late bool _targetOpen = widget.open;
-
-  late final AnimationController _spatialController = AnimationController(
-    vsync: this,
-    duration: _DockActionOverlayState._openDuration,
-    reverseDuration: _DockActionOverlayState._closeDuration,
-    lowerBound: _DockActionOverlayState._spatialLower,
-    upperBound: _DockActionOverlayState._spatialUpper,
-  );
-  late final AnimationController _fabMorphController = AnimationController(
-    vsync: this,
-    duration: _DockActionOverlayState._openDuration,
-    reverseDuration: _DockActionOverlayState._closeDuration,
-    lowerBound: _DockActionOverlayState._fabMorphLower,
-    upperBound: _DockActionOverlayState._fabMorphUpper,
-  );
-  late final AnimationController _effectsController = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 860),
-    reverseDuration: const Duration(milliseconds: 860),
-  );
-  late final ShapeBorderTween _fabShapeTween = ShapeBorderTween(
-    begin: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(
-        appNavigationBarPrimaryButtonBorderRadius,
-      ),
-    ),
-    end: const CircleBorder(),
-  );
-
+    with TickerProviderStateMixin, _FabMenuMotion {
   @override
   void initState() {
     super.initState();
-    _setOpen(widget.open, animate: false);
+    _animateMenu(widget.open, animate: false);
   }
 
   @override
   void didUpdateWidget(covariant FabActionMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.open != widget.open) {
-      _setOpen(widget.open);
+      _animateMenu(widget.open);
     }
-  }
-
-  @override
-  void dispose() {
-    _spatialController.dispose();
-    _fabMorphController.dispose();
-    _effectsController.dispose();
-    super.dispose();
-  }
-
-  void _setOpen(bool open, {bool animate = true}) {
-    _targetOpen = open;
-    final target = open ? 1.0 : 0.0;
-    if (!animate) {
-      _spatialController.value = target;
-      _fabMorphController.value = target;
-      _effectsController.value = target;
-      return;
-    }
-    if ((_spatialController.value - target).abs() < 0.001 &&
-        (_fabMorphController.value - target).abs() < 0.001 &&
-        (_effectsController.value - target).abs() < 0.001) {
-      return;
-    }
-    _animateWithSpring(
-      controller: _spatialController,
-      spring: open
-          ? _DockActionOverlayState._spatialSpring
-          : _DockActionOverlayState._spatialSpringClose,
-      target: target,
-    );
-    _animateWithSpring(
-      controller: _fabMorphController,
-      spring: open
-          ? _DockActionOverlayState._fabMorphSpring
-          : _DockActionOverlayState._fabMorphSpringClose,
-      target: target,
-    );
-    _animateWithSpring(
-      controller: _effectsController,
-      spring: open
-          ? _DockActionOverlayState._effectsSpring
-          : _DockActionOverlayState._effectsSpringClose,
-      target: target,
-    );
-  }
-
-  TickerFuture _animateWithSpring({
-    required AnimationController controller,
-    required SpringDescription spring,
-    required double target,
-  }) {
-    final simulation = SpringSimulation(
-      spring,
-      controller.value,
-      target,
-      controller.velocity,
-    )..tolerance = const Tolerance(distance: 0.001, velocity: 0.001);
-    return controller.animateWith(simulation);
-  }
-
-  List<_FabMenuItem> _menuActions() {
-    final n = widget.actions.length;
-    return [
-      for (var i = 0; i < widget.actions.length; i++)
-        _FabMenuItem(
-          key: ValueKey('admin-fab-menu-${widget.actions[i].title}'),
-          title: widget.actions[i].title,
-          icon: widget.actions[i].icon,
-          routeName: '',
-          row: i,
-          staggerOrder: n - 1 - i,
-          enabled: widget.actions[i].enabled,
-        ),
-    ];
-  }
-
-  Animation<double> _buildEffectsStagger(
-    _FabMenuItem action,
-    Animation<double> parent,
-  ) {
-    final int order = action.staggerOrder;
-    final double start = (order * 0.20).clamp(0.0, 0.76);
-    final double end = (start + 0.56).clamp(0.0, 1.0);
-    return CurvedAnimation(
-      parent: parent,
-      curve: Interval(start, end, curve: Curves.easeOutCubic),
-      reverseCurve: Interval(start, end, curve: Curves.easeInCubic),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final actions = _menuActions();
+    final actions = _fabMenuItems(widget.actions);
     final columns = widget.columns.clamp(1, 4).toInt();
     final rowCount = (actions.length / columns).ceil();
     final menuHeight = rowCount * _fabMenuItemHeight +
-        math.max(0, rowCount - 1) * _DockActionOverlayState._menuItemGap;
+        math.max(0, rowCount - 1) * _menuItemGap;
     final hostWidth = _menuWidth(context, actions, columns);
-    final hostHeight = menuHeight +
-        _DockActionOverlayState._groupButtonGap +
-        _DockActionOverlayState._fabClosedSize;
+    final hostHeight = menuHeight + _groupButtonGap + _fabClosedSize;
     final motionAlignment = widget.alignEnd
         ? AlignmentDirectional.bottomEnd
         : AlignmentDirectional.bottomStart;
@@ -158,8 +65,7 @@ class _FabActionMenuState extends State<FabActionMenu>
           PositionedDirectional(
             start: widget.alignEnd ? null : 0,
             end: widget.alignEnd ? 0 : null,
-            bottom: _DockActionOverlayState._fabClosedSize +
-                _DockActionOverlayState._groupButtonGap,
+            bottom: _fabClosedSize + _groupButtonGap,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: widget.alignEnd
@@ -202,7 +108,7 @@ class _FabActionMenuState extends State<FabActionMenu>
                   ),
                   if (rowStart + columns < actions.length)
                     const SizedBox(
-                      height: _DockActionOverlayState._menuItemGap,
+                      height: _menuItemGap,
                     ),
                 ],
               ],
@@ -216,15 +122,12 @@ class _FabActionMenuState extends State<FabActionMenu>
             builder: (context, _) {
               final progress = _m3SpatialLerpT(_fabMorphController.value);
               final currentButtonSize = _lerpDouble(
-                _DockActionOverlayState._fabClosedSize,
-                _DockActionOverlayState._fabOpenSize,
+                _fabClosedSize,
+                _fabOpenSize,
                 progress,
               );
-              final buttonScale =
-                  _targetOpen ? _fabSpringScale(progress) : 1.0;
-              final anchoredBottom =
-                  _DockActionOverlayState._fabClosedSize -
-                      currentButtonSize;
+              final buttonScale = _targetOpen ? _fabSpringScale(progress) : 1.0;
+              final anchoredBottom = _fabClosedSize - currentButtonSize;
               return PositionedDirectional(
                 start: widget.alignEnd ? null : 0,
                 end: widget.alignEnd ? 0 : null,
@@ -236,11 +139,11 @@ class _FabActionMenuState extends State<FabActionMenu>
                     fabMorphAnimation: _fabMorphController,
                     effectsAnimation: _effectsController,
                     onTap: () {
-                      _setOpen(!_targetOpen);
+                      _animateMenu(!_targetOpen);
                       widget.onToggle();
                     },
-                    closedSize: _DockActionOverlayState._fabClosedSize,
-                    openSize: _DockActionOverlayState._fabOpenSize,
+                    closedSize: _fabClosedSize,
+                    openSize: _fabOpenSize,
                     shapeTween: _fabShapeTween,
                     closedLabel: widget.closedLabel,
                     openLabel: widget.openLabel,
@@ -278,7 +181,7 @@ class _FabActionMenuState extends State<FabActionMenu>
         width = rowWidth;
       }
     }
-    return math.max(width, _DockActionOverlayState._fabClosedSize);
+    return math.max(width, _fabClosedSize);
   }
 
   double _targetActionWidth(BuildContext context, _FabMenuItem action) {
