@@ -1290,7 +1290,7 @@ Widget _buildOpeningWipListContent({
         ),
         const SizedBox(height: 10),
         if (batches.isEmpty)
-          _OpeningWipEmptyCard(
+          EmptyListCard(
             text: context.l10n.adminText('wip.empty.opening'),
           )
         else
@@ -1371,31 +1371,6 @@ List<_OpeningWipBatchEntry> _openingWipBatchEntries(
     }
   }
   return entries;
-}
-
-class _OpeningWipEmptyCard extends StatelessWidget {
-  const _OpeningWipEmptyCard({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return M3SegmentFilledSurface(
-      slot: M3SegmentVerticalSlot.top,
-      cornerRadius: M3SegmentedListGeometry.cornerLarge,
-      backgroundColor: scheme.surfaceContainerLowest,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-        ),
-      ),
-    );
-  }
 }
 
 String _openingWipBatchTitle(AdminOpeningWipBatch batch) {

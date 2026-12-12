@@ -229,7 +229,7 @@ class _WipBatchTab extends StatelessWidget {
           const _WipIntroText(),
           const SizedBox(height: 10),
           if (batches.isEmpty)
-            _WipEmptyCard(text: status.emptyText(context.l10n))
+            EmptyListCard(text: status.emptyText(context.l10n))
           else
             M3SegmentSpacedColumn(
               padding: EdgeInsets.zero,
@@ -266,32 +266,6 @@ class _WipIntroText extends StatelessWidget {
               color: scheme.onSurfaceVariant,
               height: 1.3,
             ),
-      ),
-    );
-  }
-}
-
-class _WipEmptyCard extends StatelessWidget {
-  const _WipEmptyCard({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return M3SegmentFilledSurface(
-      slot: M3SegmentVerticalSlot.top,
-      cornerRadius: M3SegmentedListGeometry.cornerLarge,
-      backgroundColor: scheme.surfaceContainerLowest,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-        ),
       ),
     );
   }

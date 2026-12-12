@@ -112,7 +112,7 @@ class _ClosedOrderLogDetailsSheet extends StatelessWidget {
                 LayerRollJournalButton(order:order.orderId,apparatus:log.apparatus,
                   stage:'', allowWrite:false, history:true),
               const SizedBox(height: 18),
-              _ClosedLogDetailsSection(
+              IconDetailSection(
                 title: context.l10n.adminText('production.event_details'),
                 icon: Icons.info_outline_rounded,
                 children: [
@@ -154,7 +154,7 @@ class _ClosedOrderLogDetailsSheet extends StatelessWidget {
               ),
               if (freeze != null) ...[
                 const SizedBox(height: 16),
-                _ClosedLogDetailsSection(
+                IconDetailSection(
                   title: context.l10n.adminText('production.freeze_details'),
                   icon: Icons.lock_clock_rounded,
                   children: [
@@ -218,7 +218,7 @@ class _ClosedOrderLogDetailsSheet extends StatelessWidget {
               ],
               if (transfer != null) ...[
                 const SizedBox(height: 16),
-                _ClosedLogDetailsSection(
+                IconDetailSection(
                   title: context.l10n.adminText(
                     'production.transfer_details',
                   ),
@@ -279,7 +279,7 @@ class _ClosedOrderLogDetailsSheet extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 16),
-              _ClosedLogDetailsSection(
+              IconDetailSection(
                 title: batches.isEmpty
                     ? context.l10n.adminText('production.progress_info')
                     : context.l10n.adminText(
@@ -379,51 +379,6 @@ class _ClosedLogDetailsHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ClosedLogDetailsSection extends StatelessWidget {
-  const _ClosedLogDetailsSection({
-    required this.title,
-    required this.icon,
-    required this.children,
-  });
-  final String title;
-  final IconData icon;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 20, color: scheme.primary),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ...children,
-          ],
-        ),
-      ),
     );
   }
 }

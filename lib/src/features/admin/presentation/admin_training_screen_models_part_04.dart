@@ -167,7 +167,7 @@ class _TrainingOrderDetailsSheetState
                 ],
               ),
               const SizedBox(height: 18),
-              _TrainingOrderDetailsSection(
+              IconDetailSection(
                 title: l10n.adminText('training.order_information'),
                 icon: Icons.info_outline_rounded,
                 children: [
@@ -271,7 +271,7 @@ class _TrainingOrderDetailsSheetState
               ],
               if (_assignments.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                _TrainingOrderDetailsSection(
+                IconDetailSection(
                   title: l10n.adminText('training.assigned_materials'),
                   icon: Icons.inventory_2_outlined,
                   children: [
@@ -305,7 +305,7 @@ class _TrainingOrderDetailsSheetState
               ],
               if (_inputBatches.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                _TrainingOrderDetailsSection(
+                IconDetailSection(
                   title: l10n.adminText('training.assigned_batches'),
                   icon: Icons.qr_code_2_rounded,
                   children: [
@@ -322,7 +322,7 @@ class _TrainingOrderDetailsSheetState
               ],
               if (apparatus.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                _TrainingOrderDetailsSection(
+                IconDetailSection(
                   title: l10n.adminText('training.assigned_apparatus'),
                   icon: Icons.precision_manufacturing_outlined,
                   children: [
@@ -335,7 +335,7 @@ class _TrainingOrderDetailsSheetState
               ],
               if (stages.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                _TrainingOrderDetailsSection(
+                IconDetailSection(
                   title: l10n.adminText('training.production_stages'),
                   icon: Icons.account_tree_outlined,
                   children: [

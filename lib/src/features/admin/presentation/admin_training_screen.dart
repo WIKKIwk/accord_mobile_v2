@@ -12,6 +12,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/native_usb_printer.dart';
 import '../../../core/print_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/display/icon_detail_section.dart';
 import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';

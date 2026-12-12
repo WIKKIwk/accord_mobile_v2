@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/print_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/lists/history_states.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -190,7 +191,7 @@ class _RawMaterialSplitHistoryScreenState
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: RawSplitHistoryMessage(
+                child: HistoryStateCard(
                   icon: Icons.error_outline_rounded,
                   title: 'Tarix yuklanmadi',
                   subtitle: _error,
@@ -198,11 +199,11 @@ class _RawMaterialSplitHistoryScreenState
                 ),
               )
             else if (_snapshot == null && _busy)
-              const RawSplitHistoryLoading()
+              const HistoryLoadingIndicator()
             else if (history.isEmpty && issues.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4),
-                child: RawSplitHistoryMessage(
+                child: HistoryStateCard(
                   icon: Icons.history_toggle_off_rounded,
                   title: 'Hali bo‘lish tarixi yo‘q.',
                 ),
@@ -211,7 +212,7 @@ class _RawMaterialSplitHistoryScreenState
               if (_printer != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: RawSplitHistoryMessage(
+                  child: HistoryStateCard(
                     icon: Icons.print_outlined,
                     title: 'Printer: ${_printer!.transport.apiValue}',
                     subtitle: _printer!.transport.isLocal

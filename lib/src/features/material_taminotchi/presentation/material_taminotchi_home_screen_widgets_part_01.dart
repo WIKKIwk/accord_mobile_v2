@@ -347,11 +347,11 @@ class _MaterialHistoryPanel extends StatelessWidget {
             future: future,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const _MaterialHistoryLoading();
+                return const HistoryLoadingIndicator();
               }
               if (snapshot.hasError) {
                 final message = _materialHistoryErrorMessage(snapshot.error);
-                return _MaterialHistoryMessage(
+                return HistoryStateCard(
                   icon: Icons.error_outline_rounded,
                   title: 'Tarix yuklanmadi',
                   subtitle: message,
@@ -360,7 +360,7 @@ class _MaterialHistoryPanel extends StatelessWidget {
               }
               final events = snapshot.data ?? const <AdminRawMaterialEvent>[];
               if (events.isEmpty) {
-                return const _MaterialHistoryMessage(
+                return const HistoryStateCard(
                   icon: Icons.history_toggle_off_rounded,
                   title: 'Harakatlar hali yo‘q',
                 );
@@ -384,24 +384,6 @@ class _MaterialHistoryPanel extends StatelessWidget {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _MaterialHistoryLoading extends StatelessWidget {
-  const _MaterialHistoryLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 18),
-      child: Center(
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
       ),
     );
   }
