@@ -361,22 +361,10 @@ class _WarehouseCreateCardState extends State<_WarehouseCreateCard> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.adminText('warehouse.create'),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: _saving ? null : widget.onClose,
-                    icon: const Icon(Icons.close_rounded),
-                    tooltip: context.l10n.adminText('action.close'),
-                  ),
-                ],
+              DialogTitleRow(
+                title: context.l10n.adminText('warehouse.create'),
+                onClose: _saving ? null : widget.onClose,
+                closeTooltip: context.l10n.adminText('action.close'),
               ),
               const SizedBox(height: 12),
               TextField(

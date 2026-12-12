@@ -45,131 +45,63 @@ class _CreationItemGroupPicker extends StatefulWidget {
 
 class _CreationItemGroupPickerState
     extends State<_CreationItemGroupPicker> {
-  final TextEditingController _searchController = TextEditingController();
   late final Set<String> _selectedKeys = widget.selected
       .map((value) => value.trim().toLowerCase())
       .where((value) => value.isNotEmpty)
       .toSet();
-  String _query = '';
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final visible = widget.available.where((group) {
-      return _query.isEmpty || group.toLowerCase().contains(_query);
-    }).toList(growable: false);
-    return FractionallySizedBox(
+    final scheme = Theme.of(context).colorScheme;
+    return SearchableSelectionSheet(
+      title: l10n.adminText('detail.groups_edit_title'),
+      searchKey: const ValueKey('admin-material-item-groups-search'),
+      searchHint: l10n.adminText('detail.group_search'),
+      emptyText: l10n.adminText('detail.groups_not_found'),
       heightFactor: 0.78,
-      child: Material(
-        color: scheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            const AppSheetHandle(width: 42, centered: false),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.adminText('detail.groups_edit_title'),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                key: const ValueKey('admin-material-item-groups-search'),
-                controller: _searchController,
-                onChanged: (value) =>
-                    setState(() => _query = value.trim().toLowerCase()),
-                decoration: InputDecoration(
-                  hintText: l10n.adminText('detail.group_search'),
-                  prefixIcon: Icon(Icons.search_rounded),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: visible.isEmpty
-                  ? Center(
-                      child: Text(l10n.adminText('detail.groups_not_found')),
+      listBottomPadding: 12,
+      items: widget.available,
+      itemBuilder: (context, group) {
+        final key = group.trim().toLowerCase();
+        return CheckboxListTile(
+          key: ValueKey('admin-material-item-group-$key'),
+          value: _selectedKeys.contains(key),
+          onChanged: (checked) {
+            setState(() {
+              if (checked == true) {
+                _selectedKeys.add(key);
+              } else {
+                _selectedKeys.remove(key);
+              }
+            });
+          },
+          title: Text(group),
+          controlAffinity: ListTileControlAffinity.leading,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          tileColor: scheme.surfaceContainerHighest,
+        );
+      },
+      confirmButton: FilledButton(
+        key: const ValueKey('admin-material-item-groups-save'),
+        onPressed: _selectedKeys.isEmpty
+            ? null
+            : () {
+                final selected = widget.available
+                    .where(
+                      (group) => _selectedKeys
+                          .contains(group.trim().toLowerCase()),
                     )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                      itemCount: visible.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 6),
-                      itemBuilder: (context, index) {
-                        final group = visible[index];
-                        final key = group.trim().toLowerCase();
-                        return CheckboxListTile(
-                          key: ValueKey('admin-material-item-group-$key'),
-                          value: _selectedKeys.contains(key),
-                          onChanged: (checked) {
-                            setState(() {
-                              if (checked == true) {
-                                _selectedKeys.add(key);
-                              } else {
-                                _selectedKeys.remove(key);
-                              }
-                            });
-                          },
-                          title: Text(group),
-                          controlAffinity: ListTileControlAffinity.leading,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          tileColor: scheme.surfaceContainerHighest,
-                        );
-                      },
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const ValueKey('admin-material-item-groups-save'),
-                  onPressed: _selectedKeys.isEmpty
-                      ? null
-                      : () {
-                          final selected = widget.available
-                              .where(
-                                (group) => _selectedKeys
-                                    .contains(group.trim().toLowerCase()),
-                              )
-                              .toSet();
-                          Navigator.of(context).pop(selected);
-                        },
-                  child: Text(
-                    l10n.adminText(
-                      'detail.groups_save_count',
-                      values: {'count': _selectedKeys.length},
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+                    .toSet();
+                Navigator.of(context).pop(selected);
+              },
+        child: Text(
+          l10n.adminText(
+            'detail.groups_save_count',
+            values: {'count': _selectedKeys.length},
+          ),
         ),
       ),
     );

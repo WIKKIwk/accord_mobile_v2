@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/session/session_read_scope.dart';
+import '../../../core/widgets/feedback/dialog_title_row.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
 import '../../preparation/models/preparation_models.dart'

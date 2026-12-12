@@ -108,22 +108,10 @@ class _WorkerGroupCreateDialogCardState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.adminText('worker.group_create_title'),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: _saving ? null : widget.onClose,
-                    icon: const Icon(Icons.close_rounded),
-                    tooltip: context.l10n.adminText('worker.close'),
-                  ),
-                ],
+              DialogTitleRow(
+                title: context.l10n.adminText('worker.group_create_title'),
+                onClose: _saving ? null : widget.onClose,
+                closeTooltip: context.l10n.adminText('worker.close'),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(

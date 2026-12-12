@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/feedback/app_sheet_handle.dart';
+import '../../../../core/widgets/pickers/searchable_selection_sheet.dart';
 import '../../../../core/localization/app_localizations.dart';
 
 Future<String?> showWarehousePicker(
@@ -28,119 +28,51 @@ class _WarehousePickerSheet extends StatefulWidget {
 
 class _WarehousePickerSheetState
     extends State<_WarehousePickerSheet> {
-  final TextEditingController _searchController = TextEditingController();
-  String _query = '';
   String? _selectedWarehouse;
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final visible = widget.available.where((warehouse) {
-      return _query.isEmpty || warehouse.toLowerCase().contains(_query);
-    }).toList(growable: false);
-    return FractionallySizedBox(
+    final scheme = Theme.of(context).colorScheme;
+    return SearchableSelectionSheet(
+      title: l10n.adminText('warehouse.picker_title'),
+      searchKey: const ValueKey('admin-material-warehouses-search'),
+      searchHint: l10n.adminText('warehouse.picker_search'),
+      emptyText: l10n.adminText('warehouse.picker_empty'),
       heightFactor: 0.72,
-      child: Material(
-        color: scheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            const SizedBox(height: 10),
-            const AppSheetHandle(width: 42, centered: false),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.adminText('warehouse.picker_title'),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                key: const ValueKey('admin-material-warehouses-search'),
-                controller: _searchController,
-                onChanged: (value) =>
-                    setState(() => _query = value.trim().toLowerCase()),
-                decoration: InputDecoration(
-                  hintText: l10n.adminText('warehouse.picker_search'),
-                  prefixIcon: Icon(Icons.search_rounded),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: visible.isEmpty
-                  ? Center(
-                      child: Text(l10n.adminText('warehouse.picker_empty')),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-                      itemCount: visible.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 6),
-                      itemBuilder: (context, index) {
-                        final warehouse = visible[index];
-                        final selected = _selectedWarehouse == warehouse;
-                        return ListTile(
-                          key: ValueKey(
-                            'admin-material-warehouse-${warehouse.toLowerCase()}',
-                          ),
-                          leading: const Icon(Icons.warehouse_outlined),
-                          title: Text(warehouse),
-                          selected: selected,
-                          trailing: Icon(
-                            selected
-                                ? Icons.check_circle_rounded
-                                : Icons.radio_button_unchecked_rounded,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          tileColor: scheme.surfaceContainerHighest,
-                          selectedTileColor: scheme.primaryContainer,
-                          onTap: () {
-                            setState(() => _selectedWarehouse = warehouse);
-                          },
-                        );
-                      },
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  key: const ValueKey('admin-material-warehouse-confirm'),
-                  onPressed: _selectedWarehouse == null
-                      ? null
-                      : () => Navigator.of(context).pop(_selectedWarehouse),
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text(l10n.adminText('action.confirm')),
-                ),
-              ),
-            ),
-          ],
-        ),
+      listBottomPadding: 16,
+      items: widget.available,
+      itemBuilder: (context, warehouse) {
+        final selected = _selectedWarehouse == warehouse;
+        return ListTile(
+          key: ValueKey(
+            'admin-material-warehouse-${warehouse.toLowerCase()}',
+          ),
+          leading: const Icon(Icons.warehouse_outlined),
+          title: Text(warehouse),
+          selected: selected,
+          trailing: Icon(
+            selected
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          tileColor: scheme.surfaceContainerHighest,
+          selectedTileColor: scheme.primaryContainer,
+          onTap: () {
+            setState(() => _selectedWarehouse = warehouse);
+          },
+        );
+      },
+      confirmButton: FilledButton.icon(
+        key: const ValueKey('admin-material-warehouse-confirm'),
+        onPressed: _selectedWarehouse == null
+            ? null
+            : () => Navigator.of(context).pop(_selectedWarehouse),
+        icon: const Icon(Icons.check_rounded),
+        label: Text(l10n.adminText('action.confirm')),
       ),
     );
   }

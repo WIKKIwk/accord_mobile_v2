@@ -59,21 +59,9 @@ class _CalculateMaterialManagerState extends State<_CalculateMaterialManager> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.adminText('calculate.material_manager'),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
+            DialogTitleRow(
+              title: l10n.adminText('calculate.material_manager'),
+              onClose: () => Navigator.of(context).pop(),
             ),
             Align(
               alignment: AlignmentDirectional.centerStart,

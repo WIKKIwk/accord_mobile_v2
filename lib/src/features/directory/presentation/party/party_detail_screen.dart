@@ -7,7 +7,7 @@ import '../../../../core/widgets/forms/inline_phone_field.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/display/app_detail_field.dart';
 import '../../../../core/widgets/shell/app_retry_state.dart';
-import '../../../../core/widgets/feedback/app_sheet_handle.dart';
+import '../../../../core/widgets/pickers/searchable_selection_sheet.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
