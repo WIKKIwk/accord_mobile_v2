@@ -1,11 +1,7 @@
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
-import '../../../core/widgets/navigation/native_back_button.dart';
+import '../../shared/presentation/status_list_page.dart';
 import '../../shared/models/app_models.dart';
 import '../state/werka_store.dart';
 import 'widgets/werka_dock.dart';
@@ -71,91 +67,36 @@ class _WerkaStatusBreakdownScreenState
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    useNativeNavigationTitle(context, _title);
-    final bottomListPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
-    return AppShell(
+    final store = WerkaStore.instance;
+    return StatusListPage<WerkaStatusBreakdownEntry>(
       title: _title,
-      subtitle: '',
-      nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
+      emptyText: context.l10n.noStatusRecords,
       bottom: const WerkaDock(activeTab: null),
-      contentPadding: EdgeInsets.zero,
-      child: AnimatedBuilder(
-        animation: WerkaStore.instance,
-        builder: (context, _) {
-          final store = WerkaStore.instance;
-          if (store.loadingBreakdown(widget.kind) &&
-              store.breakdownItems(widget.kind).isEmpty) {
-            return const Center(child: AppLoadingIndicator());
-          }
-          final error = store.breakdownError(widget.kind);
-          if (error != null && store.breakdownItems(widget.kind).isEmpty) {
-            return AppRetryState(onRetry: _reload);
-          }
-
-          final items = store.breakdownItems(widget.kind);
-          if (items.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 9),
-                  child: M3SegmentFilledSurface(
-                    slot: M3SegmentVerticalSlot.top,
-                    cornerRadius: M3SegmentedListGeometry.cornerLarge,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      child: Text(
-                        context.l10n.noStatusRecords,
-                        style: theme.textTheme.titleMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }
-
-          final n = items.length;
-          return AppRefreshIndicator(
-            onRefresh: _reload,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(0, 4, 0, bottomListPadding),
-              children: [
-                M3SegmentSpacedColumn(
-                  padding: const EdgeInsets.symmetric(horizontal: 9),
-                  children: [
-                    for (int index = 0; index < n; index++)
-                      _WerkaBreakdownSegmentTile(
-                        entry: items[index],
-                        metricLabel: _metricLabel(items[index]),
-                        index: index,
-                        itemCount: n,
-                        onTap: () async {
-                          await Navigator.of(context).pushNamed(
-                            AppRoutes.werkaStatusDetail,
-                            arguments: WerkaStatusDetailArgs(
-                              kind: widget.kind,
-                              supplierRef: items[index].supplierRef,
-                              supplierName: items[index].supplierName,
-                            ),
-                          );
-                          if (!context.mounted) {
-                            return;
-                          }
-                          await _reload();
-                        },
-                      ),
-                  ],
-                ),
-              ],
+      listenable: store,
+      read: () => (
+        items: store.breakdownItems(widget.kind),
+        loading: store.loadingBreakdown(widget.kind),
+        error: store.breakdownError(widget.kind),
+      ),
+      onRefresh: _reload,
+      itemBuilder: (context, item, index, count) => _WerkaBreakdownSegmentTile(
+        entry: item,
+        metricLabel: _metricLabel(item),
+        index: index,
+        itemCount: count,
+        onTap: () async {
+          await Navigator.of(context).pushNamed(
+            AppRoutes.werkaStatusDetail,
+            arguments: WerkaStatusDetailArgs(
+              kind: widget.kind,
+              supplierRef: item.supplierRef,
+              supplierName: item.supplierName,
             ),
           );
+          if (!context.mounted) {
+            return;
+          }
+          await _reload();
         },
       ),
     );
