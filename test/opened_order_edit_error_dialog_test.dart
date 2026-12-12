@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:http/http.dart' as http;
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/opened_order_edit_error_dialog.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/order_edit_error.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/widgets/opened_order_edit_error_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

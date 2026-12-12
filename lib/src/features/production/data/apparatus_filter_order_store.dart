@@ -2,8 +2,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/models/app_models.dart';
 
-/// Device-local display order for the admin sequence filter.
-class AdminApparatusFilterOrderStore {
+/// Device-local order of apparatus filters, scoped to the active profile.
+class ApparatusFilterOrderStore {
   static String preferenceKey(String profileRef) {
     final ref = profileRef.trim();
     if (ref.isEmpty) throw ArgumentError.value(profileRef, 'profileRef');

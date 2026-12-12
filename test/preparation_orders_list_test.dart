@@ -13,7 +13,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_sequence_apparatus_filter.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/widgets/sequence_apparatus_filter.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/core/widgets/pickers/m3_picker_sheet.dart';
@@ -681,7 +681,7 @@ void main() {
     await http.runWithClient(() async {
       await api.mount(tester);
       await tester.pumpAndSettle();
-      expect(find.byType(AdminSequenceApparatusFilter), findsNothing);
+      expect(find.byType(SequenceApparatusFilter), findsNothing);
       expect(find.text('Master product 1'), findsOneWidget);
       expect(find.text('Master product 2'), findsOneWidget);
       await tester.enterText(

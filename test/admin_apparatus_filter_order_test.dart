@@ -1,8 +1,8 @@
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_sequence_apparatus_filter.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_apparatus_filter_order_store.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/widgets/sequence_apparatus_filter.dart';
+import 'package:accord_mobile_v2/src/features/production/data/apparatus_filter_order_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -30,7 +30,7 @@ Widget _host({
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: AdminSequenceApparatusFilter(
+        body: SequenceApparatusFilter(
           apparatus: catalog,
           selectedId: _catalog[1].id,
           expanded: true,
@@ -102,27 +102,27 @@ void main() {
 
   test('local order is normalized, isolated by profile and resettable',
       () async {
-    await AdminApparatusFilterOrderStore.save('ADMIN-A', [
+    await ApparatusFilterOrderStore.save('ADMIN-A', [
       ' ${_catalog[2].id} ',
       '',
       _catalog[2].id,
       _catalog[0].id,
     ]);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), [
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), [
       _catalog[2].id,
       _catalog[0].id,
     ]);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-B'), isEmpty);
-    await AdminApparatusFilterOrderStore.save('ADMIN-A', const []);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-B'), isEmpty);
+    await ApparatusFilterOrderStore.save('ADMIN-A', const []);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
     expect(
       (await SharedPreferences.getInstance()).containsKey(
-        AdminApparatusFilterOrderStore.preferenceKey('ADMIN-A'),
+        ApparatusFilterOrderStore.preferenceKey('ADMIN-A'),
       ),
       isFalse,
     );
     expect(
-      () => AdminApparatusFilterOrderStore.preferenceKey(' '),
+      () => ApparatusFilterOrderStore.preferenceKey(' '),
       throwsArgumentError,
     );
   });
@@ -132,7 +132,7 @@ void main() {
     final renamed = _catalog[2].copyWith(name: 'Renamed C');
     final catalog = [_catalog[0], renamed, _catalog[1]];
     final savedIds = [_catalog[2].id, 'removed', _catalog[2].id];
-    final result = AdminApparatusFilterOrderStore.apply(catalog, savedIds);
+    final result = ApparatusFilterOrderStore.apply(catalog, savedIds);
     expect(result, [renamed, _catalog[0], _catalog[1]]);
     expect(catalog, [_catalog[0], renamed, _catalog[1]]);
     expect(savedIds, [_catalog[2].id, 'removed', _catalog[2].id]);
@@ -143,7 +143,7 @@ void main() {
     tester,
   ) async {
     final saved = [_catalog[2].id, _catalog[0].id, _catalog[1].id];
-    await AdminApparatusFilterOrderStore.save('ADMIN-A', saved);
+    await ApparatusFilterOrderStore.save('ADMIN-A', saved);
     final selections = <String>[];
     Widget host() => _host(onSelect: (item) => selections.add(item.id));
     await tester.pumpWidget(host());
@@ -164,7 +164,7 @@ void main() {
         .tap(find.byKey(const ValueKey('apparatus-filter-order-reset')));
     await tester.pumpAndSettle();
     expect(_displayedIds(tester), _catalog.map((item) => item.id));
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
     expect(selections, isEmpty);
 
     await tester.tap(find.byKey(const ValueKey('admin-filter-option-C')));
@@ -175,7 +175,7 @@ void main() {
   testWidgets('catalog refresh keeps saved IDs and adds new machines at end', (
     tester,
   ) async {
-    await AdminApparatusFilterOrderStore.save('ADMIN-A', [
+    await ApparatusFilterOrderStore.save('ADMIN-A', [
       _catalog[2].id,
       _catalog[0].id,
       _catalog[1].id,
@@ -228,11 +228,11 @@ void main() {
       catalog[3].id,
     ];
     expect(_editorIds(tester), expected);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
     await tester.tap(find.byKey(const ValueKey('apparatus-filter-order-save')));
     await tester.pumpAndSettle();
     expect(_displayedIds(tester), expected);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), expected);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), expected);
     expect(find.text('Aparat: B'), findsOneWidget);
     expect(selections, isEmpty);
     expect(catalog.map((item) => item.name), ['A', 'B', 'C', 'D', 'E']);
@@ -245,7 +245,7 @@ void main() {
   testWidgets('cancelling the editor keeps the saved filter order',
       (tester) async {
     final saved = [_catalog[1].id, _catalog[2].id, _catalog[0].id];
-    await AdminApparatusFilterOrderStore.save('ADMIN-A', saved);
+    await ApparatusFilterOrderStore.save('ADMIN-A', saved);
     await tester.pumpWidget(_host());
     await tester.pumpAndSettle();
     await _choose(tester, 'B', 'edit');
@@ -256,7 +256,7 @@ void main() {
         .tap(find.byKey(const ValueKey('apparatus-filter-order-cancel')));
     await tester.pumpAndSettle();
     expect(_displayedIds(tester), saved);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), saved);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), saved);
   });
 
   testWidgets('editor save reconciles catalog additions, removals and renames',
@@ -279,7 +279,7 @@ void main() {
     await tester.pumpAndSettle();
     final expected = [_catalog[0].id, _catalog[2].id, added.id];
     expect(_displayedIds(tester), expected);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), expected);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), expected);
     expect(find.text('Renamed C'), findsOneWidget);
   });
 
@@ -296,8 +296,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('apparatus-filter-order-save')));
     await tester.pumpAndSettle();
     expect(_displayedIds(tester), _catalog.map((item) => item.id));
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-B'), isEmpty);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-B'), isEmpty);
   });
 
   testWidgets('profile switch rejects an old menu and non-admin has no actions',
@@ -315,8 +315,8 @@ void main() {
     expect(find.byKey(const ValueKey('apparatus-filter-order-editor')),
         findsNothing);
     expect(_displayedIds(tester), _catalog.map((item) => item.id));
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
-    expect(await AdminApparatusFilterOrderStore.load('ADMIN-B'), isEmpty);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-A'), isEmpty);
+    expect(await ApparatusFilterOrderStore.load('ADMIN-B'), isEmpty);
 
     await _choose(tester, 'C', 'edit');
     tester.widget<M3SequenceList>(find.byType(M3SequenceList)).onReorder(2, 0);

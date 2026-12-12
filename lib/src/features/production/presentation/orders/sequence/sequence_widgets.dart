@@ -367,7 +367,7 @@ class _SequenceHeaderSelectors extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AdminSequenceApparatusFilter(
+        SequenceApparatusFilter(
           apparatus: availableApparatus,
           selectedId: apparatus?.id,
           editableProfileRef:

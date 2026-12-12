@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../../app/app_routes.dart';
-import 'widgets/rezka_order_option_switches.dart';
+import '../../production/presentation/widgets/rezka_order_option_switches.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -31,7 +31,8 @@ import '../../management/presentation/widgets/management_dock.dart';
 import '../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
-import 'widgets/opened_order_edit_error_dialog.dart';
+import '../../production/logic/order_edit_error.dart';
+import '../../production/presentation/widgets/opened_order_edit_error_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -5,14 +5,14 @@ import 'package:flutter/material.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/lists/m3_sequence_list.dart';
 import '../../../shared/models/app_models.dart';
-import '../../state/admin_apparatus_filter_order_store.dart';
+import '../../data/apparatus_filter_order_store.dart';
 import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
 
 enum _ApparatusFilterAction { edit, reset }
 
-class AdminSequenceApparatusFilter extends StatefulWidget {
-  const AdminSequenceApparatusFilter({
+class SequenceApparatusFilter extends StatefulWidget {
+  const SequenceApparatusFilter({
     super.key,
     required this.apparatus,
     required this.selectedId,
@@ -30,12 +30,12 @@ class AdminSequenceApparatusFilter extends StatefulWidget {
   final String? editableProfileRef;
 
   @override
-  State<AdminSequenceApparatusFilter> createState() =>
-      _AdminSequenceApparatusFilterState();
+  State<SequenceApparatusFilter> createState() =>
+      _SequenceApparatusFilterState();
 }
 
-class _AdminSequenceApparatusFilterState
-    extends State<AdminSequenceApparatusFilter> {
+class _SequenceApparatusFilterState
+    extends State<SequenceApparatusFilter> {
   List<String> _savedIds = const [];
   int _loadGeneration = 0;
   bool _loaded = false;
@@ -44,7 +44,7 @@ class _AdminSequenceApparatusFilterState
   String get _profileRef => widget.editableProfileRef?.trim() ?? '';
 
   List<AdminApparatus> get _orderedApparatus =>
-      AdminApparatusFilterOrderStore.apply(widget.apparatus, _savedIds);
+      ApparatusFilterOrderStore.apply(widget.apparatus, _savedIds);
 
   @override
   void initState() {
@@ -53,7 +53,7 @@ class _AdminSequenceApparatusFilterState
   }
 
   @override
-  void didUpdateWidget(covariant AdminSequenceApparatusFilter oldWidget) {
+  void didUpdateWidget(covariant SequenceApparatusFilter oldWidget) {
     super.didUpdateWidget(oldWidget);
     if ((oldWidget.editableProfileRef?.trim() ?? '') != _profileRef) {
       unawaited(_loadOrder());
@@ -68,7 +68,7 @@ class _AdminSequenceApparatusFilterState
     if (profileRef.isEmpty) return;
     var ids = const <String>[];
     try {
-      ids = await AdminApparatusFilterOrderStore.load(profileRef);
+      ids = await ApparatusFilterOrderStore.load(profileRef);
     } catch (_) {
       // The catalog remains usable if local preferences cannot be read.
     }
@@ -153,11 +153,11 @@ class _AdminSequenceApparatusFilterState
         }
         // Reconcile any catalog changes that arrived while the editor was open.
         ids.addAll(
-          AdminApparatusFilterOrderStore.apply(widget.apparatus, editedIds)
+          ApparatusFilterOrderStore.apply(widget.apparatus, editedIds)
               .map((item) => item.id.trim()),
         );
       }
-      await AdminApparatusFilterOrderStore.save(profileRef, ids);
+      await ApparatusFilterOrderStore.save(profileRef, ids);
       if (!mounted || generation != _loadGeneration) return;
       setState(() => _savedIds = ids);
     } catch (_) {

@@ -21,7 +21,7 @@ import '../../../core/widgets/forms/app_search_field.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
-import '../../admin/presentation/widgets/production_sequence_row.dart';
+import '../../production/presentation/widgets/production_sequence_row.dart';
 import 'preparation_cutting_edit_screen.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_cutting_live.dart';
