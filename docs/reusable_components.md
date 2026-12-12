@@ -33,6 +33,53 @@ Avval vazifa bo‘yicha nomni qidiring. Masalan, «Brigader sahifasida kunlik ja
 | Mijoz yoki xomashyo ta’minotchisi tafsilotlari | [PartyDetailScreen](../lib/src/features/directory/presentation/party/party_detail_screen.dart) uchun `.customer` yoki `.materialSupplier` |
 | Xomashyo biriktirish | [RawMaterialAssignmentPanel](../lib/src/features/raw_materials/presentation/assignment/raw_material_assignment_panel.dart) va [RawMaterialSettingsScreen](../lib/src/features/raw_materials/presentation/settings/raw_material_settings_screen.dart) |
 
+## Takror yozishdan oldin
+
+Mavjud komponentni topgach, chaqiruvlarini ham ko‘ring. Masalan, `rg -n 'DetailInfoRow|AssetDetailRow|GroupedInfoRow' lib/src` uchta turdagi qiymat qatorini ko‘rsatadi. Matn uzunligi, bo‘sh qiymat, katta shrift, bosish sohasi va o‘chirilgan holatni solishtiring. Bir xil vazifa boshqa rolda ham uchrasa, mavjud komponentning mos konstruktoridan foydalaning.
+
+### Ma’lumot va profil
+
+| Vazifa | Komponent va tanlash mezoni |
+| --- | --- |
+| Nom va qiymatni ixcham chiqarish | [DetailInfoRow](../lib/src/core/widgets/display/detail_info_row.dart) ixcham ko‘rinish, `.plain` oddiy matn, `.emphasized` qalin qiymat uchun ishlatiladi. `.plain` bo‘sh qiymatga chiziq qo‘yadi. |
+| Ombordagi xususiyatni ikonka bilan chiqarish | [AssetDetailRow](../lib/src/core/widgets/display/asset_detail_row.dart) qiymatni o‘ngga tekislaydi. Katta shrift tanlanganda qiymat keyingi qatorga o‘tishi mumkin. |
+| Bir guruhdagi birinchi va oxirgi qator | [GroupedInfoRow](../lib/src/core/widgets/display/grouped_info_row.dart) qatorning guruhdagi joyiga qarab burchaklarni yumaloqlaydi. |
+| Son yoki holat | [LabeledMetric](../lib/src/core/widgets/display/labeled_metric.dart) nom va qiymatni, [AppStatusChip](../lib/src/core/widgets/display/app_status_chip.dart) holat matnini ko‘rsatadi. WIP uchun [WipStatusChip](../lib/src/features/shared/presentation/widgets/wip_status_chip.dart) va [WipBatchStatus](../lib/src/features/shared/models/wip_batch_status.dart) bor. |
+| Profil va kirish kodi | [ProfileHeader](../lib/src/features/shared/presentation/widgets/profile_header.dart), [InitialAvatar](../lib/src/core/widgets/display/initial_avatar.dart) va [AccessCodeField](../lib/src/features/shared/presentation/widgets/access_code_field.dart). Kodni ko‘rsatish yoki yangilash ruxsatini sahifa tekshiradi. |
+| Foydalanuvchi sozlamalari | [PreferenceRow](../lib/src/core/widgets/lists/preference_row.dart) boshqaruv elementini, `.choice` tanlangan qiymatni qabul qiladi. [PreferenceOption](../lib/src/core/widgets/lists/preference_option.dart) til yoki rang tanlash oynasida ishlaydi. |
+| Saqlanadigan sozlamalar | [SwitchSettingsCard](../lib/src/core/widgets/cards/switch_settings_card.dart) bir nechta tugma, yuklanish va qayta urinishni ko‘rsatadi. Qiymatlarni serverdan olish va saqlash sahifada qoladi. |
+
+### Ro‘yxat, panel va forma
+
+| Vazifa | Komponent va tanlash mezoni |
+| --- | --- |
+| Tafsilot oynasi | [DetailSheet va DetailSheetHeader](../lib/src/core/widgets/feedback/detail_sheet.dart). `DetailSheet` ichida tutqich bor. Alohida oynalar uchun [AppSheetHandle](../lib/src/core/widgets/feedback/app_sheet_handle.dart) ishlatiladi. To‘g‘ri burchakli tutqich uchun `cornerRadius: 0` bering. |
+| Ochiladigan karta | [ExpandableSummaryCard](../lib/src/core/widgets/lists/expandable_summary_card.dart) tafsilotni ochilganda quradi. Faqat sarlavha kerak bo‘lsa [ExpandableSectionHeader](../lib/src/core/widgets/lists/expandable_section_header.dart) ishlatiladi. |
+| Menyu va tarix | [MenuActionRow](../lib/src/core/widgets/lists/menu_action_row.dart) va `.withSubtitle` menyu uchun. [HistoryEventRow](../lib/src/core/widgets/lists/history_event_row.dart) hodisa, sana va tafsilot uchun. |
+| Qidiruv va tanlov | [InlineSearchBar](../lib/src/core/widgets/forms/inline_search_bar.dart) ro‘yxat ichidagi qidiruv uchun. Orqaga qaytish va tozalash kerak bo‘lsa [AppSearchField](../lib/src/core/widgets/forms/app_search_field.dart) ishlatiladi. [IconPickerField](../lib/src/core/widgets/forms/icon_picker_field.dart) bosilganda sahifa bergan tanlovni ochadi. |
+| Tugmalar | [RoundedTapArea](../lib/src/core/widgets/buttons/rounded_tap_area.dart) yumaloq bosish sohasi, [SwitcherAddButton](../lib/src/core/widgets/buttons/switcher_add_button.dart) hisob yoki server qo‘shish uchun. [AppDialogActionRow.destructive](../lib/src/core/widgets/feedback/app_dialog_action_row.dart) bekor qilish tugmasini birinchi ko‘rsatadi. |
+| Ro‘yxat holatlari | [EmptyListCard](../lib/src/core/widgets/lists/empty_list_card.dart), [ListErrorCard](../lib/src/core/widgets/feedback/list_error_card.dart) va [InlineLoadingIndicator](../lib/src/core/widgets/feedback/inline_loading_indicator.dart). [InlineRetryMessage](../lib/src/core/widgets/feedback/inline_retry_message.dart) faqat berilgan qayta yuklash funksiyasini chaqiradi. |
+| Formadagi xato | [InlineErrorMessage](../lib/src/core/widgets/feedback/inline_error_message.dart) validator qaytargan xabarni ko‘rsatadi. |
+| Sana va davr | [DateFilterHeader](../lib/src/core/widgets/filters/date_filter_header.dart), [CalendarPeriodHeader](../lib/src/core/widgets/pickers/calendar_period_header.dart) va [CalendarPeriodCell](../lib/src/core/widgets/pickers/calendar_period_cell.dart). Davr qadamini sahifa belgilaydi. |
+| Audio va video | [AudioProgressBar](../lib/src/core/widgets/display/audio_progress_bar.dart) uchun `onChanged` berilmasa, vaqtni surib bo‘lmaydi. [MediaLoadError](../lib/src/features/chat/presentation/widgets/media_load_error.dart) media yuklanmaganda ishlatiladi. |
+| Chop etish | [PrinterSelectionRow](../lib/src/core/widgets/printing/printer_selection_row.dart) mahalliy printerda Wi-Fi ro‘yxatini yashira oladi. |
+
+### Modul ichida qayta ishlatiladigan qismlar
+
+| Vazifa | Komponent va mas’uliyati |
+| --- | --- |
+| Jo‘natma | [DispatchStatusBadge](../lib/src/features/shared/presentation/widgets/dispatch_status_badge.dart), [PendingDispatchRow](../lib/src/features/shared/presentation/widgets/pending_dispatch_row.dart), [DispatchRecordList](../lib/src/features/shared/presentation/widgets/dispatch_record_list.dart) va [DispatchRecordSummary](../lib/src/features/shared/presentation/widgets/dispatch_record_summary.dart). Qabul qilingan miqdorni ko‘rsatishni ro‘yxat belgilaydi. |
+| Bo‘yoq so‘rovlari | [PaintRequestListPage](../lib/src/features/boyoqchi/presentation/widgets/paint_request_list_page.dart) va [PaintRequestCard](../lib/src/features/boyoqchi/presentation/widgets/paint_request_card.dart) ro‘yxat va ochilishni boshqaradi. Qaytarish va Astatka amallari alohida uzatiladi. |
+| QR va ombor | [QrScannerPage](../lib/src/core/widgets/scanner/qr_scanner_page.dart) kamera ko‘rinishini beradi. Sessiya va kod talqini chaqiruvchida. [StockLookupActions](../lib/src/features/werka/presentation/widgets/stock_lookup_actions.dart), [QrReportSummaryCard](../lib/src/features/production/presentation/progress_qr/qr_report_summary_card.dart) va [showMissingWipQrDialog](../lib/src/features/shared/presentation/widgets/missing_wip_qr_dialog.dart) natijaga qarab tanlanadi. |
+| Holat va arxiv | [StatusListPage](../lib/src/features/shared/presentation/status_list_page.dart) qayta yuklashda mavjud qatorlarni saqlaydi. [ArchiveCalendarPage](../lib/src/features/werka/presentation/widgets/archive_calendar_page.dart) va [ArchiveDatePicker](../lib/src/features/werka/presentation/widgets/archive_date_picker.dart) arxiv davrlarini ko‘rsatadi. |
+| Jo‘natma natijasi | [DispatchSuccessPage](../lib/src/features/werka/presentation/widgets/dispatch_success_page.dart) bitta yoki bir nechta natijada ishlatiladi. Qaytish manzili parametr sifatida beriladi. |
+| Material varianti | [MaterialVariantFields](../lib/src/features/shared/presentation/widgets/material_variant_fields.dart) mikron va sonli qiymatni joylashtiradi. GSM hamda koeffitsiyent tekshiruvlari o‘z formalarida qoladi. |
+| Ish amallari | [WorkStatusActions](../lib/src/features/production/presentation/widgets/work_status_actions.dart) faqat sahifa ruxsat bergan amallarni chiqaradi. Xarita tugunlari uchun [tahrirlash formasi](../lib/src/features/production/presentation/map_editor/node_editor_form.dart) xarita muharriri kutubxonasiga tegishli. |
+| Telegram ulanishi | [ConnectionSettingsForm](../lib/src/features/admin/telegram/presentation/connection_settings_form.dart) identifikator, yashirin qiymat, izoh va xatoni ko‘rsatadi. Bot va Userbot alohida tekshiriladi. |
+| Mahsulot guruhi | [ItemGroupPickerField](../lib/src/features/catalog/presentation/widgets/item_group_picker.dart) guruh va ota guruhni tanlash uchun ishlatiladi. Faqat qidiruv oynasi kerak bo‘lsa, `showItemGroupPicker` yetarli. |
+| Ta’minotchiga mahsulot biriktirish | [SupplierItemsPage](../lib/src/features/admin/presentation/widgets/supplier_items_page.dart) uchun `.available` qo‘shish, `.assigned` olib tashlash amalini beradi. Ikkalasi [SupplierItemsTable](../lib/src/features/admin/presentation/widgets/supplier_items_table.dart) jadvalidan foydalanadi. Serverga so‘rovni sahifa uzatadi. |
+| Mijoz oynalari | [ContentPanel](../lib/src/features/customer/presentation/widgets/content_panel.dart) mijozning bosh sahifasi va bildirishnomalaridagi karta uchun ishlatiladi. |
+
 ## Logika va ruxsatlar
 
 - Sahifaga ma’lumot uzatish uchun modelni import qiling. Masalan, [RawMaterialAssignmentArgs](../lib/src/features/raw_materials/models/raw_material_assignment_args.dart) shtrix-kodni uzatadi.
