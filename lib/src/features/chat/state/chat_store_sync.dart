@@ -25,12 +25,8 @@ extension ChatStoreReliability on ChatStore {
   void _cancelReliabilityTimers() {
     _periodicSyncTimer?.cancel();
     _periodicSyncTimer = null;
-    _pendingRetryTimer?.cancel();
-    _pendingRetryTimer = null;
-    _pendingRetryAt = null;
-    _mediaRetryTimer?.cancel();
-    _mediaRetryTimer = null;
-    _mediaRetryAt = null;
+    _pendingRetry.cancel();
+    _mediaRetry.cancel();
   }
 
   void _clearRetryIdentity() {
@@ -350,9 +346,7 @@ extension ChatStoreReliability on ChatStore {
     if (profileKey != key) return;
     final automatic = pending.where((item) => item.autoRetry).toList();
     if (automatic.isEmpty) {
-      _pendingRetryTimer?.cancel();
-      _pendingRetryTimer = null;
-      _pendingRetryAt = null;
+      _pendingRetry.cancel();
       return;
     }
     final nextUnix = automatic
@@ -366,20 +360,7 @@ extension ChatStoreReliability on ChatStore {
 
   void _schedulePendingRetry(Duration delay) {
     if (profileKey.isEmpty) return;
-    final target = DateTime.now().add(delay);
-    final current = _pendingRetryAt;
-    if (_pendingRetryTimer?.isActive == true &&
-        current != null &&
-        !target.isBefore(current)) {
-      return;
-    }
-    _pendingRetryTimer?.cancel();
-    _pendingRetryAt = target;
-    _pendingRetryTimer = Timer(delay, () {
-      _pendingRetryTimer = null;
-      _pendingRetryAt = null;
-      unawaited(_drainPendingMessages());
-    });
+    _pendingRetry.schedule(delay, _drainPendingMessages);
   }
 
   Future<void> _queueReceipt(

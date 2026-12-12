@@ -109,8 +109,6 @@ extension ChatStoreAstPart01 on ChatStore {
     _receiptFlushRunning = false;
     _receiptFlushRequested = false;
     _syncCursor = 0;
-    _pendingRetryAt = null;
-    _mediaRetryAt = null;
     _clearRetryIdentity();
     profileKey = '';
     conversations = const [];

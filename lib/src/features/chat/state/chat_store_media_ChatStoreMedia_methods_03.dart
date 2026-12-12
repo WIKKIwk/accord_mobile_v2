@@ -54,20 +54,7 @@ extension ChatStoreMediaAstPart03 on ChatStore {
 
   void _scheduleMediaRetry(Duration delay) {
     if (profileKey.isEmpty) return;
-    final target = DateTime.now().add(delay);
-    final current = _mediaRetryAt;
-    if (_mediaRetryTimer?.isActive == true &&
-        current != null &&
-        !target.isBefore(current)) {
-      return;
-    }
-    _mediaRetryTimer?.cancel();
-    _mediaRetryAt = target;
-    _mediaRetryTimer = Timer(delay, () {
-      _mediaRetryTimer = null;
-      _mediaRetryAt = null;
-      unawaited(_drainPendingMediaRetries());
-    });
+    _mediaRetry.schedule(delay, _drainPendingMediaRetries);
   }
 
   void _insertPendingMedia(ChatPendingMedia pending, {bool notify = true}) {

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session.dart';
+import '../../../core/timers/earliest_retry_timer.dart';
 import '../../shared/models/app_models.dart';
 import '../data/chat_local_store.dart';
 import '../data/chat_media_file_store.dart';
@@ -45,11 +46,9 @@ class ChatStore extends ChangeNotifier {
   final Set<String> _runningMedia = {};
   final Set<String> _clearingMediaProfiles = {};
   final Map<String, Future<ChatMessage>> _pendingSends = {};
-  Timer? _pendingRetryTimer;
-  DateTime? _pendingRetryAt;
+  final _pendingRetry = EarliestRetryTimer();
   Timer? _periodicSyncTimer;
-  Timer? _mediaRetryTimer;
-  DateTime? _mediaRetryAt;
+  final _mediaRetry = EarliestRetryTimer();
   Future<void>? _syncOperation;
   Future<void>? _sessionStartOperation;
   Future<void>? _conversationRefreshOperation;
