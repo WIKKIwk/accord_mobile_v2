@@ -15,6 +15,7 @@ import '../../../../core/widgets/shell/app_retry_state.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../shared/models/app_models.dart';
 import '../../state/directory_role_store.dart';
+import '../../state/user_directory_cache.dart';
 import '../../../../core/widgets/forms/app_search_field.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../management/presentation/widgets/management_navigation_drawer.dart';
@@ -48,14 +49,6 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
 
   static const int _pageSize = 50;
   static const double _prefetchExtentAfterFactor = 2.5;
-  static _UserDirectoryCache? _cache;
-  static final ValueNotifier<int> _usersChanged = ValueNotifier<int>(0);
-
-  static void invalidateCache() {
-    _cache = null;
-    _usersChanged.value++;
-  }
-
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   final ScrollController _usersScrollController = ScrollController();
@@ -89,14 +82,14 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
     _selectedKind = _salesManager
         ? AdminUserKind.customer
         : DirectoryRoleStore.instance.cachedRole;
-    _usersChanged.addListener(_handleUsersChanged);
+    UserDirectoryCache.instance.addListener(_handleUsersChanged);
     _bootstrap();
     unawaited(_restoreSavedRolePreference());
   }
 
   @override
   void dispose() {
-    _usersChanged.removeListener(_handleUsersChanged);
+    UserDirectoryCache.instance.removeListener(_handleUsersChanged);
     _searchDebounce?.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();

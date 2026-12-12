@@ -322,13 +322,11 @@ extension _DirectoryActions on _UserDirectoryScreenState {
   }
 
   bool _restoreCache(String readScope) {
-    final cache = _UserDirectoryScreenState._cache;
+    final cache = UserDirectoryCache.instance.read(
+      readScope: readScope,
+      sessionRevision: AppSession.instance.revision.value,
+    );
     if (cache == null) {
-      return false;
-    }
-    if (cache.readScope != readScope ||
-        cache.sessionRevision != AppSession.instance.revision.value) {
-      _UserDirectoryScreenState._cache = null;
       return false;
     }
     if (mounted) {
@@ -361,17 +359,17 @@ extension _DirectoryActions on _UserDirectoryScreenState {
   }
 
   void _saveCache(String readScope) {
-    _UserDirectoryScreenState._cache = _UserDirectoryCache(
+    UserDirectoryCache.instance.save(UserDirectorySnapshot(
       readScope: readScope,
       sessionRevision: AppSession.instance.revision.value,
-      items: List<AdminUserListEntry>.unmodifiable(_items),
-      workers: List<AdminWorker>.unmodifiable(_workers),
-      assignments: List<AdminRoleAssignment>.unmodifiable(_assignments),
+      items: _items,
+      workers: _workers,
+      assignments: _assignments,
       hasMore: _hasMore,
       offset: _offset,
       query: _searchQuery,
       selectedKind: _selectedKind,
-    );
+    ));
   }
 
   void _resetUsersScroll() {

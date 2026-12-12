@@ -4,10 +4,6 @@ part of 'user_directory_screen.dart';
 class UserDirectoryScreen extends StatefulWidget {
   const UserDirectoryScreen({super.key});
 
-  static void invalidateCache() {
-    _UserDirectoryScreenState.invalidateCache();
-  }
-
   @override
   State<UserDirectoryScreen> createState() => _UserDirectoryScreenState();
 }
@@ -98,28 +94,4 @@ class _DirectoryRoleFilter extends StatelessWidget {
       ],
     );
   }
-}
-
-class _UserDirectoryCache {
-  const _UserDirectoryCache({
-    required this.readScope,
-    required this.sessionRevision,
-    required this.items,
-    required this.workers,
-    required this.assignments,
-    required this.hasMore,
-    required this.offset,
-    required this.query,
-    required this.selectedKind,
-  });
-
-  final String readScope;
-  final int sessionRevision;
-  final List<AdminUserListEntry> items;
-  final List<AdminWorker> workers;
-  final List<AdminRoleAssignment> assignments;
-  final bool hasMore;
-  final int offset;
-  final String query;
-  final AdminUserKind? selectedKind;
 }

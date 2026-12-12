@@ -45,7 +45,7 @@ class _CustomerCreateTabState extends State<_CustomerCreateTab> {
       if (!mounted) {
         return;
       }
-      UserDirectoryScreen.invalidateCache();
+      UserDirectoryCache.instance.invalidate();
       M3AsyncPickerSheet.clearMemoryCache();
       final onCreated = widget.onCreated;
       if (onCreated != null) {
@@ -146,7 +146,7 @@ class _SupplierCreateTabState extends State<_SupplierCreateTab> {
       }
       name.clear();
       phone.clear();
-      UserDirectoryScreen.invalidateCache();
+      UserDirectoryCache.instance.invalidate();
       showTopNotice(
         context,
         context.l10n.adminText('user.supplier_created'),
@@ -376,7 +376,7 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
       phone.clear();
       selectedApparatus.clear();
       selectedItemGroups.clear();
-      UserDirectoryScreen.invalidateCache();
+      UserDirectoryCache.instance.invalidate();
       showTopNotice(
         context,
         context.l10n.adminText('user.created'),

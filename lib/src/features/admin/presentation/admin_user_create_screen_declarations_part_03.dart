@@ -300,7 +300,7 @@ class _WerkaCreateTabState extends State<_WerkaCreateTab> {
       setState(() {
         werkaCode = updated.werkaCode;
       });
-      UserDirectoryScreen.invalidateCache();
+      UserDirectoryCache.instance.invalidate();
       showTopNotice(
         context,
         context.l10n.adminText('user.warehouse_saved'),
