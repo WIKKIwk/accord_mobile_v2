@@ -17,7 +17,7 @@ import 'dart:async';
 
 import 'widgets/admin_aparatchi_apparatus_card.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import 'widgets/admin_profile_avatar.dart';
+import '../../shared/presentation/widgets/profile_avatar.dart';
 import 'widgets/admin_warehouse_assignment_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -12,7 +12,7 @@ import '../../management/presentation/widgets/management_dock.dart';
 import 'widgets/admin_item_group_items_tab.dart';
 import 'widgets/admin_item_group_parent_move_panel.dart';
 import 'widgets/admin_item_group_tree_tab.dart';
-import 'widgets/admin_picker_field.dart';
+import '../../../core/widgets/forms/labeled_picker_field.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';

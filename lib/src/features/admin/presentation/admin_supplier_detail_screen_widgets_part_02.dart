@@ -84,7 +84,7 @@ class _AdminSupplierDetailCard extends StatelessWidget {
               Positioned(
                 left: 16,
                 top: 74,
-                child: AdminProfileAvatar(
+                child: ProfileAvatar(
                   avatarUrl: detail.avatarUrl,
                   refreshUrl: refreshAvatarUrl,
                   fallbackText: _supplierInitials(displayName),

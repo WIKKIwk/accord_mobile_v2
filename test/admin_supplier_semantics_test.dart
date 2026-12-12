@@ -1,5 +1,5 @@
 import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_supplier_list_module.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/user_directory_list.dart';
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
@@ -19,7 +19,7 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: true),
         home: Scaffold(
-          body: AdminSupplierListModule(
+          body: UserDirectoryList(
             items: const [
               AdminUserListEntry(
                 id: '1',
@@ -70,7 +70,7 @@ void main() {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              AdminSupplierListModule(
+              UserDirectoryList(
                 items: const [
                   AdminUserListEntry(
                     id: '1',

@@ -126,7 +126,7 @@ import '../widgets/order_document_number_label.dart';
 import '../widgets/production_orders_tab_bar.dart';
 import '../widgets/production_sequence_row.dart';
 import '../../../management/presentation/widgets/management_shell.dart';
-import '../../../admin/presentation/widgets/admin_supplier_list_module.dart';
+import '../../../shared/presentation/widgets/user_directory_list.dart';
 import '../../../../core/widgets/forms/app_search_field.dart';
 import '../../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../../core/navigation/drawer_navigation.dart';

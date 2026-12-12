@@ -14,7 +14,7 @@ import '../../shared/presentation/widgets/profile_info_chip.dart';
 import '../../chat/models/chat_models.dart';
 import '../../chat/presentation/widgets/chat_profile_action_button.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import 'widgets/admin_profile_avatar.dart';
+import '../../shared/presentation/widgets/profile_avatar.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';

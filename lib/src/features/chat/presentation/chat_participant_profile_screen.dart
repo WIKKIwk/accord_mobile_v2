@@ -6,7 +6,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/admin_customer_detail_screen.dart';
 import '../../admin/presentation/admin_supplier_detail_screen.dart';
 import '../../admin/presentation/admin_worker_detail_screen.dart';
-import '../../admin/presentation/widgets/admin_profile_avatar.dart';
+import '../../shared/presentation/widgets/profile_avatar.dart';
 import '../../shared/presentation/widgets/profile_info_chip.dart';
 import '../../shared/models/app_models.dart';
 import '../models/chat_models.dart';
@@ -164,7 +164,7 @@ class _ChatParticipantSummaryProfile extends StatelessWidget {
                       Positioned(
                         left: 16,
                         top: 74,
-                        child: AdminProfileAvatar(
+                        child: ProfileAvatar(
                           avatarUrl: participant.avatarUrl,
                           refreshUrl: () => MobileApi.instance.chatPeerAvatarUrl(participant),
                           fallbackText: _participantInitials(displayName),

@@ -313,7 +313,7 @@ class _SavedAccountTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final name = _displayName(account.profile);
     final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
-    // Admin user list (AdminSupplierListRow / _WorkerSettingsCard) bilan
+    // Admin user list (UserDirectoryRow / _WorkerSettingsCard) bilan
     // bir xil til: segmented radius + surfaceContainerLowest + elevation.
     final radius = M3SegmentedListGeometry.borderRadius(
       slot,

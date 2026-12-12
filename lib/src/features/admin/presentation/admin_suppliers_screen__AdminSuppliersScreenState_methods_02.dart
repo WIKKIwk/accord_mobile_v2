@@ -282,7 +282,7 @@ extension __AdminSuppliersScreenStateAstPart02 on _AdminSuppliersScreenState {
                   '${item.blocked}',
               child: IgnorePointer(
                 ignoring: exiting,
-                child: AdminSupplierListRow(
+                child: UserDirectoryRow(
                   key: ValueKey('admin-user-${item.id}'),
                   slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                     index,

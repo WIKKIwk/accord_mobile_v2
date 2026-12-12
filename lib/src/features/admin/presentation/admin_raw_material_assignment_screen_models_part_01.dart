@@ -170,7 +170,7 @@ class _AssignmentOrderPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdminOrderPickerField(
+    return OrderPickerField(
       labelText: context.l10n.adminText('raw_material.order_label'),
       valueText: selectedOrderLabel,
       emptyText: context.l10n.adminText('raw_material.not_found'),

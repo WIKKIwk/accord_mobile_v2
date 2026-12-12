@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/native_usb_printer.dart';
 import 'package:accord_mobile_v2/src/core/print_transport.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_picker_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/order_picker_field.dart';
 import 'package:accord_mobile_v2/src/features/gscale/gscale_mobile_app.dart';
 import 'package:accord_mobile_v2/src/features/preparation/models/preparation_models.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/widgets/preparation_kirim_order_section.dart';
@@ -586,8 +586,8 @@ Widget _app(Widget child) => MaterialApp(
       home: Scaffold(body: child),
     );
 
-AdminOrderPickerField _picker(WidgetTester tester) =>
-    tester.widget<AdminOrderPickerField>(find.byKey(_orderFieldKey));
+OrderPickerField _picker(WidgetTester tester) =>
+    tester.widget<OrderPickerField>(find.byKey(_orderFieldKey));
 
 String _field(WidgetTester tester, String label) => tester
     .widget<TextField>(find.widgetWithText(TextField, label))

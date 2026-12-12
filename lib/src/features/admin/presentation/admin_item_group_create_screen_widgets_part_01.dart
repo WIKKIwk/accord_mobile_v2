@@ -364,7 +364,7 @@ class _ItemGroupCreateDialogCardState
                       snapshot.connectionState == ConnectionState.done &&
                           !snapshot.hasError &&
                           !_saving;
-                  return AdminPickerField(
+                  return LabeledPickerField(
                     label: l10n.adminText('item_group.parent'),
                     value: _parent,
                     placeholder:

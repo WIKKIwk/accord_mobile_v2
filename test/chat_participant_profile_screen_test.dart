@@ -2,7 +2,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/chat/models/chat_models.dart';
 import 'package:accord_mobile_v2/src/features/chat/presentation/chat_participant_profile_screen.dart';
 import 'package:accord_mobile_v2/src/features/chat/presentation/widgets/chat_role_dock.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_profile_avatar.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/profile_avatar.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -39,14 +39,14 @@ void main() {
     expect(find.text('Admin'), findsWidgets);
     expect(find.text('Admin profili'), findsOneWidget);
     expect(find.text('Telefon kiritilmagan'), findsOneWidget);
-    expect(find.byType(AdminProfileAvatar), findsOneWidget);
+    expect(find.byType(ProfileAvatar), findsOneWidget);
     expect(find.byType(ChatRoleDock), findsOneWidget);
     expect(
       find.byKey(const ValueKey('admin-customer-detail-admin-toggle')),
       findsNothing,
     );
 
-    await tester.tap(find.byType(AdminProfileAvatar));
+    await tester.tap(find.byType(ProfileAvatar));
     await tester.pumpAndSettle();
 
     expect(find.byType(InteractiveViewer), findsOneWidget);

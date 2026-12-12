@@ -1084,7 +1084,7 @@ class _TayyorlovFormulaButton extends StatelessWidget {
 }
 
 /// Homashyo tanlash ro'yxati — admin user list'ning o'zi
-/// ([AdminSupplierListRow]) reuse qilinadi, alohida style yozilmaydi.
+/// ([UserDirectoryRow]) reuse qilinadi, alohida style yozilmaydi.
 /// Bitta homashyo bo'lsa ham ro'yxat ko'rsatiladi.
 Future<PreparationResponsibility?> _pickOrderHomashyo(
   BuildContext context,
@@ -1177,7 +1177,7 @@ class _OrderHomashyoPickerSheetState extends State<_OrderHomashyoPickerSheet> {
                         final name = item.materialName.trim().isEmpty
                             ? item.materialId.trim()
                             : item.materialName.trim();
-                        return AdminSupplierListRow(
+                        return UserDirectoryRow(
                           key: ValueKey('order-homashyo-${item.materialId}'),
                           slot: M3SegmentedListGeometry
                               .standaloneListSlotForIndex(

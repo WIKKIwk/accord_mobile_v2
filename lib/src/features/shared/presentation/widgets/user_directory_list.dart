@@ -1,11 +1,11 @@
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
-import '../../../shared/models/app_models.dart';
+import '../../models/app_models.dart';
 import '../../../../core/widgets/lists/catalog_list_row.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
-class AdminSupplierListModule extends StatelessWidget {
-  const AdminSupplierListModule({
+class UserDirectoryList extends StatelessWidget {
+  const UserDirectoryList({
     super.key,
     required this.items,
     required this.onTapUser,
@@ -32,7 +32,7 @@ class AdminSupplierListModule extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (int index = 0; index < items.length; index++)
-            AdminSupplierListRow(
+            UserDirectoryRow(
               slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                 index,
                 items.length,
@@ -46,8 +46,8 @@ class AdminSupplierListModule extends StatelessWidget {
   }
 }
 
-class AdminSupplierListRow extends StatelessWidget {
-  const AdminSupplierListRow({
+class UserDirectoryRow extends StatelessWidget {
+  const UserDirectoryRow({
     super.key,
     required this.slot,
     required this.item,

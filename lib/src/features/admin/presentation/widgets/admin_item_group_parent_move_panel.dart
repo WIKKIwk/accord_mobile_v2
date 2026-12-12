@@ -2,7 +2,7 @@ import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
-import 'admin_picker_field.dart';
+import '../../../../core/widgets/forms/labeled_picker_field.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
@@ -218,7 +218,7 @@ class _AdminItemGroupParentMovePanelState
               ),
               const SizedBox(height: 14),
             ],
-            AdminPickerField(
+            LabeledPickerField(
               label: l10n.adminText('item_group.movable_group'),
               value: groupName,
               placeholder: l10n.adminText('item_group.group_select'),
@@ -226,7 +226,7 @@ class _AdminItemGroupParentMovePanelState
               onTap: () => _openGroupPicker(movable),
             ),
             const SizedBox(height: 12),
-            AdminPickerField(
+            LabeledPickerField(
               label: l10n.adminText('item_group.new_parent'),
               value: parentName,
               placeholder: l10n.adminText('item_group.parent_placeholder'),

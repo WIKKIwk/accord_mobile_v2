@@ -267,7 +267,7 @@ class _AdminWerkaDetailCard extends StatelessWidget {
               Positioned(
                 left: 16,
                 top: 74,
-                child: AdminProfileAvatar(
+                child: ProfileAvatar(
                   avatarUrl: avatarUrl,
                   refreshUrl: () async => (await MobileApi.instance.adminSettings()).werkaAvatarUrl,
                   fallbackText: _werkaInitials(displayName),

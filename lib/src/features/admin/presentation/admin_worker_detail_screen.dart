@@ -24,7 +24,7 @@ import '../../preparation/presentation/preparation_navigation.dart';
 import 'widgets/admin_preparation_responsibility_editor.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import 'widgets/admin_profile_avatar.dart';
+import '../../shared/presentation/widgets/profile_avatar.dart';
 import 'widgets/admin_warehouse_assignment_editor.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 

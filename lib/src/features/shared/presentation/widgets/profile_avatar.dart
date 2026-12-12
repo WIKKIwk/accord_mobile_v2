@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/display/image_fade.dart';
-import '../../../shared/presentation/widgets/profile_avatar_preview.dart';
-import '../../../shared/presentation/widgets/refreshing_avatar.dart';
+import 'profile_avatar_preview.dart';
+import 'refreshing_avatar.dart';
 
-class AdminProfileAvatar extends StatelessWidget {
-  const AdminProfileAvatar({
+class ProfileAvatar extends StatelessWidget {
+  const ProfileAvatar({
     super.key,
     required this.avatarUrl,
     required this.fallbackText,

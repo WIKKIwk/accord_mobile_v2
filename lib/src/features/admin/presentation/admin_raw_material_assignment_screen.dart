@@ -24,7 +24,7 @@ import '../../../core/scanner/raw_material_barcode.dart';
 import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import '../../shared/presentation/scanned_preparation_roll_notes.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import 'widgets/admin_picker_field.dart';
+import '../../../core/widgets/forms/order_picker_field.dart';
 import '../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/navigation/drawer_navigation.dart';

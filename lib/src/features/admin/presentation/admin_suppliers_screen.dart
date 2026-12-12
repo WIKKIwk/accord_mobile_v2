@@ -20,7 +20,7 @@ import '../../management/presentation/widgets/management_dock.dart';
 import '../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
-import 'widgets/admin_supplier_list_module.dart';
+import '../../shared/presentation/widgets/user_directory_list.dart';
 
 part 'admin_suppliers_screen__AdminSuppliersScreenState_methods_01.dart';
 part 'admin_suppliers_screen__AdminSuppliersScreenState_methods_02.dart';

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/search/search_normalizer.dart';
-import '../../../admin/presentation/widgets/admin_picker_field.dart';
+import '../../../../core/widgets/forms/order_picker_field.dart';
 import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../models/preparation_models.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
@@ -224,7 +224,7 @@ class _PreparationKirimOrderSectionState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AdminOrderPickerField(
+          OrderPickerField(
             key: const ValueKey('preparation-kirim-order-field'),
             labelText: 'Order',
             valueText: _selectedOrderLabel,
