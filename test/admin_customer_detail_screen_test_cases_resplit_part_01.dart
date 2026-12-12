@@ -5,7 +5,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
   testWidgets('customer detail shows direct chat action', (tester) async {
     await tester.pumpWidget(
       LocalizedTestApp(
-        home: AdminCustomerDetailScreen(
+        home: PartyDetailScreen(
           customerRef: 'CUSTOMER-001',
           chatTarget: const ChatDirectoryEntry(
             role: UserRole.customer,
@@ -40,7 +40,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
   testWidgets('material detail shows direct chat action', (tester) async {
     await tester.pumpWidget(
       LocalizedTestApp(
-        home: AdminCustomerDetailScreen(
+        home: PartyDetailScreen(
           customerRef: 'MAT-001',
           isMaterialTaminotchi: true,
           chatTarget: const ChatDirectoryEntry(
@@ -77,7 +77,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
   testWidgets('admin customer detail renders loaded content', (tester) async {
     await tester.pumpWidget(
       LocalizedTestApp(
-        home: AdminCustomerDetailScreen(
+        home: PartyDetailScreen(
           customerRef: 'comfi',
           customerManagementEnabled: true,
           detailLoader: (_) async => const AdminCustomerDetail(
@@ -132,7 +132,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
 
     await tester.pumpWidget(
       LocalizedTestApp(
-        home: AdminCustomerDetailScreen(
+        home: PartyDetailScreen(
           customerRef: 'comfi',
           detailLoader: (_) async => const AdminCustomerDetail(
             ref: 'comfi',
@@ -166,7 +166,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
 
     await tester.pumpWidget(
       LocalizedTestApp(
-        home: AdminCustomerDetailScreen(
+        home: PartyDetailScreen(
           customerRef: 'MAT-001',
           title: 'Material taminotchisi',
           profileSubtitle: 'Material ta’minotchisi profili',

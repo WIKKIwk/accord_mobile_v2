@@ -1,38 +1,38 @@
-import '../../../core/api/mobile_api.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/timers/retry_after_countdown.dart';
-import '../../../core/widgets/buttons/app_action_button_styles.dart';
-import '../../../core/widgets/display/app_detail_field.dart';
-import '../../../core/widgets/display/app_status_chip.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
-import '../../../core/widgets/lists/app_segment_surface_card.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../shared/models/app_models.dart';
-import '../../shared/presentation/widgets/profile_info_chip.dart';
-import '../../chat/models/chat_models.dart';
-import '../../chat/presentation/widgets/chat_profile_action_button.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/timers/retry_after_countdown.dart';
+import '../../../../core/widgets/buttons/app_action_button_styles.dart';
+import '../../../../core/widgets/display/app_detail_field.dart';
+import '../../../../core/widgets/display/app_status_chip.dart';
+import '../../../../core/widgets/shell/app_retry_state.dart';
+import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../../../core/widgets/lists/app_segment_surface_card.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../shared/models/app_models.dart';
+import '../../../shared/presentation/widgets/profile_info_chip.dart';
+import '../../../chat/models/chat_models.dart';
+import '../../../chat/presentation/widgets/chat_profile_action_button.dart';
 import 'dart:async';
 
-import 'widgets/admin_aparatchi_apparatus_card.dart';
-import '../../management/presentation/widgets/management_dock.dart';
-import '../../shared/presentation/widgets/profile_avatar.dart';
-import 'widgets/admin_warehouse_assignment_editor.dart';
+import '../../../admin/presentation/widgets/admin_aparatchi_apparatus_card.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
+import '../../../shared/presentation/widgets/profile_avatar.dart';
+import '../../../admin/presentation/widgets/admin_warehouse_assignment_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/localization/urdu_aware_text.dart';
+import '../../../../core/localization/urdu_aware_text.dart';
 
-part 'admin_customer_detail_screen__AdminCustomerDetailScreenState_methods_01.dart';
-part 'admin_customer_detail_screen_declarations_part_01.dart';
-part 'admin_customer_detail_screen_widgets_part_02.dart';
-part 'admin_customer_detail_screen_widgets_part_03.dart';
-part 'admin_customer_detail_screen_widgets_part_04.dart';
+part 'party_actions.dart';
+part 'party_profile.dart';
+part 'party_detail_card.dart';
+part 'party_panel.dart';
+part 'party_item_sheets.dart';
 
 const double _customerDetailPanelGap = 4;
 const double _customerDetailButtonRadius = 14;
 
-class _AdminCustomerDetailScreenState extends State<AdminCustomerDetailScreen> {
+class _PartyDetailScreenState extends State<PartyDetailScreen> {
   void _applyStateChange(void Function() update) => setState(update);
 
   AdminCustomerDetail? _detail;
@@ -150,7 +150,7 @@ class _AdminCustomerDetailScreenState extends State<AdminCustomerDetailScreen> {
           children: [
             AppSegmentSurfaceCard(
               padding: EdgeInsets.zero,
-              child: _AdminCustomerDetailCard(
+              child: _PartyDetailCard(
                 detail: detail,
                 refreshAvatarUrl: () async => (await _loadDetail()).avatarUrl,
                 statusLabel: _loading

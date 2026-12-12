@@ -20,7 +20,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
-import 'admin_worker_detail_screen.dart';
+import '../../directory/presentation/worker/worker_detail_screen.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import 'widgets/admin_apparatus_scope_picker.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';

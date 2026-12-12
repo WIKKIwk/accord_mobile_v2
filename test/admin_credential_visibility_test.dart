@@ -1,4 +1,4 @@
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_customer_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/directory/presentation/party/party_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -41,7 +41,7 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: AdminCustomerDetailScreen(
+          home: PartyDetailScreen(
             key: UniqueKey(),
             customerRef: 'customer',
             customerManagementEnabled: true,

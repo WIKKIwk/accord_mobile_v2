@@ -472,7 +472,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
           AppSession.instance.profile?.role != UserRole.salesManager;
       return AppRouter._buildRoute(
         settings,
-        AdminCustomerDetailScreen(
+        PartyDetailScreen(
           customerRef: customerRef,
           detailLoader: isMaterialTaminotchi
               ? MobileApi.instance.adminMaterialTaminotchiDetail
@@ -509,7 +509,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       }
       return AppRouter._buildRoute(
         settings,
-        AdminWorkerDetailScreen(
+        WorkerDetailScreen(
           entry: entry,
           chatTarget: _adminChatTarget(entry),
         ),
@@ -562,7 +562,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       }
       return AppRouter._buildRoute(
         settings,
-        AdminSupplierDetailScreen(
+        SupplierDetailScreen(
           supplierRef: supplierRef,
           chatTarget: _adminChatTarget(entry),
         ),

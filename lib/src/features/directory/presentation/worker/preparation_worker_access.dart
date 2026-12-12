@@ -1,6 +1,6 @@
-part of 'admin_worker_detail_screen.dart';
+part of 'worker_detail_screen.dart';
 
-extension _PreparationWorkerProfile on _AdminWorkerDetailScreenState {
+extension _PreparationWorkerProfile on _WorkerDetailScreenState {
   Future<({AdminWorkerDetail detail, bool enabled})> _loadPreparationLogin([
     Map<String, Object?>? change,
   ]) async {

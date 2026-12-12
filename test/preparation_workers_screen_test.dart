@@ -4,7 +4,7 @@ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/directory/presentation/worker/worker_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_settings_screen.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -123,7 +123,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Profilni ochish'));
       await tester.pumpAndSettle();
-      expect(find.byType(AdminWorkerDetailScreen), findsOneWidget);
+      expect(find.byType(WorkerDetailScreen), findsOneWidget);
       expect(find.text('Tayyorlov ishchisi'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('admin-worker-detail-admin-toggle')),

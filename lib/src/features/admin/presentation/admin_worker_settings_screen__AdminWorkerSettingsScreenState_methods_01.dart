@@ -303,7 +303,7 @@ extension __AdminWorkerSettingsScreenStateAstPart01
     if (!_currentPreparationSession) return;
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => AdminWorkerDetailScreen.preparation(
+        builder: (_) => WorkerDetailScreen.preparation(
           entry: AdminUserListEntry(
             id: worker.id,
             name: worker.name,

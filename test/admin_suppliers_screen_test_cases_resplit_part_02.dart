@@ -113,7 +113,7 @@ void _registeradmin_suppliers_screen_testCases02() {
             AppRoutes.adminWorkerDetail: (context) {
               final entry = ModalRoute.of(context)!.settings.arguments!
                   as AdminUserListEntry;
-              return AdminWorkerDetailScreen(entry: entry);
+              return WorkerDetailScreen(entry: entry);
             },
             AppRoutes.adminWorkerProfileDetail: (context) {
               final entry = ModalRoute.of(context)!.settings.arguments!

@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/admin_customer_detail_screen.dart';
-import '../../admin/presentation/admin_supplier_detail_screen.dart';
-import '../../admin/presentation/admin_worker_detail_screen.dart';
+import '../../directory/presentation/party/party_detail_screen.dart';
+import '../../directory/presentation/supplier/supplier_detail_screen.dart';
+import '../../directory/presentation/worker/worker_detail_screen.dart';
 import '../../shared/presentation/widgets/profile_avatar.dart';
 import '../../shared/presentation/widgets/profile_info_chip.dart';
 import '../../shared/models/app_models.dart';
@@ -25,7 +25,7 @@ Widget _buildParticipantProfile(
 
   final entry = _adminEntryFor(participant);
   return switch (participant.role) {
-    UserRole.customer => AdminCustomerDetailScreen(
+    UserRole.customer => PartyDetailScreen(
         customerRef: participant.ref,
         title: 'Haridor',
         profileSubtitle: 'Haridor profili',
@@ -35,7 +35,7 @@ Widget _buildParticipantProfile(
         itemManagementEnabled: true,
         removeEnabled: true,
       ),
-    UserRole.materialTaminotchi => AdminCustomerDetailScreen(
+    UserRole.materialTaminotchi => PartyDetailScreen(
         customerRef: participant.ref,
         detailLoader: MobileApi.instance.adminMaterialTaminotchiDetail,
         title: 'Material taminotchisi',
@@ -50,7 +50,7 @@ Widget _buildParticipantProfile(
         codeRegenerator:
             MobileApi.instance.adminRegenerateMaterialTaminotchiCode,
       ),
-    UserRole.supplier => AdminSupplierDetailScreen(
+    UserRole.supplier => SupplierDetailScreen(
         supplierRef: participant.ref,
         readOnly: true,
       ),
@@ -64,7 +64,7 @@ Widget _buildParticipantProfile(
     UserRole.salesManager ||
     UserRole.homashyoRezkachi ||
     UserRole.boyoqchi =>
-      AdminWorkerDetailScreen(entry: entry, readOnly: true),
+      WorkerDetailScreen(entry: entry, readOnly: true),
     UserRole.admin ||
     UserRole.tayyorlovIshchisi ||
     UserRole.werka =>

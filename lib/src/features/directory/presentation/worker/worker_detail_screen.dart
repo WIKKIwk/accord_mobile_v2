@@ -3,40 +3,40 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../app/app_routes.dart';
-import '../../../core/api/mobile_api.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/session/session.dart';
-import '../../../core/session/session_read_scope.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/timers/retry_after_countdown.dart';
-import '../../../core/widgets/buttons/app_action_button_styles.dart';
-import '../../../core/widgets/display/app_detail_field.dart';
-import '../../../core/widgets/display/app_status_chip.dart';
-import '../../../core/widgets/lists/app_segment_surface_card.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../shared/models/app_models.dart';
-import '../../shared/presentation/widgets/profile_info_chip.dart';
-import '../../chat/models/chat_models.dart';
-import '../../chat/presentation/widgets/chat_profile_action_button.dart';
-import '../../preparation/models/preparation_models.dart';
-import '../../preparation/presentation/preparation_navigation.dart';
-import 'widgets/admin_preparation_responsibility_editor.dart';
-import '../../production/logic/canonical_apparatus_display.dart';
-import '../../management/presentation/widgets/management_dock.dart';
-import '../../shared/presentation/widgets/profile_avatar.dart';
-import 'widgets/admin_warehouse_assignment_editor.dart';
-import '../../../core/localization/urdu_aware_text.dart';
+import '../../../../app/app_routes.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/session/session.dart';
+import '../../../../core/session/session_read_scope.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/timers/retry_after_countdown.dart';
+import '../../../../core/widgets/buttons/app_action_button_styles.dart';
+import '../../../../core/widgets/display/app_detail_field.dart';
+import '../../../../core/widgets/display/app_status_chip.dart';
+import '../../../../core/widgets/lists/app_segment_surface_card.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../shared/models/app_models.dart';
+import '../../../shared/presentation/widgets/profile_info_chip.dart';
+import '../../../chat/models/chat_models.dart';
+import '../../../chat/presentation/widgets/chat_profile_action_button.dart';
+import '../../../preparation/models/preparation_models.dart';
+import '../../../preparation/presentation/preparation_navigation.dart';
+import '../../../admin/presentation/widgets/admin_preparation_responsibility_editor.dart';
+import '../../../production/logic/canonical_apparatus_display.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
+import '../../../shared/presentation/widgets/profile_avatar.dart';
+import '../../../admin/presentation/widgets/admin_warehouse_assignment_editor.dart';
+import '../../../../core/localization/urdu_aware_text.dart';
 
-part 'admin_worker_detail_screen__AdminWorkerDetailScreenState_methods_01.dart';
-part 'admin_worker_detail_screen_helpers_part_01.dart';
-part 'admin_worker_detail_screen_preparation.dart';
-part 'admin_worker_detail_screen_widgets_part_02.dart';
+part 'worker_actions.dart';
+part 'worker_profile.dart';
+part 'preparation_worker_access.dart';
+part 'worker_panel.dart';
 
 const double _workerDetailPanelGap = 4;
 const double _workerDetailFieldRadius = 14;
 
-class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
+class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
   void _applyStateChange(void Function() update) => setState(update);
 
   AdminWorkerDetail? _detail;
