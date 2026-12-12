@@ -1,6 +1,7 @@
 import '../../theme/app_motion.dart';
 import '../../localization/app_localizations.dart';
-import '../../search/search_normalizer.dart';
+import '../../search/picker_page_loader.dart';
+import '../../search/picker_search.dart';
 import '../shell/app_loading_indicator.dart';
 import '../lists/m3_segmented_list.dart';
 import 'image_search_service.dart';
@@ -8,7 +9,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 part 'async_picker_actions.dart';
-part 'async_picker_ranking.dart';
 part 'local_picker_sheet.dart';
 part 'async_picker_sheet.dart';
 
@@ -84,27 +84,6 @@ class _M3AsyncPickerSheetState<T> extends State<M3AsyncPickerSheet<T>> {
     _selectedItems.clear();
     _reload(reset: true);
   }
-
-  static const Set<String> _genericRemoteTokens = {
-    'mahsulotlari',
-    'products',
-    'продукты',
-    'молочные',
-    'dairy',
-    'milk',
-    'sut',
-    'noodles',
-    'instant',
-    'spicy',
-    'achchiq',
-    'курица',
-    'острая',
-    'kuritsa',
-    'ostraya',
-    'tovuq',
-    'snack',
-    'halal',
-  };
 
   @override
   Widget build(BuildContext context) {

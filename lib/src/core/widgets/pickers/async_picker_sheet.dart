@@ -101,18 +101,6 @@ class _M3PickerSurface extends StatelessWidget {
   }
 }
 
-class _AsyncLoadResult<T> {
-  const _AsyncLoadResult({
-    required this.items,
-    required this.queryRankByItem,
-    required this.queryMatchCountByItem,
-  });
-
-  final List<T> items;
-  final Map<String, int> queryRankByItem;
-  final Map<String, int> queryMatchCountByItem;
-}
-
 class _AsyncPickerMemoryCache<T> {
   const _AsyncPickerMemoryCache({
     required this.items,

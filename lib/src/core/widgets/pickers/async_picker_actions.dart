@@ -34,9 +34,11 @@ extension _AsyncPickerActions<T> on _M3AsyncPickerSheetState<T> {
     }
     final offset = reset ? 0 : _items.length;
     try {
-      final queries = _effectiveRemoteQueries();
+      final queries = _search.remoteQueries();
       debugPrint('picker remote queries=${queries.join(' | ')}');
-      final result = await _loadItems(
+      final result = await loadPickerPage<T>(
+        loadPage: widget.loadPage,
+        itemIdentity: _itemIdentity,
         queries: queries,
         offset: offset,
         limit: widget.pageSize,
@@ -121,7 +123,7 @@ extension _AsyncPickerActions<T> on _M3AsyncPickerSheetState<T> {
   }
 
   void _saveMemoryCacheResult(
-    _AsyncLoadResult<T> result, {
+    PickerPage<T> result, {
     required bool hasMore,
   }) {
     final key = widget.cacheKey?.trim();
@@ -138,145 +140,19 @@ extension _AsyncPickerActions<T> on _M3AsyncPickerSheetState<T> {
     );
   }
 
-  List<String> _effectiveQueries() {
-    if (_searchQueries.isNotEmpty) {
-      return _searchQueries.where((value) => value.trim().isNotEmpty).toList();
-    }
-    final current = _query.trim();
-    return current.isEmpty ? const <String>[] : <String>[current];
-  }
-
-  List<String> _effectiveRemoteQueries() {
-    final queries = _effectiveQueries();
-    if (queries.length <= 1) {
-      return queries;
-    }
-    final firstTokenQueries = <String>[];
-    final familyQueries = <String>[];
-    final coreQueries = <String>[];
-    final specificQueries = <String>[];
-    final seen = <String>{};
-
-    void addQuery(String value, List<String> bucket) {
-      final trimmed = value.trim();
-      if (trimmed.isEmpty) {
-        return;
-      }
-      final key = trimmed.toLowerCase();
-      if (!seen.add(key)) {
-        return;
-      }
-      bucket.add(trimmed);
-    }
-
-    for (final query in queries) {
-      final tokens = query
-          .split(RegExp(r'[^A-Za-z0-9А-Яа-яЁёЎўҚқҒғҲҳ]+'))
-          .where((token) => token.trim().isNotEmpty)
-          .toList(growable: false);
-      if (tokens.isEmpty) {
-        continue;
-      }
-      final firstToken = tokens.first;
-      if (firstToken.length >= 5 &&
-          !_M3AsyncPickerSheetState._genericRemoteTokens
-              .contains(firstToken.toLowerCase())) {
-        addQuery(firstToken, firstTokenQueries);
-      }
-      if (tokens.length == 1) {
-        if (tokens.first.length >= 4 &&
-            !_M3AsyncPickerSheetState._genericRemoteTokens
-                .contains(tokens.first.toLowerCase())) {
-          addQuery(tokens.first, coreQueries);
-        }
-        continue;
-      }
-      if (tokens.length == 2) {
-        addQuery(tokens.take(2).join(' '), familyQueries);
-        continue;
-      }
-      if (tokens.length >= 3) {
-        addQuery(tokens.take(2).join(' '), familyQueries);
-        addQuery(tokens.take(3).join(' '), specificQueries);
-      }
-    }
-
-    final ordered = <String>[
-      ...firstTokenQueries,
-      ...familyQueries,
-      ...coreQueries,
-      ...specificQueries,
-      ...queries,
-    ];
-    return ordered.take(6).toList(growable: false);
-  }
-
-  Future<_AsyncLoadResult<T>> _loadItems({
-    required List<String> queries,
-    required int offset,
-    required int limit,
-    required bool reset,
-  }) async {
-    if (queries.length <= 1) {
-      final items = await widget.loadPage(
-        queries.isEmpty ? '' : queries.first,
-        offset,
-        limit,
-      );
-      final queryRankByItem = <String, int>{
-        for (final item in items) _itemIdentity(item): 0,
-      };
-      final queryMatchCountByItem = <String, int>{
-        for (final item in items) _itemIdentity(item): 1,
-      };
-      return _AsyncLoadResult<T>(
-        items: items,
-        queryRankByItem: queryRankByItem,
-        queryMatchCountByItem: queryMatchCountByItem,
-      );
-    }
-    if (!reset) {
-      return _AsyncLoadResult<T>(
-        items: <T>[],
-        queryRankByItem: <String, int>{},
-        queryMatchCountByItem: <String, int>{},
-      );
-    }
-    final pages = await Future.wait(
-      queries.map((query) => widget.loadPage(query, 0, limit)),
+  PickerSearch<T> get _search => PickerSearch<T>(
+      query: _query,
+      backgroundQueries: _searchQueries,
+      itemTitle: widget.itemTitle,
+      itemSubtitle: widget.itemSubtitle,
     );
-    for (var pageIndex = 0; pageIndex < pages.length; pageIndex++) {
-      debugPrint(
-        'picker query="${queries[pageIndex]}" page_items=${pages[pageIndex].length}',
+
+  List<T> _sortedItems() => _search.rankRemoteItems(
+        _items,
+        queryRankByItem: _queryRankByItem,
+        queryMatchCountByItem: _queryMatchCountByItem,
+        itemIdentity: _itemIdentity,
       );
-    }
-    final merged = <T>[];
-    final seen = <String>{};
-    final queryRankByItem = <String, int>{};
-    final queryMatchCountByItem = <String, int>{};
-    for (var pageIndex = 0; pageIndex < pages.length; pageIndex++) {
-      final page = pages[pageIndex];
-      for (var index = 0; index < page.length; index++) {
-        final item = page[index];
-        final key = _itemIdentity(item);
-        queryRankByItem[key] ??= pageIndex;
-        queryMatchCountByItem.update(
-          key,
-          (value) => value + 1,
-          ifAbsent: () => 1,
-        );
-        if (!seen.add(key)) {
-          continue;
-        }
-        merged.add(item);
-      }
-    }
-    return _AsyncLoadResult<T>(
-      items: merged,
-      queryRankByItem: queryRankByItem,
-      queryMatchCountByItem: queryMatchCountByItem,
-    );
-  }
 
   String _itemIdentity(T item) {
     return '${widget.itemTitle(item)}|${widget.itemSubtitle(item)}'

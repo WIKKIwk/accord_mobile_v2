@@ -41,74 +41,13 @@ class _M3PickerSheetState<T> extends State<M3PickerSheet<T>> {
     super.dispose();
   }
 
-  bool _matches(T item) {
-    final queries = _effectiveQueries();
-    if (queries.isEmpty) {
-      return true;
-    }
-    return queries.any((query) => widget.matchesQuery(item, query));
-  }
-
   List<T> _visibleItems() {
-    final visible = widget.items.where((item) => _matches(item)).toList();
-    if (_query.trim().isEmpty || visible.length < 2) {
-      return visible;
-    }
-    final indexByItem = <T, int>{
-      for (var index = 0; index < widget.items.length; index++)
-        widget.items[index]: index,
-    };
-    visible.sort((left, right) {
-      final relevance = _compareRelevanceAcrossQueries(
-        left,
-        right,
-        queries: _effectiveQueries(),
-      );
-      if (relevance != 0) {
-        return relevance;
-      }
-      return (indexByItem[left] ?? 0).compareTo(indexByItem[right] ?? 0);
-    });
-    return visible;
-  }
-
-  List<String> _effectiveQueries() {
-    if (_searchQueries.isNotEmpty) {
-      return _searchQueries.where((value) => value.trim().isNotEmpty).toList();
-    }
-    final current = _query.trim();
-    return current.isEmpty ? const <String>[] : <String>[current];
-  }
-
-  int _compareRelevanceAcrossQueries(
-    T left,
-    T right, {
-    required List<String> queries,
-  }) {
-    if (queries.isEmpty) {
-      return 0;
-    }
-    var bestLeft = 0;
-    var bestRight = 0;
-    for (final query in queries) {
-      final leftScore = searchRelevanceScore(
-        query: query,
-        primary: widget.itemTitle(left),
-        secondary: [widget.itemSubtitle(left)],
-      );
-      final rightScore = searchRelevanceScore(
-        query: query,
-        primary: widget.itemTitle(right),
-        secondary: [widget.itemSubtitle(right)],
-      );
-      if (leftScore > bestLeft) {
-        bestLeft = leftScore;
-      }
-      if (rightScore > bestRight) {
-        bestRight = rightScore;
-      }
-    }
-    return bestRight.compareTo(bestLeft);
+    return PickerSearch<T>(
+      query: _query,
+      backgroundQueries: _searchQueries,
+      itemTitle: widget.itemTitle,
+      itemSubtitle: widget.itemSubtitle,
+    ).localItems(widget.items, matchesQuery: widget.matchesQuery);
   }
 
   Future<void> _handleScanSearch() async {
