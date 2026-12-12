@@ -296,7 +296,10 @@ class _AdminApparatusCapacityPanelState
                     Expanded(
                       flex: 2,
                       child: OutlinedButton(
-                        onPressed: _pickDowntimeStart,
+                        onPressed: () => _pickStart(
+                          _downtimeStart,
+                          (value) => _downtimeStart = value,
+                        ),
                         child: UrduAwareText(
                           '${l10n.adminText('capacity.start')}\n${_formatUnix(_downtimeStart.millisecondsSinceEpoch ~/ 1000)}',
                         ),
@@ -397,7 +400,10 @@ class _AdminApparatusCapacityPanelState
                     const SizedBox(width: 8),
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _pickScheduleStart,
+                        onPressed: () => _pickStart(
+                          _scheduleStart,
+                          (value) => _scheduleStart = value,
+                        ),
                         child: UrduAwareText(
                           '${l10n.adminText('capacity.start')}\n${_formatUnix(_scheduleStart.millisecondsSinceEpoch ~/ 1000)}',
                         ),

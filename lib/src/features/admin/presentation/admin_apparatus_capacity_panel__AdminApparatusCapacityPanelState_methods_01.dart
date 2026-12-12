@@ -286,28 +286,25 @@ extension __AdminApparatusCapacityPanelStateAstPart01
     }
   }
 
-  Future<void> _pickScheduleStart() async {
+  Future<void> _pickStart(
+    DateTime initial,
+    ValueChanged<DateTime> onChanged,
+  ) async {
     final date = await showDatePicker(
       context: context,
       firstDate: DateTime.now().subtract(const Duration(days: 1)),
       lastDate: DateTime.now().add(const Duration(days: 366)),
-      initialDate: _scheduleStart,
+      initialDate: initial,
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_scheduleStart),
+      initialTime: TimeOfDay.fromDateTime(initial),
     );
-    if (time == null) return;
-    _applyStateChange(() {
-      _scheduleStart = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      );
-    });
+    if (time == null || !mounted) return;
+    final selected =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    _applyStateChange(() => onChanged(selected));
   }
 
   Future<void> _addDowntime() async {
@@ -348,30 +345,6 @@ extension __AdminApparatusCapacityPanelStateAstPart01
     } catch (error) {
       if (mounted) showTopNotice(context, _errorMessage(error), tone: TopNoticeTone.error);
     }
-  }
-
-  Future<void> _pickDowntimeStart() async {
-    final date = await showDatePicker(
-      context: context,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 366)),
-      initialDate: _downtimeStart,
-    );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_downtimeStart),
-    );
-    if (time == null) return;
-    _applyStateChange(() {
-      _downtimeStart = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      );
-    });
   }
 
   String _errorMessage(Object error) {
