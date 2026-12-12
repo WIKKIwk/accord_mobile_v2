@@ -21,7 +21,7 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
     final pendingKey = completeStage
         ? 'lamination_complete_pending:$actorRef:$station:$orderId'
         : 'lamination_astatka_pending:$actorRef:$station:$orderId';
-    _ProgressPrinterOption? printer;
+    ProgressPrinterOption? printer;
     var committed = false;
     var atomicPostSubmitted = false;
     _applyStateChange(() => _actionInFlight = true);
@@ -204,8 +204,10 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
       };
       var printPending = expected.isNotEmpty;
       if (expected.isNotEmpty && result.prints.isNotEmpty) {
-        printer =
-            await _pickProgressPrinter(context, widget.progressDriverUrlPicker);
+        printer = await pickProgressPrinter(
+          context,
+          driverUrlPicker: widget.progressDriverUrlPicker,
+        );
         if (!contextCurrent()) return _ProgressActionOutcome.completed;
         if (printer != null) {
           printPending = false;
@@ -315,7 +317,7 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
 }
 
 Future<void> _printAstatkaLocalJob(
-    UsbRpsPrintRequest? job, String qr, _ProgressPrinterOption printer) async {
+    UsbRpsPrintRequest? job, String qr, ProgressPrinterOption printer) async {
   if (!printer.transport.isLocal) return;
   if (job == null || job.epc != qr) throw StateError('print_identity_mismatch');
   final printed = await PrintService.printRps(
@@ -401,8 +403,10 @@ class _LaminationLayerRemainderSheetState
       _error = null;
     });
     try {
-      final printer =
-          await _pickProgressPrinter(context, widget.progressDriverUrlPicker);
+      final printer = await pickProgressPrinter(
+        context,
+        driverUrlPicker: widget.progressDriverUrlPicker,
+      );
       if (!mounted || printer == null) return;
       if (remainder != null) {
         final prepared = await MobileApi.instance.adminLayerRemainderReprint(

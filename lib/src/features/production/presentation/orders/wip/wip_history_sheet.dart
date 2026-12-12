@@ -372,9 +372,9 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
         message: context.l10n.productionText('worker.wip.access_denied'),
       );
     }
-    final printer = await _pickProgressPrinter(
+    final printer = await pickProgressPrinter(
       context,
-      widget.progressDriverUrlPicker,
+      driverUrlPicker: widget.progressDriverUrlPicker,
     );
     if (!mounted || printer == null) {
       throw const RpsQrReprintCancelled();
@@ -438,7 +438,7 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
 
   Future<void> _printLocalWipLabel({
     required UsbRpsPrintRequest? printJob,
-    required _ProgressPrinterOption printer,
+    required ProgressPrinterOption printer,
     required String missingJobMessage,
   }) async {
     if (!printer.transport.isLocal) return;

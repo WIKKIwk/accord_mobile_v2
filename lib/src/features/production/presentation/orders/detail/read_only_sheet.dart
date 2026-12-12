@@ -3336,9 +3336,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
             ? _ProgressActionOutcome.completed
             : _ProgressActionOutcome.failed;
       }
-      final printerOption = await _pickProgressPrinter(
+      final printerOption = await pickProgressPrinter(
         context,
-        widget.progressDriverUrlPicker,
+        driverUrlPicker: widget.progressDriverUrlPicker,
       );
       if (!mounted || printerOption == null) {
         return _ProgressActionOutcome.cancelled;

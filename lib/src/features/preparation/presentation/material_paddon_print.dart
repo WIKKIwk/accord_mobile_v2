@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/api/mobile_api.dart';
 import '../../../core/native_usb_printer.dart';
 import '../../../core/print_service.dart';
-import '../../admin/presentation/progress_printer_picker.dart';
+import '../../../core/printing/progress_printer_option.dart';
 import '../models/preparation_models.dart';
 
 UsbRpsPrintRequest materialPaddonPrintRequest(

@@ -3,7 +3,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/print_service.dart';
 import '../../../core/session/session_read_scope.dart';
-import '../../admin/presentation/progress_printer_picker.dart';
+import '../../shared/presentation/progress_printer_picker.dart';
 
 /// Returns false when printer selection or the originating session is cancelled.
 Future<bool> printQolipPaddonQr(BuildContext context,

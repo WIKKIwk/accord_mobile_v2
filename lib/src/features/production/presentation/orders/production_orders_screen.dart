@@ -134,7 +134,8 @@ import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../widgets/sequence_apparatus_filter.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
 import '../widgets/opened_order_edit_error_dialog.dart';
-import '../../../admin/presentation/progress_printer_picker.dart';
+import '../../../../core/printing/progress_printer_option.dart';
+import '../../../shared/presentation/progress_printer_picker.dart';
 import '../../../admin/presentation/pending_order_widgets.dart';
 
 import '../../../admin/presentation/admin_progress_qr_scan_screen.dart';
@@ -185,7 +186,6 @@ part 'supply/supply_tasks.dart';
 part 'preparation/preparation_list.dart';
 part 'preparation/preparation_cutting.dart';
 part 'transfer/move_module.dart';
-part 'worker/progress_printer.dart';
 part 'worker/progress_qty.dart';
 part 'module_pages.dart';
 part 'worker/layer_remainders.dart';

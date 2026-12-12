@@ -4,7 +4,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
-import '../../admin/presentation/progress_printer_picker.dart';
+import '../../shared/presentation/progress_printer_picker.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'widgets/preparation_cutting_order_summary.dart';

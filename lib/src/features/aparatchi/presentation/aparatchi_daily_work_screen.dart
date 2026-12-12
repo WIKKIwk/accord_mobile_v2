@@ -18,7 +18,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/progress_printer_picker.dart';
+import '../../shared/presentation/progress_printer_picker.dart';
 import '../../../core/navigation/drawer_navigation.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/aparatchi_dock.dart';

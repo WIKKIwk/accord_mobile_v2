@@ -17,7 +17,7 @@ import '../../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../../core/widgets/shell/app_retry_state.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
-import '../../../admin/presentation/progress_printer_picker.dart';
+import '../../../shared/presentation/progress_printer_picker.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../../core/navigation/drawer_navigation.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_dock.dart';

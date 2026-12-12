@@ -18,7 +18,7 @@ import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
-import '../../admin/presentation/progress_printer_picker.dart';
+import '../../shared/presentation/progress_printer_picker.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';

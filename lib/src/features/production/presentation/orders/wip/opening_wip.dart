@@ -599,9 +599,9 @@ class _OpeningWipWizardState extends State<_OpeningWipWizard> {
         }
       }
     }
-    final printer = await _pickProgressPrinter(
+    final printer = await pickProgressPrinter(
       context,
-      widget.progressDriverUrlPicker,
+      driverUrlPicker: widget.progressDriverUrlPicker,
     );
     if (!mounted || printer == null) return;
     setState(() {
@@ -868,7 +868,7 @@ class _AdminOpeningWipScreenState extends State<AdminOpeningWipScreen> {
 
 Future<void> _printOpeningWipBatch({
   required AdminOpeningWipBatch batch,
-  required _ProgressPrinterOption printer,
+  required ProgressPrinterOption printer,
 }) async {
   final result = await MobileApi.instance.adminPrintOpeningWip(
     batchId: batch.batchId,
@@ -962,9 +962,9 @@ class _OpeningWipListTabState extends State<_OpeningWipListTab> {
   }
 
   Future<String?> _reprintBatch(AdminOpeningWipBatch batch) async {
-    final printer = await _pickProgressPrinter(
+    final printer = await pickProgressPrinter(
       context,
-      widget.progressDriverUrlPicker,
+      driverUrlPicker: widget.progressDriverUrlPicker,
     );
     if (!mounted || printer == null) {
       throw const RpsQrReprintCancelled();

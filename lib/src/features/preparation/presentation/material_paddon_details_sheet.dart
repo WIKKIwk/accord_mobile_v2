@@ -10,7 +10,7 @@ import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../admin/presentation/progress_printer_picker.dart';
+import '../../shared/presentation/progress_printer_picker.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../shared/models/app_models.dart';
 import '../models/preparation_models.dart';

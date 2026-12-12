@@ -600,8 +600,10 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
       }
       if (!mounted) return;
       if (!holdForPeremotka) {
-        _rezkaPrinter ??=
-            await _pickProgressPrinter(context, widget.progressDriverUrlPicker);
+        _rezkaPrinter ??= await pickProgressPrinter(
+          context,
+          driverUrlPicker: widget.progressDriverUrlPicker,
+        );
         if (!mounted) return;
         if (_rezkaPrinter == null) throw const _RezkaPrinterNotSelected();
       }
@@ -677,8 +679,10 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
         }
       }
       // A held roll is recorded even when a printer still needs to be selected.
-      _rezkaPrinter ??=
-          await _pickProgressPrinter(context, widget.progressDriverUrlPicker);
+      _rezkaPrinter ??= await pickProgressPrinter(
+        context,
+        driverUrlPicker: widget.progressDriverUrlPicker,
+      );
       if (!mounted || _progressReadScope != currentSessionReadScope()) return;
       final printer = _rezkaPrinter;
       if (printer == null) throw const _RezkaPrinterNotSelected();

@@ -343,7 +343,7 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
   // A saved WIP alone does not confirm that its label was printed.
   final Set<int> _rezkaPrintedFrameIndexes = <int>{};
 
-  _ProgressPrinterOption? _rezkaPrinter;
+  ProgressPrinterOption? _rezkaPrinter;
 
   bool get _progressQtyBusy =>
       _rezkaPrintBusy ||

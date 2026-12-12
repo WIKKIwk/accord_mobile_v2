@@ -1187,7 +1187,7 @@ Future<String?> _reprintAssignedMaterialStock(
     );
   }
   if (!context.mounted) throw const RpsQrReprintCancelled();
-  final printer = await _pickProgressPrinter(context, null);
+  final printer = await pickProgressPrinter(context);
   if (!context.mounted || printer == null) {
     throw const RpsQrReprintCancelled();
   }
