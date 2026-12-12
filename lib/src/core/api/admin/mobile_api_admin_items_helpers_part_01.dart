@@ -139,16 +139,7 @@ MobileApiException _adminItemMutationException(
   required String fallbackCode,
   required String fallbackMessage,
 }) {
-  var code = fallbackCode;
-  try {
-    final payload = jsonDecode(response.body);
-    if (payload is Map && payload['error'] is String) {
-      final error = (payload['error'] as String).trim();
-      if (error.isNotEmpty) {
-        code = error;
-      }
-    }
-  } catch (_) {}
+  final code = _itemErrorCode(response, fallbackCode);
   return MobileApiException(
     code: code,
     statusCode: response.statusCode,
@@ -206,7 +197,7 @@ MobileApiException _adminItemDetailException(http.Response response) {
   );
 }
 
-String _stockErrorCode(http.Response response, String fallback) {
+String _itemErrorCode(http.Response response, String fallback) {
   try {
     final payload = jsonDecode(response.body);
     final code = payload is Map ? payload['error'] : null;
@@ -218,7 +209,7 @@ String _stockErrorCode(http.Response response, String fallback) {
 }
 
 MobileApiException _rawMaterialStockUpdateException(http.Response response) {
-  final code = _stockErrorCode(response, 'raw_material_stock_update_failed');
+  final code = _itemErrorCode(response, 'raw_material_stock_update_failed');
   return MobileApiException(
     code: code,
     statusCode: response.statusCode,
@@ -238,7 +229,7 @@ MobileApiException _rawMaterialStockUpdateException(http.Response response) {
 }
 
 MobileApiException _rawMaterialStockDeleteException(http.Response response) {
-  final code = _stockErrorCode(response, 'raw_material_stock_delete_failed');
+  final code = _itemErrorCode(response, 'raw_material_stock_delete_failed');
   return MobileApiException(
     code: code,
     statusCode: response.statusCode,
@@ -279,7 +270,7 @@ class AdminRawMaterialStockReprintPreparation {
 }
 
 MobileApiException _rawMaterialStockReprintException(http.Response response) {
-  final code = _stockErrorCode(response, 'raw_material_stock_reprint_failed');
+  final code = _itemErrorCode(response, 'raw_material_stock_reprint_failed');
   return MobileApiException(
     code: code,
     statusCode: response.statusCode,

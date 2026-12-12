@@ -119,8 +119,9 @@ void main() {
     },
         () => MockClient((request) async {
               expect(request.url.path, '/v1/mobile/admin/settings');
-              if (request.method == 'GET')
+              if (request.method == 'GET') {
                 return http.Response('{"erp_url":"test"}', 200);
+              }
               expect(request.method, 'PUT');
               expect(jsonDecode(request.body)['erp_url'], 'test');
               return http.Response('{"erp_url":"updated"}', 200);
@@ -129,6 +130,60 @@ void main() {
         http.runWithClient(api.adminSettings,
             () => MockClient((_) async => http.Response('{', 200))),
         throwsFormatException);
+  });
+
+  test('roles round trip and the group tree retains its typed records',
+      () async {
+    await http.runWithClient(() async {
+      final roles = await api.adminRoles();
+      expect(roles.single.id, 'r1');
+      final saved = await api.adminUpsertRole(roles.single);
+      expect(saved.label, 'Changed');
+      final tree = await api.adminItemGroupTree();
+      expect(tree.single.name, 'A');
+    },
+        () => MockClient((r) async {
+              if (r.url.path.endsWith('/item-groups/tree')) {
+                expect(r.method, 'GET');
+                return http.Response('[{"name":"A"}]', 200);
+              }
+              expect(r.url.path, '/v1/mobile/admin/roles');
+              if (r.method == 'GET') {
+                return http.Response('[{"id":"r1","label":"Name"}]', 200);
+              }
+              expect(r.method, 'PUT');
+              expect(jsonDecode(r.body)['label'], 'Name');
+              return http.Response('{"id":"r1","label":"Changed"}', 200);
+            }));
+  });
+
+  test('catalog moves keep separate payloads and domain-specific failures',
+      () async {
+    final requests = <http.Request>[];
+    await http.runWithClient(() async {
+      await expectLater(
+          api.adminMoveItemGroupParent(name: 'A', parent: 'B'),
+          throwsA(isA<MobileApiException>()
+              .having((e) => e.code, 'code', 'item_group_parent_move_failed')));
+      await expectLater(
+          api.adminMoveItemsToGroup(itemCodes: ['item'], itemGroup: 'A'),
+          throwsA(isA<MobileApiException>()
+              .having((e) => e.code, 'code', 'item_group_bulk_move_failed')));
+    },
+        () => MockClient((request) async {
+              requests.add(request);
+              return http.Response('{"error":" "}', 409);
+            }));
+    expect(requests.map((r) => r.method), ['PUT', 'POST']);
+    expect(requests.map((r) => r.url.path), [
+      '/v1/mobile/admin/item-groups',
+      '/v1/mobile/admin/items/bulk-move-group',
+    ]);
+    expect(jsonDecode(requests.first.body), {'name': 'A', 'parent': 'B'});
+    expect(jsonDecode(requests.last.body), {
+      'item_codes': ['item'],
+      'item_group': 'A'
+    });
   });
 
   test('role, catalog and detail fixtures bypass the network in demo mode',
