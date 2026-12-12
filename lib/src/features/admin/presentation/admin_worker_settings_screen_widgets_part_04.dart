@@ -228,8 +228,12 @@ class _WorkerGroupExpandedControls extends StatelessWidget {
               ),
             )
           else ...[
-            _WorkerGroupWorkerPickerField(
+            IconPickerField(
+              key: const Key('worker-group-worker-picker'),
+              icon: Icons.person_add_alt_1_rounded,
+              label: context.l10n.adminText('worker.add'),
               value: workerFieldValue,
+              maxLines: 2,
               onTap: visibleWorkers.isEmpty
                   ? null
                   : () => unawaited(_openWorkerPicker(context)),
@@ -351,43 +355,5 @@ class _WorkerGroupExpandedControls extends StatelessWidget {
       return;
     }
     onChanged(group.copyWith(workerIds: picked.toList(growable: false)));
-  }
-}
-
-class _WorkerGroupWorkerPickerField extends StatelessWidget {
-  const _WorkerGroupWorkerPickerField({
-    required this.value,
-    required this.onTap,
-  });
-
-  final String value;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      key: const Key('worker-group-worker-picker'),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: appSurfaceInputDecoration(
-          context,
-          labelText: context.l10n.adminText('worker.add'),
-          prefixIcon: const Icon(Icons.person_add_alt_1_rounded),
-          suffixIcon: const Icon(Icons.expand_more_rounded),
-        ).copyWith(enabled: onTap != null),
-        child: Text(
-          value,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color:
-                    onTap == null ? scheme.onSurfaceVariant : scheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-      ),
-    );
   }
 }

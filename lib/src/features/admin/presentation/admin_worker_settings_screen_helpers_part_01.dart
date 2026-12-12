@@ -297,8 +297,10 @@ class _WorkerCreateDialogCardState extends State<_WorkerCreateDialogCard> {
                 ),
               ),
               const SizedBox(height: 12),
-              _WorkerLevelPickerField(
-                value: _selectedLevel,
+              IconPickerField(
+                icon: Icons.badge_outlined,
+                label: context.l10n.adminText('worker.level_label'),
+                value: _workerLevelLabel(_selectedLevel, context.l10n),
                 onTap: _pickLevel,
               ),
               const SizedBox(height: 14),

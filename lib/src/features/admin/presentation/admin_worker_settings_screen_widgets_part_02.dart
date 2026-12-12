@@ -183,41 +183,6 @@ class _WorkerGroupCreateDialogCardState
   }
 }
 
-class _WorkerLevelPickerField extends StatelessWidget {
-  const _WorkerLevelPickerField({
-    required this.value,
-    required this.onTap,
-  });
-
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: InputDecorator(
-        decoration: appSurfaceInputDecoration(
-          context,
-          labelText: context.l10n.adminText('worker.level_label'),
-          prefixIcon: const Icon(Icons.badge_outlined),
-          suffixIcon: const Icon(Icons.expand_more_rounded),
-        ),
-        child: Text(
-          _workerLevelLabel(value, context.l10n),
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _WorkerGroupsTab extends StatefulWidget {
   const _WorkerGroupsTab({
     required this.workersVersion,
