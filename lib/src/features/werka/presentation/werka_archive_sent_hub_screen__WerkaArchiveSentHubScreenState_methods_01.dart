@@ -270,41 +270,15 @@ extension __WerkaArchiveSentHubScreenStateAstPart01
   }
 
   Widget _buildMonthlyPanel(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final localizations = MaterialLocalizations.of(context);
     return Column(
       children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () async {
-                _applyStateChange(() => _displayYear--);
-                await _loadMonthly();
-              },
-              icon: Icon(
-                Icons.chevron_left_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            Expanded(
-              child: UrduAwareText(
-                '$_displayYear',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
-              ),
-            ),
-            IconButton(
-              onPressed: () async {
-                _applyStateChange(() => _displayYear++);
-                await _loadMonthly();
-              },
-              icon: Icon(
-                Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+        CalendarPeriodHeader(
+          label: '$_displayYear',
+          onStep: (step) async {
+            _applyStateChange(() => _displayYear += step);
+            await _loadMonthly();
+          },
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -337,43 +311,17 @@ extension __WerkaArchiveSentHubScreenStateAstPart01
   }
 
   Widget _buildYearlyPanel(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final years = [
       for (int year = _startYear; year <= _startYear + 11; year++) year,
     ];
     return Column(
       children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () async {
-                _applyStateChange(() => _startYear -= 12);
-                await _loadYearly();
-              },
-              icon: Icon(
-                Icons.chevron_left_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            Expanded(
-              child: UrduAwareText(
-                '${years.first} - ${years.last}',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge,
-              ),
-            ),
-            IconButton(
-              onPressed: () async {
-                _applyStateChange(() => _startYear += 12);
-                await _loadYearly();
-              },
-              icon: Icon(
-                Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+        CalendarPeriodHeader(
+          label: '${years.first} - ${years.last}',
+          onStep: (step) async {
+            _applyStateChange(() => _startYear += 12 * step);
+            await _loadYearly();
+          },
         ),
         const SizedBox(height: 12),
         LayoutBuilder(

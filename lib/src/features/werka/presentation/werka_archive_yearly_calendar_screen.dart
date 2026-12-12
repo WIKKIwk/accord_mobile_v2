@@ -2,6 +2,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/pickers/calendar_period_header.dart';
 import '../../../core/widgets/pickers/calendar_period_cell.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -10,7 +11,6 @@ import '../../shared/models/app_models.dart';
 import 'werka_archive_list_screen.dart';
 import 'widgets/werka_dock.dart';
 import 'package:flutter/material.dart';
-import '../../../core/localization/urdu_aware_text.dart';
 
 class WerkaArchiveYearlyCalendarScreen extends StatefulWidget {
   const WerkaArchiveYearlyCalendarScreen({
@@ -182,36 +182,12 @@ class _WerkaArchiveYearlyCalendarScreenState
               padding: const EdgeInsets.all(18),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          setState(() => _startYear -= 12);
-                          _loadYears();
-                        },
-                        icon: Icon(
-                          Icons.chevron_left_rounded,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      Expanded(
-                        child: UrduAwareText(
-                          '${years.first} - ${years.last}',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          setState(() => _startYear += 12);
-                          _loadYears();
-                        },
-                        icon: Icon(
-                          Icons.chevron_right_rounded,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                  CalendarPeriodHeader(
+                    label: '${years.first} - ${years.last}',
+                    onStep: (step) {
+                      setState(() => _startYear += 12 * step);
+                      _loadYears();
+                    },
                   ),
                   const SizedBox(height: 12),
                   LayoutBuilder(

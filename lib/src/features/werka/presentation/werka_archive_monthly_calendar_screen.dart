@@ -2,6 +2,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/pickers/calendar_period_header.dart';
 import '../../../core/widgets/pickers/calendar_period_cell.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -10,7 +11,6 @@ import '../../shared/models/app_models.dart';
 import 'werka_archive_list_screen.dart';
 import 'widgets/werka_dock.dart';
 import 'package:flutter/material.dart';
-import '../../../core/localization/urdu_aware_text.dart';
 
 class WerkaArchiveMonthlyCalendarScreen extends StatefulWidget {
   const WerkaArchiveMonthlyCalendarScreen({
@@ -180,36 +180,12 @@ class _WerkaArchiveMonthlyCalendarScreenState
               padding: const EdgeInsets.all(18),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          setState(() => _displayYear--);
-                          _loadYear();
-                        },
-                        icon: Icon(
-                          Icons.chevron_left_rounded,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      Expanded(
-                        child: UrduAwareText(
-                          '$_displayYear',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          setState(() => _displayYear++);
-                          _loadYear();
-                        },
-                        icon: Icon(
-                          Icons.chevron_right_rounded,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                  CalendarPeriodHeader(
+                    label: '$_displayYear',
+                    onStep: (step) {
+                      setState(() => _displayYear += step);
+                      _loadYear();
+                    },
                   ),
                   const SizedBox(height: 12),
                   Wrap(
