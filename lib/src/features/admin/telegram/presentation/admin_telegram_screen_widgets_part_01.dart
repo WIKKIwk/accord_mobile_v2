@@ -250,17 +250,40 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
             return AppRetryState(onRetry: _reload);
           }
           final data = snapshot.data!;
+          final scheme = Theme.of(context).colorScheme;
+          final botConfigured = data.bot.tokenConfigured &&
+              data.bot.botUsername.trim().isNotEmpty;
           return ListView(
             physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.fromLTRB(4, 4, 4, bottomPadding),
             children: [
-              _TelegramBotSettingsCard(
-                settings: data.bot,
+              MenuActionRow.withSubtitle(
+                slot: M3SegmentVerticalSlot.top,
+                leading: CircleAvatar(
+                  backgroundColor: scheme.primaryContainer,
+                  foregroundColor: scheme.onPrimaryContainer,
+                  child: const Icon(Icons.smart_toy_outlined),
+                ),
+                title: context.l10n.adminTelegramBotSettingsTitle,
+                subtitle: botConfigured
+                    ? '@${data.bot.botUsername}'
+                    : context.l10n.adminTelegramBotNotConfigured,
+                subtitleColor: botConfigured ? scheme.primary : null,
                 onTap: () => _openBotSettings(data),
               ),
               const SizedBox(height: 8),
-              _TelegramUserbotSettingsCard(
-                settings: data.userbot,
+              MenuActionRow.withSubtitle(
+                slot: M3SegmentVerticalSlot.middle,
+                leading: CircleAvatar(
+                  backgroundColor: scheme.tertiaryContainer,
+                  foregroundColor: scheme.onTertiaryContainer,
+                  child: const Icon(Icons.person_outline_rounded),
+                ),
+                title: context.l10n.adminTelegramUserbotSettingsTitle,
+                subtitle: data.userbot.configured
+                    ? 'API ID: ${data.userbot.apiId}'
+                    : context.l10n.adminTelegramUserbotNotConfigured,
+                subtitleColor: data.userbot.configured ? scheme.tertiary : null,
                 onTap: () => _openUserbotSettings(data),
               ),
               const SizedBox(height: 8),
@@ -344,135 +367,6 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _TelegramBotSettingsCard extends StatelessWidget {
-  const _TelegramBotSettingsCard({
-    required this.settings,
-    required this.onTap,
-  });
-
-  final TelegramBotSettings settings;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final configured =
-        settings.tokenConfigured && settings.botUsername.trim().isNotEmpty;
-    return M3SegmentFilledSurface(
-      slot: M3SegmentVerticalSlot.top,
-      cornerRadius: M3SegmentedListGeometry.cornerLarge,
-      backgroundColor: scheme.surfaceContainerLowest,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 12, 16),
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-              child: const Icon(Icons.smart_toy_outlined),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.adminTelegramBotSettingsTitle,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    configured
-                        ? '@${settings.botUsername}'
-                        : context.l10n.adminTelegramBotNotConfigured,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color:
-                          configured ? scheme.primary : scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: scheme.onSurfaceVariant,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TelegramUserbotSettingsCard extends StatelessWidget {
-  const _TelegramUserbotSettingsCard({
-    required this.settings,
-    required this.onTap,
-  });
-
-  final TelegramUserbotSettings settings;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return M3SegmentFilledSurface(
-      slot: M3SegmentVerticalSlot.middle,
-      cornerRadius: M3SegmentedListGeometry.cornerLarge,
-      backgroundColor: scheme.surfaceContainerLowest,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 12, 16),
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: scheme.tertiaryContainer,
-              foregroundColor: scheme.onTertiaryContainer,
-              child: const Icon(Icons.person_outline_rounded),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.adminTelegramUserbotSettingsTitle,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    settings.configured
-                        ? 'API ID: ${settings.apiId}'
-                        : context.l10n.adminTelegramUserbotNotConfigured,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: settings.configured
-                          ? scheme.tertiary
-                          : scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: scheme.onSurfaceVariant,
-            ),
-          ],
-        ),
       ),
     );
   }
