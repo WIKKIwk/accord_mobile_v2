@@ -504,24 +504,32 @@ class _OpeningWipBatchTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            _OpeningWipInfoLine(
+            DetailInfoRow(
+              labelWidth: 112,
+              padding: const EdgeInsets.only(top: 6),
               icon: Icons.scale_outlined,
               label: context.l10n.adminText('wip.quantity'),
               value: quantity,
             ),
-            _OpeningWipInfoLine(
+            DetailInfoRow(
+              labelWidth: 112,
+              padding: const EdgeInsets.only(top: 6),
               icon: Icons.output_rounded,
               label: context.l10n.adminText(
                 'production.opening_wip.source_apparatus',
               ),
               value: _openingWipDash(source),
             ),
-            _OpeningWipInfoLine(
+            DetailInfoRow(
+              labelWidth: 112,
+              padding: const EdgeInsets.only(top: 6),
               icon: Icons.place_outlined,
               label: context.l10n.adminText('wip.current_location'),
               value: _openingWipDash(location),
             ),
-            _OpeningWipInfoLine(
+            DetailInfoRow(
+              labelWidth: 112,
+              padding: const EdgeInsets.only(top: 6),
               icon: Icons.verified_outlined,
               label: context.l10n.adminText(
                 'production.opening_wip.quantity_basis',
@@ -529,7 +537,9 @@ class _OpeningWipBatchTile extends StatelessWidget {
               value: basis,
             ),
             if (createdAt.isNotEmpty)
-              _OpeningWipInfoLine(
+              DetailInfoRow(
+                labelWidth: 112,
+                padding: const EdgeInsets.only(top: 6),
                 icon: Icons.schedule_outlined,
                 label: context.l10n.adminText('wip.created_at'),
                 value: createdAt,
@@ -604,51 +614,6 @@ class _OpeningWipStatusPill extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
         ),
-      ),
-    );
-  }
-}
-
-class _OpeningWipInfoLine extends StatelessWidget {
-  const _OpeningWipInfoLine({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 17, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 112,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

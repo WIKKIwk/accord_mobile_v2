@@ -81,14 +81,14 @@ class _WarehouseReservationOrderDetailsState
         }
         return Column(
           children: [
-            _WarehouseDetailLine(
+            DetailInfoRow.plain(
               label: l10n.adminText('warehouse.reservation_reason'),
               value: l10n.adminText('warehouse.reservation_for_order', values: {
                 'order': order.title.trim().isEmpty ? order.id : order.title,
               }),
             ),
             if (order.customerName.trim().isNotEmpty)
-              _WarehouseDetailLine(
+              DetailInfoRow.plain(
                 label: l10n.adminText('label.customer'),
                 value: order.customerName,
               ),

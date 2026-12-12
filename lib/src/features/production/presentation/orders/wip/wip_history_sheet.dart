@@ -1095,7 +1095,9 @@ class _WorkerWipHistoryCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              _WorkerWipInfoRow(
+              DetailInfoRow(
+                labelWidth: 108,
+                padding: const EdgeInsets.only(top: 6),
                 label: context.l10n.productionText('worker.wip.info.quantity'),
                 value: formatQuantityWithUnit(
                   batch.producedQty,
@@ -1104,17 +1106,23 @@ class _WorkerWipHistoryCard extends StatelessWidget {
                 ),
               ),
               if (batch.startedAtUnix > 0)
-                _WorkerWipInfoRow(
+                DetailInfoRow(
+                  labelWidth: 108,
+                  padding: const EdgeInsets.only(top: 6),
                   label: context.l10n.productionText('worker.wip.info.started'),
                   value: formatUnixSecondsLocalDateTime(batch.startedAtUnix),
                 ),
               if (batch.completedAtUnix > 0)
-                _WorkerWipInfoRow(
+                DetailInfoRow(
+                  labelWidth: 108,
+                  padding: const EdgeInsets.only(top: 6),
                   label:
                       context.l10n.productionText('worker.wip.info.finished'),
                   value: formatUnixSecondsLocalDateTime(batch.completedAtUnix),
                 ),
-              _WorkerWipInfoRow(
+              DetailInfoRow(
+                labelWidth: 108,
+                padding: const EdgeInsets.only(top: 6),
                 label: context.l10n.productionText('worker.wip.info.source'),
                 value: canonicalApparatusDisplayLabel(
                   _workerWipValue(batch.apparatus),
@@ -1122,21 +1130,29 @@ class _WorkerWipHistoryCard extends StatelessWidget {
                 ),
               ),
               if (action.isNotEmpty)
-                _WorkerWipInfoRow(
+                DetailInfoRow(
+                  labelWidth: 108,
+                  padding: const EdgeInsets.only(top: 6),
                   label: context.l10n.productionText('worker.wip.info.action'),
                   value: action,
                 ),
-              _WorkerWipInfoRow(
+              DetailInfoRow(
+                labelWidth: 108,
+                padding: const EdgeInsets.only(top: 6),
                 label: context.l10n.productionText('worker.wip.info.location'),
                 value: current,
               ),
-              _WorkerWipInfoRow(
+              DetailInfoRow(
+                labelWidth: 108,
+                padding: const EdgeInsets.only(top: 6),
                 label: context.l10n.productionText(
                   'worker.wip.info.next_machine',
                 ),
                 value: _workerWipValue(next),
               ),
-              _WorkerWipInfoRow(
+              DetailInfoRow(
+                labelWidth: 108,
+                padding: const EdgeInsets.only(top: 6),
                 label: context.l10n.productionText('worker.wip.info.worker'),
                 value: worker,
               ),
@@ -1163,43 +1179,6 @@ class _WorkerWipHistoryCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _WorkerWipInfoRow extends StatelessWidget {
-  const _WorkerWipInfoRow({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 108,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

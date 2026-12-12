@@ -6,6 +6,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/lists/history_states.dart';
+import '../../../core/widgets/display/detail_info_row.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';

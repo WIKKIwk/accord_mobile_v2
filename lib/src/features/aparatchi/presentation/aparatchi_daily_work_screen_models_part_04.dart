@@ -66,7 +66,9 @@ class _DailyWorkWipCardState extends State<_DailyWorkWipCard> {
               if (workerName.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: _DailyWorkInfoRow(
+                  child: DetailInfoRow(
+                    labelWidth: 124,
+                    padding: const EdgeInsets.only(top: 5),
                     label: context.l10n.productionText('worker.wip.info.worker'),
                     value: workerName,
                   ),
@@ -95,7 +97,9 @@ class _DailyWorkWipCardState extends State<_DailyWorkWipCard> {
                                 icon: const Icon(Icons.edit_rounded),
                               ),
                             ),
-                          _DailyWorkInfoRow(
+                          DetailInfoRow(
+                            labelWidth: 124,
+                            padding: const EdgeInsets.only(top: 5),
                             label: context.l10n.productionText(
                               'worker.wip.info.qr',
                             ),
@@ -103,7 +107,9 @@ class _DailyWorkWipCardState extends State<_DailyWorkWipCard> {
                           ),
                           _DailyWorkMetricsGrid(batch: widget.batch),
                           if (widget.batch.startedAtUnix > 0)
-                            _DailyWorkInfoRow(
+                            DetailInfoRow(
+                              labelWidth: 124,
+                              padding: const EdgeInsets.only(top: 5),
                               label: context.l10n.productionText(
                                 'worker.wip.info.started',
                               ),
@@ -112,7 +118,9 @@ class _DailyWorkWipCardState extends State<_DailyWorkWipCard> {
                               ),
                             ),
                           if (widget.batch.completedAtUnix > 0)
-                            _DailyWorkInfoRow(
+                            DetailInfoRow(
+                              labelWidth: 124,
+                              padding: const EdgeInsets.only(top: 5),
                               label: context.l10n.productionText(
                                 'worker.wip.info.finished',
                               ),
@@ -147,7 +155,9 @@ class _DailyWorkWipCardState extends State<_DailyWorkWipCard> {
                             ),
                           ),
                           if (widget.batch.nextApparatus.trim().isNotEmpty)
-                            _DailyWorkInfoRow(
+                            DetailInfoRow(
+                              labelWidth: 124,
+                              padding: const EdgeInsets.only(top: 5),
                               label: context.l10n.productionText(
                                 'worker.wip.info.next_machine',
                               ),
@@ -156,7 +166,9 @@ class _DailyWorkWipCardState extends State<_DailyWorkWipCard> {
                               ),
                             ),
                           if (widget.batch.description.trim().isNotEmpty)
-                            _DailyWorkInfoRow(
+                            DetailInfoRow(
+                              labelWidth: 124,
+                              padding: const EdgeInsets.only(top: 5),
                               label: context.l10n.productionText(
                                 'worker.wip.info.note',
                               ),

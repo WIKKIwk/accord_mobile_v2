@@ -178,49 +178,12 @@ class _MaterialHistoryDetailsSheet extends StatelessWidget {
               event,
               apparatusCatalog,
             ))
-              _MaterialHistoryDetailLine(
+              DetailInfoRow(
                 label: detail.label,
                 value: detail.value,
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MaterialHistoryDetailLine extends StatelessWidget {
-  const _MaterialHistoryDetailLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 104,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-          ),
-        ],
       ),
     );
   }

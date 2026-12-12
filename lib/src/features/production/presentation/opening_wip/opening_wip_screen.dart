@@ -9,6 +9,7 @@ import '../../../../core/formatters/date_time_formatters.dart';
 import '../../../../core/formatters/quantity_formatters.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/display/detail_info_row.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import '../../../../core/widgets/filters/expandable_filter_chip.dart';

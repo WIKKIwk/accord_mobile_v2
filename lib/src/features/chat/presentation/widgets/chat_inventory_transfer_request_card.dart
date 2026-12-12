@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/display/detail_info_row.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/session/state/app_session.dart';
 import '../../../shared/models/app_models.dart';
@@ -139,41 +140,50 @@ class _ChatInventoryTransferRequestCardState
                     ],
                   ),
                   const SizedBox(height: 14),
-                  _TransferInfo(
+                  DetailInfoRow.emphasized(
+                      labelWidth: 84,
                       label: 'Yo‘nalish',
                       value:
                           '${widget.data.sourceWarehouse} → ${widget.data.destinationWarehouse}'),
-                  _TransferInfo(
+                  DetailInfoRow.emphasized(
+                      labelWidth: 84,
                       label: 'So‘rovchi',
                       value: widget.data.requesterDisplayName),
                   for (final line in widget.data.lines)
-                    _TransferInfo(
+                    DetailInfoRow.emphasized(
+                      labelWidth: 84,
                       label: 'Mahsulot',
                       value: '${line.itemName} — ${_qty(line.qty)} ${line.uom}',
                     ),
                   if (widget.data.note.trim().isNotEmpty)
-                    _TransferInfo(
+                    DetailInfoRow.emphasized(
+                        labelWidth: 84,
                         label: 'Izoh', value: widget.data.note.trim()),
                   if (_status == 'approved' &&
                       widget.data.approvedByName.isNotEmpty)
-                    _TransferInfo(
+                    DetailInfoRow.emphasized(
+                        labelWidth: 84,
                         label: 'Tasdiqladi', value: widget.data.approvedByName),
                   if (_status == 'in_transit' &&
                       widget.data.dispatchedByName.isNotEmpty)
-                    _TransferInfo(
+                    DetailInfoRow.emphasized(
+                        labelWidth: 84,
                         label: 'Jo‘natdi', value: widget.data.dispatchedByName),
                   if (_status == 'received' &&
                       widget.data.receivedByName.isNotEmpty)
-                    _TransferInfo(
+                    DetailInfoRow.emphasized(
+                        labelWidth: 84,
                         label: 'Qabul qildi',
                         value: widget.data.receivedByName),
                   if (_status == 'rejected' &&
                       widget.data.rejectedByName.isNotEmpty)
-                    _TransferInfo(
+                    DetailInfoRow.emphasized(
+                        labelWidth: 84,
                         label: 'Rad etdi', value: widget.data.rejectedByName),
                   if (_status == 'cancelled' &&
                       widget.data.cancelledByName.isNotEmpty)
-                    _TransferInfo(
+                    DetailInfoRow.emphasized(
+                        labelWidth: 84,
                         label: 'Bekor qildi',
                         value: widget.data.cancelledByName),
                   if (_status == 'requested' &&
@@ -227,41 +237,6 @@ class _ChatInventoryTransferRequestCardState
       ),
     );
   }
-}
-
-class _TransferInfo extends StatelessWidget {
-  const _TransferInfo({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 7),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 84,
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                value,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-            ),
-          ],
-        ),
-      );
 }
 
 class _CardProgress extends StatelessWidget {

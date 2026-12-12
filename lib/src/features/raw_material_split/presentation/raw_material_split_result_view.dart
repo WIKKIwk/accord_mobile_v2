@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/display/detail_info_row.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../models/raw_material_split_models.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -340,25 +341,25 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
               ],
             ),
             const SizedBox(height: 18),
-            _RawSplitDetailLine(
+            DetailInfoRow(
               label: 'Manba QR',
               value: result.source.barcode,
             ),
-            _RawSplitDetailLine(
+            DetailInfoRow(
               label: 'Ombor',
               value: result.source.warehouse,
             ),
             if (result.createdAt != null)
-              _RawSplitDetailLine(
+              DetailInfoRow(
                 label: 'Vaqti',
                 value: result.createdAt!,
               ),
             if (result.issueId != null) ...[
-              _RawSplitDetailLine(
+              DetailInfoRow(
                 label: 'Farq',
                 value: result.differenceLabel,
               ),
-              _RawSplitDetailLine(
+              DetailInfoRow(
                 label: 'Sabab',
                 value: result.issueNote ?? '',
               ),
@@ -542,17 +543,17 @@ class RawSplitIssueDetailsSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            _RawSplitDetailLine(
+            DetailInfoRow(
               label: 'QR',
               value: issue.source.barcode,
             ),
-            _RawSplitDetailLine(
+            DetailInfoRow(
               label: 'Asl',
               value: '${rawSplitDisplay(issue.source.kg)} kg · '
                   'Atxot: ${issue.enteredWaste.isEmpty ? 'kiritilmagan' : issue.enteredWaste} kg',
             ),
             for (var i = 0; i < issue.outputs.length; i++)
-              _RawSplitDetailLine(
+              DetailInfoRow(
                 label: '${i + 1}-rulon',
                 value:
                     '${rawSplitDisplay(issue.outputs[i]['width_mm'] as String)} mm · '
@@ -569,43 +570,6 @@ class RawSplitIssueDetailsSheet extends StatelessWidget {
                 : 'Muammo sababi qayd etilgan.'),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _RawSplitDetailLine extends StatelessWidget {
-  const _RawSplitDetailLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 104,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-          ),
-        ],
       ),
     );
   }

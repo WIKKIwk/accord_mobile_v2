@@ -63,7 +63,7 @@ class _WarehouseSummaryDetailsSheet extends StatelessWidget {
               if (reservedOrderId.trim().isNotEmpty)
                 _WarehouseReservationOrderDetails(orderId: reservedOrderId),
               for (final detail in details)
-                _WarehouseDetailLine(
+                DetailInfoRow.plain(
                   label: detail.label,
                   value: detail.value,
                 ),
@@ -74,41 +74,6 @@ class _WarehouseSummaryDetailsSheet extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _WarehouseDetailLine extends StatelessWidget {
-  const _WarehouseDetailLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 72,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value.trim().isEmpty ? '-' : value.trim(),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
-        ],
       ),
     );
   }

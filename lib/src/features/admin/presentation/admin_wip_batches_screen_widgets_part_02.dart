@@ -94,7 +94,9 @@ class _WipBatchTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            _WipInfoLine(
+            DetailInfoRow(
+              labelWidth: 96,
+              padding: const EdgeInsets.only(top: 6),
               icon: Icons.scale_outlined,
               label: context.l10n.adminText('wip.quantity'),
               value: formatQuantityWithUnit(
@@ -103,24 +105,32 @@ class _WipBatchTile extends StatelessWidget {
                 trimTrailingZeros: true,
               ),
             ),
-            _WipInfoLine(
+            DetailInfoRow(
+              labelWidth: 96,
+              padding: const EdgeInsets.only(top: 6),
               icon: Icons.output_rounded,
               label: context.l10n.adminText('wip.source'),
               value: sourceApparatus,
             ),
-            _WipInfoLine(
+            DetailInfoRow(
+              labelWidth: 96,
+              padding: const EdgeInsets.only(top: 6),
               icon: Icons.place_outlined,
               label: context.l10n.adminText('wip.current_location'),
               value: _valueOrDash(currentPlace),
             ),
             if (finalFreeWip)
-              _WipInfoLine(
+              DetailInfoRow(
+                labelWidth: 96,
+                padding: const EdgeInsets.only(top: 6),
                 icon: Icons.inventory_2_outlined,
                 label: context.l10n.adminText('wip.product_status'),
                 value: context.l10n.adminText('wip.free'),
               )
             else ...[
-              _WipInfoLine(
+              DetailInfoRow(
+                labelWidth: 96,
+                padding: const EdgeInsets.only(top: 6),
                 icon: Icons.call_split_rounded,
                 label: context.l10n.adminText('wip.next_apparatus'),
                 value: _nextApparatusText(
@@ -129,7 +139,9 @@ class _WipBatchTile extends StatelessWidget {
                   context.l10n,
                 ),
               ),
-              _WipInfoLine(
+              DetailInfoRow(
+                labelWidth: 96,
+                padding: const EdgeInsets.only(top: 6),
                 icon: Icons.alt_route_rounded,
                 label: context.l10n.adminText('wip.next_step'),
                 value: _nextStepText(
@@ -139,7 +151,9 @@ class _WipBatchTile extends StatelessWidget {
                 ),
               ),
             ],
-            _WipInfoLine(
+            DetailInfoRow(
+              labelWidth: 96,
+              padding: const EdgeInsets.only(top: 6),
               icon: Icons.badge_outlined,
               label: context.l10n.adminText('wip.worker'),
               value: _valueOrDash(worker),
@@ -203,52 +217,6 @@ class _WipStatusPill extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
         ),
-      ),
-    );
-  }
-}
-
-class _WipInfoLine extends StatelessWidget {
-  const _WipInfoLine({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 17, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 96,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

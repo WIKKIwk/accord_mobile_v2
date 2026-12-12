@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/display/detail_info_row.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/session/state/app_session.dart';
 import '../../../production/logic/canonical_apparatus_display.dart';
@@ -205,20 +206,20 @@ class _ChatOrderFreezeRequestCardState
                     ],
                   ),
                   const SizedBox(height: 14),
-                  _InfoRow(label: 'Buyurtma', value: orderLabel),
+                  DetailInfoRow.emphasized(label: 'Buyurtma', value: orderLabel),
                   if (widget.data.orderTitle.trim().isNotEmpty)
-                    _InfoRow(
+                    DetailInfoRow.emphasized(
                       label: 'Nomi',
                       value: widget.data.orderTitle.trim(),
                     ),
-                  _InfoRow(
+                  DetailInfoRow.emphasized(
                     label: 'Bosqich',
                     value: canonicalApparatusDisplayLabel(
                       widget.data.targetApparatus,
                       _apparatusCatalog,
                     ),
                   ),
-                  _InfoRow(
+                  DetailInfoRow.emphasized(
                     label: 'Admin',
                     value: widget.data.requesterDisplayName.trim(),
                   ),
@@ -261,44 +262,6 @@ class _ChatOrderFreezeRequestCardState
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 82,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

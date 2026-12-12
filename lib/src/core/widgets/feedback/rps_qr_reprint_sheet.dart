@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../display/detail_info_row.dart';
 import '../../godex_rps_renderer.dart';
 import '../../localization/urdu_aware_text.dart';
 
@@ -279,7 +280,7 @@ class _RpsQrReprintSheetState extends State<RpsQrReprintSheet> {
                 widget.detailsContent!
               else
                 for (final detail in widget.details)
-                  _RpsQrDetailLine(label: detail.label, value: detail.value),
+                  DetailInfoRow.plain(label: detail.label, value: detail.value),
               if (widget.afterDetails != null) widget.afterDetails!,
               if (_errorText != null) ...[
                 const SizedBox(height: 12),
@@ -353,41 +354,6 @@ class RpsQrPreview extends StatelessWidget {
           dimension: 208,
           child: CustomPaint(painter: _RpsQrPainter(matrix)),
         ),
-      ),
-    );
-  }
-}
-
-class _RpsQrDetailLine extends StatelessWidget {
-  const _RpsQrDetailLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 72,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value.trim().isEmpty ? '-' : value.trim(),
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-        ],
       ),
     );
   }
