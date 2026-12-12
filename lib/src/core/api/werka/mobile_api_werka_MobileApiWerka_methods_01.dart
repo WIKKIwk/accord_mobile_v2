@@ -270,7 +270,7 @@ extension MobileApiWerkaAstPart01 on MobileApi {
     return SearchActivityStore.instance.sortByItemCode(
       items,
       itemCode: (item) => item.code,
-      fallback: _compareSupplierItems,
+      fallback: compareSupplierItemsByName,
     );
   }
 
@@ -304,7 +304,7 @@ extension MobileApiWerkaAstPart01 on MobileApi {
     return SearchActivityStore.instance.sortByItemCode(
       items,
       itemCode: (item) => item.code,
-      fallback: _compareSupplierItems,
+      fallback: compareSupplierItemsByName,
     );
   }
 
@@ -348,7 +348,7 @@ extension MobileApiWerkaAstPart01 on MobileApi {
       return SearchActivityStore.instance.sortByItemCode(
         options,
         itemCode: (item) => item.itemCode,
-        fallback: _compareCustomerItemOptions,
+        fallback: compareCustomerItemOptionsByName,
       );
     }
     return _fallbackWerkaCustomerItemOptions(query: query);

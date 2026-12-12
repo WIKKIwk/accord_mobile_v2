@@ -12,6 +12,7 @@ import '../../../core/widgets/forms/clearable_picker_field.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
+import '../../catalog/logic/item_option_order.dart';
 import '../../shared/models/app_models.dart';
 import 'dart:math';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';

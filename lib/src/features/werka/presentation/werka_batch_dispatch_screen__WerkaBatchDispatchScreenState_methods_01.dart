@@ -167,7 +167,7 @@ extension __WerkaBatchDispatchScreenStateAstPart01
               .where((item) => item.customerRef == _selectedCustomer!.ref)
               .map(_itemFromOption),
           itemCode: (item) => item.code,
-          fallback: _compareSupplierItemsByName,
+          fallback: compareSupplierItemsByName,
         );
         if (!mounted) {
           return;
@@ -211,7 +211,7 @@ extension __WerkaBatchDispatchScreenStateAstPart01
       final options = await SearchActivityStore.instance.sortByItemCode(
         _previewOptions,
         itemCode: (item) => item.itemCode,
-        fallback: _compareCustomerItemOptionsByName,
+        fallback: compareCustomerItemOptionsByName,
       );
       if (!mounted) {
         return;
