@@ -70,7 +70,7 @@ void _registerFlexoTests() {
         await tester.ensureVisible(find.text('Mapni ulash'));
         await tester.tap(find.text('Mapni ulash'));
         await tester.pumpAndSettle();
-        final draft = (args as ProductionMapTestArgs).orderContext!.templateDraft!;
+        final draft = (args as ProductionMapEditorArgs).orderContext!.templateDraft!;
         final restored = CalculateOrderTemplate.fromJson(draft.toJson());
         expect(restored.status, form);
         expect(restored.productionOptions!.printMethod, method == 'Flexo' ? 'flexo' : 'metal');
@@ -114,7 +114,7 @@ void _registerFlexoTests() {
       await tester.ensureVisible(find.text('Mapni ulash'));
       await tester.tap(find.text('Mapni ulash'));
       await tester.pumpAndSettle();
-      final context = (openedArgs as ProductionMapTestArgs).orderContext!;
+      final context = (openedArgs as ProductionMapEditorArgs).orderContext!;
       expect(context.widthMm, width);
       final template =
           CalculateOrderTemplate.fromJson(context.templateDraft!.toJson());
@@ -146,7 +146,7 @@ void _registerFlexoTests() {
       await tester.ensureVisible(find.text('Mapni ulash'));
       await tester.tap(find.text('Mapni ulash'));
       await tester.pumpAndSettle();
-      final context = (openedArgs as ProductionMapTestArgs).orderContext!;
+      final context = (openedArgs as ProductionMapEditorArgs).orderContext!;
       expect(context.widthMm, 765);
       expect(context.templateDraft!.status, regularType);
       expect(context.templateDraft!.productionOptions!.printMethod, 'metal');

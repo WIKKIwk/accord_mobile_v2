@@ -2539,7 +2539,7 @@ class _AdminProductionMapOrdersScreenState
       }
       await Navigator.of(context).pushNamed(
         AppRoutes.adminProductionMapTest,
-        arguments: ProductionMapTestArgs(
+        arguments: ProductionMapEditorArgs(
           orderContext: ProductionMapOrderContext(
             orderCode: map.code,
             orderName: map.title,

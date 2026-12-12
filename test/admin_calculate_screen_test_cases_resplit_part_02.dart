@@ -31,7 +31,7 @@ void _registeradmin_calculate_screen_testCases02() {
     await tester.tap(find.text('Mapni ulash'));
     await tester.pumpAndSettle();
 
-    expect(openedArgs, isA<ProductionMapTestArgs>());
+    expect(openedArgs, isA<ProductionMapEditorArgs>());
   });
 
   testWidgets('admin can add more than five layers and remove them', (

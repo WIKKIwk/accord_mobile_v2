@@ -293,7 +293,7 @@ void _registeradmin_production_map_test_screen_testCases11() {
       orderId: orderId,
       action: 'start',
     );
-    ProductionMapTestArgs? openedArgs;
+    ProductionMapEditorArgs? openedArgs;
 
     await _usePhoneViewport(tester);
     await tester.pumpWidget(
@@ -309,7 +309,7 @@ void _registeradmin_production_map_test_screen_testCases11() {
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateRoute: (settings) {
           if (settings.name == AppRoutes.adminProductionMapTest) {
-            openedArgs = settings.arguments as ProductionMapTestArgs?;
+            openedArgs = settings.arguments as ProductionMapEditorArgs?;
             return MaterialPageRoute<void>(
               settings: settings,
               builder: (_) => const Scaffold(body: Text('Selected editor')),

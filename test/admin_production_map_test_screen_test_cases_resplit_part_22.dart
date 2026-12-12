@@ -118,7 +118,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(),
+        home: const ProductionMapEditorScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -150,7 +150,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(),
+        home: const ProductionMapEditorScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -184,7 +184,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(),
+        home: const ProductionMapEditorScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -240,7 +240,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(),
+        home: const ProductionMapEditorScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -349,7 +349,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(
+        home: const ProductionMapEditorScreen(
           savedMap: map,
           lockedNodeIds: {'locked-apparatus'},
         ),
@@ -482,7 +482,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(
+        home: ProductionMapEditorScreen(
           savedMap: map,
           lockedNodeIds: const {'apparatus'},
           editRevision: 'opened-revision',

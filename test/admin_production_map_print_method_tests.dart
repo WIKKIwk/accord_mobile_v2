@@ -17,7 +17,7 @@ void _registerPrintMethodRoutingTests() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapTestScreen(
+          home: ProductionMapEditorScreen(
             orderContext: ProductionMapOrderContext(
               orderName: 'Routing',
               productName: 'Display only',
@@ -114,7 +114,7 @@ void _registerPrintMethodRoutingTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(templateOnly: true, savedMap: map),
+        home: ProductionMapEditorScreen(templateOnly: true, savedMap: map),
       ));
       await tester.pumpAndSettle();
       expect(find.text('Flexo lak'), findsNothing);
@@ -189,7 +189,7 @@ void _registerPrintMethodRoutingTests() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home:
-            AdminProductionMapTestScreen(savedMap: map, editRevision: 'before'),
+            ProductionMapEditorScreen(savedMap: map, editRevision: 'before'),
       ));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Element qo‘shish'));
@@ -261,7 +261,7 @@ void _registerPrintMethodRoutingTests() {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapTestScreen(
+      home: ProductionMapEditorScreen(
         templateOnly: true,
         orderContext: ProductionMapOrderContext(
           orderName: 'Rulon',

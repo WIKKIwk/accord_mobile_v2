@@ -28,7 +28,7 @@ void _registeradmin_production_map_p0_stress_testCases01() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(savedMap: saved.map),
+        home: ProductionMapEditorScreen(savedMap: saved.map),
       ),
     );
     await tester.pumpAndSettle();

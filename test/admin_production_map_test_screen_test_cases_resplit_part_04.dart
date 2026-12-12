@@ -21,7 +21,7 @@ void _registeradmin_production_map_test_screen_testCases04() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(
+        home: ProductionMapEditorScreen(
           savedMap: ProductionMapDefinition(
             id: mapId,
             title: 'Reopened chain order',
@@ -156,7 +156,7 @@ void _registeradmin_production_map_test_screen_testCases04() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(
+        home: const ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             orderName: 'Zenit order',
             productName: 'zenit frutto ninja 70gr',
@@ -191,7 +191,7 @@ void _registeradmin_production_map_test_screen_testCases04() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(
+        home: const ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             orderName: 'Zenit order',
             productName: 'zenit frutto ninja 70gr',

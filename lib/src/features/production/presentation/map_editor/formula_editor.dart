@@ -1,4 +1,4 @@
-part of 'admin_production_map_test_screen.dart';
+part of 'production_map_editor_screen.dart';
 
 const _formulaVariables = [
   _FormulaVariable(label: 'Buyurtma miqdori', token: 'order_qty'),

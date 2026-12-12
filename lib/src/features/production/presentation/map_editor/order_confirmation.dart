@@ -1,12 +1,12 @@
-part of 'admin_production_map_test_screen.dart';
+part of 'production_map_editor_screen.dart';
 
 const _maxLaminatsiyaRubberSizeMm = 1050;
 const _maxExtruderLaminatsiyaRubberSizeMm = 1300;
 const _laminatsiyaOversizeMessage =
     'Laminatsiya apparatga buyurtma kattalik qiladi, iltimos uni bo‘laklab oling';
 
-class ProductionMapTestArgs {
-  const ProductionMapTestArgs({
+class ProductionMapEditorArgs {
+  const ProductionMapEditorArgs({
     this.orderContext,
     this.savedMap,
     this.readOnly = false,

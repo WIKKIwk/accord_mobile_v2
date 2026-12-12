@@ -501,7 +501,7 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     }
     final saved = await Navigator.of(context).pushNamed(
       AppRoutes.adminProductionMapTest,
-      arguments: ProductionMapTestArgs(
+      arguments: ProductionMapEditorArgs(
         orderContext: orderContext,
         savedMap: savedMap,
         templateOnly: sourceMapId.isNotEmpty,
@@ -539,7 +539,7 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
       }
       await Navigator.of(context).pushNamed(
         AppRoutes.adminProductionMapTest,
-        arguments: ProductionMapTestArgs(
+        arguments: ProductionMapEditorArgs(
           orderContext: _buildProductionMapOrderContext(),
           savedMap: source.map.withoutAlternativeAssignments(),
           readOnly: true,

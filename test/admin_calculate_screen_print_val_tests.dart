@@ -193,8 +193,8 @@ void _registerPrintValTests() {
           scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Mapni ulash'));
       await tester.pumpAndSettle();
-      expect(openedArgs, isA<ProductionMapTestArgs>());
-      final context = (openedArgs as ProductionMapTestArgs).orderContext!;
+      expect(openedArgs, isA<ProductionMapEditorArgs>());
+      final context = (openedArgs as ProductionMapEditorArgs).orderContext!;
       expect(context.widthMm, 655);
       expect(context.printValSizeMm, byVal ? 850 : isNull);
       expect(context.templateDraft!.printValSizeMm, byVal ? 850 : isNull);

@@ -298,9 +298,9 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.adminNotifications:
       return AppRouter._buildRoute(settings, const AdminNotificationsScreen());
     case AppRoutes.adminProductionMapTest:
-      final ProductionMapTestArgs? args =
-          settings.arguments is ProductionMapTestArgs
-              ? settings.arguments as ProductionMapTestArgs
+      final ProductionMapEditorArgs? args =
+          settings.arguments is ProductionMapEditorArgs
+              ? settings.arguments as ProductionMapEditorArgs
               : null;
       final ProductionMapOrderContext? orderContext = args?.orderContext ??
           (settings.arguments is ProductionMapOrderContext
@@ -312,7 +312,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
               : null;
       return AppRouter._buildRoute(
         settings,
-        AdminProductionMapTestScreen(
+        ProductionMapEditorScreen(
           orderContext: orderContext,
           savedMap: args?.savedMap ?? savedMap?.map,
           readOnly: args?.readOnly ?? false,

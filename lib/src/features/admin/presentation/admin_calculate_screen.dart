@@ -24,7 +24,7 @@ import '../state/calculate_order_store.dart';
 import 'calculate_product_picker_loader.dart';
 import 'admin_item_create_screen.dart';
 import '../../production/logic/production_map_pechat_rules.dart';
-import 'admin_production_map_test_screen.dart';
+import '../../production/presentation/map_editor/production_map_editor_screen.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';

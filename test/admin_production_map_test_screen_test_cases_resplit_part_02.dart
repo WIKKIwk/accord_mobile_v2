@@ -18,7 +18,7 @@ void _registeradmin_production_map_test_screen_testCases02() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(templateOnly: true),
+        home: const ProductionMapEditorScreen(templateOnly: true),
       ),
     );
     await tester.pumpAndSettle();
@@ -69,7 +69,7 @@ void _registeradmin_production_map_test_screen_testCases02() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(
+        home: const ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             orderName: 'Zenit order',
             productName: 'zenit frutto ninja 70gr',
@@ -179,7 +179,7 @@ void _registeradmin_production_map_test_screen_testCases02() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(
+        home: ProductionMapEditorScreen(
           savedMap: dirtyMap,
           orderContext: ProductionMapOrderContext(
             orderName: 'Quick template',
@@ -231,7 +231,7 @@ void _registeradmin_production_map_test_screen_testCases02() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(
+        home: const ProductionMapEditorScreen(
           readOnly: true,
           savedMap: ProductionMapDefinition(
             id: 'zakaz-read-only',
@@ -308,7 +308,7 @@ void _registeradmin_production_map_test_screen_testCases02() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(),
+        home: const ProductionMapEditorScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -346,7 +346,7 @@ void _registeradmin_production_map_test_screen_testCases02() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(),
+        home: const ProductionMapEditorScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -378,7 +378,7 @@ void _registeradmin_production_map_test_screen_testCases02() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(
+        home: const ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             orderName: 'Large rubber order',
             productName: 'large rubber product',

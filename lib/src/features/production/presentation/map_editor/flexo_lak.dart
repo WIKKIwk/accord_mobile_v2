@@ -1,8 +1,8 @@
-part of 'admin_production_map_test_screen.dart';
+part of 'production_map_editor_screen.dart';
 
 const _flexoLakApparatusId = 'apparatus:default:asset-005';
 
-extension _AdminProductionMapFlexoLak on _AdminProductionMapTestScreenState {
+extension _AdminProductionMapFlexoLak on _ProductionMapEditorScreenState {
   String get _graphSignature => jsonEncode([
         nodes.map((node) => node.toJson()).toList(),
         edges.map((edge) => edge.toJson()).toList(),
@@ -171,7 +171,7 @@ extension _AdminProductionMapFlexoLak on _AdminProductionMapTestScreenState {
           apparatusId: _flexoLakApparatusId,
           flexoLak: true,
           x: source.x,
-          y: source.y + _AdminProductionMapTestScreenState._nodeStepY,
+          y: source.y + _ProductionMapEditorScreenState._nodeStepY,
         ),
       );
       nodes.insert(

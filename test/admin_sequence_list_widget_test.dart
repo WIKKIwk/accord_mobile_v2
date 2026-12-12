@@ -11,7 +11,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_test_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/map_editor/production_map_editor_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
@@ -903,7 +903,7 @@ void main() {
     await tester.tap(find.text('Mapni o‘zgartirish'));
     await tester.pumpAndSettle();
     expect(find.text('Editor test route'), findsOneWidget);
-    final args = harness.editorRoute!.arguments as ProductionMapTestArgs;
+    final args = harness.editorRoute!.arguments as ProductionMapEditorArgs;
     expect(args.savedMap!.id, 'order-a');
     expect(args.savedMap!.nodes, hasLength(3),
         reason: 'The editor must receive a full graph, never a summary shell');

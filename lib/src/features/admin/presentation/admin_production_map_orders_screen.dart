@@ -105,11 +105,11 @@ import '../../shared/presentation/widgets/order_image_viewer.dart';
 import '../../../core/scanner/raw_material_barcode.dart';
 import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
-import 'admin_production_map_test_screen.dart'
-    show ProductionMapOrderContext, ProductionMapTestArgs;
+import '../../production/presentation/map_editor/production_map_editor_screen.dart'
+    show ProductionMapOrderContext, ProductionMapEditorArgs;
 import 'widgets/admin_dock.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
-import 'widgets/order_document_number_dialog.dart';
+import '../../production/presentation/widgets/order_document_number_dialog.dart';
 import 'widgets/order_document_number_label.dart';
 import 'widgets/production_orders_tab_bar.dart';
 import 'widgets/production_sequence_row.dart';

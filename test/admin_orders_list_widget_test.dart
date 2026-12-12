@@ -14,7 +14,7 @@ import 'package:accord_mobile_v2/src/features/production/models/production_map_m
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/pending_order_widgets.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_test_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/map_editor/production_map_editor_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
@@ -1064,7 +1064,7 @@ void main() {
     expect(find.text('Buyurtmani tahrirlash'), findsOneWidget);
     await tester.tap(find.text('Mapni o‘zgartirish'));
     await tester.pumpAndSettle();
-    final args = harness.editorRoute!.arguments as ProductionMapTestArgs;
+    final args = harness.editorRoute!.arguments as ProductionMapEditorArgs;
     expect(args.savedMap!.id, 'order-a');
     expect(args.savedMap!.nodes, hasLength(3),
         reason: 'Editors may never receive a presentation-only shell');

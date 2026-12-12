@@ -2,54 +2,54 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import '../../../app/app_routes.dart';
-import '../../../core/api/mobile_api.dart';
-import '../../../core/formatters/quantity_formatters.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/session/session_read_scope.dart';
-import '../../../core/test_mode/test_mode_controller.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/navigation/app_navigation_bar.dart';
-import '../../../core/widgets/navigation/dock_gesture_overlay.dart';
-import '../../../core/widgets/navigation/dock_system_bottom_inset.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../shared/models/app_models.dart';
-import '../../werka/presentation/widgets/m3_picker_sheet.dart';
-import '../../production/logic/canonical_apparatus_groups.dart';
-import '../../production/logic/production_map_pechat_rules.dart';
-import '../../production/logic/production_map_edit_policy.dart';
-import '../../production/models/production_map_models.dart';
-import '../state/calculate_order_store.dart';
-import 'widgets/admin_create_hub_sheet.dart';
-import 'widgets/admin_dock.dart';
-import '../../../core/widgets/feedback/top_notice.dart';
+import '../../../../app/app_routes.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/formatters/quantity_formatters.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/session/session_read_scope.dart';
+import '../../../../core/test_mode/test_mode_controller.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/navigation/app_navigation_bar.dart';
+import '../../../../core/widgets/navigation/dock_gesture_overlay.dart';
+import '../../../../core/widgets/navigation/dock_system_bottom_inset.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../shared/models/app_models.dart';
+import '../../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../logic/canonical_apparatus_groups.dart';
+import '../../logic/production_map_pechat_rules.dart';
+import '../../logic/production_map_edit_policy.dart';
+import '../../models/production_map_models.dart';
+import '../../../admin/state/calculate_order_store.dart';
+import '../../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../admin/presentation/widgets/admin_dock.dart';
+import '../../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/localization/urdu_aware_text.dart';
+import '../../../../core/localization/urdu_aware_text.dart';
 
-import 'widgets/order_document_number_dialog.dart';
+import '../widgets/order_document_number_dialog.dart';
 
-part 'admin_production_map_test_formula_widgets.dart';
-part 'admin_production_map_test_helpers.dart';
-part 'admin_production_map_test_sheet_widgets.dart';
-part 'admin_production_map_test_node_edit_sheets.dart';
-part 'admin_production_map_test_node_visual.dart';
-part 'admin_production_map_test_painters.dart';
-part 'admin_production_map_test_canvas_actions.dart';
-part 'admin_production_map_test_canvas.dart';
-part 'admin_production_map_test_definition_state.dart';
-part 'admin_production_map_flexo_lak.dart';
-part 'admin_production_map_test_graph_state.dart';
-part 'admin_production_map_test_canvas__ProductionMapCanvasState_methods_01.dart';
-part 'admin_production_map_test_canvas_helpers_part_01.dart';
-part 'admin_production_map_test_graph_state__AdminProductionMapTestGraphState_methods_01.dart';
-part 'admin_production_map_test_graph_state__AdminProductionMapTestGraphState_methods_02.dart';
-part 'admin_production_map_test_graph_state__AdminProductionMapTestGraphState_methods_03.dart';
+part 'formula_editor.dart';
+part 'order_confirmation.dart';
+part 'map_sheets.dart';
+part 'node_edit_sheets.dart';
+part 'node_visual.dart';
+part 'map_painters.dart';
+part 'canvas_actions.dart';
+part 'map_canvas_state.dart';
+part 'map_definition.dart';
+part 'flexo_lak.dart';
+part 'map_graph.dart';
+part 'canvas_gestures.dart';
+part 'map_canvas.dart';
+part 'node_insertion.dart';
+part 'node_layout.dart';
+part 'rezka_edit_sheet.dart';
 
 const _productionMapDockHeight = 60.0;
 
-class AdminProductionMapTestScreen extends StatefulWidget {
-  const AdminProductionMapTestScreen({
+class ProductionMapEditorScreen extends StatefulWidget {
+  const ProductionMapEditorScreen({
     super.key,
     this.orderContext,
     this.savedMap,
@@ -67,12 +67,12 @@ class AdminProductionMapTestScreen extends StatefulWidget {
   final String? editRevision;
 
   @override
-  State<AdminProductionMapTestScreen> createState() =>
-      _AdminProductionMapTestScreenState();
+  State<ProductionMapEditorScreen> createState() =>
+      _ProductionMapEditorScreenState();
 }
 
-class _AdminProductionMapTestScreenState
-    extends State<AdminProductionMapTestScreen> {
+class _ProductionMapEditorScreenState
+    extends State<ProductionMapEditorScreen> {
   static const _nodeGap = 18.0;
   static const _nodeStepX = 280.0;
   static const _nodeStepY = 132.0;

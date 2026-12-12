@@ -91,7 +91,7 @@ void _registerRezkaFrameOnlyTests() {
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(savedMap: map),
+        home: ProductionMapEditorScreen(savedMap: map),
       ));
       await tester.pumpAndSettle();
       if (scenario == 'save-guard') {

@@ -57,11 +57,11 @@ void _registerLinkedTemplateRegressionTests() {
               customerRef: '')
           .copyWith(id: 'existing-b', code: 'Q-B'));
       await CalculateOrderTemplateStore.instance.load(force: true);
-      ProductionMapTestArgs? args;
+      ProductionMapEditorArgs? args;
       await _pumpCalculateScreen(tester,
           template: a,
           onProductionMapArguments: (value) =>
-              args = value as ProductionMapTestArgs);
+              args = value as ProductionMapEditorArgs);
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Product A').first);
@@ -178,10 +178,10 @@ void _registerLinkedTemplateRegressionTests() {
         sourceMapId: sourceId,
         product: 'Product A',
         customerRef: '');
-    ProductionMapTestArgs? args;
+    ProductionMapEditorArgs? args;
     await _pumpCalculateScreen(tester, template: original,
         onProductionMapArguments: (value) {
-      args = value as ProductionMapTestArgs;
+      args = value as ProductionMapEditorArgs;
     });
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();

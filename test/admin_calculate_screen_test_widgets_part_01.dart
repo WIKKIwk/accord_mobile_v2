@@ -29,7 +29,7 @@ Future<void> _pumpCalculateScreen(
       onGenerateRoute: (settings) {
         if (settings.name == AppRoutes.adminProductionMapTest &&
             (settings.arguments is ProductionMapOrderContext ||
-                settings.arguments is ProductionMapTestArgs)) {
+                settings.arguments is ProductionMapEditorArgs)) {
           onProductionMapArguments?.call(settings.arguments);
           return MaterialPageRoute<void>(
             builder: (_) => const Scaffold(body: Text('MAP OPENED')),

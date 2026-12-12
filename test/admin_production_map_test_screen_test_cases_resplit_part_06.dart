@@ -18,7 +18,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(
+        home: ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             templateId: 'ORDER-1',
             orderName: 'Zenit order',
@@ -135,7 +135,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(
+        home: const ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             templateId: 'ORDER-NEW',
             orderName: 'New zakaz',
@@ -209,7 +209,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(
+        home: ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             templateId: template.id,
             templateDraft: template,

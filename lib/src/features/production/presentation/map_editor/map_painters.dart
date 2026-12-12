@@ -1,4 +1,4 @@
-part of 'admin_production_map_test_screen.dart';
+part of 'production_map_editor_screen.dart';
 
 class _GridPaperPainter extends CustomPainter {
   const _GridPaperPainter({required this.scheme});

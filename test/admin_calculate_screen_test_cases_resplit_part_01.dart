@@ -434,12 +434,12 @@ void _registeradmin_calculate_screen_testCases01() {
       ],
     );
     await MobileApi.instance.adminSaveProductionMap(source);
-    ProductionMapTestArgs? openedArgs;
+    ProductionMapEditorArgs? openedArgs;
     await _pumpCalculateScreen(
       tester,
       template: _template(itemCode: 'ITEM-1', sourceMapId: sourceMapId),
       onProductionMapArguments: (arguments) {
-        if (arguments is ProductionMapTestArgs) {
+        if (arguments is ProductionMapEditorArgs) {
           openedArgs = arguments;
         }
       },
@@ -477,12 +477,12 @@ void _registeradmin_calculate_screen_testCases01() {
     await MobileApi.instance.adminSaveProductionMap(
       _map(id: sourceMapId, code: '', orderNumber: ''),
     );
-    ProductionMapTestArgs? openedArgs;
+    ProductionMapEditorArgs? openedArgs;
     await _pumpCalculateScreen(
       tester,
       template: _template(itemCode: 'ITEM-1', sourceMapId: sourceMapId),
       onProductionMapArguments: (arguments) {
-        if (arguments is ProductionMapTestArgs) {
+        if (arguments is ProductionMapEditorArgs) {
           openedArgs = arguments;
         }
       },

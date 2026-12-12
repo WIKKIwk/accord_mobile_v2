@@ -18,7 +18,7 @@ void _registeradmin_production_map_test_screen_testCases03() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapTestScreen(
+          home: ProductionMapEditorScreen(
             orderContext: ProductionMapOrderContext(
               orderName: 'Large kadr order',
               productName: 'large kadr product',
@@ -113,7 +113,7 @@ void _registeradmin_production_map_test_screen_testCases03() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapTestScreen(
+          home: const ProductionMapEditorScreen(
             orderContext: ProductionMapOrderContext(
               orderName: 'Existing split order',
               productName: 'existing split product',
@@ -192,7 +192,7 @@ void _registeradmin_production_map_test_screen_testCases03() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapTestScreen(
+          home: const ProductionMapEditorScreen(
             orderContext: ProductionMapOrderContext(
               orderName: 'Existing split order',
               productName: 'existing split product',
@@ -263,7 +263,7 @@ void _registeradmin_production_map_test_screen_testCases03() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapTestScreen(
+          home: const ProductionMapEditorScreen(
             orderContext: ProductionMapOrderContext(
               orderCode: '4444',
               orderName: 'Edited split order',
@@ -365,7 +365,7 @@ void _registeradmin_production_map_test_screen_testCases03() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapTestScreen(
+        home: ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             orderName: 'Flex order',
             productName: 'vitagum flex paket',
@@ -419,7 +419,7 @@ void _registeradmin_production_map_test_screen_testCases03() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapTestScreen(
+          home: const ProductionMapEditorScreen(
             orderContext: ProductionMapOrderContext(
               orderName: 'Zenit order',
               productName: 'zenit frutto ninja 70gr',
@@ -478,7 +478,7 @@ void _registeradmin_production_map_test_screen_testCases03() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapTestScreen(
+        home: const ProductionMapEditorScreen(
           orderContext: ProductionMapOrderContext(
             orderName: 'Parallel skip order',
             productName: 'parallel skip product',

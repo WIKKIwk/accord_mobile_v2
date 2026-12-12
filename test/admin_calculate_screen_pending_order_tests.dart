@@ -25,7 +25,7 @@ void _registerPendingOrderTests() {
     await tester.ensureVisible(find.text('Mapni ulash'));
     await tester.tap(find.text('Mapni ulash'));
     await tester.pumpAndSettle();
-    final draft = (args as ProductionMapTestArgs).orderContext!.templateDraft!;
+    final draft = (args as ProductionMapEditorArgs).orderContext!.templateDraft!;
     expect(draft.status, 'paket');
     expect(draft.edgeAllowanceMm, 40);
     expect(draft.productionOptions!.toJson(),
@@ -99,8 +99,8 @@ void _registerPendingOrderTests() {
       await tester.tap(find.text('Mapni ulash'));
       await tester.pumpAndSettle();
       expect(find.text('MAP OPENED'), findsOneWidget);
-      final context = arguments is ProductionMapTestArgs
-          ? (arguments as ProductionMapTestArgs).orderContext!
+      final context = arguments is ProductionMapEditorArgs
+          ? (arguments as ProductionMapEditorArgs).orderContext!
           : arguments as ProductionMapOrderContext;
       expect(context.pendingOrderId, 'zakaz-9011');
       expect(context.templateDraft!.orderNumber, '9011');

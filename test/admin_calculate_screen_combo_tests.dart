@@ -243,11 +243,11 @@ void _registerComboTests() {
       'combo prompt opens once and KG recalculation retains name and revision',
       (tester) async {
     await TestModeController.instance.setEnabled(true);
-    ProductionMapTestArgs? mapArgs;
+    ProductionMapEditorArgs? mapArgs;
     await _pumpCalculateScreen(tester,
         template: _mixedTemplate(),
         onProductionMapArguments: (value) =>
-            mapArgs = value as ProductionMapTestArgs);
+            mapArgs = value as ProductionMapEditorArgs);
     tester.view.physicalSize = const Size(430, 5000);
     await tester.pumpAndSettle();
     final kg = find.widgetWithText(TextFormField, 'Umumiy KG');

@@ -1,7 +1,7 @@
-part of 'admin_production_map_test_screen.dart';
+part of 'production_map_editor_screen.dart';
 
-extension _AdminProductionMapTestDefinitionState
-    on _AdminProductionMapTestScreenState {
+extension _MapDefinitionActions
+    on _ProductionMapEditorScreenState {
   void _syncNextNodeIndexFromExistingNodes() {
     var maxIndex = 0;
     for (final node in nodes) {

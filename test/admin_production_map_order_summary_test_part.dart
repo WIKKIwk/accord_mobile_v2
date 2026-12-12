@@ -567,7 +567,7 @@ void _registerOrderSummaryTests() {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapTestScreen(savedMap: map),
+          home: ProductionMapEditorScreen(savedMap: map),
         ));
         await tester.pumpAndSettle();
         await _tapMapTool(tester, 'Rezka');
