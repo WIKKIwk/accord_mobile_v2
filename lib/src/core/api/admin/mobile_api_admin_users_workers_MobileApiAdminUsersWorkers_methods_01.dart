@@ -6,37 +6,20 @@ extension MobileApiAdminUsersWorkersAstPart01 on MobileApi {
     if (await TestModeController.instance.isEnabled()) {
       return TestModeDemoData.roles;
     }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/roles'),
-        headers: _headers(requireToken()),
-      ),
+    return _getJsonList(
+      'admin/roles',
+      decode: AdminRoleDefinition.fromJson,
+      failure: 'Admin roles failed',
     );
-    if (response.statusCode != 200) {
-      throw Exception('Admin roles failed');
-    }
-    final json = await decodeJsonListPayload(response.body);
-    return json
-        .map(
-          (item) => AdminRoleDefinition.fromJson(item as Map<String, dynamic>),
-        )
-        .toList();
   }
 
   Future<AdminRoleDefinition> adminUpsertRole(AdminRoleDefinition role) async {
-    final response = await _sendAuthorized(
-      () => _put(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/roles'),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode(role.toJson()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin role save failed');
-    }
-    return AdminRoleDefinition.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.put,
+      'admin/roles',
+      body: role.toJson(),
+      decode: AdminRoleDefinition.fromJson,
+      onError: (_) => Exception('Admin role save failed'),
     );
   }
 

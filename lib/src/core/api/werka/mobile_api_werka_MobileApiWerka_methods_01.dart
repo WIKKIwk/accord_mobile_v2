@@ -83,19 +83,11 @@ extension MobileApiWerkaAstPart01 on MobileApi {
   }
 
   Future<List<DispatchRecord>> werkaPending() async {
-    final http.Response response = await _sendAuthorized(
-      () => _get(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/werka/pending'),
-        headers: _headers(requireToken()),
-      ),
+    return _getJsonList(
+      'werka/pending',
+      decode: DispatchRecord.fromJson,
+      failure: 'Werka pending failed',
     );
-    if (response.statusCode != 200) {
-      throw Exception('Werka pending failed');
-    }
-    final json = await decodeJsonListPayload(response.body);
-    return json
-        .map((item) => DispatchRecord.fromJson(item as Map<String, dynamic>))
-        .toList();
   }
 
   Future<List<SupplierDirectoryEntry>> werkaSuppliers({

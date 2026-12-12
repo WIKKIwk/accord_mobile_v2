@@ -8,51 +8,30 @@ extension MobileApiAdminSettingsMonitor on MobileApi {
     if (await TestModeController.instance.isEnabled()) {
       return TestModeDemoData.adminSettings;
     }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/settings'),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin settings failed');
-    }
-    return AdminSettings.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.get,
+      'admin/settings',
+      decode: AdminSettings.fromJson,
+      onError: (_) => Exception('Admin settings failed'),
     );
   }
 
   Future<AdminSettings> updateAdminSettings(AdminSettings settings) async {
-    final response = await _sendAuthorized(
-      () => _put(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/settings'),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode(settings.toJson()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin settings update failed');
-    }
-    return AdminSettings.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.put,
+      'admin/settings',
+      body: settings.toJson(),
+      decode: AdminSettings.fromJson,
+      onError: (_) => Exception('Admin settings update failed'),
     );
   }
 
   Future<List<DispatchRecord>> adminActivity() async {
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/activity'),
-        headers: _headers(requireToken()),
-      ),
+    return _getJsonList(
+      'admin/activity',
+      decode: DispatchRecord.fromJson,
+      failure: 'Admin activity failed',
     );
-    if (response.statusCode != 200) {
-      throw Exception('Admin activity failed');
-    }
-    final json = await decodeJsonListPayload(response.body);
-    return json
-        .map((item) => DispatchRecord.fromJson(item as Map<String, dynamic>))
-        .toList();
   }
 
   Future<AdminServerMonitorReport> adminServerMonitor() async {

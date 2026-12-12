@@ -62,6 +62,7 @@ import 'admin/apparatus_transfer_command_store.dart';
 import '../cache/order_image_cache.dart';
 
 part 'mobile_api_private_live.dart';
+part 'mobile_api_json.dart';
 part 'admin/mobile_api_admin.dart';
 part 'admin/mobile_api_admin_combos.dart';
 part 'admin/mobile_api_material_link.dart';

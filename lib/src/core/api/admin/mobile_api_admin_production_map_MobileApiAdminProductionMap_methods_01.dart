@@ -39,19 +39,11 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
   }
 
   Future<List<AdminCapability>> adminCapabilities() async {
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/capabilities'),
-        headers: _headers(requireToken()),
-      ),
+    return _getJsonList(
+      'admin/capabilities',
+      decode: AdminCapability.fromJson,
+      failure: 'Admin capabilities failed',
     );
-    if (response.statusCode != 200) {
-      throw Exception('Admin capabilities failed');
-    }
-    final json = await decodeJsonListPayload(response.body);
-    return json
-        .map((item) => AdminCapability.fromJson(item as Map<String, dynamic>))
-        .toList();
   }
 
   Future<List<ProductionMapSaved>> adminProductionMaps() async {

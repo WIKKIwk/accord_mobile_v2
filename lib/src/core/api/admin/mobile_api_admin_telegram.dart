@@ -29,17 +29,11 @@ extension MobileApiAdminTelegram on MobileApi {
     if (await TestModeController.instance.isEnabled()) {
       return TestModeDemoData.telegramAdminOverview;
     }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/telegram/settings'),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Telegram settings failed');
-    }
-    return TelegramAdminOverview.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.get,
+      'admin/telegram/settings',
+      decode: TelegramAdminOverview.fromJson,
+      onError: (_) => Exception('Telegram settings failed'),
     );
   }
 

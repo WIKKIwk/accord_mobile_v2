@@ -69,21 +69,13 @@ extension MobileApiAdminSuppliersCustomersAstPart02 on MobileApi {
     required String ref,
     required bool blocked,
   }) async {
-    final response = await _sendAuthorized(
-      () => _put(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/suppliers/status',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({'blocked': blocked}),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin supplier status failed');
-    }
-    return AdminSupplierDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.put,
+      'admin/suppliers/status',
+      query: {'ref': ref},
+      body: {'blocked': blocked},
+      decode: AdminSupplierDetail.fromJson,
+      onError: (_) => Exception('Admin supplier status failed'),
     );
   }
 
@@ -91,38 +83,23 @@ extension MobileApiAdminSuppliersCustomersAstPart02 on MobileApi {
     required String ref,
     required String phone,
   }) async {
-    final response = await _sendAuthorized(
-      () => _put(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/suppliers/phone',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({'phone': phone}),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin supplier phone update failed');
-    }
-    return AdminSupplierDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.put,
+      'admin/suppliers/phone',
+      query: {'ref': ref},
+      body: {'phone': phone},
+      decode: AdminSupplierDetail.fromJson,
+      onError: (_) => Exception('Admin supplier phone update failed'),
     );
   }
 
   Future<AdminSupplierDetail> adminRegenerateSupplierCode(String ref) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/suppliers/code/regenerate',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin supplier code regenerate failed');
-    }
-    return AdminSupplierDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.post,
+      'admin/suppliers/code/regenerate',
+      query: {'ref': ref},
+      decode: AdminSupplierDetail.fromJson,
+      onError: (_) => Exception('Admin supplier code regenerate failed'),
     );
   }
 
@@ -130,21 +107,13 @@ extension MobileApiAdminSuppliersCustomersAstPart02 on MobileApi {
     required String ref,
     required List<String> itemCodes,
   }) async {
-    final response = await _sendAuthorized(
-      () => _put(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/suppliers/items',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({'item_codes': itemCodes}),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin supplier item update failed');
-    }
-    return AdminSupplierDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.put,
+      'admin/suppliers/items',
+      query: {'ref': ref},
+      body: {'item_codes': itemCodes},
+      decode: AdminSupplierDetail.fromJson,
+      onError: (_) => Exception('Admin supplier item update failed'),
     );
   }
 
@@ -170,21 +139,13 @@ extension MobileApiAdminSuppliersCustomersAstPart02 on MobileApi {
     required String ref,
     required String itemCode,
   }) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/suppliers/items/add',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({'item_code': itemCode}),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin assign supplier item failed');
-    }
-    return AdminSupplierDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.post,
+      'admin/suppliers/items/add',
+      query: {'ref': ref},
+      body: {'item_code': itemCode},
+      decode: AdminSupplierDetail.fromJson,
+      onError: (_) => Exception('Admin assign supplier item failed'),
     );
   }
 
@@ -223,19 +184,12 @@ extension MobileApiAdminSuppliersCustomersAstPart02 on MobileApi {
   }
 
   Future<AdminSupplierDetail> adminRestoreSupplier(String ref) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/suppliers/restore',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin supplier restore failed');
-    }
-    return AdminSupplierDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.post,
+      'admin/suppliers/restore',
+      query: {'ref': ref},
+      decode: AdminSupplierDetail.fromJson,
+      onError: (_) => Exception('Admin supplier restore failed'),
     );
   }
 }

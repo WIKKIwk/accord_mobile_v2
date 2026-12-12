@@ -314,23 +314,16 @@ extension MobileApiAdminItemsAstPart04 on MobileApi {
     required List<String> itemCodes,
     required String itemGroup,
   }) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/items/bulk-move-group'),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({'item_codes': itemCodes, 'item_group': itemGroup}),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw _adminItemMutationException(
+    return _requestJsonObject(
+      _JsonMethod.post,
+      'admin/items/bulk-move-group',
+      body: {'item_codes': itemCodes, 'item_group': itemGroup},
+      decode: AdminItemGroupBulkMoveResult.fromJson,
+      onError: (response) => _adminItemMutationException(
         response,
         fallbackCode: 'item_group_bulk_move_failed',
         fallbackMessage: 'Mahsulotlar groupga ko‘chirilmadi',
-      );
-    }
-    return AdminItemGroupBulkMoveResult.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+      ),
     );
   }
 

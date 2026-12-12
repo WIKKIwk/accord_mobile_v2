@@ -22,22 +22,11 @@ extension MobileApiAdminItemGroups on MobileApi {
     if (await TestModeController.instance.isEnabled()) {
       return TestModeDemoData.itemGroupTree;
     }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/item-groups/tree'),
-        headers: _headers(requireToken()),
-      ),
+    return _getJsonList(
+      'admin/item-groups/tree',
+      decode: ItemGroupTreeEntry.fromJson,
+      failure: 'Admin item group tree failed',
     );
-    if (response.statusCode != 200) {
-      throw Exception('Admin item group tree failed');
-    }
-    final json = await decodeJsonListPayload(response.body);
-    return json
-        .map(
-          (item) =>
-              ItemGroupTreeEntry.fromJson(item as Map<String, dynamic>),
-        )
-        .toList();
   }
 
   Future<AdminItemGroup> adminCreateItemGroup({
@@ -65,23 +54,16 @@ extension MobileApiAdminItemGroups on MobileApi {
     required String name,
     required String parent,
   }) async {
-    final response = await _sendAuthorized(
-      () => _put(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/item-groups'),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({'name': name, 'parent': parent}),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw _adminItemMutationException(
+    return _requestJsonObject(
+      _JsonMethod.put,
+      'admin/item-groups',
+      body: {'name': name, 'parent': parent},
+      decode: AdminItemGroup.fromJson,
+      onError: (response) => _adminItemMutationException(
         response,
         fallbackCode: 'item_group_parent_move_failed',
         fallbackMessage: 'Item group parenti o‘zgartirilmadi',
-      );
-    }
-    return AdminItemGroup.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+      ),
     );
   }
 }

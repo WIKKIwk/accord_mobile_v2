@@ -57,17 +57,11 @@ extension MobileApiAdminSuppliersCustomersAstPart01 on MobileApi {
     if (await TestModeController.instance.isEnabled()) {
       return TestModeDemoData.supplierSummary;
     }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/suppliers/summary'),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin supplier summary failed');
-    }
-    return AdminSupplierSummary.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.get,
+      'admin/suppliers/summary',
+      decode: AdminSupplierSummary.fromJson,
+      onError: (_) => Exception('Admin supplier summary failed'),
     );
   }
 
@@ -94,19 +88,12 @@ extension MobileApiAdminSuppliersCustomersAstPart01 on MobileApi {
     if (await TestModeController.instance.isEnabled()) {
       return TestModeDemoData.supplierDetail(ref);
     }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/suppliers/detail',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin supplier detail failed');
-    }
-    return AdminSupplierDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.get,
+      'admin/suppliers/detail',
+      query: {'ref': ref},
+      decode: AdminSupplierDetail.fromJson,
+      onError: (_) => Exception('Admin supplier detail failed'),
     );
   }
 
@@ -114,19 +101,12 @@ extension MobileApiAdminSuppliersCustomersAstPart01 on MobileApi {
     if (await TestModeController.instance.isEnabled()) {
       return TestModeDemoData.customerDetail(ref);
     }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/customers/detail',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin customer detail failed');
-    }
-    return AdminCustomerDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.get,
+      'admin/customers/detail',
+      query: {'ref': ref},
+      decode: AdminCustomerDetail.fromJson,
+      onError: (_) => Exception('Admin customer detail failed'),
     );
   }
 
@@ -320,38 +300,23 @@ extension MobileApiAdminSuppliersCustomersAstPart01 on MobileApi {
     required String ref,
     required String phone,
   }) async {
-    final response = await _sendAuthorized(
-      () => _put(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/customers/phone',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({'phone': phone}),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin customer phone update failed');
-    }
-    return AdminCustomerDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.put,
+      'admin/customers/phone',
+      query: {'ref': ref},
+      body: {'phone': phone},
+      decode: AdminCustomerDetail.fromJson,
+      onError: (_) => Exception('Admin customer phone update failed'),
     );
   }
 
   Future<AdminCustomerDetail> adminRegenerateCustomerCode(String ref) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/customers/code/regenerate',
-        ).replace(queryParameters: {'ref': ref}),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw Exception('Admin customer code regenerate failed');
-    }
-    return AdminCustomerDetail.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.post,
+      'admin/customers/code/regenerate',
+      query: {'ref': ref},
+      decode: AdminCustomerDetail.fromJson,
+      onError: (_) => Exception('Admin customer code regenerate failed'),
     );
   }
 
