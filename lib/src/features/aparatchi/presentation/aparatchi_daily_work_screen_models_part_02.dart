@@ -152,7 +152,10 @@ class _AparatchiDailyWorkScreenState extends State<AparatchiDailyWorkScreen> {
         reprintButtonKey: ValueKey('daily-work-wip-reprint-${batch.batchId}'),
         editButtonKey: ValueKey('daily-work-wip-sheet-edit-${batch.batchId}'),
         details: _dailyWorkSheetDetails(context, batch),
-        onReprint: () => _reprintWip(batch),
+        onReprint: () async => reprintWipQr(
+          batch: batch,
+          printer: await pickProgressPrinter(context),
+        ),
         onEdit: _canCorrectWip(batch) && !_isCorrecting(batch)
             ? () async {
                 Navigator.of(sheetContext).pop();
@@ -349,42 +352,6 @@ class _AparatchiDailyWorkScreenState extends State<AparatchiDailyWorkScreen> {
     }
   }
 
-  Future<String?> _reprintWip(AdminProgressBatch batch) async {
-    final printer = await pickProgressPrinter(context);
-    if (printer == null) {
-      throw StateError('Printer tanlanmadi yoki printer ulanmagan');
-    }
-    final prepared = await MobileApi.instance.adminProgressQrReprint(
-      qrPayload: batch.qrPayload,
-      progressBatchId: batch.batchId,
-      driverUrl: printer.driverUrl,
-      printer: printer.printer,
-      printMode: printer.printMode,
-      printTransport: printer.transport,
-    );
-    if (!prepared.ok) {
-      final status = prepared.printStatus.trim();
-      throw StateError(
-        status.isEmpty ? 'Server WIP QR kodini chop etmadi' : status,
-      );
-    }
-    if (printer.transport.isLocal) {
-      final printJob = prepared.printJob;
-      if (printJob == null) {
-        throw StateError('WIP QR uchun local print ma’lumoti kelmadi');
-      }
-      final result = await PrintService.printRps(
-        printJob,
-        printerProfile: printer.offlinePrinter,
-        bluetoothPrinter: printer.bluetoothPrinter,
-        transport: printer.transport,
-      );
-      if (!result.ok) {
-        throw StateError('Printer WIP QR kodini chop etmadi');
-      }
-    }
-    return null;
-  }
 
   @override
   Widget build(BuildContext context) {

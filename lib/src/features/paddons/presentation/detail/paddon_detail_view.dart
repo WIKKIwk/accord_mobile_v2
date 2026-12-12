@@ -194,7 +194,10 @@ extension _PaddonDetailView
         viewer: AppSession.instance.profile,
         previewKey: ValueKey('paddon-wip-preview-${batch.batchId}'),
         reprintButtonKey: ValueKey('paddon-wip-reprint-${batch.batchId}'),
-        onReprint: () => _reprintPaddonWip(batch),
+        onReprint: () async => reprintWipQr(
+          batch: batch,
+          printer: await pickProgressPrinter(context),
+        ),
         errorMessage: (error) => error is MobileApiException
             ? context.l10n.productionErrorMessage(
                 error.code,
@@ -206,42 +209,6 @@ extension _PaddonDetailView
     );
   }
 
-  Future<String?> _reprintPaddonWip(AdminProgressBatch batch) async {
-    final printer = await pickProgressPrinter(context);
-    if (printer == null) {
-      throw StateError('Printer tanlanmadi yoki printer ulanmagan');
-    }
-    final prepared = await MobileApi.instance.adminProgressQrReprint(
-      qrPayload: batch.qrPayload,
-      progressBatchId: batch.batchId,
-      driverUrl: printer.driverUrl,
-      printer: printer.printer,
-      printMode: printer.printMode,
-      printTransport: printer.transport,
-    );
-    if (!prepared.ok) {
-      final status = prepared.printStatus.trim();
-      throw StateError(
-        status.isEmpty ? 'Server WIP QR kodini chop etmadi' : status,
-      );
-    }
-    if (printer.transport.isLocal) {
-      final printJob = prepared.printJob;
-      if (printJob == null) {
-        throw StateError('WIP QR uchun local print ma’lumoti kelmadi');
-      }
-      final result = await PrintService.printRps(
-        printJob,
-        printerProfile: printer.offlinePrinter,
-        bluetoothPrinter: printer.bluetoothPrinter,
-        transport: printer.transport,
-      );
-      if (!result.ok) {
-        throw StateError('Printer WIP QR kodini chop etmadi');
-      }
-    }
-    return null;
-  }
 
   void _clearMessages() {
     if (!mounted) {
