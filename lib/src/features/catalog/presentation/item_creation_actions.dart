@@ -158,7 +158,7 @@ extension _ItemCreationActions on _ItemCatalogScreenState {
       selectedCustomer = null;
       ItemCatalogList.clearMemoryCache();
       if (!widget.returnOnCreate) {
-        await _itemsListTabKey.currentState?._loadFirstPage(forceRefresh: true);
+        await _itemsListTabKey.currentState?.refresh();
       }
       if (!mounted) {
         return item;
@@ -357,7 +357,7 @@ extension _ItemCreationActions on _ItemCatalogScreenState {
             return Dialog(
               backgroundColor: Colors.transparent,
               insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _ItemCreateDialogCard(
+              child: ItemCreationForm(
                 code: code,
                 name: name,
                 itemGroup: itemGroup,

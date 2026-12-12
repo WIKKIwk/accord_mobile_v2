@@ -3,33 +3,42 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/forms/forms.dart';
 import '../../../core/widgets/navigation/app_navigation_bar.dart';
-import '../../../core/widgets/lists/m3_segmented_list.dart';
-import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../logic/item_groups.dart';
 import '../models/item_group_tree_entry.dart';
 import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
-import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import '../../shared/presentation/widgets/order_image_thumb.dart';
-import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import '../../directory/presentation/create/user_create_screen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-part 'item_creation_actions.dart';
-part 'item_creation_form.dart';
-part 'item_catalog_list.dart';
-part 'item_catalog_helpers.dart';
+import 'widgets/item_catalog_list.dart';
+import 'widgets/item_creation_form.dart';
 
-const double _itemCreateCardRadius = 18;
-const double _itemCreateFieldRadius = 18;
+part 'item_creation_actions.dart';
+
+class ItemCatalogScreen extends StatefulWidget {
+  const ItemCatalogScreen({
+    super.key,
+    this.initialTabIndex = 0,
+    this.initialItemGroup = '',
+    this.openCreateDialog = false,
+    this.returnOnCreate = false,
+  });
+
+  final int initialTabIndex;
+  final String initialItemGroup;
+  final bool openCreateDialog;
+  final bool returnOnCreate;
+
+  @override
+  State<ItemCatalogScreen> createState() => _ItemCatalogScreenState();
+}
 
 class _ItemCatalogScreenState extends State<ItemCatalogScreen> {
   void _applyStateChange(void Function() update) => setState(update);
@@ -40,8 +49,8 @@ class _ItemCatalogScreenState extends State<ItemCatalogScreen> {
   final TextEditingController uom = TextEditingController();
   final TextEditingController _itemsSearchController = TextEditingController();
   final FocusNode _itemsSearchFocusNode = FocusNode();
-  final GlobalKey<_ItemCatalogListState> _itemsListTabKey =
-      GlobalKey<_ItemCatalogListState>();
+  final GlobalKey<ItemCatalogListState> _itemsListTabKey =
+      GlobalKey<ItemCatalogListState>();
   late final Future<List<String>> itemGroupsFuture;
   late final Future<List<String>> itemUomsFuture;
   List<ItemGroupTreeEntry> _itemGroupTree = const [];

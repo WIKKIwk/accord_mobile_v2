@@ -11,6 +11,7 @@ import 'package:accord_mobile_v2/src/features/catalog/logic/item_groups.dart';
 import 'package:accord_mobile_v2/src/features/catalog/models/item_group_tree_entry.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/calculator/order_calculator_screen.dart';
 import 'package:accord_mobile_v2/src/features/catalog/presentation/item_catalog_screen.dart';
+import 'package:accord_mobile_v2/src/features/catalog/presentation/widgets/item_catalog_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
