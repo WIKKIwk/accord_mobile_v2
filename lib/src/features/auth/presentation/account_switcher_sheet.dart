@@ -1,5 +1,6 @@
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/accounts/saved_account_store.dart';
+import '../../../core/widgets/display/initial_avatar.dart';
 import '../../../core/widgets/feedback/spring_pressable.dart';
 import '../../../core/widgets/feedback/spring_bottom_sheet.dart';
 import '../../../core/widgets/forms/pin_pad.dart';
@@ -337,24 +338,7 @@ class _SavedAccountTile extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 45),
             child: Row(
               children: [
-                SizedBox.square(
-                  dimension: 30,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Text(
-                        initial,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                InitialAvatar(initial: initial),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

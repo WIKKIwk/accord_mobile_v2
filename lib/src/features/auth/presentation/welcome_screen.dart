@@ -6,6 +6,7 @@ import '../../../core/localization/locale_controller.dart';
 import '../../../core/test_mode/test_mode_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../../core/widgets/display/initial_avatar.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/feedback/spring_bottom_sheet.dart';
 import '../../../core/widgets/feedback/spring_pressable.dart';
