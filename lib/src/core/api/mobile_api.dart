@@ -12,6 +12,7 @@ import '../../features/production/logic/production_map_chain.dart';
 import '../../features/production/logic/production_map_pechat_rules.dart';
 import '../../features/shared/models/app_models.dart';
 import '../../features/shared/models/inventory_movement_models.dart';
+import '../../features/catalog/logic/item_groups.dart';
 import '../../features/catalog/models/item_group_tree_entry.dart';
 import '../../features/production/models/production_map_models.dart';
 import '../../features/admin/telegram/models/telegram_models.dart';

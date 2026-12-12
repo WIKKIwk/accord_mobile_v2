@@ -1,3 +1,4 @@
+import 'package:accord_mobile_v2/src/features/catalog/logic/item_groups.dart';
 import 'package:accord_mobile_v2/src/features/catalog/models/item_group_tree_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
