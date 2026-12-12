@@ -138,33 +138,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   }
 }
 
-class _QuietPanel extends StatelessWidget {
-  const _QuietPanel({
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-    this.color,
-  });
-
-  final Widget child;
-  final EdgeInsets padding;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
-    return Card.filled(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      color: color ??
-          (isDark ? const Color(0xFF25242B) : scheme.surfaceContainerLow),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(padding: padding, child: child),
-    );
-  }
-}
-
 class _CustomerStatusPanel extends StatelessWidget {
   const _CustomerStatusPanel({
     required this.summary,
@@ -178,7 +151,7 @@ class _CustomerStatusPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return _QuietPanel(
+    return ContentPanel(
       padding: EdgeInsets.zero,
       child: Column(
         children: [
@@ -348,7 +321,7 @@ class _CustomerShipmentsPanel extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final bool isDark = theme.brightness == Brightness.dark;
-    return _QuietPanel(
+    return ContentPanel(
       padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
       color: isDark ? null : scheme.surfaceContainerLow,
       child: Column(

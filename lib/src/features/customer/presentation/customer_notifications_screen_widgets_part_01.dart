@@ -254,7 +254,7 @@ class _CustomerNotificationsScreenState
               physics: const TopRefreshScrollPhysics(),
               padding: EdgeInsets.fromLTRB(0, 8, 0, bottomPadding),
               children: [
-                _NotificationPanel(child: Text(context.l10n.noRecordsYet)),
+                ContentPanel(child: Text(context.l10n.noRecordsYet)),
               ],
             ),
           );
@@ -314,29 +314,6 @@ class _CustomerNotificationsScreenState
   }
 }
 
-class _NotificationPanel extends StatelessWidget {
-  const _NotificationPanel({
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-  });
-
-  final Widget child;
-  final EdgeInsets padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return Card.filled(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      color: isDark ? const Color(0xFF25242B) : scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(padding: padding, child: child),
-    );
-  }
-}
-
 class _NotificationSection extends StatelessWidget {
   const _NotificationSection({
     required this.items,
@@ -354,7 +331,7 @@ class _NotificationSection extends StatelessWidget {
     final scheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
 
-    return _NotificationPanel(
+    return ContentPanel(
       padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

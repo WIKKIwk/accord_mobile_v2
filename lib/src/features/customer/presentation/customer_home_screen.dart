@@ -10,6 +10,7 @@ import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../shared/models/app_models.dart';
 import '../state/customer_store.dart';
+import 'widgets/content_panel.dart';
 import 'widgets/customer_dock.dart';
 import 'widgets/customer_navigation_drawer.dart';
 import 'package:flutter/material.dart';
