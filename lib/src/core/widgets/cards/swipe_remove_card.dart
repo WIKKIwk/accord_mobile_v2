@@ -1,7 +1,8 @@
-part of 'paddon_detail_screen.dart';
+import 'package:flutter/material.dart';
 
-class _PaddonSwipeRemoveCard extends StatefulWidget {
-  const _PaddonSwipeRemoveCard({
+class SwipeRemoveCard extends StatefulWidget {
+  const SwipeRemoveCard({
+    super.key,
     required this.actionKey,
     required this.borderRadius,
     required this.label,
@@ -16,10 +17,10 @@ class _PaddonSwipeRemoveCard extends StatefulWidget {
   final Widget child;
 
   @override
-  State<_PaddonSwipeRemoveCard> createState() => _PaddonSwipeRemoveCardState();
+  State<SwipeRemoveCard> createState() => _SwipeRemoveCardState();
 }
 
-class _PaddonSwipeRemoveCardState extends State<_PaddonSwipeRemoveCard>
+class _SwipeRemoveCardState extends State<SwipeRemoveCard>
     with SingleTickerProviderStateMixin {
   static const _actionWidth = 64.0;
   late final _controller = AnimationController(

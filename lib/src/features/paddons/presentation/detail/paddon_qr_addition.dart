@@ -345,7 +345,8 @@ extension _PaddonQrAddition on _PaddonDetailScreenState {
               key: const ValueKey('paddon-scanned-wip-list'),
               children: [
                 for (var index = 0; index < scannedWips.length; index++)
-                  _PaddonWipCard(
+                  PaddonWipCard(
+                    viewer: AppSession.instance.profile,
                     key: ValueKey(
                         'paddon-scanned-wip-${scannedWips[index].batchId}'),
                     slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
@@ -395,7 +396,8 @@ class _PaddonScannedWipsDialogState extends State<_PaddonScannedWipsDialog> {
           separatorBuilder: (context, index) => const SizedBox(height: 8),
           itemBuilder: (context, index) {
             final batch = _items[index];
-            return _PaddonWipCard(
+            return PaddonWipCard(
+              viewer: AppSession.instance.profile,
               key: ValueKey('paddon-pending-wip-${batch.batchId}'),
               slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                   index, _items.length),

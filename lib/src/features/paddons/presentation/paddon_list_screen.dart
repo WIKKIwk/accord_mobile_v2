@@ -18,7 +18,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
 import '../../shared/models/app_models.dart';
-import 'detail/paddon_detail_screen.dart';
+import '../models/paddon_detail_args.dart';
 import '../logic/paddon_scope.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';

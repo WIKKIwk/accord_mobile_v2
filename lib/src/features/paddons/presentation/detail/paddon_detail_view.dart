@@ -73,7 +73,7 @@ extension _PaddonDetailView
         ? allItems
         : allItems
             .where((item) =>
-                _paddonBobinaWeightUnits(item.bobinaKg) == _bobinaFilterUnits)
+                bobinaWeightUnits(item.bobinaKg) == _bobinaFilterUnits)
             .toList(growable: false);
     final selectedBatchIds = showingAvailableItems
         ? _selectedAvailableBatchIds
@@ -129,7 +129,8 @@ extension _PaddonDetailView
             M3SegmentSpacedColumn(
               children: [
                 for (var index = 0; index < items.length; index++)
-                  _PaddonWipCard(
+                  PaddonWipCard(
+                    viewer: AppSession.instance.profile,
                     key: ValueKey(
                       showingAvailableItems
                           ? 'paddon-available-wip-card-${items[index].batchId}'
@@ -285,7 +286,7 @@ extension _PaddonDetailView
               MediaQuery.viewPaddingOf(context).bottom + 120,
             ),
             children: [
-              _PaddonDetailHeader(
+              PaddonDetailHeader(
                 snapshot: data,
                 apparatus: widget.apparatus ?? _apparatus,
                 onPrintQr: _busy || widget.busy || _printingQr || _qrScanMode
@@ -316,6 +317,26 @@ extension _PaddonDetailView
           ),
         );
       },
+    );
+  }
+}
+
+class _PaddonItemsEmpty extends StatelessWidget {
+  const _PaddonItemsEmpty({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Center(
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
     );
   }
 }

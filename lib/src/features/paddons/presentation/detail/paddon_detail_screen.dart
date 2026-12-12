@@ -1,47 +1,81 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../../../../core/widgets/paddon_weight_totals.dart';
-import '../../../../core/widgets/paddon_widgets.dart';
 
 import '../../../../app/app_routes.dart';
 import '../../../../core/api/mobile_api.dart';
-import '../../../../core/session/session_read_scope.dart';
-import '../../../../core/session/state/app_session.dart';
-import '../../../../core/formatters/quantity_formatters.dart';
 import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/lists/m3_segmented_list.dart';
-import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
-import '../../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../../core/widgets/shell/app_retry_state.dart';
-import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../../core/print_service.dart';
 import '../../../../core/production/active_rezka_paddon_store.dart';
 import '../../../../core/scanner/raw_material_barcode.dart';
+import '../../../../core/session/session_read_scope.dart';
+import '../../../../core/session/state/app_session.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../../core/widgets/scanner/production_quick_scanner_panel.dart';
+import '../../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../../../core/widgets/shell/app_retry_state.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../admin/presentation/progress_printer_picker.dart';
-import '../../../admin/presentation/widgets/admin_drawer_navigation.dart';
 import '../../../admin/presentation/widgets/admin_create_hub_sheet.dart';
-import '../../../shared/presentation/widgets/worker_wip_details.dart';
-import '../../../shared/presentation/widgets/worker_wip_details_sheet.dart';
-import '../../../shared/models/app_models.dart';
-import '../paddon_display.dart';
-import '../../logic/paddon_scope.dart';
+import '../../../admin/presentation/widgets/admin_drawer_navigation.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
-import '../../../../core/localization/urdu_aware_text.dart';
+import '../../../shared/models/app_models.dart';
+import '../../../shared/presentation/widgets/worker_wip_details_sheet.dart';
+import '../../logic/bobina_weights.dart';
+import '../../logic/paddon_detail_seed.dart';
+import '../../logic/paddon_scope.dart';
+import '../paddon_display.dart';
+import '../widgets/paddon_detail_header.dart';
+import '../widgets/paddon_wip_card.dart';
 
 part 'paddon_item_actions.dart';
 part 'paddon_detail_view.dart';
-part 'paddon_detail_widgets.dart';
-part 'paddon_bobina_summary.dart';
-part 'paddon_swipe_remove_card.dart';
 part 'paddon_print_workflow.dart';
 part 'paddon_qr_addition.dart';
 
-class _PaddonDetailScreenState
-    extends State<PaddonDetailScreen> {
+typedef PaddonDetailLoader = Future<AdminPaddonSnapshot> Function();
+
+enum _PaddonEditMode { add, remove }
+
+class PaddonDetailScreen extends StatefulWidget {
+  const PaddonDetailScreen({
+    super.key,
+    required this.code,
+    this.loader,
+    this.apparatusLoader,
+    this.initialSnapshot,
+    this.snapshot,
+    this.apparatus,
+    this.bottom,
+    this.footerBuilder,
+    this.manageItems = true,
+    this.busy = false,
+    this.apparatusId = '',
+    this.apparatusName = '',
+  });
+
+  final String code;
+  final String apparatusId;
+  final String apparatusName;
+  final PaddonDetailLoader? loader;
+  final PaddonApparatusLoader? apparatusLoader;
+  final PaddonDetailSeed? initialSnapshot;
+  final AdminPaddonSnapshot? snapshot;
+  final List<AdminApparatus>? apparatus;
+  final Widget? bottom;
+  final Widget Function(BuildContext, Future<void> Function())? footerBuilder;
+  final bool manageItems;
+  final bool busy;
+
+  @override
+  State<PaddonDetailScreen> createState() =>
+      _PaddonDetailScreenState();
+}
+
+class _PaddonDetailScreenState extends State<PaddonDetailScreen> {
   void _applyStateChange(void Function() update) => setState(update);
 
   late Future<AdminPaddonSnapshot> _future;

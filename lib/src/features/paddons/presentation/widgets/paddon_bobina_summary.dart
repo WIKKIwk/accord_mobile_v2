@@ -1,14 +1,13 @@
-part of 'paddon_detail_screen.dart';
+import 'package:flutter/material.dart';
 
-int _paddonBobinaWeightUnits(double? kg) {
-  // Match the six decimal places used to store kilograms in PostgreSQL.
-  final units =
-      kg != null && kg.isFinite && kg > 0 ? (kg * 1000000).round() : 0;
-  return units > 0 ? units : 0;
-}
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/formatters/quantity_formatters.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../logic/bobina_weights.dart';
 
-class _PaddonBobinaSummary extends StatelessWidget {
-  const _PaddonBobinaSummary({
+class PaddonBobinaSummary extends StatelessWidget {
+  const PaddonBobinaSummary({
+    super.key,
     required this.items,
     required this.selectedWeightUnits,
     required this.onWeightSelected,
@@ -20,17 +19,8 @@ class _PaddonBobinaSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Count physical WIPs, independent of metrage or contained kadr count.
-    final counts = <int, int>{};
-    var unknownCount = 0;
-    for (final item in items) {
-      final units = _paddonBobinaWeightUnits(item.bobinaKg);
-      if (units <= 0) {
-        unknownCount++;
-      } else {
-        counts.update(units, (count) => count + 1, ifAbsent: () => 1);
-      }
-    }
+    final (:counts, :unknownCount) =
+        groupBobinaWeights(items.map((item) => item.bobinaKg));
     final weights = counts.keys.toList()..sort();
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);

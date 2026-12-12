@@ -1,6 +1,7 @@
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/app_entry_screen.dart';
 import '../features/aparatchi/presentation/aparatchi_daily_work_screen.dart';
+import '../features/paddons/models/paddon_detail_args.dart';
 import '../features/paddons/presentation/detail/paddon_detail_screen.dart';
 import '../features/paddons/presentation/paddon_list_screen.dart';
 import '../features/aparatchi/presentation/aparatchi_work_instructions_screen.dart';

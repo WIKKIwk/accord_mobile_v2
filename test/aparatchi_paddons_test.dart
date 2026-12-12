@@ -8,6 +8,8 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/formatters/date_time_formatters.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
+import 'package:accord_mobile_v2/src/features/paddons/logic/paddon_detail_seed.dart';
+import 'package:accord_mobile_v2/src/features/paddons/models/paddon_detail_args.dart';
 import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/paddons/presentation/paddon_display.dart';
 import 'package:accord_mobile_v2/src/features/paddons/presentation/paddon_list_screen.dart';

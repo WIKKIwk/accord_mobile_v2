@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/models/paddon_detail_args.dart';
 import 'package:accord_mobile_v2/src/features/paddons/logic/paddon_scope.dart';
 import 'package:accord_mobile_v2/src/features/paddons/presentation/transfer/paddon_transfer_screen.dart';
 import 'package:accord_mobile_v2/src/features/paddons/presentation/paddon_list_screen.dart';
