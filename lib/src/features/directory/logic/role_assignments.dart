@@ -1,6 +1,6 @@
 import '../../shared/models/app_models.dart';
 
-AdminRoleAssignment? adminAssignmentForCustomerRef(
+AdminRoleAssignment? assignmentForCustomerRef(
   List<AdminRoleAssignment> assignments,
   String ref,
 ) {
@@ -17,7 +17,7 @@ AdminRoleAssignment? adminAssignmentForCustomerRef(
   return null;
 }
 
-AdminRoleAssignment? adminAssignmentForPrincipalRole(
+AdminRoleAssignment? assignmentForPrincipalRole(
   List<AdminRoleAssignment> assignments,
   String ref,
   UserRole role,
@@ -32,22 +32,22 @@ AdminRoleAssignment? adminAssignmentForPrincipalRole(
   return null;
 }
 
-bool adminIsAparatchiAssignment(AdminRoleAssignment? assignment) {
+bool isAparatchiAssignment(AdminRoleAssignment? assignment) {
   return assignment?.roleId.trim().toLowerCase() == 'aparatchi';
 }
 
-UserRole adminCustomerPrincipalRole(
+UserRole customerPrincipalRole(
   List<AdminRoleAssignment> assignments,
   String ref,
 ) {
-  final assignment = adminAssignmentForCustomerRef(assignments, ref);
-  if (adminIsAparatchiAssignment(assignment)) {
+  final assignment = assignmentForCustomerRef(assignments, ref);
+  if (isAparatchiAssignment(assignment)) {
     return UserRole.aparatchi;
   }
   return assignment?.principalRole ?? UserRole.customer;
 }
 
-AdminRoleAssignment adminAparatchiAssignmentUpsert({
+AdminRoleAssignment buildAparatchiAssignment({
   required String principalRef,
   required List<String> assignedApparatus,
 }) {
@@ -59,7 +59,7 @@ AdminRoleAssignment adminAparatchiAssignmentUpsert({
   );
 }
 
-AdminRoleAssignment adminMaterialTaminotchiAssignmentUpsert({
+AdminRoleAssignment buildMaterialSupplierAssignment({
   required AdminRoleAssignment assignment,
   required List<String> assignedApparatus,
 }) {

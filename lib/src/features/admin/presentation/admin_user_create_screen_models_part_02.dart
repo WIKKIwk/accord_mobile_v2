@@ -349,7 +349,7 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
         );
         if (_isAparatchiRole) {
           await MobileApi.instance.adminUpsertRoleAssignment(
-            adminAparatchiAssignmentUpsert(
+            buildAparatchiAssignment(
               principalRef: user.ref,
               assignedApparatus: selectedApparatus.toList(growable: false)
                 ..sort(),
@@ -473,7 +473,7 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
                 if (loadingApparatus)
                   const Center(child: AppLoadingIndicator())
                 else
-                  AdminApparatusScopePicker(
+                  ApparatusScopePicker(
                     apparatus: apparatus,
                     selected: selectedApparatus,
                     onChanged: (apparatusId, checked) {

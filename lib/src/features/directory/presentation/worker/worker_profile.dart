@@ -48,8 +48,8 @@ class WorkerDetailScreen extends StatefulWidget {
   final Future<List<AdminWarehouse>> Function()? warehousesLoader;
   final Future<List<AdminWarehouseAssignment>> Function()?
       warehouseAssignmentsLoader;
-  final AdminWarehouseEditorAssigner? warehouseAssigner;
-  final AdminWarehouseEditorUnassigner? warehouseUnassigner;
+  final WarehouseEditorAssigner? warehouseAssigner;
+  final WarehouseEditorUnassigner? warehouseUnassigner;
 
   @override
   State<WorkerDetailScreen> createState() =>

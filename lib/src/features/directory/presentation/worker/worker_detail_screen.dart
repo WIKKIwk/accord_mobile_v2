@@ -23,11 +23,11 @@ import '../../../chat/models/chat_models.dart';
 import '../../../chat/presentation/widgets/chat_profile_action_button.dart';
 import '../../../preparation/models/preparation_models.dart';
 import '../../../preparation/presentation/preparation_navigation.dart';
-import '../../../admin/presentation/widgets/admin_preparation_responsibility_editor.dart';
+import '../widgets/preparation_responsibility_editor.dart';
 import '../../../production/logic/canonical_apparatus_display.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../shared/presentation/widgets/profile_avatar.dart';
-import '../../../admin/presentation/widgets/admin_warehouse_assignment_editor.dart';
+import '../widgets/warehouse_assignment_editor.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
 part 'worker_actions.dart';
@@ -145,7 +145,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
           codeRetryAfterSec: _retryAfterSec,
         );
     final warehouseEditor = _warehouseManagementEnabled
-        ? AdminWarehouseAssignmentEditor(
+        ? WarehouseAssignmentEditor(
             assignedWarehouses: _assignedWarehouses,
             principalRole: _warehousePrincipalRole,
             principalRef: _workerId,
@@ -234,7 +234,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                 AppSegmentSurfaceCard(
                   padding: const EdgeInsets.all(16),
                   child: _responsibilityManagementEnabled
-                      ? AdminPreparationResponsibilityEditor(
+                      ? PreparationResponsibilityEditor(
                           assigned: _assignedResponsibilities,
                           principalRef: _workerId,
                           displayName: detail.name,

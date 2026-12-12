@@ -1,4 +1,4 @@
-import 'package:accord_mobile_v2/src/features/admin/logic/admin_aparatchi_assignment.dart';
+import 'package:accord_mobile_v2/src/features/directory/logic/role_assignments.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,7 +12,7 @@ void main() {
       assignedItemGroups: ['Rulon', 'Kraska'],
     );
 
-    final updated = adminMaterialTaminotchiAssignmentUpsert(
+    final updated = buildMaterialSupplierAssignment(
       assignment: assignment,
       assignedApparatus: const ['apparatus:test:lamination-a'],
     );

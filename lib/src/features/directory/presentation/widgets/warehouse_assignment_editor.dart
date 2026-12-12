@@ -5,24 +5,24 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../shared/models/app_models.dart';
-import 'admin_warehouse_picker_sheet.dart';
+import 'warehouse_picker_sheet.dart';
 
-typedef AdminWarehouseEditorAssigner = Future<AdminWarehouseAssignment>
+typedef WarehouseEditorAssigner = Future<AdminWarehouseAssignment>
     Function({
   required String warehouse,
   required UserRole principalRole,
   required String principalRef,
   required String displayName,
 });
-typedef AdminWarehouseEditorUnassigner = Future<AdminWarehouseAssignment>
+typedef WarehouseEditorUnassigner = Future<AdminWarehouseAssignment>
     Function({
   required String warehouse,
   required UserRole principalRole,
   required String principalRef,
 });
 
-class AdminWarehouseAssignmentEditor extends StatefulWidget {
-  const AdminWarehouseAssignmentEditor({
+class WarehouseAssignmentEditor extends StatefulWidget {
+  const WarehouseAssignmentEditor({
     super.key,
     required this.assignedWarehouses,
     required this.principalRole,
@@ -49,17 +49,17 @@ class AdminWarehouseAssignmentEditor extends StatefulWidget {
   final String chipKeyPrefix;
   final String addButtonKey;
   final Future<List<AdminWarehouse>> Function()? warehousesLoader;
-  final AdminWarehouseEditorAssigner? warehouseAssigner;
-  final AdminWarehouseEditorUnassigner? warehouseUnassigner;
+  final WarehouseEditorAssigner? warehouseAssigner;
+  final WarehouseEditorUnassigner? warehouseUnassigner;
   final double buttonRadius;
 
   @override
-  State<AdminWarehouseAssignmentEditor> createState() =>
-      _AdminWarehouseAssignmentEditorState();
+  State<WarehouseAssignmentEditor> createState() =>
+      _WarehouseAssignmentEditorState();
 }
 
-class _AdminWarehouseAssignmentEditorState
-    extends State<AdminWarehouseAssignmentEditor> {
+class _WarehouseAssignmentEditorState
+    extends State<WarehouseAssignmentEditor> {
   bool _adding = false;
   String? _removingWarehouse;
 
@@ -103,7 +103,7 @@ class _AdminWarehouseAssignmentEditorState
         );
         return;
       }
-      final warehouse = await showAdminWarehousePicker(
+      final warehouse = await showWarehousePicker(
         context,
         available: available,
       );

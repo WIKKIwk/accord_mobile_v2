@@ -1,15 +1,15 @@
 import '../../../../core/api/mobile_api.dart';
 import '../../../shared/models/app_models.dart';
-import '../../logic/admin_aparatchi_assignment.dart';
-import 'admin_apparatus_scope_picker.dart';
+import '../../logic/role_assignments.dart';
+import 'apparatus_scope_picker.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 
-class AdminAparatchiApparatusCard extends StatefulWidget {
-  const AdminAparatchiApparatusCard({
+class ApparatusAssignmentCard extends StatefulWidget {
+  const ApparatusAssignmentCard({
     super.key,
     required this.customerRef,
     required this.onChanged,
@@ -21,12 +21,12 @@ class AdminAparatchiApparatusCard extends StatefulWidget {
   final bool materialTaminotchi;
 
   @override
-  State<AdminAparatchiApparatusCard> createState() =>
-      _AdminAparatchiApparatusCardState();
+  State<ApparatusAssignmentCard> createState() =>
+      _ApparatusAssignmentCardState();
 }
 
-class _AdminAparatchiApparatusCardState
-    extends State<AdminAparatchiApparatusCard> {
+class _ApparatusAssignmentCardState
+    extends State<ApparatusAssignmentCard> {
   bool _loading = true;
   bool _saving = false;
   Object? _error;
@@ -54,12 +54,12 @@ class _AdminAparatchiApparatusCardState
       final assignments = results[0] as List<AdminRoleAssignment>;
       final apparatus = results[1] as List<AdminApparatus>;
       final assignment = widget.materialTaminotchi
-          ? adminAssignmentForPrincipalRole(
+          ? assignmentForPrincipalRole(
               assignments,
               widget.customerRef,
               UserRole.materialTaminotchi,
             )
-          : adminAssignmentForCustomerRef(
+          : assignmentForCustomerRef(
               assignments,
               widget.customerRef,
             );
@@ -114,11 +114,11 @@ class _AdminAparatchiApparatusCardState
     try {
       await MobileApi.instance.adminUpsertRoleAssignment(
         widget.materialTaminotchi
-            ? adminMaterialTaminotchiAssignmentUpsert(
+            ? buildMaterialSupplierAssignment(
                 assignment: assignment!,
                 assignedApparatus: _selected.toList(growable: false)..sort(),
               )
-            : adminAparatchiAssignmentUpsert(
+            : buildAparatchiAssignment(
                 principalRef: widget.customerRef,
                 assignedApparatus: _selected.toList(growable: false)..sort(),
               ),
@@ -168,7 +168,7 @@ class _AdminAparatchiApparatusCardState
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _AdminMaterialApparatusSheet(
+      builder: (_) => _MaterialApparatusSheet(
         apparatus: _apparatus,
         selected: _selected,
         onSave: _saveSelection,
@@ -256,7 +256,7 @@ class _AdminAparatchiApparatusCardState
     }
     if (widget.materialTaminotchi
         ? _assignment?.principalRole != UserRole.materialTaminotchi
-        : !adminIsAparatchiAssignment(_assignment)) {
+        : !isAparatchiAssignment(_assignment)) {
       return const SizedBox.shrink();
     }
 
@@ -284,7 +284,7 @@ class _AdminAparatchiApparatusCardState
               ),
             ),
             const SizedBox(height: 12),
-            AdminApparatusScopePicker(
+            ApparatusScopePicker(
               apparatus: _apparatus,
               selected: _selected,
               onChanged: (apparatusId, checked) {
@@ -342,8 +342,8 @@ class _MaterialApparatusField extends StatelessWidget {
   }
 }
 
-class _AdminMaterialApparatusSheet extends StatefulWidget {
-  const _AdminMaterialApparatusSheet({
+class _MaterialApparatusSheet extends StatefulWidget {
+  const _MaterialApparatusSheet({
     required this.apparatus,
     required this.selected,
     required this.onSave,
@@ -354,12 +354,12 @@ class _AdminMaterialApparatusSheet extends StatefulWidget {
   final Future<bool> Function(Set<String> selected) onSave;
 
   @override
-  State<_AdminMaterialApparatusSheet> createState() =>
-      _AdminMaterialApparatusSheetState();
+  State<_MaterialApparatusSheet> createState() =>
+      _MaterialApparatusSheetState();
 }
 
-class _AdminMaterialApparatusSheetState
-    extends State<_AdminMaterialApparatusSheet> {
+class _MaterialApparatusSheetState
+    extends State<_MaterialApparatusSheet> {
   late final Set<String> _selected = Set<String>.of(widget.selected);
   bool _saving = false;
 
@@ -423,7 +423,7 @@ class _AdminMaterialApparatusSheetState
                     ),
                   ),
                   const SizedBox(height: 16),
-                  AdminApparatusScopePicker(
+                  ApparatusScopePicker(
                     apparatus: widget.apparatus,
                     selected: _selected,
                     onChanged: (apparatusId, checked) {

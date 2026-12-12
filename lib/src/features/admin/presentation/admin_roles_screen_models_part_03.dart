@@ -199,7 +199,7 @@ class _RoleAssignmentSheetBodyState extends State<_RoleAssignmentSheetBody> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    AdminApparatusScopePicker(
+                    ApparatusScopePicker(
                       apparatus: widget.apparatus,
                       selected: _assignedApparatus,
                       onChanged: (apparatusId, checked) {
@@ -300,10 +300,10 @@ class _AdminRolesData {
         ),
       for (final customer in customers)
         _RolePrincipal(
-          role: adminCustomerPrincipalRole(assignments, customer.ref),
+          role: customerPrincipalRole(assignments, customer.ref),
           ref: customer.ref,
           name: customer.name,
-          icon: adminCustomerPrincipalRole(assignments, customer.ref) ==
+          icon: customerPrincipalRole(assignments, customer.ref) ==
                   UserRole.aparatchi
               ? Icons.precision_manufacturing_outlined
               : Icons.person_outline_rounded,
@@ -361,7 +361,7 @@ class _AdminRolesData {
   AdminRoleAssignment? assignmentForPrincipal(_RolePrincipal principal) {
     if (principal.role == UserRole.customer ||
         principal.role == UserRole.aparatchi) {
-      return adminAssignmentForCustomerRef(assignments, principal.ref);
+      return assignmentForCustomerRef(assignments, principal.ref);
     }
     return assignments
         .where(

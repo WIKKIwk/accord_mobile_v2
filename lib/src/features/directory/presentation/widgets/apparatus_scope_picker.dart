@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 
-class AdminApparatusScopePicker extends StatelessWidget {
-  const AdminApparatusScopePicker({
+class ApparatusScopePicker extends StatelessWidget {
+  const ApparatusScopePicker({
     super.key,
     required this.apparatus,
     required this.selected,

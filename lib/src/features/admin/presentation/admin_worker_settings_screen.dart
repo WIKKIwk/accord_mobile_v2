@@ -22,7 +22,7 @@ import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../directory/presentation/worker/worker_detail_screen.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
-import 'widgets/admin_apparatus_scope_picker.dart';
+import '../../directory/presentation/widgets/apparatus_scope_picker.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../management/presentation/widgets/management_navigation_drawer.dart';

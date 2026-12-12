@@ -10,8 +10,8 @@ import '../../../../core/localization/urdu_aware_text.dart';
 /// Tayyorlov masteri uchun javobgar homashyolar (calculate-material oilalari).
 /// Ombor editor pattern'i: chip ro'yxati + picker orqali qo'shish + confirm bilan o'chirish.
 /// Faqat `tayyorlovMasteri` user-detail'da ko'rsatiladi; boshqa rollarga tegmaydi.
-class AdminPreparationResponsibilityEditor extends StatefulWidget {
-  const AdminPreparationResponsibilityEditor({
+class PreparationResponsibilityEditor extends StatefulWidget {
+  const PreparationResponsibilityEditor({
     super.key,
     required this.assigned,
     required this.principalRef,
@@ -29,12 +29,12 @@ class AdminPreparationResponsibilityEditor extends StatefulWidget {
   final double buttonRadius;
 
   @override
-  State<AdminPreparationResponsibilityEditor> createState() =>
-      _AdminPreparationResponsibilityEditorState();
+  State<PreparationResponsibilityEditor> createState() =>
+      _PreparationResponsibilityEditorState();
 }
 
-class _AdminPreparationResponsibilityEditorState
-    extends State<AdminPreparationResponsibilityEditor> {
+class _PreparationResponsibilityEditorState
+    extends State<PreparationResponsibilityEditor> {
   bool _adding = false;
   String? _removingId;
 

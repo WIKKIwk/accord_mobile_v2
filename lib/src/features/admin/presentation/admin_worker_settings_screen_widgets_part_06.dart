@@ -446,7 +446,7 @@ class _WorkerApparatusAssignmentSheetState
                     ),
                   ),
                   const SizedBox(height: 16),
-                  AdminApparatusScopePicker(
+                  ApparatusScopePicker(
                     apparatus: widget.apparatus,
                     selected: _selected,
                     onChanged: (apparatusId, checked) {

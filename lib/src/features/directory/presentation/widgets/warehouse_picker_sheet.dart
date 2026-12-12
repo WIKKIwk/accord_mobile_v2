@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 
-Future<String?> showAdminWarehousePicker(
+Future<String?> showWarehousePicker(
   BuildContext context, {
   required List<String> available,
 }) {
@@ -11,22 +11,22 @@ Future<String?> showAdminWarehousePicker(
     useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _AdminWarehousePickerSheet(available: available),
+    builder: (_) => _WarehousePickerSheet(available: available),
   );
 }
 
-class _AdminWarehousePickerSheet extends StatefulWidget {
-  const _AdminWarehousePickerSheet({required this.available});
+class _WarehousePickerSheet extends StatefulWidget {
+  const _WarehousePickerSheet({required this.available});
 
   final List<String> available;
 
   @override
-  State<_AdminWarehousePickerSheet> createState() =>
-      _AdminWarehousePickerSheetState();
+  State<_WarehousePickerSheet> createState() =>
+      _WarehousePickerSheetState();
 }
 
-class _AdminWarehousePickerSheetState
-    extends State<_AdminWarehousePickerSheet> {
+class _WarehousePickerSheetState
+    extends State<_WarehousePickerSheet> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   String? _selectedWarehouse;

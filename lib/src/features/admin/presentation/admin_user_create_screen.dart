@@ -11,8 +11,8 @@ import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import 'admin_suppliers_screen.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import '../logic/admin_aparatchi_assignment.dart';
-import 'widgets/admin_apparatus_scope_picker.dart';
+import '../../directory/logic/role_assignments.dart';
+import '../../directory/presentation/widgets/apparatus_scope_picker.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'dart:async';
 

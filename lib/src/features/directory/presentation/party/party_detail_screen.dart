@@ -17,10 +17,10 @@ import '../../../chat/models/chat_models.dart';
 import '../../../chat/presentation/widgets/chat_profile_action_button.dart';
 import 'dart:async';
 
-import '../../../admin/presentation/widgets/admin_aparatchi_apparatus_card.dart';
+import '../widgets/apparatus_assignment_card.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../shared/presentation/widgets/profile_avatar.dart';
-import '../../../admin/presentation/widgets/admin_warehouse_assignment_editor.dart';
+import '../widgets/warehouse_assignment_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -96,7 +96,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
         );
     final materialWarehouseEditor =
         widget.isMaterialTaminotchi && _detail != null
-            ? AdminWarehouseAssignmentEditor(
+            ? WarehouseAssignmentEditor(
                 assignedWarehouses: detail.assignedWarehouses,
                 principalRole: UserRole.materialTaminotchi,
                 principalRef: detail.ref,
@@ -191,7 +191,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
             ),
             if (widget.customerManagementEnabled) ...[
               const SizedBox(height: 12),
-              AdminAparatchiApparatusCard(
+              ApparatusAssignmentCard(
                 customerRef: widget.customerRef,
                 materialTaminotchi: widget.isMaterialTaminotchi,
                 onChanged: () => _changed = true,
