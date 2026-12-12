@@ -1,4 +1,5 @@
-import '../../../app/app_router.dart';
+import '../../../app/access/route_access.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';
 import '../../shared/models/app_models.dart';
@@ -49,7 +50,7 @@ class AdminCreateHubScreen extends StatelessWidget {
     ]
         .where((action) =>
             AppSession.instance.profile?.role != UserRole.salesManager ||
-            AppRouter.canOpenRoute(action.$3))
+            RouteAccess.canOpen(action.$3))
         .toList(growable: false);
     return AppShell(
       leading: IconButton(

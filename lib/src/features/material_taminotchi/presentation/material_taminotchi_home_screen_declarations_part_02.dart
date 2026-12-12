@@ -307,7 +307,7 @@ List<_MaterialHomeAction> _materialHomeActions(bool hasMaterialGroupScope) {
     ),
   ];
   return candidates
-      .where((action) => AppRouter.canOpenRoute(action.routeName))
+      .where((action) => RouteAccess.canOpen(action.routeName))
       .toList(growable: false);
 }
 

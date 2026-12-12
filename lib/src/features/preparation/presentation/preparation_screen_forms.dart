@@ -376,7 +376,7 @@ class _PreparationWarehouseScreenState
             : [
                 if (showPreparedRolls && _warehouse != null &&
                     _selectedRolls.isEmpty && !widget.locked &&
-                    AppRouter.canOpenRoute(AppRoutes.gscaleMode))
+                    RouteAccess.canOpen(AppRoutes.gscaleMode))
                   FabMenuAction(
                     title: 'Rulonni tortish',
                     icon: Icons.scale_outlined,

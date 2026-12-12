@@ -1,4 +1,5 @@
-import '../../../../app/app_router.dart';
+import '../../../../app/access/route_access.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/navigation/app_root_navigation.dart';
 import '../../../../core/navigation/profile_route_overlay_notifier.dart';
@@ -186,6 +187,6 @@ List<_ManagementDockDestination> _visibleDestinations({
   return candidates
       .where((destination) =>
           (destination.primary && includePrimaryAction) ||
-          AppRouter.canOpenRoute(destination.routeName))
+          RouteAccess.canOpen(destination.routeName))
       .toList(growable: false);
 }

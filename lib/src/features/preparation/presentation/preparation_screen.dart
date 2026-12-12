@@ -2,7 +2,8 @@ import 'dart:async';
 
 import '../../waste/presentation/waste_operator_screen.dart';
 import 'package:flutter/material.dart';
-import '../../../app/app_router.dart';
+import '../../../app/access/route_access.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/inventory/inventory_view_store.dart';
 import '../../../core/network/resilient_api_read.dart';
@@ -278,7 +279,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
             onTap: () => _startSeriyoReceipt(data),
           ),
         if (_current && !_saving && _pending == null &&
-            AppRouter.canOpenRoute(AppRoutes.gscaleMode))
+            RouteAccess.canOpen(AppRoutes.gscaleMode))
           FabMenuAction(
             title: 'Rulonni tortish',
             icon: Icons.scale_outlined,
@@ -434,7 +435,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                             () => _openAndReload(
                                 const PreparationMaterialsScreen())
                           ),
-                          if (AppRouter.canOpenRoute(
+                          if (RouteAccess.canOpen(
                               AppRoutes.preparationTransfers))
                             (
                               M3SegmentVerticalSlot.middle,
@@ -442,7 +443,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                               () => Navigator.of(context).pushNamed(
                                   AppRoutes.preparationTransfers)
                             ),
-                          if (AppRouter.canOpenRoute(AppRoutes.supplySequence))
+                          if (RouteAccess.canOpen(AppRoutes.supplySequence))
                             (
                               M3SegmentVerticalSlot.middle,
                               'Buyurtmalar',

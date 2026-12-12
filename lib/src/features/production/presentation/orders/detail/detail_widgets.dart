@@ -681,7 +681,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                       AppSession.instance.profile?.role ==
                           UserRole.tayyorlovMasteri &&
                       AppSession.instance.can('preparation.access') &&
-                      AppRouter.canOpenRoute(AppRoutes.gscaleMode))
+                      RouteAccess.canOpen(AppRoutes.gscaleMode))
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: SpringPressable(

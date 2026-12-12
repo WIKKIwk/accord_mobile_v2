@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import '../../../../app/app_router.dart';
+import '../../../../app/access/route_access.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/resilient_api_read.dart';
@@ -205,7 +206,7 @@ class _AparatchiNavigationDrawerState extends State<AparatchiNavigationDrawer>
             label: l10n.productionText('worker.daily'),
             routeName: AppRoutes.apparatusDailyWork,
           ),
-        if (AppRouter.canOpenRoute(AppRoutes.workerDailyWaste))
+        if (RouteAccess.canOpen(AppRoutes.workerDailyWaste))
           const RoleNavigationDrawerDestination(
             icon: Icons.delete_outline_rounded,
             selectedIcon: Icons.delete_rounded,
@@ -229,7 +230,7 @@ class _AparatchiNavigationDrawerState extends State<AparatchiNavigationDrawer>
           label: l10n.productionText('worker.instructions'),
           routeName: AppRoutes.apparatusWorkInstructions,
         ),
-        if (AppRouter.canOpenRoute(AppRoutes.inventoryMovements))
+        if (RouteAccess.canOpen(AppRoutes.inventoryMovements))
           RoleNavigationDrawerDestination(
             icon: Icons.swap_horiz_outlined,
             selectedIcon: Icons.swap_horiz_rounded,

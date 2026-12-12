@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../../../app/app_router.dart';
+import '../../../app/access/route_access.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/navigation/app_root_navigation.dart';
@@ -121,7 +122,7 @@ class _PreparationWorkersNavigationState
   }
 
   Future<bool> _loadWorkerRequirement() async {
-    if (!AppRouter.canOpenRoute(AppRoutes.preparationWorkers)) return false;
+    if (!RouteAccess.canOpen(AppRoutes.preparationWorkers)) return false;
     try {
       final settings = await MobileApi.instance.preparationApparatusSettings();
       return settings?['worker_required'] == true;
@@ -185,7 +186,7 @@ class PreparationDock extends StatelessWidget {
     final workerNavigation = context.dependOnInheritedWidgetOfExactType<
         _PreparationWorkersNavigationScope>();
     final workersEnabled = workerNavigation?.enabled == true &&
-        AppRouter.canOpenRoute(AppRoutes.preparationWorkers);
+        RouteAccess.canOpen(AppRoutes.preparationWorkers);
     final actions = primaryFabActions;
     final hasActions = showPrimaryFab && actions != null && actions.isNotEmpty;
     final workersSelected =
@@ -290,7 +291,7 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
     if ((status == AnimationStatus.forward ||
             status == AnimationStatus.completed && _workersScope == null) &&
         widget.workersEnabled == null &&
-        AppRouter.canOpenRoute(AppRoutes.preparationWorkers)) {
+        RouteAccess.canOpen(AppRoutes.preparationWorkers)) {
       unawaited(_loadWorkerRequirement());
     }
   }
@@ -346,28 +347,28 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
           selectedIcon: Icons.warehouse,
           routeName: AppRoutes.preparationWarehouse,
         ),
-        if (AppRouter.canOpenRoute(AppRoutes.preparationTransfers))
+        if (RouteAccess.canOpen(AppRoutes.preparationTransfers))
           RoleNavigationDrawerDestination(
             label: l10n.uiText('Transfer va tarix'),
             icon: Icons.swap_horiz_outlined,
             selectedIcon: Icons.swap_horiz_rounded,
             routeName: AppRoutes.preparationTransfers,
           ),
-        if (AppRouter.canOpenRoute(AppRoutes.supplySequence))
+        if (RouteAccess.canOpen(AppRoutes.supplySequence))
           RoleNavigationDrawerDestination(
             label: l10n.uiText('Buyurtmalar'),
             icon: Icons.format_list_numbered_outlined,
             selectedIcon: Icons.format_list_numbered_rounded,
             routeName: AppRoutes.supplySequence,
           ),
-        if (AppRouter.canOpenRoute(AppRoutes.preparationWorkMap))
+        if (RouteAccess.canOpen(AppRoutes.preparationWorkMap))
           RoleNavigationDrawerDestination(
             label: l10n.adminWorkMapNavTitle,
             icon: Icons.account_tree_outlined,
             selectedIcon: Icons.account_tree_rounded,
             routeName: AppRoutes.preparationWorkMap,
           ),
-        if (AppRouter.canOpenRoute(AppRoutes.preparationProduction))
+        if (RouteAccess.canOpen(AppRoutes.preparationProduction))
           RoleNavigationDrawerDestination(
             label: l10n.uiText('Ishlab chiqarish'),
             icon: Icons.precision_manufacturing_outlined,
@@ -380,7 +381,7 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
           selectedIcon: Icons.functions_rounded,
           routeName: AppRoutes.preparationFormulas,
         ),
-        if (AppRouter.canOpenRoute(AppRoutes.preparationApparatusWorkers))
+        if (RouteAccess.canOpen(AppRoutes.preparationApparatusWorkers))
           RoleNavigationDrawerDestination(
             label: l10n.uiText('Apparat va ishchilar'),
             icon: Icons.groups_outlined,
@@ -388,7 +389,7 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
             routeName: AppRoutes.preparationApparatusWorkers,
           ),
         if (workersEnabled &&
-            AppRouter.canOpenRoute(AppRoutes.preparationWorkers))
+            RouteAccess.canOpen(AppRoutes.preparationWorkers))
           RoleNavigationDrawerDestination(
             label: l10n.adminText('worker.tabs_workers'),
             icon: Icons.people_outline_rounded,

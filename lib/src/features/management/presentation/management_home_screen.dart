@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/app_router.dart';
+import '../../../app/access/route_access.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/notifications/hub/refresh_hub.dart';
 import '../../../core/session/session.dart';
@@ -64,7 +64,7 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
   ManagementHomeAccess get _access => ManagementHomeAccess(
         role: AppSession.instance.profile?.role,
         hasCapability: AppSession.instance.can,
-        canOpenRoute: AppRouter.canOpenRoute,
+        canOpenRoute: RouteAccess.canOpen,
       );
 
   Future<void> _openAndReload(String routeName) async {

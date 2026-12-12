@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import '../../../app/app_router.dart';
+import '../../../app/access/route_access.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session.dart';
 import '../../../core/theme/app_theme.dart';

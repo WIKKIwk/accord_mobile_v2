@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/app_router.dart';
+import '../../../app/access/route_access.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_motion.dart';
@@ -334,7 +335,7 @@ class _PreparationOrderFormulaScreenState
   Future<void> _startProduction() async {
     if (_loading || _saving || _deleting || _openingReceipt || !_sameScope ||
         widget.manageSavedFormula ||
-        !AppRouter.canOpenRoute(AppRoutes.gscaleMode) ||
+        !RouteAccess.canOpen(AppRoutes.gscaleMode) ||
         widget.orderId.trim().isEmpty || widget.materialId.trim().isEmpty) {
       return;
     }
@@ -879,7 +880,7 @@ class _PreparationOrderFormulaScreenState
         showPrimaryFab: !widget.manageSavedFormula || widget.allowAddingFormula,
         primaryFabActions: [
           if (!widget.manageSavedFormula &&
-              AppRouter.canOpenRoute(AppRoutes.gscaleMode))
+              RouteAccess.canOpen(AppRoutes.gscaleMode))
             FabMenuAction(
               title: 'Ishlab chiqarishni boshlash',
               icon: Icons.play_arrow_rounded,

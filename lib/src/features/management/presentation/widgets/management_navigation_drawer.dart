@@ -1,4 +1,5 @@
-import '../../../../app/app_router.dart';
+import '../../../../app/access/route_access.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session.dart';
 import '../../../shared/models/app_models.dart';
@@ -201,6 +202,6 @@ List<RoleNavigationDrawerDestination> _visibleManagementDrawerDestinations(
     ),
   ];
   return candidates
-      .where((destination) => AppRouter.canOpenRoute(destination.routeName))
+      .where((destination) => RouteAccess.canOpen(destination.routeName))
       .toList(growable: false);
 }

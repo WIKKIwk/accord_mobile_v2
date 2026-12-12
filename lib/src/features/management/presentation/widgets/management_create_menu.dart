@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/app_router.dart';
+import '../../../../app/access/route_access.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
 
@@ -43,6 +44,6 @@ List<DockMenuDestination> _creationDestinations(BuildContext context) {
     ),
   ];
   return candidates
-      .where((action) => AppRouter.canOpenRoute(action.routeName))
+      .where((action) => RouteAccess.canOpen(action.routeName))
       .toList(growable: false);
 }

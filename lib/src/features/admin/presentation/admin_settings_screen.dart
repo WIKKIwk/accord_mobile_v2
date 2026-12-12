@@ -1,5 +1,6 @@
 import '../../../core/api/mobile_api.dart';
-import '../../../app/app_router.dart';
+import '../../../app/access/route_access.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
@@ -137,14 +138,14 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               physics: const ClampingScrollPhysics(),
               padding: EdgeInsets.fromLTRB(0, 4, 0, bottomPadding),
               children: [
-                if (AppRouter.canOpenRoute(AppRoutes.adminAdditionalSettings))
+                if (RouteAccess.canOpen(AppRoutes.adminAdditionalSettings))
                   ListTile(
                     leading: const Icon(Icons.tune_outlined),
                     title: Text(context.l10n.productionText('paddon.management.settings.title')),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).pushNamed(AppRoutes.adminAdditionalSettings),
                   ),
-                if (AppRouter.canOpenRoute(AppRoutes.adminPushConfig))
+                if (RouteAccess.canOpen(AppRoutes.adminPushConfig))
                   ListTile(
                     leading: const Icon(Icons.notifications_active_outlined),
                     title: Text(context.l10n.adminText('push.title')),

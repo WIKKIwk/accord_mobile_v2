@@ -172,7 +172,7 @@ class _MaterialTaminotchiHomeScreenState
     bool hasMaterialGroupScope,
   ) {
     final actions = <FabMenuAction>[];
-    if (AppRouter.canOpenRoute(AppRoutes.gscaleMode)) {
+    if (RouteAccess.canOpen(AppRoutes.gscaleMode)) {
       actions.add(
         FabMenuAction(
           title: 'Kirim',
@@ -184,7 +184,7 @@ class _MaterialTaminotchiHomeScreenState
         ),
       );
     }
-    if (AppRouter.canOpenRoute(AppRoutes.adminRawMaterialAssignments)) {
+    if (RouteAccess.canOpen(AppRoutes.adminRawMaterialAssignments)) {
       actions.add(
         FabMenuAction(
           title: 'QR skanerlash',
@@ -215,7 +215,7 @@ class _MaterialTaminotchiHomeScreenState
         ),
       );
     }
-    if (AppRouter.canOpenRoute(AppRoutes.inventoryMovements)) {
+    if (RouteAccess.canOpen(AppRoutes.inventoryMovements)) {
       actions.add(
         FabMenuAction(
           title: 'Ombor boshqaruvi',

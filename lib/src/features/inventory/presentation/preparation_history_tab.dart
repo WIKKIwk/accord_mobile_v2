@@ -54,7 +54,7 @@ class _PreparationHistoryTabState extends State<_PreparationHistoryTab>
   bool get _current =>
       mounted &&
       widget.scope == currentSessionReadScope() &&
-      AppRouter.canOpenRoute(AppRoutes.preparationTransfers);
+      RouteAccess.canOpen(AppRoutes.preparationTransfers);
 
   @override
   bool get wantKeepAlive => true;

@@ -1,4 +1,5 @@
-import '../../../../app/app_router.dart';
+import '../../../../app/access/route_access.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/navigation/role_navigation_drawer.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +55,7 @@ class WerkaNavigationDrawer extends StatelessWidget {
           routeName: AppRoutes.gscaleMode,
           push: true,
         ),
-        if (AppRouter.canOpenRoute(AppRoutes.inventoryMovements))
+        if (RouteAccess.canOpen(AppRoutes.inventoryMovements))
           const RoleNavigationDrawerDestination(
             icon: Icons.inventory_outlined,
             selectedIcon: Icons.inventory_rounded,
@@ -62,7 +63,7 @@ class WerkaNavigationDrawer extends StatelessWidget {
             routeName: AppRoutes.inventoryMovements,
             push: true,
           ),
-        if (AppRouter.canOpenRoute(AppRoutes.adminWarehouses))
+        if (RouteAccess.canOpen(AppRoutes.adminWarehouses))
           RoleNavigationDrawerDestination(
             icon: Icons.warehouse_outlined,
             selectedIcon: Icons.warehouse_rounded,

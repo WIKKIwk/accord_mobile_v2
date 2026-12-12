@@ -1,4 +1,5 @@
-import '../../../../app/app_router.dart';
+import '../../../../app/access/route_access.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/navigation/role_navigation_drawer.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +57,7 @@ class MaterialTaminotchiNavigationDrawer extends StatelessWidget {
           routeName: AppRoutes.materialHistory,
           push: true,
         ),
-        if (AppRouter.canOpenRoute(AppRoutes.adminRawMaterialAssignments))
+        if (RouteAccess.canOpen(AppRoutes.adminRawMaterialAssignments))
           const RoleNavigationDrawerDestination(
             icon: Icons.inventory_2_outlined,
             selectedIcon: Icons.inventory_2_rounded,
@@ -64,7 +65,7 @@ class MaterialTaminotchiNavigationDrawer extends StatelessWidget {
             routeName: AppRoutes.adminRawMaterialAssignments,
             push: true,
           ),
-        if (AppRouter.canOpenRoute(AppRoutes.inventoryMovements))
+        if (RouteAccess.canOpen(AppRoutes.inventoryMovements))
           const RoleNavigationDrawerDestination(
             icon: Icons.warehouse_outlined,
             selectedIcon: Icons.warehouse_rounded,
