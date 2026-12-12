@@ -1,4 +1,4 @@
-import 'apparatus_queue_state.dart';
+import '../../production/logic/apparatus_queue_state.dart';
 
 enum FactoryMapOrderFilter { inProgress, completed, all }
 

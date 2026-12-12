@@ -5,7 +5,7 @@ import '../../../../core/formatters/date_time_formatters.dart';
 import '../../../../core/formatters/quantity_formatters.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../models/app_models.dart';
-import '../../../admin/logic/canonical_apparatus_display.dart';
+import '../../../production/logic/canonical_apparatus_display.dart';
 
 class WorkerWipDetails extends StatelessWidget {
   const WorkerWipDetails({

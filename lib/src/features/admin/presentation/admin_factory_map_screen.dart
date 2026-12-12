@@ -8,14 +8,14 @@ import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../shared/models/app_models.dart';
-import '../logic/apparatus_queue_state.dart';
+import '../../production/logic/apparatus_queue_state.dart';
 import '../logic/factory_map_bindings.dart';
 import '../logic/factory_map_live.dart';
 import '../logic/factory_map_status.dart';
 import '../logic/factory_map_stock.dart';
 import '../logic/factory_map_mapping.dart';
 import '../logic/factory_map_order_filter.dart';
-import '../models/production_map_models.dart';
+import '../../production/models/production_map_models.dart';
 import 'admin_factory_map_viewer.dart';
 import 'admin_production_map_orders_screen.dart'
     show showAdminProductionMapOrderReadOnlyDetail;

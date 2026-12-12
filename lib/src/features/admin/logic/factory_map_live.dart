@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/api/mobile_api.dart';
 import '../../shared/models/app_models.dart';
-import '../models/production_map_models.dart';
+import '../../production/models/production_map_models.dart';
 import 'factory_map_mapping.dart';
 import 'factory_map_status.dart';
 

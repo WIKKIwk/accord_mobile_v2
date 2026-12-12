@@ -1,6 +1,6 @@
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../../admin/logic/canonical_apparatus_groups.dart';
+import '../../production/logic/canonical_apparatus_groups.dart';
 import '../../shared/models/app_models.dart';
 
 List<AdminApparatus> assignedPaddonApparatus(

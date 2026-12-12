@@ -7,7 +7,7 @@ import '../../../../core/network/resilient_api_read.dart';
 import '../../../../core/session/session_read_scope.dart';
 import '../../../../core/session/state/app_session.dart';
 import '../../../../core/widgets/navigation/role_navigation_drawer.dart';
-import '../../../admin/logic/canonical_apparatus_groups.dart';
+import '../../../production/logic/canonical_apparatus_groups.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../paddons/logic/paddon_scope.dart';
 import 'package:flutter/material.dart';

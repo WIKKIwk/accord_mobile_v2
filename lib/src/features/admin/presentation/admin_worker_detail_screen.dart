@@ -22,7 +22,7 @@ import '../../chat/presentation/widgets/chat_profile_action_button.dart';
 import '../../preparation/models/preparation_models.dart';
 import '../../preparation/presentation/preparation_navigation.dart';
 import 'widgets/admin_preparation_responsibility_editor.dart';
-import '../logic/canonical_apparatus_display.dart';
+import '../../production/logic/canonical_apparatus_display.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_profile_avatar.dart';
 import 'widgets/admin_warehouse_assignment_editor.dart';

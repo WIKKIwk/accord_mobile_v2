@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
-import 'package:accord_mobile_v2/src/features/admin/logic/canonical_apparatus_groups.dart';
-import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/canonical_apparatus_groups.dart';
+import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -469,9 +469,9 @@ void main() {
     final sources = [
       'lib/src/core/api/admin/mobile_api_admin.dart',
       'lib/src/core/api/admin/mobile_api_admin_training.dart',
-      'lib/src/features/admin/logic/production_map_chain.dart',
-      'lib/src/features/admin/logic/production_map_pechat_rules.dart',
-      'lib/src/features/admin/logic/apparatus_queue_state.dart',
+      'lib/src/features/production/logic/production_map_chain.dart',
+      'lib/src/features/production/logic/production_map_pechat_rules.dart',
+      'lib/src/features/production/logic/apparatus_queue_state.dart',
     ].map((path) => File(path).readAsStringSync()).join('\n');
     for (final forbidden in const [
       'productionMapWarehouseTitlesMatch',

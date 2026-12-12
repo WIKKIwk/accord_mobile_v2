@@ -6,8 +6,8 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shared/models/app_models.dart';
-import '../logic/canonical_apparatus_display.dart';
-import '../../admin/models/production_map_models.dart';
+import '../../production/logic/canonical_apparatus_display.dart';
+import '../../production/models/production_map_models.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 

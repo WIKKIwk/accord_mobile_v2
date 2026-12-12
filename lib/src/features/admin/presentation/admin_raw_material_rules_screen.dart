@@ -13,7 +13,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../material_taminotchi/presentation/widgets/material_taminotchi_dock.dart';
 import '../../material_taminotchi/presentation/widgets/material_taminotchi_navigation_drawer.dart';
 import '../../shared/models/app_models.dart';
-import '../logic/canonical_apparatus_display.dart';
+import '../../production/logic/canonical_apparatus_display.dart';
 import '../models/admin_item_group_tree_entry.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';

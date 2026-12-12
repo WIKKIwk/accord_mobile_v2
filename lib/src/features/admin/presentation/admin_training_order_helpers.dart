@@ -1,4 +1,4 @@
-import '../models/production_map_models.dart';
+import '../../production/models/production_map_models.dart';
 import '../../shared/models/app_models.dart';
 
 bool trainingOrderHasApparatus(ProductionMapDefinition map) {

@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../models/production_map_models.dart';
+import '../../production/models/production_map_models.dart';
 import 'admin_progress_qr_passport.dart';
 
 part 'admin_progress_qr_scan_pdf_declarations_part_01.dart';

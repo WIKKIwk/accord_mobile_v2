@@ -1,5 +1,5 @@
 import '../../../../core/api/mobile_api.dart';
-import '../../../admin/models/production_map_models.dart';
+import '../../../production/models/production_map_models.dart';
 import '../../../shared/models/inventory_movement_models.dart';
 
 class RawMaterialListAssignment {

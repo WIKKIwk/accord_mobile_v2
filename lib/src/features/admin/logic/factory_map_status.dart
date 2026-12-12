@@ -1,7 +1,7 @@
 import '../../../core/api/mobile_api.dart';
-import '../models/production_map_models.dart';
-import 'apparatus_queue_state.dart';
-import 'production_map_wip_facts.dart';
+import '../../production/models/production_map_models.dart';
+import '../../production/logic/apparatus_queue_state.dart';
+import '../../production/logic/production_map_wip_facts.dart';
 
 /// Display states shared by the map label and its apparatus sheet.
 enum FactoryMapStatus {

@@ -4,8 +4,8 @@ import 'package:accord_mobile_v2/src/core/godex_rps_renderer.dart';
 import 'package:accord_mobile_v2/src/core/native_usb_printer.dart';
 import 'package:accord_mobile_v2/src/core/printing/progress_bluetooth_layout.dart';
 import 'package:accord_mobile_v2/src/core/zebra_rps_renderer.dart';
-import 'package:accord_mobile_v2/src/features/admin/logic/production_map_chain.dart';
-import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/production_map_chain.dart';
+import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

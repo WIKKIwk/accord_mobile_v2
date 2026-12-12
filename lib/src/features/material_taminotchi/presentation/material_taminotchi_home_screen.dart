@@ -8,7 +8,7 @@ import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/logic/canonical_apparatus_display.dart';
+import '../../production/logic/canonical_apparatus_display.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../admin/presentation/admin_raw_material_assignment_screen.dart';
 import '../../../core/scanner/raw_material_barcode.dart';

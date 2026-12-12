@@ -71,7 +71,7 @@ import '../features/admin/presentation/admin_worker_detail_screen.dart';
 import '../features/admin/presentation/admin_worker_profile_detail_screen.dart';
 import '../features/admin/presentation/admin_worker_settings_screen.dart';
 import '../features/admin/presentation/admin_warehouses_screen.dart';
-import '../features/admin/models/production_map_models.dart';
+import '../features/production/models/production_map_models.dart';
 import '../features/gscale/presentation/gscale_mode_screen.dart';
 import '../features/material_taminotchi/presentation/material_taminotchi_home_screen.dart';
 import '../features/qolip/presentation/qolip_home_screen.dart';
