@@ -1258,25 +1258,7 @@ class _AttachedQolipListBody extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     if (loading) {
-      return Row(
-        children: [
-          SizedBox.square(
-            dimension: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: scheme.primary,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            context.l10n.loading,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      );
+      return const InlineLoadingIndicator();
     }
     if (error.trim().isNotEmpty) {
       return Text(
