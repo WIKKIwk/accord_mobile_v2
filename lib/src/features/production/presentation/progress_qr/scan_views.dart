@@ -201,7 +201,7 @@ class _RawMaterialReportView extends StatelessWidget {
     final order = report.order;
     final queueState = assignment == null
         ? ''
-        : _currentQueueState(
+        : report_text.currentQueueState(
             report.queueStates,
             assignment.orderId,
             assignment.apparatus,
@@ -249,8 +249,8 @@ class _RawMaterialReportView extends StatelessWidget {
                 Text(
                   [
                     report.itemGroup,
-                    _quantityTextFromParts(report.qty, report.uom),
-                    _rawMaterialStatusLabel(report.status, context.l10n),
+                    report_text.quantityTextFromParts(report.qty, report.uom),
+                    report_text.rawMaterialStatusLabel(report.status, context.l10n),
                   ].where((item) => item.trim().isNotEmpty).join(' • '),
                 ),
               ],
@@ -270,7 +270,7 @@ class _RawMaterialReportView extends StatelessWidget {
           title: context.l10n.productionText('worker.qr.report.material_about'),
           children: [
             Text(
-              _rawMaterialSummary(
+              report_text.rawMaterialSummary(
                 report,
                 queueState,
                 context.l10n,
@@ -418,14 +418,14 @@ class _OpeningWipQrReportView extends StatelessWidget {
               label: context.l10n.adminText(
                 'production.opening_wip.source_apparatus',
               ),
-              value: _canonicalApparatusLabel(
+              value: report_text.canonicalApparatusLabel(
                 sourceApparatus,
                 apparatusNamesById,
               ),
             ),
             _InfoRow(
               label: context.l10n.adminText('wip.current_location'),
-              value: _canonicalApparatusLabel(
+              value: report_text.canonicalApparatusLabel(
                 currentLocation,
                 apparatusNamesById,
               ),

@@ -1,7 +1,7 @@
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/features/production/logic/progress_qr/progress_qr_passport.dart'
     show ProgressQrChangeView, progressQrCorrectionChanges;
-import 'package:accord_mobile_v2/src/features/production/presentation/progress_qr/progress_qr_scan_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/progress_qr/report_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

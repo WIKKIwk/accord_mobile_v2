@@ -34,24 +34,24 @@ class _OrderDetailsSection extends StatelessWidget {
         _InfoRow(
           label: context.l10n.productionText('worker.qr.report.roll_count'),
           value:
-              order.rollCount == null ? '' : _displayNumber(order.rollCount!),
+              order.rollCount == null ? '' : report_text.displayNumber(order.rollCount!),
         ),
         _InfoRow(
           label: context.l10n.productionText('worker.qr.report.width'),
-          value: order.widthMm == null ? '' : _displayNumber(order.widthMm!),
+          value: order.widthMm == null ? '' : report_text.displayNumber(order.widthMm!),
         ),
         _InfoRow(
           label: context.l10n.productionText(
             'worker.qr.report.planned_weight',
           ),
-          value: order.orderKg == null ? '' : _displayNumber(order.orderKg!),
+          value: order.orderKg == null ? '' : report_text.displayNumber(order.orderKg!),
         ),
         _InfoRow(
           label: context.l10n.productionText(
             'worker.qr.report.planned_length',
           ),
           value:
-              order.baseLength == null ? '' : _displayNumber(order.baseLength!),
+              order.baseLength == null ? '' : report_text.displayNumber(order.baseLength!),
         ),
       ],
     );
@@ -75,11 +75,11 @@ class _QueueStatesSection extends StatelessWidget {
         for (final apparatus in queueStates.entries)
           for (final order in apparatus.value.entries)
             _InfoRow(
-              label: '${_canonicalApparatusLabel(
+              label: '${report_text.canonicalApparatusLabel(
                 apparatus.key,
                 apparatusNamesById,
               )} • ${order.key}',
-              value: _stateLabel(order.value, l10n: context.l10n),
+              value: report_text.stateLabel(order.value, l10n: context.l10n),
             ),
       ],
     );
@@ -97,13 +97,13 @@ class _RawMaterialStatusSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final materialName = _rawMaterialName(report);
+    final materialName = report_text.rawMaterialName(report);
     final lines = [
       context.l10n.productionText(
         'worker.qr.material.recorded',
         values: {
           'name': materialName,
-          'quantity': _quantityTextFromParts(report.qty, report.uom),
+          'quantity': report_text.quantityTextFromParts(report.qty, report.uom),
         },
       ),
       if (report.itemGroup.trim().isNotEmpty)
@@ -116,12 +116,12 @@ class _RawMaterialStatusSection extends StatelessWidget {
           'worker.qr.material.warehouse',
           values: {'warehouse': report.warehouse.trim()},
         ),
-      _rawMaterialStatusSentence(report.status, context.l10n),
+      report_text.rawMaterialStatusSentence(report.status, context.l10n),
       if (queueState.trim().isNotEmpty)
         context.l10n.productionText(
           'worker.qr.material.queue_state',
           values: {
-            'state': _stateDescription(queueState, l10n: context.l10n),
+            'state': report_text.stateDescription(queueState, l10n: context.l10n),
           },
         ),
     ].where((item) => item.trim().isNotEmpty).toList();
@@ -180,18 +180,18 @@ class _RawMaterialAssignmentSection extends StatelessWidget {
       context.l10n.productionText(
         'worker.qr.material.assigned_apparatus',
         values: {
-          'apparatus': _canonicalApparatusLabel(
+          'apparatus': report_text.canonicalApparatusLabel(
             assignment.apparatus,
             apparatusNamesById,
           ),
         },
       ),
-      _apparatusPurposeSentence(assignment.apparatus, context.l10n),
+      report_text.apparatusPurposeSentence(assignment.apparatus, context.l10n),
       if (queueState.trim().isNotEmpty)
         context.l10n.productionText(
           'worker.qr.material.queue_state',
           values: {
-            'state': _stateDescription(queueState, l10n: context.l10n),
+            'state': report_text.stateDescription(queueState, l10n: context.l10n),
           },
         ),
       if (assignment.assignedByName.trim().isNotEmpty)

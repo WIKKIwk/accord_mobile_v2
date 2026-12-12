@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:share_plus/share_plus.dart';
@@ -22,6 +22,7 @@ import '../../data/progress_qr_lookup.dart';
 import '../../logic/canonical_apparatus_display.dart';
 import '../../logic/progress_qr/lookup_error_message.dart';
 import '../../logic/progress_qr/lookup_policy.dart';
+import '../../logic/progress_qr/report_text.dart' as report_text;
 import '../../logic/progress_qr/progress_qr_passport.dart'
     show ProgressQrChangeView, progressQrCorrectionChanges;
 import '../../models/production_map_models.dart';
@@ -37,7 +38,6 @@ part 'report_share_button.dart';
 part 'report_sections.dart';
 part 'timeline_widgets.dart';
 part 'scanner_feedback.dart';
-part 'report_text.dart';
 
 class _ProgressQrScanScreenState extends State<ProgressQrScanScreen> {
   void _applyStateChange(void Function() update) => setState(update);

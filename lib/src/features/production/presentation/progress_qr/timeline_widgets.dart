@@ -41,14 +41,14 @@ class _TimelineStep extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  progressQrTimelineTitle(log.action, l10n: context.l10n),
+                  report_text.progressQrTimelineTitle(log.action, l10n: context.l10n),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _logSentence(
+                  report_text.logSentence(
                     log,
                     time,
                     context.l10n,
@@ -63,7 +63,7 @@ class _TimelineStep extends StatelessWidget {
                     log.transfer!.reason.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
                   UrduAwareText(
-                    '${context.l10n.productionText('worker.qr.report.transfer_reason')}: ${_humanReason(log.transfer!.reason, context.l10n)}',
+                    '${context.l10n.productionText('worker.qr.report.transfer_reason')}: ${report_text.humanReason(log.transfer!.reason, context.l10n)}',
                   ),
                 ],
                 if (log.completedWithIssue &&
@@ -209,11 +209,11 @@ class _TechnicalRawMaterialSection extends StatelessWidget {
           ),
           _InfoRow(
             label: context.l10n.productionText('worker.wip.info.quantity'),
-            value: _quantityTextFromParts(report.qty, report.uom),
+            value: report_text.quantityTextFromParts(report.qty, report.uom),
           ),
           _InfoRow(
             label: context.l10n.productionText('worker.qr.report.status'),
-            value: _rawMaterialStatusLabel(report.status, context.l10n),
+            value: report_text.rawMaterialStatusLabel(report.status, context.l10n),
           ),
           _InfoRow(
             label: 'Metalayzer',
@@ -240,7 +240,7 @@ class _TechnicalRawMaterialSection extends StatelessWidget {
               label: context.l10n.productionText(
                 'worker.qr.report.assigned_machine',
               ),
-              value: _canonicalApparatusLabel(
+              value: report_text.canonicalApparatusLabel(
                 report.assignment!.apparatus,
                 apparatusNamesById,
               ),
@@ -279,25 +279,25 @@ class _TechnicalRawMaterialSection extends StatelessWidget {
               label: context.l10n.productionText(
                 'worker.qr.report.stock_quantity',
               ),
-              value: _displayNumber(report.assignment!.stockQty),
+              value: report_text.displayNumber(report.assignment!.stockQty),
             ),
             _InfoRow(
               label: context.l10n.productionText(
                 'worker.qr.report.received_quantity',
               ),
-              value: _displayNumber(report.assignment!.receivedQty),
+              value: report_text.displayNumber(report.assignment!.receivedQty),
             ),
             _InfoRow(
               label: context.l10n.productionText(
                 'worker.qr.report.consumed_quantity',
               ),
-              value: _displayNumber(report.assignment!.consumedQty),
+              value: report_text.displayNumber(report.assignment!.consumedQty),
             ),
             _InfoRow(
               label: context.l10n.productionText(
                 'worker.qr.report.remaining_quantity',
               ),
-              value: _displayNumber(report.assignment!.remainingQty),
+              value: report_text.displayNumber(report.assignment!.remainingQty),
             ),
           ],
         ],
