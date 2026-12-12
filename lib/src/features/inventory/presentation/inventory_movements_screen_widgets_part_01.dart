@@ -221,24 +221,24 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
           ),
         ),
         if (asset.isPreparationReceiptWithoutQr)
-          const _AssetSheetDetail(
+          const AssetDetailRow(
             icon: Icons.receipt_long_outlined,
             label: 'Kirim',
             value: 'QR kodisiz',
           )
         else
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.qr_code_rounded,
             label: 'Identifikator',
             value: asset.identifier,
             fitValueOnOneLine: true,
           ),
-        _AssetSheetDetail(
+        AssetDetailRow(
           icon: Icons.scale_outlined,
           label: 'Miqdor',
           value: '${_qty(asset.qty)} ${asset.uom}',
         ),
-        _AssetSheetDetail(
+        AssetDetailRow(
           icon: Icons.location_on_outlined,
           label: 'Fizik joy',
           value: asset.physicalLocation.name,
@@ -255,31 +255,31 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
               ),
             )
           else
-            _AssetSheetDetail(
+            AssetDetailRow(
               icon: Icons.inventory_2_outlined,
               label: 'Paddon',
               value: code,
             ),
         if (asset.kind == InventoryAssetKind.rawMaterial)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.check_circle_outline,
             label: 'Metalayzer',
             value: asset.isMetalayzer ? 'Metalayzer bo‘ldi' : 'Metalayzer bo‘lmagan',
           ),
         if (orderLabel != null && orderLabel!.isNotEmpty)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.receipt_long_outlined,
             label: 'Buyurtma',
             value: orderLabel!,
           ),
         if (asset.batchNote case final note? when note.text.isNotEmpty)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.sticky_note_2_outlined,
             label: 'Batch eslatmasi',
             value: note.text,
           ),
         if (asset.rollNote case final note? when note.text.isNotEmpty)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.sticky_note_2_outlined,
             label: 'Rulon eslatmasi',
             value: note.text,
@@ -359,63 +359,6 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _AssetSheetDetail extends StatelessWidget {
-  const _AssetSheetDetail({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.fitValueOnOneLine = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final bool fitValueOnOneLine;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final valueText = Text(
-      value.trim().isEmpty ? '—' : value,
-      textAlign: TextAlign.end,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-    );
-    final fitValue = fitValueOnOneLine &&
-        MediaQuery.textScalerOf(context).scale(14) <= 14;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 100),
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: fitValue
-                ? FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: valueText,
-                  )
-                : valueText,
-          ),
-        ],
-      ),
     );
   }
 }

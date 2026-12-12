@@ -391,7 +391,7 @@ class _InventoryTransferDetailsSheet extends StatelessWidget {
           ),
         ),
         for (final line in transfer.lines)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.category_outlined,
             label: line.itemName.trim().isEmpty
                 ? line.itemCode
@@ -399,30 +399,30 @@ class _InventoryTransferDetailsSheet extends StatelessWidget {
             value: '${_qty(line.qty)} ${line.uom}',
           ),
         if (transfer.lines.isEmpty)
-          const _AssetSheetDetail(
+          const AssetDetailRow(
             icon: Icons.category_outlined,
             label: 'Mahsulot',
             value: '—',
           ),
-        _AssetSheetDetail(
+        AssetDetailRow(
           icon: Icons.schedule_rounded,
           label: showHistoryDates ? 'So‘rov sanasi' : 'Sana',
           value: _transferTimestamp(transfer),
         ),
         if (_transferCompletionTime(transfer) case final completed? when showHistoryDates)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.schedule_rounded,
             label: moved ? 'Ko‘chirilgan vaqt' : _statusLabel(transfer.status.apiValue),
             value: _inventoryTimestamp(completed),
           ),
         if (preparationReceivedAt case final receivedAt?)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.check_circle_outline_rounded,
             label: 'Tayyorlovga qabul qilingan',
             value: _inventoryTimestamp(receivedAt),
           ),
         for (final receipt in preparationReceipts)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.inventory_2_outlined,
             label: receipt.material,
             value: [
@@ -432,7 +432,7 @@ class _InventoryTransferDetailsSheet extends StatelessWidget {
             ].join(' · '),
           ),
         if (transfer.note.trim().isNotEmpty)
-          _AssetSheetDetail(
+          AssetDetailRow(
             icon: Icons.notes_rounded,
             label: 'Izoh',
             value: transfer.note,

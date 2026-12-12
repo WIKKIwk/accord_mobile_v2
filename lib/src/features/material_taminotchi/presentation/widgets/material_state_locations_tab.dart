@@ -6,6 +6,7 @@ import '../../../../core/formatters/quantity_formatters.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/session/session_read_scope.dart';
+import '../../../../core/widgets/display/asset_detail_row.dart';
 import '../../../../core/widgets/feedback/detail_sheet.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../../core/widgets/lists/m3_animated_list_entry.dart';

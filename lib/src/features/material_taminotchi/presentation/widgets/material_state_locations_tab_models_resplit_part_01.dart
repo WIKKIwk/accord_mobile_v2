@@ -191,17 +191,20 @@ class _MaterialStateAssetSheet extends StatelessWidget {
                   icon: const Icon(Icons.qr_code_2_rounded),
                 ),
         ),
-        _MaterialStateAssetDetail(
+        AssetDetailRow(
+          fixedLabelWidth: 116,
           icon: Icons.qr_code_rounded,
           label: 'Identifikator',
           value: asset.identifier,
         ),
-        _MaterialStateAssetDetail(
+        AssetDetailRow(
+          fixedLabelWidth: 116,
           icon: Icons.scale_outlined,
           label: 'Miqdor',
           value: '${formatRawQuantity(asset.qty)} ${asset.uom}'.trim(),
         ),
-        _MaterialStateAssetDetail(
+        AssetDetailRow(
+          fixedLabelWidth: 116,
           icon: Icons.location_on_outlined,
           label: 'State',
           value: asset.physicalLocation.name,
@@ -240,51 +243,6 @@ class _MaterialStateAssetSheet extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _MaterialStateAssetDetail extends StatelessWidget {
-  const _MaterialStateAssetDetail({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 116,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value.trim().isEmpty ? '—' : value,
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
