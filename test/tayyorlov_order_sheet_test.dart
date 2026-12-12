@@ -174,9 +174,13 @@ void main() {
         find.text('Kutilayotgan buyurtma ko‘rsatkichlari'),
         findsOneWidget,
       );
-      expect(find.text('Metraj'), findsOneWidget);
-      expect(find.text('Og‘irlik'), findsOneWidget);
-      expect(find.text('Val'), findsOneWidget);
+      expect(find.text('O‘lcham'), findsOneWidget);
+      expect(find.text('1265 mm'), findsOneWidget);
+      expect(find.text('Xomashyo'), findsOneWidget);
+      expect(find.text('Metr'), findsOneWidget);
+      expect(find.text('8000 m'), findsOneWidget);
+      expect(find.text('Og‘irlik'), findsNothing);
+      expect(find.text('Val'), findsNothing);
 
       // Ortiqcha bo'limlar bu rol uchun yashiriladi.
       expect(find.text('Biriktirilgan homashyolar'), findsNothing);
