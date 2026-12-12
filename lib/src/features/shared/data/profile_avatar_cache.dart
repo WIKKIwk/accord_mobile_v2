@@ -3,6 +3,7 @@ import '../../shared/models/app_models.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
+import 'profile_image_cache_key.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -14,10 +15,8 @@ class ProfileAvatarCache {
   static final Map<String, _CachedAvatar> _memory = {};
   static final Map<String, Future<Uint8List?>> _inflight = {};
 
-  static String _profileKey(SessionProfile profile) =>
-      '${profile.role.name}_${_safePart(profile.ref)}';
   static Future<Uint8List?> getCached(SessionProfile profile) async {
-    final cached = _memory[_profileKey(profile)];
+    final cached = _memory[profileImageCacheKey(profile)];
     return cached?.url == profile.avatarUrl ? cached?.bytes : null;
   }
 
@@ -30,7 +29,7 @@ class ProfileAvatarCache {
       return null;
     }
     final cachedBytes = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
-    _memory[_profileKey(profile)] = _CachedAvatar(
+    _memory[profileImageCacheKey(profile)] = _CachedAvatar(
       url: profile.avatarUrl,
       bytes: cachedBytes,
     );
@@ -47,7 +46,7 @@ class ProfileAvatarCache {
       return cached;
     }
 
-    final requestKey = '${_profileKey(profile)}|${profile.avatarUrl}';
+    final requestKey = '${profileImageCacheKey(profile)}|${profile.avatarUrl}';
     final current = _inflight[requestKey];
     if (current != null) {
       return current;
@@ -110,7 +109,7 @@ class ProfileAvatarCache {
     if (profile.ref.trim().isEmpty) {
       return;
     }
-    _memory.remove(_profileKey(profile));
+    _memory.remove(profileImageCacheKey(profile));
     _bumpRevision();
   }
 
@@ -125,22 +124,6 @@ class ProfileAvatarCache {
 
   static void _bumpRevision() {
     revision.value = revision.value + 1;
-  }
-
-  static String _safePart(String value) {
-    final buffer = StringBuffer();
-    for (final codeUnit in value.trim().codeUnits) {
-      final isDigit = codeUnit >= 48 && codeUnit <= 57;
-      final isUpper = codeUnit >= 65 && codeUnit <= 90;
-      final isLower = codeUnit >= 97 && codeUnit <= 122;
-      if (isDigit || isUpper || isLower || codeUnit == 45 || codeUnit == 95) {
-        buffer.writeCharCode(isUpper ? codeUnit + 32 : codeUnit);
-      } else if (buffer.isNotEmpty && !buffer.toString().endsWith('_')) {
-        buffer.write('_');
-      }
-    }
-    final safe = buffer.toString().replaceAll(RegExp(r'^_+|_+$'), '');
-    return safe.isEmpty ? 'profile' : safe;
   }
 }
 

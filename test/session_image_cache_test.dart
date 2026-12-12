@@ -1,5 +1,6 @@
 import 'package:accord_mobile_v2/src/features/shared/data/profile_avatar_cache.dart';
 import 'package:accord_mobile_v2/src/features/shared/data/profile_cover_cache.dart';
+import 'package:accord_mobile_v2/src/features/shared/data/profile_image_cache_key.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -13,6 +14,23 @@ void main() {
     phone: '',
     avatarUrl: 'https://example.com/avatar.png',
   );
+
+  test('image keys preserve role and normalized reference for both caches', () {
+    String key(UserRole role, String ref) => profileImageCacheKey(
+          SessionProfile(
+            role: role,
+            displayName: '',
+            legalName: '',
+            ref: ref,
+            phone: '',
+            avatarUrl: '',
+          ),
+        );
+
+    expect(key(UserRole.admin, '  __AbC-02 // X__Y . '), 'admin_abc-02_x__y');
+    expect(key(UserRole.admin, ' ! '), 'admin_profile');
+    expect(key(UserRole.supplier, 'ABC-02'), 'supplier_abc-02');
+  });
 
   tearDown(() async {
     await ProfileAvatarCache.clearAll();
