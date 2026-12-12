@@ -77,6 +77,18 @@ class _AdminItemCreateHttpClient implements HttpClient {
         '$method ${url.path}${url.query.isEmpty ? '' : '?${url.query}'}';
     seenRequests.add(key);
 
+    if (autoCodeOnPost &&
+        method == 'GET' &&
+        url.path == '/v1/mobile/calculate/orders' &&
+        url.queryParameters['item_code'] == '307822819AF46D1581D4AEC1') {
+      return _FakeHttpClientRequest(
+        response: _FakeHttpClientResponse(
+          body: '{"reuse":null}',
+          statusCode: HttpStatus.ok,
+        ),
+      );
+    }
+
     if (autoCodeOnPost && key == 'GET /v1/mobile/admin/item-groups/tree') {
       return _FakeHttpClientRequest(
         response: _FakeHttpClientResponse(
