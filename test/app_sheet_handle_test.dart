@@ -13,6 +13,7 @@ void main() {
           AppSheetHandle(),
           AppSheetHandle(width: 42, height: 5, color: Colors.orange),
           Center(child: AppSheetHandle(width: 36, centered: false)),
+          AppSheetHandle(width: 42, cornerRadius: 0),
         ],
       ),
     ));
@@ -27,5 +28,10 @@ void main() {
     final box =
         tester.widget<Container>(bars.at(1)).decoration! as BoxDecoration;
     expect(box.color, Colors.orange);
+    expect(box.borderRadius, BorderRadius.circular(99));
+    final square =
+        tester.widget<Container>(bars.last).decoration! as BoxDecoration;
+    expect(tester.getSize(bars.last), const Size(42, 4));
+    expect(square.borderRadius, BorderRadius.zero);
   });
 }

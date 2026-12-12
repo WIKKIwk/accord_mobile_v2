@@ -497,15 +497,9 @@ class _WarehouseItemRollsSheet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: SizedBox(
-                  width: 42,
-                  child: Divider(
-                    thickness: 4,
-                    height: 8,
-                    color: scheme.outlineVariant,
-                  ),
-                ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 2),
+                child: AppSheetHandle(width: 42, cornerRadius: 0),
               ),
               const SizedBox(height: 12),
               Text(

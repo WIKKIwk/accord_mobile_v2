@@ -7,12 +7,14 @@ class AppSheetHandle extends StatelessWidget {
     super.key,
     this.width = 38,
     this.height = 4,
+    this.cornerRadius = 99,
     this.color,
     this.centered = true,
   });
 
   final double width;
   final double height;
+  final double cornerRadius;
   final Color? color;
   final bool centered;
 
@@ -23,7 +25,7 @@ class AppSheetHandle extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: color ?? Theme.of(context).colorScheme.outlineVariant,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(cornerRadius),
       ),
     );
     return centered ? Center(child: bar) : bar;
