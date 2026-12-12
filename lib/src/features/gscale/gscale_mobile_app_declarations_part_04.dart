@@ -72,54 +72,17 @@ class _ScanningState extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: scheme.outlineVariant.withValues(alpha: 0.4),
+      child: DeviceSearchCard(
+        title: 'Qidirilmoqda...',
+        subtitle: 'Tarmoqdagi printer va tarozilar aniqlanmoqda',
+        outlined: true,
+        leadingColor: scheme.tertiaryContainer,
+        leading: Padding(
+          padding: const EdgeInsets.all(10),
+          child: CircularProgressIndicator(
+            strokeWidth: 2.8,
+            color: scheme.onTertiaryContainer,
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: scheme.tertiaryContainer,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.8,
-                  color: scheme.onTertiaryContainer,
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UrduAwareText(
-                    'Qidirilmoqda...',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  UrduAwareText(
-                    'Tarmoqdagi printer va tarozilar aniqlanmoqda',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );

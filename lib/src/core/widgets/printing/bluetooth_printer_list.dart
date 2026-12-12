@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../native_bluetooth_printer.dart';
 import '../../localization/urdu_aware_text.dart';
+import '../feedback/device_search_card.dart';
 
 class BluetoothPrinterList extends StatefulWidget {
   const BluetoothPrinterList({
@@ -177,49 +178,14 @@ class _BluetoothPrinterListState extends State<BluetoothPrinterList> {
               ),
             ),
           if (!_started)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(
-                      Icons.bluetooth_searching_rounded,
-                      color: scheme.onSecondaryContainer,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UrduAwareText(
-                          'XP-P323B',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        UrduAwareText(
-                          'Bluetooth printer tanlanmoqda...',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            DeviceSearchCard(
+              title: 'XP-P323B',
+              subtitle: 'Bluetooth printer tanlanmoqda...',
+              leadingColor: scheme.secondaryContainer,
+              leading: Icon(
+                Icons.bluetooth_searching_rounded,
+                color: scheme.onSecondaryContainer,
+                size: 24,
               ),
             ),
           if (!_loading && _printers.isEmpty)
