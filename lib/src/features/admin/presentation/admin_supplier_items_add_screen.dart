@@ -1,116 +1,39 @@
-import '../../../core/api/mobile_api.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
-import '../../shared/models/app_models.dart';
-import 'admin_supplier_items_view_screen.dart';
-import '../../management/presentation/widgets/management_dock.dart';
 import 'package:flutter/material.dart';
 
-class AdminSupplierItemsAddScreen extends StatefulWidget {
+import '../../../core/api/mobile_api.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../shared/models/app_models.dart';
+import 'widgets/supplier_items_page.dart';
+
+class AdminSupplierItemsAddScreen extends StatelessWidget {
   const AdminSupplierItemsAddScreen({super.key, required this.supplierRef});
 
   final String supplierRef;
 
-  @override
-  State<AdminSupplierItemsAddScreen> createState() =>
-      _AdminSupplierItemsAddScreenState();
-}
-
-class _AdminSupplierItemsAddScreenState
-    extends State<AdminSupplierItemsAddScreen> {
-  bool loading = true;
-  bool mutating = false;
-  String supplierName = '';
-  List<SupplierItem> items = const <SupplierItem>[];
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => loading = true);
-    try {
-      final detail = await MobileApi.instance.adminSupplierDetail(
-        widget.supplierRef,
-      );
-      final allItems = await MobileApi.instance.adminItems();
-      final assignedCodes =
-          detail.assignedItems.map((item) => item.code).toSet();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        supplierName = detail.name;
-        items = allItems
-            .where((item) => !assignedCodes.contains(item.code))
-            .toList();
-      });
-    } finally {
-      if (mounted) {
-        setState(() => loading = false);
-      }
-    }
-  }
-
-  Future<void> _addItem(SupplierItem item) async {
-    final confirm = await showM3ConfirmDialog(
-      context: context,
-      title: context.l10n.adminText('supplier_items.add_title'),
-      message: context.l10n.adminText(
-        'supplier_items.add_message',
-        values: {'item': item.name},
-      ),
-      cancelLabel: context.l10n.adminText('bulk_move.no'),
-      confirmLabel: context.l10n.adminText('bulk_move.yes'),
-    );
-    if (confirm != true) {
-      return;
-    }
-
-    setState(() => mutating = true);
-    try {
-      await MobileApi.instance.adminAssignSupplierItem(
-        ref: widget.supplierRef,
-        itemCode: item.code,
-      );
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        items = items.where((current) => current.code != item.code).toList();
-      });
-    } finally {
-      if (mounted) {
-        setState(() => mutating = false);
-      }
-    }
+  Future<List<SupplierItem>> _loadItems() async {
+    final detail = await MobileApi.instance.adminSupplierDetail(supplierRef);
+    final items = await MobileApi.instance.adminItems();
+    final assignedCodes = detail.assignedItems.map((item) => item.code).toSet();
+    return items.where((item) => !assignedCodes.contains(item.code)).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AppShell(
-      title: context.l10n.adminText('supplier_items.add_title'),
-      subtitle: '',
-      nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      bottom: const ManagementDock(activeTab: ManagementDockTab.user),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: loading
-            ? const Center(child: AppLoadingIndicator())
-            : ItemsTable(
-                items: items,
-                actionIcon: Icons.add_rounded,
-                emptyText: context.l10n.adminText(
-                  'supplier_items.empty_available',
-                ),
-                onActionTap: mutating ? null : _addItem,
-              ),
+    final l10n = context.l10n;
+    return SupplierItemsPage(
+      key: ValueKey(supplierRef),
+      title: l10n.adminText('supplier_items.add_title'),
+      emptyText: l10n.adminText('supplier_items.empty_available'),
+      actionIcon: Icons.add_rounded,
+      confirmTitle: l10n.adminText('supplier_items.add_title'),
+      confirmMessage: (item) => l10n.adminText(
+        'supplier_items.add_message',
+        values: {'item': item.name},
+      ),
+      loadItems: _loadItems,
+      onConfirmed: (item) => MobileApi.instance.adminAssignSupplierItem(
+        ref: supplierRef,
+        itemCode: item.code,
       ),
     );
   }
