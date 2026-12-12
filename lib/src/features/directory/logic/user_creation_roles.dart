@@ -201,3 +201,32 @@ List<UserCreationChoice> userCreationChoices(
     ),
   ];
 }
+
+/// The base role takes precedence over a legacy role id.
+UserRole? systemRoleForCreation(AdminRoleDefinition role) {
+  switch (role.baseRole) {
+    case UserRole.chiqindiQabulchi:
+    case UserRole.metalayzer:
+    case UserRole.rezkaMaster:
+    case UserRole.brigader:
+    case UserRole.salesManager:
+    case UserRole.homashyoRezkachi:
+    case UserRole.tayyorlovMasteri:
+      return role.baseRole;
+    default:
+      return switch (role.id) {
+        'boyoqchi' => UserRole.boyoqchi,
+        'qolipchi' => UserRole.qolipchi,
+        _ => null,
+      };
+  }
+}
+
+bool needsCustomSystemAssignment(AdminRoleDefinition role) {
+  return !role.system &&
+      (role.baseRole == UserRole.tayyorlovMasteri ||
+          role.baseRole == UserRole.homashyoRezkachi);
+}
+
+bool requiresApparatusAssignment(AdminRoleDefinition role) =>
+    role.id == 'aparatchi';

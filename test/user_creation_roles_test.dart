@@ -88,4 +88,43 @@ void main() {
         ['ABC', 'abc']);
     expect(sortGroupSelection({'Z', 'A'}), ['A', 'Z']);
   });
+
+  test('system account routing keeps base roles and legacy ids distinct', () {
+    for (final base in [
+      UserRole.chiqindiQabulchi,
+      UserRole.metalayzer,
+      UserRole.rezkaMaster,
+      UserRole.brigader,
+      UserRole.salesManager,
+      UserRole.homashyoRezkachi,
+      UserRole.tayyorlovMasteri
+    ]) {
+      expect(systemRoleForCreation(role('custom', base: base)), base);
+      expect(systemRoleForCreation(role('qolipchi', base: base)), base);
+    }
+    expect(systemRoleForCreation(role('qolipchi')), UserRole.qolipchi);
+    expect(systemRoleForCreation(role('boyoqchi')), UserRole.boyoqchi);
+    expect(
+        systemRoleForCreation(role('custom', base: UserRole.boyoqchi)), isNull);
+    expect(systemRoleForCreation(role('aparatchi')), isNull);
+    expect(systemRoleForCreation(role('material_taminotchi')), isNull);
+    expect(requiresApparatusAssignment(role('aparatchi')), isTrue);
+    expect(
+        requiresApparatusAssignment(role('other', base: UserRole.rezkaMaster)),
+        isFalse);
+  });
+
+  test(
+      'only custom preparation and raw material cutting roles need a second assignment',
+      () {
+    for (final base in UserRole.values) {
+      expect(
+          needsCustomSystemAssignment(role('custom', base: base)),
+          [UserRole.tayyorlovMasteri, UserRole.homashyoRezkachi]
+              .contains(base));
+      expect(
+          needsCustomSystemAssignment(role('system', base: base, system: true)),
+          isFalse);
+    }
+  });
 }

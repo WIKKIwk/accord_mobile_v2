@@ -12,7 +12,6 @@ import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../state/user_directory_cache.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../data/user_creation_repository.dart';
-import '../../logic/role_assignments.dart';
 import '../../logic/user_creation_roles.dart';
 import '../widgets/apparatus_scope_picker.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';

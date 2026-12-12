@@ -33,14 +33,10 @@ class _CustomerCreateTabState extends State<_CustomerCreateTab> {
     }
     setState(() => saving = true);
     try {
-      final customer = await MobileApi.instance.adminCreateCustomer(
+      final customer = await createDirectoryCustomer(
         name: name.text.trim(),
         phone: phone.text.trim(),
-      );
-      await assignCustomRole(
-        widget.assignedRole,
-        UserRole.customer,
-        customer.ref,
+        assignedRole: widget.assignedRole,
       );
       if (!mounted) {
         return;
@@ -132,14 +128,10 @@ class _SupplierCreateTabState extends State<_SupplierCreateTab> {
   Future<void> _create() async {
     setState(() => saving = true);
     try {
-      final supplier = await MobileApi.instance.adminCreateSupplier(
+      final supplier = await createDirectorySupplier(
         name: name.text.trim(),
         phone: phone.text.trim(),
-      );
-      await assignCustomRole(
-        widget.assignedRole,
-        UserRole.supplier,
-        supplier.ref,
+        assignedRole: widget.assignedRole,
       );
       if (!mounted) {
         return;
@@ -204,22 +196,7 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
   List<String> itemGroups = const [];
   final Set<String> selectedItemGroups = <String>{};
 
-  bool get _isAparatchiRole => widget.assignedRole.id == 'aparatchi';
-  bool get _isQolipchiRole => widget.assignedRole.id == 'qolipchi';
-  bool get _isBoyoqchiRole => widget.assignedRole.id == 'boyoqchi';
-  bool get _isWasteReceiverRole =>
-      widget.assignedRole.baseRole == UserRole.chiqindiQabulchi;
-  bool get _isMetalayzerRole =>
-      widget.assignedRole.baseRole == UserRole.metalayzer;
-  bool get _isRezkaMasterRole =>
-      widget.assignedRole.baseRole == UserRole.rezkaMaster;
-  bool get _isBrigaderRole => widget.assignedRole.baseRole == UserRole.brigader;
-  bool get _isSalesManagerRole =>
-      widget.assignedRole.baseRole == UserRole.salesManager;
-  bool get _isPreparationRole =>
-      widget.assignedRole.baseRole == UserRole.tayyorlovMasteri;
-  bool get _isRawMaterialSplitRole =>
-      widget.assignedRole.baseRole == UserRole.homashyoRezkachi;
+  bool get _isAparatchiRole => requiresApparatusAssignment(widget.assignedRole);
   bool get _isMaterialTaminotchiAssignedRole =>
       isMaterialTaminotchiRole(widget.assignedRole);
 
@@ -296,79 +273,13 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
     }
     setState(() => saving = true);
     try {
-      var issuedCode = '';
-      if (_isWasteReceiverRole ||
-          _isMetalayzerRole ||
-          _isQolipchiRole ||
-          _isBoyoqchiRole ||
-          _isPreparationRole ||
-          _isRawMaterialSplitRole ||
-          _isSalesManagerRole ||
-          _isBrigaderRole ||
-          _isRezkaMasterRole) {
-        final role = _isWasteReceiverRole
-            ? UserRole.chiqindiQabulchi
-            : _isMetalayzerRole
-            ? UserRole.metalayzer
-            : _isRezkaMasterRole
-            ? UserRole.rezkaMaster
-            : _isBrigaderRole
-            ? UserRole.brigader
-            : _isSalesManagerRole
-            ? UserRole.salesManager
-            : _isRawMaterialSplitRole
-            ? UserRole.homashyoRezkachi
-            : _isPreparationRole
-                ? UserRole.tayyorlovMasteri
-                : _isBoyoqchiRole
-                    ? UserRole.boyoqchi
-                    : UserRole.qolipchi;
-        final user = await MobileApi.instance.adminCreateSystemUser(
-          role: role,
-          name: name.text.trim(),
-          phone: phone.text.trim(),
-        );
-        issuedCode =
-            (await MobileApi.instance.adminRegenerateSystemUserCode(user.id))
-                .code;
-        if ((_isPreparationRole || _isRawMaterialSplitRole) &&
-            !widget.assignedRole.system) {
-          await assignCustomRole(widget.assignedRole, role, user.id);
-        }
-      } else if (_isMaterialTaminotchiAssignedRole) {
-        final material = await MobileApi.instance.adminCreateMaterialTaminotchi(
-          name: name.text.trim(),
-          phone: phone.text.trim(),
-          assignedItemGroups: sortGroupSelection(selectedItemGroups),
-        );
-        issuedCode = material.code;
-      } else {
-        final user = await MobileApi.instance.adminCreateCustomer(
-          name: name.text.trim(),
-          phone: phone.text.trim(),
-        );
-        if (_isAparatchiRole) {
-          await MobileApi.instance.adminUpsertRoleAssignment(
-            buildAparatchiAssignment(
-              principalRef: user.ref,
-              assignedApparatus: selectedApparatus.toList(growable: false)
-                ..sort(),
-            ),
-          );
-          issuedCode =
-              (await MobileApi.instance.adminRegenerateCustomerCode(user.ref))
-                  .code;
-        } else {
-          final principalRole = principalRoleForAssignment(
-            widget.assignedRole,
-          );
-          await assignCustomRole(
-            widget.assignedRole,
-            principalRole,
-            user.ref,
-          );
-        }
-      }
+      final issuedCode = await createRoleAccount(
+        assignedRole: widget.assignedRole,
+        name: name.text.trim(),
+        phone: phone.text.trim(),
+        selectedApparatus: selectedApparatus,
+        selectedItemGroups: selectedItemGroups,
+      );
       if (!mounted) {
         return;
       }
