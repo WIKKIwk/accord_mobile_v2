@@ -236,16 +236,7 @@ class _ProfileSelectionSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: scheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
+              const AppSheetHandle(width: 36),
               const SizedBox(height: 14),
               Text(title, style: theme.textTheme.titleLarge),
               const SizedBox(height: 6),

@@ -1,5 +1,6 @@
 import '../../localization/app_localizations.dart';
 import '../../network/server_endpoint_store.dart';
+import '../feedback/app_sheet_handle.dart';
 import '../feedback/spring_pressable.dart';
 import '../lists/m3_segmented_list.dart';
 import 'package:flutter/material.dart';
@@ -185,7 +186,7 @@ class _ServerEndpointSwitcherSheetState
       children: [
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
-          child: _ServerSheetHandle(),
+          child: AppSheetHandle(width: 36),
         ),
         const SizedBox(height: 16),
         Padding(
@@ -294,7 +295,7 @@ class _ServerEndpointSwitcherSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _ServerSheetHandle(),
+          const AppSheetHandle(width: 36),
           const SizedBox(height: 6),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -469,24 +470,6 @@ class _SavedServerEndpointTile extends StatelessWidget {
                 ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ServerSheetHandle extends StatelessWidget {
-  const _ServerSheetHandle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 36,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          borderRadius: BorderRadius.circular(99),
         ),
       ),
     );

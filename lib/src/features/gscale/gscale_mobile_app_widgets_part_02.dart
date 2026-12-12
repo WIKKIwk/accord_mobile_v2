@@ -155,13 +155,11 @@ class _ServerPickerPageState extends State<ServerPickerPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 12),
-            Container(
+            AppSheetHandle(
               width: 44,
               height: 5,
-              decoration: BoxDecoration(
-                color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(99),
-              ),
+              centered: false,
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(

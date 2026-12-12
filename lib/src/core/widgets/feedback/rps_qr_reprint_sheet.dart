@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_sheet_handle.dart';
 import '../display/detail_info_row.dart';
 import '../../godex_rps_renderer.dart';
 import '../../localization/urdu_aware_text.dart';
@@ -186,15 +187,11 @@ class _RpsQrReprintSheetState extends State<RpsQrReprintSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (widget.showInlineDragHandle) ...[
-                Center(
-                  child: Container(
-                    key: const ValueKey('rps-qr-drag-handle'),
+                const Center(
+                  child: AppSheetHandle(
+                    key: ValueKey('rps-qr-drag-handle'),
                     width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: scheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+                    centered: false,
                   ),
                 ),
                 const SizedBox(height: 10),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/feedback/app_sheet_handle.dart';
 import '../../../../core/localization/app_localizations.dart';
 
 const List<String> kQolipGridLetters = [
@@ -172,15 +173,10 @@ class _QolipCellPickerSheetState extends State<_QolipCellPickerSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 10),
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
+              AppSheetHandle(
+                width: 42,
+                height: 5,
+                color: scheme.onSurfaceVariant.withValues(alpha: 0.55),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),

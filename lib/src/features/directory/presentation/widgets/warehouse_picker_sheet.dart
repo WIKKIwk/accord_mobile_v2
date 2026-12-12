@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/feedback/app_sheet_handle.dart';
 import '../../../../core/localization/app_localizations.dart';
 
 Future<String?> showWarehousePicker(
@@ -54,14 +55,7 @@ class _WarehousePickerSheetState
         child: Column(
           children: [
             const SizedBox(height: 10),
-            Container(
-              width: 42,
-              height: 4,
-              decoration: BoxDecoration(
-                color: scheme.outlineVariant,
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
+            const AppSheetHandle(width: 42, centered: false),
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 8),
               child: Row(

@@ -149,15 +149,10 @@ class _QolipBlockCreateSheetState extends State<_QolipBlockCreateSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
+              AppSheetHandle(
+                width: 42,
+                height: 5,
+                color: scheme.onSurfaceVariant.withValues(alpha: 0.55),
               ),
               const SizedBox(height: 18),
               Text(

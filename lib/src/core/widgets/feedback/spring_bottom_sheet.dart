@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
 import '../lists/m3_segmented_list.dart';
+import 'app_sheet_handle.dart';
+
+export 'app_sheet_handle.dart';
 
 /// Pastdan chiqadigan spring-animatsiyali modal sheet.
 ///
@@ -219,24 +222,6 @@ class SheetContainer extends StatelessWidget {
           top: Radius.circular(28),
         ),
         child: ColoredBox(color: surface, child: child),
-      ),
-    );
-  }
-}
-
-class AppSheetHandle extends StatelessWidget {
-  const AppSheetHandle({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 38,
-        height: 4,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          borderRadius: BorderRadius.circular(99),
-        ),
       ),
     );
   }

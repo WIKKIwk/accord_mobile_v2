@@ -15,6 +15,7 @@ import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/print_service.dart';
 import '../../../core/print_transport.dart';
+import '../../../core/widgets/feedback/app_sheet_handle.dart';
 import '../../../core/widgets/feedback/app_dialog_action_row.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';

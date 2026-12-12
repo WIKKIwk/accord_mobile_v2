@@ -303,16 +303,9 @@ class _FormulaEditorSheetState extends State<_FormulaEditorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: const SizedBox(width: 44, height: 4),
-              ),
+            AppSheetHandle(
+              width: 44,
+              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
             ),
             const SizedBox(height: 18),
             UrduAwareText(
