@@ -199,65 +199,27 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
         asset.itemName.trim().isEmpty ? asset.itemCode : asset.itemName;
     return DetailSheet(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox.square(
-              dimension: 44,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  _assetIcon(asset.kind),
-                  color: scheme.onSecondaryContainer,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+        DetailSheetHeader.item(
+          title: title,
+          code: asset.itemCode,
+          icon: _assetIcon(asset.kind),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _StatusBadge(status: asset.status),
+              if (onQrRequested != null)
+                IconButton(
+                  key: ValueKey(
+                    'inventory-asset-qr-button-${asset.assetRef}',
                   ),
-                  if (asset.itemCode.trim().isNotEmpty &&
-                      asset.itemCode.trim() != title.trim()) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      asset.itemCode,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _StatusBadge(status: asset.status),
-                if (onQrRequested != null)
-                  IconButton(
-                    key: ValueKey(
-                      'inventory-asset-qr-button-${asset.assetRef}',
-                    ),
-                    onPressed: () => unawaited(onQrRequested!()),
-                    tooltip: 'QR kodni ko‘rish',
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.qr_code_2_rounded),
-                  ),
-              ],
-            ),
-          ],
+                  onPressed: () => unawaited(onQrRequested!()),
+                  tooltip: 'QR kodni ko‘rish',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.qr_code_2_rounded),
+                ),
+            ],
+          ),
         ),
-        const SizedBox(height: 18),
         if (asset.isPreparationReceiptWithoutQr)
           const _AssetSheetDetail(
             icon: Icons.receipt_long_outlined,

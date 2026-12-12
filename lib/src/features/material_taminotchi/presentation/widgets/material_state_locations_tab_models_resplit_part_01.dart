@@ -178,45 +178,19 @@ class _MaterialStateAssetSheet extends StatelessWidget {
         asset.itemName.trim().isEmpty ? asset.itemCode : asset.itemName;
     return DetailSheet(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (asset.itemCode.trim().isNotEmpty &&
-                      asset.itemCode.trim() != title.trim()) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      asset.itemCode,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (onQrRequested != null)
-              IconButton(
-                key: ValueKey(
-                  'material-state-asset-qr-button-${asset.assetRef}',
+        DetailSheetHeader.item(
+          title: title,
+          code: asset.itemCode,
+          trailing: onQrRequested == null
+              ? null
+              : IconButton(
+                  key: ValueKey('material-state-asset-qr-button-${asset.assetRef}'),
+                  onPressed: () => unawaited(onQrRequested!()),
+                  tooltip: 'QR kodni ko‘rish',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.qr_code_2_rounded),
                 ),
-                onPressed: () => unawaited(onQrRequested!()),
-                tooltip: 'QR kodni ko‘rish',
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.qr_code_2_rounded),
-              ),
-          ],
         ),
-        const SizedBox(height: 18),
         _MaterialStateAssetDetail(
           icon: Icons.qr_code_rounded,
           label: 'Identifikator',

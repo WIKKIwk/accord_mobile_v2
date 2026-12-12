@@ -14,16 +14,16 @@ class _ManualCandidateDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final title = candidate.itemName.trim().isEmpty
         ? candidate.itemCode
         : candidate.itemName;
-    return _ManualMaterialSheetSurface(
-      icon: Icons.inventory_2_outlined,
-      title: title,
-      subtitle: candidate.itemCode,
-      details: [
+    return DetailSheet(
+      children: [
+        DetailSheetHeader.item(
+          icon: Icons.inventory_2_outlined,
+          title: title,
+          code: candidate.itemCode,
+        ),
         _MaterialInfoRow(
           label: context.l10n.adminText('raw_material.qr'),
           value: candidate.barcode,
@@ -47,14 +47,13 @@ class _ManualCandidateDetailsSheet extends StatelessWidget {
             apparatusCatalog,
           ).join(', '),
         ),
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          onPressed: onAssign,
+          icon: const Icon(Icons.link_rounded),
+          label: Text(context.l10n.adminText('raw_material.assign_to_order')),
+        ),
       ],
-      action: FilledButton.icon(
-        onPressed: onAssign,
-        icon: const Icon(Icons.link_rounded),
-        label: Text(context.l10n.adminText('raw_material.assign_to_order')),
-      ),
-      iconColor: scheme.onSecondaryContainer,
-      iconBackground: scheme.secondaryContainer,
     );
   }
 }
@@ -81,11 +80,15 @@ class _ManualAssignmentDetailsSheet extends StatelessWidget {
         : assignment.itemName;
     final status = assignment.stockStatus.trim().toLowerCase();
     final canUnlink = status.isEmpty || status == 'available';
-    return _ManualMaterialSheetSurface(
-      icon: Icons.link_rounded,
-      title: title,
-      subtitle: assignment.itemCode,
-      details: [
+    return DetailSheet(
+      children: [
+        DetailSheetHeader.item(
+          icon: Icons.link_rounded,
+          iconColor: scheme.onPrimaryContainer,
+          iconBackground: scheme.primaryContainer,
+          title: title,
+          code: assignment.itemCode,
+        ),
         _MaterialInfoRow(
           label: context.l10n.adminText('raw_material.qr'),
           value: assignment.barcode,
@@ -121,96 +124,22 @@ class _ManualAssignmentDetailsSheet extends StatelessWidget {
             context.l10n,
           ),
         ),
-      ],
-      action: OutlinedButton.icon(
-        onPressed: canUnlink && !unlinking ? onUnlink : null,
-        style: OutlinedButton.styleFrom(foregroundColor: scheme.error),
-        icon: unlinking
-            ? const SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.link_off_rounded),
-        label: Text(
-          canUnlink
-              ? context.l10n.adminText('raw_material.unassign')
-              : context.l10n.adminText('raw_material.unassign_unavailable'),
-        ),
-      ),
-      iconColor: scheme.onPrimaryContainer,
-      iconBackground: scheme.primaryContainer,
-    );
-  }
-}
-
-class _ManualMaterialSheetSurface extends StatelessWidget {
-  const _ManualMaterialSheetSurface({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.details,
-    required this.action,
-    required this.iconColor,
-    required this.iconBackground,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final List<Widget> details;
-  final Widget action;
-  final Color iconColor;
-  final Color iconBackground;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return DetailSheet(
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox.square(
-              dimension: 44,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: iconBackground,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: iconColor),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (subtitle.trim().isNotEmpty &&
-                      subtitle.trim() != title.trim()) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        ...details,
         const SizedBox(height: 14),
-        action,
+        OutlinedButton.icon(
+          onPressed: canUnlink && !unlinking ? onUnlink : null,
+          style: OutlinedButton.styleFrom(foregroundColor: scheme.error),
+          icon: unlinking
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.link_off_rounded),
+          label: Text(
+            canUnlink
+                ? context.l10n.adminText('raw_material.unassign')
+                : context.l10n.adminText('raw_material.unassign_unavailable'),
+          ),
+        ),
       ],
     );
   }

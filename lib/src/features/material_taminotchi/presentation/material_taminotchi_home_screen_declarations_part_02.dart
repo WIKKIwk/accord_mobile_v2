@@ -104,51 +104,13 @@ class _MaterialHistoryDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     return DetailSheet(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox.square(
-              dimension: 44,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  _materialHistoryIcon(event.eventType),
-                  color: scheme.onSecondaryContainer,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _materialHistoryTitle(event),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _materialHistorySubtitle(event, apparatusCatalog),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      height: 1.25,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        DetailSheetHeader(
+          icon: _materialHistoryIcon(event.eventType),
+          title: _materialHistoryTitle(event),
+          subtitle: _materialHistorySubtitle(event, apparatusCatalog),
         ),
-        const SizedBox(height: 18),
         for (final detail in _materialHistoryDetails(
           event,
           apparatusCatalog,

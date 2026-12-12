@@ -375,46 +375,21 @@ class _InventoryTransferDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final runAction = onAction;
     final moved = showHistoryDates &&
         transfer.status == InventoryTransferStatus.received;
     return DetailSheet(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox.square(
-              dimension: 44,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.swap_horiz_rounded,
-                  color: scheme.onSecondaryContainer,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: UrduAwareText(
-                '${transfer.sourceWarehouse} → '
-                '${transfer.destinationWarehouse}',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            _StatusBadge(
-              status: transfer.status.apiValue,
-              label: moved ? 'Ko‘chirildi' : null,
-            ),
-          ],
+        DetailSheetHeader(
+          icon: Icons.swap_horiz_rounded,
+          title: context.l10n.uiText(
+            '${transfer.sourceWarehouse} → ${transfer.destinationWarehouse}',
+          ),
+          trailing: _StatusBadge(
+            status: transfer.status.apiValue,
+            label: moved ? 'Ko‘chirildi' : null,
+          ),
         ),
-        const SizedBox(height: 18),
         for (final line in transfer.lines)
           _AssetSheetDetail(
             icon: Icons.category_outlined,

@@ -50,6 +50,7 @@ import '../../shared/models/app_models.dart';
 import '../../shared/models/inventory_movement_models.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 import 'inventory_transfer.dart';
 
