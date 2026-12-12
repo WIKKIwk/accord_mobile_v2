@@ -196,7 +196,7 @@ void _registerRezkaFrameOnlyTests() {
           }
         }
       }
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

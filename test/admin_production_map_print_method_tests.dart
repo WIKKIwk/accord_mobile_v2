@@ -206,7 +206,7 @@ void _registerPrintMethodRoutingTests() {
       await tester.tap(find.text('Tasdiqlash'));
       await tester.pumpAndSettle();
       expect(find.text('Flexo lak'), findsOneWidget);
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpAndSettle();
     },
         () => MockClient((request) async {

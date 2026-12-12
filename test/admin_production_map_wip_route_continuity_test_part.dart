@@ -305,7 +305,7 @@ void _registerWipRouteContinuityTests() {
           expect(qrRequests.where((body) => body.containsKey('apparatus')),
               isEmpty);
         }
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpAndSettle();
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();

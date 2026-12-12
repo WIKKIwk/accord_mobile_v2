@@ -89,10 +89,10 @@ extension __AdminRawMaterialSettingsScreenStateAstPart01
 
   Future<void> _pickGroups(List<String> options) async {
     if (options.isEmpty || _saving) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.groups_not_found'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -127,10 +127,10 @@ extension __AdminRawMaterialSettingsScreenStateAstPart01
     final requirementGroups = _selectedRequirementGroups;
     final groups = _itemGroupsFromRequirementGroups(requirementGroups);
     if (apparatus == null || currentRule == null || groups.isEmpty || _saving) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.apparatus_group_required'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -155,21 +155,21 @@ extension __AdminRawMaterialSettingsScreenStateAstPart01
         );
         _selectedStartPolicy = saved.startPolicy;
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.rule_saved'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : context.l10n.adminText('raw_material.rule_save_failed'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {
@@ -184,10 +184,10 @@ extension __AdminRawMaterialSettingsScreenStateAstPart01
   ) async {
     final rule = _ruleFor(apparatus.id);
     if (rule == null || rule.itemGroups.isEmpty || _saving) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.save_rule_first'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -205,34 +205,34 @@ extension __AdminRawMaterialSettingsScreenStateAstPart01
         return;
       }
       if (saved.requiresMaterial != requiresMaterial) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('raw_material.requirement_save_failed'),
           icon: Icons.error_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
         return;
       }
       _applyStateChange(() {
         _replaceRule(saved);
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.requirement_saved'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : context.l10n.adminText(
                 'raw_material.requirement_save_failed_short',
               ),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {

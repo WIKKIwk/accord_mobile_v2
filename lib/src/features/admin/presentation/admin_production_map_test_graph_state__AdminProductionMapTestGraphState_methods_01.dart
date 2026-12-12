@@ -50,7 +50,7 @@ extension __AdminProductionMapTestGraphStateAstPart01
       return;
     }
     if (compatible.isEmpty) {
-      showAdminTopNotice(context, 'Mos aparat topilmadi', tone: AdminTopNoticeTone.error);
+      showTopNotice(context, 'Mos aparat topilmadi', tone: TopNoticeTone.error);
       return;
     }
     final picked = await showModalBottomSheet<_ApparatusGroupPickResult>(
@@ -146,10 +146,10 @@ extension __AdminProductionMapTestGraphStateAstPart01
               .where((node) => assignedIds.contains(node.apparatusId.trim()))
               .toList(growable: false);
           if (assignedIds.length != 1 || selected.length != 1) {
-            showAdminTopNotice(
+            showTopNotice(
               context,
               'Tanlangan aparat aniqlanmadi. Mapni qayta oching.',
-              tone: AdminTopNoticeTone.error,
+              tone: TopNoticeTone.error,
             );
             return;
           }

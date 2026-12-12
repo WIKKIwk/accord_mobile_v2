@@ -55,21 +55,21 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
       if (mounted) {
         await _reload();
         if (mounted) {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             context.l10n.adminTelegramUserDeleted,
             icon: Icons.delete_outline_rounded,
-            tone: AdminTopNoticeTone.success,
+            tone: TopNoticeTone.success,
           );
         }
       }
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminTelegramDeleteUserFailed,
           icon: Icons.error_outline_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -97,19 +97,19 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
       setState(() {
         _future = Future<TelegramAdminOverview>.value(updated);
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminTelegramSettingsSaved,
         icon: Icons.verified_rounded,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminTelegramSettingsSaveFailed,
           icon: Icons.error_outline_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -139,19 +139,19 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
       setState(() {
         _future = Future<TelegramAdminOverview>.value(updated);
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminTelegramSettingsSaved,
         icon: Icons.verified_rounded,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminTelegramSettingsSaveFailed,
           icon: Icons.error_outline_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -164,11 +164,11 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
         return;
       }
       setState(() => _future = Future.value(updated));
-      showAdminTopNotice(context, context.l10n.adminTelegramSettingsSaved, tone: AdminTopNoticeTone.success);
+      showTopNotice(context, context.l10n.adminTelegramSettingsSaved, tone: TopNoticeTone.success);
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
-            context, context.l10n.adminTelegramSettingsSaveFailed, tone: AdminTopNoticeTone.error);
+        showTopNotice(
+            context, context.l10n.adminTelegramSettingsSaveFailed, tone: TopNoticeTone.error);
       }
     }
   }
@@ -191,11 +191,11 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
       );
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminTelegramInviteFailed,
           icon: Icons.error_outline_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -221,11 +221,11 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
       if (connected == true && mounted) await _reload();
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminTelegramInviteFailed,
           icon: Icons.error_outline_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }

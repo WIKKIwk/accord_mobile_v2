@@ -7,25 +7,25 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       return;
     }
     if (!_hasFreshCalculation) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.calculate_first'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     final sourceMapId = _sourceMapId.trim();
     if (sourceMapId.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.quick_map_unlinked'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     final error = _templateValidationError();
     if (error != null) {
-      showAdminTopNotice(context, error, tone: AdminTopNoticeTone.error);
+      showTopNotice(context, error, tone: TopNoticeTone.error);
       return;
     }
     _applyStateChange(() => _openingSavedOrder = true);
@@ -105,13 +105,13 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       _savedOrderRequestSignature = '';
       _duplicateRezkaLabels = false;
       _includeBobinaInNet = false;
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           'calculate.order_opened',
           values: {'order': normalizedOrder},
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (!mounted) {
@@ -121,12 +121,12 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
         await _handleMissingSourceMap();
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : context.l10n.adminText('calculate.order_open_failed'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {
@@ -144,26 +144,26 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       return;
     }
     if (!_hasFreshCalculation) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.calculate_first'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     final error = _templateValidationError();
     if (error != null) {
-      showAdminTopNotice(context, error, tone: AdminTopNoticeTone.error);
+      showTopNotice(context, error, tone: TopNoticeTone.error);
       return;
     }
     if (!mounted) {
       return;
     }
     if (_sourceMapId.trim().isNotEmpty && _productionOptions?.flexoLak == true) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         'Flexo lak joylashuvini saqlash uchun buyurtmani biriktirilgan mapdan oching.',
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -183,24 +183,24 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       if (savedTemplate != null) {
         templateStore.remember(savedTemplate, scope: templateScope);
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           'calculate.order_opened',
           values: {'order': result.saved.map.orderNumber},
         ),
         icon: Icons.check_circle_outline,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       Navigator.of(context).pop(true);
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('calculate.auto_open_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -215,24 +215,24 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       return;
     }
     if (widget.trainingApparatus.trim().isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.training_order_open_hint'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     if (!_hasFreshCalculation) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.calculate_first'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     final error = _templateValidationError();
     if (error != null) {
-      showAdminTopNotice(context, error, tone: AdminTopNoticeTone.error);
+      showTopNotice(context, error, tone: TopNoticeTone.error);
       return;
     }
     final confirmed = await showProductionMapOrderConfirmationSheet(context);
@@ -275,24 +275,24 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
       if (!widget.trainingMode && savedTemplate != null) {
         templateStore.remember(savedTemplate, scope: templateScope);
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           'calculate.training_order_opened',
           values: {'order': saved.saved.map.orderNumber},
         ),
         icon: Icons.check_circle_outline,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       Navigator.of(context).pop(true);
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('calculate.training_order_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -320,10 +320,10 @@ extension __AdminCalculateScreenStateAstPart02 on _AdminCalculateScreenState {
     // Let the user relink locally. A failed read must never erase the saved
     // reference: it is needed for retry/recovery and may have been repaired.
     if (mounted) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.quick_map_missing'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     }
   }

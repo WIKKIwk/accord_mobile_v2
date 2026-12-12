@@ -298,7 +298,7 @@ void _registerWorkerFabLatencyTests() {
         expect(fixture.mutations, isEmpty);
       } finally {
         if (!fixture.wipGate!.isCompleted) fixture.wipGate!.complete();
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
         await fixture.events.close();
@@ -457,7 +457,7 @@ void _registerWorkerFabLatencyTests() {
                 'Other visible');
           }
         } finally {
-          dismissAdminTopNotice();
+          dismissTopNotice();
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();
           await fixture.events.close();
@@ -505,7 +505,7 @@ void _registerWorkerFabLatencyTests() {
       } finally {
         if (!fixture.aggregateGate!.isCompleted)
           fixture.aggregateGate!.complete();
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
         await fixture.events.close();

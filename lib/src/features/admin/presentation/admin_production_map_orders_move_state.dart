@@ -320,7 +320,7 @@ extension _AdminProductionMapOrdersMoveState
   void _cancelSequenceMoves(String apparatus, String message) {
     _sequenceRetryTimers.remove(apparatus)?.cancel();
     _updateScreenState(() => _pendingSequenceMoves.remove(apparatus));
-    showAdminTopNotice(context, message, icon: Icons.warning_amber_rounded, tone: AdminTopNoticeTone.error);
+    showTopNotice(context, message, icon: Icons.warning_amber_rounded, tone: TopNoticeTone.error);
     _requestSequenceReconcile(apparatus);
   }
 
@@ -428,10 +428,10 @@ extension _AdminProductionMapOrdersMoveState
           if (result.adjusted && stillCurrent) {
             final position = result.orderIds.where(move.visibleOrderIds.contains)
                 .toList().indexOf(move.orderId) + 1;
-            showAdminTopNotice(context,
+            showTopNotice(context,
                 context.l10n.adminText('sequence.nearest_position',
                     values: {'position': position}),
-                icon: Icons.info_outline, tone: AdminTopNoticeTone.success);
+                icon: Icons.info_outline, tone: TopNoticeTone.success);
           }
           if (!stillCurrent && !coveredByPage) {
             _requestSequenceReconcile(apparatus);
@@ -463,9 +463,9 @@ extension _AdminProductionMapOrdersMoveState
             // retry receipts in PostgreSQL survive backend restarts.
             move.connectionFailures++;
             if (move.connectionFailures == 1) {
-              showAdminTopNotice(context,
+              showTopNotice(context,
                   'Aloqa tiklangach, navbatdagi o‘zgarishlar saqlanadi.',
-                  icon: Icons.info_outline, tone: AdminTopNoticeTone.error);
+                  icon: Icons.info_outline, tone: TopNoticeTone.error);
             }
             final delay = 1 << min(move.connectionFailures - 1, 3);
             _sequenceRetryTimers.remove(apparatus)?.cancel();
@@ -550,11 +550,11 @@ extension _AdminProductionMapOrdersMoveState
     if (!mounted) {
       return;
     }
-    showAdminTopNotice(
+    showTopNotice(
       context,
       _adminActionErrorText(error, fallbackMessage),
       icon: Icons.warning_amber_rounded,
-      tone: AdminTopNoticeTone.error,
+      tone: TopNoticeTone.error,
     );
     await _load();
   }
@@ -640,11 +640,11 @@ extension _AdminProductionMapOrdersMoveState
       (order) => !_canMoveOrderToApparatus(order, to, source: from),
     );
     if (blocked) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('production.move.invalid_target'),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -658,11 +658,11 @@ extension _AdminProductionMapOrdersMoveState
         .toList(growable: false);
     if (inProgressOrders.isNotEmpty) {
       _clearMoveDragState();
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('production.move.in_progress'),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -746,18 +746,18 @@ extension _AdminProductionMapOrdersMoveState
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         _moveOrdersSuccessText(context.l10n, orders.length),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (!mounted || currentSessionReadScope() != scope) return;
       if (savedById.isNotEmpty) {
         _applySavedMoveOrders(orderIds: savedById.keys.toSet(), savedById: savedById);
-        showAdminTopNotice(context, context.l10n.adminText('production.move.partial',
+        showTopNotice(context, context.l10n.adminText('production.move.partial',
             values: {'moved': savedById.length, 'total': orders.length}),
-            icon: Icons.warning_amber_rounded, tone: AdminTopNoticeTone.error);
+            icon: Icons.warning_amber_rounded, tone: TopNoticeTone.error);
         await _load();
         return;
       }
@@ -780,11 +780,11 @@ extension _AdminProductionMapOrdersMoveState
       source: source,
     );
     if (convertedMaps == null) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('production.move.not_unassigned'),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -803,10 +803,10 @@ extension _AdminProductionMapOrdersMoveState
         ),
       );
       _applySavedMoveOrders(orderIds: orderIds, savedById: savedById);
-      showAdminTopNotice(
+      showTopNotice(
         context,
         _returnOrdersToUnassignedSuccessText(context.l10n, orders.length),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       await _resyncAfterMoveActionError(
@@ -827,11 +827,11 @@ extension _AdminProductionMapOrdersMoveState
       (order) => !_isAlternativeOrderForApparatus(order, apparatus),
     );
     if (blocked) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('production.move.invalid_target'),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -854,10 +854,10 @@ extension _AdminProductionMapOrdersMoveState
         ),
       );
       _applySavedMoveOrders(orderIds: orderIds, savedById: savedById);
-      showAdminTopNotice(
+      showTopNotice(
         context,
         _assignAlternativeOrdersSuccessText(context.l10n, orders.length),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       await _resyncAfterMoveActionError(

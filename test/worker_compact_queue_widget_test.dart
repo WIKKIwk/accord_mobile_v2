@@ -12,7 +12,7 @@ import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_top_notice.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -310,7 +310,7 @@ class _CompactHarness {
   }
 
   Future<void> close(WidgetTester tester) async {
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     await events.close();
@@ -1438,7 +1438,7 @@ void main() {
       harness.states['zakaz-a'] = 'paused';
       harness.queueStates['zakaz-a'] = 'paused';
       harness.pending = Completer<AdminApparatusQueueSnapshot>();
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.tap(_workerRow('zakaz-b'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -1699,7 +1699,7 @@ void main() {
       expect(find.byWidgetPredicate((widget) =>
           widget.runtimeType.toString().contains('ProgressQty')), findsNothing);
       expect(harness.queueStates['zakaz-a'], 'in_progress');
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpAndSettle();
       await tester.longPress(_workerRow('zakaz-a'));
       await tester.pumpAndSettle();

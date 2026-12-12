@@ -275,7 +275,7 @@ void _registerCompactWorkerQrTests() {
                   request.url.queryParameters['queue_limit'] == '10'),
               isTrue);
         } finally {
-          dismissAdminTopNotice();
+          dismissTopNotice();
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();
           await fixture.events.close();

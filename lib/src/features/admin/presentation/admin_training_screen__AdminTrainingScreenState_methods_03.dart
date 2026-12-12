@@ -14,10 +14,10 @@ extension __AdminTrainingScreenStateAstPart03 on _AdminTrainingScreenState {
         .map((node) => node.apparatusId.trim())
         .firstWhere((id) => id.isNotEmpty, orElse: () => '');
     if (orderId.isEmpty || apparatusId.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('training.order_apparatus_missing'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return null;
     }
@@ -26,11 +26,11 @@ extension __AdminTrainingScreenStateAstPart03 on _AdminTrainingScreenState {
       _apparatus,
     );
     if (_materials.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('training.no_active_material'),
         icon: Icons.inventory_2_outlined,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return null;
     }
@@ -52,10 +52,10 @@ extension __AdminTrainingScreenStateAstPart03 on _AdminTrainingScreenState {
       final printer = await pickProgressPrinter(context);
       if (!mounted || printer == null) {
         if (mounted) {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             context.l10n.adminText('training.printer_missing'),
-            tone: AdminTopNoticeTone.error,
+            tone: TopNoticeTone.error,
           );
         }
         return null;
@@ -100,22 +100,22 @@ extension __AdminTrainingScreenStateAstPart03 on _AdminTrainingScreenState {
               item,
         ];
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('training.material_linked'),
         icon: Icons.link_rounded,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       return assignment;
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('training.material_link_failed'),
           icon: Icons.error_outline,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return null;
@@ -172,11 +172,11 @@ extension __AdminTrainingScreenStateAstPart03 on _AdminTrainingScreenState {
   ) async {
     final l10n = context.l10n;
     if (assignments.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         l10n.adminText('training.no_material_assigned'),
         icon: Icons.inventory_2_outlined,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return false;
     }
@@ -196,11 +196,11 @@ extension __AdminTrainingScreenStateAstPart03 on _AdminTrainingScreenState {
       final printer = await pickProgressPrinter(context);
       if (!mounted || printer == null) {
         if (mounted) {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             l10n.adminText('training.printer_missing'),
             icon: Icons.print_disabled_outlined,
-            tone: AdminTopNoticeTone.error,
+            tone: TopNoticeTone.error,
           );
         }
         return false;
@@ -216,11 +216,11 @@ extension __AdminTrainingScreenStateAstPart03 on _AdminTrainingScreenState {
       }
       await _printTrainingQolipLabel(printer, qolip);
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           l10n.adminText('training.material_qolip_printed'),
           icon: Icons.print_rounded,
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
       return true;
@@ -229,13 +229,13 @@ extension __AdminTrainingScreenStateAstPart03 on _AdminTrainingScreenState {
         final message = error is MobileApiException
             ? error.message
             : error.toString().replaceFirst('Bad state: ', '');
-        showAdminTopNotice(
+        showTopNotice(
           context,
           message.trim().isEmpty
               ? l10n.adminText('training.material_qolip_print_failed')
               : message,
           icon: Icons.error_outline,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return false;

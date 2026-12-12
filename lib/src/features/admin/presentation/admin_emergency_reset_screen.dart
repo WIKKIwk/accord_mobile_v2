@@ -5,7 +5,7 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/display/app_status_chip.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_shell.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
 class AdminEmergencyResetScreen extends StatefulWidget {
@@ -91,23 +91,23 @@ class _AdminEmergencyResetScreenState extends State<AdminEmergencyResetScreen> {
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         l10n.adminText('emergency_reset.orders.completed'),
         icon: Icons.check_circle_outline_rounded,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : l10n.adminText('emergency_reset.orders.failed'),
         icon: Icons.error_outline_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {

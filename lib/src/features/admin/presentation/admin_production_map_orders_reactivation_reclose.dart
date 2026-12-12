@@ -75,13 +75,13 @@ extension _AdminProductionMapOrdersReclose
                   ..remove(orderId);
           });
           _sheetQueueSnapshot.value = null;
-          showAdminTopNotice(
+          showTopNotice(
               context,
               context.l10n.productionText(
                   success ? 'worker.reclose.success' : 'worker.reclose.failed'),
               tone: success
-                  ? AdminTopNoticeTone.success
-                  : AdminTopNoticeTone.error);
+                  ? TopNoticeTone.success
+                  : TopNoticeTone.error);
           unawaited(_refreshQueueSnapshot());
           unawaited(_refreshWorkerCompletedOrders());
         }

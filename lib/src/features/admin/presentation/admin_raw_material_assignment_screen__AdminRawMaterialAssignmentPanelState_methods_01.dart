@@ -403,10 +403,10 @@ extension __AdminRawMaterialAssignmentPanelStateAstPart01
     final orderId = _selectedOrderId.trim();
     final barcode = rawMaterialBarcodeFromQr(_scannedBarcode);
     if (orderId.isEmpty || barcode.isEmpty || _saving) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.order_scan_required'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -432,21 +432,21 @@ extension __AdminRawMaterialAssignmentPanelStateAstPart01
               item,
         ];
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.assigned'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : context.l10n.adminText('raw_material.assign_failed'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {

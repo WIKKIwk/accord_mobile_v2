@@ -223,7 +223,7 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
     } else {
       _refreshDetailSections();
     }
-    if (waitingForAction) dismissAdminTopNotice();
+    if (waitingForAction) dismissTopNotice();
   }
 
   void _refreshDetailSections({bool refreshDisplayOnlyMaterials = true}) {

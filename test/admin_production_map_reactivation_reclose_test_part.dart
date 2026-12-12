@@ -59,7 +59,7 @@ class _RecloseFixture extends _RePauseFixture {
           mutationGate!.complete();
         }
         await _pumpRecloseTransition(tester);
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await _pumpRecloseTransition(tester);
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
@@ -106,7 +106,7 @@ class _RecloseFixture extends _RePauseFixture {
       if (mutationGate != null && !mutationGate!.isCompleted) {
         mutationGate!.complete();
       }
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await events.close();

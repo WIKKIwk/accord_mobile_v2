@@ -6,7 +6,7 @@ import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../../core/widgets/shell/app_retry_state.dart';
 import '../../presentation/widgets/admin_dock.dart';
 import '../../presentation/widgets/admin_shell.dart';
-import '../../presentation/widgets/admin_top_notice.dart';
+import '../../../../core/widgets/feedback/top_notice.dart';
 import '../models/telegram_models.dart';
 import 'telegram_bot_settings_sheet.dart';
 import 'telegram_invite_qr_sheet.dart';

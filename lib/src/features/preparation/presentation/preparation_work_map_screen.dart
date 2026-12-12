@@ -20,7 +20,7 @@ import '../../admin/presentation/admin_production_map_orders_screen.dart'
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
-import '../../admin/presentation/widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
 import 'preparation_cutting_edit_screen.dart';
 import 'preparation_cutting_job_sheet.dart';
@@ -334,8 +334,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
       if (!_current) return;
       await _readQueue();
       if (_current) {
-        showAdminTopNotice(context, 'Ombor biriktirildi',
-            tone: AdminTopNoticeTone.success);
+        showTopNotice(context, 'Ombor biriktirildi',
+            tone: TopNoticeTone.success);
       }
     } catch (error) {
       if (_current) _notice(cuttingWorkError(error));
@@ -366,8 +366,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
               version: map.version,
             ));
       }
-      showAdminTopNotice(context, 'Rulon o‘zgarishlari saqlandi',
-          tone: AdminTopNoticeTone.success);
+      showTopNotice(context, 'Rulon o‘zgarishlari saqlandi',
+          tone: TopNoticeTone.success);
     } catch (error) {
       if (_current) _notice(cuttingWorkError(error));
     } finally {

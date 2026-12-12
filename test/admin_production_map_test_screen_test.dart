@@ -25,7 +25,7 @@ import 'package:accord_mobile_v2/src/features/admin/logic/canonical_apparatus_gr
 import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_top_notice.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/calculate_order_store.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';

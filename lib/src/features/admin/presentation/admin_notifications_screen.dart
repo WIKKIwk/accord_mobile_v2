@@ -17,7 +17,7 @@ import '../logic/canonical_apparatus_display.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import 'widgets/admin_navigation_drawer.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 
 part 'admin_notifications_screen_widgets_part_01.dart';

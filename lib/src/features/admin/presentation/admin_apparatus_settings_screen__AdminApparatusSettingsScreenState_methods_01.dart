@@ -129,10 +129,10 @@ extension __AdminApparatusSettingsScreenStateAstPart01
               if (displayName.isEmpty ||
                   selectedFamily == null ||
                   selectedKind == null) {
-                showAdminTopNotice(
+                showTopNotice(
                   context,
                   context.l10n.adminText('apparatus.kind_required'),
-                  tone: AdminTopNoticeTone.error,
+                  tone: TopNoticeTone.error,
                 );
                 return;
               }
@@ -148,7 +148,7 @@ extension __AdminApparatusSettingsScreenStateAstPart01
                   (parsedColor == null ||
                       parsedColor < _options.colorStationsMin ||
                       parsedColor > _options.colorStationsMax)) {
-                showAdminTopNotice(
+                showTopNotice(
                   context,
                   this.context.l10n.adminText(
                     'apparatus.color_stations_range',
@@ -157,7 +157,7 @@ extension __AdminApparatusSettingsScreenStateAstPart01
                       'max': _options.colorStationsMax,
                     },
                   ),
-                  tone: AdminTopNoticeTone.error,
+                  tone: TopNoticeTone.error,
                 );
                 return;
               }
@@ -193,23 +193,23 @@ extension __AdminApparatusSettingsScreenStateAstPart01
                 if (dialogContext.mounted) {
                   Navigator.of(dialogContext).pop();
                 }
-                showAdminTopNotice(
+                showTopNotice(
                   this.context,
                   this.context.l10n.adminText(
                         current == null
                             ? 'apparatus.added'
                             : 'apparatus.master_saved',
                       ),
-                  tone: AdminTopNoticeTone.success,
+                  tone: TopNoticeTone.success,
                 );
               } catch (error) {
                 if (mounted) {
-                  showAdminTopNotice(
+                  showTopNotice(
                     this.context,
                     error is MobileApiException
                         ? error.message
                         : this.context.l10n.adminText('apparatus.add_failed'),
-                    tone: AdminTopNoticeTone.error,
+                    tone: TopNoticeTone.error,
                   );
                 }
               } finally {
@@ -377,26 +377,26 @@ extension __AdminApparatusSettingsScreenStateAstPart01
       if (!mounted) return null;
       _apparatus = _bindings.apparatus;
       _replaceApparatus(saved);
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           normalized.isEmpty
               ? 'apparatus.map_removed'
               : 'apparatus.map_assigned',
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       return saved;
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is FactoryMapBindingFailure
               ? context.l10n.adminText('factory_map.binding_${error.reason}')
               : error is MobileApiException
                   ? error.message
                   : context.l10n.adminText('apparatus.map_save_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return null;

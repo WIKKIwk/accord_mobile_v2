@@ -91,11 +91,11 @@ class _AdminRolesScreenState extends State<AdminRolesScreen>
         _refreshing = false;
       });
       if (hasExistingData) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.serverDisconnectedRetry,
           icon: Icons.error_outline,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -128,19 +128,19 @@ class _AdminRolesScreenState extends State<AdminRolesScreen>
       setState(() {
         _data = (_data ?? data).upsertRole(saved);
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminRoleSaved,
         icon: Icons.verified_user,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminRoleSaveFailed,
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -176,19 +176,19 @@ class _AdminRolesScreenState extends State<AdminRolesScreen>
       setState(() {
         _data = (_data ?? data).upsertAssignment(saved);
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminRoleAssigned,
         icon: Icons.assignment_turned_in_outlined,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminRoleAssignFailed,
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }

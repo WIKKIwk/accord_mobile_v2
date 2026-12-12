@@ -22,7 +22,7 @@ import 'admin_production_map_orders_screen.dart'
 import 'widgets/admin_dock.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'widgets/admin_shell.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'widgets/factory_map_unlink_dialog.dart';
 
 part 'admin_factory_map_screen_helpers_part_01.dart';

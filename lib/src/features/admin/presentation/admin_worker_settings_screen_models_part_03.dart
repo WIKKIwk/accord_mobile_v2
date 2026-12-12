@@ -74,11 +74,11 @@ class _WorkerGroupsTabState extends State<_WorkerGroupsTab>
         setState(() {
           _loading = false;
         });
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.group_load_failed'),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -98,11 +98,11 @@ class _WorkerGroupsTabState extends State<_WorkerGroupsTab>
       });
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.load_failed'),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -142,11 +142,11 @@ class _WorkerGroupsTabState extends State<_WorkerGroupsTab>
       });
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.group_load_failed'),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -253,25 +253,25 @@ class _WorkerGroupsTabState extends State<_WorkerGroupsTab>
         _editingGroupCode = null;
         _editingOriginalGroup = null;
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           'worker.group_saved',
           values: {'code': saved.groupCode},
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       await _loadGroups();
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText(
             'worker.group_save_failed',
             values: {'code': code},
           ),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

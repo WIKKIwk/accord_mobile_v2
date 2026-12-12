@@ -167,10 +167,10 @@ extension _AdminProductionMapTestDefinitionState
           _savedOrderMapId = result.saved.map.id.trim();
           _orderNumber = result.saved.map.orderNumber.trim();
         }
-        showAdminTopNotice(
+        showTopNotice(
           context,
           _mapSavedMessage(result.saved.map, creatingOrder),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
         if (widget.orderContext?.pendingOrderId.isNotEmpty ?? false) {
           Navigator.of(context).pop(savedTemplate);
@@ -190,17 +190,17 @@ extension _AdminProductionMapTestDefinitionState
           _savedOrderMapId = saved.map.id.trim();
           _orderNumber = saved.map.orderNumber.trim();
         }
-        showAdminTopNotice(
+        showTopNotice(
           context,
           _mapSavedMessage(saved.map, creatingOrder),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
     } catch (error) {
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         switch (error) {
           MobileApiException(:final code) when const {
@@ -212,7 +212,7 @@ extension _AdminProductionMapTestDefinitionState
           MobileApiException(:final message) => message,
           _ => 'Production map saqlanmadi',
         },
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {

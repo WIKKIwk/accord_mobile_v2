@@ -379,7 +379,7 @@ class _InlineWipFixture {
         lookupGate!.complete();
       if (mutationGate != null && !mutationGate!.isCompleted)
         mutationGate!.complete();
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await events.close();

@@ -60,7 +60,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     expect(find.text('Ishchi saqlandi'), findsOneWidget);
     expect(find.text('Ali ishchi'), findsOneWidget);
     expect(find.text('Master'), findsWidgets);
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pumpAndSettle();
   });
 
@@ -345,7 +345,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     );
     await tester.tap(find.text('Saqlash'));
     await tester.pumpAndSettle();
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('AB guruh'));
@@ -363,7 +363,7 @@ void _registeradmin_worker_settings_screen_testCases01() {
     expect(groups.map((group) => group.groupCode), contains('A LAMINATSIYA'));
     expect(groups.map((group) => group.groupCode), isNot(contains('AB')));
     expect(find.text('A LAMINATSIYA guruh'), findsOneWidget);
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pumpAndSettle();
   });
 }

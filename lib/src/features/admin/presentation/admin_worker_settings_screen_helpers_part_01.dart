@@ -207,11 +207,11 @@ class _WorkerCreateDialogCardState extends State<_WorkerCreateDialogCard> {
       }
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.add_failed'),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -368,11 +368,11 @@ class _WorkerNameEditDialogCardState extends State<_WorkerNameEditDialogCard> {
       }
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.name_save_failed'),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

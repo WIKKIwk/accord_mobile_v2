@@ -28,7 +28,7 @@ import 'widgets/admin_navigation_drawer.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
 part 'admin_raw_material_assignment_screen__AdminRawMaterialAssignmentPanelState_methods_01.dart';

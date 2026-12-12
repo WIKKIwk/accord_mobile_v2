@@ -19,7 +19,7 @@ import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
 part 'admin_raw_material_rules_screen__AdminRawMaterialSettingsScreenState_methods_01.dart';

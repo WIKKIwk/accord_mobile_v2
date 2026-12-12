@@ -97,12 +97,12 @@ extension _AdminProductionMapFlexoLak on _AdminProductionMapTestScreenState {
     if (!mounted) return;
     if (live &&
         (_editRevision == null || _savedGraphSignature != _graphSignature)) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         _editRevision == null
             ? 'Flexo lakni tahrirlash uchun mapni qayta oching.'
             : 'Flexo lakni tahrirlashdan oldin mapdagi o‘zgarishlarni saqlang.',
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -214,8 +214,8 @@ extension _AdminProductionMapFlexoLak on _AdminProductionMapTestScreenState {
             _savedGraphSignature = _graphSignature;
             _syncNextNodeIndexFromExistingNodes();
           });
-          showAdminTopNotice(context, 'Flexo lak saqlandi',
-              tone: AdminTopNoticeTone.success);
+          showTopNotice(context, 'Flexo lak saqlandi',
+              tone: TopNoticeTone.success);
           return;
         }
         final count = result.partialCount;
@@ -257,10 +257,10 @@ extension _AdminProductionMapFlexoLak on _AdminProductionMapTestScreenState {
       }
     } catch (error) {
       if (mounted && currentSessionReadScope() == scope) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException ? error.message : 'Flexo lak saqlanmadi',
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

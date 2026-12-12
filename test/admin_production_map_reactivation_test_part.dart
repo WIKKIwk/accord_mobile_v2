@@ -96,7 +96,7 @@ class _ReactivationFixture {
     );
     await _usePhoneViewport(tester);
     addTearDown(() async {
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await _pumpCompletedWorkFrames(tester);
     });
@@ -229,7 +229,7 @@ void _registerReactivationTests() {
           expect(history.url.queryParameters['producer_apparatus'], station);
           expect(history.url.queryParameters.containsKey('own_worker'), isFalse);
         }
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpWidget(const SizedBox.shrink());
         await _pumpCompletedWorkFrames(tester);
       }, () => MockClient(fixture.respond));
@@ -276,7 +276,7 @@ void _registerReactivationTests() {
               _ReactivationFixture.orderId);
           expect(request.url.queryParameters.containsKey('apparatus'), isFalse);
         }
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpWidget(const SizedBox.shrink());
         await _pumpCompletedWorkFrames(tester);
       }, () => MockClient(fixture.respond));

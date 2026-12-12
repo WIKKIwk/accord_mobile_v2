@@ -421,7 +421,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('production-map-save')));
     await tester.pumpAndSettle();
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pumpAndSettle();
     final saved = await MobileApi.instance.adminProductionMap(map.id);
     expect(
@@ -491,7 +491,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('production-map-save')));
       await tester.pumpAndSettle();
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpAndSettle();
       for (final code in errors) {
         await tester.tap(find.byKey(const ValueKey('production-map-save')));
@@ -499,7 +499,7 @@ void _registeradmin_production_map_test_screen_testCases22() {
         final message = l10n.adminText('production.save.$code');
         expect(message, isNot('production.save.$code'));
         expect(find.text(message), findsOneWidget);
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpAndSettle();
       }
     }, () => MockClient((request) async {

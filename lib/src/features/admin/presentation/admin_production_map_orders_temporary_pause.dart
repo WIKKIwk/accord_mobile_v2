@@ -88,13 +88,13 @@ extension _AdminProductionMapOrdersTemporaryPause
                   ..remove(orderId);
           });
           _sheetQueueSnapshot.value = null;
-          showAdminTopNotice(
+          showTopNotice(
             context,
             context.l10n.productionText(success
                 ? 'worker.temporary_pause.success'
                 : 'worker.temporary_pause.failed'),
             tone:
-                success ? AdminTopNoticeTone.success : AdminTopNoticeTone.error,
+                success ? TopNoticeTone.success : TopNoticeTone.error,
           );
           unawaited(_refreshQueueSnapshot());
         }

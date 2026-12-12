@@ -13,7 +13,7 @@ import 'admin_suppliers_screen.dart';
 import 'widgets/admin_dock.dart';
 import '../logic/admin_aparatchi_assignment.dart';
 import 'widgets/admin_apparatus_scope_picker.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';

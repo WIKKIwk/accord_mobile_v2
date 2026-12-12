@@ -27,7 +27,7 @@ import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
-import '../../admin/presentation/widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_models.dart';
 import 'material_paddon_details_sheet.dart';

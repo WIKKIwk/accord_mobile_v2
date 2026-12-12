@@ -107,13 +107,13 @@ class _AdminItemGroupCreateScreenState extends State<AdminItemGroupCreateScreen>
                 _addOptimisticParentGroup(group);
                 _refreshParentGroups();
               });
-              showAdminTopNotice(
+              showTopNotice(
                 context,
                 context.l10n.adminText(
                   'item_group.saved',
                   values: {'name': group.name},
                 ),
-                tone: AdminTopNoticeTone.success,
+                tone: TopNoticeTone.success,
               );
             },
             onClose: () => Navigator.of(dialogContext).pop(),

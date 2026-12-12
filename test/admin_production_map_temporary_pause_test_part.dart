@@ -47,7 +47,7 @@ class _TemporaryPauseFixture extends _RePauseFixture {
           if (!events.isClosed) events.add(snapshot());
         });
     addTearDown(() async {
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await events.close();
@@ -152,7 +152,7 @@ void _registerTemporaryPauseTests() {
               fixture.requests
                   .where((r) => r.url.path.endsWith('/queue-action')),
               isEmpty);
-          dismissAdminTopNotice();
+          dismissTopNotice();
           await _pumpTemporaryPauseUi(tester);
           await tester
               .tap(find.byKey(const ValueKey('worker-order-$_inlineOrderId')));
@@ -240,7 +240,7 @@ void _registerTemporaryPauseTests() {
       expect(fixture.phase, 'active');
       expect(find.textContaining('Vaqtincha yechish tasdiqlanmadi'),
           findsOneWidget);
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await _pumpTemporaryPauseUi(tester);
       await tester.longPress(
           find.byKey(const ValueKey('worker-order-$_inlineOrderId')));

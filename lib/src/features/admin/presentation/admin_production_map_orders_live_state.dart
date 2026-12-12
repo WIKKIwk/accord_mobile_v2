@@ -1323,11 +1323,11 @@ extension _AdminProductionMapOrdersLiveState
     );
     for (final decision in newRejectedDecisions) {
       _shownCompletionDecisionIds.add(decision.eventId.trim());
-      showAdminTopNotice(
+      showTopNotice(
         context,
         _completionRejectedNoticeText(decision),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     }
   }

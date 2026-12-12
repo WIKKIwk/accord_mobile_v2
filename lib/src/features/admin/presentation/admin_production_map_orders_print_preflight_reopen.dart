@@ -135,11 +135,11 @@ extension _AdminProductionMapOrdersPrintPreflightReopen
       try {
         if (mounted && scope == currentSessionReadScope()) {
           if (!success) {
-            showAdminTopNotice(
+            showTopNotice(
                 context,
                 context.l10n.productionText(
                     'worker.print_preflight.reopen.unconfirmed'),
-                tone: AdminTopNoticeTone.error);
+                tone: TopNoticeTone.error);
           }
           final control = response?.controlState;
           final latestHold = _queueActionControlsByApparatus[apparatus.id.trim()]

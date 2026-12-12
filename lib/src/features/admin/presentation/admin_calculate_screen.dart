@@ -28,7 +28,7 @@ import 'admin_production_map_test_screen.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'widgets/opened_order_edit_error_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

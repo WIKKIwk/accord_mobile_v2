@@ -188,10 +188,10 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
         (primary != null && primary.matchesSpec(candidate)) ||
         currentInput.effectiveAlternatives
             .any((existing) => existing.matchesSpec(candidate))) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         l10n.adminText('calculate.alternative_micron_invalid'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -444,16 +444,16 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
 
   Future<void> _openProductionMap() async {
     if (!_hasFreshCalculation) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.calculate_first'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     final error = _templateValidationError();
     if (error != null) {
-      showAdminTopNotice(context, error, tone: AdminTopNoticeTone.error);
+      showTopNotice(context, error, tone: TopNoticeTone.error);
       return;
     }
     if (!mounted) {
@@ -487,10 +487,10 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
           return;
         }
         if (mounted) {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             context.l10n.adminText('calculate.quick_map_load_failed'),
-            tone: AdminTopNoticeTone.error,
+            tone: TopNoticeTone.error,
           );
         }
         return;
@@ -525,10 +525,10 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
   Future<void> _viewProductionMap() async {
     final sourceMapId = _sourceMapId.trim();
     if (sourceMapId.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.quick_map_unlinked'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -550,10 +550,10 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
         if (_isProductionMapMissing(error)) {
           await _handleMissingSourceMap();
         } else {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             context.l10n.adminText('calculate.quick_map_load_failed'),
-            tone: AdminTopNoticeTone.error,
+            tone: TopNoticeTone.error,
           );
         }
       }

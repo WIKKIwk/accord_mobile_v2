@@ -28,7 +28,7 @@ import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 
 part 'admin_worker_settings_screen__AdminWorkerSettingsScreenState_methods_01.dart';
 part 'admin_worker_settings_screen__AdminWorkerSettingsScreenState_methods_02.dart';

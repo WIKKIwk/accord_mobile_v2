@@ -388,7 +388,7 @@ void _registerWorkerQueueOrderingTests() {
             reason: 'returning to an apparatus keeps its queue scroll position');
 
       }
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

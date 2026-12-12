@@ -88,7 +88,7 @@ void _registerCancelStartTests() {
         expect(f.requests.where((r) => r.url.path.endsWith('/queue-action')),
             isEmpty);
         expect(tester.takeException(), isNull);
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await _pumpTemporaryPauseUi(tester);
       }, () => MockClient(f.respond));
     });
@@ -131,7 +131,7 @@ void _registerCancelStartTests() {
         expect(f.wipStatus, lost ? 'waiting' : 'in_use');
         expect(find.byKey(const ValueKey('worker-cancel-start')), findsNothing);
         expect(tester.takeException(), isNull);
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await _pumpTemporaryPauseUi(tester);
       }, () => MockClient(f.respond));
     });

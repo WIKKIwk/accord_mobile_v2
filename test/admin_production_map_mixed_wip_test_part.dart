@@ -144,7 +144,7 @@ void _registerMixedWipTests() {
         expect(after.singleWhere((b) => b.wipStatus == 'in_use').batchId,
             produced[1].batchId);
       }
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

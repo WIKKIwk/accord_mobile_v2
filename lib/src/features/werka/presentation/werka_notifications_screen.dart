@@ -14,7 +14,7 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
-import '../../admin/presentation/widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import '../../shared/models/app_models.dart';
 import '../state/werka_notification_store.dart';
 import 'widgets/werka_dock.dart';

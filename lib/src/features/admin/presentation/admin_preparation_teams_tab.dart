@@ -36,12 +36,12 @@ class _AdminPreparationTeamsTabState extends State<_AdminPreparationTeamsTab> {
       await action();
     } catch (error) {
       if (mounted && _current) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('worker.preparation_save_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

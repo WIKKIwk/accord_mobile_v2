@@ -233,7 +233,7 @@ class _WorkerTabQrFixture extends _TemporaryPauseFixture {
     addTearDown(() async {
       if (lookupGate != null && !lookupGate!.isCompleted)
         lookupGate!.complete();
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await events.close();

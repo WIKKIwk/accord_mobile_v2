@@ -7,7 +7,7 @@ import '../../../../core/widgets/lists/m3_sequence_list.dart';
 import '../../../shared/models/app_models.dart';
 import '../../state/admin_apparatus_filter_order_store.dart';
 import '../../../../core/widgets/filters/expandable_filter_chip.dart';
-import 'admin_top_notice.dart';
+import '../../../../core/widgets/feedback/top_notice.dart';
 
 enum _ApparatusFilterAction { edit, reset }
 
@@ -162,11 +162,11 @@ class _AdminSequenceApparatusFilterState
       setState(() => _savedIds = ids);
     } catch (_) {
       if (mounted && generation == _loadGeneration) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n
               .productionText('admin.apparatus_filter_order.save_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

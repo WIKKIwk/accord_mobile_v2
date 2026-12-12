@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_settings_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_top_notice.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -44,7 +44,7 @@ void _workerSettingsTest(
   Future<void> Function(WidgetTester) test,
 ) {
   testWidgets(description, (tester) async {
-    addTearDown(dismissAdminTopNotice);
+    addTearDown(dismissTopNotice);
     await test(tester);
   });
 }
@@ -53,7 +53,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
-    dismissAdminTopNotice();
+    dismissTopNotice();
     SharedPreferences.setMockInitialValues({});
     resetMobileApiTestModeWorkerSettingsData();
     await TestModeController.instance.setEnabled(true);
@@ -70,7 +70,7 @@ void main() {
   });
 
   tearDown(() async {
-    dismissAdminTopNotice();
+    dismissTopNotice();
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
     await TestModeController.instance.setEnabled(false);

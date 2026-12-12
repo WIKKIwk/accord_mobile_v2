@@ -415,7 +415,7 @@ void _registerWorkerFabQrTests() {
             await MobileApi.instance.adminProgressQrLookup(input.qrPayload);
         expect(after.wipStatus, scenario == 'used-roll' ? 'in_use' : 'waiting',
             reason: 'Routing and scan acceptance must not start or consume work');
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpAndSettle();
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
@@ -505,7 +505,7 @@ void _registerWorkerFabQrStateGuidanceTests() {
   ]) {
     testWidgets('worker FAB WIP QR state guidance: $scenario', (tester) async {
       addTearDown(() async {
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpAndSettle();
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
@@ -951,7 +951,7 @@ void _registerWorkerFabQrStateGuidanceTests() {
           activity,
           reason:
               'A new shift scan must not change the previous shift session owner');
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

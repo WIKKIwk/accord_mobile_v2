@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-enum AdminTopNoticeTone { success, error }
+enum TopNoticeTone { success, error }
 
 const _sheetNoticeAnimationDuration = Duration(milliseconds: 220);
-_AdminTopNoticeHandle? _currentAdminTopNotice;
+_TopNoticeHandle? _currentTopNotice;
 
-class _AdminTopNoticeHandle {
-  _AdminTopNoticeHandle(this._close, {VoidCallback? onTimeout})
+class _TopNoticeHandle {
+  _TopNoticeHandle(this._close, {VoidCallback? onTimeout})
       : _onTimeout = onTimeout;
 
   final VoidCallback _close;
@@ -28,20 +28,20 @@ class _AdminTopNoticeHandle {
     _closed = true;
     _timer?.cancel();
     _timer = null;
-    if (identical(_currentAdminTopNotice, this)) {
-      _currentAdminTopNotice = null;
+    if (identical(_currentTopNotice, this)) {
+      _currentTopNotice = null;
     }
   }
 
   void autoCloseAfter(Duration duration) {
     _timer?.cancel();
     _timer = Timer(duration, () {
-      if (_currentAdminTopNotice == this) {
+      if (_currentTopNotice == this) {
         final onTimeout = _onTimeout;
         if (onTimeout != null) {
           onTimeout();
         } else {
-          _currentAdminTopNotice = null;
+          _currentTopNotice = null;
           close();
         }
       }
@@ -50,16 +50,16 @@ class _AdminTopNoticeHandle {
 }
 
 /// Anchored sheet notices slide from the bottom; other notices use a top banner.
-void showAdminTopNotice(
+void showTopNotice(
   BuildContext context,
   String message, {
   IconData? icon,
   GlobalKey? anchorKey,
-  required AdminTopNoticeTone tone,
+  required TopNoticeTone tone,
 }) {
   if (anchorKey != null) {
-    dismissAdminTopNotice();
-    if (_showAnchoredAdminBottomNotice(
+    dismissTopNotice();
+    if (_showAnchoredBottomNotice(
       context,
       message,
       icon: icon,
@@ -71,7 +71,7 @@ void showAdminTopNotice(
   }
   showTimedTopBanner(
     context,
-    _adminNoticeBanner(context, Text(message), icon: icon, tone: tone),
+    _noticeBanner(context, Text(message), icon: icon, tone: tone),
     duration: const Duration(seconds: 5),
   );
 }
@@ -81,7 +81,7 @@ void showTimedTopBanner(
   MaterialBanner banner, {
   required Duration duration,
 }) {
-  dismissAdminTopNotice();
+  dismissTopNotice();
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) {
     return;
@@ -90,27 +90,27 @@ void showTimedTopBanner(
   messenger.removeCurrentMaterialBanner();
   final controller = messenger.showMaterialBanner(banner);
 
-  final handle = _AdminTopNoticeHandle(() {
+  final handle = _TopNoticeHandle(() {
     if (messenger.mounted) messenger.hideCurrentMaterialBanner();
   });
   // A page can dispose its copy of a banner while the messenger still shows it.
   unawaited(controller.closed.then((_) => handle.abandon()));
-  _currentAdminTopNotice = handle;
+  _currentTopNotice = handle;
   handle.autoCloseAfter(duration);
 }
 
-void dismissAdminTopNotice() {
-  final handle = _currentAdminTopNotice;
-  _currentAdminTopNotice = null;
+void dismissTopNotice() {
+  final handle = _currentTopNotice;
+  _currentTopNotice = null;
   handle?.close();
 }
 
-bool _showAnchoredAdminBottomNotice(
+bool _showAnchoredBottomNotice(
   BuildContext context,
   String message, {
   required GlobalKey anchorKey,
   IconData? icon,
-  required AdminTopNoticeTone tone,
+  required TopNoticeTone tone,
 }) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   final anchorContext = anchorKey.currentContext;
@@ -121,10 +121,10 @@ bool _showAnchoredAdminBottomNotice(
   final visibility = ValueNotifier<double>(1);
   Timer? exitTimer;
   late final OverlayEntry entry;
-  late final _AdminTopNoticeHandle handle;
+  late final _TopNoticeHandle handle;
   void closeNotice() {
-    if (_currentAdminTopNotice == handle) {
-      _currentAdminTopNotice = null;
+    if (_currentTopNotice == handle) {
+      _currentTopNotice = null;
     }
     handle.close();
   }
@@ -185,7 +185,7 @@ bool _showAnchoredAdminBottomNotice(
                               child: child,
                             );
                           },
-                          child: _adminNoticeBanner(
+                          child: _noticeBanner(
                             context,
                             Text(message),
                             icon: icon,
@@ -204,7 +204,7 @@ bool _showAnchoredAdminBottomNotice(
       );
     },
   );
-  handle = _AdminTopNoticeHandle(
+  handle = _TopNoticeHandle(
     () {
       exitTimer?.cancel();
       entry.remove();
@@ -217,16 +217,16 @@ bool _showAnchoredAdminBottomNotice(
     },
   );
   overlay.insert(entry);
-  _currentAdminTopNotice = handle;
+  _currentTopNotice = handle;
   handle.autoCloseAfter(const Duration(seconds: 5));
   return true;
 }
 
-MaterialBanner _adminNoticeBanner(
+MaterialBanner _noticeBanner(
   BuildContext context,
   Widget content, {
   IconData? icon,
-  required AdminTopNoticeTone tone,
+  required TopNoticeTone tone,
   double bottomInset = 0,
 }) {
   const successBackground = Color(0xFFE6F4EA);
@@ -236,8 +236,8 @@ MaterialBanner _adminNoticeBanner(
   return MaterialBanner(
     elevation: 0,
     backgroundColor: switch (tone) {
-      AdminTopNoticeTone.success => successBackground,
-      AdminTopNoticeTone.error => errorBackground,
+      TopNoticeTone.success => successBackground,
+      TopNoticeTone.error => errorBackground,
     },
     surfaceTintColor: Colors.transparent,
     shadowColor: Colors.transparent,
@@ -247,8 +247,8 @@ MaterialBanner _adminNoticeBanner(
     content: content,
     contentTextStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: switch (tone) {
-            AdminTopNoticeTone.success => successForeground,
-            AdminTopNoticeTone.error => errorForeground,
+            TopNoticeTone.success => successForeground,
+            TopNoticeTone.error => errorForeground,
           },
         ),
     actions: const [SizedBox.shrink()],

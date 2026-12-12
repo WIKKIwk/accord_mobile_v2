@@ -8,7 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../shared/models/app_models.dart';
 import '../logic/canonical_apparatus_display.dart';
 import '../../admin/models/production_map_models.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 part 'admin_apparatus_capacity_panel__AdminApparatusCapacityPanelState_methods_01.dart';

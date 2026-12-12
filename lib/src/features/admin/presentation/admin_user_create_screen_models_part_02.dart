@@ -24,10 +24,10 @@ class _CustomerCreateTabState extends State<_CustomerCreateTab> {
       return;
     }
     if (name.text.trim().isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('user.name_required'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -54,13 +54,13 @@ class _CustomerCreateTabState extends State<_CustomerCreateTab> {
       }
       name.clear();
       phone.clear();
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           'user.customer_created',
           values: {'name': customer.name},
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (mounted) {
@@ -79,10 +79,10 @@ class _CustomerCreateTabState extends State<_CustomerCreateTab> {
         final detail = errorKey == 'user.customer_create_failed'
             ? ''
             : context.l10n.adminText(errorKey);
-        showAdminTopNotice(
+        showTopNotice(
           context,
           detail.isEmpty ? failureMessage : '$failureMessage\n$detail',
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -147,18 +147,18 @@ class _SupplierCreateTabState extends State<_SupplierCreateTab> {
       name.clear();
       phone.clear();
       AdminSuppliersScreen.invalidateCache();
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('user.supplier_created'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       await _showIssuedCode(context, supplier.code);
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('user.supplier_create_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -279,18 +279,18 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
 
   Future<void> _create() async {
     if (_isAparatchiRole && selectedApparatus.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('user.minimum_apparatus'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     if (_isMaterialTaminotchiAssignedRole && selectedItemGroups.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('user.minimum_item_group'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -377,18 +377,18 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
       selectedApparatus.clear();
       selectedItemGroups.clear();
       AdminSuppliersScreen.invalidateCache();
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('user.created'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       await _showIssuedCode(context, issuedCode);
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           _adminCreateErrorMessage(error, context.l10n),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

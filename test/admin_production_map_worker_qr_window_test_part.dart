@@ -283,7 +283,7 @@ void _registerWorkerQrWindowTests() {
           await scan;
           expect(fixture.mutations, isEmpty);
         } finally {
-          dismissAdminTopNotice();
+          dismissTopNotice();
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();
           await fixture.events.close();
@@ -354,7 +354,7 @@ void _registerWorkerQrWindowTests() {
               isTrue);
           expect(find.text('Ko‘rsatish: 10 ta'), findsOneWidget);
         } finally {
-          dismissAdminTopNotice();
+          dismissTopNotice();
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();
           await fixture.events.close();
@@ -493,7 +493,7 @@ void _registerWorkerQrWindowTests() {
             }
           }
         } finally {
-          dismissAdminTopNotice();
+          dismissTopNotice();
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();
           await fixture.events.close();

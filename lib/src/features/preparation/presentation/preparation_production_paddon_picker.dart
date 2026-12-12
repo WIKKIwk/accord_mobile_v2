@@ -10,7 +10,7 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
-import '../../admin/presentation/widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import '../../werka/presentation/widgets/m3_picker_sheet.dart';
 import '../models/preparation_models.dart';
 import 'material_paddon_details_sheet.dart';
@@ -64,12 +64,12 @@ Future<PaddonAttachment?> _showPaddonPicker(
     builder: (_) => picker,
   );
   if (result != null && context.mounted && picker.currentAccount()) {
-    showAdminTopNotice(
+    showTopNotice(
       context,
       AppLocalizations.of(context).uiText(
         '${result.rollIds.length} ta rulon ${result.code} paddoniga biriktirildi',
       ),
-      tone: AdminTopNoticeTone.success,
+      tone: TopNoticeTone.success,
     );
   }
   return result;

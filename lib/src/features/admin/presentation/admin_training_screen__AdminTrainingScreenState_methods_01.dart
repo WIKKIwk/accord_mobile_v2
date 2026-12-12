@@ -157,19 +157,19 @@ extension __AdminTrainingScreenStateAstPart01 on _AdminTrainingScreenState {
               item,
         ];
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         enabled
             ? context.l10n.adminText('training.enabled')
             : context.l10n.adminText('training.disabled'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('training.save_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -206,24 +206,24 @@ extension __AdminTrainingScreenStateAstPart01 on _AdminTrainingScreenState {
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           'training.restarted',
           values: {'apparatus': apparatus.name},
         ),
         icon: Icons.restart_alt_rounded,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('training.restart_failed'),
           icon: Icons.error_outline,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -238,10 +238,10 @@ extension __AdminTrainingScreenStateAstPart01 on _AdminTrainingScreenState {
       return;
     }
     if (!apparatus.trainingEnabled) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('training.enable_first'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -261,13 +261,13 @@ extension __AdminTrainingScreenStateAstPart01 on _AdminTrainingScreenState {
       await _load();
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('training.order_page_failed'),
           icon: Icons.error_outline,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -282,11 +282,11 @@ extension __AdminTrainingScreenStateAstPart01 on _AdminTrainingScreenState {
         .where((item) => item.trainingEnabled)
         .toList(growable: false);
     if (available.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('training.enable_one'),
         icon: Icons.school_outlined,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -382,21 +382,21 @@ extension __AdminTrainingScreenStateAstPart01 on _AdminTrainingScreenState {
             if (item.orderId.trim() != orderId) item,
         ];
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         l10n.adminText('training.order_deleted'),
         icon: Icons.check_circle_outline,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : l10n.adminText('training.order_delete_failed'),
           icon: Icons.error_outline,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

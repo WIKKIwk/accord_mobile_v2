@@ -157,12 +157,12 @@ class _AdminQueuePolicyPanelState extends State<AdminQueuePolicyPanel>
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : context.l10n.adminText('queue.save_failed'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {

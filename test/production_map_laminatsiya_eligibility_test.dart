@@ -5,7 +5,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_test_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_create_hub_sheet.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_top_notice.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -47,7 +47,7 @@ void main() {
   });
 
   tearDown(() {
-    dismissAdminTopNotice();
+    dismissTopNotice();
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
     resetMobileApiTestModeData();
@@ -285,7 +285,7 @@ void main() {
           !printIds.contains(scenario.selected)) {
         expect(find.text('Tanlangan aparat aniqlanmadi. Mapni qayta oching.'),
             findsOneWidget);
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpAndSettle();
         await _expectSavedLamination(tester, []);
         final saved = (await MobileApi.instance.adminProductionMap(_mapId)).map;
@@ -578,7 +578,7 @@ Future<void> _expectSavedLamination(
 }
 
 Future<void> _disposeMap(WidgetTester tester) async {
-  dismissAdminTopNotice();
+  dismissTopNotice();
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpAndSettle();
 }

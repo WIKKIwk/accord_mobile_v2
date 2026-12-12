@@ -22,7 +22,7 @@ import '../models/production_map_models.dart';
 import '../state/calculate_order_store.dart';
 import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_dock.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/localization/urdu_aware_text.dart';

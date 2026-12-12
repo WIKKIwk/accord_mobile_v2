@@ -57,13 +57,13 @@ extension _AdminProductionMapOrdersRePause
                   ..remove(orderId);
           });
           _sheetQueueSnapshot.value = null;
-          showAdminTopNotice(
+          showTopNotice(
               context,
               context.l10n.productionText(
                   success ? 'worker.re_pause.success' : 'worker.re_pause.failed'),
               tone: success
-                  ? AdminTopNoticeTone.success
-                  : AdminTopNoticeTone.error);
+                  ? TopNoticeTone.success
+                  : TopNoticeTone.error);
           unawaited(_refreshQueueSnapshot());
         }
       } finally {

@@ -17,7 +17,7 @@ import 'widgets/admin_dock.dart';
 import 'widgets/admin_order_image_thumb.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
 class AdminCalculateOrdersScreen extends StatefulWidget {
@@ -117,10 +117,10 @@ class _AdminCalculateOrdersScreenState
     if (!mounted || scope != currentSessionReadScope()) {
       return;
     }
-    showAdminTopNotice(
+    showTopNotice(
       context,
       context.l10n.adminText('calculate.saved_deleted'),
-      tone: AdminTopNoticeTone.success,
+      tone: TopNoticeTone.success,
     );
   }
 

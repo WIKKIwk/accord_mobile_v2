@@ -221,13 +221,13 @@ extension _AdminOrdersListDetails on _AdminProductionMapOrdersScreenState {
       await _showOrderActions(snapshot.maps.single, hydrated: true);
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
             context,
             error is MobileApiException
                 ? error.message
                 : context.l10n.adminText('production.open_failed'),
             icon: Icons.warning_amber_rounded,
-            tone: AdminTopNoticeTone.error);
+            tone: TopNoticeTone.error);
       }
     } finally {
       _adminDetailOpening = false;
@@ -252,13 +252,13 @@ extension _AdminOrdersListDetails on _AdminProductionMapOrdersScreenState {
       await _showPendingOrder(order);
     } catch (error) {
       if (mounted && scope == currentSessionReadScope()) {
-        showAdminTopNotice(
+        showTopNotice(
             context,
             error is MobileApiException
                 ? error.message
                 : context.l10n.adminText('production.open_failed'),
             icon: Icons.warning_amber_rounded,
-            tone: AdminTopNoticeTone.error);
+            tone: TopNoticeTone.error);
       }
     } finally {
       _adminDetailOpening = false;

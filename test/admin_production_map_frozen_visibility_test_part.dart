@@ -189,7 +189,7 @@ void _registerFrozenWorkerVisibilityTests() {
           find.byWidgetPredicate((widget) =>
               widget.runtimeType.toString() == '_ReadOnlyOrderDetailSheet'),
           findsNothing);
-      dismissAdminTopNotice();
+      dismissTopNotice();
       current = snapshot(5, false, requested: true);
       events.add(current);
       await tester.pump();

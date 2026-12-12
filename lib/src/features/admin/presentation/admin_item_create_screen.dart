@@ -17,7 +17,7 @@ import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_order_image_thumb.dart';
 import '../../../core/widgets/cards/summary_card.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import 'admin_user_create_screen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';

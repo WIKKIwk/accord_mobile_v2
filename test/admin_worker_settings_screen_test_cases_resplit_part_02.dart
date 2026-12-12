@@ -45,7 +45,7 @@ void _registeradmin_worker_settings_screen_testCases02() {
         find.byKey(const Key('worker-group-code-dialog-input')), 'b guruh');
     await tester.tap(find.text('Saqlash'));
     await tester.pumpAndSettle();
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pumpAndSettle();
 
     expect(find.text('B GURUH guruh'), findsOneWidget);

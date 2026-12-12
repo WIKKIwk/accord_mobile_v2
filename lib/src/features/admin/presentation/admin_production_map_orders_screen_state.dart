@@ -1188,12 +1188,12 @@ class _AdminProductionMapOrdersScreenState
       completionRequestNote: completionRequestNote,
       result: result,
     )) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.productionText(
           'worker.notice.completion_request_sent',
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     }
     // Catalog/history refreshes are not prerequisites for a queue mutation.
@@ -1301,11 +1301,11 @@ class _AdminProductionMapOrdersScreenState
             ? _isWorkerOrderFrozen(order.map.id)
             : initialQueueSnapshot.orderControlFor(order.map.id) ==
                   AdminOrderControlState.frozen)) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         _workerFrozenOrderMessage(context.l10n, order.map.title),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -1662,7 +1662,7 @@ class _AdminProductionMapOrdersScreenState
                       : 'worker.error.wip_used',
                 ),
           icon: Icons.warning_amber_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
         return;
       }
@@ -1716,7 +1716,7 @@ class _AdminProductionMapOrdersScreenState
             openedApparatus: apparatusId,
           ),
           icon: Icons.warning_amber_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
         return;
       }
@@ -1816,7 +1816,7 @@ class _AdminProductionMapOrdersScreenState
                 : '',
           ),
           icon: Icons.warning_amber_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
         return;
       }
@@ -1937,8 +1937,8 @@ class _AdminProductionMapOrdersScreenState
           icon: Icons.info_outline,
           tone: targetControl?.interaction?.blockingReasonCode.trim().isEmpty ==
                   true
-              ? AdminTopNoticeTone.success
-              : AdminTopNoticeTone.error,
+              ? TopNoticeTone.success
+              : TopNoticeTone.error,
         );
         return;
       }
@@ -1991,13 +1991,13 @@ class _AdminProductionMapOrdersScreenState
         context,
         _workerQrErrorText(error, orderTitle: orderTitle),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     }
   }
 
   Future<void> _showWorkerQrGuidance(BuildContext dialogContext, String message,
-      {IconData? icon, AdminTopNoticeTone tone = AdminTopNoticeTone.error}) async {
+      {IconData? icon, TopNoticeTone tone = TopNoticeTone.error}) async {
     if (!mounted || _workerQrGuidanceOpen) return;
     _workerQrGuidanceOpen = true;
     final l10n = dialogContext.l10n;
@@ -2248,7 +2248,7 @@ class _AdminProductionMapOrdersScreenState
       }
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? context.l10n.productionErrorMessage(
@@ -2257,7 +2257,7 @@ class _AdminProductionMapOrdersScreenState
                 )
               : context.l10n.productionText('worker.error.machine_roll'),
           icon: Icons.warning_amber_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -2559,13 +2559,13 @@ class _AdminProductionMapOrdersScreenState
       }
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('production.open_failed'),
           icon: Icons.warning_amber_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -2596,17 +2596,17 @@ class _AdminProductionMapOrdersScreenState
         expectedRevision: current.revision,
       );
       if (isCurrent()) {
-        showAdminTopNotice(context,
+        showTopNotice(context,
             context.l10n.adminText('production.document_number_saved'),
-            tone: AdminTopNoticeTone.success);
+            tone: TopNoticeTone.success);
       }
     } catch (error) {
       if (isCurrent()) {
         final key = error is MobileApiException && error.statusCode == 409
             ? 'production.document_number_conflict'
             : 'production.document_number_failed';
-        showAdminTopNotice(context, context.l10n.adminText(key),
-            tone: AdminTopNoticeTone.error);
+        showTopNotice(context, context.l10n.adminText(key),
+            tone: TopNoticeTone.error);
       }
     } finally {
       _orderControlActionsInFlight.remove(orderId);
@@ -2633,11 +2633,11 @@ class _AdminProductionMapOrdersScreenState
       return;
     }
     if (_queueSnapshotContractError) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.productionText('worker.error.sync'),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -2836,12 +2836,12 @@ class _AdminProductionMapOrdersScreenState
               orderId: orderId, comment: comment);
         } catch (error) {
           if (mounted)
-            showAdminTopNotice(
+            showTopNotice(
                 context,
                 error is MobileApiException
                     ? error.message
                     : 'Buyurtma yopilmadi',
-                icon: Icons.warning_amber_rounded, tone: AdminTopNoticeTone.error);
+                icon: Icons.warning_amber_rounded, tone: TopNoticeTone.error);
           return;
         }
         if (!mounted) return;
@@ -2861,11 +2861,11 @@ class _AdminProductionMapOrdersScreenState
                 ]);
           }
         });
-        showAdminTopNotice(
+        showTopNotice(
             context,
             next == AdminOrderControlState.frozen
                 ? 'Buyurtma erta yopildi. Tarix Yopilganlar bo‘limida saqlandi.'
-                : 'Yopish so‘rovi yuborildi. Oxirgi rulon yechilishi kutilmoqda.', tone: AdminTopNoticeTone.success);
+                : 'Yopish so‘rovi yuborildi. Oxirgi rulon yechilishi kutilmoqda.', tone: TopNoticeTone.success);
         // Refresh helpers report their own read errors. They must not turn
         // an already accepted close into a "Buyurtma yopilmadi" notice.
         await _refreshLive();
@@ -2885,7 +2885,7 @@ class _AdminProductionMapOrdersScreenState
           builder: (_) => AdminCalculateScreen(openedOrder: source),
         ));
         if (mounted && saved == true) {
-          showAdminTopNotice(context, 'Buyurtma o‘zgarishlari saqlandi', tone: AdminTopNoticeTone.success);
+          showTopNotice(context, 'Buyurtma o‘zgarishlari saqlandi', tone: TopNoticeTone.success);
           await _refreshLive();
         }
       } catch (error) {
@@ -2969,11 +2969,11 @@ class _AdminProductionMapOrdersScreenState
     if (_salesManager) return;
     final orderId = order.map.id.trim();
     if (_queueSnapshotContractError) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.productionText('worker.error.sync'),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -3014,7 +3014,7 @@ class _AdminProductionMapOrdersScreenState
           _orderControlsByOrderId[orderId] = next;
         }
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         switch (action) {
           AdminOrderControlAction.freeze =>
@@ -3030,18 +3030,18 @@ class _AdminProductionMapOrdersScreenState
               : 'Shu bosqich muzdan ochildi',
           AdminOrderControlAction.delete => 'Buyurtma o‘chirildi',
         },
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       unawaited(_refreshLive());
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : 'Buyurtma amali bajarilmadi',
           icon: Icons.warning_amber_rounded,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

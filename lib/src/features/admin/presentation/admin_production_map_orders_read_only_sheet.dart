@@ -255,7 +255,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     widget.queueActionsInFlight?.removeListener(_onSharedQueueActionChanged);
     AppSession.instance.revision.removeListener(_onDetailSessionChanged);
     _quickScanFeedbackColorTimer?.cancel();
-    dismissAdminTopNotice();
+    dismissTopNotice();
     super.dispose();
   }
 
@@ -710,7 +710,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
             ? () => unawaited(_receiveMaterial())
             : null,
         onClose: () {
-          dismissAdminTopNotice();
+          dismissTopNotice();
           Navigator.of(context).pop();
         },
         onScannedWips: _canReadScannedWips && !_queueActionBusy
@@ -1344,7 +1344,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       if (mounted) {
         _showSheetNotice(
           context.l10n.productionText('worker.material.unlink.success'),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
     } on MobileApiException catch (error) {
@@ -1611,7 +1611,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     if (mounted && completed) {
       _showSheetNotice(
         context.l10n.productionText('worker.freeze.print_preflight.success'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     }
     return completed;
@@ -1682,7 +1682,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       unawaited(_refreshQueueActionControlAfterWrite());
       _showSheetNotice(error is TimeoutException
           ? context.l10n.productionText('worker.notice.action_sent')
-          : _sheetActionErrorText(error), tone: error is TimeoutException ? AdminTopNoticeTone.success : AdminTopNoticeTone.error);
+          : _sheetActionErrorText(error), tone: error is TimeoutException ? TopNoticeTone.success : TopNoticeTone.error);
       return null;
     } finally {
       widget.endPrintPreflight?.call();
@@ -1955,7 +1955,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           unawaited(_loadInputProgressBatches());
           return true;
         }
-        _showSheetNotice(l10n.productionText('worker.notice.action_sent'), tone: AdminTopNoticeTone.success);
+        _showSheetNotice(l10n.productionText('worker.notice.action_sent'), tone: TopNoticeTone.success);
         return false;
       }
       if (!mounted) {
@@ -2005,7 +2005,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         error is TimeoutException
             ? context.l10n.productionText('worker.notice.action_sent')
             : _sheetActionErrorText(error),
-        tone: error is TimeoutException ? AdminTopNoticeTone.success : AdminTopNoticeTone.error,
+        tone: error is TimeoutException ? TopNoticeTone.success : TopNoticeTone.error,
       );
       return false;
     } finally {
@@ -2266,7 +2266,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           _showSheetNotice(
             context.l10n
                 .productionText('worker.notice.merge_complete', values: labels),
-            tone: AdminTopNoticeTone.success,
+            tone: TopNoticeTone.success,
           );
         }
         _showQuickScanFeedback(
@@ -2774,7 +2774,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     if (!mounted || scope != currentSessionReadScope()) return;
     if (outcome == _ProgressActionOutcome.completed ||
         outcome == _ProgressActionOutcome.cancelled) {
-      dismissAdminTopNotice();
+      dismissTopNotice();
       Navigator.of(context).pop(outcome == _ProgressActionOutcome.completed);
     }
   }
@@ -2854,7 +2854,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       if (mounted && current()) {
         _showSheetNotice(
           context.l10n.productionText('worker.notice.astatka_recorded'),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
       completed = true;
@@ -3089,7 +3089,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           _showSheetNotice(
               context.l10n
                   .productionText('worker.lamination_astatka.resume_scan'),
-              tone: AdminTopNoticeTone.success);
+              tone: TopNoticeTone.success);
         return;
       }
       final completed = await _handleResumeAction();
@@ -3277,7 +3277,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
             context.l10n.productionText(
               'worker.freeze.safe_stop.issue_success',
             ),
-            tone: AdminTopNoticeTone.success,
+            tone: TopNoticeTone.success,
           );
         }
         return completed
@@ -3366,7 +3366,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           context.l10n.productionText(
             'worker.freeze.safe_stop.healthy_success',
           ),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
       if (completed && action == 'complete') {
@@ -3579,7 +3579,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           'worker.notice.material_received_short',
           values: {'qty': quantityLabel},
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       return true;
     } catch (error) {
@@ -3780,9 +3780,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
 
   void _showSheetNotice(
     String message, {
-    AdminTopNoticeTone tone = AdminTopNoticeTone.error,
+    TopNoticeTone tone = TopNoticeTone.error,
   }) {
-    showAdminTopNotice(
+    showTopNotice(
       context,
       message,
       anchorKey: _noticeAnchorKey,

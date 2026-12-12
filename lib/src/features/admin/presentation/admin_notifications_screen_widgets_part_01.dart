@@ -205,14 +205,14 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> wit
             _requests.where((item) => item.eventId.trim() != eventId).toList();
         _expandedRequestId = null;
       });
-      showAdminTopNotice(context, result.message, tone: AdminTopNoticeTone.success);
+      showTopNotice(context, result.message, tone: TopNoticeTone.success);
       unawaited(_load());
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('notification.completion_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

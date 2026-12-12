@@ -18,10 +18,10 @@ extension __AdminProductionMapTestGraphStateAstPart03
         if (!mounted || scope != currentSessionReadScope()) return null;
         if (error is! MobileApiException ||
             (error.statusCode != 404 && error.statusCode != 409)) {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             'Buyurtma kadrlarini yuklab bo‘lmadi. Qayta urinib ko‘ring.',
-            tone: AdminTopNoticeTone.error,
+            tone: TopNoticeTone.error,
           );
           return null;
         }

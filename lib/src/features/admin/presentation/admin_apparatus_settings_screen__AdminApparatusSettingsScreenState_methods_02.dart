@@ -15,12 +15,12 @@ extension __AdminApparatusSettingsScreenStateAstPart02
       return saved;
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
             context,
             error is MobileApiException
                 ? error.message
                 : context.l10n.productionText('worker.material_use.failed'),
-            tone: AdminTopNoticeTone.error);
+            tone: TopNoticeTone.error);
       }
       return null;
     }
@@ -39,24 +39,24 @@ extension __AdminApparatusSettingsScreenStateAstPart02
       if (!mounted) return null;
       final saved = current.copyWith(trainingEnabled: enabled);
       _replaceApparatus(saved);
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           enabled
               ? 'apparatus.training_enabled'
               : 'apparatus.training_disabled',
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       return saved;
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('apparatus.training_save_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return null;
@@ -168,25 +168,25 @@ extension __AdminApparatusSettingsScreenStateAstPart02
               if (dialogContext.mounted) {
                 Navigator.of(dialogContext).pop();
               }
-              showAdminTopNotice(
+              showTopNotice(
                 this.context,
                 this.context.l10n.adminText(
                       current == null
                           ? 'apparatus.group_added'
                           : 'apparatus.group_updated',
                     ),
-                tone: AdminTopNoticeTone.success,
+                tone: TopNoticeTone.success,
               );
             } catch (error) {
               if (mounted) {
-                showAdminTopNotice(
+                showTopNotice(
                   this.context,
                   error is MobileApiException
                       ? error.message
                       : this.context.l10n.adminText(
                             'apparatus.group_save_failed',
                           ),
-                  tone: AdminTopNoticeTone.error,
+                  tone: TopNoticeTone.error,
                 );
               }
             } finally {
@@ -331,19 +331,19 @@ extension __AdminApparatusSettingsScreenStateAstPart02
         options: _options,
         trainingModeAvailable: _trainingModeAvailable,
       );
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('apparatus.group_deleted'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('apparatus.group_delete_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

@@ -5,7 +5,7 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
   Future<void> _openProductPicker({_ProductControllers? target}) async {
     if (target != null && _orderEditDimensionsLocked) return;
     if (target != null && _customerRef.isEmpty) {
-      showAdminTopNotice(context, context.l10n.adminText('calculate.products_customer'), tone: AdminTopNoticeTone.error);
+      showTopNotice(context, context.l10n.adminText('calculate.products_customer'), tone: TopNoticeTone.error);
       return;
     }
     final pickerCustomerRef = _customerRef;
@@ -122,10 +122,10 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
         );
       } catch (_) {
         if (selectionIsCurrent()) {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             context.l10n.adminText('calculate.reuse_load_failed'),
-            tone: AdminTopNoticeTone.error,
+            tone: TopNoticeTone.error,
           );
         }
         return;
@@ -339,22 +339,22 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
     FocusManager.instance.primaryFocus?.unfocus();
     final productError = _productsValidationError();
     if (productError != null) {
-      showAdminTopNotice(context, productError, tone: AdminTopNoticeTone.error);
+      showTopNotice(context, productError, tone: TopNoticeTone.error);
       return;
     }
     if (!_multipleProducts && _product.text.trim().isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.product_select'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     if (!(_formKey.currentState?.validate() ?? false)) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.required_fields'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -416,10 +416,10 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
         _result = null;
         _lastCalculatedSignature = '';
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.calculate_error'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {
@@ -472,10 +472,10 @@ extension __AdminCalculateScreenStateAstPart03 on _AdminCalculateScreenState {
         _imageLocalPath = '';
         _error = error is MobileApiException ? error.message : error.toString();
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('calculate.image_upload_failed'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {

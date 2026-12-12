@@ -193,13 +193,13 @@ extension _WorkerCompactOrders on _AdminProductionMapOrdersScreenState {
   }
 
   void _showWorkerDetailError(Object error) {
-    showAdminTopNotice(
+    showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : context.l10n.productionText('worker.error.sync'),
         icon: Icons.warning_amber_rounded,
-        tone: AdminTopNoticeTone.error);
+        tone: TopNoticeTone.error);
   }
 
   Future<void> _hydrateWorkerHistory(_WorkerCompletedOrderEntry entry,

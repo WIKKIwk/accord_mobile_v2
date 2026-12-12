@@ -74,7 +74,7 @@ void _registerWorkerCompletedWipTests() {
         expect(body['print_count'], 1);
         expect(fixture.writes, isEmpty);
         expect(tester.takeException(), isNull);
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpWidget(const SizedBox.shrink());
         await _pumpCompletedWorkFrames(tester);
       },

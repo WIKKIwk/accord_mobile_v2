@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_settings_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_top_notice.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/m3_picker_sheet.dart';
 import 'package:flutter/material.dart';
@@ -104,7 +104,7 @@ void main() {
       expect(submitted?['level'], '3 - darajali');
       expect(submitted?['request_id'], isNotEmpty);
       expect(find.text('Tayyorlov ishchisi'), findsOneWidget);
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Tayyorlov ishchisi'));
@@ -119,7 +119,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(apparatus, 'small');
       expect(find.text('Kichik Rezka'), findsOneWidget);
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Profilni ochish'));
       await tester.pumpAndSettle();

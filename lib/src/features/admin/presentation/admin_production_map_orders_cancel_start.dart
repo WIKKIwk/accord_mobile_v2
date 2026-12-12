@@ -93,14 +93,14 @@ extension _AdminProductionMapOrdersCancelStart
                 ..remove(orderId);
         });
         _sheetQueueSnapshot.value = null;
-        showAdminTopNotice(
+        showTopNotice(
             context,
             context.l10n.productionText(success
                 ? 'worker.cancel_start.success'
                 : 'worker.cancel_start.failed'),
             tone: success
-                ? AdminTopNoticeTone.success
-                : AdminTopNoticeTone.error);
+                ? TopNoticeTone.success
+                : TopNoticeTone.error);
         unawaited(_refreshQueueSnapshot());
       }
       _endQueueAction(key);

@@ -11,11 +11,11 @@ extension __AdminWorkerSettingsScreenStateAstPart01
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('worker.load_failed'),
         icon: Icons.error,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     });
   }
@@ -118,14 +118,14 @@ extension __AdminWorkerSettingsScreenStateAstPart01
       await MobileApi.instance.preparationAssignWorkerApparatus(workerId, chosen);
       if (!mounted || !_currentPreparationSession) return;
       _applyStateChange(() => _future = _load());
-      showAdminTopNotice(context, context.l10n.adminText('scope.saved'),
-          tone: AdminTopNoticeTone.success);
+      showTopNotice(context, context.l10n.adminText('scope.saved'),
+          tone: TopNoticeTone.success);
     } catch (error) {
       if (!mounted || !_currentPreparationSession) return;
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException ? error.message : 'Apparat saqlanmadi',
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {
@@ -170,7 +170,7 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         currentApparatus.containsAll(nextApparatus);
     if (assignmentAlreadySaved) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           assignedApparatus.isEmpty
               ? context.l10n.adminText('scope.already_saved')
@@ -178,7 +178,7 @@ extension __AdminWorkerSettingsScreenStateAstPart01
                   'scope.already_assigned',
                   values: {'apparatus': assignedLabels.join(', ')},
                 ),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
       return true;
@@ -207,8 +207,8 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         );
       }
       if (mounted) {
-        showAdminTopNotice(context, context.l10n.adminText('scope.saved'),
-            tone: AdminTopNoticeTone.success);
+        showTopNotice(context, context.l10n.adminText('scope.saved'),
+            tone: TopNoticeTone.success);
         _applyStateChange(() {
           _future = _load();
         });
@@ -246,11 +246,11 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         onBlocked(message);
         return false;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         message,
         icon: Icons.error,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       if (assignmentChanged) {
         _reload();
@@ -281,19 +281,19 @@ extension __AdminWorkerSettingsScreenStateAstPart01
           _future = _load();
           _workersVersion++;
         });
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.level_saved'),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.level_save_failed'),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     }
@@ -352,10 +352,10 @@ extension __AdminWorkerSettingsScreenStateAstPart01
                 _future = _load();
                 _workersVersion++;
               });
-              showAdminTopNotice(
+              showTopNotice(
                 context,
                 context.l10n.adminText('worker.name_saved'),
-                tone: AdminTopNoticeTone.success,
+                tone: TopNoticeTone.success,
               );
             },
             onClose: () => Navigator.of(dialogContext).pop(),
@@ -440,10 +440,10 @@ extension __AdminWorkerSettingsScreenStateAstPart01
                 _future = _load();
                 _workersVersion++;
               });
-              showAdminTopNotice(
+              showTopNotice(
                 context,
                 context.l10n.adminText('worker.saved'),
-                tone: AdminTopNoticeTone.success,
+                tone: TopNoticeTone.success,
               );
             },
             onClose: () => Navigator.of(dialogContext).pop(),
@@ -457,11 +457,11 @@ extension __AdminWorkerSettingsScreenStateAstPart01
     final apparatus = await _loadWorkerApparatus();
     if (!mounted) return;
     if (apparatus.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('worker.load_failed'),
         icon: Icons.error,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -479,10 +479,10 @@ extension __AdminWorkerSettingsScreenStateAstPart01
                 return;
               }
               _applyStateChange(() => _groupsVersion++);
-              showAdminTopNotice(
+              showTopNotice(
                 context,
                 context.l10n.adminText('worker.group_created'),
-                tone: AdminTopNoticeTone.success,
+                tone: TopNoticeTone.success,
               );
             },
             onClose: () => Navigator.of(dialogContext).pop(),
@@ -527,10 +527,10 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         _workersVersion++;
         _groupsVersion++;
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('worker.deactivated'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } on AdminWorkerDeletionRejected catch (error) {
       if (!mounted) {
@@ -543,25 +543,25 @@ extension __AdminWorkerSettingsScreenStateAstPart01
           apparatusCatalog,
         );
       } else {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.connections_changed'),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } on MobileApiException catch (error) {
       if (mounted) {
-        showAdminTopNotice(context, error.message,
-            icon: Icons.error, tone: AdminTopNoticeTone.error);
+        showTopNotice(context, error.message,
+            icon: Icons.error, tone: TopNoticeTone.error);
       }
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('worker.deactivation_failed'),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

@@ -176,7 +176,7 @@ class _ColourReopenFixture {
     addTearDown(() async {
       if (mutationGate != null && !mutationGate!.isCompleted)
         mutationGate!.complete();
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await events.close();
@@ -323,7 +323,7 @@ void _registerPrintPreflightReopenTests() {
         fixture.changeStatus(fixture.status);
         fixture.events.add(fixture.snapshot());
         await tester.pumpAndSettle();
-        dismissAdminTopNotice();
+        dismissTopNotice();
         if (committed) {
           await tester.tap(row);
           await tester.pumpAndSettle();
@@ -458,7 +458,7 @@ void _registerPrintPreflightReopenTests() {
             original.queueActionControls[_print7Id]![_colourReopenOrderId]!
                 .printPreflight!.isPassed,
             isTrue);
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.tap(
             find.byKey(const ValueKey('worker-order-$_colourReopenOrderId')));
         await tester.pumpAndSettle();
@@ -525,7 +525,7 @@ void _registerPrintPreflightReopenTests() {
       await tester.pumpAndSettle();
       expect(fixture.mutations, hasLength(1));
       expect(fixture.status, 'in_progress');
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.longPress(
           find.byKey(const ValueKey('worker-order-$_colourReopenOrderId')));
       await tester.pumpAndSettle();

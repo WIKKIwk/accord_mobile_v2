@@ -168,18 +168,18 @@ extension __AdminApparatusCapacityPanelStateAstPart01
         setup == null ||
         cleanup == null ||
         efficiency == null) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('capacity.value_invalid'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     if (!_workingWindowsInputIsValid(_workingWindows.text)) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('capacity.window_invalid'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -208,14 +208,14 @@ extension __AdminApparatusCapacityPanelStateAstPart01
       );
       await _load(showLoading: false);
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('capacity.profile_saved'),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
     } catch (error) {
-      if (mounted) showAdminTopNotice(context, _errorMessage(error), tone: AdminTopNoticeTone.error);
+      if (mounted) showTopNotice(context, _errorMessage(error), tone: TopNoticeTone.error);
     } finally {
       if (mounted) _applyStateChange(() => _saving = false);
     }
@@ -229,10 +229,10 @@ extension __AdminApparatusCapacityPanelStateAstPart01
         orderId.isEmpty ||
         duration == null ||
         duration <= 0) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('capacity.order_required'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -259,14 +259,14 @@ extension __AdminApparatusCapacityPanelStateAstPart01
       );
       await _load(showLoading: false);
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('capacity.order_scheduled'),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
     } catch (error) {
-      if (mounted) showAdminTopNotice(context, _errorMessage(error), tone: AdminTopNoticeTone.error);
+      if (mounted) showTopNotice(context, _errorMessage(error), tone: TopNoticeTone.error);
     } finally {
       if (mounted) _applyStateChange(() => _saving = false);
     }
@@ -282,7 +282,7 @@ extension __AdminApparatusCapacityPanelStateAstPart01
       );
       await _load(showLoading: false);
     } catch (error) {
-      if (mounted) showAdminTopNotice(context, _errorMessage(error), tone: AdminTopNoticeTone.error);
+      if (mounted) showTopNotice(context, _errorMessage(error), tone: TopNoticeTone.error);
     }
   }
 
@@ -315,10 +315,10 @@ extension __AdminApparatusCapacityPanelStateAstPart01
     final hours = double.tryParse(_downtimeHours.text.trim());
     final reason = _downtimeReason.text.trim();
     if (apparatus == null || hours == null || hours <= 0 || reason.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('capacity.downtime_required'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
@@ -339,14 +339,14 @@ extension __AdminApparatusCapacityPanelStateAstPart01
       _downtimeReason.clear();
       await _load(showLoading: false);
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('capacity.downtime_saved'),
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
     } catch (error) {
-      if (mounted) showAdminTopNotice(context, _errorMessage(error), tone: AdminTopNoticeTone.error);
+      if (mounted) showTopNotice(context, _errorMessage(error), tone: TopNoticeTone.error);
     }
   }
 

@@ -163,7 +163,7 @@ class _RezkaMasterOrdersPageState extends State<_RezkaMasterOrdersPage>
               error.code != 'map_not_found'
           ? error.message
           : context.l10n.adminText('rezka_master.order_settings_unavailable');
-      showAdminTopNotice(context, message, tone: AdminTopNoticeTone.error);
+      showTopNotice(context, message, tone: TopNoticeTone.error);
     } finally {
       _openingSettings = false;
       if (_current && _loadingSettings) setState(() => _loadingSettings = false);

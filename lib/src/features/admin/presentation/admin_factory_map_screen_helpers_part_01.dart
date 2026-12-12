@@ -173,17 +173,17 @@ class _AdminFactoryMapScreenState extends State<AdminFactoryMapScreen>
       return;
     }
     if (factoryMapObjectOwners(_apparatus, selection.objectId).length > 1) {
-      showAdminTopNotice(
-          context, context.l10n.adminText('factory_map.binding_duplicate'), tone: AdminTopNoticeTone.error);
+      showTopNotice(
+          context, context.l10n.adminText('factory_map.binding_duplicate'), tone: TopNoticeTone.error);
       return;
     }
     final mapped = resolveFactoryMapApparatus(_apparatus, selection.objectId);
     if (mapped == null) {
       if (hasLegacyFactoryMapBinding(_apparatus, selection.objectId)) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('factory_map.legacy_object_binding'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
         return;
       }
@@ -271,24 +271,24 @@ class _AdminFactoryMapScreenState extends State<AdminFactoryMapScreen>
     try {
       final saved = await _bindings.save(apparatus, normalized);
       if (!mounted) return null;
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(normalized.isEmpty
             ? 'apparatus.map_removed'
             : 'apparatus.map_assigned'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       return saved;
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is FactoryMapBindingFailure
               ? context.l10n.adminText('factory_map.binding_${error.reason}')
               : error is MobileApiException
                   ? error.message
                   : context.l10n.adminText('apparatus.map_save_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return null;

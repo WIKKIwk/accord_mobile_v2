@@ -121,7 +121,7 @@ class _RePauseFixture extends _InlineWipFixture {
     addTearDown(() async {
       if (mutationGate != null && !mutationGate!.isCompleted)
         mutationGate!.complete();
-      dismissAdminTopNotice();
+      dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await events.close();
@@ -195,7 +195,7 @@ void _registerRePauseTests() {
                 same(control),
                 reason: 'Local invalidation must preserve the canonical snapshot');
             expect(tester.takeException(), isNull);
-            dismissAdminTopNotice();
+            dismissTopNotice();
             await tester.pumpAndSettle();
             await tester.tap(
                 find.byKey(const ValueKey('worker-order-$_inlineOrderId')));
@@ -276,7 +276,7 @@ void _registerRePauseTests() {
         expect(
             fixture.requests.where((r) => r.url.path.endsWith('/queue-action')),
             isEmpty);
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
       }, () => MockClient(fixture.respond));

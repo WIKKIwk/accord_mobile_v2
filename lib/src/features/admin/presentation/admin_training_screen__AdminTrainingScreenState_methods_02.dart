@@ -25,22 +25,22 @@ extension __AdminTrainingScreenStateAstPart02 on _AdminTrainingScreenState {
           batch,
         ];
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         l10n.adminText('training.batch_created'),
         icon: Icons.qr_code_2_rounded,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       return batch;
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : l10n.adminText('training.batch_create_failed'),
           icon: Icons.error_outline,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return null;
@@ -121,11 +121,11 @@ extension __AdminTrainingScreenStateAstPart02 on _AdminTrainingScreenState {
           if (item.batchId.trim() != batch.batchId.trim()) item,
       ];
     });
-    showAdminTopNotice(
+    showTopNotice(
       context,
       context.l10n.adminText('training.batch_deleted'),
       icon: Icons.delete_outline_rounded,
-      tone: AdminTopNoticeTone.success,
+      tone: TopNoticeTone.success,
     );
   }
 
@@ -203,22 +203,22 @@ extension __AdminTrainingScreenStateAstPart02 on _AdminTrainingScreenState {
             if (_trainingMaterialKey(item) != materialKey) item,
         ];
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('training.material_deleted'),
         icon: Icons.link_off_rounded,
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       return true;
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('training.material_delete_failed'),
           icon: Icons.error_outline,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return false;

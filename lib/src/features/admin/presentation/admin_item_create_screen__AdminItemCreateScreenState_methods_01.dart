@@ -78,10 +78,10 @@ extension __AdminItemCreateScreenStateAstPart01 on _AdminItemCreateScreenState {
       availableUoms = await itemUomsFuture;
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('item.uom_load_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return null;
@@ -97,10 +97,10 @@ extension __AdminItemCreateScreenStateAstPart01 on _AdminItemCreateScreenState {
       }
     }
     if (selectedUom == null) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('item.uom_required'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return null;
     }
@@ -108,23 +108,23 @@ extension __AdminItemCreateScreenStateAstPart01 on _AdminItemCreateScreenState {
     final group = itemGroup.text.trim();
     final isFinishedGoods = _requiresCustomer(group);
     if (_salesManager && !isFinishedGoods) {
-      showAdminTopNotice(context, 'Faqat tayyor mahsulot qo‘shish mumkin',
-          tone: AdminTopNoticeTone.error);
+      showTopNotice(context, 'Faqat tayyor mahsulot qo‘shish mumkin',
+          tone: TopNoticeTone.error);
       return null;
     }
     if (isFinishedGoods && name.text.trim().isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('item.name_required'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return null;
     }
     if (isFinishedGoods && selectedCustomer == null) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('item.customer_required'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return null;
     }
@@ -132,10 +132,10 @@ extension __AdminItemCreateScreenStateAstPart01 on _AdminItemCreateScreenState {
     try {
       if (!isFinishedGoods && await _itemCodeAlreadyExists()) {
         if (mounted) {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             context.l10n.adminText('item.already_exists'),
-            tone: AdminTopNoticeTone.error,
+            tone: TopNoticeTone.error,
           );
         }
         return null;
@@ -163,23 +163,23 @@ extension __AdminItemCreateScreenStateAstPart01 on _AdminItemCreateScreenState {
       if (!mounted) {
         return item;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           'item.created',
           values: {'name': item.name},
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       return item;
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           error is MobileApiException
               ? error.message
               : context.l10n.adminText('item.create_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
       return null;

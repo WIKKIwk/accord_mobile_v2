@@ -59,9 +59,9 @@ extension _CalculateCombo on _AdminCalculateScreenState {
       QolipDataRevision.notifyLocationsChanged();
     }
     if (previous != null && previous.itemCode != saved.itemCode) {
-      showAdminTopNotice(
+      showTopNotice(
           context, context.l10n.adminText('calculate.combo_new_revision'),
-          tone: AdminTopNoticeTone.success);
+          tone: TopNoticeTone.success);
     }
     return true;
   }
@@ -95,12 +95,12 @@ extension _CalculateCombo on _AdminCalculateScreenState {
       });
     } catch (error) {
       if (mounted && scope == currentSessionReadScope()) {
-        showAdminTopNotice(
+        showTopNotice(
             context,
             error is MobileApiException
                 ? error.message
                 : context.l10n.adminText('calculate.combo_load_failed'),
-            tone: AdminTopNoticeTone.error);
+            tone: TopNoticeTone.error);
       }
     } finally {
       if (mounted) _updateComboState(() => _loadingCombo = false);

@@ -1000,20 +1000,20 @@ class _TayyorlovFormulaButton extends StatelessWidget {
     }
     Navigator.of(context, rootNavigator: true).pop();
     if (loadError != null) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         loadError.toString(),
         anchorKey: noticeAnchorKey,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }
     if (materials.isEmpty) {
-      showAdminTopNotice(
+      showTopNotice(
         context,
         'Bu orderda sizga biriktirilgan homashyo topilmadi.',
         anchorKey: noticeAnchorKey,
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       return;
     }

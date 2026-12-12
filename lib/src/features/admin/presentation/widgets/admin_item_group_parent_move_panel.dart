@@ -3,7 +3,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../werka/presentation/widgets/m3_picker_sheet.dart';
 import 'admin_picker_field.dart';
-import 'admin_top_notice.dart';
+import '../../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
 class AdminItemGroupParentMovePanel extends StatefulWidget {
@@ -152,13 +152,13 @@ class _AdminItemGroupParentMovePanelState
         return;
       }
       widget.onMoved(moved);
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText(
           'item_group.parent_updated',
           values: {'name': moved.itemGroupName},
         ),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (!mounted) {

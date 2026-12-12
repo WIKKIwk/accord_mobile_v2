@@ -27,7 +27,7 @@ import 'progress_printer_picker.dart';
 import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_shell.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 
 part 'admin_training_screen__AdminTrainingScreenState_methods_01.dart';
 part 'admin_training_screen__AdminTrainingScreenState_methods_02.dart';

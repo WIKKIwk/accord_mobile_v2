@@ -53,13 +53,13 @@ class _WorkerGroupCreateDialogCardState
       );
       if (exists) {
         if (mounted) {
-          showAdminTopNotice(
+          showTopNotice(
             context,
             context.l10n.adminText(
               'worker.group_already_exists',
               values: {'code': code},
             ),
-            tone: AdminTopNoticeTone.error,
+            tone: TopNoticeTone.error,
           );
         }
         return;
@@ -73,14 +73,14 @@ class _WorkerGroupCreateDialogCardState
       }
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText(
             'worker.group_create_failed',
             values: {'code': code},
           ),
           icon: Icons.error,
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {

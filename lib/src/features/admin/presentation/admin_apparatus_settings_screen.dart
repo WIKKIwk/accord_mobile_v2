@@ -23,7 +23,7 @@ import 'widgets/admin_dock.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import '../../../core/widgets/cards/summary_card.dart';
-import 'widgets/admin_top_notice.dart';
+import '../../../core/widgets/feedback/top_notice.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 part 'admin_apparatus_settings_screen__AdminApparatusSettingsScreenState_methods_01.dart';

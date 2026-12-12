@@ -1,4 +1,4 @@
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_top_notice.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,7 +39,7 @@ Future<GlobalKey> _openSheet(
                             key: _closeKey,
                             icon: const Icon(Icons.close),
                             onPressed: () {
-                              dismissAdminTopNotice();
+                              dismissTopNotice();
                               Navigator.of(context).pop();
                             },
                           ),
@@ -62,16 +62,16 @@ Future<GlobalKey> _openSheet(
 }
 
 void _showNotice(GlobalKey anchorKey, {bool success = true}) {
-  showAdminTopNotice(
+  showTopNotice(
     anchorKey.currentContext!,
     success ? 'Amal bajarildi' : 'Amal bajarilmadi',
     anchorKey: anchorKey,
-    tone: success ? AdminTopNoticeTone.success : AdminTopNoticeTone.error,
+    tone: success ? TopNoticeTone.success : TopNoticeTone.error,
   );
 }
 
 void main() {
-  tearDown(dismissAdminTopNotice);
+  tearDown(dismissTopNotice);
 
   for (final brightness in Brightness.values) {
     for (final success in [true, false]) {
@@ -140,7 +140,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Amal bajarildi'), findsNothing);
     expect(find.text('Amal bajarilmadi'), findsOneWidget);
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pump();
     await tester.pump(const Duration(seconds: 6));
     expect(find.byType(MaterialBanner), findsNothing);
@@ -162,7 +162,7 @@ void main() {
     tester.view.resetViewInsets();
     await tester.pumpAndSettle();
     expect(tester.getRect(banner).bottom, sheetRect.bottom);
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
@@ -180,7 +180,7 @@ void main() {
     expect(tester.getRect(find.byType(MaterialBanner)).bottom, 800);
     expect(tester.getRect(find.text('Amal bajarildi')).bottom,
         lessThanOrEqualTo(776));
-    dismissAdminTopNotice();
+    dismissTopNotice();
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
@@ -191,10 +191,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: Scaffold(body: SizedBox(key: bodyKey))),
     );
-    showAdminTopNotice(
+    showTopNotice(
       bodyKey.currentContext!,
       'Saqlandi',
-      tone: AdminTopNoticeTone.success,
+      tone: TopNoticeTone.success,
     );
     await tester.pumpAndSettle();
     final banner = find.byType(MaterialBanner);
@@ -246,10 +246,10 @@ void main() {
           duration: duration,
         );
       } else {
-        showAdminTopNotice(
+        showTopNotice(
           origin.currentContext!,
           message,
-          tone: AdminTopNoticeTone.success,
+          tone: TopNoticeTone.success,
         );
       }
       await tester.pumpAndSettle();
@@ -274,13 +274,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: Scaffold(body: SizedBox(key: bodyKey))),
     );
-    showAdminTopNotice(bodyKey.currentContext!, 'Old notice',
-        tone: AdminTopNoticeTone.success);
+    showTopNotice(bodyKey.currentContext!, 'Old notice',
+        tone: TopNoticeTone.success);
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
 
-    showAdminTopNotice(bodyKey.currentContext!, 'New notice',
-        tone: AdminTopNoticeTone.error);
+    showTopNotice(bodyKey.currentContext!, 'New notice',
+        tone: TopNoticeTone.error);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
@@ -299,10 +299,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: Scaffold(body: SizedBox(key: bodyKey))),
     );
-    showAdminTopNotice(bodyKey.currentContext!, 'First notice',
-        tone: AdminTopNoticeTone.success);
-    showAdminTopNotice(bodyKey.currentContext!, 'Second notice',
-        tone: AdminTopNoticeTone.error);
+    showTopNotice(bodyKey.currentContext!, 'First notice',
+        tone: TopNoticeTone.success);
+    showTopNotice(bodyKey.currentContext!, 'Second notice',
+        tone: TopNoticeTone.error);
     await tester.pumpAndSettle();
     expect(find.text('First notice'), findsNothing);
     expect(find.text('Second notice'), findsOneWidget);

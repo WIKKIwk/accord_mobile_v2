@@ -272,7 +272,7 @@ void _registerWorkerQrErrorTests() {
             scenario.key == 'freeze-requested') {
           expect(legacyControlReads, 1);
         }
-        dismissAdminTopNotice();
+        dismissTopNotice();
         await tester.pumpAndSettle();
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();

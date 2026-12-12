@@ -152,21 +152,21 @@ extension __AdminRawMaterialAssignmentPanelStateAstPart02
             if (_assignmentKey(item) != _assignmentKey(saved)) item,
         ];
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.assigned'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (error) {
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : context.l10n.adminText('raw_material.assign_failed'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
       await _loadManualCandidates(force: true);
     } finally {
@@ -249,10 +249,10 @@ extension __AdminRawMaterialAssignmentPanelStateAstPart02
           _scannedDiagnostic = null;
         }
       });
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('raw_material.unlinked'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
       if (_manualCandidatesOrderId == assignment.orderId.trim()) {
         await _loadManualCandidates(force: true);
@@ -261,12 +261,12 @@ extension __AdminRawMaterialAssignmentPanelStateAstPart02
       if (!mounted) {
         return;
       }
-      showAdminTopNotice(
+      showTopNotice(
         context,
         error is MobileApiException
             ? error.message
             : context.l10n.adminText('raw_material.unlink_failed'),
-        tone: AdminTopNoticeTone.error,
+        tone: TopNoticeTone.error,
       );
     } finally {
       if (mounted) {

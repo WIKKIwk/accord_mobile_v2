@@ -248,13 +248,13 @@ Future<bool> _showWorkerWorkReactivation({
     }
   }
   if (!context.mounted || scope != currentSessionReadScope()) return true;
-  showAdminTopNotice(
+  showTopNotice(
     context,
     succeeded
         ? l10n.productionText('worker.reactivate.success')
         : '${_workerReactivationDenial(l10n, failureReason)}\n'
             '${l10n.productionText('worker.reactivate.unconfirmed')}',
-    tone: succeeded ? AdminTopNoticeTone.success : AdminTopNoticeTone.error,
+    tone: succeeded ? TopNoticeTone.success : TopNoticeTone.error,
   );
   return true;
 }

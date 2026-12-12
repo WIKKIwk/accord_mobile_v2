@@ -301,17 +301,17 @@ class _WerkaCreateTabState extends State<_WerkaCreateTab> {
         werkaCode = updated.werkaCode;
       });
       AdminSuppliersScreen.invalidateCache();
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('user.warehouse_saved'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('user.warehouse_save_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -332,17 +332,17 @@ class _WerkaCreateTabState extends State<_WerkaCreateTab> {
         werkaCode = updated.werkaCode;
       });
       _setRetryAfter(updated.werkaCodeRetryAfterSec);
-      showAdminTopNotice(
+      showTopNotice(
         context,
         context.l10n.adminText('user.warehouse_code_updated'),
-        tone: AdminTopNoticeTone.success,
+        tone: TopNoticeTone.success,
       );
     } catch (_) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
           context,
           context.l10n.adminText('user.code_update_failed'),
-          tone: AdminTopNoticeTone.error,
+          tone: TopNoticeTone.error,
         );
       }
     } finally {
@@ -357,7 +357,7 @@ class _WerkaCreateTabState extends State<_WerkaCreateTab> {
     if (!mounted) {
       return;
     }
-    showAdminTopNotice(context, context.l10n.adminText('user.code_copied'), tone: AdminTopNoticeTone.success);
+    showTopNotice(context, context.l10n.adminText('user.code_copied'), tone: TopNoticeTone.success);
   }
 
   @override

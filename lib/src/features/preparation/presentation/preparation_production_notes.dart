@@ -254,10 +254,10 @@ Future<Map<String, PreparationOutputNote>?> _editProductionNote(
     ),
   );
   if (saved != null && context.mounted && currentAccount()) {
-    showAdminTopNotice(
+    showTopNotice(
       context,
       AppLocalizations.of(context).uiText('Eslatma saqlandi'),
-      tone: AdminTopNoticeTone.success,
+      tone: TopNoticeTone.success,
     );
   }
   return saved;

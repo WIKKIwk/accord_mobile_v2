@@ -155,13 +155,13 @@ extension _AdminSequenceDetails on _AdminProductionMapOrdersScreenState {
       }
     } catch (error) {
       if (mounted) {
-        showAdminTopNotice(
+        showTopNotice(
             context,
             error is MobileApiException
                 ? error.message
                 : context.l10n.adminText('production.open_failed'),
             icon: Icons.warning_amber_rounded,
-            tone: AdminTopNoticeTone.error);
+            tone: TopNoticeTone.error);
       }
     } finally {
       _adminDetailOpening = false;

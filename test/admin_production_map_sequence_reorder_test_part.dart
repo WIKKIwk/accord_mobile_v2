@@ -157,7 +157,7 @@ void _registerSequenceReorderTests() {
           expect(find.textContaining('Server navbat versiyasini bermadi'),
               findsOneWidget);
           expect(displayedOrderIds(), ids);
-          dismissAdminTopNotice();
+          dismissTopNotice();
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump();
           return;
