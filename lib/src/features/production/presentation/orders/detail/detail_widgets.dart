@@ -1338,53 +1338,23 @@ class _OrderSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(18),
+          ExpandableSectionHeader(
+            expanded: expanded,
             onTap: detailPending ? null : onToggleExpanded,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 10, 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.productionText(
-                            workerMode
-                                ? 'worker.summary.expected.result_title'
-                                : 'worker.summary.expected.title',
-                          ),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        if (!showCalculationDetails) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            context.l10n.productionText(
-                              'worker.summary.expected.subtitle',
-                            ),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  AnimatedRotation(
-                    turns: expanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+            title: context.l10n.productionText(
+              workerMode
+                  ? 'worker.summary.expected.result_title'
+                  : 'worker.summary.expected.title',
+            ),
+            titleStyle: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w500,
+            ),
+            subtitle: showCalculationDetails
+                ? null
+                : context.l10n.productionText('worker.summary.expected.subtitle'),
+            subtitleStyle: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w400,
             ),
           ),
           AnimatedSize(

@@ -377,56 +377,24 @@ class _OrderMapProgressCardState extends State<_OrderMapProgressCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(18),
+          ExpandableSectionHeader(
+            expanded: expanded,
             onTap: widget.detailPending ? null : onToggleExpanded,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 10, 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.productionText('worker.action.view_map'),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          widget.detailPending
-                              ? '\u00a0'
-                              : _orderMapProgressSummary(
-                                  l10n: context.l10n,
-                                  steps: steps,
-                                  orderId: orderId,
-                                  currentStation: currentStation,
-                                  queueStates: queueStates,
-                                  queueStatesByApparatus:
-                                      queueStatesByApparatus,
-                                  stageStates: stageStates,
-                                ),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
+            title: context.l10n.productionText('worker.action.view_map'),
+            subtitle: widget.detailPending
+                ? '\u00a0'
+                : _orderMapProgressSummary(
+                    l10n: context.l10n,
+                    steps: steps,
+                    orderId: orderId,
+                    currentStation: currentStation,
+                    queueStates: queueStates,
+                    queueStatesByApparatus: queueStatesByApparatus,
+                    stageStates: stageStates,
                   ),
-                  AnimatedRotation(
-                    turns: expanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+            subtitleStyle: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
             ),
           ),
           mapContent,
