@@ -2,7 +2,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/feedback/list_error_card.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../shared/presentation/widgets/dispatch_record_summary.dart';
+import '../../shared/presentation/widgets/dispatch_record_list.dart';
 import '../../shared/models/app_models.dart';
 import '../state/supplier_store.dart';
 import 'widgets/supplier_dock.dart';
@@ -118,57 +118,15 @@ class _SupplierSubmittedCategoryDetailScreenState
           if (store.historyError != null && !store.loadedHistory) {
             return ListErrorCard(error: store.historyError!);
           }
-          if (items.isEmpty) {
-            return Center(child: Text(context.l10n.noRecordsYet));
-          }
-          return AppRefreshIndicator(
+          return DispatchRecordList(
+            items: items,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             onRefresh: _reload,
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              children: [
-                Card.filled(
-                  margin: EdgeInsets.zero,
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  child: Column(
-                    children: [
-                      for (int index = 0; index < items.length; index++) ...[
-                        Builder(
-                          builder: (context) {
-                            final record = items[index];
-                            return InkWell(
-                              onTap: () => Navigator.of(context).pushNamed(
-                                AppRoutes.notificationDetail,
-                                arguments: record.id,
-                              ),
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: DispatchRecordSummary(
-                                  record: record,
-                                  showAcceptedQuantity: false,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        if (index != items.length - 1)
-                          Divider(
-                            height: 1,
-                            thickness: 1,
-                            indent: 18,
-                            endIndent: 18,
-                            color: Theme.of(
-                              context,
-                            ).dividerColor.withValues(alpha: 0.55),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+            emptyText: context.l10n.noRecordsYet,
+            showAcceptedQuantity: false,
+            onOpen: (record) => Navigator.of(context).pushNamed(
+              AppRoutes.notificationDetail,
+              arguments: record.id,
             ),
           );
         },

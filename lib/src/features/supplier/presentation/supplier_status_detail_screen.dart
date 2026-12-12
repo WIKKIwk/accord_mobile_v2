@@ -3,7 +3,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/feedback/list_error_card.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../shared/presentation/widgets/dispatch_record_summary.dart';
+import '../../shared/presentation/widgets/dispatch_record_list.dart';
 import '../../shared/models/app_models.dart';
 import '../state/supplier_store.dart';
 import 'widgets/supplier_dock.dart';
@@ -83,54 +83,14 @@ class _SupplierStatusDetailScreenState
             widget.args.kind,
             widget.args.itemCode,
           );
-          if (items.isEmpty) {
-            return Center(child: Text(context.l10n.noSupplierReceiptsYet));
-          }
-          return AppRefreshIndicator(
+          return DispatchRecordList(
+            items: items,
             onRefresh: _reload,
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                Card.filled(
-                  margin: EdgeInsets.zero,
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  child: Column(
-                    children: [
-                      for (int index = 0; index < items.length; index++) ...[
-                        Builder(
-                          builder: (context) {
-                            final record = items[index];
-                            return InkWell(
-                              onTap: () => Navigator.of(context).pushNamed(
-                                AppRoutes.notificationDetail,
-                                arguments: record.id,
-                              ),
-                              child: DispatchRecordSummary(
-                                record: record,
-                                showAcceptedQuantity: true,
-                              ),
-                            );
-                          },
-                        ),
-                        if (index != items.length - 1)
-                          Divider(
-                            height: 1,
-                            thickness: 1,
-                            indent: 18,
-                            endIndent: 18,
-                            color: Theme.of(
-                              context,
-                            ).dividerColor.withValues(alpha: 0.55),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+            emptyText: context.l10n.noSupplierReceiptsYet,
+            showAcceptedQuantity: true,
+            onOpen: (record) => Navigator.of(context).pushNamed(
+              AppRoutes.notificationDetail,
+              arguments: record.id,
             ),
           );
         },

@@ -1,5 +1,6 @@
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/dispatch_record_list.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/dispatch_record_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,28 @@ const _record = DispatchRecord(
 );
 
 void main() {
+  testWidgets(
+      'dispatch list keeps the empty message and opens the selected record',
+      (tester) async {
+    DispatchRecord? selected;
+    Widget list(List<DispatchRecord> items) => LocalizedTestApp(
+          home: Scaffold(
+            body: DispatchRecordList(
+              items: items,
+              onOpen: (record) => selected = record,
+              showAcceptedQuantity: false,
+              emptyText: 'No records',
+              onRefresh: () async {},
+            ),
+          ),
+        );
+    await tester.pumpWidget(list([]));
+    expect(find.text('No records'), findsOneWidget);
+    await tester.pumpWidget(list([_record]));
+    await tester.tap(find.text('20 kg'));
+    expect(selected, same(_record));
+  });
+
   testWidgets(
       'dispatch summary preserves the category and detail quantity rules',
       (tester) async {
