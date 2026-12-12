@@ -251,22 +251,6 @@ bool _testModeProductionMapIsVisibleQueueOrder(ProductionMapDefinition map) {
       orderId.startsWith('zakaz-');
 }
 
-List<String> _normalizedAdminScopeValues(Iterable<String> values) {
-  final byKey = <String, String>{};
-  for (final value in values) {
-    final normalized = value.trim();
-    if (normalized.isEmpty) {
-      continue;
-    }
-    byKey.putIfAbsent(normalized.toLowerCase(), () => normalized);
-  }
-  final result = byKey.values.toList(growable: false);
-  result.sort(
-    (left, right) => left.toLowerCase().compareTo(right.toLowerCase()),
-  );
-  return result;
-}
-
 const _knownApparatusQueueStates = {
   'pending',
   'print_preflight',

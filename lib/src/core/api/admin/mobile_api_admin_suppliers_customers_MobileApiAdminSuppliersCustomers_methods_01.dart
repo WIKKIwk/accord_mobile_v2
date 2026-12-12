@@ -188,14 +188,14 @@ extension MobileApiAdminSuppliersCustomersAstPart01 on MobileApi {
         }
       }
       detail = detail.copyWith(
-        assignedItemGroups: _normalizedAdminScopeValues(assignedGroups),
+        assignedItemGroups: normalizeAssignmentValues(assignedGroups),
       );
     }
 
     if (!payload.containsKey('assigned_warehouses')) {
       final assignments = await adminWarehouseAssignments();
       detail = detail.copyWith(
-        assignedWarehouses: _normalizedAdminScopeValues(
+        assignedWarehouses: normalizeAssignmentValues(
           assignments
               .where(
                 (assignment) =>
@@ -257,7 +257,7 @@ extension MobileApiAdminSuppliersCustomersAstPart01 on MobileApi {
     required String ref,
     required List<String> assignedItemGroups,
   }) async {
-    final normalizedGroups = _normalizedAdminScopeValues(assignedItemGroups);
+    final normalizedGroups = normalizeAssignmentValues(assignedItemGroups);
     if (normalizedGroups.isEmpty) {
       throw const MobileApiException(
         code: 'material_item_groups_required',
