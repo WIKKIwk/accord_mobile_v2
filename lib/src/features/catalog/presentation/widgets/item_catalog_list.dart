@@ -8,6 +8,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/cards/summary_card.dart';
+import '../../../../core/widgets/forms/inline_search_bar.dart';
 import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';
@@ -434,7 +435,6 @@ class ItemCatalogListState extends State<ItemCatalogList>
   Widget build(BuildContext context) {
     super.build(context);
     final bottomPadding = MediaQuery.paddingOf(context).bottom + 240;
-    final scheme = Theme.of(context).colorScheme;
     final items = _items;
     final searchRows = widget.embeddedSearchInAppBar ? 0 : 1;
     final notice = _buildListNotice(context);
@@ -537,19 +537,9 @@ class ItemCatalogListState extends State<ItemCatalogList>
                 },
                 itemBuilder: (context, index) {
                   if (index < searchRows) {
-                    return SearchBar(
+                    return InlineSearchBar(
                       controller: _searchController,
                       hintText: context.l10n.adminText('item.search'),
-                      constraints: const BoxConstraints(minHeight: 58),
-                      padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                        EdgeInsets.symmetric(horizontal: 18),
-                      ),
-                      leading: Icon(
-                        Icons.search_rounded,
-                        size: 26,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                      elevation: const WidgetStatePropertyAll<double>(0),
                       onChanged: _handleSearchChanged,
                     );
                   }

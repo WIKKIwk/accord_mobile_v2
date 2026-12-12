@@ -153,19 +153,11 @@ class _WarehouseDetailsTabState extends State<_WarehouseDetailsTab> {
         );
         final availableChildren = <Widget>[
           if (widget.searchController == null)
-            SearchBar(
+            InlineSearchBar(
               controller: _itemsSearchController,
               hintText: context.l10n.adminText('warehouse.products_search'),
-              constraints: const BoxConstraints(minHeight: 54),
-              padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                EdgeInsets.symmetric(horizontal: 16),
-              ),
-              leading: Icon(
-                Icons.search_rounded,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              elevation: const WidgetStatePropertyAll<double>(0),
               onChanged: _handleItemsSearchChanged,
+              compact: true,
             ),
           if (_initialItemsLoading)
             const Padding(
