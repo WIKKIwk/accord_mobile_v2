@@ -21,7 +21,7 @@ void _registerAdminItemGroupFilterTests() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
       await _pumpAdminItemCreateScreen(tester, waitForItems: true);
@@ -46,7 +46,7 @@ void _registerAdminItemGroupFilterTests() {
       expect(find.text('Metal'), findsNothing);
 
       final list = find.descendant(
-        of: find.byType(AdminItemsListTab),
+        of: find.byType(ItemCatalogList),
         matching: find.byType(ListView),
       );
       await tester.drag(list, const Offset(0, -12000));
@@ -106,7 +106,7 @@ void _registerAdminItemGroupFilterTests() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: AdminItemsListTab(
+            body: ItemCatalogList(
               itemGroupsFuture: groups,
               loadItemsPage: ({
                 required query,
@@ -191,7 +191,7 @@ void _registerAdminItemGroupFilterTests() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AdminItemsListTab(
+          body: ItemCatalogList(
             itemGroupsFuture: groups.future,
             loadItemsPage: ({
               required query,

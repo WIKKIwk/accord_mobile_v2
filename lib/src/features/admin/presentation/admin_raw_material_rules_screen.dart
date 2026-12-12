@@ -14,7 +14,7 @@ import '../../material_taminotchi/presentation/widgets/material_taminotchi_dock.
 import '../../material_taminotchi/presentation/widgets/material_taminotchi_navigation_drawer.dart';
 import '../../shared/models/app_models.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
-import '../models/admin_item_group_tree_entry.dart';
+import '../../catalog/models/item_group_tree_entry.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../core/navigation/drawer_navigation.dart';

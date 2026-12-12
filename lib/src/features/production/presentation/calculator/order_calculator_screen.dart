@@ -22,7 +22,7 @@ import '../../models/production_map_models.dart';
 import '../../../qolip/state/qolip_data_revision.dart';
 import '../../state/calculate_order_store.dart';
 import '../../data/calculate_product_picker_loader.dart';
-import '../../../admin/presentation/admin_item_create_screen.dart';
+import '../../../catalog/presentation/item_catalog_screen.dart';
 import '../../logic/production_map_pechat_rules.dart';
 import '../../logic/production_map_order_flow.dart';
 import '../../models/production_map_editor_args.dart';

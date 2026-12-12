@@ -1,5 +1,5 @@
-class AdminItemGroupTreeEntry {
-  const AdminItemGroupTreeEntry({
+class ItemGroupTreeEntry {
+  const ItemGroupTreeEntry({
     required this.name,
     required this.itemGroupName,
     required this.parentItemGroup,
@@ -11,8 +11,8 @@ class AdminItemGroupTreeEntry {
   final String parentItemGroup;
   final bool isGroup;
 
-  factory AdminItemGroupTreeEntry.fromJson(Map<String, dynamic> json) {
-    return AdminItemGroupTreeEntry(
+  factory ItemGroupTreeEntry.fromJson(Map<String, dynamic> json) {
+    return ItemGroupTreeEntry(
       name: json['name'] as String? ?? '',
       itemGroupName: json['item_group_name'] as String? ?? '',
       parentItemGroup: json['parent_item_group'] as String? ?? '',
@@ -21,9 +21,9 @@ class AdminItemGroupTreeEntry {
   }
 }
 
-bool adminItemGroupRequiresCustomer(
+bool itemGroupRequiresCustomer(
   String itemGroup,
-  List<AdminItemGroupTreeEntry> groups,
+  List<ItemGroupTreeEntry> groups,
 ) {
   const finishedGoodsGroup = 'tayyor mahsulot';
   var current = itemGroup.trim();
@@ -32,7 +32,7 @@ bool adminItemGroupRequiresCustomer(
     if (current.toLowerCase() == finishedGoodsGroup) {
       return true;
     }
-    AdminItemGroupTreeEntry? matched;
+    ItemGroupTreeEntry? matched;
     for (final group in groups) {
       final name = group.itemGroupName.trim().isNotEmpty
           ? group.itemGroupName.trim()

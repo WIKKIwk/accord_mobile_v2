@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:accord_mobile_v2/src/features/admin/logic/factory_map_stock.dart';
-import 'package:accord_mobile_v2/src/features/admin/models/admin_item_group_tree_entry.dart';
+import 'package:accord_mobile_v2/src/features/catalog/models/item_group_tree_entry.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/inventory_movement_models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +32,7 @@ const items = [
       itemGroup: 'Kley'),
 ];
 const groups = [
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
       name: 'PET child',
       itemGroupName: 'PET child',
       parentItemGroup: ' RULON ',
@@ -126,7 +126,7 @@ void main() {
         ], items, groups),
         isEmpty);
     const cyclic = [
-      AdminItemGroupTreeEntry(
+      ItemGroupTreeEntry(
           name: 'PET child',
           itemGroupName: 'PET child',
           parentItemGroup: 'PET child',

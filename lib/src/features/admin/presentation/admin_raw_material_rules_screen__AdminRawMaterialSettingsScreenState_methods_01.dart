@@ -11,7 +11,7 @@ extension __AdminRawMaterialSettingsScreenStateAstPart01
     ]);
     final apparatus = results[0] as List<AdminApparatus>;
     final rules = results[1] as List<AdminRawMaterialRule>;
-    final itemGroups = results[2] as List<AdminItemGroupTreeEntry>;
+    final itemGroups = results[2] as List<ItemGroupTreeEntry>;
     final rawMaterialGroups = _rawMaterialGroupsFrom(itemGroups);
     _apparatus = apparatus;
     final apparatusById = {

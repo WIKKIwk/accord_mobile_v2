@@ -8,7 +8,7 @@ import '../../../core/widgets/navigation/app_navigation_bar.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../models/admin_item_group_tree_entry.dart';
+import '../models/item_group_tree_entry.dart';
 import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
@@ -22,15 +22,15 @@ import '../../directory/presentation/create/user_create_screen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-part 'admin_item_create_screen__AdminItemCreateScreenState_methods_01.dart';
-part 'admin_item_create_screen_widgets_part_01.dart';
-part 'admin_item_create_screen_models_part_02.dart';
-part 'admin_item_create_screen_declarations_part_03.dart';
+part 'item_creation_actions.dart';
+part 'item_creation_form.dart';
+part 'item_catalog_list.dart';
+part 'item_catalog_helpers.dart';
 
 const double _itemCreateCardRadius = 18;
 const double _itemCreateFieldRadius = 18;
 
-class _AdminItemCreateScreenState extends State<AdminItemCreateScreen> {
+class _ItemCatalogScreenState extends State<ItemCatalogScreen> {
   void _applyStateChange(void Function() update) => setState(update);
 
   final TextEditingController code = TextEditingController();
@@ -39,11 +39,11 @@ class _AdminItemCreateScreenState extends State<AdminItemCreateScreen> {
   final TextEditingController uom = TextEditingController();
   final TextEditingController _itemsSearchController = TextEditingController();
   final FocusNode _itemsSearchFocusNode = FocusNode();
-  final GlobalKey<_AdminItemsListTabState> _itemsListTabKey =
-      GlobalKey<_AdminItemsListTabState>();
+  final GlobalKey<_ItemCatalogListState> _itemsListTabKey =
+      GlobalKey<_ItemCatalogListState>();
   late final Future<List<String>> itemGroupsFuture;
   late final Future<List<String>> itemUomsFuture;
-  List<AdminItemGroupTreeEntry> _itemGroupTree = const [];
+  List<ItemGroupTreeEntry> _itemGroupTree = const [];
   CustomerDirectoryEntry? selectedCustomer;
   bool saving = false;
 
@@ -138,7 +138,7 @@ class _AdminItemCreateScreenState extends State<AdminItemCreateScreen> {
         ],
       ),
       contentPadding: EdgeInsets.zero,
-      child: AdminItemsListTab(
+      child: ItemCatalogList(
         key: _itemsListTabKey,
         searchController: _itemsSearchController,
         embeddedSearchInAppBar: true,

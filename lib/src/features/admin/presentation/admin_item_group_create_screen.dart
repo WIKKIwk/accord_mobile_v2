@@ -5,7 +5,7 @@ import '../../../core/widgets/forms/forms.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
-import '../models/admin_item_group_tree_entry.dart';
+import '../../catalog/models/item_group_tree_entry.dart';
 import '../../shared/models/app_models.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../management/presentation/widgets/management_dock.dart';

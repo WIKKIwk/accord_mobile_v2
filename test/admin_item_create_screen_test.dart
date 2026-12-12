@@ -7,9 +7,9 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.dart';
-import 'package:accord_mobile_v2/src/features/admin/models/admin_item_group_tree_entry.dart';
+import 'package:accord_mobile_v2/src/features/catalog/models/item_group_tree_entry.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/calculator/order_calculator_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_item_create_screen.dart';
+import 'package:accord_mobile_v2/src/features/catalog/presentation/item_catalog_screen.dart';
 import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
@@ -38,7 +38,7 @@ void main() {
   });
 
   setUp(() {
-    AdminItemsListTab.clearMemoryCache();
+    ItemCatalogList.clearMemoryCache();
     AppSession.instance.token = 'token';
     AppSession.instance.profile = const SessionProfile(
       role: UserRole.admin,

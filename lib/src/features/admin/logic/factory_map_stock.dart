@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../shared/models/app_models.dart';
 import '../../shared/models/inventory_movement_models.dart';
-import '../models/admin_item_group_tree_entry.dart';
+import '../../catalog/models/item_group_tree_entry.dart';
 import 'factory_map_mapping.dart';
 
 typedef FactoryStockPage = Future<List<InventoryAsset>> Function(int offset);
@@ -17,7 +17,7 @@ class FactoryMapStock extends ChangeNotifier {
     Future<List<InventoryLocation>> Function()? loadLocations,
     FactoryStockPage? loadPage,
     Future<List<SupplierItem>> Function()? loadItems,
-    Future<List<AdminItemGroupTreeEntry>> Function()? loadGroups,
+    Future<List<ItemGroupTreeEntry>> Function()? loadGroups,
     Stream<Map<String, dynamic>> Function()? events,
     DateTime Function()? clock,
   })  : _loadLocations = loadLocations ?? MobileApi.instance.inventoryLocations,
@@ -37,13 +37,13 @@ class FactoryMapStock extends ChangeNotifier {
   final Future<List<InventoryLocation>> Function() _loadLocations;
   final FactoryStockPage _loadPage;
   final Future<List<SupplierItem>> Function() _loadItems;
-  final Future<List<AdminItemGroupTreeEntry>> Function() _loadGroups;
+  final Future<List<ItemGroupTreeEntry>> Function() _loadGroups;
   final Stream<Map<String, dynamic>> Function() _events;
   final DateTime Function() _clock;
   List<InventoryLocation> _locations = const [];
   Map<String, List<String>> _rolls = const {};
   List<SupplierItem>? _items;
-  List<AdminItemGroupTreeEntry> _groups = const [];
+  List<ItemGroupTreeEntry> _groups = const [];
   DateTime? _catalogAt;
   DateTime? receivedAt;
   bool failed = false;
@@ -242,7 +242,7 @@ Map<String, List<String>> stateRollInventory(
     List<InventoryAsset> assets,
     List<InventoryLocation> locations,
     List<SupplierItem> items,
-    List<AdminItemGroupTreeEntry> groups) {
+    List<ItemGroupTreeEntry> groups) {
   String key(String value) => value.trim().toLowerCase();
   final tree = {
     for (final group in groups) ...{

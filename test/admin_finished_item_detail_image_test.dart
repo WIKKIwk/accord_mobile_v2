@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/image_fade.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/order_image_provider.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_item_create_screen.dart';
+import 'package:accord_mobile_v2/src/features/catalog/presentation/item_catalog_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_item_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_viewer.dart';
@@ -134,8 +134,8 @@ void main() {
 
   testWidgets('finished item list loads visible thumbnails and keeps selection',
       (tester) async {
-    AdminItemsListTab.clearMemoryCache();
-    addTearDown(AdminItemsListTab.clearMemoryCache);
+    ItemCatalogList.clearMemoryCache();
+    addTearDown(ItemCatalogList.clearMemoryCache);
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final photo =
@@ -152,7 +152,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminItemCreateScreen(),
+        home: ItemCatalogScreen(),
       ));
       await tester.pumpAndSettle();
 

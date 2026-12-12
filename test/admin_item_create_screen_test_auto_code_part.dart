@@ -18,7 +18,7 @@ void _registerAdminItemAutoCodeTests() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ));
         await _pumpAdminItemCreateScreen(tester, waitForItems: true);
         await _openCreateItemTab(tester);

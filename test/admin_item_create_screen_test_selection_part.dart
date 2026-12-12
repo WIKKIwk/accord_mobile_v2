@@ -25,7 +25,7 @@ Future<void> _pumpItemSelectionScreen(WidgetTester tester) async {
       GlobalWidgetsLocalizations.delegate,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
-    home: const AdminItemCreateScreen(),
+    home: const ItemCatalogScreen(),
     onGenerateRoute: (settings) {
       if (settings.name != AppRoutes.adminItemDetail) return null;
       return MaterialPageRoute<void>(

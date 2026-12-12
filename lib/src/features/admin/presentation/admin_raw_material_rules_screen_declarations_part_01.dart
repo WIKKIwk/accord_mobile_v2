@@ -45,7 +45,7 @@ class _RawMaterialRulesData {
   final List<String> rawMaterialGroups;
 }
 
-List<String> _rawMaterialGroupsFrom(List<AdminItemGroupTreeEntry> entries) {
+List<String> _rawMaterialGroupsFrom(List<ItemGroupTreeEntry> entries) {
   final groups = <String>{};
   for (final entry in entries) {
     if (entry.parentItemGroup.trim().toLowerCase() != 'homashyo') {

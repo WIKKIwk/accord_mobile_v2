@@ -519,14 +519,14 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
           settings.arguments is int ? settings.arguments as int : 0;
       return AppRouter._buildRoute(
         settings,
-        AdminItemCreateScreen(initialTabIndex: initialTabIndex),
+        ItemCatalogScreen(initialTabIndex: initialTabIndex),
       );
     case AppRoutes.adminItemDetail:
       final itemCode = settings.arguments is String
           ? (settings.arguments as String).trim()
           : '';
       if (itemCode.isEmpty) {
-        return AppRouter._buildRoute(settings, const AdminItemCreateScreen());
+        return AppRouter._buildRoute(settings, const ItemCatalogScreen());
       }
       return AppRouter._buildRoute(
           settings, AdminItemDetailScreen(itemCode: itemCode));
@@ -536,7 +536,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.adminItemBulkMove:
       return AppRouter._buildRoute(
         settings,
-        const AdminItemCreateScreen(initialTabIndex: 0),
+        const ItemCatalogScreen(initialTabIndex: 0),
       );
     case AppRoutes.adminSupplierDetail:
       final args = settings.arguments;

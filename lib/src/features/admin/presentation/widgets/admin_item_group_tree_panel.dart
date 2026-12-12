@@ -1,4 +1,4 @@
-import '../../models/admin_item_group_tree_entry.dart';
+import '../../../catalog/models/item_group_tree_entry.dart';
 import '../../../../core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -9,7 +9,7 @@ class AdminItemGroupTreePanel extends StatefulWidget {
     required this.onShowItems,
   });
 
-  final List<AdminItemGroupTreeEntry> entries;
+  final List<ItemGroupTreeEntry> entries;
   final ValueChanged<String> onShowItems;
 
   @override
@@ -55,11 +55,11 @@ class _AdminItemGroupTreePanelState extends State<AdminItemGroupTreePanel> {
 class _TreeNode {
   _TreeNode(this.entry);
 
-  final AdminItemGroupTreeEntry entry;
+  final ItemGroupTreeEntry entry;
   final List<_TreeNode> children = [];
 }
 
-List<_TreeNode> _buildNodes(List<AdminItemGroupTreeEntry> entries) {
+List<_TreeNode> _buildNodes(List<ItemGroupTreeEntry> entries) {
   final byName = <String, _TreeNode>{};
   for (final entry in entries) {
     final name = entry.name.trim();

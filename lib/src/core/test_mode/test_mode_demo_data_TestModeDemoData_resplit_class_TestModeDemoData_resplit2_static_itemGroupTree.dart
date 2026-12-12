@@ -3,49 +3,49 @@ part of 'test_mode_demo_data.dart';
 
 const _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_itemGroupTree_resplit2Value =
     [
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
     name: 'all-item-groups',
     itemGroupName: 'All Item Groups',
     parentItemGroup: '',
     isGroup: true,
   ),
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
     name: 'homashyo',
     itemGroupName: 'Homashyo',
     parentItemGroup: 'All Item Groups',
     isGroup: true,
   ),
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
     name: 'kraska',
     itemGroupName: 'Kraska',
     parentItemGroup: 'Homashyo',
     isGroup: true,
   ),
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
     name: 'tayyor-mahsulot',
     itemGroupName: 'Tayyor mahsulot',
     parentItemGroup: 'All Item Groups',
     isGroup: true,
   ),
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
     name: 'ichimlik',
     itemGroupName: 'Ichimlik',
     parentItemGroup: 'Tayyor mahsulot',
     isGroup: true,
   ),
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
     name: 'demo-ready',
     itemGroupName: 'Demo tayyor mahsulotlar',
     parentItemGroup: '',
     isGroup: true,
   ),
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
     name: 'demo-raw',
     itemGroupName: 'Demo xomashyo',
     parentItemGroup: '',
     isGroup: true,
   ),
-  AdminItemGroupTreeEntry(
+  ItemGroupTreeEntry(
     name: 'demo-packaging',
     itemGroupName: 'Demo qadoqlash',
     parentItemGroup: '',

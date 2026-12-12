@@ -79,7 +79,7 @@ extension _CalculationActions on _OrderCalculatorScreenState {
       selection = await Navigator.of(context).push<SupplierItem>(
         MaterialPageRoute<SupplierItem>(
           settings: const RouteSettings(name: AppRoutes.adminItemCreate),
-          builder: (_) => const AdminItemCreateScreen(
+          builder: (_) => const ItemCatalogScreen(
             initialItemGroup: kCalculateFinishedProductGroup,
             openCreateDialog: true,
             returnOnCreate: true,

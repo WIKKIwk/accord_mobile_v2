@@ -40,7 +40,7 @@ class TestModeDemoData {
   static const List<String> itemGroups =
       _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_itemGroups_resplit2Value;
 
-  static const List<AdminItemGroupTreeEntry> itemGroupTree =
+  static const List<ItemGroupTreeEntry> itemGroupTree =
       _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_itemGroupTree_resplit2Value;
 
   static List<AdminWarehouseStockItem> warehouseItemPage({

@@ -18,7 +18,7 @@ extension MobileApiAdminItemGroups on MobileApi {
     return json.map((item) => item.toString()).toList();
   }
 
-  Future<List<AdminItemGroupTreeEntry>> adminItemGroupTree() async {
+  Future<List<ItemGroupTreeEntry>> adminItemGroupTree() async {
     if (await TestModeController.instance.isEnabled()) {
       return TestModeDemoData.itemGroupTree;
     }
@@ -35,7 +35,7 @@ extension MobileApiAdminItemGroups on MobileApi {
     return json
         .map(
           (item) =>
-              AdminItemGroupTreeEntry.fromJson(item as Map<String, dynamic>),
+              ItemGroupTreeEntry.fromJson(item as Map<String, dynamic>),
         )
         .toList();
   }

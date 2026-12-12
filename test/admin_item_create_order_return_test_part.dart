@@ -59,7 +59,7 @@ void _registerAdminItemOrderReturnTests() {
           await _pumpAdminItemCreateScreen(tester);
           await tester.pumpAndSettle();
           if (succeeds) {
-            expect(find.byType(AdminItemCreateScreen), findsNothing);
+            expect(find.byType(ItemCatalogScreen), findsNothing);
             expect(find.byType(Dialog), findsNothing);
             expect(
               find.descendant(
@@ -69,7 +69,7 @@ void _registerAdminItemOrderReturnTests() {
               findsOneWidget,
             );
           } else {
-            expect(find.byType(AdminItemCreateScreen), findsOneWidget);
+            expect(find.byType(ItemCatalogScreen), findsOneWidget);
             expect(find.byType(Dialog), findsOneWidget);
             expect(
               tester

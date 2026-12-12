@@ -20,7 +20,7 @@ void _registeradmin_item_create_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
 
@@ -81,7 +81,7 @@ void _registeradmin_item_create_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
 
@@ -139,7 +139,7 @@ void _registeradmin_item_create_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
 
@@ -196,7 +196,7 @@ void _registeradmin_item_create_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
       await _pumpAdminItemCreateScreen(tester, waitForItems: true);
@@ -245,7 +245,7 @@ void _registeradmin_item_create_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
 
@@ -294,7 +294,7 @@ void _registeradmin_item_create_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
 
@@ -339,7 +339,7 @@ void _registeradmin_item_create_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
 
@@ -381,7 +381,7 @@ void _registeradmin_item_create_screen_testCases01() {
       expect(find.byType(SummaryCard), findsWidgets);
 
       final itemListScroll = find.descendant(
-        of: find.byType(AdminItemsListTab),
+        of: find.byType(ItemCatalogList),
         matching: find.byType(Scrollable),
       );
       final scrollableState = tester.state<ScrollableState>(

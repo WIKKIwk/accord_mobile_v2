@@ -101,7 +101,7 @@ extension MobileApiAdminItemsAstPart05 on MobileApi {
     if (await TestModeController.instance.isEnabled()) {
       final current = await adminItemDetail(code);
       final tree = await adminItemGroupTree();
-      final requiresCustomer = adminItemGroupRequiresCustomer(group, tree);
+      final requiresCustomer = itemGroupRequiresCustomer(group, tree);
       if (requiresCustomer && current.customers.isEmpty) {
         throw const MobileApiException(
           code: 'tayyor mahsulot uchun kamida bitta customer kerak',

@@ -28,7 +28,7 @@ void _registerSalesManagerItemCreateTests() {
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminItemCreateScreen(
+        home: const ItemCatalogScreen(
             initialItemGroup: 'Homashyo', openCreateDialog: true),
       ));
       await tester.pumpAndSettle();

@@ -12,7 +12,7 @@ class AdminItemGroupCreateScreen extends StatefulWidget {
 class _AdminItemGroupCreateScreenState extends State<AdminItemGroupCreateScreen>
     with SingleTickerProviderStateMixin {
   late Future<List<String>> itemGroupsFuture;
-  late Future<List<AdminItemGroupTreeEntry>> itemGroupTreeFuture;
+  late Future<List<ItemGroupTreeEntry>> itemGroupTreeFuture;
   late TabController _tabController;
   final List<String> optimisticParentGroups = [];
   String? selectedItemGroup;
@@ -36,7 +36,7 @@ class _AdminItemGroupCreateScreenState extends State<AdminItemGroupCreateScreen>
     return _mergeParentGroups(groups);
   }
 
-  Future<List<AdminItemGroupTreeEntry>> _loadItemGroupTree() {
+  Future<List<ItemGroupTreeEntry>> _loadItemGroupTree() {
     return MobileApi.instance.adminItemGroupTree();
   }
 

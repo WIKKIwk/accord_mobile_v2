@@ -2,7 +2,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
-import '../../models/admin_item_group_tree_entry.dart';
+import '../../../catalog/models/item_group_tree_entry.dart';
 import 'admin_item_group_tree_panel.dart';
 import 'package:flutter/material.dart';
 
@@ -15,14 +15,14 @@ class AdminItemGroupTreeTab extends StatelessWidget {
     this.onNavigateToItemsTab,
   });
 
-  final Future<List<AdminItemGroupTreeEntry>> itemGroupTreeFuture;
+  final Future<List<ItemGroupTreeEntry>> itemGroupTreeFuture;
   final Future<void> Function() onRefresh;
   final ValueChanged<String> onShowItems;
   final VoidCallback? onNavigateToItemsTab;
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<AdminItemGroupTreeEntry>>(
+    return FutureBuilder<List<ItemGroupTreeEntry>>(
       future: itemGroupTreeFuture,
       builder: (context, snapshot) {
         final l10n = context.l10n;

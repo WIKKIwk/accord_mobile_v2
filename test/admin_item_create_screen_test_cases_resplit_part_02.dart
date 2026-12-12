@@ -19,7 +19,7 @@ void _registeradmin_item_create_screen_testCases02() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AdminItemsListTab(
+          body: ItemCatalogList(
             loadItemsPage: (
                 {required query,
                 required group,
@@ -64,7 +64,7 @@ void _registeradmin_item_create_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
       await _pumpAdminItemCreateScreen(tester, waitForItems: true);
@@ -103,7 +103,7 @@ void _registeradmin_item_create_screen_testCases02() {
 
       final refreshIndicator = tester.state<RefreshIndicatorState>(
         find.descendant(
-          of: find.byType(AdminItemsListTab),
+          of: find.byType(ItemCatalogList),
           matching: find.byType(RefreshIndicator),
         ),
       );
@@ -164,7 +164,7 @@ void _registeradmin_item_create_screen_testCases02() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: AdminItemsListTab(
+            body: ItemCatalogList(
               loadItemsPage: ({
                 required query,
                 required group,
@@ -227,7 +227,7 @@ void _registeradmin_item_create_screen_testCases02() {
           );
         },
         home: Scaffold(
-          body: AdminItemsListTab(
+          body: ItemCatalogList(
             loadItemsPage: (
                 {required query,
                 required group,
@@ -280,7 +280,7 @@ void _registeradmin_item_create_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminItemCreateScreen(),
+          home: const ItemCatalogScreen(),
         ),
       );
 
@@ -320,32 +320,32 @@ void _registeradmin_item_create_screen_testCases02() {
   test(
     'item group tree keeps direct root children above deeper descendants',
     () {
-      final ordered = orderAdminItemGroupsByParent(const [
-        AdminItemGroupTreeEntry(
+      final ordered = orderItemGroupsByParent(const [
+        ItemGroupTreeEntry(
           name: 'Metal',
           itemGroupName: 'Metal',
           parentItemGroup: 'Homashyo',
           isGroup: false,
         ),
-        AdminItemGroupTreeEntry(
+        ItemGroupTreeEntry(
           name: 'Tayyor Mahsulot',
           itemGroupName: 'Tayyor Mahsulot',
           parentItemGroup: 'All Item Groups',
           isGroup: false,
         ),
-        AdminItemGroupTreeEntry(
+        ItemGroupTreeEntry(
           name: 'All Item Groups',
           itemGroupName: 'All Item Groups',
           parentItemGroup: '',
           isGroup: true,
         ),
-        AdminItemGroupTreeEntry(
+        ItemGroupTreeEntry(
           name: 'Homashyo',
           itemGroupName: 'Homashyo',
           parentItemGroup: 'All Item Groups',
           isGroup: true,
         ),
-        AdminItemGroupTreeEntry(
+        ItemGroupTreeEntry(
           name: 'Plastic',
           itemGroupName: 'Plastic',
           parentItemGroup: 'Homashyo',
@@ -365,25 +365,25 @@ void _registeradmin_item_create_screen_testCases02() {
 
   test('finished-goods customer rule follows exact parent path', () {
     const groups = [
-      AdminItemGroupTreeEntry(
+      ItemGroupTreeEntry(
         name: 'All Item Groups',
         itemGroupName: 'All Item Groups',
         parentItemGroup: '',
         isGroup: true,
       ),
-      AdminItemGroupTreeEntry(
+      ItemGroupTreeEntry(
         name: 'Tayyor mahsulot',
         itemGroupName: 'Tayyor mahsulot',
         parentItemGroup: 'All Item Groups',
         isGroup: true,
       ),
-      AdminItemGroupTreeEntry(
+      ItemGroupTreeEntry(
         name: 'Paketlar',
         itemGroupName: 'Paketlar',
         parentItemGroup: 'Tayyor mahsulot',
         isGroup: false,
       ),
-      AdminItemGroupTreeEntry(
+      ItemGroupTreeEntry(
         name: 'Yarim tayyor mahsulot',
         itemGroupName: 'Yarim tayyor mahsulot',
         parentItemGroup: 'All Item Groups',
@@ -391,9 +391,9 @@ void _registeradmin_item_create_screen_testCases02() {
       ),
     ];
 
-    expect(adminItemGroupRequiresCustomer('Paketlar', groups), isTrue);
+    expect(itemGroupRequiresCustomer('Paketlar', groups), isTrue);
     expect(
-      adminItemGroupRequiresCustomer('Yarim tayyor mahsulot', groups),
+      itemGroupRequiresCustomer('Yarim tayyor mahsulot', groups),
       isFalse,
     );
   });

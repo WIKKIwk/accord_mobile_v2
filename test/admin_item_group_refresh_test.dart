@@ -1,6 +1,6 @@
 import 'package:accord_mobile_v2/src/core/widgets/scroll/top_refresh_scroll_physics.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
-import 'package:accord_mobile_v2/src/features/admin/models/admin_item_group_tree_entry.dart';
+import 'package:accord_mobile_v2/src/features/catalog/models/item_group_tree_entry.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_item_group_items_tab.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_item_group_tree_tab.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -19,7 +19,7 @@ void main() {
         home: Scaffold(
           body: AdminItemGroupTreeTab(
             itemGroupTreeFuture: Future.value(const [
-              AdminItemGroupTreeEntry(
+              ItemGroupTreeEntry(
                 name: 'all-item-groups',
                 itemGroupName: 'All Item Groups',
                 parentItemGroup: '',

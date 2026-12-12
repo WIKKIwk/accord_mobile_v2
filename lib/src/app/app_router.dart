@@ -41,7 +41,7 @@ import '../features/admin/presentation/admin_factory_map_screen.dart';
 import '../features/admin/presentation/admin_factory_locations_screen.dart';
 import '../features/management/presentation/management_home_screen.dart';
 import '../features/admin/presentation/admin_inactive_suppliers_screen.dart';
-import '../features/admin/presentation/admin_item_create_screen.dart';
+import '../features/catalog/presentation/item_catalog_screen.dart';
 import '../features/admin/presentation/admin_item_detail_screen.dart';
 import '../features/admin/presentation/admin_item_group_create_screen.dart';
 import '../features/admin/presentation/admin_notifications_screen.dart';
