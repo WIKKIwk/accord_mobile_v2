@@ -82,6 +82,7 @@ Mavjud komponentni topgach, chaqiruvlarini ham ko‘ring. Masalan, `rg -n 'Detai
 
 ## Logika va ruxsatlar
 
+- Ro‘yxat va tafsilotda bir xil matn chiqarish uchun mavjud funksiyadan foydalaning. [paintRequestOrderLabel](../lib/src/features/boyoqchi/logic/paint_request_labels.dart) buyurtma nomi va kodini birlashtiradi. [rawSplitTitle, rawSplitSubtitle, rawSplitTime va rawSplitIssueTime](../lib/src/features/raw_material_split/logic/history_labels.dart) rulon bo‘linishi va vaqtini ko‘rsatadi. [archiveTitle](../lib/src/features/werka/presentation/archive_title.dart) arxiv turiga va tanlangan davrga mos sarlavha qaytaradi.
 - Sahifaga ma’lumot uzatish uchun modelni import qiling. Masalan, [RawMaterialAssignmentArgs](../lib/src/features/raw_materials/models/raw_material_assignment_args.dart) shtrix-kodni uzatadi.
 - Modulga xos UI `presentation/` ichida, mustaqil qoidalar `logic/` ichida turadi. Masalan, [mahsulot yaratish qoidalari](../lib/src/features/catalog/logic/item_creation.dart) va [buyurtma hisoblari](../lib/src/features/production/logic/order_calculation.dart).
 - Rolga xos farqlar tegishli modul ichida ajratilgan. [Ishchi navbati](../lib/src/features/production/logic/worker/order_card_tone.dart), [sotuv menejeri menyusi](../lib/src/features/management/logic/sales_manager/home_actions.dart), [brigader vakolatlari](../lib/src/features/directory/logic/brigader/role_access.dart) va [material ta’minotchisining guruh cheklovi](../lib/src/features/raw_materials/logic/material_taminotchi/assignment_scope.dart) bunga misol.
