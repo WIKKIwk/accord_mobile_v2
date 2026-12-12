@@ -109,22 +109,7 @@ class _SupplierNotificationRow extends StatelessWidget {
   }
 }
 
-String notificationTitle(DispatchRecord record) {
-  switch (record.status) {
-    case DispatchStatus.accepted:
-      return record.itemCode;
-    case DispatchStatus.partial:
-      return record.itemCode;
-    case DispatchStatus.rejected:
-      return record.itemCode;
-    case DispatchStatus.cancelled:
-      return record.itemCode;
-    case DispatchStatus.draft:
-      return record.itemCode;
-    case DispatchStatus.pending:
-      return record.itemCode;
-  }
-}
+String notificationTitle(DispatchRecord record) => record.itemCode;
 
 IconData notificationIcon(DispatchStatus status) {
   switch (status) {
