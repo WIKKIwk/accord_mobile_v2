@@ -472,33 +472,19 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
           AppSession.instance.profile?.role != UserRole.salesManager;
       return AppRouter._buildRoute(
         settings,
-        PartyDetailScreen(
-          customerRef: customerRef,
-          detailLoader: isMaterialTaminotchi
-              ? MobileApi.instance.adminMaterialTaminotchiDetail
-              : null,
-          title: entry?.roleLabel ??
-              (isMaterialTaminotchi ? 'Material taminotchisi' : 'Customer'),
-          profileSubtitle: isMaterialTaminotchi
-              ? 'Material ta’minotchisi profili'
-              : 'Haridor profili',
-          emptyName:
-              isMaterialTaminotchi ? 'Material taminotchisi' : 'Customer',
-          namelessLabel: isMaterialTaminotchi
-              ? 'Nomsiz material ta’minotchisi'
-              : 'Nomsiz haridor',
-          customerManagementEnabled: canManageCustomer,
-          itemManagementEnabled: canManageCustomer && !isMaterialTaminotchi,
-          removeEnabled: canManageCustomer && !isMaterialTaminotchi,
-          isMaterialTaminotchi: isMaterialTaminotchi,
-          chatTarget: _adminChatTarget(entry),
-          phoneUpdater: isMaterialTaminotchi
-              ? MobileApi.instance.adminUpdateMaterialTaminotchiPhone
-              : null,
-          codeRegenerator: isMaterialTaminotchi
-              ? MobileApi.instance.adminRegenerateMaterialTaminotchiCode
-              : null,
-        ),
+        isMaterialTaminotchi
+            ? PartyDetailScreen.materialSupplier(
+                partyRef: customerRef,
+                title: entry?.roleLabel,
+                canManage: canManageCustomer,
+                chatTarget: _adminChatTarget(entry),
+              )
+            : PartyDetailScreen.customer(
+                partyRef: customerRef,
+                title: entry?.roleLabel,
+                canManage: canManageCustomer,
+                chatTarget: _adminChatTarget(entry),
+              ),
       );
     case AppRoutes.adminWorkerDetail:
       final entry = settings.arguments is AdminUserListEntry

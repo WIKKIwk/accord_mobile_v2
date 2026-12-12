@@ -26,30 +26,14 @@ Widget _buildParticipantProfile(
 
   final entry = _adminEntryFor(participant);
   return switch (participant.role) {
-    UserRole.customer => PartyDetailScreen(
-        customerRef: participant.ref,
+    UserRole.customer => PartyDetailScreen.customer(
+        partyRef: participant.ref,
         title: 'Haridor',
-        profileSubtitle: 'Haridor profili',
-        emptyName: 'Customer',
-        namelessLabel: 'Nomsiz haridor',
-        customerManagementEnabled: true,
-        itemManagementEnabled: true,
-        removeEnabled: true,
+        canManage: hasAdminAccess,
       ),
-    UserRole.materialTaminotchi => PartyDetailScreen(
-        customerRef: participant.ref,
-        detailLoader: MobileApi.instance.adminMaterialTaminotchiDetail,
-        title: 'Material taminotchisi',
-        profileSubtitle: 'Material ta’minotchisi profili',
-        emptyName: 'Material taminotchisi',
-        namelessLabel: 'Nomsiz material ta’minotchisi',
-        customerManagementEnabled: true,
-        itemManagementEnabled: false,
-        removeEnabled: false,
-        isMaterialTaminotchi: true,
-        phoneUpdater: MobileApi.instance.adminUpdateMaterialTaminotchiPhone,
-        codeRegenerator:
-            MobileApi.instance.adminRegenerateMaterialTaminotchiCode,
+    UserRole.materialTaminotchi => PartyDetailScreen.materialSupplier(
+        partyRef: participant.ref,
+        canManage: hasAdminAccess,
       ),
     UserRole.supplier => SupplierDetailScreen(
         supplierRef: participant.ref,

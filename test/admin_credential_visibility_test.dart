@@ -43,7 +43,7 @@ void main() {
           ],
           home: PartyDetailScreen(
             key: UniqueKey(),
-            customerRef: 'customer',
+            partyRef: 'customer',
             customerManagementEnabled: true,
             detailLoader: (_) async => stored,
             codeRegenerator: (_) async {

@@ -8,7 +8,7 @@ extension _PartyDetailActions
         (widget.isMaterialTaminotchi
             ? MobileApi.instance.adminMaterialTaminotchiDetail
             : MobileApi.instance.adminCustomerDetail);
-    final detail = await loadDetail(widget.customerRef).timeout(
+    final detail = await loadDetail(widget.partyRef).timeout(
       const Duration(seconds: 15),
       onTimeout: () => throw Exception('Customer detail timeout'),
     );
@@ -98,7 +98,7 @@ extension _PartyDetailActions
       final regenerateCode = widget.codeRegenerator ??
           MobileApi.instance.adminRegenerateCustomerCode;
       final updated = await regenerateCode(
-        widget.customerRef,
+        widget.partyRef,
       );
       _changed = true;
       if (!mounted) {
@@ -152,7 +152,7 @@ extension _PartyDetailActions
 
     _applyStateChange(() => _removing = true);
     try {
-      await MobileApi.instance.adminRemoveCustomer(widget.customerRef);
+      await MobileApi.instance.adminRemoveCustomer(widget.partyRef);
       _changed = true;
       if (!mounted) {
         return;
@@ -183,7 +183,7 @@ extension _PartyDetailActions
     _applyStateChange(() => _addingItem = true);
     try {
       final updated = await MobileApi.instance.adminAssignCustomerItem(
-        ref: widget.customerRef,
+        ref: widget.partyRef,
         itemCode: item.code,
       );
       _changed = true;
@@ -259,7 +259,7 @@ extension _PartyDetailActions
     _applyStateChange(() => _removingItemCode = item.code);
     try {
       final updated = await MobileApi.instance.adminRemoveCustomerItem(
-        ref: widget.customerRef,
+        ref: widget.partyRef,
         itemCode: item.code,
       );
       _changed = true;

@@ -6,7 +6,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
     await tester.pumpWidget(
       LocalizedTestApp(
         home: PartyDetailScreen(
-          customerRef: 'CUSTOMER-001',
+          partyRef: 'CUSTOMER-001',
           chatTarget: const ChatDirectoryEntry(
             role: UserRole.customer,
             ref: 'CUSTOMER-001',
@@ -41,7 +41,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
     await tester.pumpWidget(
       LocalizedTestApp(
         home: PartyDetailScreen(
-          customerRef: 'MAT-001',
+          partyRef: 'MAT-001',
           isMaterialTaminotchi: true,
           chatTarget: const ChatDirectoryEntry(
             role: UserRole.materialTaminotchi,
@@ -78,7 +78,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
     await tester.pumpWidget(
       LocalizedTestApp(
         home: PartyDetailScreen(
-          customerRef: 'comfi',
+          partyRef: 'comfi',
           customerManagementEnabled: true,
           detailLoader: (_) async => const AdminCustomerDetail(
             ref: 'comfi',
@@ -133,7 +133,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
     await tester.pumpWidget(
       LocalizedTestApp(
         home: PartyDetailScreen(
-          customerRef: 'comfi',
+          partyRef: 'comfi',
           detailLoader: (_) async => const AdminCustomerDetail(
             ref: 'comfi',
             name: 'comfi',
@@ -167,7 +167,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
     await tester.pumpWidget(
       LocalizedTestApp(
         home: PartyDetailScreen(
-          customerRef: 'MAT-001',
+          partyRef: 'MAT-001',
           title: 'Material taminotchisi',
           profileSubtitle: 'Material ta’minotchisi profili',
           emptyName: 'Material taminotchisi',

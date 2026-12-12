@@ -34,6 +34,99 @@ part 'party_item_sheets.dart';
 const double _customerDetailPanelGap = 4;
 const double _customerDetailButtonRadius = 14;
 
+typedef MaterialItemGroupsUpdater = Future<AdminCustomerDetail> Function({
+  required String ref,
+  required List<String> assignedItemGroups,
+});
+
+class PartyDetailScreen extends StatefulWidget {
+  const PartyDetailScreen({
+    super.key,
+    required this.partyRef,
+    this.detailLoader,
+    this.title = 'Profil',
+    this.profileSubtitle = 'Haridor profili',
+    this.emptyName = 'Customer',
+    this.namelessLabel = 'Nomsiz haridor',
+    this.customerManagementEnabled = false,
+    this.itemManagementEnabled = true,
+    this.removeEnabled = true,
+    this.isMaterialTaminotchi = false,
+    this.chatTarget,
+    this.phoneUpdater,
+    this.codeRegenerator,
+    this.materialItemGroupsLoader,
+    this.materialItemGroupsUpdater,
+    this.materialWarehousesLoader,
+    this.materialWarehouseAssigner,
+    this.materialWarehouseUnassigner,
+  });
+
+  const PartyDetailScreen.customer({
+    Key? key,
+    required String partyRef,
+    required bool canManage,
+    String? title,
+    ChatDirectoryEntry? chatTarget,
+  }) : this(
+          key: key,
+          partyRef: partyRef,
+          title: title ?? 'Customer',
+          customerManagementEnabled: canManage,
+          itemManagementEnabled: canManage,
+          removeEnabled: canManage,
+          chatTarget: chatTarget,
+        );
+
+  PartyDetailScreen.materialSupplier({
+    Key? key,
+    required String partyRef,
+    required bool canManage,
+    String? title,
+    ChatDirectoryEntry? chatTarget,
+  }) : this(
+          key: key,
+          partyRef: partyRef,
+          title: title ?? 'Material taminotchisi',
+          profileSubtitle: 'Material ta’minotchisi profili',
+          emptyName: 'Material taminotchisi',
+          namelessLabel: 'Nomsiz material ta’minotchisi',
+          customerManagementEnabled: canManage,
+          itemManagementEnabled: false,
+          removeEnabled: false,
+          isMaterialTaminotchi: true,
+          chatTarget: chatTarget,
+          detailLoader: MobileApi.instance.adminMaterialTaminotchiDetail,
+          phoneUpdater: MobileApi.instance.adminUpdateMaterialTaminotchiPhone,
+          codeRegenerator: MobileApi.instance.adminRegenerateMaterialTaminotchiCode,
+        );
+
+  final String partyRef;
+  final Future<AdminCustomerDetail> Function(String ref)? detailLoader;
+  final String title;
+  final String profileSubtitle;
+  final String emptyName;
+  final String namelessLabel;
+  final bool customerManagementEnabled;
+  final bool itemManagementEnabled;
+  final bool removeEnabled;
+  final bool isMaterialTaminotchi;
+  final ChatDirectoryEntry? chatTarget;
+  final Future<AdminCustomerDetail> Function({
+    required String ref,
+    required String phone,
+  })? phoneUpdater;
+  final Future<AdminCustomerDetail> Function(String ref)? codeRegenerator;
+  final Future<List<String>> Function()? materialItemGroupsLoader;
+  final MaterialItemGroupsUpdater? materialItemGroupsUpdater;
+  final Future<List<AdminWarehouse>> Function()? materialWarehousesLoader;
+  final WarehouseEditorAssigner? materialWarehouseAssigner;
+  final WarehouseEditorUnassigner? materialWarehouseUnassigner;
+
+  @override
+  State<PartyDetailScreen> createState() => _PartyDetailScreenState();
+}
+
 class _PartyDetailScreenState extends State<PartyDetailScreen> {
   void _applyStateChange(void Function() update) => setState(update);
 
@@ -78,7 +171,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
         : widget.namelessLabel;
     final AdminCustomerDetail detail = _detail ??
         AdminCustomerDetail(
-          ref: widget.customerRef,
+          ref: widget.partyRef,
           name: _loading
               ? l10n.adminText('detail.loading')
               : widget.emptyName == 'Customer'
@@ -193,7 +286,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
             if (widget.customerManagementEnabled) ...[
               const SizedBox(height: 12),
               ApparatusAssignmentCard(
-                customerRef: widget.customerRef,
+                customerRef: widget.partyRef,
                 materialTaminotchi: widget.isMaterialTaminotchi,
                 onChanged: () => _changed = true,
               ),

@@ -33,7 +33,7 @@ void _registeradmin_customer_detail_screen_testCases02() {
       return LocalizedTestApp(
         home: PartyDetailScreen(
           key: UniqueKey(),
-          customerRef: 'MAT-EDIT',
+          partyRef: 'MAT-EDIT',
           title: 'Material taminotchisi',
           profileSubtitle: 'Material ta’minotchisi profili',
           customerManagementEnabled: true,
@@ -189,7 +189,7 @@ void _registeradmin_customer_detail_screen_testCases02() {
     await tester.pumpWidget(
       LocalizedTestApp(
         home: PartyDetailScreen(
-          customerRef: 'MAT-READ',
+          partyRef: 'MAT-READ',
           isMaterialTaminotchi: true,
           customerManagementEnabled: false,
           itemManagementEnabled: false,
