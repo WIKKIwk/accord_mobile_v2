@@ -4,7 +4,7 @@ import '../../search/picker_page_loader.dart';
 import '../../search/picker_search.dart';
 import '../shell/app_loading_indicator.dart';
 import '../lists/m3_segmented_list.dart';
-import 'image_search_service.dart';
+import 'image_search_button.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
@@ -32,7 +32,6 @@ class _M3AsyncPickerSheetState<T> extends State<M3AsyncPickerSheet<T>> {
   Timer? _debounce;
   String _query = '';
   List<String> _searchQueries = const <String>[];
-  bool _scanning = false;
   bool _runningEmptyAction = false;
   bool _loading = true;
   bool _loadingMore = false;
@@ -338,7 +337,14 @@ class _M3AsyncPickerSheetState<T> extends State<M3AsyncPickerSheet<T>> {
                         size: 26,
                         color: scheme.onSurfaceVariant,
                       ),
-                      trailing: _scanTrailing(scheme),
+                      trailing: widget.showScanIcon
+                          ? [
+                              ImageSearchButton(
+                                controller: _searchController,
+                                onSearch: _applyImageSearch,
+                              ),
+                            ]
+                          : null,
                       elevation: const WidgetStatePropertyAll<double>(0),
                       backgroundColor: WidgetStatePropertyAll<Color>(
                         searchBackgroundColor,

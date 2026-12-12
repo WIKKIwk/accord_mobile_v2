@@ -10,6 +10,34 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   setUp(M3AsyncPickerSheet.clearMemoryCache);
 
+  testWidgets('canceling photo search keeps the typed filter', (tester) async {
+    await tester.pumpWidget(
+      _wrap(M3PickerSheet<String>(
+        title: 'Tanlang',
+        hintText: 'Qidiring',
+        items: const ['Alo', 'Test'],
+        itemTitle: (value) => value,
+        itemSubtitle: (_) => '',
+        matchesQuery: (value, query) => value.contains(query),
+        onSelected: (_) {},
+        showScanIcon: true,
+      )),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Al');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.qr_code_scanner_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.photo_library_rounded), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.qr_code_scanner_rounded), findsOneWidget);
+    expect(find.text('Alo'), findsOneWidget);
+    expect(find.text('Test'), findsNothing);
+  });
+
   testWidgets('async picker reuses cached first page for same cache key', (
     tester,
   ) async {

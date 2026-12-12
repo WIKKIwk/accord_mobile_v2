@@ -209,67 +209,11 @@ extension _AsyncPickerActions<T> on _M3AsyncPickerSheetState<T> {
     callback(List<T>.unmodifiable(_selectedItems.values));
   }
 
-  Future<void> _handleScanSearch() async {
-    if (_scanning) {
-      return;
-    }
-    _applyStateChange(() => _scanning = true);
-    try {
-      final suggestion =
-          await ImageSearchService.instance.pickAndInferSuggestion(context);
-      if (!mounted || suggestion == null) {
-        return;
-      }
-      final value = suggestion.displayQuery.trim();
-      if (value.isEmpty) {
-        return;
-      }
-      _searchController.value = TextEditingValue(
-        text: value,
-        selection: TextSelection.collapsed(offset: value.length),
-      );
-      _debounce?.cancel();
-      _query = value;
-      _searchQueries = suggestion.backgroundQueries;
-      await _reload(reset: true);
-    } on ImageSearchException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(error.message)));
-    } finally {
-      if (mounted) {
-        _applyStateChange(() => _scanning = false);
-      }
-    }
-  }
-
-  List<Widget>? _scanTrailing(ColorScheme scheme) {
-    if (!widget.showScanIcon) {
-      return null;
-    }
-    return <Widget>[
-      if (_scanning)
-        SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: scheme.primary,
-          ),
-        )
-      else
-        IconButton(
-          onPressed: _handleScanSearch,
-          icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-          splashRadius: 18,
-          padding: EdgeInsets.zero,
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-        ),
-    ];
+  Future<void> _applyImageSearch(String query, List<String> background) async {
+    _debounce?.cancel();
+    _query = query;
+    _searchQueries = background;
+    await _reload(reset: true);
   }
 
   Future<void> _handleEmptyAction({bool allowEmptyQuery = false}) async {

@@ -33,7 +33,6 @@ class _M3PickerSheetState<T> extends State<M3PickerSheet<T>> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   List<String> _searchQueries = const <String>[];
-  bool _scanning = false;
 
   @override
   void dispose() {
@@ -50,67 +49,11 @@ class _M3PickerSheetState<T> extends State<M3PickerSheet<T>> {
     ).localItems(widget.items, matchesQuery: widget.matchesQuery);
   }
 
-  Future<void> _handleScanSearch() async {
-    if (_scanning) {
-      return;
-    }
-    setState(() => _scanning = true);
-    try {
-      final suggestion =
-          await ImageSearchService.instance.pickAndInferSuggestion(context);
-      if (!mounted || suggestion == null) {
-        return;
-      }
-      final value = suggestion.displayQuery.trim();
-      if (value.isEmpty) {
-        return;
-      }
-      _searchController.value = TextEditingValue(
-        text: value,
-        selection: TextSelection.collapsed(offset: value.length),
-      );
-      setState(() {
-        _query = value;
-        _searchQueries = suggestion.backgroundQueries;
-      });
-    } on ImageSearchException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(error.message)));
-    } finally {
-      if (mounted) {
-        setState(() => _scanning = false);
-      }
-    }
-  }
-
-  List<Widget>? _scanTrailing(ColorScheme scheme) {
-    if (!widget.showScanIcon) {
-      return null;
-    }
-    return <Widget>[
-      if (_scanning)
-        SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: scheme.primary,
-          ),
-        )
-      else
-        IconButton(
-          onPressed: _handleScanSearch,
-          icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-          splashRadius: 18,
-          padding: EdgeInsets.zero,
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-        ),
-    ];
+  void _applyImageSearch(String query, List<String> background) {
+    setState(() {
+      _query = query;
+      _searchQueries = background;
+    });
   }
 
   @override
@@ -191,7 +134,14 @@ class _M3PickerSheetState<T> extends State<M3PickerSheet<T>> {
                         size: 26,
                         color: scheme.onSurfaceVariant,
                       ),
-                      trailing: _scanTrailing(scheme),
+                      trailing: widget.showScanIcon
+                          ? [
+                              ImageSearchButton(
+                                controller: _searchController,
+                                onSearch: _applyImageSearch,
+                              ),
+                            ]
+                          : null,
                       elevation: const WidgetStatePropertyAll<double>(0),
                       backgroundColor: WidgetStatePropertyAll<Color>(
                         searchBackgroundColor,
