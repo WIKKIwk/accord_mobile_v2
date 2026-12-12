@@ -526,7 +526,7 @@ class _SequenceOrderRow extends StatefulWidget {
       index: (position ?? index + 1) - 1,
       cover: imagesEnabled
           ? _ProductionMapOrderCoverImage(map: map)
-          : AdminOrderCoverImage(
+          : OrderCoverImage(
               displayName: map.title,
               heroTag: 'production-order-cover-${map.id.trim()}',
             ),

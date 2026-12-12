@@ -281,7 +281,7 @@ class QolipProductContainerCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsetsDirectional.only(
-                start: kAdminOrderCoverWidth),
+                start: kOrderCoverWidth),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -534,8 +534,8 @@ class QolipProductContainerCard extends StatelessWidget {
             left: 0,
             top: 0,
             bottom: 0,
-            width: kAdminOrderCoverWidth,
-            child: AdminOrderCoverThumb(
+            width: kOrderCoverWidth,
+            child: OrderCoverThumb(
               imageUrl: imageUrl,
               providerCache: imageProviderCache,
               displayName:

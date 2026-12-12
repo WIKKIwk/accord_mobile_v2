@@ -221,12 +221,12 @@ class _OpenedOrderRow extends StatelessWidget {
               left: 0,
               top: 0,
               bottom: 0,
-              width: kAdminOrderCoverWidth,
+              width: kOrderCoverWidth,
               child: _ProductionMapOrderCoverImage(map: map),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                kAdminOrderCoverWidth + 12,
+                kOrderCoverWidth + 12,
                 8,
                 12,
                 8,

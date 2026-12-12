@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
-import '../../../admin/presentation/widgets/admin_order_image_thumb.dart';
+import 'order_image_thumb.dart';
 import '../../models/app_models.dart';
 import 'worker_wip_details.dart';
 
@@ -132,7 +132,7 @@ class _WorkerWipOrderHeaderState extends State<_WorkerWipOrderHeader> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (snapshot.data?.isNotEmpty == true) ...[
-            AdminOrderImageThumb(
+            OrderImageThumb(
               key: ValueKey('worker-wip-order-image-${widget.batch.batchId}'),
               imageUrl: _imageUrl,
               displayName: widget.title,

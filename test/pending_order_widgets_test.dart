@@ -9,7 +9,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/pending_order_widgets.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -140,13 +140,13 @@ void main() {
                   : const Color(0xFFEDE0FF));
           final cover = find.descendant(
               of: find.byType(PendingOrderCard),
-              matching: find.byType(AdminOrderCoverThumb));
+              matching: find.byType(OrderCoverThumb));
           expect(cover, findsOneWidget);
           final coverRect = tester.getRect(cover);
           final cardRect = tester.getRect(find.byType(PendingOrderCard));
           expect(coverRect.topLeft, cardRect.topLeft);
           expect(coverRect.height, cardRect.height);
-          expect(coverRect.width, kAdminOrderCoverWidth);
+          expect(coverRect.width, kOrderCoverWidth);
           final pixels = tester.widget<RawImage>(find.descendant(
               of: cover, matching: find.byType(RawImage)));
           expect(pixels.image?.width, 100,

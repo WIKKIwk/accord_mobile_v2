@@ -4,7 +4,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/m3_picker_sheet.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -331,10 +331,10 @@ void main() {
     );
     expect(find.textContaining('TEMPLATE-PICKER'), findsNothing);
     expect(find.text('365 Korzinka • 3 ta aparat'), findsOneWidget);
-    final covers = tester.widgetList<AdminOrderCoverThumb>(
+    final covers = tester.widgetList<OrderCoverThumb>(
       find.descendant(
         of: orderPicker,
-        matching: find.byType(AdminOrderCoverThumb),
+        matching: find.byType(OrderCoverThumb),
       ),
     );
     expect(covers, hasLength(2));

@@ -21,7 +21,7 @@ import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
-import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
+import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../shared/models/app_models.dart';
 import '../state/qolip_data_revision.dart';
 import 'qolip_code_details_sheet.dart';

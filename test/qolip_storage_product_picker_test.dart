@@ -11,7 +11,7 @@ import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.da
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_storage_screen.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_products_screen.dart'
     show QolipProductContainerCard;
@@ -810,7 +810,7 @@ void main() {
       await tester.pumpAndSettle();
       final cover = find.descendant(
           of: find.byKey(const ValueKey('qolip-picker-product-product:item-a')),
-          matching: find.byType(AdminOrderCoverThumb));
+          matching: find.byType(OrderCoverThumb));
       final coverState = tester.state(cover);
       final before = tester.getTopLeft(moldRow('M-A'));
       await tester.tap(moldRow('M-A'));

@@ -12,7 +12,7 @@ class _ProductionMapOrderCoverImage extends StatelessWidget {
     final title = map.title.trim().isEmpty
         ? _openedOrderPrimaryTitle(map, l10n: context.l10n)
         : map.title.trim();
-    return AdminOrderCoverThumb(
+    return OrderCoverThumb(
       imageUrl: MobileApi.instance.adminProductionMapOrderImageUrl(
         map.id,
         imageId: map.imageId,

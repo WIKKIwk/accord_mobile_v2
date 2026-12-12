@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/order_image_provider.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/image_fade.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_products_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/profile_avatar_preview.dart';
@@ -79,12 +79,12 @@ void main() {
                 width: 80,
                 height: height,
                 child: cover
-                    ? AdminOrderCoverThumb(
+                    ? OrderCoverThumb(
                         imageUrl: url,
                         displayName: 'Order',
                         heroTag: 'stable',
                         providerCache: providerCache)
-                    : AdminOrderImageThumb(
+                    : OrderImageThumb(
                         imageUrl: url,
                         dimension: height,
                         displayName: 'Order',
@@ -198,11 +198,11 @@ void main() {
                       width: 80,
                       height: 100,
                       child: cover
-                          ? const AdminOrderCoverThumb(
+                          ? const OrderCoverThumb(
                               imageUrl: url,
                               displayName: 'Quality',
                               heroTag: 'quality')
-                          : const AdminOrderImageThumb(
+                          : const OrderImageThumb(
                               imageUrl: url,
                               displayName: 'Quality',
                               heroTag: 'quality')))),
@@ -290,7 +290,7 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pumpAndSettle();
       final initialProviders = tester
-          .widgetList<AdminOrderCoverImage>(find.byType(AdminOrderCoverImage))
+          .widgetList<OrderCoverImage>(find.byType(OrderCoverImage))
           .map((cover) => cover.image)
           .toList();
       final initialPixels = tester
@@ -305,13 +305,13 @@ void main() {
         await tester.tap(find.text('Image Product 0'));
         await tester.pumpAndSettle();
         if (index.isEven) {
-          expect(find.byType(AdminOrderCoverImage).evaluate().length,
+          expect(find.byType(OrderCoverImage).evaluate().length,
               lessThan(initialProviders.length),
               reason: 'The tall card must recycle lower rows for this test');
           continue;
         }
         final providers = tester
-            .widgetList<AdminOrderCoverImage>(find.byType(AdminOrderCoverImage))
+            .widgetList<OrderCoverImage>(find.byType(OrderCoverImage))
             .map((cover) => cover.image)
             .toList();
         final pixels = tester

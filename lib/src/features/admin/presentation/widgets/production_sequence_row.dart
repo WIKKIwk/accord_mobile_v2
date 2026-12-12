@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/display/marquee_text.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../../core/widgets/transfer/transfer_list.dart';
-import 'admin_order_image_thumb.dart';
+import '../../../shared/presentation/widgets/order_image_thumb.dart';
 import 'order_document_number_label.dart';
 
 const productionSequenceFrozenAccent = Color(0xFFC62828);
@@ -113,12 +113,12 @@ class ProductionSequenceRow extends StatelessWidget {
               left: 0,
               top: 0,
               bottom: 0,
-              width: kAdminOrderCoverWidth,
+              width: kOrderCoverWidth,
               child: cover,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                kAdminOrderCoverWidth + 12,
+                kOrderCoverWidth + 12,
                 8,
                 12,
                 8,

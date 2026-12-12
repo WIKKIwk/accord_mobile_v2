@@ -4,7 +4,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import 'admin_calculate_screen.dart';
-import 'widgets/admin_order_image_thumb.dart';
+import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class PendingOrderCard extends StatelessWidget {
@@ -95,8 +95,8 @@ class _PendingOrderCardContent extends StatelessWidget {
             left: 0,
             top: 0,
             bottom: 0,
-            width: kAdminOrderCoverWidth,
-            child: AdminOrderCoverThumb(
+            width: kOrderCoverWidth,
+            child: OrderCoverThumb(
               imageUrl: imageUrl,
               displayName: title,
               heroTag: 'pending-order-cover-$id',
@@ -104,7 +104,7 @@ class _PendingOrderCardContent extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
-                kAdminOrderCoverWidth + 12, 8, 4, 8),
+                kOrderCoverWidth + 12, 8, 4, 8),
             child: Row(
               children: [
                 Expanded(

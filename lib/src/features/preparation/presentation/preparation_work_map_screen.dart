@@ -18,7 +18,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/admin_production_map_orders_screen.dart'
     show showProductionMapEarlyCloseDialog;
 import '../../../core/widgets/forms/app_search_field.dart';
-import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
+import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
@@ -761,7 +761,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
               : M3SegmentVerticalSlot.middle,
       identity: identity,
       index: index,
-      cover: AdminOrderCoverImage(
+      cover: OrderCoverImage(
           displayName: job.plan.material, heroTag: identity),
       title: Text('Rulon #${job.id}',
           maxLines: 1, overflow: TextOverflow.ellipsis),

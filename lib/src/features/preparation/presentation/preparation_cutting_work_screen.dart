@@ -18,7 +18,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
-import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
+import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../admin/presentation/widgets/production_orders_tab_bar.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
@@ -654,7 +654,7 @@ class _PreparationCuttingWorkScreenState
       slot: slot,
       identity: identity,
       index: index,
-      cover: AdminOrderCoverImage(
+      cover: OrderCoverImage(
         displayName: job.plan.material,
         heroTag: identity,
       ),

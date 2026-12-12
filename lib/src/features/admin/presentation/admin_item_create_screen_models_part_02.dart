@@ -589,11 +589,11 @@ class _AdminItemRow extends StatelessWidget {
     );
     final leading = hasCover
         ? SizedBox(
-            width: kAdminOrderCoverWidth,
+            width: kOrderCoverWidth,
             height: rowHeight,
             child: selected
                 ? Center(child: icon)
-                : AdminOrderCoverThumb(
+                : OrderCoverThumb(
                     imageUrl: MobileApi.instance.adminItemCoverImageUrl(
                       item.code,
                       coverId,

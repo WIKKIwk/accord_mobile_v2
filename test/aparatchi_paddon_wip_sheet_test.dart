@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/worker_wip_details.dart';
@@ -242,7 +242,7 @@ void main() {
             expect(tester.getCenter(image).dy,
                 closeTo(tester.getCenter(title).dy, 0.1));
             expect(
-                tester.widget<AdminOrderImageThumb>(image).previewOnLongPress,
+                tester.widget<OrderImageThumb>(image).previewOnLongPress,
                 isFalse);
             await tester.tap(image);
             await tester.pump();
@@ -266,7 +266,7 @@ void main() {
           } else {
             expect(image, findsNothing);
             expect(tester.getRect(title).left, tester.getRect(header).left);
-            expect(find.byType(AdminOrderImageThumb), findsNothing);
+            expect(find.byType(OrderImageThumb), findsNothing);
           }
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();

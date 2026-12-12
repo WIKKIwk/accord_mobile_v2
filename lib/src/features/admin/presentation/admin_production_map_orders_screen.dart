@@ -106,7 +106,7 @@ import 'raw_material_scan_dialog.dart';
 import 'admin_production_map_test_screen.dart'
     show ProductionMapOrderContext, ProductionMapTestArgs;
 import 'widgets/admin_dock.dart';
-import 'widgets/admin_order_image_thumb.dart';
+import '../../shared/presentation/widgets/order_image_thumb.dart';
 import 'widgets/order_document_number_dialog.dart';
 import 'widgets/order_document_number_label.dart';
 import 'widgets/production_orders_tab_bar.dart';

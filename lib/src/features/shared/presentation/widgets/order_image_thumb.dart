@@ -4,15 +4,15 @@ import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/display/order_image_provider.dart';
 import '../../../../core/widgets/display/image_fade.dart';
-import '../../../shared/presentation/widgets/profile_avatar_preview.dart';
+import 'profile_avatar_preview.dart';
 
 /// Tezkor buyurtmalar ro'yxatidagi chap taraftagi 30x30 rasm ko'rinishi.
 ///
 /// [imageUrl] bo'sh bo'lsa, hisob-kitob ikonkasi (fallback) chiqadi.
 /// Ish xaritasi (Buyurtmalar / Ketma-ketlik) da ham aynan shu widget
 /// reuse qilinadi — ko'rinish bitta joydan boshqariladi.
-class AdminOrderImageThumb extends StatefulWidget {
-  const AdminOrderImageThumb({
+class OrderImageThumb extends StatefulWidget {
+  const OrderImageThumb({
     super.key,
     required this.imageUrl,
     required this.displayName,
@@ -28,10 +28,10 @@ class AdminOrderImageThumb extends StatefulWidget {
   final bool previewOnLongPress;
 
   @override
-  State<AdminOrderImageThumb> createState() => _AdminOrderImageThumbState();
+  State<OrderImageThumb> createState() => _OrderImageThumbState();
 }
 
-class _AdminOrderImageThumbState extends State<AdminOrderImageThumb> {
+class _OrderImageThumbState extends State<OrderImageThumb> {
   final _providers = _OrderThumbProviders();
 
   @override
@@ -85,7 +85,7 @@ class _AdminOrderImageThumbState extends State<AdminOrderImageThumb> {
 
 /// Chap yon cover-rasm eni (px). Qatorlar shu konstantaga tayanib
 /// matn uchun chap padding ajratadi.
-const double kAdminOrderCoverWidth = 68.0;
+const double kOrderCoverWidth = 68.0;
 
 /// Kartochka chap yonini to'liq egallaydigan cover-rasm
 /// (chekka-chekka, to'liq balandlik).
@@ -94,13 +94,13 @@ const double kAdminOrderCoverWidth = 68.0;
 /// ishlatiladi — shuning uchun qator balandligiga ta'sir qilmaydi,
 /// balandlikni faqat matn belgilaydi. Burchak yumaloqligini ota karta
 /// o'zi kesadi ([Clip.antiAlias]).
-class AdminOrderCoverThumb extends StatefulWidget {
-  const AdminOrderCoverThumb({
+class OrderCoverThumb extends StatefulWidget {
+  const OrderCoverThumb({
     super.key,
     required this.imageUrl,
     required this.displayName,
     required this.heroTag,
-    this.width = kAdminOrderCoverWidth,
+    this.width = kOrderCoverWidth,
     this.providerCache,
     this.placeholder,
     this.enablePreview = true,
@@ -115,17 +115,17 @@ class AdminOrderCoverThumb extends StatefulWidget {
   final bool enablePreview;
 
   @override
-  State<AdminOrderCoverThumb> createState() => _AdminOrderCoverThumbState();
+  State<OrderCoverThumb> createState() => _OrderCoverThumbState();
 }
 
-class _AdminOrderCoverThumbState extends State<AdminOrderCoverThumb> {
+class _OrderCoverThumbState extends State<OrderCoverThumb> {
   final _providers = _OrderThumbProviders();
 
   @override
   Widget build(BuildContext context) {
     final providers = widget.providerCache?._forUrl(widget.imageUrl) ??
         (_providers..update(widget.imageUrl));
-    return AdminOrderCoverImage(
+    return OrderCoverImage(
       image: providers.thumbnail,
       previewImage: providers.full,
       displayName: widget.displayName,
@@ -201,14 +201,14 @@ class _OrderThumbProviders {
 /// [image] `null` bo'lsa fallback polosa chiqadi. Bytes orqali kelgan
 /// rasmlar ([MemoryImage]) ham shu widget orqali bir xil ko'rinishda
 /// chiziladi.
-class AdminOrderCoverImage extends StatelessWidget {
-  const AdminOrderCoverImage({
+class OrderCoverImage extends StatelessWidget {
+  const OrderCoverImage({
     super.key,
     this.image,
     this.previewImage,
     required this.displayName,
     required this.heroTag,
-    this.width = kAdminOrderCoverWidth,
+    this.width = kOrderCoverWidth,
     this.placeholder,
     this.enablePreview = true,
   });

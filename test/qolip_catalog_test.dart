@@ -9,7 +9,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_products_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -425,11 +425,11 @@ void main() {
     var detailReads = 0;
     await http.runWithClient(() async {
       await pumpScreen(tester);
-      final covers = find.byType(AdminOrderCoverThumb);
+      final covers = find.byType(OrderCoverThumb);
       expect(covers, findsNWidgets(2));
       final cover = covers.first;
       final coverSize = tester.getSize(cover);
-      expect(coverSize, const Size(kAdminOrderCoverWidth, 61));
+      expect(coverSize, const Size(kOrderCoverWidth, 61));
       expect(tester.getSize(covers.last), coverSize);
       expect(imageRequests, hasLength(1));
       expect(imageRequests.single.url.queryParameters,
@@ -477,7 +477,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(detailReads, 1);
       expect(find.text('MOLD-001'), findsOneWidget);
-      expect(tester.widget<AdminOrderCoverThumb>(cover).imageUrl, coverUrl);
+      expect(tester.widget<OrderCoverThumb>(cover).imageUrl, coverUrl);
       expect(imageRequests, hasLength(2),
           reason: 'mold details must reuse the already loaded cover');
       expect(tester.takeException(), isNull);

@@ -89,7 +89,7 @@ void _registerOrderImageZoomTests() {
         await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 100)));
         await tester.pumpAndSettle();
-        final cover = find.byType(AdminOrderCoverThumb).first;
+        final cover = find.byType(OrderCoverThumb).first;
         expect(cover, findsOneWidget);
         await _pumpOrderImagePixels(tester, cover, 256);
         expect(

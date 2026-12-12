@@ -15,7 +15,7 @@ import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_dock.dart';
-import 'widgets/admin_order_image_thumb.dart';
+import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'admin_user_create_screen.dart';

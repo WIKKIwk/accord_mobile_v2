@@ -12,7 +12,7 @@ import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
 import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_test_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
@@ -378,8 +378,8 @@ void main() {
         findsNothing);
     expect(harness.detailReads, isEmpty);
     expect(_detailSheet(), findsNothing);
-    final thumb = tester.widget<AdminOrderCoverThumb>(find.descendant(
-        of: first, matching: find.byType(AdminOrderCoverThumb)));
+    final thumb = tester.widget<OrderCoverThumb>(find.descendant(
+        of: first, matching: find.byType(OrderCoverThumb)));
     final url = Uri.parse(thumb.imageUrl);
     expect(url.path, endsWith('/production-maps/order-image/view'));
     expect(url.queryParameters['order_id'], 'order-a');

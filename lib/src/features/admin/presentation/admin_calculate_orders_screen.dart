@@ -14,7 +14,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../state/calculate_order_store.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import 'widgets/admin_dock.dart';
-import 'widgets/admin_order_image_thumb.dart';
+import '../../shared/presentation/widgets/order_image_thumb.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
@@ -307,8 +307,8 @@ class _OrderRow extends StatelessWidget {
             left: 0,
             top: 0,
             bottom: 0,
-            width: kAdminOrderCoverWidth,
-            child: AdminOrderCoverThumb(
+            width: kOrderCoverWidth,
+            child: OrderCoverThumb(
               imageUrl: template.imageUrl,
               displayName: _orderTitle(context.l10n, template),
               heroTag: 'quick-order-image-${template.id}',
@@ -316,7 +316,7 @@ class _OrderRow extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              kAdminOrderCoverWidth + 12,
+              kOrderCoverWidth + 12,
               8,
               8,
               8,
