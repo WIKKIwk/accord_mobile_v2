@@ -1,3 +1,4 @@
+import 'archive_title.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/files/archive_pdf_photo_saver.dart';
@@ -55,7 +56,7 @@ class _WerkaArchiveListScreenState extends State<WerkaArchiveListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = '${_kindTitle(context.l10n)} • ${_periodTitle(context.l10n)}';
+    final title = archiveTitle(context.l10n, widget.args.kind, widget.args.period);
     useNativeNavigationTitle(context, title);
     return AppShell(
       title: title,

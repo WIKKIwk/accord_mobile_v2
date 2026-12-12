@@ -1,3 +1,4 @@
+import 'archive_title.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
@@ -15,17 +16,6 @@ class WerkaArchivePeriodScreen extends StatelessWidget {
   final WerkaArchiveKind kind;
 
   static const int _entryCount = 3;
-
-  String _kindTitle(AppLocalizations l10n) {
-    switch (kind) {
-      case WerkaArchiveKind.received:
-        return l10n.archiveReceivedTitle;
-      case WerkaArchiveKind.sent:
-        return l10n.archiveSentTitle;
-      case WerkaArchiveKind.returned:
-        return l10n.archiveReturnedTitle;
-    }
-  }
 
   void _openList(BuildContext context, WerkaArchivePeriod period) {
     if (period == WerkaArchivePeriod.daily) {
@@ -55,7 +45,7 @@ class WerkaArchivePeriodScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final title = _kindTitle(l10n);
+    final title = archiveTitle(l10n, kind);
     useNativeNavigationTitle(context, title);
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
 

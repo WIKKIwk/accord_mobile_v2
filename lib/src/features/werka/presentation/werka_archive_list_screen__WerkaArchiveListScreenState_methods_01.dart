@@ -37,30 +37,6 @@ extension __WerkaArchiveListScreenStateAstPart01
     }
   }
 
-  String _kindTitle(AppLocalizations l10n) {
-    switch (widget.args.kind) {
-      case WerkaArchiveKind.received:
-        return l10n.archiveReceivedTitle;
-      case WerkaArchiveKind.sent:
-        return l10n.archiveSentTitle;
-      case WerkaArchiveKind.returned:
-        return l10n.archiveReturnedTitle;
-    }
-  }
-
-  String _periodTitle(AppLocalizations l10n) {
-    switch (widget.args.period) {
-      case WerkaArchivePeriod.daily:
-        return l10n.archiveDailyTitle;
-      case WerkaArchivePeriod.monthly:
-        return l10n.archiveMonthlyTitle;
-      case WerkaArchivePeriod.yearly:
-        return l10n.archiveYearlyTitle;
-      case WerkaArchivePeriod.custom:
-        return l10n.archiveCustomRangeTitle;
-    }
-  }
-
   String _subtitle(BuildContext context) {
     final from = _from;
     final to = _to;

@@ -1,15 +1,11 @@
 import '../../../app/app_routes.dart';
-import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/api/mobile_api.dart';
 import '../../../core/widgets/pickers/calendar_period_header.dart';
 import '../../../core/widgets/pickers/calendar_period_cell.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../shared/models/app_models.dart';
+import 'widgets/archive_calendar_page.dart';
 import 'werka_archive_list_screen.dart';
-import 'widgets/werka_dock.dart';
 import 'package:flutter/material.dart';
 
 class WerkaArchiveYearlyCalendarScreen extends StatefulWidget {
@@ -110,17 +106,6 @@ class _WerkaArchiveYearlyCalendarScreenState
     }
   }
 
-  String _kindTitle(AppLocalizations l10n) {
-    switch (widget.kind) {
-      case WerkaArchiveKind.received:
-        return l10n.archiveReceivedTitle;
-      case WerkaArchiveKind.sent:
-        return l10n.archiveSentTitle;
-      case WerkaArchiveKind.returned:
-        return l10n.archiveReturnedTitle;
-    }
-  }
-
   void _openYear(int year) {
     final from = DateTime(year, 1, 1);
     final to = DateTime(year, 12, 31);
@@ -137,95 +122,48 @@ class _WerkaArchiveYearlyCalendarScreenState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final title = '${_kindTitle(l10n)} • ${l10n.archiveYearlyTitle}';
-    useNativeNavigationTitle(context, title);
-    return AppShell(
-      title: title,
-      subtitle: '',
-      nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      appBarBottomLoading: _loading && _activeYears.isEmpty,
-      bottom: const WerkaDock(activeTab: null),
-      contentPadding: EdgeInsets.zero,
-      child: _buildBody(context),
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    if (_loading && _activeYears.isEmpty) {
-      return const SizedBox.expand();
-    }
-    if (_error != null && _activeYears.isEmpty) {
-      return AppRetryState(onRetry: _loadYears);
-    }
-
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final years = [
       for (int year = _startYear; year <= _startYear + 11; year++) year,
     ];
 
-    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
-    return RefreshIndicator(
+    return ArchiveCalendarPage(
+      kind: widget.kind,
+      period: WerkaArchivePeriod.yearly,
+      loading: _loading,
+      error: _error,
+      empty: _activeYears.isEmpty,
       onRefresh: _loadYears,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(4, 4, 4, bottomPadding),
-        children: [
-          Card.filled(
-            margin: EdgeInsets.zero,
-            color: scheme.surfaceContainerLow,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                children: [
-                  CalendarPeriodHeader(
-                    label: '${years.first} - ${years.last}',
-                    onStep: (step) {
-                      setState(() => _startYear += 12 * step);
-                      _loadYears();
-                    },
+      children: [
+        CalendarPeriodHeader(
+          label: '${years.first} - ${years.last}',
+          onStep: (step) {
+            setState(() => _startYear += 12 * step);
+            _loadYears();
+          },
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const spacing = 10.0;
+            final cellWidth =
+                (constraints.maxWidth - (spacing * 2)) / 3;
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                for (final year in years)
+                  CalendarPeriodCell(
+                    key: ValueKey('archive_year_$year'),
+                    width: cellWidth,
+                    label: context.l10n.uiText('$year'),
+                    active: _activeYears.contains(year),
+                    onTap: () => _openYear(year),
                   ),
-                  const SizedBox(height: 12),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      const spacing = 10.0;
-                      final cellWidth =
-                          (constraints.maxWidth - (spacing * 2)) / 3;
-                      return Wrap(
-                        spacing: spacing,
-                        runSpacing: spacing,
-                        children: [
-                          for (final year in years)
-                            CalendarPeriodCell(
-                              key: ValueKey('archive_year_$year'),
-                              width: cellWidth,
-                              label: context.l10n.uiText('$year'),
-                              active: _activeYears.contains(year),
-                              onTap: () => _openYear(year),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                  if (_activeYears.isEmpty) ...[
-                    const SizedBox(height: 14),
-                    Text(
-                      context.l10n.archiveCalendarEmptyYear,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

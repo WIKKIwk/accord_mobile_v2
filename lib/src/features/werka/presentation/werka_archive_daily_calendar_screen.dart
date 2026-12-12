@@ -4,13 +4,10 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/filters/date_filter_header.dart';
 import '../../../core/widgets/display/animated_calendar_reveal.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../shared/models/app_models.dart';
 import 'werka_archive_list_screen.dart';
+import 'widgets/archive_calendar_page.dart';
 import 'widgets/archive_date_picker.dart';
-import 'widgets/werka_dock.dart';
 import 'package:flutter/material.dart';
 
 class WerkaArchiveDailyCalendarScreen extends StatefulWidget {
@@ -126,17 +123,6 @@ class _WerkaArchiveDailyCalendarScreenState
     }
   }
 
-  String _kindTitle(AppLocalizations l10n) {
-    switch (widget.kind) {
-      case WerkaArchiveKind.received:
-        return l10n.archiveReceivedTitle;
-      case WerkaArchiveKind.sent:
-        return l10n.archiveSentTitle;
-      case WerkaArchiveKind.returned:
-        return l10n.archiveReturnedTitle;
-    }
-  }
-
   String _monthSummaryLabel(AppLocalizations l10n) {
     final count = _activeDays.length;
     if (count == 0) {
@@ -169,130 +155,93 @@ class _WerkaArchiveDailyCalendarScreenState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final title = '${_kindTitle(l10n)} • ${l10n.archiveDailyTitle}';
-    useNativeNavigationTitle(context, title);
-    return AppShell(
-      title: title,
-      subtitle: '',
-      nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      appBarBottomLoading: _loading && _activeDays.isEmpty,
-      bottom: const WerkaDock(activeTab: null),
-      contentPadding: EdgeInsets.zero,
-      child: _buildBody(context),
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    if (_loading && _activeDays.isEmpty) {
-      return const SizedBox.expand();
-    }
-    if (_error != null && _activeDays.isEmpty) {
-      return AppRetryState(onRetry: _loadMonth);
-    }
-
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
 
-    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
-    return RefreshIndicator(
+    return ArchiveCalendarPage(
+      kind: widget.kind,
+      period: WerkaArchivePeriod.daily,
+      loading: _loading,
+      error: _error,
+      empty: _activeDays.isEmpty,
       onRefresh: _loadMonth,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(4, 4, 4, bottomPadding),
-        children: [
-          Card.filled(
-            margin: EdgeInsets.zero,
-            color: scheme.surfaceContainerLow,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: scheme.surface.withValues(alpha: 0.28),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: 0.40),
-                      ),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        DateFilterHeader(
-                          title: l10n.archiveDateTitle,
-                          value: _selectedDateLabel(context),
-                          valueStyle: AppTheme.archiveSelectionValueStyle(context),
-                          actionLabel: l10n.archiveSelectDateAction,
-                          calendarOpen: _calendarOpen,
-                          onToggle: () => setState(() => _calendarOpen = !_calendarOpen),
-                        ),
-                        const SizedBox(height: 10),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: Text(
-                            _monthSummaryLabel(l10n),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        AnimatedCalendarReveal(
-                          open: _calendarOpen,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Theme(
-                              data: theme.copyWith(
-                                colorScheme: scheme.copyWith(
-                                  primary: scheme.primary,
-                                  onPrimary: scheme.onPrimary,
-                                  surface: scheme.surfaceContainerHigh,
-                                  onSurface: scheme.onSurface,
-                                  onSurfaceVariant: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              child: ArchiveDatePicker(
-                                initialDate: _selectedDate ?? _displayMonth,
-                                onDisplayedMonthChanged: (value) {
-                                  final nextMonth = DateTime(
-                                    value.year,
-                                    value.month,
-                                    1,
-                                  );
-                                  if (nextMonth == _displayMonth) {
-                                    return;
-                                  }
-                                  setState(() {
-                                    _displayMonth = nextMonth;
-                                  });
-                                  _loadMonth();
-                                },
-                                onDateChanged: (value) {
-                                  setState(() {
-                                    _selectedDate = DateUtils.dateOnly(value);
-                                    _calendarOpen = false;
-                                  });
-                                  _openDay(value);
-                                },
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: scheme.surface.withValues(alpha: 0.28),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: scheme.outlineVariant.withValues(alpha: 0.40),
             ),
           ),
-        ],
-      ),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DateFilterHeader(
+                title: l10n.archiveDateTitle,
+                value: _selectedDateLabel(context),
+                valueStyle: AppTheme.archiveSelectionValueStyle(context),
+                actionLabel: l10n.archiveSelectDateAction,
+                calendarOpen: _calendarOpen,
+                onToggle: () => setState(() => _calendarOpen = !_calendarOpen),
+              ),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  _monthSummaryLabel(l10n),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              AnimatedCalendarReveal(
+                open: _calendarOpen,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Theme(
+                    data: theme.copyWith(
+                      colorScheme: scheme.copyWith(
+                        primary: scheme.primary,
+                        onPrimary: scheme.onPrimary,
+                        surface: scheme.surfaceContainerHigh,
+                        onSurface: scheme.onSurface,
+                        onSurfaceVariant: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    child: ArchiveDatePicker(
+                      initialDate: _selectedDate ?? _displayMonth,
+                      onDisplayedMonthChanged: (value) {
+                        final nextMonth = DateTime(
+                          value.year,
+                          value.month,
+                          1,
+                        );
+                        if (nextMonth == _displayMonth) {
+                          return;
+                        }
+                        setState(() {
+                          _displayMonth = nextMonth;
+                        });
+                        _loadMonth();
+                      },
+                      onDateChanged: (value) {
+                        setState(() {
+                          _selectedDate = DateUtils.dateOnly(value);
+                          _calendarOpen = false;
+                        });
+                        _openDay(value);
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
