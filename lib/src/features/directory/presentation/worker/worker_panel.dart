@@ -47,10 +47,13 @@ class _WorkerPanel extends StatelessWidget {
         const SizedBox(height: 14),
         _WorkerDetailLabel(l10n.adminText('profile.phone')),
         const SizedBox(height: 6),
-        _WorkerPhoneInlineField(
-          detail: detail,
-          savingPhone: savingPhone,
-          onSavePhone: onSavePhone,
+        InlinePhoneField(
+          phone: detail.phone,
+          saving: savingPhone,
+          hintText: '+998901234567',
+          inputKey: const ValueKey('admin-worker-detail-phone-input'),
+          actionKey: const ValueKey('admin-worker-detail-phone-action'),
+          onSave: (phone) => onSavePhone(detail, phone),
         ),
         const SizedBox(height: 14),
         _WorkerDetailLabel(l10n.adminText('profile.access_code')),
@@ -126,108 +129,6 @@ class _WorkerPanel extends StatelessWidget {
           warehouseEditor!,
         ],
       ],
-    );
-  }
-}
-
-class _WorkerPhoneInlineField extends StatefulWidget {
-  const _WorkerPhoneInlineField({
-    required this.detail,
-    required this.savingPhone,
-    required this.onSavePhone,
-  });
-
-  final AdminWorkerDetail detail;
-  final bool savingPhone;
-  final Future<bool> Function(AdminWorkerDetail detail, String phone)
-      onSavePhone;
-
-  @override
-  State<_WorkerPhoneInlineField> createState() =>
-      _WorkerPhoneInlineFieldState();
-}
-
-class _WorkerPhoneInlineFieldState extends State<_WorkerPhoneInlineField> {
-  late final TextEditingController _controller;
-  bool _editing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.detail.phone.trim());
-  }
-
-  @override
-  void didUpdateWidget(covariant _WorkerPhoneInlineField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!_editing && oldWidget.detail.phone != widget.detail.phone) {
-      _controller.text = widget.detail.phone.trim();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final saved = await widget.onSavePhone(widget.detail, _controller.text);
-    if (mounted && saved) {
-      setState(() => _editing = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final phone = widget.detail.phone.trim();
-    return AppDetailField(
-      child: Row(
-        children: [
-          Expanded(
-            child: _editing
-                ? TextField(
-                    key: const ValueKey('admin-worker-detail-phone-input'),
-                    controller: _controller,
-                    autofocus: true,
-                    keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      isDense: true,
-                      hintText: localizeUrduUiText('+998901234567'),
-                    ),
-                    style: theme.textTheme.titleMedium,
-                    onSubmitted: (_) => _submit(),
-                  )
-                : Text(
-                    phone.isEmpty ? l10n.adminText('profile.entered') : phone,
-                    style: theme.textTheme.titleMedium,
-                  ),
-          ),
-          IconButton(
-            key: const ValueKey('admin-worker-detail-phone-action'),
-            tooltip: _editing
-                ? l10n.adminText('profile.save_phone')
-                : phone.isEmpty
-                    ? l10n.adminText('profile.enter_phone')
-                    : l10n.adminText('profile.update_phone'),
-            onPressed: widget.savingPhone
-                ? null
-                : _editing
-                    ? _submit
-                    : () => setState(() => _editing = true),
-            icon: widget.savingPhone
-                ? const SizedBox(
-                    height: 18,
-                    width: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Icon(_editing ? Icons.check_rounded : Icons.edit_rounded),
-          ),
-        ],
-      ),
     );
   }
 }

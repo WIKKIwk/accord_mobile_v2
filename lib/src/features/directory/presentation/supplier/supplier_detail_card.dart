@@ -260,10 +260,15 @@ class _SupplierPanel extends StatelessWidget {
         const SizedBox(height: 14),
         Text(l10n.adminText('profile.phone'), style: theme.textTheme.bodySmall),
         const SizedBox(height: 6),
-        _SupplierPhoneInlineField(
-          detail: detail,
-          savingPhone: savingPhone,
-          onSavePhone: onSavePhone,
+        InlinePhoneField(
+          phone: detail.phone,
+          saving: savingPhone,
+          inputKey: const ValueKey('admin-supplier-detail-phone-input'),
+          actionKey: const ValueKey('admin-supplier-detail-phone-action'),
+          onSave: (phone) async {
+            await onSavePhone(detail, phone);
+            return true;
+          },
         ),
         const SizedBox(height: 14),
         Text(
@@ -394,21 +399,4 @@ class _SupplierPanel extends StatelessWidget {
       ],
     );
   }
-}
-
-class _SupplierPhoneInlineField extends StatefulWidget {
-  const _SupplierPhoneInlineField({
-    required this.detail,
-    required this.savingPhone,
-    required this.onSavePhone,
-  });
-
-  final AdminSupplierDetail detail;
-  final bool savingPhone;
-  final Future<void> Function(AdminSupplierDetail detail, String phone)
-      onSavePhone;
-
-  @override
-  State<_SupplierPhoneInlineField> createState() =>
-      _SupplierPhoneInlineFieldState();
 }

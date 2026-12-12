@@ -48,10 +48,16 @@ class _WerkaAdminPanel extends StatelessWidget {
         const SizedBox(height: 14),
         Text(l10n.adminText('profile.phone'), style: theme.textTheme.bodySmall),
         const SizedBox(height: 6),
-        _WerkaPhoneInlineField(
+        InlinePhoneField.controlled(
           controller: phone,
           saving: saving,
-          onSave: onSave,
+          compactAction: true,
+          inputKey: const ValueKey('admin-werka-detail-phone-input'),
+          actionKey: const ValueKey('admin-werka-detail-phone-action'),
+          onSave: (_) async {
+            await onSave();
+            return true;
+          },
         ),
         const SizedBox(height: 14),
         Text(
@@ -119,103 +125,6 @@ class _WerkaAdminPanel extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _WerkaPhoneInlineField extends StatefulWidget {
-  const _WerkaPhoneInlineField({
-    required this.controller,
-    required this.saving,
-    required this.onSave,
-  });
-
-  final TextEditingController controller;
-  final bool saving;
-  final Future<void> Function() onSave;
-
-  @override
-  State<_WerkaPhoneInlineField> createState() => _WerkaPhoneInlineFieldState();
-}
-
-class _WerkaPhoneInlineFieldState extends State<_WerkaPhoneInlineField> {
-  bool _editing = false;
-
-  Future<void> _submit() async {
-    await widget.onSave();
-    if (mounted) {
-      setState(() => _editing = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final phone = widget.controller.text.trim();
-    return AppDetailField(
-      child: Row(
-        children: [
-          Expanded(
-            child: _editing
-                ? TextField(
-                    key: const ValueKey('admin-werka-detail-phone-input'),
-                    controller: widget.controller,
-                    autofocus: true,
-                    keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      isDense: true,
-                      hintText: localizeUrduUiText('+998 90 123 45 67'),
-                    ),
-                    style: theme.textTheme.titleMedium,
-                    onSubmitted: (_) => _submit(),
-                  )
-                : Text(
-                    phone.isEmpty ? l10n.adminText('profile.entered') : phone,
-                    style: theme.textTheme.titleMedium,
-                  ),
-          ),
-          SizedBox(
-            height: 32,
-            width: 32,
-            child: IconButton(
-              key: const ValueKey('admin-werka-detail-phone-action'),
-              tooltip: _editing
-                  ? l10n.adminText('profile.save_phone')
-                  : phone.isEmpty
-                      ? l10n.adminText('profile.enter_phone')
-                      : l10n.adminText('profile.update_phone'),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(
-                height: 32,
-                width: 32,
-              ),
-              visualDensity: VisualDensity.compact,
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                backgroundColor: Colors.transparent,
-                foregroundColor: Theme.of(context).colorScheme.onSurface,
-              ),
-              onPressed: widget.saving
-                  ? null
-                  : _editing
-                      ? _submit
-                      : () => setState(() => _editing = true),
-              icon: widget.saving
-                  ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(
-                      _editing ? Icons.check_rounded : Icons.edit_rounded,
-                      size: 20,
-                    ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

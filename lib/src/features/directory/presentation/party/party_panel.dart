@@ -65,10 +65,15 @@ class _PartyPanel extends StatelessWidget {
         const SizedBox(height: 14),
         Text(l10n.adminText('profile.phone'), style: theme.textTheme.bodySmall),
         const SizedBox(height: 6),
-        _CustomerPhoneInlineField(
-          detail: detail,
-          savingPhone: savingPhone,
-          onSavePhone: onSavePhone,
+        InlinePhoneField(
+          phone: detail.phone,
+          saving: savingPhone,
+          inputKey: const ValueKey('admin-customer-detail-phone-input'),
+          actionKey: const ValueKey('admin-customer-detail-phone-action'),
+          onSave: (phone) async {
+            await onSavePhone(detail, phone);
+            return true;
+          },
         ),
         const SizedBox(height: 14),
         Text(
@@ -254,108 +259,6 @@ class _PartyPanel extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _CustomerPhoneInlineField extends StatefulWidget {
-  const _CustomerPhoneInlineField({
-    required this.detail,
-    required this.savingPhone,
-    required this.onSavePhone,
-  });
-
-  final AdminCustomerDetail detail;
-  final bool savingPhone;
-  final Future<void> Function(AdminCustomerDetail detail, String phone)
-      onSavePhone;
-
-  @override
-  State<_CustomerPhoneInlineField> createState() =>
-      _CustomerPhoneInlineFieldState();
-}
-
-class _CustomerPhoneInlineFieldState extends State<_CustomerPhoneInlineField> {
-  late final TextEditingController _controller;
-  bool _editing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.detail.phone.trim());
-  }
-
-  @override
-  void didUpdateWidget(covariant _CustomerPhoneInlineField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!_editing && oldWidget.detail.phone != widget.detail.phone) {
-      _controller.text = widget.detail.phone.trim();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    await widget.onSavePhone(widget.detail, _controller.text);
-    if (mounted) {
-      setState(() => _editing = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final phone = widget.detail.phone.trim();
-    return AppDetailField(
-      child: Row(
-        children: [
-          Expanded(
-            child: _editing
-                ? TextField(
-                    key: const ValueKey('admin-customer-detail-phone-input'),
-                    controller: _controller,
-                    autofocus: true,
-                    keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      isDense: true,
-                      hintText: localizeUrduUiText('+998 90 123 45 67'),
-                    ),
-                    style: theme.textTheme.titleMedium,
-                    onSubmitted: (_) => _submit(),
-                  )
-                : Text(
-                    phone.isEmpty ? l10n.adminText('profile.entered') : phone,
-                    style: theme.textTheme.titleMedium,
-                  ),
-          ),
-          IconButton(
-            key: const ValueKey('admin-customer-detail-phone-action'),
-            tooltip: _editing
-                ? l10n.adminText('profile.save_phone')
-                : phone.isEmpty
-                    ? l10n.adminText('profile.enter_phone')
-                    : l10n.adminText('profile.update_phone'),
-            onPressed: widget.savingPhone
-                ? null
-                : _editing
-                    ? _submit
-                    : () => setState(() => _editing = true),
-            icon: widget.savingPhone
-                ? const SizedBox(
-                    height: 18,
-                    width: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Icon(_editing ? Icons.check_rounded : Icons.edit_rounded),
-          ),
-        ],
-      ),
     );
   }
 }
