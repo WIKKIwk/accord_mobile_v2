@@ -1,5 +1,6 @@
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/feedback/list_error_card.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
@@ -105,15 +106,7 @@ class _SupplierStatusBreakdownScreenState
               return const Center(child: AppLoadingIndicator());
             }
             if (store.historyError != null && !store.loadedHistory) {
-              return Center(
-                child: Card.filled(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: UrduAwareText('${store.historyError}'),
-                  ),
-                ),
-              );
+              return ListErrorCard(error: store.historyError!);
             }
             final pending = store.historyItems.where(
               (item) =>
@@ -210,15 +203,7 @@ class _SupplierStatusBreakdownScreenState
           }
           final error = store.breakdownError(widget.kind);
           if (error != null && store.breakdownItems(widget.kind).isEmpty) {
-            return Center(
-              child: Card.filled(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: UrduAwareText('$error'),
-                ),
-              ),
-            );
+            return ListErrorCard(error: error);
           }
           final items = store.breakdownItems(widget.kind);
           if (items.isEmpty) {

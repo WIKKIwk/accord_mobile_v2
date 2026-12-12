@@ -1,5 +1,6 @@
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/feedback/list_error_card.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../state/supplier_store.dart';
@@ -115,15 +116,7 @@ class _SupplierSubmittedCategoryDetailScreenState
             return const Center(child: CircularProgressIndicator());
           }
           if (store.historyError != null && !store.loadedHistory) {
-            return Center(
-              child: Card.filled(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: UrduAwareText('${store.historyError}'),
-                ),
-              ),
-            );
+            return ListErrorCard(error: store.historyError!);
           }
           if (items.isEmpty) {
             return Center(child: Text(context.l10n.noRecordsYet));

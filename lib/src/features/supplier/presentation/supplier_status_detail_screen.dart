@@ -1,5 +1,6 @@
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/feedback/list_error_card.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
@@ -76,15 +77,7 @@ class _SupplierStatusDetailScreenState
               store
                   .detailItems(widget.args.kind, widget.args.itemCode)
                   .isEmpty) {
-            return Center(
-              child: Card.filled(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: UrduAwareText('$error'),
-                ),
-              ),
-            );
+            return ListErrorCard(error: error);
           }
           final items = store.detailItems(
             widget.args.kind,
