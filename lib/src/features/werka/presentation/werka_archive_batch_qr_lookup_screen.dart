@@ -12,6 +12,7 @@ import '../../../core/widgets/display/app_metric_tile.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import 'package:flutter/material.dart';
+import 'widgets/stock_lookup_actions.dart';
 import 'werka_archive_batch_qr.dart';
 import 'werka_success_screen.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';

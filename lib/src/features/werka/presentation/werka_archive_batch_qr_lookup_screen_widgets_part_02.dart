@@ -160,27 +160,7 @@ class _ArchiveBatchQrPanel extends StatelessWidget {
         ),
         if (showScanActions) ...[
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.tonalIcon(
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).pushReplacementNamed(AppRoutes.werkaStockEntryQrScan),
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
-                  label: const UrduAwareText('Qayta scan'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  label: const UrduAwareText('Ortga'),
-                ),
-              ),
-            ],
-          ),
+          const StockLookupActions(),
         ],
       ],
     );
