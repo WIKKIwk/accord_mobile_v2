@@ -2,52 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+part 'top_notice_lifetime.dart';
+
 enum TopNoticeTone { success, error }
 
 const _sheetNoticeAnimationDuration = Duration(milliseconds: 220);
-_TopNoticeHandle? _currentTopNotice;
-
-class _TopNoticeHandle {
-  _TopNoticeHandle(this._close, {VoidCallback? onTimeout})
-      : _onTimeout = onTimeout;
-
-  final VoidCallback _close;
-  final VoidCallback? _onTimeout;
-  Timer? _timer;
-  bool _closed = false;
-
-  void close() {
-    if (_closed) {
-      return;
-    }
-    abandon();
-    _close();
-  }
-
-  void abandon() {
-    _closed = true;
-    _timer?.cancel();
-    _timer = null;
-    if (identical(_currentTopNotice, this)) {
-      _currentTopNotice = null;
-    }
-  }
-
-  void autoCloseAfter(Duration duration) {
-    _timer?.cancel();
-    _timer = Timer(duration, () {
-      if (_currentTopNotice == this) {
-        final onTimeout = _onTimeout;
-        if (onTimeout != null) {
-          onTimeout();
-        } else {
-          _currentTopNotice = null;
-          close();
-        }
-      }
-    });
-  }
-}
 
 /// Anchored sheet notices slide from the bottom; other notices use a top banner.
 void showTopNotice(
@@ -88,12 +47,35 @@ void showTimedTopBanner(
   }
   // Remove any exiting banner before starting the next one's timer.
   messenger.removeCurrentMaterialBanner();
-  final controller = messenger.showMaterialBanner(banner);
-
   final handle = _TopNoticeHandle(() {
     if (messenger.mounted) messenger.hideCurrentMaterialBanner();
   });
-  // A page can dispose its copy of a banner while the messenger still shows it.
+  final controller = messenger.showMaterialBanner(
+    MaterialBanner(
+      key: banner.key,
+      content: _NoticeContent(
+        owner: messenger.context,
+        handle: handle,
+        child: banner.content,
+      ),
+      contentTextStyle: banner.contentTextStyle,
+      actions: banner.actions,
+      elevation: banner.elevation,
+      leading: banner.leading,
+      minActionBarHeight: banner.minActionBarHeight,
+      backgroundColor: banner.backgroundColor,
+      surfaceTintColor: banner.surfaceTintColor,
+      shadowColor: banner.shadowColor,
+      dividerColor: banner.dividerColor,
+      padding: banner.padding,
+      margin: banner.margin,
+      leadingPadding: banner.leadingPadding,
+      forceActionsBelow: banner.forceActionsBelow,
+      overflowAlignment: banner.overflowAlignment,
+      animation: banner.animation,
+      onVisible: banner.onVisible,
+    ),
+  );
   unawaited(controller.closed.then((_) => handle.abandon()));
   _currentTopNotice = handle;
   handle.autoCloseAfter(duration);
@@ -187,7 +169,11 @@ bool _showAnchoredBottomNotice(
                           },
                           child: _noticeBanner(
                             context,
-                            Text(message),
+                            _NoticeContent(
+                              owner: overlay.context,
+                              handle: handle,
+                              child: Text(message),
+                            ),
                             icon: icon,
                             tone: tone,
                             bottomInset: bottomInset,

@@ -185,6 +185,71 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final anchored in [false, true]) {
+    testWidgets(
+        'notice cancels its timer when its owner is disposed (anchored=$anchored)',
+        (tester) async {
+      final body = GlobalKey();
+      await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: SizedBox.expand(key: body))),
+      );
+      showTopNotice(
+        body.currentContext!,
+        'Saved',
+        anchorKey: anchored ? body : null,
+        tone: TopNoticeTone.success,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsOneWidget);
+
+      // Remove the whole host before the deadline. The test binding checks
+      // that no timer remains, without advancing the five-second clock.
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('removing an exiting sheet cancels its animation timer',
+      (tester) async {
+    final anchor = await _openSheet(tester);
+    _showNotice(anchor);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byType(MaterialBanner), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'custom banners keep their actions and styling until host disposal',
+      (tester) async {
+    final body = GlobalKey();
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: SizedBox(key: body))),
+    );
+    showTimedTopBanner(
+      body.currentContext!,
+      MaterialBanner(
+        content: const Text('Custom message'),
+        backgroundColor: Colors.amber,
+        actions: [TextButton(onPressed: () => taps++, child: const Text('OK'))],
+        padding: const EdgeInsets.all(12),
+        minActionBarHeight: 48,
+      ),
+      duration: const Duration(seconds: 4),
+    );
+    await tester.pumpAndSettle();
+    final banner = tester.widget<MaterialBanner>(find.byType(MaterialBanner));
+    expect(banner.backgroundColor, Colors.amber);
+    expect(banner.padding, const EdgeInsets.all(12));
+    expect(banner.minActionBarHeight, 48);
+    await tester.tap(find.text('OK'));
+    expect(taps, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('unanchored notices still use the scaffold top banner',
       (tester) async {
     final bodyKey = GlobalKey();
