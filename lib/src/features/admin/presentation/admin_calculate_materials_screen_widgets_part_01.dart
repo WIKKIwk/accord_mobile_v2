@@ -374,6 +374,24 @@ class _CalculateMaterialEditorState extends State<_CalculateMaterialEditor> {
     );
   }
 
+  String? _validateMicron(String? value, String actualGsm) {
+    if ((value == null || value.trim().isEmpty) && actualGsm.trim().isEmpty) {
+      return null;
+    }
+    final micron = int.tryParse(value?.trim() ?? '');
+    return micron == null || micron <= 0
+        ? context.l10n.adminText('material.validation_invalid')
+        : null;
+  }
+
+  String? _validateActualGsm(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final gsm = _decimal(value);
+    return gsm == null || gsm <= 0
+        ? context.l10n.adminText('material.validation_invalid')
+        : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -461,15 +479,18 @@ class _CalculateMaterialEditorState extends State<_CalculateMaterialEditor> {
                     ),
               ),
               const SizedBox(height: 10),
-              for (var index = 0; index < _variants.length; index++) ...[
-                if (index > 0) const SizedBox(height: 10),
-                _VariantRow(
-                  variant: _variants[index],
-                  onRemove: _variants.length == 1
-                      ? null
-                      : () => _removeVariant(index),
-                ),
-              ],
+              MaterialVariantFields(
+                inputs: [
+                  for (final variant in _variants)
+                    (micron: variant.micron, value: variant.actualGsm),
+                ],
+                micronLabel: context.l10n.adminText('material.micron'),
+                valueLabel: context.l10n.adminText('material.actual_gsm'),
+                valueFormatters: [_decimalFormatter],
+                validateMicron: _validateMicron,
+                validateValue: _validateActualGsm,
+                onRemove: _removeVariant,
+              ),
               if (_variantError.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),

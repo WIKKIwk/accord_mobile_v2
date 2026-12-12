@@ -16,6 +16,7 @@ import '../../../../core/widgets/feedback/spring_pressable.dart';
 import '../../../../core/widgets/forms/forms.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../../core/widgets/display/order_image_provider.dart';
+import '../../../shared/presentation/widgets/material_variant_fields.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../models/production_map_models.dart';

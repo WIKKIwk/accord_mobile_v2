@@ -227,6 +227,20 @@ class _CalculateMaterialEditorState extends State<_CalculateMaterialEditor> {
     );
   }
 
+  String? _validateMicron(String? value, String _) {
+    final micron = int.tryParse(value?.trim() ?? '');
+    return micron == null || micron <= 0
+        ? context.l10n.adminText('calculate.invalid')
+        : null;
+  }
+
+  String? _validateCoefficient(String? value) {
+    final coefficient = double.tryParse(value?.trim().replaceAll(',', '.') ?? '');
+    return coefficient == null || coefficient <= 0
+        ? context.l10n.adminText('calculate.invalid')
+        : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -284,15 +298,18 @@ class _CalculateMaterialEditorState extends State<_CalculateMaterialEditor> {
                     ),
               ),
               const SizedBox(height: 8),
-              for (var index = 0; index < _variants.length; index++) ...[
-                if (index > 0) const SizedBox(height: 10),
-                _MaterialVariantEditorRow(
-                  variant: _variants[index],
-                  onRemove: _variants.length == 1
-                      ? null
-                      : () => _removeVariant(index),
-                ),
-              ],
+              MaterialVariantFields(
+                inputs: [
+                  for (final variant in _variants)
+                    (micron: variant.micron, value: variant.coefficient),
+                ],
+                micronLabel: l10n.adminText('calculate.micron'),
+                valueLabel: l10n.adminText('calculate.coefficient'),
+                borderRadius: 30,
+                validateMicron: _validateMicron,
+                validateValue: _validateCoefficient,
+                onRemove: _removeVariant,
+              ),
               if (_variantError.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -317,66 +334,6 @@ class _CalculateMaterialEditorState extends State<_CalculateMaterialEditor> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _MaterialVariantEditorRow extends StatelessWidget {
-  const _MaterialVariantEditorRow({required this.variant, this.onRemove});
-
-  final _CalculateMaterialVariantControllers variant;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: TextFormField(
-            controller: variant.micron,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: appSurfaceInputDecoration(
-              context,
-              labelText: l10n.adminText('calculate.micron'),
-              borderRadius: 30,
-            ),
-            validator: (value) {
-              final micron = int.tryParse(value?.trim() ?? '');
-              return micron == null || micron <= 0
-                  ? l10n.adminText('calculate.invalid')
-                  : null;
-            },
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: TextFormField(
-            controller: variant.coefficient,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: appSurfaceInputDecoration(
-              context,
-              labelText: l10n.adminText('calculate.coefficient'),
-              borderRadius: 30,
-            ),
-            validator: (value) {
-              final coefficient = double.tryParse(
-                value?.trim().replaceAll(',', '.') ?? '',
-              );
-              return coefficient == null || coefficient <= 0
-                  ? l10n.adminText('calculate.invalid')
-                  : null;
-            },
-          ),
-        ),
-        if (onRemove != null)
-          IconButton(
-            onPressed: onRemove,
-            icon: const Icon(Icons.remove_circle_outline_rounded),
-          ),
-      ],
     );
   }
 }
