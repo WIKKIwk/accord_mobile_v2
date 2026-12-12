@@ -106,22 +106,6 @@ extension _AdminProductionMapOrdersTemporaryPause
   }
 }
 
-class _WorkerTemporaryPauseButton extends StatelessWidget {
-  const _WorkerTemporaryPauseButton({required this.onPressed});
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: WorkerSheetActionButton(
-          key: const ValueKey('worker-temporary-pause'),
-          onPressed: onPressed,
-          icon: Icons.pause_circle_outline,
-          label: context.l10n.productionText('worker.temporary_pause.action'),
-        ),
-      );
-}
-
 enum _WorkerOrderSwitchChoice { temporaryPause, complete }
 
 class _WorkerTemporaryPauseSwitchSheet extends StatelessWidget {

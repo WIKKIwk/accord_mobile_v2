@@ -92,19 +92,3 @@ extension _AdminProductionMapOrdersReclose
     return success;
   }
 }
-
-class _WorkerRecloseButton extends StatelessWidget {
-  const _WorkerRecloseButton({required this.onPressed});
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: OutlinedButton.icon(
-          key: const ValueKey('worker-reclose'),
-          onPressed: onPressed,
-          icon: const Icon(Icons.check_circle_outline),
-          label: Text(context.l10n.productionText('worker.reclose.action')),
-        ),
-      );
-}

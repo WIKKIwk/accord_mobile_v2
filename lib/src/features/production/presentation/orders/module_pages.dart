@@ -1090,17 +1090,20 @@ class _BosmaWorkerFinishSheet extends StatelessWidget {
         const SizedBox(height: 8),
         Text(l10n.productionText('worker.finish.description')),
         const SizedBox(height: 16),
-        if (canTemporaryPause)
-          _WorkerTemporaryPauseButton(
-            onPressed: () => Navigator.of(context)
-                .pop(_BosmaWorkerLongPressChoice.temporaryPause),
-          ),
-        if (canRePause)
-          _WorkerRePauseButton(onPressed: () => Navigator.of(context)
-              .pop(_BosmaWorkerLongPressChoice.rePause)),
-        if (canReclose)
-          _WorkerRecloseButton(onPressed: () => Navigator.of(context)
-              .pop(_BosmaWorkerLongPressChoice.reclose)),
+        WorkStatusActions(
+          onTemporaryPause: canTemporaryPause
+              ? () => Navigator.of(context)
+                  .pop(_BosmaWorkerLongPressChoice.temporaryPause)
+              : null,
+          onRePause: canRePause
+              ? () => Navigator.of(context)
+                  .pop(_BosmaWorkerLongPressChoice.rePause)
+              : null,
+          onReclose: canReclose
+              ? () => Navigator.of(context)
+                  .pop(_BosmaWorkerLongPressChoice.reclose)
+              : null,
+        ),
         WorkerSheetActionButton(
           onPressed: () =>
               Navigator.of(context).pop(_BosmaWorkerLongPressChoice.astatkaReport),
@@ -1187,23 +1190,20 @@ class _LaminatsiyaWorkerFinishSheet extends StatelessWidget {
                   Navigator.of(context)
                       .pop(_LaminatsiyaWorkerLongPressChoice.cancelStart),
             ),
-          if (canTemporaryPause)
-            _WorkerTemporaryPauseButton(
-              onPressed: () => Navigator.of(context)
-                  .pop(_LaminatsiyaWorkerLongPressChoice.temporaryPause),
-            ),
-          if (canRePause)
-            _WorkerRePauseButton(
-              onPressed: () =>
-                  Navigator.of(context)
-                      .pop(_LaminatsiyaWorkerLongPressChoice.rePause),
-            ),
-          if (canReclose)
-            _WorkerRecloseButton(
-              onPressed: () =>
-                  Navigator.of(context)
-                      .pop(_LaminatsiyaWorkerLongPressChoice.reclose),
-            ),
+          WorkStatusActions(
+            onTemporaryPause: canTemporaryPause
+                ? () => Navigator.of(context)
+                    .pop(_LaminatsiyaWorkerLongPressChoice.temporaryPause)
+                : null,
+            onRePause: canRePause
+                ? () => Navigator.of(context)
+                    .pop(_LaminatsiyaWorkerLongPressChoice.rePause)
+                : null,
+            onReclose: canReclose
+                ? () => Navigator.of(context)
+                    .pop(_LaminatsiyaWorkerLongPressChoice.reclose)
+                : null,
+          ),
           FilledButton.icon(
             onPressed: () =>
                 Navigator.of(context)

@@ -72,19 +72,3 @@ extension _AdminProductionMapOrdersRePause
     }
   }
 }
-
-class _WorkerRePauseButton extends StatelessWidget {
-  const _WorkerRePauseButton({required this.onPressed});
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: OutlinedButton.icon(
-          key: const ValueKey('worker-re-pause'),
-          onPressed: onPressed,
-          icon: const Icon(Icons.pause_circle_outline),
-          label: Text(context.l10n.productionText('worker.re_pause.action')),
-        ),
-      );
-}
