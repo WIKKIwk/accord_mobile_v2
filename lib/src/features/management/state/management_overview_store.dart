@@ -2,10 +2,10 @@ import '../../../core/api/mobile_api.dart';
 import '../../shared/models/app_models.dart';
 import 'package:flutter/foundation.dart';
 
-class AdminStore extends ChangeNotifier {
-  AdminStore._();
+class ManagementOverviewStore extends ChangeNotifier {
+  ManagementOverviewStore._();
 
-  static final AdminStore instance = AdminStore._();
+  static final ManagementOverviewStore instance = ManagementOverviewStore._();
 
   bool _loadingSummary = false;
   bool _loadingActivity = false;

@@ -11,7 +11,7 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
 import 'widgets/management_dock.dart';
 import 'widgets/management_shell.dart';
-import '../../admin/state/admin_store.dart';
+import '../state/management_overview_store.dart';
 import '../../shared/models/app_models.dart';
 import '../logic/management_home_access.dart';
 import 'widgets/home_menu.dart';
@@ -32,7 +32,7 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _access.canLoadSummary) {
-        AdminStore.instance.bootstrapSummary();
+        ManagementOverviewStore.instance.bootstrapSummary();
       }
     });
     RefreshHub.instance.addListener(_handlePushRefresh);
@@ -57,7 +57,7 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
 
   Future<void> _reload() async {
     if (_access.canLoadSummary) {
-      await AdminStore.instance.refreshSummary();
+      await ManagementOverviewStore.instance.refreshSummary();
     }
   }
 
@@ -102,9 +102,9 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
       child: ColoredBox(
         color: AppTheme.shellStart(context),
         child: AnimatedBuilder(
-          animation: AdminStore.instance,
+          animation: ManagementOverviewStore.instance,
           builder: (context, _) {
-            final store = AdminStore.instance;
+            final store = ManagementOverviewStore.instance;
             final access = _access;
             final canLoadSummary = access.canLoadSummary;
             if (canLoadSummary &&

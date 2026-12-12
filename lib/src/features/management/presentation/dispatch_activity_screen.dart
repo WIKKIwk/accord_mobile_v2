@@ -10,19 +10,19 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../shared/models/app_models.dart';
-import '../state/admin_store.dart';
-import '../../management/presentation/widgets/management_dock.dart';
+import '../state/management_overview_store.dart';
+import 'widgets/management_dock.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import 'package:flutter/material.dart';
 
-class AdminActivityScreen extends StatefulWidget {
-  const AdminActivityScreen({super.key});
+class DispatchActivityScreen extends StatefulWidget {
+  const DispatchActivityScreen({super.key});
 
   @override
-  State<AdminActivityScreen> createState() => _AdminActivityScreenState();
+  State<DispatchActivityScreen> createState() => _DispatchActivityScreenState();
 }
 
-class _AdminActivityScreenState extends State<AdminActivityScreen> {
+class _DispatchActivityScreenState extends State<DispatchActivityScreen> {
   int _refreshVersion = 0;
 
   @override
@@ -32,7 +32,7 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
       if (!mounted) {
         return;
       }
-      AdminStore.instance.bootstrapActivity();
+      ManagementOverviewStore.instance.bootstrapActivity();
       NotificationHiddenStore.instance.load().then((_) {
         if (mounted) setState(() {});
       });
@@ -51,7 +51,7 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
     if (confirmed != true) {
       return;
     }
-    final current = AdminStore.instance.activityItems;
+    final current = ManagementOverviewStore.instance.activityItems;
     await NotificationHiddenStore.instance.hideAll(
       profile: AppSession.instance.profile,
       ids: current.map((item) => item.id),
@@ -80,7 +80,7 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
   }
 
   Future<void> _reload() async {
-    await AdminStore.instance.refreshActivity();
+    await ManagementOverviewStore.instance.refreshActivity();
   }
 
   void _goHomeOrPop() {
@@ -115,9 +115,9 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
       ],
       bottom: const ManagementDock(activeTab: ManagementDockTab.activity),
       child: AnimatedBuilder(
-        animation: AdminStore.instance,
+        animation: ManagementOverviewStore.instance,
         builder: (context, snapshot) {
-          final store = AdminStore.instance;
+          final store = ManagementOverviewStore.instance;
           final hidden = NotificationHiddenStore.instance.hiddenIdsForProfile(
             AppSession.instance.profile,
           );
@@ -154,7 +154,7 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
                     end: 4,
                     top: index == 0 ? 0 : M3SegmentedListGeometry.gap,
                   ),
-                  child: _AdminActivityCard(
+                  child: _DispatchActivityCard(
                     slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                       index,
                       items.length,
@@ -171,8 +171,8 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
   }
 }
 
-class _AdminActivityCard extends StatelessWidget {
-  const _AdminActivityCard({required this.slot, required this.item});
+class _DispatchActivityCard extends StatelessWidget {
+  const _DispatchActivityCard({required this.slot, required this.item});
 
   final M3SegmentVerticalSlot slot;
   final DispatchRecord item;

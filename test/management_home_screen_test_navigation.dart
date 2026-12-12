@@ -17,7 +17,7 @@ void _registerHomeNavigationTests() {
       avatarUrl: '',
       capabilities: ['party.supplier.read'],
     );
-    AdminStore.instance.clear();
+    ManagementOverviewStore.instance.clear();
 
     List<String>? requestsBeforePostFrameLoad;
     bool? loadingBeforePostFrameLoad;
@@ -36,7 +36,7 @@ void _registerHomeNavigationTests() {
           home: Builder(builder: (context) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               requestsBeforePostFrameLoad ??= List.of(seenRequests);
-              loadingBeforePostFrameLoad ??= AdminStore.instance.loadingSummary;
+              loadingBeforePostFrameLoad ??= ManagementOverviewStore.instance.loadingSummary;
             });
             return const ManagementHomeScreen();
           }),
@@ -357,7 +357,7 @@ void _registerHomeNavigationTests() {
         'server.monitor.read',
       ],
     );
-    AdminStore.instance.clear();
+    ManagementOverviewStore.instance.clear();
 
     await HttpOverrides.runZoned(() async {
       await tester.pumpWidget(

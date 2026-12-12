@@ -256,7 +256,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.brigaderHome:
       return AppRouter._buildRoute(settings, const ManagementHomeScreen());
     case AppRoutes.adminActivity:
-      return AppRouter._buildRoute(settings, const AdminActivityScreen());
+      return AppRouter._buildRoute(settings, const DispatchActivityScreen());
     case AppRoutes.adminCalculate:
       final args = settings.arguments;
       final calculateArgs = args is OrderCalculatorArgs ? args : null;

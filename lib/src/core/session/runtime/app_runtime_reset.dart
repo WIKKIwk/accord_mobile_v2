@@ -1,4 +1,4 @@
-import '../../../features/admin/state/admin_store.dart';
+import '../../../features/management/state/management_overview_store.dart';
 import '../../../features/production/state/order_page_cache.dart';
 import '../../../features/customer/state/customer_store.dart';
 import '../../../features/chat/state/chat_store.dart';
@@ -47,7 +47,7 @@ class AppRuntimeReset {
     SupplierStore.instance.clear();
     WerkaStore.instance.clear();
     WerkaNotificationStore.instance.clear();
-    AdminStore.instance.clear();
+    ManagementOverviewStore.instance.clear();
     CustomerDeliveryRuntimeStore.instance.clear();
     SupplierRuntimeStore.instance.clear();
     WerkaRuntimeStore.instance.clear();

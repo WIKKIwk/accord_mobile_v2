@@ -27,7 +27,7 @@ void _registerHomeLocalizationTests() {
         'gscale.print',
       ],
     );
-    AdminStore.instance.clear();
+    ManagementOverviewStore.instance.clear();
 
     await HttpOverrides.runZoned(() async {
       await tester.pumpWidget(
