@@ -30,7 +30,8 @@ class AppRetryState extends StatelessWidget {
         padding ?? const EdgeInsets.symmetric(horizontal: 24, vertical: 40);
     final body = message ?? context.l10n.serverDisconnectedRetry;
 
-    return Padding(
+    return SingleChildScrollView(
+      primary: false,
       padding: resolvedPadding,
       child: Align(
         alignment: Alignment.topCenter,
