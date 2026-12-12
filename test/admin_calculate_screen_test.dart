@@ -11,7 +11,7 @@ import 'package:accord_mobile_v2/src/features/production/presentation/orders/pro
 import 'package:accord_mobile_v2/src/features/production/logic/production_map_eligibility.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_editor_args.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/calculate_order_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/calculate_order_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

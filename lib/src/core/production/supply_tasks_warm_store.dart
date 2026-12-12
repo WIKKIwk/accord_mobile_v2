@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import '../../features/admin/state/admin_sequence_apparatus_store.dart';
+import '../../features/production/state/sequence_apparatus_store.dart';
 import '../../features/shared/models/app_models.dart';
 import '../api/mobile_api.dart';
 import '../cache/production_snapshot_store.dart';
@@ -34,7 +34,7 @@ class SupplyTasksWarmStore {
       : _loader = loader ?? MobileApi.instance.supplyTaskWindow,
         _snapshots = snapshots ?? ProductionSnapshotStore.instance,
         _selectionLoader = selectionLoader ??
-            AdminSequenceApparatusStore.instance.loadSavedApparatusId;
+            SequenceApparatusStore.instance.loadSavedApparatusId;
 
   static final instance = SupplyTasksWarmStore();
   final SupplyTaskWindowLoader _loader;

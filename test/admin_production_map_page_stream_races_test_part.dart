@@ -116,7 +116,7 @@ class _PageStreamRaceHarness {
     addTearDown(events.close);
     final apparatus =
         fixture.apparatus.firstWhere((a) => a.id == scanApparatus);
-    await AdminSequenceApparatusStore.instance.saveApparatus(apparatus);
+    await SequenceApparatusStore.instance.saveApparatus(apparatus);
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('uz'),
       localizationsDelegates: const [

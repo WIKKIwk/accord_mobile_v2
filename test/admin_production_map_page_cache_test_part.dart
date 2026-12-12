@@ -50,7 +50,7 @@ class _AdminPageCacheNavigationHarness extends _SequenceStreamSyncHarness {
       avatarUrl: '',
       capabilities: ['admin.access'],
     );
-    await AdminSequenceApparatusStore.instance.saveApparatus(
+    await SequenceApparatusStore.instance.saveApparatus(
         fixture.apparatus.firstWhere((a) => a.id == scanApparatus));
     addTearDown(events.close);
     await tester.pumpWidget(MaterialApp(
@@ -69,7 +69,7 @@ class _AdminPageCacheNavigationHarness extends _SequenceStreamSyncHarness {
   }
 
   Future<void> open(WidgetTester tester,
-      {AdminSequenceWarmStore? sequenceWarmStore, bool settle = true}) async {
+      {ProductionSequenceWarmStore? sequenceWarmStore, bool settle = true}) async {
     unawaited(navigator.currentState!.push<void>(PageRouteBuilder<void>(
       settings: const RouteSettings(name: AppRoutes.adminProductionMapOrders),
       transitionDuration: Duration.zero,

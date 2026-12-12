@@ -14,8 +14,8 @@ import 'package:accord_mobile_v2/src/features/production/presentation/orders/pro
 import 'package:accord_mobile_v2/src/features/production/models/production_map_editor_args.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/order_page_cache.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -210,7 +210,7 @@ class _SummaryHarness {
     await AdminProductionOrderPage.fromJson(payload(
         const AdminProductionOrderPageRequest(
             view: 'sequence', apparatus: _apparatus)));
-    await AdminSequenceApparatusStore.instance.saveApparatus(_catalog);
+    await SequenceApparatusStore.instance.saveApparatus(_catalog);
     await tester.pumpWidget(MaterialApp(
       navigatorObservers: [routeObserver],
       onGenerateRoute: (settings) {
@@ -336,7 +336,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await TestModeController.instance.setEnabled(true);
     resetMobileApiTestModeData();
-    AdminOrderPageCache.debugOverride = AdminOrderPageCache();
+    ProductionOrderPageCache.debugOverride = ProductionOrderPageCache();
     ProductionSnapshotStore.debugOverride =
         ProductionSnapshotStore(backend: MemoryProductionSnapshotBackend());
     OrderImageCache.debugOverride =
@@ -354,8 +354,8 @@ void main() {
   });
 
   tearDown(() async {
-    AdminOrderPageCache.instance.clear();
-    AdminOrderPageCache.debugOverride = null;
+    ProductionOrderPageCache.instance.clear();
+    ProductionOrderPageCache.debugOverride = null;
     ProductionSnapshotStore.debugOverride = null;
     await OrderImageCache.instance.clear();
     OrderImageCache.debugOverride = null;
@@ -917,7 +917,7 @@ void main() {
     final harness = _SummaryHarness();
     final backend = MemoryProductionSnapshotBackend();
     final store = ProductionSnapshotStore(backend: backend);
-    final first = AdminOrderPageCache(persistence: store);
+    final first = ProductionOrderPageCache(persistence: store);
     final request = const AdminProductionOrderPageRequest(
         view: 'sequence', apparatus: _apparatus);
     final page =
@@ -933,7 +933,7 @@ void main() {
       apparatus: [catalog],
       selectedApparatusId: _apparatus,
       windows: [
-        AdminOrderPageCacheWindow(request, [page])
+        ProductionOrderPageCacheWindow(request, [page])
       ],
       persistentScope: 'disk-scope',
     );
@@ -943,7 +943,7 @@ void main() {
     expect(
         await store.read(scope: 'disk-scope', key: 'admin-pages-v1'), isNull);
     first.clear();
-    final restarted = AdminOrderPageCache(
+    final restarted = ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend));
     final restored = await restarted.restore(
         visit: restarted.open('ram-scope'), persistentScope: 'disk-scope');
@@ -966,7 +966,7 @@ void main() {
     await store.write(scope: 'disk-scope', key: 'admin-pages-v1', value: {
       'legacy': 'old full map baseline',
     });
-    final cache = AdminOrderPageCache(persistence: store);
+    final cache = ProductionOrderPageCache(persistence: store);
     expect(
         await cache.restore(
             visit: cache.open('ram-scope'), persistentScope: 'disk-scope'),

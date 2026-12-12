@@ -48,10 +48,10 @@ void _registerOrderImageZoomTests() {
       expect(saved.map.imageId, isEmpty);
       final apparatus = await MobileApi.instance.adminApparatus(limit: 200);
       if (role == UserRole.admin) {
-        await AdminSequenceApparatusStore.instance.saveApparatus(
+        await SequenceApparatusStore.instance.saveApparatus(
           apparatus.firstWhere((item) => item.id == apparatusId),
         );
-        addTearDown(AdminSequenceApparatusStore.instance.clearCache);
+        addTearDown(SequenceApparatusStore.instance.clearCache);
       }
       final snapshot = AdminApparatusQueueSnapshot(maps: [
         saved

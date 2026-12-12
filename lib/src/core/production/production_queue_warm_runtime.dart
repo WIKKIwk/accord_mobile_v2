@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
-import '../../features/admin/state/admin_sequence_warm_store.dart';
+import '../../features/production/state/sequence_warm_store.dart';
 import '../../features/shared/models/app_models.dart' show UserRole;
 import '../api/mobile_api.dart';
 import '../session/session_read_scope.dart';
@@ -68,8 +68,8 @@ class _ProductionQueueWarmRuntimeState extends State<ProductionQueueWarmRuntime>
     } else {
       SupplyTasksWarmStore.instance.reset();
     }
-    AdminSequenceWarmStore.instance.configure(
-      scope: admin ? currentAdminSequenceWarmScope() : null,
+    ProductionSequenceWarmStore.instance.configure(
+      scope: admin ? currentProductionSequenceWarmScope() : null,
       profileRef: profile?.ref,
       foreground: _foreground,
     );
@@ -114,7 +114,7 @@ class _ProductionQueueWarmRuntimeState extends State<ProductionQueueWarmRuntime>
   void dispose() {
     AppSession.instance.revision.removeListener(_synchronize);
     WidgetsBinding.instance.removeObserver(this);
-    AdminSequenceWarmStore.instance.configure(
+    ProductionSequenceWarmStore.instance.configure(
       scope: null,
       foreground: false,
     );

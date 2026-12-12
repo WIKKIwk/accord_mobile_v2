@@ -1,4 +1,4 @@
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    AdminSequenceApparatusStore.instance.clearCache();
+    SequenceApparatusStore.instance.clearCache();
   });
 
   const app1 = AdminApparatus(
@@ -20,7 +20,7 @@ void main() {
   const list = [app1, app2];
 
   test('saves and restores selected apparatus by id', () async {
-    final store = AdminSequenceApparatusStore.instance;
+    final store = SequenceApparatusStore.instance;
 
     await store.saveApparatus(app2);
     expect(store.cachedApparatusId, 'canonical:apparatus:02');
@@ -44,7 +44,7 @@ void main() {
   });
 
   test('fallback to matching by name if id changed', () async {
-    final store = AdminSequenceApparatusStore.instance;
+    final store = SequenceApparatusStore.instance;
 
     await store.saveApparatus(app2);
     store.clearCache();

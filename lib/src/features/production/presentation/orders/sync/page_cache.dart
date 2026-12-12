@@ -10,7 +10,7 @@ extension _AdminOrdersPageCache on _ProductionOrdersScreenState {
   void _restoreAdminPageCache() {
     if (!_adminPaging || !AppSession.instance.isLoggedIn) return;
     _adminCacheScope = _adminPageCacheScope;
-    final visit = AdminOrderPageCache.instance.open(_adminCacheScope!);
+    final visit = ProductionOrderPageCache.instance.open(_adminCacheScope!);
     _adminCacheVisit = visit;
     final snapshot = visit.snapshot;
     if (snapshot != null) _applyRestoredAdminPageCache(snapshot);
@@ -26,7 +26,7 @@ extension _AdminOrdersPageCache on _ProductionOrdersScreenState {
     final runtimeScope = _adminCacheScope;
     final persistentScope = currentSessionReadScope();
     if (visit == null || runtimeScope != _adminPageCacheScope) return;
-    final snapshot = await AdminOrderPageCache.instance
+    final snapshot = await ProductionOrderPageCache.instance
         .restore(visit: visit, persistentScope: persistentScope);
     if (!mounted ||
         runtimeScope != _adminPageCacheScope ||
@@ -38,7 +38,7 @@ extension _AdminOrdersPageCache on _ProductionOrdersScreenState {
     _updateScreenState(() => _applyRestoredAdminPageCache(snapshot));
   }
 
-  void _applyRestoredAdminPageCache(AdminOrderPageCacheSnapshot snapshot) {
+  void _applyRestoredAdminPageCache(ProductionOrderPageCacheSnapshot snapshot) {
     if (snapshot.apparatus.isEmpty) return;
     _apparatus = snapshot.apparatus;
     _workerCatalogReady = true;
@@ -86,7 +86,7 @@ extension _AdminOrdersPageCache on _ProductionOrdersScreenState {
             !_sequenceNeedsSnapshot.contains(window.request.apparatus) &&
             !_adminSequenceAcks.containsKey(window.request.apparatus))
         .toList();
-    AdminOrderPageCache.instance.save(
+    ProductionOrderPageCache.instance.save(
       visit: visit,
       apparatus: _apparatus,
       selectedApparatusId: _selectedApparatus?.id,
@@ -95,14 +95,14 @@ extension _AdminOrdersPageCache on _ProductionOrdersScreenState {
       persistentWindows: [
         for (final window in windows)
           if (!window.cacheNeedsValidation)
-            AdminOrderPageCacheWindow(window.request, window.pages),
+            ProductionOrderPageCacheWindow(window.request, window.pages),
       ],
       windows: [
         for (final window in windows)
-          AdminOrderPageCacheWindow(window.request, window.pages),
+          ProductionOrderPageCacheWindow(window.request, window.pages),
       ],
     );
-    if (flush) unawaited(AdminOrderPageCache.instance.flush());
+    if (flush) unawaited(ProductionOrderPageCache.instance.flush());
   }
 
   Future<void> _refreshCachedAdminApparatus() async {

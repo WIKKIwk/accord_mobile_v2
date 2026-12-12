@@ -1,7 +1,7 @@
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/cache/production_snapshot_store.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
+import 'package:accord_mobile_v2/src/features/production/state/order_page_cache.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -149,7 +149,7 @@ void main() {
   test('sequence ranks survive memory cache and durable raw-page restore',
       () async {
     final backend = MemoryProductionSnapshotBackend();
-    final cache = AdminOrderPageCache(
+    final cache = ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend));
     final page = await AdminProductionOrderPage.fromJson(_page());
     cache.save(
@@ -167,7 +167,7 @@ void main() {
         selectedApparatusId: 'apparatus:default:bosma_7',
         persistentScope: 'account',
         windows: [
-          AdminOrderPageCacheWindow(
+          ProductionOrderPageCacheWindow(
               const AdminProductionOrderPageRequest(
                   view: 'sequence', apparatus: 'apparatus:default:bosma_7'),
               [page]),
@@ -183,7 +183,7 @@ void main() {
             .single
             .sequencePositions,
         {'dosti': 4, 'far-order': 28});
-    final restarted = AdminOrderPageCache(
+    final restarted = ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend));
     final snapshot = await restarted.restore(
         visit: restarted.open('account'), persistentScope: 'account');

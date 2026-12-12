@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/cache/production_snapshot_models.dart';
 import 'package:accord_mobile_v2/src/core/cache/production_snapshot_store.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
+import 'package:accord_mobile_v2/src/features/production/state/order_page_cache.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,7 +40,7 @@ Map<String, dynamic> _pageWire() => {
       },
     };
 
-Future<void> _save(AdminOrderPageCache cache,
+Future<void> _save(ProductionOrderPageCache cache,
     {String scope = 'runtime', String durableScope = 'account'}) async {
   final page = await AdminProductionOrderPage.fromJson(_pageWire());
   cache.save(
@@ -49,7 +49,7 @@ Future<void> _save(AdminOrderPageCache cache,
       selectedApparatusId: _apparatus.id,
       persistentScope: durableScope,
       windows: [
-        AdminOrderPageCacheWindow(
+        ProductionOrderPageCacheWindow(
             AdminProductionOrderPageRequest(
                 view: 'sequence', apparatus: _apparatus.id),
             [page])
@@ -63,11 +63,11 @@ void main() {
   test('durable admin pages restore into fresh cache and fresh store instances',
       () async {
     final backend = MemoryProductionSnapshotBackend();
-    final first = AdminOrderPageCache(
+    final first = ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend));
     await _save(first);
     expect(backend.values, hasLength(1));
-    final restarted = AdminOrderPageCache(
+    final restarted = ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend));
     final visit = restarted.open('new-process-runtime');
     final snapshot =
@@ -83,14 +83,14 @@ void main() {
   test('durable admin pages cannot cross server account or permission scope',
       () async {
     final backend = MemoryProductionSnapshotBackend();
-    await _save(AdminOrderPageCache(
+    await _save(ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend)));
     for (final scope in [
       'another-account',
       'another-server',
       'new-permissions'
     ]) {
-      final cache = AdminOrderPageCache(
+      final cache = ProductionOrderPageCache(
           persistence: ProductionSnapshotStore(backend: backend));
       expect(
           await cache.restore(visit: cache.open(scope), persistentScope: scope),
@@ -100,11 +100,11 @@ void main() {
 
   test('old asynchronous disk restore cannot populate a newer visit', () async {
     final backend = MemoryProductionSnapshotBackend();
-    await _save(AdminOrderPageCache(
+    await _save(ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend)));
     final waiting = Completer<void>();
     backend.beforeRead = () => waiting.future;
-    final cache = AdminOrderPageCache(
+    final cache = ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend));
     final restoring = cache.restore(
         visit: cache.open('old-runtime'), persistentScope: 'account');
@@ -143,7 +143,7 @@ void main() {
       final backend = MemoryProductionSnapshotBackend();
       final store = ProductionSnapshotStore(backend: backend);
       await store.write(scope: 'account', key: 'admin-pages-v2', value: bad);
-      final cache = AdminOrderPageCache(persistence: store);
+      final cache = ProductionOrderPageCache(persistence: store);
       expect(
           await cache.restore(
               visit: cache.open('runtime'), persistentScope: 'account'),
@@ -158,9 +158,9 @@ void main() {
     var now = DateTime.utc(2026, 10, 22);
     final backend = MemoryProductionSnapshotBackend();
     final store = ProductionSnapshotStore(backend: backend, now: () => now);
-    await _save(AdminOrderPageCache(persistence: store, now: () => now));
+    await _save(ProductionOrderPageCache(persistence: store, now: () => now));
     now = now.add(const Duration(days: 6));
-    final cache = AdminOrderPageCache(persistence: store, now: () => now);
+    final cache = ProductionOrderPageCache(persistence: store, now: () => now);
     final visit = cache.open('runtime');
     final snapshot =
         await cache.restore(visit: visit, persistentScope: 'account');
@@ -174,7 +174,7 @@ void main() {
         persistentScope: 'account');
     await cache.flush();
     now = now.add(const Duration(days: 1));
-    final restarted = AdminOrderPageCache(persistence: store, now: () => now);
+    final restarted = ProductionOrderPageCache(persistence: store, now: () => now);
     expect(
         await restarted.restore(
             visit: restarted.open('runtime'), persistentScope: 'account'),
@@ -186,7 +186,7 @@ void main() {
       () async {
     final backend = MemoryProductionSnapshotBackend();
     final store = ProductionSnapshotStore(backend: backend);
-    final cache = AdminOrderPageCache(persistence: store);
+    final cache = ProductionOrderPageCache(persistence: store);
     await _save(cache);
     final visit = cache.open('runtime');
     await cache.restore(visit: visit, persistentScope: 'account');
@@ -199,7 +199,7 @@ void main() {
         selectedApparatusId: _apparatus.id,
         persistentScope: 'account',
         windows: [
-          AdminOrderPageCacheWindow(
+          ProductionOrderPageCacheWindow(
               const AdminProductionOrderPageRequest(view: 'sequence'),
               [await AdminProductionOrderPage.fromJson(_pageWire())])
         ]);
@@ -211,7 +211,7 @@ void main() {
       'only exact wire baselines are durable; typed legacy pages remain memory-only',
       () async {
     final backend = MemoryProductionSnapshotBackend();
-    final cache = AdminOrderPageCache(
+    final cache = ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend));
     cache.save(
         visit: cache.open('runtime'),
@@ -219,7 +219,7 @@ void main() {
         selectedApparatusId: _apparatus.id,
         persistentScope: 'account',
         windows: [
-          AdminOrderPageCacheWindow(
+          ProductionOrderPageCacheWindow(
               const AdminProductionOrderPageRequest(view: 'sequence'), [
             const AdminProductionOrderPage(
                 version: 'v7',
@@ -237,7 +237,7 @@ void main() {
   test('disk entry omits runtime scope and raw token', () async {
     final backend = MemoryProductionSnapshotBackend();
     await _save(
-        AdminOrderPageCache(
+        ProductionOrderPageCache(
             persistence: ProductionSnapshotStore(backend: backend)),
         scope: 'raw-secret-token-in-runtime-scope');
     expect(utf8.decode(backend.values.values.single),
@@ -248,7 +248,7 @@ void main() {
       () async {
     final backend = MemoryProductionSnapshotBackend();
     final store = ProductionSnapshotStore(backend: backend);
-    final cache = AdminOrderPageCache(persistence: store);
+    final cache = ProductionOrderPageCache(persistence: store);
     final visit = cache.open('runtime');
     late AdminProductionOrderPage latest;
     void save() => cache.save(
@@ -257,7 +257,7 @@ void main() {
         selectedApparatusId: _apparatus.id,
         persistentScope: 'account',
         windows: [
-          AdminOrderPageCacheWindow(
+          ProductionOrderPageCacheWindow(
               const AdminProductionOrderPageRequest(view: 'sequence'), [latest])
         ]);
     for (var revision = 7; revision <= 9; revision++) {
@@ -280,7 +280,7 @@ void main() {
       () async {
     final backend = MemoryProductionSnapshotBackend();
     final store = ProductionSnapshotStore(backend: backend);
-    final cache = AdminOrderPageCache(persistence: store);
+    final cache = ProductionOrderPageCache(persistence: store);
     final page = await AdminProductionOrderPage.fromJson(_pageWire());
     cache.save(
         visit: cache.open('runtime'),
@@ -288,7 +288,7 @@ void main() {
         selectedApparatusId: _apparatus.id,
         persistentScope: 'account',
         windows: [
-          AdminOrderPageCacheWindow(
+          ProductionOrderPageCacheWindow(
               const AdminProductionOrderPageRequest(view: 'sequence'), [page])
         ]);
     await store.clear();
@@ -300,12 +300,12 @@ void main() {
       'slow optional admin storage times out and cannot replace a fresh baseline',
       () async {
     final backend = MemoryProductionSnapshotBackend();
-    await _save(AdminOrderPageCache(
+    await _save(ProductionOrderPageCache(
         persistence: ProductionSnapshotStore(backend: backend)));
     final blockedRead = Completer<void>();
     backend.beforeRead = () => blockedRead.future;
     final store = ProductionSnapshotStore(backend: backend);
-    final cache = AdminOrderPageCache(persistence: store);
+    final cache = ProductionOrderPageCache(persistence: store);
     final visit = cache.open('runtime');
     final clock = Stopwatch()..start();
     expect(
@@ -321,7 +321,7 @@ void main() {
         apparatus: [_apparatus],
         selectedApparatusId: _apparatus.id,
         windows: [
-          AdminOrderPageCacheWindow(
+          ProductionOrderPageCacheWindow(
               const AdminProductionOrderPageRequest(view: 'sequence'), [fresh])
         ]);
     blockedRead.complete();

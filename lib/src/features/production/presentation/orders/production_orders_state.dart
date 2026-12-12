@@ -36,10 +36,10 @@ class _ProductionOrdersScreenState
   final Map<String, Future<({double? base, double? kg})>>
       _adminOrderDetailMetrics = {};
   final Set<String> _adminPendingDetailReads = {};
-  AdminOrderPageCacheVisit? _adminCacheVisit;
+  ProductionOrderPageCacheVisit? _adminCacheVisit;
   String? _adminCacheScope;
   bool _adminCacheRestored = false;
-  AdminSequenceWarmLease? _adminWarmLease;
+  ProductionSequenceWarmLease? _adminWarmLease;
   String? _adminWarmScope;
   String? _adminWarmReadScope;
   bool _adminWarmAdopted = false;
@@ -797,7 +797,7 @@ class _ProductionOrdersScreenState
                                   onSelectSequenceApparatus: (apparatus) {
                                     _userChangedSequenceApparatus = true;
                                     unawaited(
-                                      AdminSequenceApparatusStore.instance
+                                      SequenceApparatusStore.instance
                                           .saveApparatus(apparatus),
                                     );
                                     _updateScreenState(() {

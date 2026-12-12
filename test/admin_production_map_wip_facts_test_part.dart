@@ -14,8 +14,8 @@ void _registerAdminMapWipFactsTests() {
     testWidgets('admin order bottom sheet map uses WIP facts: $scenario',
         (tester) async {
       await TestModeController.instance.setEnabled(true);
-      AdminSequenceApparatusStore.instance.clearCache();
-      addTearDown(AdminSequenceApparatusStore.instance.clearCache);
+      SequenceApparatusStore.instance.clearCache();
+      addTearDown(SequenceApparatusStore.instance.clearCache);
       const orderId = 'zakaz-map-wip-facts';
       const cut5 = 'apparatus:default:asset-014';
       final alternative = scenario.startsWith('active_alternative');

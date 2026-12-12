@@ -4,8 +4,8 @@ void _registerStageParticipantsTests() {
   for (final tab in ['Ketma-ketlik', 'Buyurtmalar']) {
     testWidgets('admin stage participants long press in $tab', (tester) async {
       await TestModeController.instance.setEnabled(true);
-      AdminSequenceApparatusStore.instance.clearCache();
-      addTearDown(AdminSequenceApparatusStore.instance.clearCache);
+      SequenceApparatusStore.instance.clearCache();
+      addTearDown(SequenceApparatusStore.instance.clearCache);
       const orderId = 'zakaz-stage-people';
       await MobileApi.instance.adminSaveProductionMap(_productionOrderMap(
         id: orderId,
@@ -20,7 +20,7 @@ void _registerStageParticipantsTests() {
       final catalog = (await MobileApi.instance.adminApparatus(limit: 200))
           .where((apparatus) => apparatus.id == _print8Id)
           .toList();
-      await AdminSequenceApparatusStore.instance.saveApparatus(catalog.single);
+      await SequenceApparatusStore.instance.saveApparatus(catalog.single);
       final snapshot =
           await MobileApi.instance.adminProductionMapQueueSnapshot();
       await _usePhoneViewport(tester);

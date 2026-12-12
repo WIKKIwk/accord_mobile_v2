@@ -9,22 +9,22 @@ import '../../../core/production/production_data_revision.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../shared/models/app_models.dart';
-import 'admin_sequence_apparatus_store.dart';
+import 'sequence_apparatus_store.dart';
 
 /// Includes the authentication generation as well as the readable data scope.
 /// This key is local only and must never be logged or sent as a window ID.
-String currentAdminSequenceWarmScope() => jsonEncode([
+String currentProductionSequenceWarmScope() => jsonEncode([
       MobileApi.baseUrl,
       AppSession.instance.token,
       currentSessionReadScope(),
       AppSession.instance.revision.value,
     ]);
 
-typedef AdminSequenceWarmLiveLoader = Stream<AdminProductionMapLiveMessage>
+typedef ProductionSequenceWarmLiveLoader = Stream<AdminProductionMapLiveMessage>
     Function(List<Map<String, Object?>> windows);
 
-class AdminSequenceWarmSnapshot {
-  AdminSequenceWarmSnapshot({
+class ProductionSequenceWarmSnapshot {
+  ProductionSequenceWarmSnapshot({
     required this.scope,
     required Iterable<AdminApparatus> apparatus,
     required this.selectedApparatusId,
@@ -41,11 +41,11 @@ class AdminSequenceWarmSnapshot {
   /// A saved/HTTP baseline is useful immediately, but cannot authorize writes.
   final bool fresh;
 
-  AdminSequenceWarmSnapshot _copy({
+  ProductionSequenceWarmSnapshot _copy({
     AdminProductionOrderPage? page,
     bool? fresh,
   }) =>
-      AdminSequenceWarmSnapshot(
+      ProductionSequenceWarmSnapshot(
         scope: scope,
         apparatus: apparatus,
         selectedApparatusId: selectedApparatusId,
@@ -56,13 +56,13 @@ class AdminSequenceWarmSnapshot {
 
 /// A screen owns its live subscription while this lease is held. The already
 /// running preload is shared with it, rather than canceled and fetched again.
-class AdminSequenceWarmLease {
-  AdminSequenceWarmLease._(this._owner, this._generation, this._id, this.ready);
+class ProductionSequenceWarmLease {
+  ProductionSequenceWarmLease._(this._owner, this._generation, this._id, this.ready);
 
-  final AdminSequenceWarmStore _owner;
+  final ProductionSequenceWarmStore _owner;
   final int _generation;
   final int _id;
-  final Future<AdminSequenceWarmSnapshot?> ready;
+  final Future<ProductionSequenceWarmSnapshot?> ready;
   bool _released = false;
 
   void release({
@@ -91,12 +91,12 @@ class AdminSequenceWarmLease {
 /// sequence has a background live window;
 /// Transient reads have a bounded retry budget; there is no recurring HTTP
 /// refresh or polling after that preparation finishes.
-class AdminSequenceWarmStore {
-  AdminSequenceWarmStore({
+class ProductionSequenceWarmStore {
+  ProductionSequenceWarmStore({
     Future<List<AdminApparatus>> Function()? apparatusLoader,
     Future<String?> Function(String? profileRef)? selectedApparatusLoader,
     AdminProductionOrderPageLoader? pageLoader,
-    AdminSequenceWarmLiveLoader? liveLoader,
+    ProductionSequenceWarmLiveLoader? liveLoader,
     Duration Function(int attempt)? reconnectDelay,
     this.readRetryDelay = const Duration(milliseconds: 250),
     String Function()? scopeReader,
@@ -104,7 +104,7 @@ class AdminSequenceWarmStore {
   })  : _apparatusLoader = apparatusLoader ??
             (() => MobileApi.instance.adminApparatus(limit: 200)),
         _selectedApparatusLoader = selectedApparatusLoader ??
-            ((profileRef) => AdminSequenceApparatusStore.instance
+            ((profileRef) => SequenceApparatusStore.instance
                 .loadSavedApparatusId(profileRef: profileRef)),
         _pageLoader = pageLoader ?? MobileApi.instance.adminProductionOrderPage,
         _liveLoader = liveLoader ??
@@ -113,16 +113,16 @@ class AdminSequenceWarmStore {
         _reconnectDelay = reconnectDelay ?? _defaultReconnectDelay,
         _scopeReader = scopeReader;
 
-  static AdminSequenceWarmStore? debugOverride;
+  static ProductionSequenceWarmStore? debugOverride;
   static final _instance =
-      AdminSequenceWarmStore(scopeReader: currentAdminSequenceWarmScope);
-  static AdminSequenceWarmStore get instance => debugOverride ?? _instance;
+      ProductionSequenceWarmStore(scopeReader: currentProductionSequenceWarmScope);
+  static ProductionSequenceWarmStore get instance => debugOverride ?? _instance;
 
   static const windowId = 'warm-sequence';
   final Future<List<AdminApparatus>> Function() _apparatusLoader;
   final Future<String?> Function(String? profileRef) _selectedApparatusLoader;
   final AdminProductionOrderPageLoader _pageLoader;
-  final AdminSequenceWarmLiveLoader _liveLoader;
+  final ProductionSequenceWarmLiveLoader _liveLoader;
   final Duration Function(int attempt) _reconnectDelay;
   final String Function()? _scopeReader;
   final Duration firstMessageTimeout;
@@ -140,10 +140,10 @@ class AdminSequenceWarmStore {
   int _snapshotSerial = 0;
   int _leaseSerial = 0;
   final Set<int> _leases = {};
-  AdminSequenceWarmSnapshot? _snapshot;
-  Future<AdminSequenceWarmSnapshot?>? _preparing;
+  ProductionSequenceWarmSnapshot? _snapshot;
+  Future<ProductionSequenceWarmSnapshot?>? _preparing;
   final ValueNotifier<int> _pagesChanges = ValueNotifier(0);
-  final Map<String, _AdminWarmPageEntry> _pages = {};
+  final Map<String, _ProductionWarmPageEntry> _pages = {};
   final Set<Future<AdminProductionOrderPage?>> _priorityReads = {};
   final Set<Completer<void>> _activePageCancellations = {};
   final Set<String> _backgroundAttempts = {};
@@ -232,7 +232,7 @@ class AdminSequenceWarmStore {
     }
   }
 
-  AdminSequenceWarmSnapshot? peek(String scope) =>
+  ProductionSequenceWarmSnapshot? peek(String scope) =>
       scope == _scope && _owns(_generation) ? _snapshot : null;
 
   static const _ordersRequest = AdminProductionOrderPageRequest(view: 'orders');
@@ -330,7 +330,7 @@ class AdminSequenceWarmStore {
     }));
   }
 
-  _AdminWarmPageEntry _pageEntry(
+  _ProductionWarmPageEntry _pageEntry(
       String key, AdminProductionOrderPageRequest request) {
     final existing = _pages[key];
     if (existing != null) return existing;
@@ -338,7 +338,7 @@ class AdminSequenceWarmStore {
       final retired = _pages.remove(_pages.keys.first)!;
       retired.serial++;
     }
-    final entry = _AdminWarmPageEntry(request);
+    final entry = _ProductionWarmPageEntry(request);
     _pages[key] = entry;
     return entry;
   }
@@ -378,7 +378,7 @@ class AdminSequenceWarmStore {
       int generation,
       int pagesGeneration,
       String key,
-      _AdminWarmPageEntry entry,
+      _ProductionWarmPageEntry entry,
       int serial) async {
     bool ownsEntry() =>
         pagesGeneration == _pagesGeneration && identical(_pages[key], entry);
@@ -573,12 +573,12 @@ class AdminSequenceWarmStore {
   /// Returns the very same future to every caller during a cold preparation.
   /// Failed background reads are not retried on a timer; explicit navigation or
   /// a later foreground transition may request another bounded preparation.
-  Future<AdminSequenceWarmSnapshot?> prepare(String scope) {
+  Future<ProductionSequenceWarmSnapshot?> prepare(String scope) {
     if (scope != _scope || !_owns(_generation)) return Future.value();
     if (_snapshot != null) return Future.value(_snapshot);
     final pending = _preparing;
     if (pending != null) return pending;
-    late final Future<AdminSequenceWarmSnapshot?> future;
+    late final Future<ProductionSequenceWarmSnapshot?> future;
     final generation = _generation;
     future = _prepare(generation, _snapshotSerial).whenComplete(() {
       if (identical(_preparing, future)) _preparing = null;
@@ -591,19 +591,19 @@ class AdminSequenceWarmStore {
     return future;
   }
 
-  AdminSequenceWarmLease acquire(String scope) {
+  ProductionSequenceWarmLease acquire(String scope) {
     final id = ++_leaseSerial;
     if (scope != _scope || !_owns(_generation)) {
-      return AdminSequenceWarmLease._(
-          this, -1, id, Future<AdminSequenceWarmSnapshot?>.value());
+      return ProductionSequenceWarmLease._(
+          this, -1, id, Future<ProductionSequenceWarmSnapshot?>.value());
     }
     _leases.add(id);
     _markStale();
     _stopLive();
-    return AdminSequenceWarmLease._(this, _generation, id, prepare(scope));
+    return ProductionSequenceWarmLease._(this, _generation, id, prepare(scope));
   }
 
-  Future<AdminSequenceWarmSnapshot?> _prepare(
+  Future<ProductionSequenceWarmSnapshot?> _prepare(
       int generation, int serial) async {
     // Start catalog and preference reads together. A saved apparatus permits
     // its page read to overlap the catalog's network request as well.
@@ -628,7 +628,7 @@ class AdminSequenceWarmStore {
     if (serial != _snapshotSerial) return _snapshot;
     _knownApparatus = apparatus;
     if (page == null) return null;
-    _snapshot = AdminSequenceWarmSnapshot(
+    _snapshot = ProductionSequenceWarmSnapshot(
       scope: _scope!,
       apparatus: apparatus,
       selectedApparatusId: target.id,
@@ -786,7 +786,7 @@ class AdminSequenceWarmStore {
       page.wireValue != null;
 
   void _release(
-    AdminSequenceWarmLease lease, {
+    ProductionSequenceWarmLease lease, {
     Iterable<AdminApparatus>? apparatus,
     String? selectedApparatusId,
     AdminProductionOrderPage? page,
@@ -814,7 +814,7 @@ class AdminSequenceWarmStore {
           catalog.any((item) => item.id == selectedApparatusId) &&
           page != null &&
           _validFirstPage(page)) {
-        _snapshot = AdminSequenceWarmSnapshot(
+        _snapshot = ProductionSequenceWarmSnapshot(
           scope: _scope!,
           apparatus: catalog,
           selectedApparatusId: selectedApparatusId,
@@ -1046,8 +1046,8 @@ class AdminSequenceWarmStore {
   }
 }
 
-class _AdminWarmPageEntry {
-  _AdminWarmPageEntry(this.request);
+class _ProductionWarmPageEntry {
+  _ProductionWarmPageEntry(this.request);
 
   final AdminProductionOrderPageRequest request;
   AdminProductionOrderPage? page;

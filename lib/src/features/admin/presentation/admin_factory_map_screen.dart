@@ -11,7 +11,7 @@ import '../../shared/models/app_models.dart';
 import '../../production/logic/apparatus_queue_state.dart';
 import '../logic/factory_map_bindings.dart';
 import '../logic/factory_map_live.dart';
-import '../logic/factory_map_status.dart';
+import '../../production/logic/factory_map_status.dart';
 import '../logic/factory_map_stock.dart';
 import '../logic/factory_map_mapping.dart';
 import '../logic/factory_map_order_filter.dart';

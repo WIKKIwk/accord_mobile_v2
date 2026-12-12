@@ -22,7 +22,7 @@ extension _QolipTasksScreen on _ProductionOrdersScreenState {
       onShowOrder: _showOrderDetail,
       onSelect: (item) {
         _userChangedSequenceApparatus = true;
-        unawaited(AdminSequenceApparatusStore.instance.saveApparatus(item));
+        unawaited(SequenceApparatusStore.instance.saveApparatus(item));
         _updateScreenState(() => _selectedApparatus = item);
       },
     );

@@ -1,7 +1,7 @@
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/production/logic/apparatus_queue_state.dart';
-import 'package:accord_mobile_v2/src/features/admin/logic/factory_map_status.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/factory_map_status.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

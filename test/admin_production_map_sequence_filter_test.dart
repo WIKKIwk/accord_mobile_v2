@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/features/production/data/apparatus_filter_order_store.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +24,7 @@ void main() {
     SharedPreferences.setMockInitialValues(const <String, Object>{
       'test_mode_enabled': true,
     });
-    AdminSequenceApparatusStore.instance.clearCache();
+    SequenceApparatusStore.instance.clearCache();
     resetMobileApiTestModeData();
     AppSession.instance.token = 'token';
     AppSession.instance.profile = const SessionProfile(
@@ -41,7 +41,7 @@ void main() {
   tearDown(() {
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
-    AdminSequenceApparatusStore.instance.clearCache();
+    SequenceApparatusStore.instance.clearCache();
   });
 
   testWidgets(
@@ -112,7 +112,7 @@ void main() {
 
       // Verify it was stored in store cache
       expect(
-        AdminSequenceApparatusStore.instance.cachedApparatusId,
+        SequenceApparatusStore.instance.cachedApparatusId,
         _print9Id,
       );
 
@@ -159,13 +159,13 @@ void main() {
       });
 
       // Pre-seed SharedPreferences as if previously saved by the app
-      final key = AdminSequenceApparatusStore.preferenceKey(profileRef: 'ADMIN-001');
+      final key = SequenceApparatusStore.preferenceKey(profileRef: 'ADMIN-001');
       SharedPreferences.setMockInitialValues({
         'test_mode_enabled': true,
         key: _print9Id,
         '${key}_name': '9 ta rangli bosma aparat',
       });
-      AdminSequenceApparatusStore.instance.clearCache();
+      SequenceApparatusStore.instance.clearCache();
 
       await tester.pumpWidget(
         const MaterialApp(
@@ -198,7 +198,7 @@ void main() {
 
       expect(find.text('Aparat: Godex aparat - DEMO'), findsOneWidget);
       expect(
-        AdminSequenceApparatusStore.instance.cachedApparatusId,
+        SequenceApparatusStore.instance.cachedApparatusId,
         _godexId,
       );
     },

@@ -231,7 +231,7 @@ void _registerStreamEfficiencyTests() {
       (tester) async {
     final fixture = await _prepareScanBootstrapFixture(tester);
     final apparatus = fixture.apparatus.firstWhere((a) => a.id == scanApparatus);
-    await AdminSequenceApparatusStore.instance.saveApparatus(apparatus);
+    await SequenceApparatusStore.instance.saveApparatus(apparatus);
     final events = StreamController<Object>.broadcast();
     addTearDown(events.close);
     var reads = 0;

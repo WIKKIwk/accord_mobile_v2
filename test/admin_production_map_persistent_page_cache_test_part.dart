@@ -4,7 +4,7 @@ void _registerAdminPersistentPageCacheTests() {
   Future<void> flush(WidgetTester tester) async {
     var done = false;
     final pending =
-        AdminOrderPageCache.instance.flush().then((_) => done = true);
+        ProductionOrderPageCache.instance.flush().then((_) => done = true);
     // Native compute completes outside FakeAsync. Pump its queued continuation
     // while giving the real isolate time to encode a large cached prefix.
     for (var turn = 0; !done && turn < 200; turn++) {
@@ -18,11 +18,11 @@ void _registerAdminPersistentPageCacheTests() {
     await pending;
   }
 
-  AdminOrderPageCache install(MemoryProductionSnapshotBackend backend) {
+  ProductionOrderPageCache install(MemoryProductionSnapshotBackend backend) {
     final store = ProductionSnapshotStore(backend: backend);
     ProductionSnapshotStore.debugOverride = store;
-    final cache = AdminOrderPageCache(persistence: store);
-    AdminOrderPageCache.debugOverride = cache;
+    final cache = ProductionOrderPageCache(persistence: store);
+    ProductionOrderPageCache.debugOverride = cache;
     return cache;
   }
 
@@ -31,8 +31,8 @@ void _registerAdminPersistentPageCacheTests() {
       {int count = 3}) async {
     install(backend);
     addTearDown(() {
-      AdminOrderPageCache.instance.clear();
-      AdminOrderPageCache.debugOverride = null;
+      ProductionOrderPageCache.instance.clear();
+      ProductionOrderPageCache.debugOverride = null;
       ProductionSnapshotStore.debugOverride = null;
     });
     final rawFixture = await _prepareScanBootstrapFixture(tester);

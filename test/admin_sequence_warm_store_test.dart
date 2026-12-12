@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/production/production_data_revision.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_warm_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_warm_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -81,7 +81,7 @@ AdminProductionMapPageWindowMessage _event(String type,
         {int revision = 1, Map<String, dynamic> extra = const {}}) =>
     AdminProductionMapPageWindowMessage.fromJson({
       'type': type,
-      'window': AdminSequenceWarmStore.windowId,
+      'window': ProductionSequenceWarmStore.windowId,
       'epoch': 'server',
       'rev': revision,
       'version': 'v$revision',
@@ -105,7 +105,7 @@ class _Harness {
     Duration readRetryDelay = Duration.zero,
     String Function()? scopeReader,
   }) {
-    store = AdminSequenceWarmStore(
+    store = ProductionSequenceWarmStore(
       apparatusLoader: catalog ?? () async => _apparatus,
       selectedApparatusLoader: selection ?? (_) async => 'a',
       pageLoader: (request) async {
@@ -134,14 +134,14 @@ class _Harness {
     );
   }
 
-  late final AdminSequenceWarmStore store;
+  late final ProductionSequenceWarmStore store;
   final requests = <AdminProductionOrderPageRequest>[];
   final ordersRequests = <AdminProductionOrderPageRequest>[];
   final otherRequests = <AdminProductionOrderPageRequest>[];
   final descriptors = <List<Map<String, Object?>>>[];
   final controllers = <StreamController<AdminProductionMapLiveMessage>>[];
 
-  Future<AdminSequenceWarmSnapshot> start({String scope = 'scope'}) async {
+  Future<ProductionSequenceWarmSnapshot> start({String scope = 'scope'}) async {
     store.configure(scope: scope, profileRef: 'admin', foreground: true);
     return (await store.prepare(scope))!;
   }

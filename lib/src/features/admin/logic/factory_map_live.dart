@@ -6,7 +6,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../shared/models/app_models.dart';
 import '../../production/models/production_map_models.dart';
 import 'factory_map_mapping.dart';
-import 'factory_map_status.dart';
+import '../../production/logic/factory_map_status.dart';
 
 /// Read-only ERP projection. Animation describes queue state, not PLC telemetry.
 class FactoryMapLive extends ChangeNotifier {

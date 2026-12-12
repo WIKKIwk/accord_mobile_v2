@@ -14,7 +14,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/sequence_apparatus_filter.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/core/widgets/pickers/m3_picker_sheet.dart';
 import 'package:flutter/material.dart';
@@ -272,7 +272,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await TestModeController.instance.setEnabled(false);
-    AdminSequenceApparatusStore.instance.clearCache();
+    SequenceApparatusStore.instance.clearCache();
     OrderImageCache.debugOverride =
         OrderImageCache(disk: createOrderImageDiskStore());
     AppSession.instance.token = 'master-list-token';
@@ -295,7 +295,7 @@ void main() {
     PreparationOrdersWarmStore.debugOverride = null;
     await OrderImageCache.instance.clear();
     OrderImageCache.debugOverride = null;
-    AdminSequenceApparatusStore.instance.clearCache();
+    SequenceApparatusStore.instance.clearCache();
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
   });
@@ -676,7 +676,7 @@ void main() {
   testWidgets('master ignores saved machine and searches all orders on server',
       (tester) async {
     final api = _OrdersApi();
-    await AdminSequenceApparatusStore.instance
+    await SequenceApparatusStore.instance
         .saveApparatus(const AdminApparatus(id: _apparatus, name: 'Bosma'));
     await http.runWithClient(() async {
       await api.mount(tester);

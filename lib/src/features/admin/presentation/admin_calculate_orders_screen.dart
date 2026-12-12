@@ -11,7 +11,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../state/calculate_order_store.dart';
+import '../../production/state/calculate_order_store.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';

@@ -14,7 +14,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/qolip/state/qolip_data_revision.dart';
 import 'package:accord_mobile_v2/src/features/gscale/presentation/gscale_mode_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -112,7 +112,7 @@ void main() {
         ProductionSnapshotStore(backend: MemoryProductionSnapshotBackend());
     SharedPreferences.setMockInitialValues({});
     await TestModeController.instance.setEnabled(false);
-    AdminSequenceApparatusStore.instance.clearCache();
+    SequenceApparatusStore.instance.clearCache();
     AppSession.instance.token = 'tasks-token';
     AppSession.instance.profile = const SessionProfile(
         role: UserRole.qolipchi,

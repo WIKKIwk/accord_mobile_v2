@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_warm_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_warm_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,7 +45,7 @@ class _Harness {
     List<AdminApparatus> catalog = _catalog,
     String Function()? scopeReader,
   }) {
-    store = AdminSequenceWarmStore(
+    store = ProductionSequenceWarmStore(
       apparatusLoader: () async => catalog,
       selectedApparatusLoader: (_) async => 'print-a',
       pageLoader: (request) {
@@ -59,7 +59,7 @@ class _Harness {
     );
   }
 
-  late final AdminSequenceWarmStore store;
+  late final ProductionSequenceWarmStore store;
   final requests = <AdminProductionOrderPageRequest>[];
 
   Future<void> start({String scope = 'scope'}) async {
@@ -381,7 +381,7 @@ void main() {
     final catalog = Completer<List<AdminApparatus>>();
     final sequence = Completer<AdminProductionOrderPage?>();
     final requests = <AdminProductionOrderPageRequest>[];
-    final store = AdminSequenceWarmStore(
+    final store = ProductionSequenceWarmStore(
       apparatusLoader: () => catalog.future,
       selectedApparatusLoader: (_) async => 'print-a',
       pageLoader: (request) {

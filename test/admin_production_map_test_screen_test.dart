@@ -26,10 +26,10 @@ import 'package:accord_mobile_v2/src/features/production/models/production_map_m
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/calculate_order_store.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_warm_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/calculate_order_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_apparatus_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/order_page_cache.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_warm_store.dart';
 import 'package:accord_mobile_v2/src/features/production/logic/production_map_eligibility.dart';
 import 'package:accord_mobile_v2/src/features/production/logic/production_map_order_flow.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_editor_args.dart';
@@ -167,14 +167,14 @@ void main() {
   });
 
   setUp(() {
-    AdminOrderPageCache.instance.clear();
-    AdminOrderPageCache.debugOverride = AdminOrderPageCache();
+    ProductionOrderPageCache.instance.clear();
+    ProductionOrderPageCache.debugOverride = ProductionOrderPageCache();
     ProductionSnapshotStore.debugOverride = ProductionSnapshotStore(
         backend: MemoryProductionSnapshotBackend());
     OrderImageCache.debugOverride = OrderImageCache(disk: createOrderImageDiskStore());
     SharedPreferences.setMockInitialValues(const <String, Object>{});
     resetMobileApiTestModeData();
-    AdminSequenceApparatusStore.instance.clearCache();
+    SequenceApparatusStore.instance.clearCache();
     AppSession.instance.token = 'token';
     AppSession.instance.profile = const SessionProfile(
       role: UserRole.admin,
@@ -188,8 +188,8 @@ void main() {
   });
 
   tearDown(() async {
-    AdminOrderPageCache.instance.clear();
-    AdminOrderPageCache.debugOverride = null;
+    ProductionOrderPageCache.instance.clear();
+    ProductionOrderPageCache.debugOverride = null;
     ProductionSnapshotStore.debugOverride = null;
     await OrderImageCache.instance.clear();
     OrderImageCache.debugOverride = null;

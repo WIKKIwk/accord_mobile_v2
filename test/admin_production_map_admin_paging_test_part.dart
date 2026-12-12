@@ -101,7 +101,7 @@ class _AdminPagingHarness {
   Future<void> mount(WidgetTester tester,
       {Stream<AdminProductionMapLiveMessage> Function()? liveEventsLoader}) async {
     await _usePhoneViewport(tester);
-    await AdminSequenceApparatusStore.instance.saveApparatus(apparatus.first);
+    await SequenceApparatusStore.instance.saveApparatus(apparatus.first);
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('uz'),
       localizationsDelegates: const [

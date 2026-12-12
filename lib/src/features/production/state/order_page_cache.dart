@@ -8,11 +8,11 @@ import '../../../core/cache/production_snapshot_models.dart';
 import '../../../core/cache/production_snapshot_store.dart';
 import '../../shared/models/app_models.dart';
 
-String _encodeAdminPagePersistence(Map<String, dynamic> value) =>
+String _encodeProductionPagePersistence(Map<String, dynamic> value) =>
     jsonEncode(value);
 
-class AdminOrderPageCacheWindow {
-  AdminOrderPageCacheWindow(
+class ProductionOrderPageCacheWindow {
+  ProductionOrderPageCacheWindow(
       this.request, Iterable<AdminProductionOrderPage> pages)
       : pages = List.unmodifiable(pages);
 
@@ -20,30 +20,30 @@ class AdminOrderPageCacheWindow {
   final List<AdminProductionOrderPage> pages;
 }
 
-class AdminOrderPageCacheSnapshot {
-  AdminOrderPageCacheSnapshot({
+class ProductionOrderPageCacheSnapshot {
+  ProductionOrderPageCacheSnapshot({
     required Iterable<AdminApparatus> apparatus,
     required this.selectedApparatusId,
-    required Iterable<AdminOrderPageCacheWindow> windows,
+    required Iterable<ProductionOrderPageCacheWindow> windows,
   })  : apparatus = List.unmodifiable(apparatus),
         windows = List.unmodifiable(windows);
 
   final List<AdminApparatus> apparatus;
   final String? selectedApparatusId;
-  final List<AdminOrderPageCacheWindow> windows;
+  final List<ProductionOrderPageCacheWindow> windows;
 }
 
-class AdminOrderPageCacheVisit {
-  AdminOrderPageCacheVisit._(this._owner, this._serial, this.snapshot);
-  final AdminOrderPageCache _owner;
+class ProductionOrderPageCacheVisit {
+  ProductionOrderPageCacheVisit._(this._owner, this._serial, this.snapshot);
+  final ProductionOrderPageCache _owner;
   final int _serial;
-  final AdminOrderPageCacheSnapshot? snapshot;
+  final ProductionOrderPageCacheSnapshot? snapshot;
 }
 
 /// Only immutable server pages survive navigation; sockets, pending writes,
 /// widget state and in-flight futures always belong to the current screen.
-class AdminOrderPageCache {
-  AdminOrderPageCache({
+class ProductionOrderPageCache {
+  ProductionOrderPageCache({
     this.maxAge = const Duration(minutes: 5),
     this.maxWindows = 12,
     this.maxPages = 20,
@@ -54,10 +54,10 @@ class AdminOrderPageCache {
   })  : assert(maxWindows > 0 && maxPages > 0 && maxPagesPerWindow > 0),
         _now = now ?? DateTime.now;
 
-  static AdminOrderPageCache? debugOverride;
+  static ProductionOrderPageCache? debugOverride;
   static final _instance =
-      AdminOrderPageCache(persistence: ProductionSnapshotStore.instance);
-  static AdminOrderPageCache get instance => debugOverride ?? _instance;
+      ProductionOrderPageCache(persistence: ProductionSnapshotStore.instance);
+  static ProductionOrderPageCache get instance => debugOverride ?? _instance;
   static const _persistentKey = 'admin-pages-v2';
   final ProductionSnapshotStore? persistence;
   final Duration maxPersistedAge;
@@ -68,39 +68,39 @@ class AdminOrderPageCache {
   final DateTime Function() _now;
   String? _scope;
   DateTime? _savedAt;
-  AdminOrderPageCacheSnapshot? _snapshot;
+  ProductionOrderPageCacheSnapshot? _snapshot;
   int _serial = 0;
   int _persistenceSerial = 0;
   String? _persistentScope;
   Future<void> _pendingPersistence = Future.value();
   Timer? _persistenceTimer;
   Future<void> Function()? _scheduledPersistence;
-  AdminOrderPageCacheSnapshot? _lastScheduledSnapshot;
+  ProductionOrderPageCacheSnapshot? _lastScheduledSnapshot;
   DateTime? _lastScheduledAt;
   int? _lastScheduledVisit;
 
-  AdminOrderPageCacheVisit open(String scope) {
+  ProductionOrderPageCacheVisit open(String scope) {
     final age = _savedAt == null ? null : _now().difference(_savedAt!);
     if (_scope != scope || (age != null && (age.isNegative || age >= maxAge))) {
       clear();
     }
     _scope = scope;
     // A disposed older route cannot overwrite a newer visit or a logout.
-    return AdminOrderPageCacheVisit._(this, ++_serial, _snapshot);
+    return ProductionOrderPageCacheVisit._(this, ++_serial, _snapshot);
   }
 
   void save({
-    required AdminOrderPageCacheVisit visit,
+    required ProductionOrderPageCacheVisit visit,
     required Iterable<AdminApparatus> apparatus,
     required String? selectedApparatusId,
-    required Iterable<AdminOrderPageCacheWindow> windows,
+    required Iterable<ProductionOrderPageCacheWindow> windows,
     bool refreshAge = true,
     String? persistentScope,
-    Iterable<AdminOrderPageCacheWindow>? persistentWindows,
+    Iterable<ProductionOrderPageCacheWindow>? persistentWindows,
   }) {
     if (!identical(visit._owner, this) || visit._serial != _serial) return;
     var remaining = maxPages;
-    final bounded = <AdminOrderPageCacheWindow>[];
+    final bounded = <ProductionOrderPageCacheWindow>[];
     for (final window in windows) {
       if (bounded.length == maxWindows || remaining == 0) break;
       if (window.pages.isEmpty) continue;
@@ -121,12 +121,12 @@ class AdminOrderPageCache {
           })) {
         continue;
       }
-      bounded.add(AdminOrderPageCacheWindow(window.request, pages));
+      bounded.add(ProductionOrderPageCacheWindow(window.request, pages));
       remaining -= pages.length;
     }
     _snapshot = bounded.isEmpty
         ? null
-        : AdminOrderPageCacheSnapshot(
+        : ProductionOrderPageCacheSnapshot(
             apparatus: apparatus.take(200),
             selectedApparatusId: selectedApparatusId,
             windows: bounded,
@@ -161,7 +161,7 @@ class AdminOrderPageCache {
     _serial++;
   }
 
-  void invalidate(AdminOrderPageCacheVisit? visit) {
+  void invalidate(ProductionOrderPageCacheVisit? visit) {
     if (visit != null &&
         identical(visit._owner, this) &&
         visit._serial == _serial) {
@@ -175,8 +175,8 @@ class AdminOrderPageCache {
 
   /// Reads only a display baseline. The caller must keep mutation controls
   /// disabled until the existing live/conditional-read barrier confirms it.
-  Future<AdminOrderPageCacheSnapshot?> restore({
-    required AdminOrderPageCacheVisit visit,
+  Future<ProductionOrderPageCacheSnapshot?> restore({
+    required ProductionOrderPageCacheVisit visit,
     required String persistentScope,
   }) async {
     if (!_owns(visit)) {
@@ -219,7 +219,7 @@ class AdminOrderPageCache {
           apparatus.map((item) => item.id).toSet().length != apparatus.length) {
         throw const FormatException('Invalid cached apparatus catalog');
       }
-      final windows = <AdminOrderPageCacheWindow>[];
+      final windows = <ProductionOrderPageCacheWindow>[];
       final windowKeys = <String>{};
       var pageCount = 0;
       for (final item in raw['windows'] as List) {
@@ -248,7 +248,7 @@ class AdminOrderPageCache {
           pages.add(await AdminProductionOrderPage.fromJson(
               (value as Map).cast<String, dynamic>()));
         }
-        windows.add(AdminOrderPageCacheWindow(
+        windows.add(ProductionOrderPageCacheWindow(
             AdminProductionOrderPageRequest(
                 view: view as String,
                 apparatus: request['apparatus'] as String,
@@ -279,16 +279,16 @@ class AdminOrderPageCache {
     }
   }
 
-  bool _owns(AdminOrderPageCacheVisit visit) =>
+  bool _owns(ProductionOrderPageCacheVisit visit) =>
       identical(visit._owner, this) && visit._serial == _serial;
 
-  AdminOrderPageCacheSnapshot? _boundedPersistentSnapshot({
+  ProductionOrderPageCacheSnapshot? _boundedPersistentSnapshot({
     required Iterable<AdminApparatus> apparatus,
     required String? selectedApparatusId,
-    required Iterable<AdminOrderPageCacheWindow> windows,
+    required Iterable<ProductionOrderPageCacheWindow> windows,
   }) {
     var remaining = maxPages;
-    final result = <AdminOrderPageCacheWindow>[];
+    final result = <ProductionOrderPageCacheWindow>[];
     for (final window in windows) {
       if (result.length >= maxWindows || remaining == 0) break;
       final pages =
@@ -322,18 +322,18 @@ class AdminOrderPageCache {
           })) {
         continue;
       }
-      result.add(AdminOrderPageCacheWindow(window.request, pages));
+      result.add(ProductionOrderPageCacheWindow(window.request, pages));
       remaining -= pages.length;
     }
     if (result.isEmpty) return null;
-    return AdminOrderPageCacheSnapshot(
+    return ProductionOrderPageCacheSnapshot(
         apparatus: apparatus.take(200),
         selectedApparatusId: selectedApparatusId,
         windows: result);
   }
 
   bool _samePersistentSnapshot(
-      AdminOrderPageCacheSnapshot before, AdminOrderPageCacheSnapshot after) {
+      ProductionOrderPageCacheSnapshot before, ProductionOrderPageCacheSnapshot after) {
     if (before.selectedApparatusId != after.selectedApparatusId ||
         before.apparatus.length != after.apparatus.length ||
         before.windows.length != after.windows.length) {
@@ -362,8 +362,8 @@ class AdminOrderPageCache {
     return true;
   }
 
-  void _schedulePersistence(AdminOrderPageCacheVisit visit, String scope,
-      AdminOrderPageCacheSnapshot snapshot) {
+  void _schedulePersistence(ProductionOrderPageCacheVisit visit, String scope,
+      ProductionOrderPageCacheSnapshot snapshot) {
     final previous = _lastScheduledSnapshot;
     final elapsed =
         _lastScheduledAt == null ? null : _now().difference(_lastScheduledAt!);
@@ -418,9 +418,9 @@ class AdminOrderPageCache {
                     .fold<int>(0, (count, page) => count + page.length));
         final encoded =
             !kIsWeb && (rows >= 20 || snapshot.apparatus.length >= 50)
-                ? await compute(_encodeAdminPagePersistence, value,
+                ? await compute(_encodeProductionPagePersistence, value,
                     debugLabel: 'admin-page-cache-encode')
-                : _encodeAdminPagePersistence(value);
+                : _encodeProductionPagePersistence(value);
         if (!current()) return;
         await store.writeEncoded(
             scope: scope,

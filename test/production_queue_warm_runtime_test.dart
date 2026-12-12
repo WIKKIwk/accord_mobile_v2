@@ -9,7 +9,7 @@ import 'package:accord_mobile_v2/src/core/production/worker_queue_warm_store.dar
 import 'package:accord_mobile_v2/src/core/production/supply_tasks_warm_store.dart';
 import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_warm_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_warm_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,7 +104,7 @@ Future<AdminProductionOrderPage> _runtimeOtherPage(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late AdminSequenceWarmStore admin;
+  late ProductionSequenceWarmStore admin;
   late WorkerQueueWarmStore worker;
   late List<StreamController<AdminProductionMapLiveMessage>> streams;
   late int adminReads;
@@ -135,7 +135,7 @@ void main() {
     adminReads = 0;
     workerReads = 0;
     streams = [];
-    admin = AdminSequenceWarmStore(
+    admin = ProductionSequenceWarmStore(
       apparatusLoader: () async => const [AdminApparatus(id: 'a', name: 'A')],
       selectedApparatusLoader: (_) async => 'a',
       pageLoader: (request) async {
@@ -166,7 +166,7 @@ void main() {
         );
       },
       liveLoader: (_) => live(),
-      scopeReader: currentAdminSequenceWarmScope,
+      scopeReader: currentProductionSequenceWarmScope,
     );
     worker = WorkerQueueWarmStore(
       scopeReader: currentSessionReadScope,
@@ -187,14 +187,14 @@ void main() {
       },
       liveLoader: (_, __, ___) => live(),
     );
-    AdminSequenceWarmStore.debugOverride = admin;
+    ProductionSequenceWarmStore.debugOverride = admin;
     WorkerQueueWarmStore.debugOverride = worker;
   });
 
   tearDown(() async {
     admin.configure(scope: null, foreground: false);
     worker.reset();
-    AdminSequenceWarmStore.debugOverride = null;
+    ProductionSequenceWarmStore.debugOverride = null;
     WorkerQueueWarmStore.debugOverride = null;
     PreparationOrdersWarmStore.debugOverride?.reset();
     PreparationOrdersWarmStore.debugOverride = null;
@@ -211,8 +211,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(adminReads, 4);
     expect(workerReads, 0);
-    expect(admin.peek(currentAdminSequenceWarmScope()), isNotNull);
-    expect(admin.peekOrders(currentAdminSequenceWarmScope()), isNotNull);
+    expect(admin.peek(currentProductionSequenceWarmScope()), isNotNull);
+    expect(admin.peekOrders(currentProductionSequenceWarmScope()), isNotNull);
     expect(streams.single.hasListener, isTrue);
     await tester.pumpWidget(const SizedBox());
     expect(streams.single.hasListener, isFalse);
@@ -298,7 +298,7 @@ void main() {
     await tester
         .pumpWidget(const ProductionQueueWarmRuntime(child: SizedBox()));
     await tester.pumpAndSettle();
-    final scope = currentAdminSequenceWarmScope();
+    final scope = currentProductionSequenceWarmScope();
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
     AppSession.instance.revision.value++;
@@ -341,7 +341,7 @@ void main() {
     final requests = <AdminProductionOrderPageRequest>[];
     var catalogReads = 0;
     var preferenceReads = 0;
-    admin = AdminSequenceWarmStore(
+    admin = ProductionSequenceWarmStore(
       apparatusLoader: () async {
         catalogReads++;
         return const [
@@ -363,23 +363,23 @@ void main() {
         };
       },
       liveLoader: (_) => live(),
-      scopeReader: currentAdminSequenceWarmScope,
+      scopeReader: currentProductionSequenceWarmScope,
     );
-    AdminSequenceWarmStore.debugOverride = admin;
+    ProductionSequenceWarmStore.debugOverride = admin;
     session(UserRole.admin, ['admin.access']);
     await tester
         .pumpWidget(const ProductionQueueWarmRuntime(child: SizedBox()));
     await tester.pumpAndSettle();
     expect(requests.map((request) => request.view), ['sequence']);
     expect(requests.single.apparatus, _selectedApparatus);
-    expect(admin.peekOrders(currentAdminSequenceWarmScope()), isNull);
+    expect(admin.peekOrders(currentProductionSequenceWarmScope()), isNull);
 
     sequence.complete(_runtimeSequencePage());
     await tester.pumpAndSettle();
     expect(requests.map((request) => request.view), ['sequence', 'orders']);
-    expect(admin.peek(currentAdminSequenceWarmScope())!.selectedApparatusId,
+    expect(admin.peek(currentProductionSequenceWarmScope())!.selectedApparatusId,
         _selectedApparatus);
-    expect(admin.peekOrders(currentAdminSequenceWarmScope()), isNull);
+    expect(admin.peekOrders(currentProductionSequenceWarmScope()), isNull);
     expect(requests.last.apparatus, isEmpty);
     expect(requests.last.target, isEmpty);
     expect(requests.last.search, isEmpty);
@@ -393,7 +393,7 @@ void main() {
         reason: 'Resume joins the pending Orders read');
     orders.complete(_runtimeOrdersPage());
     await tester.pumpAndSettle();
-    final prepared = admin.peekOrders(currentAdminSequenceWarmScope())!;
+    final prepared = admin.peekOrders(currentProductionSequenceWarmScope())!;
     expect(prepared.isOrdersList, isTrue);
     expect(prepared.orderRows['order-1']!.imageId, 'metadata-only');
     expect(prepared.snapshot, isNull);
@@ -425,7 +425,7 @@ void main() {
       (tester) async {
     final sequence = Completer<AdminProductionOrderPage?>();
     final requests = <String>[];
-    admin = AdminSequenceWarmStore(
+    admin = ProductionSequenceWarmStore(
       apparatusLoader: () async =>
           const [AdminApparatus(id: _selectedApparatus, name: 'Selected')],
       selectedApparatusLoader: (_) async => _selectedApparatus,
@@ -438,9 +438,9 @@ void main() {
         };
       },
       liveLoader: (_) => live(),
-      scopeReader: currentAdminSequenceWarmScope,
+      scopeReader: currentProductionSequenceWarmScope,
     );
-    AdminSequenceWarmStore.debugOverride = admin;
+    ProductionSequenceWarmStore.debugOverride = admin;
     session(UserRole.admin, ['admin.access']);
     await tester
         .pumpWidget(const ProductionQueueWarmRuntime(child: SizedBox()));
@@ -449,12 +449,12 @@ void main() {
     await tester.pump();
     sequence.complete(_runtimeSequencePage());
     await tester.pumpAndSettle();
-    expect(admin.peek(currentAdminSequenceWarmScope()), isNotNull);
+    expect(admin.peek(currentProductionSequenceWarmScope()), isNotNull);
     expect(requests, ['sequence']);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(requests, ['sequence', 'orders', 'closed', 'audit']);
-    expect(admin.peekOrders(currentAdminSequenceWarmScope()), isNotNull);
+    expect(admin.peekOrders(currentProductionSequenceWarmScope()), isNotNull);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -465,7 +465,7 @@ void main() {
     final newSequence = Completer<AdminProductionOrderPage?>();
     final ordersAccounts = <String>[];
     var sequenceReads = 0;
-    admin = AdminSequenceWarmStore(
+    admin = ProductionSequenceWarmStore(
       apparatusLoader: () async =>
           const [AdminApparatus(id: _selectedApparatus, name: 'Selected')],
       selectedApparatusLoader: (_) async => _selectedApparatus,
@@ -480,14 +480,14 @@ void main() {
         return _runtimeOtherPage(request);
       },
       liveLoader: (_) => live(),
-      scopeReader: currentAdminSequenceWarmScope,
+      scopeReader: currentProductionSequenceWarmScope,
     );
-    AdminSequenceWarmStore.debugOverride = admin;
+    ProductionSequenceWarmStore.debugOverride = admin;
     session(UserRole.admin, ['admin.access'], ref: 'old-admin');
     await tester
         .pumpWidget(const ProductionQueueWarmRuntime(child: SizedBox()));
     await tester.pumpAndSettle();
-    final oldScope = currentAdminSequenceWarmScope();
+    final oldScope = currentProductionSequenceWarmScope();
     session(UserRole.admin, ['admin.access'], ref: 'new-admin');
     await tester.pumpAndSettle();
     expect(sequenceReads, 2);
@@ -498,7 +498,7 @@ void main() {
     newSequence.complete(_runtimeSequencePage());
     await tester.pumpAndSettle();
     expect(ordersAccounts, ['new-admin']);
-    expect(admin.peekOrders(currentAdminSequenceWarmScope()), isNotNull);
+    expect(admin.peekOrders(currentProductionSequenceWarmScope()), isNotNull);
     await tester.pumpWidget(const SizedBox());
   });
 }

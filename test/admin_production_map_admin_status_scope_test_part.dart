@@ -10,8 +10,8 @@ void _registerAdminStatusScopeTests() {
     testWidgets('admin waiting stage uses server operation state: $scenario',
         (tester) async {
       await TestModeController.instance.setEnabled(true);
-      AdminSequenceApparatusStore.instance.clearCache();
-      addTearDown(AdminSequenceApparatusStore.instance.clearCache);
+      SequenceApparatusStore.instance.clearCache();
+      addTearDown(SequenceApparatusStore.instance.clearCache);
       const orderId = 'zakaz-0004';
       final repeated = scenario == 'repeat';
       final producer =
@@ -165,8 +165,8 @@ void _registerAdminStatusScopeTests() {
         'admin sequence scopes color: global=$globalState local=$localState',
         (tester) async {
       await TestModeController.instance.setEnabled(true);
-      AdminSequenceApparatusStore.instance.clearCache();
-      addTearDown(AdminSequenceApparatusStore.instance.clearCache);
+      SequenceApparatusStore.instance.clearCache();
+      addTearDown(SequenceApparatusStore.instance.clearCache);
       const orderId = 'zakaz-0021';
       final saved = await MobileApi.instance.adminSaveProductionMap(
         _twoStageProductionOrderMap(

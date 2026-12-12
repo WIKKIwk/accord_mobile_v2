@@ -40,7 +40,7 @@ class _SupplyTasksScreenState extends State<ProductionOrdersScreen>
 
   Future<void> _start() async {
     final saved =
-        await AdminSequenceApparatusStore.instance.loadSavedApparatusId();
+        await SequenceApparatusStore.instance.loadSavedApparatusId();
     if (!_current) return;
     _apparatusId = saved ?? '';
     await _refresh(fresh: false);
@@ -426,7 +426,7 @@ class _SupplyTasksScreenState extends State<ProductionOrdersScreen>
                   onLimitChanged: (limit) =>
                       unawaited(_changeWindow(limit: limit)),
                   onSelect: (item) {
-                    unawaited(AdminSequenceApparatusStore.instance
+                    unawaited(SequenceApparatusStore.instance
                         .saveApparatus(item));
                     unawaited(_changeWindow(apparatus: item.id));
                   },

@@ -3,11 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../shared/models/app_models.dart';
 
-class AdminSequenceApparatusStore {
-  AdminSequenceApparatusStore._();
+class SequenceApparatusStore {
+  SequenceApparatusStore._();
 
-  static final AdminSequenceApparatusStore instance =
-      AdminSequenceApparatusStore._();
+  static final SequenceApparatusStore instance =
+      SequenceApparatusStore._();
 
   String? _cachedApparatusId;
   String? _cachedApparatusName;

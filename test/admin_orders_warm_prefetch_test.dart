@@ -11,8 +11,8 @@ import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_warm_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/order_page_cache.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_warm_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -171,7 +171,7 @@ Future<AdminProductionOrderPage> _otherPage(
 
 class _WarmUiHarness {
   _WarmUiHarness({this.twoApparatus = false}) {
-    store = AdminSequenceWarmStore(
+    store = ProductionSequenceWarmStore(
       apparatusLoader: () async => catalog,
       selectedApparatusLoader: (_) async => _apparatus,
       pageLoader: (request) async {
@@ -197,11 +197,11 @@ class _WarmUiHarness {
         backgroundStreams.add(stream);
         return stream.stream;
       },
-      scopeReader: currentAdminSequenceWarmScope,
+      scopeReader: currentProductionSequenceWarmScope,
     );
   }
 
-  late final AdminSequenceWarmStore store;
+  late final ProductionSequenceWarmStore store;
   final bool twoApparatus;
   List<AdminApparatus> get catalog =>
       [_catalog, if (twoApparatus) _secondApparatus];
@@ -218,7 +218,7 @@ class _WarmUiHarness {
   int revision = 7;
   String ordersTitle = 'Background order item';
 
-  String get scope => currentAdminSequenceWarmScope();
+  String get scope => currentProductionSequenceWarmScope();
   int get warmOrdersReads => warmReads.where((r) => r.view == 'orders').length;
   int get foregroundOrdersReads =>
       foregroundReads.where((r) => r.view == 'orders').length;
@@ -380,7 +380,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await TestModeController.instance.setEnabled(false);
-    AdminOrderPageCache.debugOverride = AdminOrderPageCache();
+    ProductionOrderPageCache.debugOverride = ProductionOrderPageCache();
     ProductionSnapshotStore.debugOverride =
         ProductionSnapshotStore(backend: MemoryProductionSnapshotBackend());
     OrderImageCache.debugOverride =
@@ -388,8 +388,8 @@ void main() {
     _session('account-${++serial}');
   });
   tearDown(() async {
-    AdminOrderPageCache.instance.clear();
-    AdminOrderPageCache.debugOverride = null;
+    ProductionOrderPageCache.instance.clear();
+    ProductionOrderPageCache.debugOverride = null;
     ProductionSnapshotStore.debugOverride = null;
     await OrderImageCache.instance.clear();
     OrderImageCache.debugOverride = null;
@@ -1007,18 +1007,18 @@ void main() {
         currentSessionReadScope(),
         AppSession.instance.revision.value,
       ]);
-      final cache = AdminOrderPageCache.instance;
+      final cache = ProductionOrderPageCache.instance;
       cache.save(
         visit: cache.open(runtime),
         apparatus: [_catalog],
         selectedApparatusId: _apparatus,
         windows: [
-          AdminOrderPageCacheWindow(
+          ProductionOrderPageCacheWindow(
             const AdminProductionOrderPageRequest(
                 view: 'sequence', apparatus: _apparatus),
             [await _sequencePage(revision: 9, title: 'New cached sequence')],
           ),
-          AdminOrderPageCacheWindow(
+          ProductionOrderPageCacheWindow(
             const AdminProductionOrderPageRequest(view: 'orders'),
             [await _ordersPage(revision: 9, title: 'New cached order')],
           ),

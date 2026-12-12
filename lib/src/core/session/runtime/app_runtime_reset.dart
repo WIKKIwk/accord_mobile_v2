@@ -1,5 +1,5 @@
 import '../../../features/admin/state/admin_store.dart';
-import '../../../features/admin/state/admin_order_page_cache.dart';
+import '../../../features/production/state/order_page_cache.dart';
 import '../../../features/customer/state/customer_store.dart';
 import '../../../features/chat/state/chat_store.dart';
 import '../../../features/shared/data/profile_avatar_cache.dart';
@@ -20,8 +20,8 @@ import '../../api/mobile_api.dart';
 import '../../cache/production_snapshot_store.dart';
 import '../../production/worker_queue_warm_store.dart';
 import '../../inventory/inventory_view_store.dart';
-import '../../../features/admin/state/admin_sequence_warm_store.dart';
-import '../../../features/admin/state/calculate_order_store.dart';
+import '../../../features/production/state/sequence_warm_store.dart';
+import '../../../features/production/state/calculate_order_store.dart';
 
 class AppRuntimeReset {
   AppRuntimeReset._();
@@ -33,11 +33,11 @@ class AppRuntimeReset {
     bool preserveLegacyLoginCredentials = false,
   }) async {
     CalculateOrderTemplateStore.instance.reset();
-    AdminSequenceWarmStore.instance.configure(scope: null, foreground: false);
+    ProductionSequenceWarmStore.instance.configure(scope: null, foreground: false);
     WorkerQueueWarmStore.instance.reset();
     InventoryViewStore.instance.reset();
     QolipCatalogStore.instance.reset();
-    AdminOrderPageCache.instance.clear();
+    ProductionOrderPageCache.instance.clear();
     await ProductionSnapshotStore.instance.clear();
     CustomerStore.instance.clear();
     if (previousProfile != null) {

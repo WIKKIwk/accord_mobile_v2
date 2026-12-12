@@ -4,7 +4,7 @@ void _registerAdminWarmNavigationTests() {
   Future<
           (
             _AdminPageCacheNavigationHarness,
-            AdminSequenceWarmStore,
+            ProductionSequenceWarmStore,
             StreamController<AdminProductionMapLiveMessage>
           )>
       prepare(WidgetTester tester,
@@ -13,7 +13,7 @@ void _registerAdminWarmNavigationTests() {
     final harness = _AdminPageCacheNavigationHarness(fixture);
     await harness.host(tester);
     final events = StreamController<AdminProductionMapLiveMessage>.broadcast();
-    final store = AdminSequenceWarmStore(
+    final store = ProductionSequenceWarmStore(
       apparatusLoader: () async => [
         fixture.apparatus.firstWhere((a) => a.id == scanApparatus),
       ],
@@ -43,14 +43,14 @@ void _registerAdminWarmNavigationTests() {
         return harness.read(request);
       },
       liveLoader: (_) => events.stream,
-      scopeReader: currentAdminSequenceWarmScope,
+      scopeReader: currentProductionSequenceWarmScope,
     );
     addTearDown(() async {
       store.configure(scope: null, foreground: false);
       await events.close();
     });
     store.configure(
-      scope: currentAdminSequenceWarmScope(),
+      scope: currentProductionSequenceWarmScope(),
       foreground: true,
     );
     return (harness, store, events);
@@ -59,7 +59,7 @@ void _registerAdminWarmNavigationTests() {
   testWidgets('warm navigation: first frame has real rows without page GET',
       (tester) async {
     final (harness, store, _) = await prepare(tester);
-    await store.prepare(currentAdminSequenceWarmScope());
+    await store.prepare(currentProductionSequenceWarmScope());
     await tester.pumpAndSettle();
     final reads = harness.reads.length;
     expect(reads, 4);
@@ -111,12 +111,12 @@ void _registerAdminWarmNavigationTests() {
     testWidgets('warm navigation: $source first frame sends a versioned drag',
         (tester) async {
       late final _AdminPageCacheNavigationHarness harness;
-      AdminSequenceWarmStore? store;
+      ProductionSequenceWarmStore? store;
       if (source == 'warm') {
         final prepared = await prepare(tester);
         harness = prepared.$1;
         store = prepared.$2;
-        await store.prepare(currentAdminSequenceWarmScope());
+        await store.prepare(currentProductionSequenceWarmScope());
         await tester.pumpAndSettle();
       } else {
         harness = _AdminPageCacheNavigationHarness(
@@ -174,7 +174,7 @@ void _registerAdminWarmNavigationTests() {
   testWidgets('warm navigation: stale first-frame drag rebases before retry',
       (tester) async {
     final (harness, store, _) = await prepare(tester);
-    await store.prepare(currentAdminSequenceWarmScope());
+    await store.prepare(currentProductionSequenceWarmScope());
     await tester.pumpAndSettle();
     final reads = harness.reads.length;
     await http.runWithClient(() async {
@@ -232,12 +232,12 @@ void _registerAdminWarmNavigationTests() {
         'warm navigation: $source checkpoint validates cached window without GET',
         (tester) async {
       late final _AdminPageCacheNavigationHarness harness;
-      AdminSequenceWarmStore? store;
+      ProductionSequenceWarmStore? store;
       if (source == 'warm') {
         final prepared = await prepare(tester);
         harness = prepared.$1;
         store = prepared.$2;
-        await store.prepare(currentAdminSequenceWarmScope());
+        await store.prepare(currentProductionSequenceWarmScope());
         await tester.pumpAndSettle();
       } else {
         harness = _AdminPageCacheNavigationHarness(
@@ -292,7 +292,7 @@ void _registerAdminWarmNavigationTests() {
       'warm navigation: generic ready validates once after startup deadline',
       (tester) async {
     final (harness, store, _) = await prepare(tester);
-    await store.prepare(currentAdminSequenceWarmScope());
+    await store.prepare(currentProductionSequenceWarmScope());
     await tester.pumpAndSettle();
     final reads = harness.reads.length;
     await harness.open(tester, sequenceWarmStore: store);
@@ -347,7 +347,7 @@ void _registerAdminWarmNavigationTests() {
         'warm navigation: mismatched checkpoint $mismatch cannot certify cache',
         (tester) async {
       final (harness, store, _) = await prepare(tester);
-      await store.prepare(currentAdminSequenceWarmScope());
+      await store.prepare(currentProductionSequenceWarmScope());
       await tester.pumpAndSettle();
       await harness.open(tester, sequenceWarmStore: store);
       final recovery = Completer<AdminProductionOrderPage?>();
@@ -388,7 +388,7 @@ void _registerAdminWarmNavigationTests() {
       'warm navigation: old checkpoint cannot certify a dirty window',
       (tester) async {
     final (harness, store, _) = await prepare(tester);
-    await store.prepare(currentAdminSequenceWarmScope());
+    await store.prepare(currentProductionSequenceWarmScope());
     await tester.pumpAndSettle();
     final reads = harness.reads.length;
     await harness.open(tester, sequenceWarmStore: store);
@@ -434,7 +434,7 @@ void _registerAdminWarmNavigationTests() {
       'warm navigation: initial socket error validates rows once',
       (tester) async {
     final (harness, store, _) = await prepare(tester);
-    await store.prepare(currentAdminSequenceWarmScope());
+    await store.prepare(currentProductionSequenceWarmScope());
     await tester.pumpAndSettle();
     final reads = harness.reads.length;
     await harness.open(tester, sequenceWarmStore: store);
@@ -466,12 +466,12 @@ void _registerAdminWarmNavigationTests() {
   testWidgets('warm navigation: background delta is visible on first frame',
       (tester) async {
     final (harness, store, events) = await prepare(tester);
-    await store.prepare(currentAdminSequenceWarmScope());
+    await store.prepare(currentProductionSequenceWarmScope());
     harness.ids.setAll(0, harness.ids.reversed.toList());
     harness.revision++;
     events.add(AdminProductionMapPageWindowMessage.fromJson({
       'type': 'page_window_delta',
-      'window': AdminSequenceWarmStore.windowId,
+      'window': ProductionSequenceWarmStore.windowId,
       'epoch': 'scan-server',
       'rev': harness.revision,
       'base_version': 'v7',
@@ -487,7 +487,7 @@ void _registerAdminWarmNavigationTests() {
       ],
     }));
     await tester.pumpAndSettle();
-    expect(store.peek(currentAdminSequenceWarmScope())!.page.revision,
+    expect(store.peek(currentProductionSequenceWarmScope())!.page.revision,
         harness.revision);
     final reads = harness.reads.length;
     await harness.open(tester, sequenceWarmStore: store, settle: false);
@@ -523,7 +523,7 @@ void _registerAdminWarmNavigationTests() {
   testWidgets('warm navigation: new epoch resets old sequence authority',
       (tester) async {
     final (harness, store, events) = await prepare(tester);
-    await store.prepare(currentAdminSequenceWarmScope());
+    await store.prepare(currentProductionSequenceWarmScope());
     await harness.open(tester, sequenceWarmStore: store);
     await harness.ready(tester);
     harness.installCanonical(harness.ids.toList(),
@@ -538,13 +538,13 @@ void _registerAdminWarmNavigationTests() {
     harness.sequenceVersion = '3' * 64;
     events.add(AdminProductionMapPageWindowMessage.fromJson({
       'type': 'page_window_resync',
-      'window': AdminSequenceWarmStore.windowId,
+      'window': ProductionSequenceWarmStore.windowId,
       'epoch': harness.serverEpoch,
       'rev': 3,
       'version': 'v3',
     }));
     await tester.pumpAndSettle();
-    expect(store.peek(currentAdminSequenceWarmScope())!.page.epoch,
+    expect(store.peek(currentProductionSequenceWarmScope())!.page.epoch,
         harness.serverEpoch);
     final reads = harness.reads.length;
     await harness.open(tester, sequenceWarmStore: store, settle: false);

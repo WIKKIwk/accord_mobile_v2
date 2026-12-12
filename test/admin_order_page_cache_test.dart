@@ -1,9 +1,9 @@
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
+import 'package:accord_mobile_v2/src/features/production/state/order_page_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-AdminOrderPageCacheWindow _window(String view, {int pages = 1}) =>
-    AdminOrderPageCacheWindow(
+ProductionOrderPageCacheWindow _window(String view, {int pages = 1}) =>
+    ProductionOrderPageCacheWindow(
       AdminProductionOrderPageRequest(view: view),
       List.generate(
           pages,
@@ -18,8 +18,8 @@ AdminOrderPageCacheWindow _window(String view, {int pages = 1}) =>
               )),
     );
 
-void _save(AdminOrderPageCache cache, AdminOrderPageCacheVisit visit,
-    {Iterable<AdminOrderPageCacheWindow>? windows}) {
+void _save(ProductionOrderPageCache cache, ProductionOrderPageCacheVisit visit,
+    {Iterable<ProductionOrderPageCacheWindow>? windows}) {
   cache.save(
       visit: visit,
       apparatus: const [],
@@ -29,7 +29,7 @@ void _save(AdminOrderPageCache cache, AdminOrderPageCacheVisit visit,
 
 void main() {
   test('admin page cache preserves server pages within one session', () {
-    final cache = AdminOrderPageCache();
+    final cache = ProductionOrderPageCache();
     final window = _window('sequence', pages: 2);
     _save(cache, cache.open('account'), windows: [window]);
     final restored = cache.open('account').snapshot!;
@@ -43,7 +43,7 @@ void main() {
 
   test('admin page cache expires without extending age on repeated reads', () {
     var now = DateTime.utc(2026, 10, 21);
-    final cache = AdminOrderPageCache(now: () => now);
+    final cache = ProductionOrderPageCache(now: () => now);
     _save(cache, cache.open('account'));
     now = now.add(const Duration(minutes: 4));
     expect(cache.open('account').snapshot, isNotNull);
@@ -53,7 +53,7 @@ void main() {
 
   test('admin page cache rejects clock rollback', () {
     var now = DateTime.utc(2026, 10, 21);
-    final cache = AdminOrderPageCache(now: () => now);
+    final cache = ProductionOrderPageCache(now: () => now);
     _save(cache, cache.open('account'));
     now = now.subtract(const Duration(seconds: 1));
     expect(cache.open('account').snapshot, isNull);
@@ -62,7 +62,7 @@ void main() {
   test('admin page cache unconfirmed revisits cannot renew an old baseline',
       () {
     var now = DateTime.utc(2026, 10, 21);
-    final cache = AdminOrderPageCache(now: () => now);
+    final cache = ProductionOrderPageCache(now: () => now);
     _save(cache, cache.open('account'));
     now = now.add(const Duration(minutes: 4));
     final visit = cache.open('account');
@@ -79,7 +79,7 @@ void main() {
   test(
       'admin page cache clears on scope change and cannot resurrect an old visit',
       () {
-    final cache = AdminOrderPageCache();
+    final cache = ProductionOrderPageCache();
     final old = cache.open('account-a');
     _save(cache, old);
     final next = cache.open('account-b');
@@ -92,7 +92,7 @@ void main() {
   test(
       'admin page cache clear invalidates pending writes from the same account',
       () {
-    final cache = AdminOrderPageCache();
+    final cache = ProductionOrderPageCache();
     final old = cache.open('account');
     _save(cache, old);
     cache.clear();
@@ -101,7 +101,7 @@ void main() {
   });
 
   test('admin page cache newer visits own the next saved baseline', () {
-    final cache = AdminOrderPageCache();
+    final cache = ProductionOrderPageCache();
     final old = cache.open('account');
     final current = cache.open('account');
     _save(cache, current, windows: [_window('current')]);
@@ -111,7 +111,7 @@ void main() {
   });
 
   test('admin page cache old errors cannot invalidate a newer visit', () {
-    final cache = AdminOrderPageCache();
+    final cache = ProductionOrderPageCache();
     final old = cache.open('account');
     final current = cache.open('account');
     _save(cache, current);
@@ -123,7 +123,7 @@ void main() {
   });
 
   test('admin page cache bounds total pages and each window prefix', () {
-    final cache = AdminOrderPageCache(maxPages: 4, maxPagesPerWindow: 3);
+    final cache = ProductionOrderPageCache(maxPages: 4, maxPagesPerWindow: 3);
     _save(cache, cache.open('account'), windows: [
       _window('sequence', pages: 8),
       _window('orders', pages: 4),
@@ -135,15 +135,15 @@ void main() {
   });
 
   test('admin page cache bounds the number of windows', () {
-    final cache = AdminOrderPageCache(maxWindows: 2);
+    final cache = ProductionOrderPageCache(maxWindows: 2);
     _save(cache, cache.open('account'),
         windows: List.generate(10, (i) => _window('$i')));
     expect(cache.open('account').snapshot!.windows, hasLength(2));
   });
 
   test('admin page cache rejects mixed or noncontiguous server baselines', () {
-    final cache = AdminOrderPageCache();
-    final invalid = AdminOrderPageCacheWindow(
+    final cache = ProductionOrderPageCache();
+    final invalid = ProductionOrderPageCacheWindow(
       const AdminProductionOrderPageRequest(view: 'sequence'),
       [
         _window('sequence').pages.first,

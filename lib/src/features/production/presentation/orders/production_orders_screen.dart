@@ -87,7 +87,7 @@ import '../../../waste/presentation/waste_operator_screen.dart';
 import '../../../qolip/presentation/widgets/qolip_navigation_drawer.dart';
 import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../logic/apparatus_queue_state.dart';
-import '../../../admin/logic/factory_map_status.dart';
+import '../../logic/factory_map_status.dart';
 import '../../logic/production_map_wip_facts.dart';
 import '../../logic/canonical_apparatus_display.dart';
 import '../../logic/production_map_edit_policy.dart';
@@ -104,12 +104,12 @@ import '../../logic/production_map_chain.dart';
 import '../../logic/production_orders_workspace.dart';
 import '../../logic/production_map_pechat_rules.dart';
 import '../../models/production_map_models.dart';
-import '../../../admin/state/calculate_order_store.dart';
+import '../../state/calculate_order_store.dart';
 import '../../../shared/presentation/widgets/worker_wip_details.dart';
 import '../../../shared/presentation/widgets/worker_wip_details_sheet.dart';
-import '../../../admin/state/admin_sequence_apparatus_store.dart';
-import '../../../admin/state/admin_order_page_cache.dart';
-import '../../../admin/state/admin_sequence_warm_store.dart';
+import '../../state/sequence_apparatus_store.dart';
+import '../../state/order_page_cache.dart';
+import '../../state/sequence_warm_store.dart';
 import '../../../../core/cache/production_snapshot_store.dart';
 import '../../../../core/widgets/display/production_combo_summary.dart';
 import '../../../../core/cache/production_snapshot_models.dart';
@@ -290,7 +290,7 @@ class ProductionOrdersScreen extends StatefulWidget {
     required String apparatus,
     required String orderId,
   })? orderDetailLoader;
-  final AdminSequenceWarmStore? sequenceWarmStore;
+  final ProductionSequenceWarmStore? sequenceWarmStore;
   final SupplyTaskWindowLoader? supplyTaskWindowLoader;
   final SupplyTaskEventsLoader? supplyTaskEventsLoader;
   final Future<ProductionMapSaved> Function(String)? supplyOrderDetailLoader;

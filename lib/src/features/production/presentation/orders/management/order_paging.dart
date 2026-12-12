@@ -111,7 +111,7 @@ extension _AdminOrdersPaging on _ProductionOrdersScreenState {
         // the active module never waits for that background chain.
         return;
       }
-      await AdminSequenceApparatusStore.instance.loadSavedApparatusId();
+      await SequenceApparatusStore.instance.loadSavedApparatusId();
       final apparatus = await _readOrdersApparatus();
       if (!mounted) return;
       _updateScreenState(() {
@@ -399,7 +399,7 @@ extension _AdminOrdersPaging on _ProductionOrdersScreenState {
             readScope != currentSessionReadScope()) return;
         if (error is MobileApiException &&
             (error.statusCode == 401 || error.statusCode == 403)) {
-          AdminOrderPageCache.instance.invalidate(_adminCacheVisit);
+          ProductionOrderPageCache.instance.invalidate(_adminCacheVisit);
         }
         final changedWhileReading = window.invalidation != invalidation;
         final retryable = error is TimeoutException ||

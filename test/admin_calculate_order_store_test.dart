@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:accord_mobile_v2/src/features/admin/state/calculate_order_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/calculate_order_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1007,7 +1007,7 @@ extension _AdminProductionMapOrdersLiveState
       return;
     }
     if (_adminPaging) {
-      AdminOrderPageCache.instance.invalidate(_adminCacheVisit);
+      ProductionOrderPageCache.instance.invalidate(_adminCacheVisit);
     }
     if (_queueSnapshotContractError && !_loading &&
         _queueSnapshotErrorMessage == message &&
@@ -1678,7 +1678,7 @@ extension _AdminProductionMapOrdersLiveState
   }
 
   Future<void> _restoreSavedSequenceApparatusPreference() async {
-    await AdminSequenceApparatusStore.instance.loadSavedApparatusId();
+    await SequenceApparatusStore.instance.loadSavedApparatusId();
     if (!mounted || widget.workerMode || _userChangedSequenceApparatus) {
       return;
     }
@@ -1701,13 +1701,13 @@ extension _AdminProductionMapOrdersLiveState
     final current = _selectedApparatus;
     final currentInList = current == null
         ? null
-        : AdminSequenceApparatusStore.instance.resolveApparatus(
+        : SequenceApparatusStore.instance.resolveApparatus(
             apparatus,
             id: current.id,
             name: current.name,
           );
 
-    final remembered = AdminSequenceApparatusStore.instance.resolveApparatus(
+    final remembered = SequenceApparatusStore.instance.resolveApparatus(
       apparatus,
     );
 

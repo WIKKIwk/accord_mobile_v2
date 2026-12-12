@@ -1,8 +1,8 @@
 part of '../production_orders_screen.dart';
 
 extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
-  AdminSequenceWarmStore get _sequenceWarmStore =>
-      widget.sequenceWarmStore ?? AdminSequenceWarmStore.instance;
+  ProductionSequenceWarmStore get _sequenceWarmStore =>
+      widget.sequenceWarmStore ?? ProductionSequenceWarmStore.instance;
 
   void _claimAdminWarmSequence() {
     if (!_adminPaging ||
@@ -12,7 +12,7 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
                 widget.orderPageLoader != null ||
                 widget.apparatusLoader != null ||
                 widget.liveEventsLoader != null))) return;
-    final scope = currentAdminSequenceWarmScope();
+    final scope = currentProductionSequenceWarmScope();
     _adminWarmReadScope = currentSessionReadScope();
     _adminWarmScope = scope;
     _sequenceWarmStore.configure(
@@ -30,7 +30,7 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
   void _adoptPreparedAdminPages() {
     if (!mounted || !_adminPaging || !_adminForeground) return;
     final scope = _adminWarmScope;
-    if (scope == null || scope != currentAdminSequenceWarmScope()) return;
+    if (scope == null || scope != currentProductionSequenceWarmScope()) return;
     final catalog = _sequenceWarmStore.peekApparatus(scope);
     if (_apparatus.isEmpty && catalog != null && catalog.isNotEmpty) {
       _updateScreenState(() {
@@ -58,7 +58,7 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
 
   void _configureAdminWarmMovePages() {
     final scope = _adminWarmScope;
-    if (scope == null || scope != currentAdminSequenceWarmScope()) return;
+    if (scope == null || scope != currentProductionSequenceWarmScope()) return;
     _sequenceWarmStore.configureMoveRequests(scope, [
       for (final window in _adminModuleWindows(_OpenedOrderModule.move))
         window.request,
@@ -80,7 +80,7 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
       return;
     }
     if (!_adminForeground) return;
-    final scope = currentAdminSequenceWarmScope();
+    final scope = currentProductionSequenceWarmScope();
     if (scope == _adminWarmScope) return;
     final previous = _adminWarmLease;
     _adminWarmScope = scope;
@@ -104,8 +104,8 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
     });
   }
 
-  bool _adoptAdminWarmSequence(AdminSequenceWarmSnapshot ready) {
-    if (_adminWarmScope != currentAdminSequenceWarmScope() ||
+  bool _adoptAdminWarmSequence(ProductionSequenceWarmSnapshot ready) {
+    if (_adminWarmScope != currentProductionSequenceWarmScope() ||
         _adminPageSearch.isNotEmpty ||
         (_userChangedSequenceApparatus &&
             _selectedApparatus?.id != ready.selectedApparatusId) ||
@@ -169,7 +169,7 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
     final ready = await lease.ready;
     if (!mounted ||
         ready == null ||
-        _adminWarmScope != currentAdminSequenceWarmScope()) return;
+        _adminWarmScope != currentProductionSequenceWarmScope()) return;
     _updateScreenState(() => _adoptAdminWarmSequence(ready));
     _adoptPreparedAdminPages();
   }
@@ -177,7 +177,7 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
   String? _adminPageWarmScope(_AdminOrderWindow window) {
     final scope = _adminWarmScope;
     if (scope == null ||
-        scope != currentAdminSequenceWarmScope() ||
+        scope != currentProductionSequenceWarmScope() ||
         window.account != _adminPageAccount ||
         !const {'orders', 'move', 'closed', 'audit'}
             .contains(window.request.view) ||
