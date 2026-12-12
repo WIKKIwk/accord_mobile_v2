@@ -4,7 +4,7 @@ import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_home_screen.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_user_create_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_dock.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -138,9 +138,9 @@ void main() {
 
   testWidgets('brigader home reuses the existing admin page and dock',
       (tester) async {
-    await tester.pumpWidget(_app(const AdminHomeScreen()));
+    await tester.pumpWidget(_app(const ManagementHomeScreen()));
     await tester.pumpAndSettle();
-    expect(find.byType(AdminHomeScreen), findsOneWidget);
+    expect(find.byType(ManagementHomeScreen), findsOneWidget);
     expect(find.byType(AdminDock), findsOneWidget);
     expect(find.text('Brigader'), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -2,7 +2,7 @@ import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_home_screen.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_create_hub_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_dock.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -139,7 +139,7 @@ void main() {
       onGenerateRoute: AppRouter.onGenerateRoute,
     ));
     await tester.pumpAndSettle();
-    expect(find.byType(AdminHomeScreen), findsOneWidget);
+    expect(find.byType(ManagementHomeScreen), findsOneWidget);
     expect(find.text('Sotuv manageri'), findsOneWidget);
     expect(find.byType(AdminDock), findsOneWidget);
     for (final title in [
@@ -186,7 +186,7 @@ void main() {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const AdminHomeScreen(),
+      home: const ManagementHomeScreen(),
       onGenerateRoute: (settings) {
         openedRoutes.add(settings.name!);
         return MaterialPageRoute<void>(

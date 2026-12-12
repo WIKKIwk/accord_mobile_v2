@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/app_router.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/notifications/hub/refresh_hub.dart';
+import '../../../core/session/session.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
+import '../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../../core/widgets/shell/app_retry_state.dart';
+import '../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
+import '../../admin/presentation/widgets/admin_dock.dart';
+import '../../admin/presentation/widgets/admin_shell.dart';
+import '../../admin/state/admin_store.dart';
+import '../../shared/models/app_models.dart';
+import '../logic/management_home_access.dart';
+import 'widgets/home_menu.dart';
+
+class ManagementHomeScreen extends StatefulWidget {
+  const ManagementHomeScreen({super.key});
+
+  @override
+  State<ManagementHomeScreen> createState() => _ManagementHomeScreenState();
+}
+
+class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
+  int _refreshVersion = 0;
+  bool _openingRoute = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _access.canLoadSummary) {
+        AdminStore.instance.bootstrapSummary();
+      }
+    });
+    RefreshHub.instance.addListener(_handlePushRefresh);
+  }
+
+  @override
+  void dispose() {
+    RefreshHub.instance.removeListener(_handlePushRefresh);
+    super.dispose();
+  }
+
+  void _handlePushRefresh() {
+    if (!mounted || RefreshHub.instance.topic != 'admin') {
+      return;
+    }
+    if (_refreshVersion == RefreshHub.instance.version) {
+      return;
+    }
+    _refreshVersion = RefreshHub.instance.version;
+    _reload();
+  }
+
+  Future<void> _reload() async {
+    if (_access.canLoadSummary) {
+      await AdminStore.instance.refreshSummary();
+    }
+  }
+
+  ManagementHomeAccess get _access => ManagementHomeAccess(
+        role: AppSession.instance.profile?.role,
+        hasCapability: AppSession.instance.can,
+        canOpenRoute: AppRouter.canOpenRoute,
+      );
+
+  Future<void> _openAndReload(String routeName) async {
+    if (_openingRoute) {
+      return;
+    }
+    _openingRoute = true;
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) {
+        return;
+      }
+      await Navigator.of(context).pushNamed(routeName);
+      if (!mounted) {
+        return;
+      }
+      await _reload();
+    } finally {
+      _openingRoute = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
+    return AdminShell(
+      title: AppSession.instance.profile?.role == UserRole.brigader
+          ? userRoleLabel(UserRole.brigader)
+          : AppSession.instance.profile?.role == UserRole.salesManager
+              ? userRoleLabel(UserRole.salesManager)
+              : context.l10n.adminRoleName,
+      selectedRouteName: AppSession.instance.homeRoute,
+      activeTab: AdminDockTab.home,
+      bottomDockFadeStrength: null,
+      child: ColoredBox(
+        color: AppTheme.shellStart(context),
+        child: AnimatedBuilder(
+          animation: AdminStore.instance,
+          builder: (context, _) {
+            final store = AdminStore.instance;
+            final access = _access;
+            final canLoadSummary = access.canLoadSummary;
+            if (canLoadSummary &&
+                store.loadingSummary &&
+                !store.loadedSummary) {
+              return const Center(child: AppLoadingIndicator());
+            }
+            if (canLoadSummary &&
+                store.summaryError != null &&
+                !store.loadedSummary) {
+              return AppRetryState(onRetry: _reload);
+            }
+
+            return AppRefreshIndicator(
+              onRefresh: _reload,
+              allowRefreshOnShortContent: true,
+              child: ListView(
+                physics: const TopRefreshScrollPhysics(),
+                padding: EdgeInsets.only(bottom: bottomPadding),
+                children: [
+                  const SizedBox(height: kHomeMenuInset),
+                  if (canLoadSummary)
+                    HomeShortcutList(
+                      access: access,
+                      onOpenRoute: _openAndReload,
+                    )
+                  else
+                    HomeActionList(
+                      access: access,
+                      onOpenRoute: _openAndReload,
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_home_screen.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/calculate_order_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_viewer.dart';
@@ -147,7 +147,7 @@ void main() {
     );
     await _pumpScreen(
       tester,
-      home: const AdminHomeScreen(),
+      home: const ManagementHomeScreen(),
       onGenerateRoute: AppRouter.onGenerateRoute,
     );
 
@@ -184,7 +184,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(AdminCalculateOrdersScreen), findsNothing);
-    expect(find.byType(AdminHomeScreen), findsOneWidget);
+    expect(find.byType(ManagementHomeScreen), findsOneWidget);
   });
 
   testWidgets('sales manager saved orders hide delete', (tester) async {

@@ -254,7 +254,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.adminHome:
     case AppRoutes.salesHome:
     case AppRoutes.brigaderHome:
-      return AppRouter._buildRoute(settings, const AdminHomeScreen());
+      return AppRouter._buildRoute(settings, const ManagementHomeScreen());
     case AppRoutes.adminActivity:
       return AppRouter._buildRoute(settings, const AdminActivityScreen());
     case AppRoutes.adminCalculate:

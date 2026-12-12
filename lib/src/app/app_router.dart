@@ -37,7 +37,7 @@ import '../features/admin/presentation/admin_calculate_orders_screen.dart';
 import '../features/admin/presentation/admin_create_hub_screen.dart';
 import '../features/admin/presentation/admin_factory_map_screen.dart';
 import '../features/admin/presentation/admin_factory_locations_screen.dart';
-import '../features/admin/presentation/admin_home_screen.dart';
+import '../features/management/presentation/management_home_screen.dart';
 import '../features/admin/presentation/admin_inactive_suppliers_screen.dart';
 import '../features/admin/presentation/admin_item_create_screen.dart';
 import '../features/admin/presentation/admin_item_detail_screen.dart';
