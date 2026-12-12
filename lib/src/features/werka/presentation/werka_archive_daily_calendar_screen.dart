@@ -2,12 +2,14 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/filters/date_filter_header.dart';
 import '../../../core/widgets/display/animated_calendar_reveal.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../shared/models/app_models.dart';
 import 'werka_archive_list_screen.dart';
+import 'widgets/archive_date_picker.dart';
 import 'widgets/werka_dock.dart';
 import 'package:flutter/material.dart';
 
@@ -223,50 +225,13 @@ class _WerkaArchiveDailyCalendarScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.archiveDateTitle,
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    _selectedDateLabel(context),
-                                    style: AppTheme.archiveSelectionValueStyle(
-                                      context,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            FilledButton.tonalIcon(
-                              onPressed: () {
-                                setState(() {
-                                  _calendarOpen = !_calendarOpen;
-                                });
-                              },
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(0, 48),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                              ),
-                              icon: Icon(
-                                _calendarOpen
-                                    ? Icons.keyboard_arrow_up_rounded
-                                    : Icons.calendar_month_outlined,
-                              ),
-                              label: Text(l10n.archiveSelectDateAction),
-                            ),
-                          ],
+                        DateFilterHeader(
+                          title: l10n.archiveDateTitle,
+                          value: _selectedDateLabel(context),
+                          valueStyle: AppTheme.archiveSelectionValueStyle(context),
+                          actionLabel: l10n.archiveSelectDateAction,
+                          calendarOpen: _calendarOpen,
+                          onToggle: () => setState(() => _calendarOpen = !_calendarOpen),
                         ),
                         const SizedBox(height: 10),
                         Padding(
@@ -292,15 +257,8 @@ class _WerkaArchiveDailyCalendarScreenState
                                   onSurfaceVariant: scheme.onSurfaceVariant,
                                 ),
                               ),
-                              child: CalendarDatePicker(
+                              child: ArchiveDatePicker(
                                 initialDate: _selectedDate ?? _displayMonth,
-                                firstDate: DateTime(DateTime.now().year - 5),
-                                lastDate: DateTime(
-                                  DateTime.now().year + 1,
-                                  12,
-                                  31,
-                                ),
-                                currentDate: DateTime.now(),
                                 onDisplayedMonthChanged: (value) {
                                   final nextMonth = DateTime(
                                     value.year,

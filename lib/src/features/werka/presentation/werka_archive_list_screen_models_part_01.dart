@@ -54,41 +54,13 @@ class _DailyFilterCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(value, style: theme.textTheme.titleLarge),
-                    ],
-                  ),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: onToggle,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 40),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                  ),
-                  icon: Icon(
-                    calendarOpen
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.calendar_month_outlined,
-                  ),
-                  label: Text(actionLabel),
-                ),
-              ],
+            DateFilterHeader(
+              title: title,
+              value: value,
+              actionLabel: actionLabel,
+              calendarOpen: calendarOpen,
+              onToggle: onToggle,
+              compact: true,
             ),
             AnimatedCalendarReveal(
               open: calendarOpen,
@@ -122,10 +94,8 @@ class _DailyCalendarCard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: CalendarDatePicker(
+        child: ArchiveDatePicker(
           initialDate: initialDate,
-          firstDate: DateTime(DateTime.now().year - 5),
-          lastDate: DateTime(DateTime.now().year + 1, 12, 31),
           onDateChanged: onChanged,
         ),
       ),

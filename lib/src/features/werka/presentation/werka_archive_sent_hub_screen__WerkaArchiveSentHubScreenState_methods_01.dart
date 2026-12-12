@@ -359,11 +359,8 @@ extension __WerkaArchiveSentHubScreenStateAstPart01
       child: Align(
         alignment: Alignment.topCenter,
         heightFactor: _dailyCalendarHeightFactor(context),
-        child: CalendarDatePicker(
+        child: ArchiveDatePicker(
           initialDate: _selectedDate,
-          firstDate: DateTime(DateTime.now().year - 5),
-          lastDate: DateTime(DateTime.now().year + 1, 12, 31),
-          currentDate: DateTime.now(),
           onDisplayedMonthChanged: (value) async {
             final nextMonth = DateTime(value.year, value.month, 1);
             if (nextMonth == _displayMonth) return;
