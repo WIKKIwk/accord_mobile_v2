@@ -102,7 +102,7 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
       title: context.l10n.adminActivityTitle,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       actions: [
         Padding(

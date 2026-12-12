@@ -50,7 +50,7 @@ class _WasteWarehousesScreenState extends State<WasteWarehousesScreen> {
             title: 'Chiqindi omborlari',
             subtitle: '',
             nativeTopBar: true,
-            nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+            nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
             drawer: const WasteDrawer(activeTab: WasteDockTab.warehouses),
             bottom: const WasteDock(activeTab: WasteDockTab.warehouses),
             appBarBottomLoading: waiting,

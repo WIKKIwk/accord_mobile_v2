@@ -326,7 +326,7 @@ class _PreparationMaterialsScreenState
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
       titleWidget: AppSearchField(

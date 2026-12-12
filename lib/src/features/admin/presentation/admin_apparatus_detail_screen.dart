@@ -139,7 +139,7 @@ class _AdminApparatusDetailScreenState
       title: _apparatus.name,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       bottom: const AdminDock(activeTab: AdminDockTab.home),
       child: ColoredBox(

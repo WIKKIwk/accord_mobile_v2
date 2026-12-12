@@ -274,7 +274,7 @@ class _WerkaNotificationsScreenState extends State<WerkaNotificationsScreen>
           title: context.l10n.notificationsTitle,
           subtitle: '',
           nativeTopBar: true,
-          nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+          nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
           contentPadding: EdgeInsets.zero,
           appBarBottomLoading: appBarBottomLoading,
           actions: [

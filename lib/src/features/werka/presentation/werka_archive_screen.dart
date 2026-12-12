@@ -21,7 +21,7 @@ class WerkaArchiveScreen extends StatelessWidget {
       title: context.l10n.archiveTitle,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: const WerkaDock(activeTab: WerkaDockTab.archive),
       contentPadding: EdgeInsets.zero,
       child: ListView(

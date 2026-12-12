@@ -148,7 +148,7 @@ class _AdminItemGroupCreateScreenState extends State<AdminItemGroupCreateScreen>
       title: l10n.adminText('item_group.title'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: AdminDock(
         activeTab: AdminDockTab.settings,
         primaryFabActions: [

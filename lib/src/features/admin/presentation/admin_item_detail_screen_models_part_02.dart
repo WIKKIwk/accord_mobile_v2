@@ -325,7 +325,7 @@ class _AdminItemDetailScreenState extends State<AdminItemDetailScreen> {
         title: context.l10n.adminText('detail.item_title'),
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         showProfileAction: false,
         contentPadding: EdgeInsets.zero,
         bottom: const AdminDock(

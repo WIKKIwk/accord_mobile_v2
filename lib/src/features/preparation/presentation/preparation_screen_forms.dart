@@ -348,7 +348,7 @@ class _PreparationWarehouseScreenState
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
       titleWidget: AppSearchField(
@@ -724,7 +724,7 @@ class _PreparationMaterialDetailScreenState
       title: material?.name ?? 'Homashyo',
       subtitle: widget.warehouse,
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       bottom: const PreparationDock(),
       child: AppRefreshIndicator(

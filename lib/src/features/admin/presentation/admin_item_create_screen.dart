@@ -87,7 +87,7 @@ class _AdminItemCreateScreenState extends State<AdminItemCreateScreen> {
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       profileActionListenable: _itemsSearchFocusNode,
       showProfileActionResolver: () => !_itemsSearchFocusNode.hasFocus,
       titleWidget: AppSearchField(

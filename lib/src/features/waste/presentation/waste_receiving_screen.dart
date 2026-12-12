@@ -467,7 +467,7 @@ class _WasteReceivingScreenState extends State<WasteReceivingScreen> {
       title: 'Chiqindi qabul qilish',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: const WasteDrawer(activeTab: WasteDockTab.receive),
       bottom: const WasteDock(activeTab: WasteDockTab.receive),
       appBarBottomLoading: _busy,

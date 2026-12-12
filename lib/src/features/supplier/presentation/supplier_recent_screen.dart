@@ -107,7 +107,7 @@ class _SupplierRecentScreenState extends State<SupplierRecentScreen>
       title: context.l10n.recentTitle,
       subtitle: context.l10n.recentSubtitle,
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: SupplierNavigationDrawer(
         selectedIndex: 2,
         onNavigate: _openDrawerRoute,

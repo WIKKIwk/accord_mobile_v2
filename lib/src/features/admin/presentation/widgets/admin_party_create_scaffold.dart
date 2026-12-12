@@ -65,7 +65,7 @@ class _AdminPartyCreateScaffoldState extends State<AdminPartyCreateScaffold> {
       title: widget.title,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: AdminDock(activeTab: widget.activeTab),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),

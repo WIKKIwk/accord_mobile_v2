@@ -289,7 +289,7 @@ class _CustomerNotificationsScreenState
       title: context.l10n.notificationsTitle,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: CustomerNavigationDrawer(
         selectedIndex: 1,
         onNavigate: _openDrawerRoute,

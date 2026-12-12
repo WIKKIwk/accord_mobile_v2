@@ -46,7 +46,7 @@ class AdminRawMaterialAssignmentScreen extends StatelessWidget {
       subtitle: '',
       nativeTopBar: true,
       nativeTitleTextStyle: isMaterialTaminotchi
-          ? AppTheme.werkaNativeAppBarTitleStyle(context)
+          ? AppTheme.nativeAppBarTitleStyle(context)
           : null,
       preferNativeTitle: isMaterialTaminotchi,
       bottom: isMaterialTaminotchi

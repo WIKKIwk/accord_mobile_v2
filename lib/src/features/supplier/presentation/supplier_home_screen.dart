@@ -79,7 +79,7 @@ class _SupplierHomeScreenState extends State<SupplierHomeScreen>
       title: context.l10n.supplierRoleName,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: SupplierNavigationDrawer(
         selectedIndex: 0,
         onNavigate: _openDrawerRoute,

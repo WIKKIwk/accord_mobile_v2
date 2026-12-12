@@ -107,7 +107,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
         title: context.l10n.adminSettingsTitle,
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 0, 14, 0),
         bottom: const AdminDock(activeTab: AdminDockTab.settings),
         child: FutureBuilder<AdminSettings>(

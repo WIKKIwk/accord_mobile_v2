@@ -69,7 +69,7 @@ class _AdminInactiveSuppliersScreenState
       title: context.l10n.adminText('users.inactive_title'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: const AdminDock(activeTab: AdminDockTab.user),
       child: FutureBuilder<List<AdminSupplier>>(
         future: _future,

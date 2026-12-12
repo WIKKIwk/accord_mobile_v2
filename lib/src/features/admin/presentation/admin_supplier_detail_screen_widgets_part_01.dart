@@ -190,7 +190,7 @@ class _AdminSupplierDetailScreenState extends State<AdminSupplierDetailScreen> {
         title: context.l10n.adminText('profile.title'),
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: EdgeInsets.zero,
         bottom: const AdminDock(activeTab: AdminDockTab.user),
         child: SafeArea(

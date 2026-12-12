@@ -84,7 +84,7 @@ class _AdminWarehousesScreenState extends State<AdminWarehousesScreen>
           : context.l10n.adminText('label.warehouse'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       automaticallyImplyNativeLeading: false,
       profileActionListenable: _materialItemsSearchFocusNode,
       showProfileActionResolver: () => !_materialItemsSearchFocusNode.hasFocus,

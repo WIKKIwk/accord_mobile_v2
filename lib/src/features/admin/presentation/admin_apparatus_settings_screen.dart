@@ -117,7 +117,7 @@ class _AdminApparatusSettingsScreenState
                     setState(() => _selectedModule = AdminApparatusModule.hub),
               ),
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         bottom: AdminDock(
           activeTab: AdminDockTab.home,
           primaryFabActions: switch (_selectedModule) {

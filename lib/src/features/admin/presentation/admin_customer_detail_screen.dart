@@ -136,7 +136,7 @@ class _AdminCustomerDetailScreenState extends State<AdminCustomerDetailScreen> {
         title: screenTitle,
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: EdgeInsets.zero,
         bottom: const AdminDock(activeTab: AdminDockTab.user),
         child: ListView(

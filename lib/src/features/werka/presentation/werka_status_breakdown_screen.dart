@@ -78,7 +78,7 @@ class _WerkaStatusBreakdownScreenState
       title: _title,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: const WerkaDock(activeTab: null),
       contentPadding: EdgeInsets.zero,
       child: AnimatedBuilder(

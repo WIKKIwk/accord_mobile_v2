@@ -177,7 +177,7 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
         title: l10n.adminText('profile.title'),
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: EdgeInsets.zero,
         bottom: widget.preparation
             ? const PreparationDock(

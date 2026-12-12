@@ -271,7 +271,7 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () =>
           _selectedDebtIds.isEmpty && !_searchFocusNode.hasFocus,

@@ -257,7 +257,7 @@ class _WerkaStockEntryLookupScreenState
       title: 'QR natija',
       subtitle: widget.args.scannedBarcode,
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       backgroundColor: scheme.surface,
       child: FutureBuilder<StockEntryBarcodeLookup>(

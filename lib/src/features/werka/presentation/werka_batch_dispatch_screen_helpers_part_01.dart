@@ -234,7 +234,7 @@ class _WerkaBatchDispatchReviewScreenState
         title: l10n.batchReviewTitle,
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         leading: NativeBackButtonSlot(
           onPressed: () => Navigator.of(context).pop(_lines),
         ),

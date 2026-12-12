@@ -44,9 +44,12 @@ class AppTheme {
   static const double headerActionIconSize =
       _app_theme_AppTheme_resplit_class_AppTheme_headerActionIconSize_resplit2Value;
 
-  /// Werka [AppShell] `nativeTopBar` sarlavhasi (masalan «Omborchi», «Jarayonda»).
-  static TextStyle? werkaNativeAppBarTitleStyle(BuildContext context) =>
-      _AppTheme_werkaNativeAppBarTitleStyle_resplit2AstPart(context);
+  /// Shared title style for screens using the native top bar.
+  static TextStyle? nativeAppBarTitleStyle(BuildContext context) =>
+      Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+          );
 
   static ThemeData dark([AppThemeVariant variant = AppThemeVariant.classic]) =>
       _AppTheme_dark_resplit2AstPart(variant);

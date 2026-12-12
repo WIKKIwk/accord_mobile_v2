@@ -318,7 +318,7 @@ class _PreparationCuttingEditScreenState
               ? 'Kadrlarni tahrirlash'
               : 'Bichimni tahrirlash',
           nativeTopBar: true,
-          nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+          nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
           contentPadding: EdgeInsets.zero,
           child: ListenableBuilder(
             listenable: AppSession.instance.revision,

@@ -435,7 +435,7 @@ class _PreparationCuttingWorkScreenState
         automaticallyImplyNativeLeading: widget.daily,
         preferDrawerLeading: widget.daily,
         nativeTitleTextStyle:
-            widget.daily ? null : AppTheme.werkaNativeAppBarTitleStyle(context),
+            widget.daily ? null : AppTheme.nativeAppBarTitleStyle(context),
         profileActionListenable: widget.daily ? null : _searchFocus,
         showProfileActionResolver:
             widget.daily ? null : () => !_searchFocus.hasFocus,

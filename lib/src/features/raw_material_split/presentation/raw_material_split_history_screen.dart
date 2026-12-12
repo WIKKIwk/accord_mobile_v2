@@ -167,7 +167,7 @@ class _RawMaterialSplitHistoryScreenState
       title: 'Rezka tarixi',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: const RawMaterialSplitDrawer(history: true),
       preferNativeTitle: true,
       contentPadding: EdgeInsets.zero,

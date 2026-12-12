@@ -282,7 +282,7 @@ class _MaterialGScaleControlScreenState
       title: 'Homashyo kirimi',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: widget.drawer,
       preferNativeTitle: true,
       contentPadding: EdgeInsets.zero,

@@ -11,7 +11,7 @@ class AdminItemGroupBulkMoveScreen extends StatelessWidget {
       title: context.l10n.adminText('bulk_move.title'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       bottom: const AdminDock(activeTab: AdminDockTab.settings),
       child: const AdminItemGroupBulkMoveTab(),

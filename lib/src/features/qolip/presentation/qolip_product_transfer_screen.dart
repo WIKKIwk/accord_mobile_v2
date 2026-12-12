@@ -109,7 +109,7 @@ class _QolipProductTransferScreenState
         nativeTopBar: true,
         automaticallyImplyNativeLeading: true,
         leading: NativeBackButtonSlot(onPressed: _goBack),
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         drawer: QolipNavigationDrawer(
           selectedIndex: 8,
           selectedRouteName: AppRoutes.qolipProductTransfer,

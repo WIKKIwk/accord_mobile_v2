@@ -873,7 +873,7 @@ class _PreparationOrderFormulaScreenState
       title: _variantName.isEmpty ? 'Formulalar' : _variantName,
       subtitle: subtitleParts,
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       bottom: PreparationDock(
         showPrimaryFab: !widget.manageSavedFormula || widget.allowAddingFormula,

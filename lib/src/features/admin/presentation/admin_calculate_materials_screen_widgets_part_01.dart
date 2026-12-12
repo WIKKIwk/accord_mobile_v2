@@ -144,7 +144,7 @@ class _AdminCalculateMaterialsScreenState
       title: context.l10n.adminText('material.title'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: AdminDock(
         activeTab: AdminDockTab.home,
         primaryFabActions: [

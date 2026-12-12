@@ -118,7 +118,7 @@ class _WerkaCustomerIssueCustomerScreenState
       title: l10n.customerIssueTitle,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       leading: NativeBackButtonSlot(
         onPressed: () => Navigator.of(context).maybePop(),
       ),

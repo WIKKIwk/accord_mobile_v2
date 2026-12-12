@@ -124,7 +124,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       title: context.l10n.customerRoleName,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: CustomerNavigationDrawer(
         selectedIndex: 0,
         onNavigate: _openDrawerRoute,

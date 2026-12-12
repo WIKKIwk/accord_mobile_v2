@@ -129,7 +129,7 @@ class _WerkaHomeScreenState extends State<WerkaHomeScreen>
       title: context.l10n.werkaRoleName,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: WerkaNavigationDrawer(
         selectedIndex: 0,
         onNavigate: _openDrawerRoute,

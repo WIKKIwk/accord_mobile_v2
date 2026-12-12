@@ -116,7 +116,7 @@ class _BoyoqchiAstatkaScreenState extends State<BoyoqchiAstatkaScreen> {
       title: 'Astatka',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       preferNativeTitle: true,
       contentPadding: EdgeInsets.zero,
       drawer: BoyoqchiNavigationDrawer(

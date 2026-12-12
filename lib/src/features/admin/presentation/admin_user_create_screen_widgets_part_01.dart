@@ -123,7 +123,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
       title: context.l10n.adminText('user.create_title'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: widget.customerOnly
           ? null
           : const AdminDock(activeTab: AdminDockTab.settings),

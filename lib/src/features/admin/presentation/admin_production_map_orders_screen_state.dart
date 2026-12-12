@@ -525,7 +525,7 @@ class _AdminProductionMapOrdersScreenState
         ],
       ],
       automaticallyImplyNativeLeading: false,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
       titleWidget: AppSearchField(

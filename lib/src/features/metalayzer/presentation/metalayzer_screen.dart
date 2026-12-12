@@ -169,7 +169,7 @@ class _MetalayzerScreenState extends State<MetalayzerScreen> {
       title: 'Metalayzer',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       appBarBottomLoading: _busy,
       actions: const [WasteOperatorAction()],

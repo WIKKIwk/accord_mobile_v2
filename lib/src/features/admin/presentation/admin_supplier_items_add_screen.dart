@@ -97,7 +97,7 @@ class _AdminSupplierItemsAddScreenState
       title: context.l10n.adminText('supplier_items.add_title'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: const AdminDock(activeTab: AdminDockTab.user),
       child: Padding(
         padding: const EdgeInsets.only(top: 4),

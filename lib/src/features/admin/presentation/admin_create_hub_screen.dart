@@ -67,7 +67,7 @@ class AdminCreateHubScreen extends StatelessWidget {
       title: context.l10n.adminCreateTitle,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: const AdminDock(activeTab: AdminDockTab.settings),
       child: ListView(
         padding: const EdgeInsets.only(top: 4),

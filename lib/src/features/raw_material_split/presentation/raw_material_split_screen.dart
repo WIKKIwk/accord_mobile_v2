@@ -590,7 +590,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         title: widget.apparatusLabel ?? 'Rezka',
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: EdgeInsets.zero,
         appBarBottomLoading: _busy,
         drawer: const RawMaterialSplitDrawer(),

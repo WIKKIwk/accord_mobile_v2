@@ -274,7 +274,7 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
               : '',
       nativeTopBar: true,
       resizeToAvoidBottomInset: false,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       actions: [
         if (widget.openedOrder == null)
           Padding(

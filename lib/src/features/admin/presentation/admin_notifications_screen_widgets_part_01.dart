@@ -235,7 +235,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> wit
       title: context.l10n.adminText('notification.title'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       bottom: const AdminDock(activeTab: AdminDockTab.home),
       child: _buildBody(context),

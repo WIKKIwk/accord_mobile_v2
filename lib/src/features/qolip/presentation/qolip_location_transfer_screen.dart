@@ -47,7 +47,7 @@ class _QolipLocationTransferScreenState
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: QolipNavigationDrawer(
         selectedIndex: 4,
         onNavigate: _openDrawerRoute,

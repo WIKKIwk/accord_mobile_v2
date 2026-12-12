@@ -291,7 +291,7 @@ class _WasteOperatorScreenState extends State<WasteOperatorScreen> {
       title: 'Chiqindi qutisi',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       showProfileAction: false,
       contentPadding: EdgeInsets.zero,
       appBarBottomLoading: _busy,

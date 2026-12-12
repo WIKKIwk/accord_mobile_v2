@@ -201,7 +201,7 @@ class _SupplierNotificationsScreenState
       title: context.l10n.notificationsTitle,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: SupplierNavigationDrawer(
         selectedIndex: 1,
         onNavigate: _openDrawerRoute,

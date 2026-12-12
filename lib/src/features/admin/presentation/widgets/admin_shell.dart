@@ -70,7 +70,7 @@ class AdminShell extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: operatorShell
           ? const AparatchiDock(activeTab: null, showPrimaryFab: false)
           : AdminDock(

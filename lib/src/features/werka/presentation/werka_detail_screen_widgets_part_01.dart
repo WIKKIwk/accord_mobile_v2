@@ -180,7 +180,7 @@ class _WerkaDetailScreenState extends State<WerkaDetailScreen> {
       title: 'Qabul qilish',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: const WerkaDock(activeTab: WerkaDockTab.home),
       contentPadding: EdgeInsets.zero,
       child: ListView(

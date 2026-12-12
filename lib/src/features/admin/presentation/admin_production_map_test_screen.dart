@@ -194,7 +194,7 @@ class _AdminProductionMapTestScreenState
       title: _mapTitle,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       actions: [
         if ((_orderMode || widget.templateOnly) && !widget.readOnly)
           AppShellIconAction(

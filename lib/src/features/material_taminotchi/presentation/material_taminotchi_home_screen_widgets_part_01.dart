@@ -85,7 +85,7 @@ class _MaterialTaminotchiHistoryScreenState
       title: 'Harakatlar tarixi',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: MaterialTaminotchiNavigationDrawer(
         selectedRouteName: AppRoutes.materialHistory,
         onNavigate: _openDrawerRoute,
@@ -264,7 +264,7 @@ class _MaterialTaminotchiHomeScreenState
       title: 'Material ta’minotchisi',
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       drawer: MaterialTaminotchiNavigationDrawer(
         selectedRouteName: AppRoutes.materialHome,
         onNavigate: _openDrawerRoute,

@@ -108,7 +108,7 @@ class _RezkaSplitScreenState extends State<RezkaSplitScreen> {
       title: 'Rezka',
       subtitle: 'Mahsulotni bo‘lish',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
         children: [

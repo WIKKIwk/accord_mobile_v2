@@ -143,7 +143,7 @@ class _AdminWerkaScreenState extends State<AdminWerkaScreen> {
         title: context.l10n.adminText('profile.title'),
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         bottom: const AdminDock(activeTab: AdminDockTab.settings),
         contentPadding: EdgeInsets.zero,
         child: FutureBuilder<AdminSettings>(

@@ -108,7 +108,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
         title: context.l10n.adminText('worker.tabs_workers'),
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         bottom: ValueListenableBuilder<int>(
           valueListenable: AppSession.instance.revision,
           builder: (context, _, __) => FutureBuilder<_WorkerSettingsData>(
@@ -148,7 +148,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
         title: context.l10n.adminText('worker.title'),
         subtitle: '',
         nativeTopBar: true,
-        nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         bottom: const AparatchiDock(activeTab: null, showPrimaryFab: false),
         contentPadding: EdgeInsets.zero,
         child: _buildWorkersTab(),
@@ -163,7 +163,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
       title: context.l10n.adminText('worker.title'),
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: ListenableBuilder(
         listenable: _tabController,
         builder: (context, _) => AdminDock(

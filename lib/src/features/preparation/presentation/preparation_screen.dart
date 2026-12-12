@@ -303,7 +303,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
       title: 'Tayyorlov masteri',
       subtitle: 'Ichki homashyo ta’minoti',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       actions: const [WasteOperatorAction()],
       drawer: const PreparationDrawer(),

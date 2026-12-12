@@ -173,7 +173,7 @@ class _WerkaArchiveDailyCalendarScreenState
       title: title,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       appBarBottomLoading: _loading && _activeDays.isEmpty,
       bottom: const WerkaDock(activeTab: null),
       contentPadding: EdgeInsets.zero,

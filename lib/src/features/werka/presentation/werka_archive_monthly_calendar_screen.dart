@@ -143,7 +143,7 @@ class _WerkaArchiveMonthlyCalendarScreenState
       title: title,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       appBarBottomLoading: _loading && _activeMonths.isEmpty,
       bottom: const WerkaDock(activeTab: null),
       contentPadding: EdgeInsets.zero,

@@ -296,7 +296,7 @@ class _WerkaArchiveBatchQrLookupScreenState
           ? payload.itemName.trim()
           : 'Batch tafsiloti',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       backgroundColor: scheme.surface,
       child: FutureBuilder<_ArchiveBatchQrResolution>(

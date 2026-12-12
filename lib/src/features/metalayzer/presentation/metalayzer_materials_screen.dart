@@ -121,7 +121,7 @@ class _MetalayzerMaterialsScreenState extends State<MetalayzerMaterialsScreen> {
       title: metalayzerMaterialsTitle,
       subtitle: '',
       nativeTopBar: true,
-      nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
+      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
       appBarBottomLoading: _loading && _items.isNotEmpty,
       drawer: const MetalayzerDrawer(
