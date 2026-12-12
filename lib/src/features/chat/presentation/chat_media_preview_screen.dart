@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 
+import 'widgets/media_load_error.dart';
 import '../models/chat_media_models.dart';
 import 'chat_local_video_controller.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -158,7 +159,7 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
         future: imageBytes,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const _PreviewError(label: 'Rasm ochilmadi');
+            return const MediaLoadError.preview(label: 'Rasm ochilmadi');
           }
           final bytes = snapshot.data;
           if (bytes == null) {
@@ -170,7 +171,7 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
               fit: BoxFit.contain,
               cacheWidth: 1440,
               errorBuilder: (_, __, ___) =>
-                  const _PreviewError(label: 'Rasm ochilmadi'),
+                  const MediaLoadError.preview(label: 'Rasm ochilmadi'),
             ),
           );
         },
@@ -184,7 +185,7 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
             controller == null ||
             !controller.value.isInitialized) {
           if (snapshot.hasError) {
-            return const _PreviewError(label: 'Video ochilmadi');
+            return const MediaLoadError.preview(label: 'Video ochilmadi');
           }
           return const CircularProgressIndicator();
         }
@@ -235,23 +236,5 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
     if (validationError.isNotEmpty) return false;
     if (widget.kind == ChatMediaKind.image) return imageReady;
     return videoController?.value.isInitialized == true;
-  }
-}
-
-class _PreviewError extends StatelessWidget {
-  const _PreviewError({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.broken_image_outlined, color: Colors.white, size: 48),
-        const SizedBox(height: 10),
-        Text(label, style: const TextStyle(color: Colors.white)),
-      ],
-    );
   }
 }

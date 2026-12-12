@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import 'widgets/media_load_error.dart';
 import '../../../core/widgets/display/image_fade.dart';
 import '../../../core/api/mobile_api.dart';
 import '../data/chat_media_file_store.dart';
@@ -130,7 +131,7 @@ class _ChatImageViewerScreenState extends State<ChatImageViewerScreen> {
                     headers: widget.headers,
                   ),
                 ),
-                errorBuilder: (_, __) => const _MediaViewerError(
+                errorBuilder: (_, __) => const MediaLoadError(
                   icon: Icons.broken_image_outlined,
                   label: 'Rasm ochilmadi',
                 ),
@@ -230,7 +231,7 @@ class _ChatVideoViewerScreenState extends State<ChatVideoViewerScreen> {
             return Center(
               child: Hero(
                 tag: widget.heroTag,
-                child: const _MediaViewerError(
+                child: const MediaLoadError(
                   icon: Icons.video_file_outlined,
                   label: 'Video ochilmadi',
                 ),
@@ -251,7 +252,7 @@ class _ChatVideoViewerScreenState extends State<ChatVideoViewerScreen> {
           final controller = this.controller;
           if (controller == null) {
             return const Center(
-              child: _MediaViewerError(
+              child: MediaLoadError(
                 icon: Icons.video_file_outlined,
                 label: 'Video ochilmadi',
               ),
@@ -379,25 +380,6 @@ class _MediaPreviewImage extends StatelessWidget {
       fit: BoxFit.contain,
       placeholder: const CircularProgressIndicator(),
       errorBuilder: (_, __) => const CircularProgressIndicator(),
-    );
-  }
-}
-
-class _MediaViewerError extends StatelessWidget {
-  const _MediaViewerError({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: Colors.white70, size: 52),
-        const SizedBox(height: 12),
-        Text(label, style: const TextStyle(color: Colors.white)),
-      ],
     );
   }
 }
