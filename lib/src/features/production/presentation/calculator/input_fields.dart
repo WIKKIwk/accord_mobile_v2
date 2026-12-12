@@ -207,7 +207,3 @@ String _formatBytes(int value) {
 String _fmt(double value) => formatQuantity(value);
 
 String _fmtInput(double value) => formatRawQuantity(value);
-
-String _normalizeMaterialKey(String value) {
-  return value.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-}

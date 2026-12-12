@@ -31,6 +31,8 @@ import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../../core/navigation/drawer_navigation.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
+import '../../logic/calculator/material_search.dart';
+import '../../logic/calculator/order_fields.dart';
 import '../../logic/order_edit_error.dart';
 import '../widgets/opened_order_edit_error_dialog.dart';
 import 'package:flutter/foundation.dart';
@@ -52,6 +54,28 @@ part 'material_editor.dart';
 part 'input_fields.dart';
 
 const _calculateOrderTypeOptions = <String>['Rulon', 'Paket'];
+
+class OrderCalculatorScreen extends StatefulWidget {
+  const OrderCalculatorScreen({
+    this.pendingOrderId = '',
+    super.key,
+    this.template,
+    this.openedOrder,
+    this.trainingMode = false,
+    this.trainingApparatus = '',
+    this.trainingApparatusId = '',
+  });
+
+  final CalculateOrderTemplate? template;
+  final OpenedOrderEditSource? openedOrder;
+  final String pendingOrderId;
+  final bool trainingMode;
+  final String trainingApparatus;
+  final String trainingApparatusId;
+
+  @override
+  State<OrderCalculatorScreen> createState() => _OrderCalculatorScreenState();
+}
 
 class _OrderCalculatorScreenState extends State<OrderCalculatorScreen> {
   void _applyStateChange(void Function() update) => setState(update);

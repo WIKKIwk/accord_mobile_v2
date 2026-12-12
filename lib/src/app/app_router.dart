@@ -32,6 +32,7 @@ import '../features/waste/presentation/worker_daily_waste_screen.dart';
 import '../features/raw_material_split/presentation/raw_material_split_history_screen.dart';
 import '../features/admin/presentation/admin_activity_screen.dart';
 import '../features/admin/presentation/admin_apparatus_settings_screen.dart';
+import '../features/production/models/order_calculator_args.dart';
 import '../features/production/presentation/calculator/order_calculator_screen.dart';
 import '../features/admin/presentation/admin_calculate_materials_screen.dart';
 import '../features/admin/presentation/admin_calculate_orders_screen.dart';

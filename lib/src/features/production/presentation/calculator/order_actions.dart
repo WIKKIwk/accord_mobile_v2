@@ -251,7 +251,7 @@ extension _OrderActions on _OrderCalculatorScreenState {
           products: _activeProducts,
           combo: _multipleProducts ? _combo : null,
           id: 'zakaz-draft-${DateTime.now().microsecondsSinceEpoch}',
-          productCode: _firstNonEmpty([
+          productCode: resolveProductCode([
             _activeItemCode,
             _resolvedOrderName(),
           ]),
@@ -463,7 +463,7 @@ extension _OrderActions on _OrderCalculatorScreenState {
   Future<void> _openOrderTypePicker() async {
     final picked = await _openCalculateChoicePicker(
       titleKey: 'calculate.order_type_input',
-      current: _calculateOrderTypeDisplay(_orderType),
+      current: orderTypeLabel(_orderType),
       options: _calculateOrderTypeOptions,
     );
     if (picked == null || !mounted) return;

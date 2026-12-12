@@ -222,16 +222,6 @@ extension _CalculationActions on _OrderCalculatorScreenState {
     }
   }
 
-  String _firstNonEmpty(Iterable<String> values) {
-    for (final value in values) {
-      final trimmed = value.trim();
-      if (trimmed.isNotEmpty) {
-        return trimmed;
-      }
-    }
-    return 'zakaz';
-  }
-
   String _resolvedOrderName() {
     if (_multipleProducts && _combo != null) return _combo!.name;
     final product = _multipleProducts
@@ -539,7 +529,7 @@ extension _CalculationActions on _OrderCalculatorScreenState {
       _PickerInput(
         label: l10n.adminText('calculate.order_type_input'),
         enabled: widget.openedOrder == null,
-        value: _calculateOrderTypeDisplay(_orderType),
+        value: orderTypeLabel(_orderType),
         dense: true,
         height: _calculateFieldHeight,
         onTap: _openOrderTypePicker,
@@ -703,7 +693,7 @@ extension _CalculationActions on _OrderCalculatorScreenState {
         title: _resolvedOrderName(),
         customer: _customer.text,
         product: _product.text,
-        status: '${_calculateOrderTypeDisplay(_orderType)} · '
+        status: '${orderTypeLabel(_orderType)} · '
             '${_isFlexo ? 'Flexo' : 'Temir'}',
         imageUrl: _imageUrl,
         imageName: _imageName,
