@@ -5,7 +5,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_user_create_screen.dart';
+import 'package:accord_mobile_v2/src/features/directory/presentation/create/user_create_screen.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -190,7 +190,7 @@ void main() {
           headers: {'content-type': 'application/json; charset=utf-8'});
     });
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(const AdminUserCreateScreen()));
+      await tester.pumpWidget(_app(const UserCreateScreen()));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Role tanlang').last);
       await tester.pumpAndSettle();

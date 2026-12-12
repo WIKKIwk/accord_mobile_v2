@@ -18,7 +18,7 @@ import '../../management/presentation/widgets/management_dock.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
-import 'admin_user_create_screen.dart';
+import '../../directory/presentation/create/user_create_screen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 

@@ -22,15 +22,15 @@ Future<Set<String>?> _showMaterialItemGroupPicker(
     useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _MaterialItemGroupPickerSheet(
+    builder: (_) => _CreationItemGroupPicker(
       available: available,
       selected: selected,
     ),
   );
 }
 
-class _MaterialItemGroupPickerSheet extends StatefulWidget {
-  const _MaterialItemGroupPickerSheet({
+class _CreationItemGroupPicker extends StatefulWidget {
+  const _CreationItemGroupPicker({
     required this.available,
     required this.selected,
   });
@@ -39,12 +39,12 @@ class _MaterialItemGroupPickerSheet extends StatefulWidget {
   final List<String> selected;
 
   @override
-  State<_MaterialItemGroupPickerSheet> createState() =>
-      _MaterialItemGroupPickerSheetState();
+  State<_CreationItemGroupPicker> createState() =>
+      _CreationItemGroupPickerState();
 }
 
-class _MaterialItemGroupPickerSheetState
-    extends State<_MaterialItemGroupPickerSheet> {
+class _CreationItemGroupPickerState
+    extends State<_CreationItemGroupPicker> {
   final TextEditingController _searchController = TextEditingController();
   late final Set<String> _selectedKeys = widget.selected
       .map((value) => value.trim().toLowerCase())

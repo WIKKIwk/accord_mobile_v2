@@ -11,7 +11,7 @@ import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.dart';
 import 'package:accord_mobile_v2/src/features/directory/presentation/users/user_directory_screen.dart';
 import 'package:accord_mobile_v2/src/features/directory/state/user_directory_cache.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_user_create_screen.dart';
+import 'package:accord_mobile_v2/src/features/directory/presentation/create/user_create_screen.dart';
 import 'package:accord_mobile_v2/src/features/directory/presentation/worker/worker_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_profile_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/directory/state/directory_role_store.dart';

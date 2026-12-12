@@ -23,7 +23,7 @@ void _registeradmin_suppliers_screen_testCases01() {
           supportedLocales: AppLocalizations.supportedLocales,
           routes: {
             AppRoutes.adminSuppliers: (_) => const UserDirectoryScreen(),
-            AppRoutes.adminUserCreate: (_) => const AdminUserCreateScreen(),
+            AppRoutes.adminUserCreate: (_) => const UserCreateScreen(),
           },
           home: const UserDirectoryScreen(),
         ),

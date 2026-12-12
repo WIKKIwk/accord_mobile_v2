@@ -68,7 +68,7 @@ import '../features/directory/presentation/supplier/supplier_detail_screen.dart'
 import '../features/admin/presentation/admin_supplier_items_add_screen.dart';
 import '../features/admin/presentation/admin_supplier_items_view_screen.dart';
 import '../features/directory/presentation/users/user_directory_screen.dart';
-import '../features/admin/presentation/admin_user_create_screen.dart';
+import '../features/directory/presentation/create/user_create_screen.dart';
 import '../features/admin/presentation/admin_werka_screen.dart';
 import '../features/admin/presentation/admin_wip_batches_screen.dart';
 import '../features/directory/presentation/worker/worker_detail_screen.dart';

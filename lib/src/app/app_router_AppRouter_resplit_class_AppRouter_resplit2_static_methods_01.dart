@@ -451,7 +451,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.adminWarehouses:
       return AppRouter._buildRoute(settings, const AdminWarehousesScreen());
     case AppRoutes.adminUserCreate:
-      return AppRouter._buildRoute(settings, const AdminUserCreateScreen());
+      return AppRouter._buildRoute(settings, const UserCreateScreen());
     case AppRoutes.adminSupplierCreate:
       return AppRouter._buildRoute(settings, const AdminSupplierCreateScreen());
     case AppRoutes.adminCustomerCreate:

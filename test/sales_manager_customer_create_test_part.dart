@@ -23,7 +23,7 @@ void _registerSalesManagerCustomerCreateTests() {
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminUserCreateScreen(),
+        home: const UserCreateScreen(),
       ));
       await _pumpUi(tester);
       expect(find.text('Haridor'), findsOneWidget);

@@ -339,7 +339,7 @@ extension __AdminItemCreateScreenStateAstPart01 on _AdminItemCreateScreenState {
     return Navigator.of(context, rootNavigator: true)
         .push<CustomerDirectoryEntry>(
       MaterialPageRoute(
-        builder: (_) => AdminUserCreateScreen.customer(initialName: query),
+        builder: (_) => UserCreateScreen.customer(initialName: query),
       ),
     );
   }

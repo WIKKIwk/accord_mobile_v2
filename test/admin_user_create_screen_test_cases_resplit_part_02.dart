@@ -24,7 +24,7 @@ void _registeradmin_user_create_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminUserCreateScreen(),
+          home: const UserCreateScreen(),
         ),
       );
 
@@ -77,7 +77,7 @@ void _registeradmin_user_create_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminUserCreateScreen(),
+          home: const UserCreateScreen(),
         ),
       );
 
