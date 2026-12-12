@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../app/access/route_access.dart';
 import '../../../core/localization/app_localizations.dart';
