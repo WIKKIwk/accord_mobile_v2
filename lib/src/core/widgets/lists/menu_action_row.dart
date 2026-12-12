@@ -18,14 +18,12 @@ class MenuActionRow extends StatelessWidget {
     super.key,
     required this.slot,
     required this.title,
-    required String subtitle,
-    required Widget leading,
+    required String this.subtitle,
+    required Widget this.leading,
     required this.onTap,
     this.subtitleColor,
     this.backgroundColor,
-  })  : icon = null,
-        subtitle = subtitle,
-        leading = leading;
+  }) : icon = null;
 
   final M3SegmentVerticalSlot slot;
   final String title;
