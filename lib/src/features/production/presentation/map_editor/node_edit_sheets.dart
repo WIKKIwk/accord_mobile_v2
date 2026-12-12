@@ -48,37 +48,11 @@ class _RezkaNodeEditSheetState extends State<_RezkaNodeEditSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return _DismissibleBottomSheetFrame(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppSheetHandle(
-              width: 44,
-              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
-            ),
-            const SizedBox(height: 18),
-            UrduAwareText(
-              'Rezka sozlash',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-            ),
-            const SizedBox(height: 14),
-            _SheetField(label: 'Nomi', controller: _title),
-            const SizedBox(height: 10),
-            _buildFrameGroups(context),
-            const SizedBox(height: 16),
-            _PlainActionButton(
-              label: 'Saqlash',
-              icon: Icons.check_rounded,
-              onTap: _validFrames ? _save : null,
-            ),
-          ],
-        ),
-      ),
+    return _NodeEditorForm(
+      title: 'Rezka sozlash',
+      nameController: _title,
+      onSave: _validFrames ? _save : null,
+      fields: [_buildFrameGroups(context)],
     );
   }
 
@@ -237,55 +211,26 @@ class _NodeEditSheetState extends State<_NodeEditSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return _DismissibleBottomSheetFrame(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppSheetHandle(
-              width: 44,
-              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
-            ),
-            const SizedBox(height: 18),
-            UrduAwareText(
-              'Node sozlash',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-            ),
-            const SizedBox(height: 14),
-            _SheetField(label: 'Nomi', controller: _title),
-            if (widget.node.kind == 'task') ...[
-              const SizedBox(height: 10),
-              _SheetField(label: 'Vazifa / role code', controller: _roleCode),
-            ],
-            if (widget.node.kind == 'formula') ...[
-              const SizedBox(height: 10),
-              _SheetField(label: 'Formula target', controller: _formulaTarget),
-              const SizedBox(height: 10),
-              _FormulaSheetField(
-                label: 'Formula',
-                controller: _formulaExpression,
-              ),
-            ],
-            if (widget.node.kind == 'condition') ...[
-              const SizedBox(height: 10),
-              _FormulaSheetField(
-                label: 'Shart',
-                controller: _formulaExpression,
-              ),
-            ],
-            const SizedBox(height: 16),
-            _PlainActionButton(
-              label: 'Saqlash',
-              icon: Icons.check_rounded,
-              onTap: _save,
-            ),
-          ],
-        ),
-      ),
+    return _NodeEditorForm(
+      title: 'Node sozlash',
+      nameController: _title,
+      onSave: _save,
+      fields: [
+        if (widget.node.kind == 'task')
+          _SheetField(label: 'Vazifa / role code', controller: _roleCode),
+        if (widget.node.kind == 'formula') ...[
+          _SheetField(label: 'Formula target', controller: _formulaTarget),
+          _FormulaSheetField(
+            label: 'Formula',
+            controller: _formulaExpression,
+          ),
+        ],
+        if (widget.node.kind == 'condition')
+          _FormulaSheetField(
+            label: 'Shart',
+            controller: _formulaExpression,
+          ),
+      ],
     );
   }
 

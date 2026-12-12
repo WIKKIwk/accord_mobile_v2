@@ -37,6 +37,7 @@ import 'branch_label.dart';
 part 'formula_editor.dart';
 part 'map_sheets.dart';
 part 'node_edit_sheets.dart';
+part 'node_editor_form.dart';
 part 'node_visual.dart';
 part 'map_painters.dart';
 part 'canvas_actions.dart';
