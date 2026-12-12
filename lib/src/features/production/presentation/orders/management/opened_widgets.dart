@@ -86,8 +86,8 @@ class _OpenedOrderList extends StatelessWidget {
       final order = orders[index];
       final orderId = order.map.id.trim();
       final summary = orderRows[orderId];
-      final tone = summary != null ? _adminSequenceTone(summary.displayState) : _resolveOrderCardTone(
-        printPreflightPassed: _orderPrintPreflightPassed(
+      final tone = summary != null ? sequenceOrderCardTone(summary.displayState) : resolveOrderCardTone(
+        printPreflightPassed: orderPrintPreflightPassed(
           orderId: orderId,
           queueStates: queueStatesByApparatus,
           controls: queueActionControlsByApparatus,
@@ -165,7 +165,7 @@ class _OpenedOrderRow extends StatelessWidget {
   final ProductionMapSaved order;
   final String customerName;
   final List<_OrderWatermarkData> watermarks;
-  final _OrderCardTone tone;
+  final OrderCardTone tone;
   final bool selected;
   final bool includeApparatusCount;
   final VoidCallback? onInfo;
@@ -176,7 +176,7 @@ class _OpenedOrderRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final map = order.map;
-    final passed = tone == _OrderCardTone.printPreflightPassed;
+    final passed = tone == OrderCardTone.printPreflightPassed;
     final passedForeground = passed ? const Color(0xFF102A0B) : null;
     final subtitle = _openedOrderSubtitle(
       map,
@@ -325,29 +325,29 @@ List<_OrderWatermarkData> _activeApparatusWatermarks({
 
 List<_OrderWatermarkData> _orderWatermarks({
   required ProductionMapSaved order,
-  required _OrderCardTone tone,
+  required OrderCardTone tone,
   required List<AdminApparatus> apparatusCatalog,
   required Map<String, Map<String, String>> queueStatesByApparatus,
   required Map<String, String> stageStates,
   required AppLocalizations l10n,
 }) {
   return switch (tone) {
-    _OrderCardTone.printPreflight ||
-    _OrderCardTone.printPreflightPassed =>
+    OrderCardTone.printPreflight ||
+    OrderCardTone.printPreflightPassed =>
       const [],
-    _OrderCardTone.inProgress => _activeApparatusWatermarks(
+    OrderCardTone.inProgress => _activeApparatusWatermarks(
         order: order,
         apparatusCatalog: apparatusCatalog,
         queueStatesByApparatus: queueStatesByApparatus,
       ),
-    _OrderCardTone.waitingNextStage => _waitingNextStageWatermarks(
+    OrderCardTone.waitingNextStage => _waitingNextStageWatermarks(
         order: order,
         apparatusCatalog: apparatusCatalog,
         queueStatesByApparatus: queueStatesByApparatus,
         stageStates: stageStates,
         l10n: l10n,
       ),
-    _OrderCardTone.paused => _stageStatusWatermarks(
+    OrderCardTone.paused => _stageStatusWatermarks(
         order: order,
         apparatusCatalog: apparatusCatalog,
         queueStatesByApparatus: queueStatesByApparatus,
@@ -355,7 +355,7 @@ List<_OrderWatermarkData> _orderWatermarks({
         targetState: ApparatusQueueOrderState.paused,
         statusKey: 'orders.watermark.paused',
       ),
-    _OrderCardTone.frozen => _stageStatusWatermarks(
+    OrderCardTone.frozen => _stageStatusWatermarks(
         order: order,
         apparatusCatalog: apparatusCatalog,
         queueStatesByApparatus: queueStatesByApparatus,
@@ -363,7 +363,7 @@ List<_OrderWatermarkData> _orderWatermarks({
         targetState: ApparatusQueueOrderState.frozen,
         statusKey: 'orders.watermark.frozen',
       ),
-    _OrderCardTone.issue => _stageStatusWatermarks(
+    OrderCardTone.issue => _stageStatusWatermarks(
         order: order,
         apparatusCatalog: apparatusCatalog,
         queueStatesByApparatus: queueStatesByApparatus,
@@ -371,7 +371,7 @@ List<_OrderWatermarkData> _orderWatermarks({
         targetState: ApparatusQueueOrderState.frozen,
         statusKey: 'orders.watermark.issue',
       ),
-    _OrderCardTone.neutral || _OrderCardTone.completed => const [],
+    OrderCardTone.neutral || OrderCardTone.completed => const [],
   };
 }
 

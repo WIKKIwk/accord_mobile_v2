@@ -132,9 +132,9 @@ class _SequenceModulePageState extends State<_SequenceModulePage> {
         canReorder: canReorder,
         customerName: widget.customerNameByMapId[order.map.id.trim()] ?? '',
         tone: summary != null
-            ? _adminSequenceTone(summary.displayState)
-            : _resolveApparatusOrderCardTone(
-                printPreflightPassed: _orderPrintPreflightPassed(
+            ? sequenceOrderCardTone(summary.displayState)
+            : resolveApparatusOrderCardTone(
+                printPreflightPassed: orderPrintPreflightPassed(
                   orderId: order.map.id,
                   apparatusId: selected?.id ?? '',
                   queueStates: {selected?.id ?? '': widget.queueStates},
@@ -435,7 +435,7 @@ class _SequenceOrderRow extends StatefulWidget {
     this.canReorder = true,
     this.customerName = '',
     this.apparatusLabel = '',
-    this.tone = _OrderCardTone.neutral,
+    this.tone = OrderCardTone.neutral,
     this.backgroundColor,
     this.titleColor,
     this.secondaryColor,
@@ -458,7 +458,7 @@ class _SequenceOrderRow extends StatefulWidget {
   final bool canReorder;
   final String customerName;
   final String apparatusLabel;
-  final _OrderCardTone tone;
+  final OrderCardTone tone;
   final Color? backgroundColor;
   final Color? titleColor;
   final Color? secondaryColor;
@@ -517,7 +517,7 @@ class _SequenceOrderRow extends StatefulWidget {
       if (orderSubtitle.isNotEmpty) orderSubtitle,
     ].join(' • ');
     final gradient = _orderCardBackgroundGradient(tone);
-    final passedForeground = tone == _OrderCardTone.printPreflightPassed
+    final passedForeground = tone == OrderCardTone.printPreflightPassed
         ? const Color(0xFF102A0B)
         : null;
     return ProductionSequenceRow(

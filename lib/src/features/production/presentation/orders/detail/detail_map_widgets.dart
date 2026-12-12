@@ -302,7 +302,7 @@ class _OrderMapProgressCardState extends State<_OrderMapProgressCard> {
                             displayStatus: steps[index].kind == 'apparatus'
                                 ? _displayStatus(steps[index])
                                 : null,
-                            printPreflightPassed: _orderPrintPreflightPassed(
+                            printPreflightPassed: orderPrintPreflightPassed(
                               orderId: orderId,
                               apparatusId: steps[index].apparatusId,
                               stageNodeId: steps[index].id,

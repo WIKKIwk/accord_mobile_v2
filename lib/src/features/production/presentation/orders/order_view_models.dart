@@ -232,150 +232,30 @@ bool _sameMoveApparatusIdentity(
   return leftId.isNotEmpty && rightId.isNotEmpty && leftId == rightId;
 }
 
-enum _OrderCardTone {
-  neutral,
-  printPreflight,
-  printPreflightPassed,
-  inProgress,
-  waitingNextStage,
-  paused,
-  frozen,
-  issue,
-  completed,
-}
-
-_OrderCardTone _resolveWorkerOrderCardTone({
-  required AdminQueueWorkActivity? workActivity,
-  required String workerRole,
-  required String workerRef,
-  AdminProductionOrderStatusDetail? orderStatus,
-  AdminOrderControlState orderControl = AdminOrderControlState.active,
-  ApparatusQueueOrderState? apparatusState,
-  bool printPreflightPassed = false,
-}) {
-  // The worker queue describes the selected apparatus, including work left by
-  // the previous shift. Session ownership does not change the machine status.
-  return _resolveApparatusOrderCardTone(
-    orderStatus: orderStatus,
-    orderControl: orderControl,
-    apparatusState: apparatusState ?? ApparatusQueueOrderState.pending,
-    printPreflightPassed: printPreflightPassed,
-  );
-}
-
-_OrderCardTone _resolveApparatusOrderCardTone({
-  AdminProductionOrderStatusDetail? orderStatus,
-  AdminOrderControlState orderControl = AdminOrderControlState.active,
-  required ApparatusQueueOrderState apparatusState,
-  bool printPreflightPassed = false,
-}) {
-  // Keep order-wide safety warnings, but never borrow another machine's work
-  // status for the selected apparatus queue.
-  final globalTone = _resolveOrderCardTone(
-    orderStatus: orderStatus,
-    orderControl: orderControl,
-  );
-  if (globalTone == _OrderCardTone.issue ||
-      globalTone == _OrderCardTone.frozen) {
-    return globalTone;
-  }
-  return _resolveOrderCardTone(
-    apparatusState: apparatusState,
-    printPreflightPassed: printPreflightPassed,
-  );
-}
-
-_OrderCardTone _resolveOrderCardTone({
-  AdminProductionOrderStatusDetail? orderStatus,
-  AdminOrderControlState orderControl = AdminOrderControlState.active,
-  OrderQueueActivityState? orderActivityState,
-  ApparatusQueueOrderState? apparatusState,
-  bool printPreflightPassed = false,
-}) {
-  final preflightTone = printPreflightPassed
-      ? _OrderCardTone.printPreflightPassed
-      : _OrderCardTone.printPreflight;
-  final status = orderStatus?.orderStatus.trim().toLowerCase() ?? '';
-  final lifecycleStatus =
-      orderStatus?.lifecycleStatus.trim().toLowerCase() ?? '';
-  if (status == 'completed_with_issue' ||
-      (orderStatus?.completedWithIssueCount ?? 0) > 0) {
-    return _OrderCardTone.issue;
-  }
-  if (orderControl != AdminOrderControlState.active) {
-    return _OrderCardTone.frozen;
-  }
-  if (status == 'frozen') {
-    return _OrderCardTone.frozen;
-  }
-  if (status == 'print_preflight') {
-    return preflightTone;
-  }
-  if (status == 'paused') {
-    return _OrderCardTone.paused;
-  }
-  if (status == 'in_progress') {
-    return _OrderCardTone.inProgress;
-  }
-  if (status == 'waiting_next_stage' || status == 'partially_completed') {
-    return _OrderCardTone.waitingNextStage;
-  }
-  if (status == 'completed' ||
-      lifecycleStatus == 'production_completed' ||
-      lifecycleStatus == 'closed') {
-    return _OrderCardTone.completed;
-  }
-  final activityState = orderActivityState ??
-      switch (apparatusState) {
-        ApparatusQueueOrderState.pending => OrderQueueActivityState.pending,
-        ApparatusQueueOrderState.printPreflight =>
-          OrderQueueActivityState.printPreflight,
-        ApparatusQueueOrderState.inProgress =>
-          OrderQueueActivityState.inProgress,
-        ApparatusQueueOrderState.paused => OrderQueueActivityState.paused,
-        ApparatusQueueOrderState.frozen => OrderQueueActivityState.frozen,
-        ApparatusQueueOrderState.completed => OrderQueueActivityState.completed,
-        null => null,
-      };
-  if (activityState != null) {
-    return switch (activityState) {
-      OrderQueueActivityState.printPreflight => preflightTone,
-      OrderQueueActivityState.inProgress => _OrderCardTone.inProgress,
-      OrderQueueActivityState.waitingNextStage =>
-        _OrderCardTone.waitingNextStage,
-      OrderQueueActivityState.paused => _OrderCardTone.paused,
-      OrderQueueActivityState.frozen => _OrderCardTone.frozen,
-      OrderQueueActivityState.completed => _OrderCardTone.completed,
-      OrderQueueActivityState.pending => _OrderCardTone.neutral,
-    };
-  }
-  return _OrderCardTone.neutral;
-}
-
 Color? _orderCardBackgroundColor(
   BuildContext context,
-  _OrderCardTone tone,
+  OrderCardTone tone,
 ) {
-  if (tone == _OrderCardTone.neutral) {
+  if (tone == OrderCardTone.neutral) {
     return null;
   }
   final accent = switch (tone) {
-    _OrderCardTone.printPreflight ||
-    _OrderCardTone.printPreflightPassed =>
+    OrderCardTone.printPreflight ||
+    OrderCardTone.printPreflightPassed =>
       Colors.transparent,
-    _OrderCardTone.inProgress => productionSequenceInProgressAccent,
-    _OrderCardTone.waitingNextStage => const Color(0xFF1565C0),
-    _OrderCardTone.paused => productionSequencePausedAccent,
-    _OrderCardTone.frozen => productionSequenceFrozenAccent,
-    _OrderCardTone.issue => const Color(0xFFC62828),
-    _OrderCardTone.completed => const Color(0xFF2E7D32),
-    _OrderCardTone.neutral => Colors.transparent,
+    OrderCardTone.inProgress => productionSequenceInProgressAccent,
+    OrderCardTone.waitingNextStage => const Color(0xFF1565C0),
+    OrderCardTone.paused => productionSequencePausedAccent,
+    OrderCardTone.frozen => productionSequenceFrozenAccent,
+    OrderCardTone.issue => const Color(0xFFC62828),
+    OrderCardTone.completed => const Color(0xFF2E7D32),
+    OrderCardTone.neutral => Colors.transparent,
   };
   return productionSequenceTint(context, accent);
 }
 
-Gradient? _orderCardBackgroundGradient(_OrderCardTone tone) {
-  if (tone == _OrderCardTone.printPreflightPassed) {
+Gradient? _orderCardBackgroundGradient(OrderCardTone tone) {
+  if (tone == OrderCardTone.printPreflightPassed) {
     return const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -388,7 +268,7 @@ Gradient? _orderCardBackgroundGradient(_OrderCardTone tone) {
       stops: [0.0, 0.38, 0.70, 1.0],
     );
   }
-  if (tone != _OrderCardTone.printPreflight) return null;
+  if (tone != OrderCardTone.printPreflight) return null;
   return const LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -399,32 +279,4 @@ Gradient? _orderCardBackgroundGradient(_OrderCardTone tone) {
     ],
     stops: [0.0, 0.52, 1.0],
   );
-}
-
-// Presentation only: never turn a passed colour trial into a queue/work state.
-// Match the current apparatus/order, and ignore historical or consumed holds.
-bool _orderPrintPreflightPassed({
-  required String orderId,
-  required Map<String, Map<String, String>> queueStates,
-  required Map<String, Map<String, AdminApparatusQueueOrderActionControl>>
-      controls,
-  String? apparatusId,
-  String? stageNodeId,
-}) {
-  final id = orderId.trim();
-  final stages = queueStates.entries.where((entry) =>
-      (apparatusId == null || entry.key == apparatusId.trim()) &&
-      entry.value[id]?.trim() == 'print_preflight');
-  return stages.isNotEmpty &&
-      stages.every((entry) {
-        final control = controls[entry.key]?[id];
-        final hold = control?.printPreflight;
-        return control?.state.trim() == 'print_preflight' &&
-            (stageNodeId == null ||
-                control?.stageNodeId.trim() == stageNodeId.trim()) &&
-            hold != null &&
-            hold.isPassed &&
-            hold.orderId.trim() == id &&
-            hold.apparatus.trim() == entry.key;
-      });
 }

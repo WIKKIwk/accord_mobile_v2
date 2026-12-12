@@ -1,17 +1,5 @@
 part of '../production_orders_screen.dart';
 
-_OrderCardTone _adminSequenceTone(String state) => switch (state) {
-      'issue' => _OrderCardTone.issue,
-      'frozen' => _OrderCardTone.frozen,
-      'paused' => _OrderCardTone.paused,
-      'in_progress' => _OrderCardTone.inProgress,
-      'print_preflight' => _OrderCardTone.printPreflight,
-      'print_preflight_passed' => _OrderCardTone.printPreflightPassed,
-      'waiting_next_stage' => _OrderCardTone.waitingNextStage,
-      'completed' => _OrderCardTone.completed,
-      _ => _OrderCardTone.neutral,
-    };
-
 extension _AdminSequenceDetails on _ProductionOrdersScreenState {
   Map<String, AdminSequenceListRow> get _adminSequenceRows =>
       !_adminPaging || _selectedApparatus == null

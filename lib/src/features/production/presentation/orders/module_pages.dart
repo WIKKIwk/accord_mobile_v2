@@ -1014,15 +1014,15 @@ class _AparatchiWatchSequencePage extends StatelessWidget {
             onTap: () => onTapOrder(order),
             onLongPress: () => onLongPressOrder(order),
             tone: displayState != null
-                ? _adminSequenceTone(
+                ? sequenceOrderCardTone(
                     // A successful temporary-pause POST can
                     // precede the next compact display snapshot.
                     queueStates[order.map.id] == 'paused' &&
                             displayState == 'in_progress'
                         ? 'paused'
                         : displayState)
-                : _resolveWorkerOrderCardTone(
-                    printPreflightPassed: _orderPrintPreflightPassed(
+                : resolveWorkerOrderCardTone(
+                    printPreflightPassed: orderPrintPreflightPassed(
                       orderId: order.map.id,
                       apparatusId: apparatus.id,
                       queueStates: {apparatus.id: queueStates},
