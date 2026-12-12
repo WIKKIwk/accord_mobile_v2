@@ -126,7 +126,7 @@ extension _ItemCreationActions on _ItemCatalogScreenState {
       code.clear();
       name.clear();
       selectedCustomer = null;
-      ItemCatalogList.clearMemoryCache();
+      ItemCatalogCache.instance.clear();
       if (!widget.returnOnCreate) {
         await _itemsListTabKey.currentState?.refresh();
       }

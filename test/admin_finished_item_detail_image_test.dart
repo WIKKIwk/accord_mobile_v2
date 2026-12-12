@@ -9,7 +9,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/image_fade.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/order_image_provider.dart';
 import 'package:accord_mobile_v2/src/features/catalog/presentation/item_catalog_screen.dart';
-import 'package:accord_mobile_v2/src/features/catalog/presentation/widgets/item_catalog_list.dart';
+import 'package:accord_mobile_v2/src/features/catalog/state/item_catalog_cache.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_item_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_viewer.dart';
@@ -135,8 +135,8 @@ void main() {
 
   testWidgets('finished item list loads visible thumbnails and keeps selection',
       (tester) async {
-    ItemCatalogList.clearMemoryCache();
-    addTearDown(ItemCatalogList.clearMemoryCache);
+    ItemCatalogCache.instance.clear();
+    addTearDown(ItemCatalogCache.instance.clear);
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final photo =

@@ -12,6 +12,7 @@ import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../logic/catalog_access.dart';
+import '../../state/item_catalog_cache.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/widgets/order_image_thumb.dart';
 
@@ -42,10 +43,6 @@ class ItemCatalogList extends StatefulWidget {
   final CatalogItemTapHandler? onItemTap;
   final VoidCallback? onSelectionChanged;
 
-  static void clearMemoryCache() {
-    ItemCatalogListState._memoryCache = null;
-  }
-
   @override
   State<ItemCatalogList> createState() => ItemCatalogListState();
 }
@@ -54,7 +51,6 @@ class ItemCatalogListState extends State<ItemCatalogList>
     with AutomaticKeepAliveClientMixin<ItemCatalogList> {
   static const int _pageSize = 80;
   static const double _loadMoreExtent = 420;
-  static _ItemCatalogCache? _memoryCache;
 
   final ScrollController _scrollController = ScrollController();
   late final TextEditingController _searchController;
@@ -134,7 +130,7 @@ class ItemCatalogListState extends State<ItemCatalogList>
     _debounce?.cancel();
     _query = _searchController.text.trim();
     _group = value;
-    ItemCatalogList.clearMemoryCache();
+    ItemCatalogCache.instance.clear();
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
@@ -155,12 +151,8 @@ class ItemCatalogListState extends State<ItemCatalogList>
   }
 
   bool _restoreMemoryCache() {
-    final cache = _memoryCache;
+    final cache = ItemCatalogCache.instance.read(AppSession.instance.revision.value);
     if (cache == null) {
-      return false;
-    }
-    if (cache.sessionRevision != AppSession.instance.revision.value) {
-      _memoryCache = null;
       return false;
     }
     _query = cache.query;
@@ -175,13 +167,13 @@ class ItemCatalogListState extends State<ItemCatalogList>
   }
 
   void _saveMemoryCache(int sessionRevision) {
-    _memoryCache = _ItemCatalogCache(
+    ItemCatalogCache.instance.save(ItemCatalogSnapshot(
       sessionRevision: sessionRevision,
       query: _query,
       group: _group,
-      items: List<SupplierItem>.unmodifiable(_items),
+      items: _items,
       hasMore: _hasMore,
-    );
+    ));
   }
 
   Future<void> _loadFirstPage({bool forceRefresh = false}) async {
@@ -328,7 +320,7 @@ class ItemCatalogListState extends State<ItemCatalogList>
         itemGroup: targetGroup,
       );
       // Invalidate cached group labels even if the user left during the request.
-      ItemCatalogList.clearMemoryCache();
+      ItemCatalogCache.instance.clear();
       if (!mounted || sessionRevision != AppSession.instance.revision.value)
         return;
       setState(() {
@@ -385,7 +377,7 @@ class ItemCatalogListState extends State<ItemCatalogList>
     if (!mounted) {
       return;
     }
-    ItemCatalogList.clearMemoryCache();
+    ItemCatalogCache.instance.clear();
     await _loadFirstPage(forceRefresh: true);
   }
 
@@ -585,22 +577,6 @@ class ItemCatalogListState extends State<ItemCatalogList>
       ),
     );
   }
-}
-
-class _ItemCatalogCache {
-  const _ItemCatalogCache({
-    required this.sessionRevision,
-    required this.query,
-    required this.group,
-    required this.items,
-    required this.hasMore,
-  });
-
-  final int sessionRevision;
-  final String query;
-  final String group;
-  final List<SupplierItem> items;
-  final bool hasMore;
 }
 
 class _CatalogItemRow extends StatelessWidget {

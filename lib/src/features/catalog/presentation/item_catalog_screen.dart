@@ -8,6 +8,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../logic/catalog_access.dart';
 import '../logic/item_creation.dart';
 import '../logic/item_groups.dart';
+import '../state/item_catalog_cache.dart';
 import '../models/item_group_tree_entry.dart';
 import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
