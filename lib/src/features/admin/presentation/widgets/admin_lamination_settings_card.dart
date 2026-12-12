@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/cards/switch_settings_card.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session.dart';
@@ -74,39 +75,28 @@ class _AdminLaminationSettingsCardState
   @override
   Widget build(BuildContext context) {
     if (!_isAdmin) return const SizedBox.shrink();
-    return Card(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        SwitchListTile(
+    return SwitchSettingsCard(
+      busy: _busy,
+      error: _loadFailed ? _text('load_failed') : null,
+      onRetry: _load,
+      settings: [
+        SwitchSetting(
           key: const ValueKey('lamination-wip-label-switch'),
-          title: Text(_text('wip_label')),
-          subtitle: Text(_text('label_description')),
-          value: _settings?.printWipRemainderLabels ?? true,
-          onChanged: _busy || _loadFailed || _settings == null
-              ? null
-              : (value) => _save(wip: value),
+          title: _text('wip_label'),
+          subtitle: _text('label_description'),
+          value: _settings?.printWipRemainderLabels,
+          initialValue: true,
+          onChanged: (value) => _save(wip: value),
         ),
-        SwitchListTile(
+        SwitchSetting(
           key: const ValueKey('lamination-film-label-switch'),
-          title: Text(_text('film_label')),
-          subtitle: Text(_text('label_description')),
-          value: _settings?.printFilmRemainderLabels ?? true,
-          onChanged: _busy || _loadFailed || _settings == null
-              ? null
-              : (value) => _save(film: value),
+          title: _text('film_label'),
+          subtitle: _text('label_description'),
+          value: _settings?.printFilmRemainderLabels,
+          initialValue: true,
+          onChanged: (value) => _save(film: value),
         ),
-        if (_busy) const LinearProgressIndicator(),
-        if (_loadFailed)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Column(children: [
-              Text(_text('load_failed')),
-              TextButton.icon(
-                  onPressed: _load,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(context.l10n.retry)),
-            ]),
-          ),
-      ]),
+      ],
     );
   }
 }

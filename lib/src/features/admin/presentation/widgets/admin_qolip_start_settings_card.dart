@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/cards/switch_settings_card.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session.dart';
@@ -72,28 +73,19 @@ class _AdminQolipStartSettingsCardState
   @override
   Widget build(BuildContext context) {
     if (!_isAdmin) return const SizedBox.shrink();
-    return Card(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        SwitchListTile(
+    return SwitchSettingsCard(
+      busy: _busy,
+      error: _loadFailed ? _text('load_failed') : null,
+      onRetry: _load,
+      settings: [
+        SwitchSetting(
           key: const ValueKey('qolip-automatic-confirmation-switch'),
-          title: Text(_text('title')),
-          subtitle: Text(_text('description')),
-          value: _settings?.automaticConfirmationEnabled ?? false,
-          onChanged: _busy || _loadFailed || _settings == null ? null : _save,
+          title: _text('title'),
+          subtitle: _text('description'),
+          value: _settings?.automaticConfirmationEnabled,
+          onChanged: _save,
         ),
-        if (_busy) const LinearProgressIndicator(),
-        if (_loadFailed)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Column(children: [
-              Text(_text('load_failed')),
-              TextButton.icon(
-                  onPressed: _load,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(context.l10n.retry)),
-            ]),
-          ),
-      ]),
+      ],
     );
   }
 }

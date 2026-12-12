@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/cards/switch_settings_card.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session.dart';
@@ -74,34 +75,19 @@ class _AdminAppUpdateSettingsCardState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (!_isAdmin) return const SizedBox.shrink();
-    return Card(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SwitchListTile(
-            key: const ValueKey('mandatory-app-update-switch'),
-            title: Text(l10n.appUpdateMandatorySettingTitle),
-            subtitle: Text(l10n.appUpdateMandatorySettingBody),
-            value: _enabled ?? false,
-            onChanged: _busy || _loadFailed || _enabled == null ? null : _save,
-          ),
-          if (_busy) const LinearProgressIndicator(),
-          if (_loadFailed)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Column(
-                children: [
-                  Text(l10n.appUpdateSettingsLoadFailed),
-                  TextButton.icon(
-                    onPressed: _load,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.retry),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+    return SwitchSettingsCard(
+      busy: _busy,
+      error: _loadFailed ? l10n.appUpdateSettingsLoadFailed : null,
+      onRetry: _load,
+      settings: [
+        SwitchSetting(
+          key: const ValueKey('mandatory-app-update-switch'),
+          title: l10n.appUpdateMandatorySettingTitle,
+          subtitle: l10n.appUpdateMandatorySettingBody,
+          value: _enabled,
+          onChanged: _save,
+        ),
+      ],
     );
   }
 }
