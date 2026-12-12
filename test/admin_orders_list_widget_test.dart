@@ -14,7 +14,7 @@ import 'package:accord_mobile_v2/src/features/production/models/production_map_m
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/pending_order_widgets.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
-import 'package:accord_mobile_v2/src/features/production/presentation/map_editor/production_map_editor_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/models/production_map_editor_args.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';

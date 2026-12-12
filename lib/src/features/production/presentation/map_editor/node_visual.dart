@@ -291,11 +291,11 @@ class _MapNodeVisualState extends State<_MapNodeVisual> {
   }
 
   String _subtitleFor(ProductionMapNode node) {
-    if (_isRezkaProductionNode(node, widget.apparatusCatalog)) {
+    if (isRezkaProductionNode(node, widget.apparatusCatalog)) {
       final details = [
         if (node.rezkaKadrCount != null) '${node.rezkaKadrCount} kadr',
         if (node.rezkaLabelLength != null)
-          'etiketka ${_formatRezkaNumber(node.rezkaLabelLength!)}',
+          'etiketka ${formatRawQuantity(node.rezkaLabelLength!)}',
       ];
       if (details.isNotEmpty) {
         return details.join(' • ');

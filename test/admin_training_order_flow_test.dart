@@ -1,4 +1,5 @@
-import 'package:accord_mobile_v2/src/features/production/presentation/map_editor/production_map_editor_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/production_map_order_flow.dart';
+import 'package:accord_mobile_v2/src/features/production/models/production_map_editor_args.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_training_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_training_order_helpers.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';

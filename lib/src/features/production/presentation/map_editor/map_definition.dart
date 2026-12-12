@@ -223,7 +223,7 @@ extension _MapDefinitionActions
 
   void _validateRezkaFrames(ProductionMapDefinition definition) {
     for (final node in definition.nodes) {
-      if (!_isRezkaProductionNode(node, _apparatusCatalog)) continue;
+      if (!isRezkaProductionNode(node, _apparatusCatalog)) continue;
       final count = node.rezkaKadrCount ?? 0;
       final groups = node.rezkaFrameGroups;
       if (count <= 0 ||

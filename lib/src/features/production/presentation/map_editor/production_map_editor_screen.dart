@@ -27,10 +27,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
-import '../widgets/order_document_number_dialog.dart';
+import '../../logic/production_map_eligibility.dart';
+import '../../logic/production_map_order_flow.dart';
+import '../../models/production_map_editor_args.dart';
+import '../widgets/production_order_confirmation_sheet.dart';
+import 'branch_label.dart';
 
 part 'formula_editor.dart';
-part 'order_confirmation.dart';
 part 'map_sheets.dart';
 part 'node_edit_sheets.dart';
 part 'node_visual.dart';
@@ -47,6 +50,8 @@ part 'node_layout.dart';
 part 'rezka_edit_sheet.dart';
 
 const _productionMapDockHeight = 60.0;
+const _laminatsiyaOversizeMessage =
+    'Laminatsiya apparatga buyurtma kattalik qiladi, iltimos uni bo‘laklab oling';
 
 class ProductionMapEditorScreen extends StatefulWidget {
   const ProductionMapEditorScreen({

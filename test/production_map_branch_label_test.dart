@@ -1,4 +1,4 @@
-import 'package:accord_mobile_v2/src/features/production/presentation/map_editor/production_map_editor_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/map_editor/branch_label.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

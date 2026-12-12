@@ -209,7 +209,7 @@ extension _MapNodeLayout
     if (_isNodeLocked(node.id)) {
       return;
     }
-    if (_isRezkaProductionNode(node, _apparatusCatalog)) {
+    if (isRezkaProductionNode(node, _apparatusCatalog)) {
       final groupId = node.alternativeGroupId.trim();
       if (groupId.isNotEmpty && nodes.any((item) =>
           item.alternativeGroupId.trim() == groupId && _isNodeLocked(item.id))) {
@@ -225,7 +225,7 @@ extension _MapNodeLayout
         if (groupId.isEmpty) return;
         for (var i = 0; i < nodes.length; i++) {
           if (i != index && nodes[i].alternativeGroupId.trim() == groupId &&
-              _isRezkaProductionNode(nodes[i], _apparatusCatalog)) {
+              isRezkaProductionNode(nodes[i], _apparatusCatalog)) {
             nodes[i] = nodes[i].copyWith(
               rezkaKadrCount: edited.rezkaKadrCount,
               rezkaFrameGroups: edited.rezkaFrameGroups,
@@ -466,7 +466,7 @@ extension _MapNodeLayout
       return false;
     }
     if (apparatus.operation == 'laminate') {
-      return _productionMapLaminatsiyaMatchesCurrentMap(
+      return productionMapLaminatsiyaMatchesCurrentMap(
         apparatus,
         widget.orderContext,
         nodes,

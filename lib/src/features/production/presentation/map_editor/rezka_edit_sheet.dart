@@ -4,16 +4,16 @@ part of 'production_map_editor_screen.dart';
 extension _RezkaEditSheet
     on _ProductionMapEditorScreenState {
   Future<ProductionMapNode?> _showRezkaEditSheet(ProductionMapNode node) async {
-    final savedFrameCount = _productionMapRezkaFrameCount(node);
+    final savedFrameCount = productionMapRezkaFrameCount(node);
     var frameCount = savedFrameCount > 0
         ? savedFrameCount
-        : _productionMapOrderFrameCount(widget.orderContext?.templateDraft);
+        : productionMapOrderFrameCount(widget.orderContext?.templateDraft);
     if (frameCount == 0 && _orderMode && _savedOrderMapId.isNotEmpty) {
       final scope = currentSessionReadScope();
       try {
         final calculation = await MobileApi.instance
             .adminProductionMapOrderSummary(_savedOrderMapId);
-        frameCount = _productionMapOrderFrameCount(calculation);
+        frameCount = productionMapOrderFrameCount(calculation);
       } catch (error) {
         if (!mounted || scope != currentSessionReadScope()) return null;
         if (error is! MobileApiException ||
