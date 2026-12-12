@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../app/app_routes.dart';
-import '../../../../core/api/mobile_api.dart';
+import '../../data/user_directory_repository.dart';
+import '../../logic/user_directory.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/session/session_read_scope.dart';
@@ -20,29 +21,18 @@ import '../../../../core/widgets/forms/app_search_field.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../../core/navigation/drawer_navigation.dart';
-import '../../../../core/widgets/filters/expandable_filter_chip.dart';
+import '../widgets/directory_role_filter.dart';
 import '../../../shared/presentation/widgets/user_directory_list.dart';
 
 part 'directory_actions.dart';
 part 'directory_list.dart';
-part 'directory_role_filter.dart';
 
-const List<AdminUserKind> _directoryTabKinds = [
-  AdminUserKind.werka,
-  AdminUserKind.customer,
-  AdminUserKind.supplier,
-  AdminUserKind.materialTaminotchi,
-  AdminUserKind.worker,
-  AdminUserKind.qolipchi,
-  AdminUserKind.boyoqchi,
-  AdminUserKind.tayyorlovMasteri,
-  AdminUserKind.homashyoRezkachi,
-  AdminUserKind.salesManager,
-  AdminUserKind.brigader,
-  AdminUserKind.rezkaMaster,
-  AdminUserKind.metalayzer,
-  AdminUserKind.chiqindiQabulchi,
-];
+class UserDirectoryScreen extends StatefulWidget {
+  const UserDirectoryScreen({super.key});
+
+  @override
+  State<UserDirectoryScreen> createState() => _UserDirectoryScreenState();
+}
 
 class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
   void _applyStateChange(void Function() update) => setState(update);
@@ -130,7 +120,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
       bottom: const ManagementDock(activeTab: ManagementDockTab.user),
       child: Column(
         children: [
-          if (!_salesManager) _DirectoryRoleFilter(
+          if (!_salesManager) DirectoryRoleFilter(
             selectedKind: _selectedKind,
             expanded: _roleMenuOpen,
             onToggle: () => setState(() => _roleMenuOpen = !_roleMenuOpen),

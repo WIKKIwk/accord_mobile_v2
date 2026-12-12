@@ -49,14 +49,14 @@ extension _DirectoryActions on _UserDirectoryScreenState {
 
     try {
       final results = await Future.wait<Object>([
-        _loadAdminUserList(
+        loadDirectoryPage(
           query: query,
           selectedKind: selectedKind,
           limit: _UserDirectoryScreenState._pageSize,
           offset: 0,
         ),
-        _loadWorkers(query: query, selectedKind: selectedKind),
-        _loadRoleAssignments(selectedKind),
+        loadDirectoryWorkers(query: query, selectedKind: selectedKind),
+        loadDirectoryAssignments(selectedKind, salesManager: _salesManager),
       ]);
       if (!_isCurrentRequest(
         generation,
@@ -185,7 +185,7 @@ extension _DirectoryActions on _UserDirectoryScreenState {
     _applyStateChange(() => _loadingMore = true);
 
     try {
-      final page = await _loadAdminUserList(
+      final page = await loadDirectoryPage(
         query: query,
         selectedKind: selectedKind,
         limit: _UserDirectoryScreenState._pageSize,
@@ -235,45 +235,6 @@ extension _DirectoryActions on _UserDirectoryScreenState {
         _applyStateChange(() => _loadingMore = false);
       }
     }
-  }
-
-  Future<AdminUserListPage> _loadAdminUserList({
-    required String query,
-    required AdminUserKind? selectedKind,
-    required int limit,
-    required int offset,
-  }) async {
-    if (selectedKind == null || _directoryKindUsesWorkers(selectedKind)) {
-      return const AdminUserListPage(items: [], hasMore: false);
-    }
-    return MobileApi.instance.adminUserList(
-      query: query,
-      limit: limit,
-      offset: offset,
-      role: _directoryRoleQuery(selectedKind),
-    );
-  }
-
-  Future<List<AdminWorker>> _loadWorkers({
-    required String query,
-    required AdminUserKind? selectedKind,
-  }) async {
-    if (!_directoryKindUsesWorkers(selectedKind)) {
-      return const <AdminWorker>[];
-    }
-    return MobileApi.instance.adminWorkers(
-      query: query,
-      role: _directoryRoleQuery(selectedKind!),
-    );
-  }
-
-  Future<List<AdminRoleAssignment>> _loadRoleAssignments(
-    AdminUserKind? selectedKind,
-  ) async {
-    if (_salesManager || selectedKind == AdminUserKind.worker) {
-      return const [];
-    }
-    return MobileApi.instance.adminRoleAssignments();
   }
 
   bool _isCurrentRequest(
@@ -378,17 +339,6 @@ extension _DirectoryActions on _UserDirectoryScreenState {
     }
   }
 
-  bool _matchesLocalSearch(AdminUserListEntry item, String query) {
-    final needle = query.trim().toLowerCase();
-    if (needle.isEmpty) {
-      return true;
-    }
-    return item.name.toLowerCase().contains(needle) ||
-        item.phone.toLowerCase().contains(needle) ||
-        item.id.toLowerCase().contains(needle) ||
-        item.roleLabel.toLowerCase().contains(needle);
-  }
-
   bool _canFilterLocally(String query) {
     return _selectedKind != null &&
         _authoritativeItems.isNotEmpty &&
@@ -397,7 +347,7 @@ extension _DirectoryActions on _UserDirectoryScreenState {
 
   void _applyLocalSearchFilter(String query) {
     final nextItems = _authoritativeItems
-        .where((item) => _matchesLocalSearch(item, query))
+        .where((item) => matchesDirectorySearch(item, query))
         .toList(growable: false);
     final nextIds = nextItems.map((item) => item.id).toSet();
     final exitingItems = _items

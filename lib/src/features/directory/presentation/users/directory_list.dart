@@ -80,102 +80,16 @@ extension _DirectoryList on _UserDirectoryScreenState {
     }
   }
 
-  List<AdminUserListEntry> _workerEntries(AdminUserKind kind) {
-    return [
-      for (final worker in _workers)
-        AdminUserListEntry(
-          id: worker.id,
-          name: worker.name,
-          phone: worker.phone,
-          kind: AdminUserKind.worker,
-          principalRole: UserRole.aparatchi,
-          roleLabelOverride: worker.level.trim(),
-        ),
-    ];
-  }
-
-  bool _itemIsMaterialTaminotchi(AdminUserListEntry item) {
-    if (item.kind == AdminUserKind.materialTaminotchi ||
-        item.principalRole == UserRole.materialTaminotchi) {
-      return true;
-    }
-    final itemRef = item.id.trim().toLowerCase();
-    return _assignments.any((assignment) {
-      return assignment.principalRef.trim().toLowerCase() == itemRef &&
-          _assignmentIsMaterialTaminotchi(assignment);
-    });
-  }
-
-  AdminUserListEntry _materialTaminotchiEntry(
-    AdminUserListEntry item,
-    AppLocalizations l10n,
-  ) {
-    if (item.kind == AdminUserKind.materialTaminotchi &&
-        item.principalRole == UserRole.materialTaminotchi) {
-      return item;
-    }
-    return AdminUserListEntry(
-      id: item.id,
-      name: item.name,
-      phone: item.phone,
-      kind: AdminUserKind.materialTaminotchi,
-      avatarUrl: item.avatarUrl,
-      principalRole: UserRole.materialTaminotchi,
-      blocked: item.blocked,
-      roleLabelOverride: l10n.adminText('users.kind.material_supplier'),
-    );
-  }
-
-  List<AdminUserListEntry> _visibleItems(AdminUserKind? kind) {
-    if (kind == null) {
-      return const <AdminUserListEntry>[];
-    }
-    late final List<AdminUserListEntry> items;
-    if (kind == AdminUserKind.materialTaminotchi) {
-      items = _items
-          .where(_itemIsMaterialTaminotchi)
-          .map((item) => _materialTaminotchiEntry(item, context.l10n))
-          .toList(growable: false);
-    } else if (kind == AdminUserKind.worker) {
-      items = [
-        ..._workerEntries(kind),
-        ..._items.where((item) => item.kind == kind),
-      ];
-    } else if (kind == AdminUserKind.customer) {
-      items = _items
-          .where(
-            (item) =>
-                item.kind == AdminUserKind.customer &&
-                !_itemIsMaterialTaminotchi(item),
-          )
-          .toList(growable: false);
-    } else {
-      items = _items.where((item) => item.kind == kind).toList();
-    }
-
-    final exitingItems = _exitingItems.values.where((item) {
-      if (kind == AdminUserKind.materialTaminotchi) {
-        return _itemIsMaterialTaminotchi(item);
-      }
-      if (kind == AdminUserKind.worker) {
-        return item.kind == kind;
-      }
-      if (kind == AdminUserKind.customer) {
-        return item.kind == AdminUserKind.customer &&
-            !_itemIsMaterialTaminotchi(item);
-      }
-      return item.kind == kind;
-    }).map((item) {
-      return kind == AdminUserKind.materialTaminotchi
-          ? _materialTaminotchiEntry(item, context.l10n)
-          : item;
-    });
-    return [...items, ...exitingItems];
-  }
-
   Widget _buildUserList(AdminUserKind? kind) {
     final l10n = context.l10n;
-    final visibleItems = _visibleItems(kind);
+    final visibleItems = visibleDirectoryEntries(
+      kind: kind,
+      items: _items,
+      exitingItems: _exitingItems.values,
+      workers: _workers,
+      assignments: _assignments,
+      materialSupplierLabel: l10n.adminText('users.kind.material_supplier'),
+    );
     if (kind == null) {
       return Center(
         child: Padding(
