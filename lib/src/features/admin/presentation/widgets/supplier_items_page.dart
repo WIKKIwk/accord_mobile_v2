@@ -10,22 +10,21 @@ import '../../../shared/models/app_models.dart';
 import 'supplier_items_table.dart';
 
 class SupplierItemsPage extends StatefulWidget {
-  const SupplierItemsPage({
+  const SupplierItemsPage.available({
     super.key,
-    required this.title,
-    required this.emptyText,
-    required this.actionIcon,
-    required this.confirmTitle,
-    required this.confirmMessage,
     required this.loadItems,
-    required this.onConfirmed,
-  });
+    required Future<void> Function(SupplierItem) onAssign,
+  })  : _assigning = true,
+        onConfirmed = onAssign;
 
-  final String title;
-  final String emptyText;
-  final IconData actionIcon;
-  final String confirmTitle;
-  final String Function(SupplierItem) confirmMessage;
+  const SupplierItemsPage.assigned({
+    super.key,
+    required this.loadItems,
+    required Future<void> Function(SupplierItem) onRemove,
+  })  : _assigning = false,
+        onConfirmed = onRemove;
+
+  final bool _assigning;
   final Future<List<SupplierItem>> Function() loadItems;
   final Future<void> Function(SupplierItem) onConfirmed;
 
@@ -57,8 +56,17 @@ class _SupplierItemsPageState extends State<SupplierItemsPage> {
     final l10n = context.l10n;
     final confirm = await showM3ConfirmDialog(
       context: context,
-      title: widget.confirmTitle,
-      message: widget.confirmMessage(item),
+      title: l10n.adminText(
+        widget._assigning
+            ? 'supplier_items.add_title'
+            : 'supplier_items.remove_title',
+      ),
+      message: l10n.adminText(
+        widget._assigning
+            ? 'supplier_items.add_message'
+            : 'supplier_items.remove_message',
+        values: {'item': item.name},
+      ),
       cancelLabel: l10n.adminText('bulk_move.no'),
       confirmLabel: l10n.adminText('bulk_move.yes'),
     );
@@ -76,8 +84,13 @@ class _SupplierItemsPageState extends State<SupplierItemsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AppShell(
-      title: widget.title,
+      title: l10n.adminText(
+        widget._assigning
+            ? 'supplier_items.add_title'
+            : 'supplier_items.view_title',
+      ),
       subtitle: '',
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
@@ -88,8 +101,14 @@ class _SupplierItemsPageState extends State<SupplierItemsPage> {
             ? const Center(child: AppLoadingIndicator())
             : SupplierItemsTable(
                 items: _items,
-                actionIcon: widget.actionIcon,
-                emptyText: widget.emptyText,
+                actionIcon: widget._assigning
+                    ? Icons.add_rounded
+                    : Icons.remove_rounded,
+                emptyText: l10n.adminText(
+                  widget._assigning
+                      ? 'supplier_items.empty_available'
+                      : 'supplier_items.empty_assigned',
+                ),
                 onActionTap: _mutating ? null : _confirm,
               ),
       ),

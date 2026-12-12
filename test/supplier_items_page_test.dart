@@ -71,7 +71,16 @@ void main() {
         await tester.pumpAndSettle();
         final table = find.byType(SupplierItemsTable);
         final l10n = tester.element(table).l10n;
-        final item = find.text(add ? 'Available item' : 'Assigned item');
+        final name = add ? 'Available item' : 'Assigned item';
+        final item = find.text(name);
+        expect(
+          find.descendant(
+            of: table,
+            matching:
+                find.byIcon(add ? Icons.add_rounded : Icons.remove_rounded),
+          ),
+          findsOneWidget,
+        );
         expect(item, findsOneWidget);
         expect(
             find.text(add ? 'Assigned item' : 'Available item'), findsNothing);
@@ -80,12 +89,29 @@ void main() {
         for (final confirm in [false, true]) {
           await tester.tap(action);
           await tester.pumpAndSettle();
+          expect(
+            find.text(l10n.adminText(
+              add
+                  ? 'supplier_items.add_message'
+                  : 'supplier_items.remove_message',
+              values: {'item': name},
+            )),
+            findsOneWidget,
+          );
           await tester.tap(find.text(
               l10n.adminText(confirm ? 'bulk_move.yes' : 'bulk_move.no')));
           await tester.pumpAndSettle();
           expect(writes.length, confirm ? 1 : 0);
           expect(item, confirm ? findsNothing : findsOneWidget);
         }
+        expect(
+          find.text(l10n.adminText(
+            add
+                ? 'supplier_items.empty_available'
+                : 'supplier_items.empty_assigned',
+          )),
+          findsOneWidget,
+        );
         final write = writes.single;
         expect(write.method, add ? 'POST' : 'DELETE');
         expect(write.url.queryParameters['ref'], 'supplier-1');

@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../core/api/mobile_api.dart';
-import '../../../core/localization/app_localizations.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/supplier_items_page.dart';
 
@@ -19,19 +18,10 @@ class AdminSupplierItemsAddScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return SupplierItemsPage(
+    return SupplierItemsPage.available(
       key: ValueKey(supplierRef),
-      title: l10n.adminText('supplier_items.add_title'),
-      emptyText: l10n.adminText('supplier_items.empty_available'),
-      actionIcon: Icons.add_rounded,
-      confirmTitle: l10n.adminText('supplier_items.add_title'),
-      confirmMessage: (item) => l10n.adminText(
-        'supplier_items.add_message',
-        values: {'item': item.name},
-      ),
       loadItems: _loadItems,
-      onConfirmed: (item) => MobileApi.instance.adminAssignSupplierItem(
+      onAssign: (item) => MobileApi.instance.adminAssignSupplierItem(
         ref: supplierRef,
         itemCode: item.code,
       ),
