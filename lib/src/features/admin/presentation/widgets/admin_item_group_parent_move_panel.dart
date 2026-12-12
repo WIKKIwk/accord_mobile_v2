@@ -2,7 +2,6 @@ import '../../../catalog/presentation/widgets/item_group_picker.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../shared/models/app_models.dart';
-import '../../../../core/widgets/forms/labeled_picker_field.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
@@ -64,19 +63,7 @@ class _AdminItemGroupParentMovePanelState
     }
   }
 
-  Future<void> _openGroupPicker(List<String> groups) async {
-    if (submitting || groups.isEmpty) {
-      return;
-    }
-    final picked = await showItemGroupPicker(
-      context: context,
-      title: context.l10n.adminText('item_group.movable_group'),
-      hintText: context.l10n.adminText('item_group.group_search'),
-      groups: groups,
-    );
-    if (picked == null || !mounted) {
-      return;
-    }
+  void _selectGroup(String picked) {
     setState(() {
       groupName = picked;
       if (parentName == picked) {
@@ -84,22 +71,6 @@ class _AdminItemGroupParentMovePanelState
             parentGroups.contains('All Item Groups') ? 'All Item Groups' : null;
       }
     });
-  }
-
-  Future<void> _openParentPicker(List<String> groups) async {
-    if (submitting || groups.isEmpty) {
-      return;
-    }
-    final picked = await showItemGroupPicker(
-      context: context,
-      title: context.l10n.adminText('item_group.new_parent'),
-      hintText: context.l10n.adminText('item_group.parent_search_short'),
-      groups: groups,
-    );
-    if (picked == null || !mounted) {
-      return;
-    }
-    setState(() => parentName = picked);
   }
 
   Future<void> _move() async {
@@ -184,20 +155,24 @@ class _AdminItemGroupParentMovePanelState
               ),
               const SizedBox(height: 14),
             ],
-            LabeledPickerField(
+            ItemGroupPickerField(
               label: l10n.adminText('item_group.movable_group'),
               value: groupName,
               placeholder: l10n.adminText('item_group.group_select'),
-              enabled: !submitting && movable.isNotEmpty,
-              onTap: () => _openGroupPicker(movable),
+              enabled: !submitting,
+              groups: movable,
+              hintText: l10n.adminText('item_group.group_search'),
+              onChanged: _selectGroup,
             ),
             const SizedBox(height: 12),
-            LabeledPickerField(
+            ItemGroupPickerField(
               label: l10n.adminText('item_group.new_parent'),
               value: parentName,
               placeholder: l10n.adminText('item_group.parent_placeholder'),
-              enabled: !submitting && parents.isNotEmpty,
-              onTap: () => _openParentPicker(parents),
+              enabled: !submitting,
+              groups: parents,
+              hintText: l10n.adminText('item_group.parent_search_short'),
+              onChanged: (value) => setState(() => parentName = value),
             ),
             const SizedBox(height: 14),
             FilledButton(

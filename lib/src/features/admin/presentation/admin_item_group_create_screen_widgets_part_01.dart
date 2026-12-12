@@ -253,22 +253,6 @@ class _ItemGroupCreateDialogCardState
     }
   }
 
-  Future<void> _openParentPicker(List<String> groups) async {
-    if (_saving || groups.isEmpty) {
-      return;
-    }
-    final picked = await showItemGroupPicker(
-      context: context,
-      title: context.l10n.adminText('item_group.parent_select'),
-      hintText: context.l10n.adminText('item_group.parent_search'),
-      groups: groups,
-    );
-    if (picked == null || !mounted) {
-      return;
-    }
-    setState(() => _parent = picked);
-  }
-
   Future<void> _save() async {
     final name = _nameController.text.trim();
     final parent = _parent?.trim() ?? '';
@@ -364,7 +348,7 @@ class _ItemGroupCreateDialogCardState
                       snapshot.connectionState == ConnectionState.done &&
                           !snapshot.hasError &&
                           !_saving;
-                  return LabeledPickerField(
+                  return ItemGroupPickerField(
                     label: l10n.adminText('item_group.parent'),
                     value: _parent,
                     placeholder:
@@ -372,7 +356,10 @@ class _ItemGroupCreateDialogCardState
                             ? l10n.adminText('item_group.parent_placeholder')
                             : l10n.adminText('action.loading'),
                     enabled: pickerReady,
-                    onTap: pickerReady ? () => _openParentPicker(groups) : null,
+                    groups: groups,
+                    sheetTitle: l10n.adminText('item_group.parent_select'),
+                    hintText: l10n.adminText('item_group.parent_search'),
+                    onChanged: (value) => setState(() => _parent = value),
                   );
                 },
               ),

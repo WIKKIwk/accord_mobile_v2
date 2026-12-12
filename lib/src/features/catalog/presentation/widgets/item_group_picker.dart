@@ -1,6 +1,49 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/forms/labeled_picker_field.dart';
 import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
+
+class ItemGroupPickerField extends StatelessWidget {
+  const ItemGroupPickerField({
+    super.key,
+    required this.label,
+    required this.placeholder,
+    required this.hintText,
+    required this.value,
+    required this.groups,
+    required this.enabled,
+    required this.onChanged,
+    this.sheetTitle,
+  });
+
+  final String label;
+  final String placeholder;
+  final String hintText;
+  final String? value;
+  final List<String> groups;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+  final String? sheetTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return LabeledPickerField(
+      label: label,
+      value: value,
+      placeholder: placeholder,
+      enabled: enabled && groups.isNotEmpty,
+      onTap: () async {
+        final selected = await showItemGroupPicker(
+          context: context,
+          title: sheetTitle ?? label,
+          hintText: hintText,
+          groups: groups,
+        );
+        if (context.mounted && selected != null) onChanged(selected);
+      },
+    );
+  }
+}
 
 Future<String?> showItemGroupPicker({
   required BuildContext context,
