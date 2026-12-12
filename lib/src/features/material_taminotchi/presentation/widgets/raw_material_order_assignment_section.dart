@@ -8,7 +8,7 @@ import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../production/logic/canonical_apparatus_display.dart';
 import '../../../production/models/production_map_models.dart';
 import '../../../shared/models/app_models.dart';
-import '../../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import 'material_sheet_action_style.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/localization/urdu_aware_text.dart';

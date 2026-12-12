@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/features/preparation/models/preparation_mod
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_formula_variants_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_order_formula_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
-import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/m3_picker_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/pickers/m3_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

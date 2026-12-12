@@ -14,7 +14,7 @@ import '../../../../core/widgets/navigation/dock_gesture_overlay.dart';
 import '../../../../core/widgets/navigation/dock_system_bottom_inset.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../shared/models/app_models.dart';
-import '../../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../logic/canonical_apparatus_groups.dart';
 import '../../logic/production_map_pechat_rules.dart';
 import '../../logic/production_map_edit_policy.dart';

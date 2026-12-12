@@ -16,7 +16,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/two_pane_transfer.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
 import '../../shared/models/app_models.dart';
-import '../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../state/qolip_data_revision.dart';
 import 'qolip_cell_qr_scan_screen.dart';
 import 'widgets/qolip_dock.dart';

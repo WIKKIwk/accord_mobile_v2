@@ -24,7 +24,7 @@ import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../gscale/gscale_mobile_app.dart'
     show DiscoveredServer, driverUrlForRs, showPrintDevicePicker;
 import '../../shared/models/app_models.dart';
-import '../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../qolip_batch.dart';
 import '../qolip_search_matcher.dart';
 import '../qolip_set_search.dart';

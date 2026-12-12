@@ -1,16 +1,16 @@
-import '../../../../core/theme/app_motion.dart';
-import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/search/search_normalizer.dart';
-import '../../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../../core/widgets/lists/m3_segmented_list.dart';
-import 'werka_ai_search_service.dart';
+import '../../theme/app_motion.dart';
+import '../../localization/app_localizations.dart';
+import '../../search/search_normalizer.dart';
+import '../shell/app_loading_indicator.dart';
+import '../lists/m3_segmented_list.dart';
+import 'image_search_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-part 'm3_picker_sheet__M3AsyncPickerSheetState_methods_01.dart';
-part 'm3_picker_sheet__M3AsyncPickerSheetState_methods_02.dart';
-part 'm3_picker_sheet_widgets_part_01.dart';
-part 'm3_picker_sheet_widgets_part_02.dart';
+part 'async_picker_actions.dart';
+part 'async_picker_ranking.dart';
+part 'local_picker_sheet.dart';
+part 'async_picker_sheet.dart';
 
 const AnimationStyle kM3PickerSheetAnimation = AnimationStyle(
   curve: AppMotion.standardDecelerate,

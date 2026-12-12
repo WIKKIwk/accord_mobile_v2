@@ -6,7 +6,7 @@ import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../shared/models/app_models.dart';
-import '../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../models/preparation_models.dart';
 
 typedef MaterialPaddonReceiptResult = ({

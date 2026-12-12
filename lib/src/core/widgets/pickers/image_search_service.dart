@@ -1,11 +1,11 @@
-import '../../../../core/api/mobile_api.dart';
-import '../../../../core/localization/app_localizations.dart';
+import '../../api/mobile_api.dart';
+import '../../localization/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-class WerkaAiSearchException implements Exception {
-  const WerkaAiSearchException(this.message);
+class ImageSearchException implements Exception {
+  const ImageSearchException(this.message);
 
   final String message;
 
@@ -13,8 +13,8 @@ class WerkaAiSearchException implements Exception {
   String toString() => message;
 }
 
-class WerkaAiSearchSuggestion {
-  const WerkaAiSearchSuggestion({
+class ImageSearchSuggestion {
+  const ImageSearchSuggestion({
     required this.displayQuery,
     required this.backgroundQueries,
     required this.visibleText,
@@ -25,14 +25,14 @@ class WerkaAiSearchSuggestion {
   final String visibleText;
 }
 
-class WerkaAiSearchService {
-  WerkaAiSearchService._();
+class ImageSearchService {
+  ImageSearchService._();
 
-  static final WerkaAiSearchService instance = WerkaAiSearchService._();
+  static final ImageSearchService instance = ImageSearchService._();
 
   final ImagePicker _picker = ImagePicker();
 
-  Future<WerkaAiSearchSuggestion?> pickAndInferSuggestion(
+  Future<ImageSearchSuggestion?> pickAndInferSuggestion(
     BuildContext context,
   ) async {
     final l10n = AppLocalizations.of(context);
@@ -49,7 +49,7 @@ class WerkaAiSearchService {
         imageQuality: 85,
       );
     } catch (_) {
-      throw WerkaAiSearchException(l10n.imagePickFailed);
+      throw ImageSearchException(l10n.imagePickFailed);
     }
     if (image == null) {
       return null;
@@ -64,7 +64,7 @@ class WerkaAiSearchService {
         payload['background_queries'],
       );
       final displayQuery = _sanitizeText(payload['display_query']);
-      final suggestion = WerkaAiSearchSuggestion(
+      final suggestion = ImageSearchSuggestion(
         displayQuery: displayQuery.isNotEmpty
             ? displayQuery
             : (backgroundQueries.isNotEmpty ? backgroundQueries.first : ''),
@@ -73,19 +73,19 @@ class WerkaAiSearchService {
       );
       if (suggestion.displayQuery.isEmpty &&
           suggestion.backgroundQueries.isEmpty) {
-        throw WerkaAiSearchException(l10n.aiSearchNoResult);
+        throw ImageSearchException(l10n.aiSearchNoResult);
       }
       return suggestion;
     } on MobileApiException catch (error) {
       switch (error.code) {
         case 'not_configured':
-          throw WerkaAiSearchException(l10n.aiSearchNotConfigured);
+          throw ImageSearchException(l10n.aiSearchNotConfigured);
         case 'no_result':
-          throw WerkaAiSearchException(l10n.aiSearchNoResult);
+          throw ImageSearchException(l10n.aiSearchNoResult);
         case 'invalid_image':
-          throw WerkaAiSearchException(l10n.imagePickFailed);
+          throw ImageSearchException(l10n.imagePickFailed);
         default:
-          throw WerkaAiSearchException(l10n.aiSearchFailed(error.message));
+          throw ImageSearchException(l10n.aiSearchFailed(error.message));
       }
     }
   }

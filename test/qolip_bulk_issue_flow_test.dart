@@ -4,7 +4,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_home_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
-import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/m3_picker_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/pickers/m3_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';

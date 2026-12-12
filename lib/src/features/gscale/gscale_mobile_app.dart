@@ -28,7 +28,7 @@ import '../../core/widgets/navigation/app_navigation_bar.dart';
 import '../../core/widgets/printing/bluetooth_printer_list.dart';
 import '../shared/models/app_models.dart';
 import '../../core/widgets/cards/summary_card.dart';
-import '../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../core/widgets/pickers/m3_picker_sheet.dart';
 import 'gscale_catalog.dart';
 import 'material_receipt_defaults.dart';
 import 'network_candidates_stub.dart'

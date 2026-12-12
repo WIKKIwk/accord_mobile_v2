@@ -11,7 +11,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
-import '../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../models/preparation_models.dart';
 import 'material_paddon_details_sheet.dart';
 import 'material_paddon_receipt_dialog.dart';

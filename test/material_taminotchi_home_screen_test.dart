@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/features/gscale/presentation/gscale_mode_sc
 import 'package:accord_mobile_v2/src/features/gscale/material_receipt_defaults.dart';
 import 'package:accord_mobile_v2/src/features/material_taminotchi/presentation/material_taminotchi_home_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
-import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/m3_picker_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/pickers/m3_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';

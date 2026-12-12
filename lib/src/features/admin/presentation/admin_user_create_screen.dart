@@ -8,7 +8,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
-import '../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import 'admin_suppliers_screen.dart';
 import 'widgets/admin_dock.dart';
 import '../logic/admin_aparatchi_assignment.dart';

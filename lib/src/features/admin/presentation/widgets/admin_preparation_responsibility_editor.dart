@@ -4,7 +4,7 @@ import '../../../../core/api/mobile_api.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../preparation/models/preparation_models.dart';
-import '../../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
 /// Tayyorlov masteri uchun javobgar homashyolar (calculate-material oilalari).

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/search/search_normalizer.dart';
-import '../../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../models/preparation_models.dart';
 
 Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({

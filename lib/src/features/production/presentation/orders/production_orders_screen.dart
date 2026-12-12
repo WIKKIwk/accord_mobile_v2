@@ -83,7 +83,7 @@ import '../../../qolip/presentation/widgets/qolip_dock.dart';
 import '../../../qolip/state/qolip_data_revision.dart';
 import '../../../waste/presentation/waste_operator_screen.dart';
 import '../../../qolip/presentation/widgets/qolip_navigation_drawer.dart';
-import '../../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../logic/apparatus_queue_state.dart';
 import '../../../admin/logic/factory_map_status.dart';
 import '../../logic/production_map_wip_facts.dart';

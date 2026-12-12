@@ -16,7 +16,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../material_taminotchi/presentation/widgets/material_taminotchi_dock.dart';
 import '../../material_taminotchi/presentation/widgets/material_taminotchi_navigation_drawer.dart';
 import '../../shared/models/app_models.dart';
-import '../../werka/presentation/widgets/m3_picker_sheet.dart';
+import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import '../../production/logic/production_map_chain.dart';
 import '../../production/models/production_map_models.dart';

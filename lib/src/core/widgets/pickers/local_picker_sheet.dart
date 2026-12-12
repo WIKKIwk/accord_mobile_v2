@@ -118,7 +118,7 @@ class _M3PickerSheetState<T> extends State<M3PickerSheet<T>> {
     setState(() => _scanning = true);
     try {
       final suggestion =
-          await WerkaAiSearchService.instance.pickAndInferSuggestion(context);
+          await ImageSearchService.instance.pickAndInferSuggestion(context);
       if (!mounted || suggestion == null) {
         return;
       }
@@ -134,7 +134,7 @@ class _M3PickerSheetState<T> extends State<M3PickerSheet<T>> {
         _query = value;
         _searchQueries = suggestion.backgroundQueries;
       });
-    } on WerkaAiSearchException catch (error) {
+    } on ImageSearchException catch (error) {
       if (!mounted) {
         return;
       }
