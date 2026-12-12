@@ -32,6 +32,12 @@ class PreferenceOption extends StatelessWidget {
       itemCount,
     );
     final radius = M3SegmentedListGeometry.cornerRadiusForSlot(slot);
+    final titleText = Text(
+      title,
+      style: theme.textTheme.titleMedium?.copyWith(
+        color: active ? scheme.onSecondaryContainer : scheme.onSurface,
+      ),
+    );
     return M3SegmentFilledSurface(
       slot: slot,
       cornerRadius: radius,
@@ -44,32 +50,25 @@ class PreferenceOption extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: active
-                          ? scheme.onSecondaryContainer
-                          : scheme.onSurface,
+              child: (subtitle ?? '').trim().isEmpty
+                  ? titleText
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        titleText,
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: active
+                                ? scheme.onSecondaryContainer.withValues(
+                                    alpha: 0.74,
+                                  )
+                                : scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  if ((subtitle ?? '').trim().isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: active
-                            ? scheme.onSecondaryContainer.withValues(
-                                alpha: 0.74,
-                              )
-                            : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
             ),
             for (var i = 0; i < swatches.length; i++) ...[
               if (i > 0) const SizedBox(width: 6),
