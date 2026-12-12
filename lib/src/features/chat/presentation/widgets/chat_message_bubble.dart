@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/api/mobile_api.dart';
+import '../../../../core/widgets/display/audio_progress_bar.dart';
 import '../../../../core/widgets/display/image_fade.dart';
 import '../../models/chat_media_models.dart';
 import '../../models/chat_models.dart';
