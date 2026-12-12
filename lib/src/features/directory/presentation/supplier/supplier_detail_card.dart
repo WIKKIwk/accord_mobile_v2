@@ -87,7 +87,7 @@ class _SupplierDetailCard extends StatelessWidget {
                 child: ProfileAvatar(
                   avatarUrl: detail.avatarUrl,
                   refreshUrl: refreshAvatarUrl,
-                  fallbackText: _supplierInitials(displayName),
+                  fallbackText: nameInitials(displayName, fallback: 'Y'),
                 ),
               ),
               Positioned(

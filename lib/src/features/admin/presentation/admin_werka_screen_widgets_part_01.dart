@@ -270,7 +270,7 @@ class _AdminWerkaDetailCard extends StatelessWidget {
                 child: ProfileAvatar(
                   avatarUrl: avatarUrl,
                   refreshUrl: () async => (await MobileApi.instance.adminSettings()).werkaAvatarUrl,
-                  fallbackText: _werkaInitials(displayName),
+                  fallbackText: nameInitials(displayName, fallback: 'O'),
                 ),
               ),
               Positioned(

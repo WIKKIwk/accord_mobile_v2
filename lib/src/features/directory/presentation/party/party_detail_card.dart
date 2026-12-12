@@ -65,7 +65,7 @@ class _PartyDetailCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final phone = detail.phone.trim();
-    final initials = _customerInitials(detail.name);
+    final initials = nameInitials(detail.name, fallback: 'H');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

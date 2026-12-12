@@ -123,22 +123,6 @@ class _WerkaAdminPanel extends StatelessWidget {
   }
 }
 
-String _werkaInitials(String name) {
-  final parts = name
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((part) => part.trim().isNotEmpty)
-      .toList(growable: false);
-  if (parts.isEmpty) {
-    return 'O';
-  }
-  final first = parts.first.characters.first.toUpperCase();
-  if (parts.length == 1) {
-    return first;
-  }
-  return '$first${parts.last.characters.first.toUpperCase()}';
-}
-
 class _WerkaPhoneInlineField extends StatefulWidget {
   const _WerkaPhoneInlineField({
     required this.controller,

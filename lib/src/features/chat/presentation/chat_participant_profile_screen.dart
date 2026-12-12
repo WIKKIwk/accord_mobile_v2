@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/formatters/name_initials.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -167,7 +168,7 @@ class _ChatParticipantSummaryProfile extends StatelessWidget {
                         child: ProfileAvatar(
                           avatarUrl: participant.avatarUrl,
                           refreshUrl: () => MobileApi.instance.chatPeerAvatarUrl(participant),
-                          fallbackText: _participantInitials(displayName),
+                          fallbackText: nameInitials(displayName, fallback: 'A'),
                         ),
                       ),
                       Positioned(
@@ -243,16 +244,4 @@ class _ParticipantStatusChip extends StatelessWidget {
       ),
     );
   }
-}
-
-String _participantInitials(String name) {
-  final parts = name
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((part) => part.trim().isNotEmpty)
-      .toList(growable: false);
-  if (parts.isEmpty) return 'A';
-  final first = parts.first.characters.first.toUpperCase();
-  if (parts.length == 1) return first;
-  return '$first${parts.last.characters.first.toUpperCase()}';
 }

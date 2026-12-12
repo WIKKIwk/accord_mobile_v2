@@ -234,7 +234,7 @@ class _WorkerProfileExpandableCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final phone = detail.phone.trim();
     final level = detail.level.trim();
-    final initials = _workerInitials(detail.name);
+    final initials = nameInitials(detail.name, fallback: 'I');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

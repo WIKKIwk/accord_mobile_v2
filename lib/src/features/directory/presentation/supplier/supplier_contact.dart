@@ -85,19 +85,3 @@ class _SupplierPhoneInlineFieldState extends State<_SupplierPhoneInlineField> {
     );
   }
 }
-
-String _supplierInitials(String name) {
-  final parts = name
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((part) => part.trim().isNotEmpty)
-      .toList(growable: false);
-  if (parts.isEmpty) {
-    return 'Y';
-  }
-  final first = parts.first.characters.first.toUpperCase();
-  if (parts.length == 1) {
-    return first;
-  }
-  return '$first${parts.last.characters.first.toUpperCase()}';
-}
