@@ -92,7 +92,7 @@ void _registerSequenceReorderTests() {
             GlobalWidgetsLocalizations.delegate
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
               queueSnapshotLoader: () async => snapshot(),
               apparatusLoader: () async =>
                   catalog.where((item) => item.id == _print8Id).toList(),

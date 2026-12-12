@@ -41,7 +41,7 @@ void _registeradmin_production_map_test_screen_testCases18() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           queueSnapshotLoader: MobileApi.instance.adminProductionMapQueueSnapshot,
           liveEventsLoader: () => live.stream,
         ),
@@ -139,7 +139,7 @@ void _registeradmin_production_map_test_screen_testCases18() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapOrdersScreen(),
+          home: const ProductionOrdersScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -231,7 +231,7 @@ void _registeradmin_production_map_test_screen_testCases18() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
           progressDriverUrlPicker: _testProgressDriverUrlPicker,
@@ -370,7 +370,7 @@ void _registeradmin_production_map_test_screen_testCases18() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
         ),

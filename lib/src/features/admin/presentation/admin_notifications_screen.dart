@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session_read_scope.dart';
-import 'admin_production_map_orders_screen.dart' show productionMapLiveReconnectDelay;
+import '../../production/presentation/orders/production_orders_screen.dart' show productionMapLiveReconnectDelay;
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';

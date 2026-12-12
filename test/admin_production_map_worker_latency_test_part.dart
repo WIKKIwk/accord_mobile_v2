@@ -50,7 +50,7 @@ void _registerWorkerLatencyTests() {
               GlobalWidgetsLocalizations.delegate
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: AdminProductionMapOrdersScreen(
+            home: ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
               liveEventsLoader: () => live.stream,
@@ -279,7 +279,7 @@ void _registerWorkerColourLatencyTests() {
               GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: AdminProductionMapOrdersScreen(readOnly: true, workerMode: true,
+            home: ProductionOrdersScreen(readOnly: true, workerMode: true,
               queueSnapshotLoader: () async => outcome == 'live during recovery'
                   ? snapshot(initialStatus, 1) : initial,
               liveEventsLoader: outcome == 'live during recovery' ? () => live.stream : null,
@@ -568,7 +568,7 @@ void _registerWorkerColourSectionTransitionTests() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: AdminProductionMapOrdersScreen(
+            home: ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
               queueSnapshotLoader: () async => snapshot('running', 1),

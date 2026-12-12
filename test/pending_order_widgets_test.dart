@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/pending_order_widgets.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
@@ -106,7 +106,7 @@ void main() {
             GlobalWidgetsLocalizations.delegate
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
               workerMode: worker,
               readOnly: worker,
               apparatusLoader: () async => [],

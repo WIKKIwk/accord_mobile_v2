@@ -619,7 +619,7 @@ Future<void> _openScanBootstrapFixture(
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
         queueSnapshotLoader: queueSnapshotLoader ?? () async => snapshot,

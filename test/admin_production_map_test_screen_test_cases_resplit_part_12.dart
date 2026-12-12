@@ -52,7 +52,7 @@ void _registeradmin_production_map_test_screen_testCases12() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(),
+        home: const ProductionOrdersScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -145,7 +145,7 @@ void _registeradmin_production_map_test_screen_testCases12() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapOrdersScreen(),
+          home: const ProductionOrdersScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -247,7 +247,7 @@ void _registeradmin_production_map_test_screen_testCases12() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AdminProductionMapOrdersScreen(),
+            home: const ProductionOrdersScreen(),
           ),
         );
         await tester.pumpAndSettle();
@@ -357,7 +357,7 @@ void _registeradmin_production_map_test_screen_testCases12() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(),
+        home: const ProductionOrdersScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -422,7 +422,7 @@ void _registeradmin_production_map_test_screen_testCases12() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapOrdersScreen(),
+          home: const ProductionOrdersScreen(),
         ),
       );
       await tester.pumpAndSettle();

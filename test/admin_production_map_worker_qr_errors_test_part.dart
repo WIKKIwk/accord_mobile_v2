@@ -185,7 +185,7 @@ void _registerWorkerQrErrorTests() {
               child: const Text('Scan WIP'),
             )),
           ),
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             queueSnapshotLoader: () async => snapshot(),

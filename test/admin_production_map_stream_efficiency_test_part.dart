@@ -26,7 +26,7 @@ void _registerStreamEfficiencyTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           readOnly: mode == 'readOnly',
           supplyViewerMode: mode == 'supply',
           qolipTasksMode: mode == 'qolip',
@@ -89,7 +89,7 @@ void _registerStreamEfficiencyTests() {
         GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         queueSnapshotLoader: () async { reads++; return snapshot; },
         apparatusLoader: () async => fixture.apparatus,
@@ -132,7 +132,7 @@ void _registerStreamEfficiencyTests() {
         GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         workerMode: true,
         readOnly: true,
         queueSnapshotLoader: () async {
@@ -194,7 +194,7 @@ void _registerStreamEfficiencyTests() {
         GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         workerMode: true, readOnly: true,
         queueSnapshotLoader: () async {
           reads++;
@@ -259,7 +259,7 @@ void _registerStreamEfficiencyTests() {
         GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         apparatusLoader: () async => [apparatus],
         completionRequestsLoader: () async => [],
         queueSnapshotLoader: () => throw StateError('full snapshot requested'),

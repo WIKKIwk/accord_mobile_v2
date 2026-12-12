@@ -110,7 +110,7 @@ void _registerAdminMapWipFactsTests() {
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           apparatusLoader: () async => apparatus,
           queueSnapshotLoader: () async => initial,
           liveEventsLoader: _idleProductionLiveLoader(),

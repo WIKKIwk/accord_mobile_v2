@@ -5,7 +5,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -104,7 +104,7 @@ void main() {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate
       ],
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         workerMode: true,
         readOnly: true,
         apparatusLoader: () async =>
@@ -192,7 +192,7 @@ void main() {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate
       ],
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         workerMode: true,
         readOnly: true,
         apparatusLoader: () async =>

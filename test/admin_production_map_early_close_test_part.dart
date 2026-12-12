@@ -51,7 +51,7 @@ void _registerEarlyCloseMenuTests() {
           GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           apparatusLoader: () async => catalog.where((item) => item.id == _print8Id).toList(),
           queueSnapshotLoader: () async => snapshot(),
           closedOrdersLoader: () async {
@@ -137,7 +137,7 @@ void _registerEarlyCloseMenuTests() {
           GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           apparatusLoader: () async => catalog.where((item) => item.id == _print8Id).toList(),
           queueSnapshotLoader: () async => snapshot,
           liveEventsLoader: _idleProductionLiveLoader(),

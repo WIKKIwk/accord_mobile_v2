@@ -254,7 +254,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(),
+        home: const ProductionOrdersScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -327,7 +327,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(),
+        home: const ProductionOrdersScreen(),
       ),
     );
     await _pumpRecoveryFrames(tester);
@@ -371,7 +371,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(),
+        home: const ProductionOrdersScreen(),
       ),
     );
     await _pumpRecoveryFrames(tester);
@@ -411,7 +411,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           closedOrdersLoader: () async {
             loadCount++;
             if (loadCount == 1) {
@@ -455,7 +455,7 @@ void _registeradmin_production_map_test_screen_testCases06() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           completionRequestsLoader: () async {
             loadCount++;
             if (loadCount == 1) {

@@ -99,7 +99,7 @@ void _registerFrozenWorkerVisibilityTests() {
           GlobalCupertinoLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             apparatusLoader: () async => apparatus,

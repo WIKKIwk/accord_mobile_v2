@@ -70,7 +70,7 @@ void _registerOrderDeleteTests() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: AdminProductionMapOrdersScreen(
+            home: ProductionOrdersScreen(
               apparatusLoader: () async =>
                   catalog.where((item) => item.id == _print8Id).toList(),
               queueSnapshotLoader: () async =>

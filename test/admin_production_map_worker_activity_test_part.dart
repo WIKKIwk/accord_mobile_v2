@@ -133,7 +133,7 @@ void _registerWorkerActivityTests() {
                     GlobalWidgetsLocalizations.delegate,
                   ],
                   supportedLocales: AppLocalizations.supportedLocales,
-                  home: AdminProductionMapOrdersScreen(
+                  home: ProductionOrdersScreen(
                     readOnly: workerMode,
                     workerMode: workerMode,
                     apparatusLoader: () async =>
@@ -402,7 +402,7 @@ void _registerWorkerActivityTests() {
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             apparatusLoader: () async => apparatus,

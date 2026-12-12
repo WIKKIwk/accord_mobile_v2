@@ -17,7 +17,7 @@ import '../logic/factory_map_mapping.dart';
 import '../logic/factory_map_order_filter.dart';
 import '../../production/models/production_map_models.dart';
 import 'admin_factory_map_viewer.dart';
-import 'admin_production_map_orders_screen.dart'
+import '../../production/presentation/orders/production_orders_screen.dart'
     show showAdminProductionMapOrderReadOnlyDetail;
 import 'widgets/admin_dock.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';

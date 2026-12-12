@@ -62,7 +62,7 @@ void _registerWorkerOutputProgressTests() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
           liveEventsLoader: _idleProductionLiveLoader(),

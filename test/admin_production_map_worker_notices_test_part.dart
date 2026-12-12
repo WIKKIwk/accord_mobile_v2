@@ -37,7 +37,7 @@ void _registerWorkerNoticeTests() {
           GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(readOnly: true, workerMode: true),
+        home: const ProductionOrdersScreen(readOnly: true, workerMode: true),
       ));
       await tester.pumpAndSettle();
       final title = l10n.productionText('worker.stage.astatka.title');
@@ -165,7 +165,7 @@ void _registerWorkerNoticeTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
         ),
@@ -356,7 +356,7 @@ void _registerWorkerNoticeTests() {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const AdminProductionMapOrdersScreen(
+      home: const ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
       ),

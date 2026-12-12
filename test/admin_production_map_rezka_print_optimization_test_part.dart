@@ -391,7 +391,7 @@ void _registerRezkaPrintOptimizationTests() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             progressDriverUrlPicker:

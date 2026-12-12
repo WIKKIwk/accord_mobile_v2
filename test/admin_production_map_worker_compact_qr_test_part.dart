@@ -82,7 +82,7 @@ class _CompactWorkerQrFixture extends _WorkerQrWindowFixture {
           ),
         ),
       ),
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
         apparatusLoader: () async => apparatus,

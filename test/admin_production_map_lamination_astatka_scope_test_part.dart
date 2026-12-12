@@ -153,7 +153,7 @@ void _registerLaminationAstatkaScopeTests() {
             GlobalWidgetsLocalizations.delegate
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
               queueSnapshotLoader: () async => queueSnapshot,
@@ -413,7 +413,7 @@ void _registerLaminationAstatkaScopeTests() {
             GlobalWidgetsLocalizations.delegate
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
               queueSnapshotLoader: () async =>
@@ -691,7 +691,7 @@ void _registerLaminationLabelPolicyTests() {
             GlobalWidgetsLocalizations.delegate
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             queueSnapshotLoader: () async => queue,

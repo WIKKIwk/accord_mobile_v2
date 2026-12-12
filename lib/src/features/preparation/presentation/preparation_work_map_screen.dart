@@ -15,7 +15,7 @@ import '../../../core/widgets/lists/m3_sequence_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/admin_production_map_orders_screen.dart'
+import '../../production/presentation/orders/production_orders_screen.dart'
     show showProductionMapEarlyCloseDialog;
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';

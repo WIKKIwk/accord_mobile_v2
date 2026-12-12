@@ -65,7 +65,7 @@ class _ClosedOrdersSyncHarness {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         apparatusLoader: () async => apparatus,
         queueSnapshotLoader: () async => snapshot(),
         closedOrdersLoader: () {

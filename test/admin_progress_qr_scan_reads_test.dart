@@ -6,8 +6,8 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart'
-    show AdminWorkerWipQrScanArgs;
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart'
+    show WorkerWipQrScanArgs;
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -484,7 +484,7 @@ void main() {
       await _enterManual(tester, 'worker-production-qr');
       expect(find.text('Worker queue'), findsOneWidget);
       expect(find.byType(AdminProgressQrScanScreen), findsNothing);
-      expect((queueSettings!.arguments as AdminWorkerWipQrScanArgs).qrPayload,
+      expect((queueSettings!.arguments as WorkerWipQrScanArgs).qrPayload,
           'worker-production-qr');
       expect(paths, [
         '/v1/mobile/admin/apparatus',
@@ -535,7 +535,7 @@ void main() {
           expect(find.text('Worker queue'), findsOneWidget);
           expect(find.byType(AdminProgressQrScanScreen), findsNothing);
           expect(
-              (queueSettings!.arguments as AdminWorkerWipQrScanArgs).qrPayload,
+              (queueSettings!.arguments as WorkerWipQrScanArgs).qrPayload,
               qr);
         } else {
           expect(queueSettings, isNull);

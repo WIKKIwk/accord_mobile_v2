@@ -33,7 +33,7 @@ void _registerStageParticipantsTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           apparatusLoader: () async => catalog,
           queueSnapshotLoader: () async => snapshot,
           liveEventsLoader: _idleProductionLiveLoader(),

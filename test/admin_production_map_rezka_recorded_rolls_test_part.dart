@@ -156,7 +156,7 @@ void _registerRezkaRecordedRollTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(readOnly: true, workerMode: true),
+        home: ProductionOrdersScreen(readOnly: true, workerMode: true),
       ));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rezka'));
@@ -266,7 +266,7 @@ void _registerRezkaRecordedRollTests() {
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             progressDriverUrlPicker: (_) async => 'http://printer.test'),
@@ -456,7 +456,7 @@ void _registerRezkaRecordedRollTests() {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
         progressDriverUrlPicker: (_) async {
@@ -655,7 +655,7 @@ void _registerRezkaRecordedRollTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
           progressDriverUrlPicker: (_) async => 'http://printer.test',
@@ -892,7 +892,7 @@ void _registerRezkaRecordedRollTests() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             progressDriverUrlPicker: (_) async => 'http://printer.test',
@@ -1123,7 +1123,7 @@ void _registerRezkaRecordedRollTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
           progressDriverUrlPicker: (_) async => 'http://printer.test',

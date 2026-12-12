@@ -107,7 +107,7 @@ void _registerAdminStatusScopeTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           apparatusLoader: () async => apparatus,
           queueSnapshotLoader: () async => initial,
           liveEventsLoader: () => live.stream,
@@ -223,7 +223,7 @@ void _registerAdminStatusScopeTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           apparatusLoader: () async => apparatus,
           queueSnapshotLoader: () async => initial,
           liveEventsLoader: () => live.stream,

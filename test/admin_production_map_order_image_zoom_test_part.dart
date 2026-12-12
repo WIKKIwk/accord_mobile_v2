@@ -78,7 +78,7 @@ void _registerOrderImageZoomTests() {
             GlobalWidgetsLocalizations.delegate
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
               readOnly: role != UserRole.admin,
               workerMode: role != UserRole.admin,
               queueSnapshotLoader: () async => snapshot,
@@ -238,7 +238,7 @@ void _registerOrderImageZoomTests() {
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             queueSnapshotLoader: () async => snapshot,

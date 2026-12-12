@@ -56,7 +56,7 @@ void _registerMergeConfirmationTests() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
               queueSnapshotLoader: () async => initial,

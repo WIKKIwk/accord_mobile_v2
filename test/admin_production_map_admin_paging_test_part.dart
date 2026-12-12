@@ -111,7 +111,7 @@ class _AdminPagingHarness {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         apparatusLoader: () async => apparatus, orderPageLoader: read,
         completionRequestsLoader: () async => [],
         // Paged HTTP reads must not fetch a full snapshot.

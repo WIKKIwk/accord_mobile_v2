@@ -323,13 +323,13 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       );
     case AppRoutes.adminProductionMapOrders:
       return AppRouter._buildRoute(
-          settings, const AdminProductionMapOrdersScreen());
+          settings, const ProductionOrdersScreen());
     case AppRoutes.adminOpeningWip:
       return AppRouter._buildRoute(settings, const AdminOpeningWipScreen());
     case AppRoutes.qolipTasks:
       return AppRouter._buildRoute(
         settings,
-        const AdminProductionMapOrdersScreen(
+        const ProductionOrdersScreen(
           readOnly: true,
           supplyViewerMode: true,
           qolipTasksMode: true,
@@ -338,7 +338,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.materialTasks:
       return AppRouter._buildRoute(
         settings,
-        const AdminProductionMapOrdersScreen(
+        const ProductionOrdersScreen(
           readOnly: true,
           supplyViewerMode: true,
           materialTasksMode: true,
@@ -347,7 +347,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.supplySequence:
       return AppRouter._buildRoute(
         settings,
-        const AdminProductionMapOrdersScreen(
+        const ProductionOrdersScreen(
           readOnly: true,
           supplyViewerMode: true,
         ),
@@ -414,10 +414,10 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       final args = settings.arguments;
       return AppRouter._buildRoute(
         settings,
-        AdminProductionMapOrdersScreen(
+        ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
-          initialWorkerQrPayload: args is AdminWorkerWipQrScanArgs
+          initialWorkerQrPayload: args is WorkerWipQrScanArgs
               ? args.qrPayload
               : '',
         ),

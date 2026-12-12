@@ -192,7 +192,7 @@ void _registerWipRouteContinuityTests() {
                       child: const Text('Scan printed QR'),
                     )));
           },
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             queueSnapshotLoader: () async => snapshot,

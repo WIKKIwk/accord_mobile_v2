@@ -98,7 +98,7 @@ void _registeradmin_production_map_test_screen_testCases16() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AdminProductionMapOrdersScreen(
+            home: const ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
             ),
@@ -196,7 +196,7 @@ void _registeradmin_production_map_test_screen_testCases16() {
         localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(readOnly: true, workerMode: true)));
+        home: const ProductionOrdersScreen(readOnly: true, workerMode: true)));
       await tester.pumpAndSettle();
       await tester.longPress(find.byKey(const ValueKey('worker-order-$orderId')));
       await tester.pumpAndSettle();
@@ -302,7 +302,7 @@ void _registeradmin_production_map_test_screen_testCases16() {
         localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(readOnly: true, workerMode: true)));
+        home: const ProductionOrdersScreen(readOnly: true, workerMode: true)));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('worker-order-$completedId')), findsNothing);
       final row = find.byKey(ValueKey('worker-order-${ids[targetIndex]}'));
@@ -347,7 +347,7 @@ void _registeradmin_production_map_test_screen_testCases16() {
         localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(readOnly: true, workerMode: true)));
+        home: const ProductionOrdersScreen(readOnly: true, workerMode: true)));
       await tester.pumpAndSettle();
       await tester.longPress(find.byKey(const ValueKey('worker-order-$orderId')));
       await tester.pumpAndSettle();
@@ -440,7 +440,7 @@ void _registeradmin_production_map_test_screen_testCases16() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AdminProductionMapOrdersScreen(
+            home: const ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
             ),
@@ -620,7 +620,7 @@ void _registeradmin_production_map_test_screen_testCases16() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AdminProductionMapOrdersScreen(
+            home: const ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
             ),
@@ -921,7 +921,7 @@ void _registeradmin_production_map_test_screen_testCases16() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapOrdersScreen(
+          home: const ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
           ),

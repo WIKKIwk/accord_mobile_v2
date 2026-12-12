@@ -13,7 +13,7 @@ import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/qolip/state/qolip_data_revision.dart';
 import 'package:accord_mobile_v2/src/features/gscale/presentation/gscale_mode_screen.dart';
@@ -71,7 +71,7 @@ Widget screen({bool materialMode = false, bool sequenceMode = false,
         GlobalWidgetsLocalizations.delegate
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         supplyViewerMode: true,
         qolipTasksMode: !materialMode && !sequenceMode,
@@ -397,7 +397,7 @@ void main() {
             expect(taskReads, 1);
 
             final navigator = Navigator.of(
-              tester.element(find.byType(AdminProductionMapOrdersScreen)),
+              tester.element(find.byType(ProductionOrdersScreen)),
             );
             unawaited(
               navigator.push<void>(

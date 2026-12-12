@@ -11,7 +11,7 @@ import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/pending_order_widgets.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_editor_args.dart';
@@ -271,7 +271,7 @@ class _OrdersHarness {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         apparatusLoader: () async => [_catalog],
         completionRequestsLoader: () async => [],
         queueSnapshotLoader: () => throw StateError('full snapshot requested'),
@@ -442,7 +442,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           workerMode: true,
           readOnly: true,
           apparatusLoader: () async => const [

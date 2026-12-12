@@ -264,7 +264,7 @@ void _registerWorkerFabQrTests() {
                       ),
                     ));
           },
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
               readOnly: true,
               workerMode: true,
               liveEventsLoader: () => live.stream),
@@ -834,7 +834,7 @@ void _registerWorkerFabQrStateGuidanceTests() {
             ),
           );
         },
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             queueSnapshotLoader: loadQueue,

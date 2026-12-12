@@ -64,7 +64,7 @@ void _registeradmin_production_map_test_screen_testCases19() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
         ),
@@ -175,7 +175,7 @@ void _registeradmin_production_map_test_screen_testCases19() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
         ),
@@ -286,7 +286,7 @@ void _registeradmin_production_map_test_screen_testCases19() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
         ),
@@ -429,7 +429,7 @@ void _registeradmin_production_map_test_screen_testCases19() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
         ),
@@ -533,7 +533,7 @@ void _registeradmin_production_map_test_screen_testCases19() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
         ),

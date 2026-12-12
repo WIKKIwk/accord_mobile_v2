@@ -109,7 +109,7 @@ class _ReactivationFixture {
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             progressDriverUrlPicker: progressDriverUrlPicker,

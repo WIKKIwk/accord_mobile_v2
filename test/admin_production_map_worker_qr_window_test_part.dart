@@ -212,7 +212,7 @@ class _WorkerQrWindowFixture extends _InlineWipFixture {
           ),
         ),
       ),
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
         queueSnapshotLoader:

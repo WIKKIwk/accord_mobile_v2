@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import '../../../core/api/mobile_api.dart';
-import '../../admin/presentation/admin_production_map_orders_screen.dart'
+import '../../production/presentation/orders/production_orders_screen.dart'
     show productionMapLiveReconnectDelay;
 import '../models/preparation_cutting_work.dart';
 

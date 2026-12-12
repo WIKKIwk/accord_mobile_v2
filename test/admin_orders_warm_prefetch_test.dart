@@ -9,7 +9,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_warm_store.dart';
@@ -256,7 +256,7 @@ class _WarmUiHarness {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         apparatusLoader: () async => catalog,
         completionRequestsLoader: () async => [],
         queueSnapshotLoader: () => throw StateError('Full queue may not warm'),

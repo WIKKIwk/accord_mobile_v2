@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/session/state/app_session.dart';
 import '../../../production/logic/canonical_apparatus_display.dart';
-import '../../../admin/presentation/admin_production_map_orders_screen.dart';
+import '../../../production/presentation/orders/production_orders_screen.dart';
 import '../../../shared/models/app_models.dart';
 import '../../models/chat_models.dart';
 import '../../../../core/localization/urdu_aware_text.dart';

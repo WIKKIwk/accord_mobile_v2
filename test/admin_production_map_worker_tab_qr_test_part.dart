@@ -259,7 +259,7 @@ class _WorkerTabQrFixture extends _TemporaryPauseFixture {
           ),
         );
       },
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
         queueSnapshotLoader: () async => snapshot(),

@@ -70,7 +70,7 @@ void _registerRezkaWipCompletionWasteTests() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminProductionMapOrdersScreen(
+          home: const ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
           ),

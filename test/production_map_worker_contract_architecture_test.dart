@@ -6,8 +6,8 @@ void main() {
   test('worker UI renders backend controls without queue policy derivation',
       () {
     final source = File(
-      'lib/src/features/admin/presentation/'
-      'admin_production_map_orders_read_only_helpers.dart',
+      'lib/src/features/production/presentation/orders/'
+      'detail/read_only_helpers.dart',
     ).readAsStringSync();
     final start = source.indexOf(
       '_ReadOnlyOrderDetailUiState _readOnlyOrderDetailUiState(',
@@ -35,8 +35,8 @@ void main() {
 
   test('Opening WIP Start keeps the exact selected batch and QR contract', () {
     final source = File(
-      'lib/src/features/admin/presentation/'
-      'admin_production_map_orders_read_only_helpers.dart',
+      'lib/src/features/production/presentation/orders/'
+      'detail/read_only_helpers.dart',
     ).readAsStringSync();
     final prepareStart = source.indexOf(
       '_PreparedReadOnlyQueueAction? _prepareReadOnlyQueueAction(',
@@ -72,8 +72,8 @@ void main() {
 
   test('Opening WIP worker scan uses the preloaded apparatus-scoped list', () {
     final source = File(
-      'lib/src/features/admin/presentation/'
-      'admin_production_map_orders_read_only_sheet.dart',
+      'lib/src/features/production/presentation/orders/'
+      'detail/read_only_sheet.dart',
     ).readAsStringSync();
     final lookupStart = source.indexOf('bool _acceptOpeningWipQr(');
     final lookupEnd = source.indexOf(
@@ -103,8 +103,8 @@ void main() {
 
   test('worker start scanner validates WIP against server order and apparatus', () {
     final source = File(
-      'lib/src/features/admin/presentation/'
-      'admin_production_map_orders_read_only_sheet.dart',
+      'lib/src/features/production/presentation/orders/'
+      'detail/read_only_sheet.dart',
     ).readAsStringSync();
     final scanStart = source.indexOf('Future<void> _handleQuickScan(');
     final scanEnd = source.indexOf(
@@ -125,8 +125,8 @@ void main() {
     expect(scan, isNot(contains('_fetchMaterialAssignments(')));
 
     final validation = File(
-      'lib/src/features/admin/presentation/'
-      'admin_production_map_orders_wip_scan.dart',
+      'lib/src/features/production/presentation/orders/'
+      'wip/wip_scan.dart',
     ).readAsStringSync();
     expect(validation, contains('adminProgressQrLookup(qr,'));
     expect(validation, contains('apparatus: openedStation'));
@@ -139,8 +139,8 @@ void main() {
   test('worker QR switching uses backend controls instead of topology or WIP',
       () {
     final screenSource = File(
-      'lib/src/features/admin/presentation/'
-      'admin_production_map_orders_screen_state.dart',
+      'lib/src/features/production/presentation/orders/'
+      'production_orders_state.dart',
     ).readAsStringSync();
     final screenStart = screenSource.indexOf(
       'Future<void> _handleWorkerFabQr(',
@@ -158,8 +158,8 @@ void main() {
     expect(qrSwitch, contains("targetControl?.allows('start')"));
 
     final sheetSource = File(
-      'lib/src/features/admin/presentation/'
-      'admin_production_map_orders_read_only_sheet.dart',
+      'lib/src/features/production/presentation/orders/'
+      'detail/read_only_sheet.dart',
     ).readAsStringSync();
     final switchStart = sheetSource.indexOf(
       'Future<bool> _confirmAndSwitchToScannedOrder(',
@@ -206,8 +206,8 @@ void main() {
 
   test('worker sends the selected pause action unchanged', () {
     final source = File(
-      'lib/src/features/admin/presentation/'
-      'admin_production_map_orders_read_only_sheet.dart',
+      'lib/src/features/production/presentation/orders/'
+      'detail/read_only_sheet.dart',
     ).readAsStringSync();
 
     expect(source, contains("_runProgressAction('pause')"));

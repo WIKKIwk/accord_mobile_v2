@@ -119,7 +119,7 @@ class _RecloseFixture extends _RePauseFixture {
           GlobalCupertinoLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             queueSnapshotLoader: () async => snapshot(),

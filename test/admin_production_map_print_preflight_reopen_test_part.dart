@@ -191,7 +191,7 @@ class _ColourReopenFixture {
         GlobalWidgetsLocalizations.delegate
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
           readOnly: workerMode,
           workerMode: workerMode,
           queueSnapshotLoader: () async => snapshot(),

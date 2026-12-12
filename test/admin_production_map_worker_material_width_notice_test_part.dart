@@ -121,7 +121,7 @@ void _registerWorkerMaterialWidthNoticeTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
           liveEventsLoader: _idleProductionLiveLoader(),

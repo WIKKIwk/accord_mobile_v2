@@ -23,7 +23,7 @@ import 'package:accord_mobile_v2/src/features/production/logic/production_map_pe
 import 'package:accord_mobile_v2/src/features/production/logic/production_map_edit_policy.dart';
 import 'package:accord_mobile_v2/src/features/production/logic/canonical_apparatus_groups.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/calculate_order_store.dart';

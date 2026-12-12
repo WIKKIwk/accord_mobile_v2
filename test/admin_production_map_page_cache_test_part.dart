@@ -75,7 +75,7 @@ class _AdminPageCacheNavigationHarness extends _SequenceStreamSyncHarness {
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
       pageBuilder: (_, animation, secondaryAnimation) =>
-          AdminProductionMapOrdersScreen(
+          ProductionOrdersScreen(
         sequenceWarmStore: sequenceWarmStore,
         apparatusLoader: () async {
           catalogReads++;
@@ -125,7 +125,7 @@ class _AdminPageCacheNavigationHarness extends _SequenceStreamSyncHarness {
     navigator.currentState!.pop();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(AdminProductionMapOrdersScreen), findsNothing);
+    expect(find.byType(ProductionOrdersScreen), findsNothing);
     expect(events.hasListener, isFalse,
         reason: 'Closed pages must not retain a live socket');
     expect(tester.takeException(), isNull);

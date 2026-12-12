@@ -82,7 +82,7 @@ void _registerQolipAlternativeSetTests() {
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate
       ],
-      home: const AdminProductionMapOrdersScreen(
+      home: const ProductionOrdersScreen(
           readOnly: true, workerMode: true),
     ));
     await tester.pumpAndSettle();

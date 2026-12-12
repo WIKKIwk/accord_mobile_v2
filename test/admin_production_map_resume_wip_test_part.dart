@@ -199,7 +199,7 @@ class _ResumeWipFixture extends _InlineWipFixture {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
         queueSnapshotLoader: () async => snapshot(),

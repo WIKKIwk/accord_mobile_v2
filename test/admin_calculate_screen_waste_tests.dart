@@ -59,7 +59,7 @@ void _registerWasteTests() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AdminProductionMapOrdersScreen(),
+            home: const ProductionOrdersScreen(),
           ),
         );
         await tester.pumpAndSettle();

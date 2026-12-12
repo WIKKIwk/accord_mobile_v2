@@ -61,7 +61,7 @@ class _TemporaryPauseFixture extends _RePauseFixture {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
         initialWorkerQrPayload: _inlineOtherWipQr,

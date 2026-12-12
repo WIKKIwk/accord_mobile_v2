@@ -263,7 +263,7 @@ extension __AdminProgressQrScanScreenStateAstPart01
     }
     Navigator.of(context).pushReplacementNamed(
       AppRoutes.apparatusQueue,
-      arguments: AdminWorkerWipQrScanArgs(qrPayload: qrPayload),
+      arguments: WorkerWipQrScanArgs(qrPayload: qrPayload),
     );
     return true;
   }

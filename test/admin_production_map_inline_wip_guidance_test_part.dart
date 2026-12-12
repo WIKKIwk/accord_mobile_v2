@@ -402,7 +402,7 @@ class _InlineWipFixture {
           ),
         ));
       } : null,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         workerMode: true,
         initialWorkerQrPayload: consumeInitialQr ? _inlineWipQr : '',

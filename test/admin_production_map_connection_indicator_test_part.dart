@@ -149,7 +149,7 @@ void _registerConnectionIndicatorTests() {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         apparatusLoader: () async => apparatus,
         queueSnapshotLoader: () => pending.future,
         completionRequestsLoader: () async => [],

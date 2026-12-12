@@ -755,7 +755,7 @@ Future<void> _withRezkaDeviationDialog(WidgetTester tester,
         GlobalWidgetsLocalizations.delegate
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
           progressDriverUrlPicker: (_) async {

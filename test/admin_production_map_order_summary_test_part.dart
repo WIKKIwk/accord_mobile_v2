@@ -74,7 +74,7 @@ Future<void> _openExpectedOrderSummary(
       GlobalWidgetsLocalizations.delegate,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
-    home: const AdminProductionMapOrdersScreen(),
+    home: const ProductionOrdersScreen(),
   ));
   await tester.pumpAndSettle();
   final salesManager = AppSession.instance.profile?.role == UserRole.salesManager;
@@ -127,7 +127,7 @@ void _registerOrderSummaryTests() {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
             readOnly: true,
             workerMode: true,
             queueSnapshotLoader: () async => AdminApparatusQueueSnapshot(
@@ -269,7 +269,7 @@ void _registerOrderSummaryTests() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminProductionMapOrdersScreen(
+        home: ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
           queueSnapshotLoader: () async => snapshot,

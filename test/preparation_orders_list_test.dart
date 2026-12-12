@@ -12,7 +12,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_sequence_apparatus_filter.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -209,7 +209,7 @@ class _OrdersApi {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: true,
         supplyViewerMode: true,
         liveEventsLoader: () => events.stream,
@@ -334,7 +334,7 @@ void main() {
         ],
         home: const Scaffold(body: Text('Previous page')),
         routes: {
-          '/orders': (_) => AdminProductionMapOrdersScreen(
+          '/orders': (_) => ProductionOrdersScreen(
                 readOnly: true,
                 supplyViewerMode: true,
                 liveEventsLoader: () => api.events.stream,

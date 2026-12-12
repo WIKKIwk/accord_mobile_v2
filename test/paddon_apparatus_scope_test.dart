@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/paddons/models/paddon_detail_args.dart';
 import 'package:accord_mobile_v2/src/features/paddons/logic/paddon_scope.dart';
 import 'package:accord_mobile_v2/src/features/paddons/presentation/transfer/paddon_transfer_screen.dart';
@@ -144,7 +144,7 @@ void main() {
     final live = StreamController<AdminProductionMapLiveSnapshot>.broadcast();
     final catalog = _catalog.map(AdminApparatus.fromJson).toList();
     var catalogReads = 0;
-    await tester.pumpWidget(_app(AdminProductionMapOrdersScreen(
+    await tester.pumpWidget(_app(ProductionOrdersScreen(
       readOnly: true,
       workerMode: true,
       apparatusLoader: () async {

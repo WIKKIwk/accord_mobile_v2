@@ -126,7 +126,7 @@ class _PageStreamRaceHarness {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         apparatusLoader: () async => [
           if (twoPanes) ...[
             fixture.apparatus.firstWhere((a) => a.id == _print8Id),

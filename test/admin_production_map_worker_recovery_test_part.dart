@@ -90,7 +90,7 @@ class _WorkerRecoveryHarness {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminProductionMapOrdersScreen(
+      home: ProductionOrdersScreen(
         readOnly: workerMode,
         workerMode: workerMode,
         queueSnapshotLoader: () {

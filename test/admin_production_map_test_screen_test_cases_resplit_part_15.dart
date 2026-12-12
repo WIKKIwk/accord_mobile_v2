@@ -58,7 +58,7 @@ void _registeradmin_production_map_test_screen_testCases15() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminProductionMapOrdersScreen(
+        home: const ProductionOrdersScreen(
           readOnly: true,
           workerMode: true,
           progressDriverUrlPicker: _testProgressDriverUrlPicker,

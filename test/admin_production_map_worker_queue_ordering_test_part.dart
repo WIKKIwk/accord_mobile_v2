@@ -114,7 +114,7 @@ void _registerWorkerQueueOrderingTests() {
             GlobalWidgetsLocalizations.delegate
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminProductionMapOrdersScreen(
+          home: ProductionOrdersScreen(
             readOnly: workerMode,
             workerMode: workerMode,
             apparatusLoader: () async =>
@@ -564,7 +564,7 @@ void _registerWorkerQueueOrderingTests() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: AdminProductionMapOrdersScreen(
+            home: ProductionOrdersScreen(
               readOnly: workerMode,
               workerMode: workerMode,
               apparatusLoader: () async =>
