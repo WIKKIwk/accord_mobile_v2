@@ -2,6 +2,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/dispatch_record_list.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/dispatch_record_summary.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/pending_dispatch_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +27,20 @@ const _record = DispatchRecord(
 );
 
 void main() {
+  testWidgets('pending row uses the code or the supplier selected by its host',
+      (tester) async {
+    for (final subtitle in [_record.itemCode, _record.supplierName]) {
+      await tester.pumpWidget(LocalizedTestApp(
+        home: Scaffold(
+          body: PendingDispatchRow(record: _record, subtitle: subtitle),
+        ),
+      ));
+      expect(find.text(subtitle), findsOneWidget);
+      expect(find.text('20 kg'), findsOneWidget);
+      expect(find.text('10:45'), findsOneWidget);
+    }
+  });
+
   testWidgets(
       'dispatch list keeps the empty message and opens the selected record',
       (tester) async {

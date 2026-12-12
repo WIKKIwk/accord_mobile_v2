@@ -8,12 +8,12 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
+import '../../shared/presentation/widgets/pending_dispatch_row.dart';
 import '../../shared/models/app_models.dart';
 import '../state/supplier_store.dart';
 import 'widgets/supplier_dock.dart';
 import 'widgets/supplier_navigation_drawer.dart';
 import 'package:flutter/material.dart';
-import '../../../core/localization/urdu_aware_text.dart';
 
 class SupplierHomeScreen extends StatefulWidget {
   const SupplierHomeScreen({super.key});
@@ -264,8 +264,6 @@ class _SupplierPendingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     return PressableScale(
       onTap: () => Navigator.of(
         context,
@@ -284,54 +282,9 @@ class _SupplierPendingRow extends StatelessWidget {
             onTap: () => Navigator.of(
               context,
             ).pushNamed(AppRoutes.notificationDetail, arguments: record.id),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          record.itemName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          record.itemCode,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      UrduAwareText(
-                        '${record.sentQty.toStringAsFixed(0)} ${record.uom}',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        record.createdLabel,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            child: PendingDispatchRow(
+              record: record,
+              subtitle: record.itemCode,
             ),
           ),
         ),
