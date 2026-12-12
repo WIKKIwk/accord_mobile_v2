@@ -5,13 +5,20 @@ class ScannerTorchButton extends StatelessWidget {
   const ScannerTorchButton({
     super.key,
     required this.controller,
-    required this.turnOnLabel,
-    required this.turnOffLabel,
-  });
+    required String turnOnLabel,
+    required String turnOffLabel,
+  })  : _turnOnLabel = turnOnLabel,
+        _turnOffLabel = turnOffLabel;
+
+  const ScannerTorchButton.tonal({
+    super.key,
+    required this.controller,
+  })  : _turnOnLabel = null,
+        _turnOffLabel = null;
 
   final MobileScannerController controller;
-  final String turnOnLabel;
-  final String turnOffLabel;
+  final String? _turnOnLabel;
+  final String? _turnOffLabel;
 
   Future<void> _toggleTorch() async {
     try {
@@ -33,8 +40,16 @@ class ScannerTorchButton extends StatelessWidget {
         }
 
         final enabled = state.torchState == TorchState.on;
+        final label = enabled ? _turnOffLabel : _turnOnLabel;
+        if (label == null) {
+          return IconButton.filledTonal(
+            onPressed: _toggleTorch,
+            icon: Icon(
+                enabled ? Icons.flash_on_rounded : Icons.flash_off_rounded),
+          );
+        }
         return Tooltip(
-          message: enabled ? turnOffLabel : turnOnLabel,
+          message: label,
           child: Material(
             color: enabled
                 ? Colors.white.withValues(alpha: 0.92)

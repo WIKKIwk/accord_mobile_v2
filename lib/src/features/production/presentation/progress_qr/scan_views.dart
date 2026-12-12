@@ -122,7 +122,7 @@ class _ScannerView extends StatelessWidget {
                           PositionedDirectional(
                             top: 12,
                             end: 12,
-                            child: _TorchButton(
+                            child: ScannerTorchButton.tonal(
                               controller: session.controller,
                             ),
                           ),
@@ -131,7 +131,7 @@ class _ScannerView extends StatelessWidget {
                     ),
                   ),
                 ),
-                _ScanStatusPill(
+                ScanStatusPill.feedback(
                   text: errorText ?? statusText,
                   isBusy: processing,
                   isError: errorText != null,

@@ -14,6 +14,8 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/scanner/barcode_value.dart';
 import '../../../../core/scanner/reliable_mobile_scanner.dart';
 import '../../../../core/scanner/scanner_support.dart';
+import '../../../../core/widgets/scanner/scan_status_pill.dart';
+import '../../../../core/widgets/scanner/scanner_torch_button.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/scanned_preparation_roll_notes.dart';
