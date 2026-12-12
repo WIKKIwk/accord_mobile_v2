@@ -33,7 +33,7 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  for (final action in ['cancel', 'account change', 'confirm']) {
+  for (final action in ['cancel', 'account change', 'sign out', 'confirm']) {
     testWidgets('clear history handles $action', (tester) async {
       final ids = ['a'];
       bool? result;
@@ -55,8 +55,11 @@ void main() {
       await tester.tap(find.text('Clear'));
       await tester.pumpAndSettle();
       ids.add('b');
-      if (action == 'account change')
+      if (action == 'account change') {
         AppSession.instance.profile = account('next');
+      } else if (action == 'sign out') {
+        AppSession.instance.profile = null;
+      }
       await tester.tap(action == 'cancel'
           ? find.byType(OutlinedButton)
           : find.byType(FilledButton));
