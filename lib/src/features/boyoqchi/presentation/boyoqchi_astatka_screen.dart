@@ -10,6 +10,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../models/returned_paint_models.dart';
 import '../state/returned_paint_draft_store.dart';
+import 'widgets/paint_request_card.dart';
 import 'widgets/boyoqchi_dock.dart';
 import 'widgets/boyoqchi_navigation_drawer.dart';
 import 'widgets/returned_paint_sheet.dart';
@@ -158,7 +159,7 @@ class _BoyoqchiAstatkaScreenState extends State<BoyoqchiAstatkaScreen> {
                   const SizedBox(height: M3SegmentedListGeometry.gap),
               itemBuilder: (context, index) {
                 final request = requests[index];
-                return _AstatkaRequestCard(
+                return PaintRequestCard(
                   request: request,
                   slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                     index,
@@ -167,9 +168,12 @@ class _BoyoqchiAstatkaScreenState extends State<BoyoqchiAstatkaScreen> {
                   expanded: _expandedRequestKey == _requestKey(request),
                   onExpandedChanged: (expanded) =>
                       _onRequestExpanded(request, expanded),
-                  onReturnedPaintRequested: request.waitingForBoyoqchiInput
-                      ? () => _openReturnedPaintInput(request)
-                      : null,
+                  details: _AstatkaRequestDetails(
+                    request: request,
+                    onReturnedPaintRequested: request.waitingForBoyoqchiInput
+                        ? () => _openReturnedPaintInput(request)
+                        : null,
+                  ),
                 );
               },
             ),
@@ -180,19 +184,13 @@ class _BoyoqchiAstatkaScreenState extends State<BoyoqchiAstatkaScreen> {
   }
 }
 
-class _AstatkaRequestCard extends StatelessWidget {
-  const _AstatkaRequestCard({
+class _AstatkaRequestDetails extends StatelessWidget {
+  const _AstatkaRequestDetails({
     required this.request,
-    required this.slot,
-    required this.expanded,
-    required this.onExpandedChanged,
     this.onReturnedPaintRequested,
   });
 
   final ReturnedPaintRequest request;
-  final M3SegmentVerticalSlot slot;
-  final bool expanded;
-  final ValueChanged<bool> onExpandedChanged;
   final Future<void> Function()? onReturnedPaintRequested;
 
   @override
@@ -201,141 +199,106 @@ class _AstatkaRequestCard extends StatelessWidget {
     final waiting = request.waitingForBoyoqchiInput;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return M3ExpandableFilledSurface(
-      slot: slot,
-      cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
-      expanded: expanded,
-      onExpandedChanged: onExpandedChanged,
-      headerPadding: const EdgeInsetsDirectional.fromSTEB(16, 15, 12, 15),
-      header: Row(
-        children: [
-          Expanded(
-            child: Text(
-              _orderLabel(request),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          AnimatedRotation(
-            turns: expanded ? 0.5 : 0,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            child: Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: scheme.onSurfaceVariant,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _AstatkaInfoRow(
+          label: 'Order kodi',
+          value: _orderCode(request),
+          prominent: true,
+        ),
+        _AstatkaInfoRow(
+          label: 'Operator',
+          value: _operator(request),
+        ),
+        _AstatkaInfoRow(
+          label: 'Sana va vaqt',
+          value: formatLocalDateTime(request.createdAt),
+        ),
+        if (request.image case final image?) ...[
+          const SizedBox(height: 4),
+          ReturnedPaintImageView(
+            image: image,
+            onTap: () => showReturnedPaintImagePreview(
+              context,
+              image,
+              allowDownload: true,
             ),
           ),
         ],
-      ),
-      expandedChild: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _AstatkaInfoRow(
-              label: 'Order kodi',
-              value: _orderCode(request),
-              prominent: true,
+        const Divider(height: 24),
+        if (waiting) ...[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.tertiaryContainer.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(12),
             ),
-            _AstatkaInfoRow(
-              label: 'Operator',
-              value: _operator(request),
-            ),
-            _AstatkaInfoRow(
-              label: 'Sana va vaqt',
-              value: formatLocalDateTime(request.createdAt),
-            ),
-            if (request.image case final image?) ...[
-              const SizedBox(height: 4),
-              ReturnedPaintImageView(
-                image: image,
-                onTap: () => showReturnedPaintImagePreview(
-                  context,
-                  image,
-                  allowDownload: true,
-                ),
-              ),
-            ],
-            const Divider(height: 24),
-            if (waiting) ...[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.tertiaryContainer.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: UrduAwareText(
-                    'Qaytarilgan bo‘yoq qiymatlari kiritilmagan. '
-                    'Rasmdagi qiymatlarni Bo‘yoqchi to‘ldirishi kerak.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onTertiaryContainer,
-                      fontWeight: FontWeight.w600,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: onReturnedPaintRequested,
-                icon: const Icon(Icons.palette_outlined),
-                label: const UrduAwareText('Qaytarilgan bo‘yoq'),
-              ),
-            ] else if (calculation != null) ...[
-              _AstatkaInfoRow(
-                label: 'Rasxot jami Mix',
-                value: _amount(calculation.rasxotMixTotal),
-              ),
-              _AstatkaInfoRow(
-                label: 'Astatka jami Mix',
-                value: _amount(calculation.astatkaMixTotal),
-              ),
-              _AstatkaInfoRow(
-                label: 'Rasxot spirt miqdori',
-                value: _amount(calculation.rasxotAlcohol),
-              ),
-              _AstatkaInfoRow(
-                label: 'Astatka spirt miqdori',
-                value: _amount(calculation.astatkaAlcohol),
-              ),
-              _AstatkaInfoRow(
-                label: 'Yakuniy ishlatilgan spirt',
-                value: _amount(calculation.finalUsedAlcohol),
-                prominent: true,
-              ),
-              const Divider(height: 24),
-              _AstatkaInfoRow(
-                label: 'Rasxot sof bo‘yoq miqdori',
-                value: _amount(calculation.rasxotPurePaint),
-              ),
-              _AstatkaInfoRow(
-                label: 'Astatka sof bo‘yoq miqdori',
-                value: _amount(calculation.astatkaPurePaint),
-              ),
-              _AstatkaInfoRow(
-                label: 'Yakuniy ishlatilgan bo‘yoq',
-                value: _amount(calculation.finalUsedPaint),
-                prominent: true,
-                bottomPadding: 0,
-              ),
-            ] else ...[
-              UrduAwareText(
-                'Ushbu eski hisobot uchun hisoblash ma’lumoti mavjud emas.',
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: UrduAwareText(
+                'Qaytarilgan bo‘yoq qiymatlari kiritilmagan. '
+                'Rasmdagi qiymatlarni Bo‘yoqchi to‘ldirishi kerak.',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                  color: scheme.onTertiaryContainer,
                   fontWeight: FontWeight.w600,
+                  height: 1.35,
                 ),
               ),
-            ],
-          ],
-        ),
-      ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: onReturnedPaintRequested,
+            icon: const Icon(Icons.palette_outlined),
+            label: const UrduAwareText('Qaytarilgan bo‘yoq'),
+          ),
+        ] else if (calculation != null) ...[
+          _AstatkaInfoRow(
+            label: 'Rasxot jami Mix',
+            value: _amount(calculation.rasxotMixTotal),
+          ),
+          _AstatkaInfoRow(
+            label: 'Astatka jami Mix',
+            value: _amount(calculation.astatkaMixTotal),
+          ),
+          _AstatkaInfoRow(
+            label: 'Rasxot spirt miqdori',
+            value: _amount(calculation.rasxotAlcohol),
+          ),
+          _AstatkaInfoRow(
+            label: 'Astatka spirt miqdori',
+            value: _amount(calculation.astatkaAlcohol),
+          ),
+          _AstatkaInfoRow(
+            label: 'Yakuniy ishlatilgan spirt',
+            value: _amount(calculation.finalUsedAlcohol),
+            prominent: true,
+          ),
+          const Divider(height: 24),
+          _AstatkaInfoRow(
+            label: 'Rasxot sof bo‘yoq miqdori',
+            value: _amount(calculation.rasxotPurePaint),
+          ),
+          _AstatkaInfoRow(
+            label: 'Astatka sof bo‘yoq miqdori',
+            value: _amount(calculation.astatkaPurePaint),
+          ),
+          _AstatkaInfoRow(
+            label: 'Yakuniy ishlatilgan bo‘yoq',
+            value: _amount(calculation.finalUsedPaint),
+            prominent: true,
+            bottomPadding: 0,
+          ),
+        ] else ...[
+          UrduAwareText(
+            'Ushbu eski hisobot uchun hisoblash ma’lumoti mavjud emas.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -393,15 +356,6 @@ String _orderCode(ReturnedPaintRequest request) {
   if (code.isNotEmpty) return code;
   final orderId = request.orderId.trim();
   return orderId.isEmpty ? '—' : orderId;
-}
-
-String _orderLabel(ReturnedPaintRequest request) {
-  final name = request.orderName.trim();
-  final code = request.orderCode.trim();
-  if (name.isNotEmpty && code.isNotEmpty) return '$name — #$code';
-  if (name.isNotEmpty) return name;
-  if (code.isNotEmpty) return '#$code';
-  return request.orderId.trim().isEmpty ? '—' : request.orderId.trim();
 }
 
 String _operator(ReturnedPaintRequest request) {

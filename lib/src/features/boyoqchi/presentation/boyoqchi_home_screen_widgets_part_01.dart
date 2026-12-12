@@ -108,12 +108,8 @@ class _BoyoqchiHomeScreenState extends State<BoyoqchiHomeScreen> {
                   const SizedBox(height: M3SegmentedListGeometry.gap),
               itemBuilder: (context, index) {
                 final request = requests[index];
-                return _ReturnedPaintRequestCard(
+                return PaintRequestCard(
                   request: request,
-                  apparatusLabel: canonicalApparatusDisplayLabel(
-                    request.apparatus,
-                    _apparatusCatalog,
-                  ),
                   slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                     index,
                     requests.length,
@@ -121,6 +117,13 @@ class _BoyoqchiHomeScreenState extends State<BoyoqchiHomeScreen> {
                   expanded: _expandedRequestKey == _requestKey(request),
                   onExpandedChanged: (expanded) =>
                       _onRequestExpanded(request, expanded),
+                  details: _ReturnedPaintRequestDetails(
+                    request: request,
+                    apparatusLabel: canonicalApparatusDisplayLabel(
+                      request.apparatus,
+                      _apparatusCatalog,
+                    ),
+                  ),
                 );
               },
             ),
@@ -131,99 +134,56 @@ class _BoyoqchiHomeScreenState extends State<BoyoqchiHomeScreen> {
   }
 }
 
-class _ReturnedPaintRequestCard extends StatelessWidget {
-  const _ReturnedPaintRequestCard({
+class _ReturnedPaintRequestDetails extends StatelessWidget {
+  const _ReturnedPaintRequestDetails({
     required this.request,
     required this.apparatusLabel,
-    required this.slot,
-    required this.expanded,
-    required this.onExpandedChanged,
   });
 
   final ReturnedPaintRequest request;
   final String apparatusLabel;
-  final M3SegmentVerticalSlot slot;
-  final bool expanded;
-  final ValueChanged<bool> onExpandedChanged;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final rasxot = request.items
         .where((item) => item.usage.trim().toLowerCase() == 'rasxot')
         .toList(growable: false);
     final astatka = request.items
         .where((item) => item.usage.trim().toLowerCase() == 'astatka')
         .toList(growable: false);
-    return M3ExpandableFilledSurface(
-      slot: slot,
-      cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
-      expanded: expanded,
-      onExpandedChanged: onExpandedChanged,
-      headerPadding: const EdgeInsetsDirectional.fromSTEB(16, 15, 12, 15),
-      header: Row(
-        children: [
-          Expanded(
-            child: Text(
-              _orderLabel(request),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ReturnedPaintMetadata(
+          rows: [
+            _ReturnedPaintMetadataRow(
+              label: 'Order',
+              value: paintRequestOrderLabel(request),
+              prominent: true,
             ),
-          ),
-          const SizedBox(width: 10),
-          AnimatedRotation(
-            turns: expanded ? 0.5 : 0,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            child: Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: scheme.onSurfaceVariant,
+            _ReturnedPaintMetadataRow(
+              label: 'Operator',
+              value: _displayOrDash(request.senderDisplayName),
             ),
-          ),
-        ],
-      ),
-      expandedChild: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _ReturnedPaintMetadata(
-              rows: [
-                _ReturnedPaintMetadataRow(
-                  label: 'Order',
-                  value: _orderLabel(request),
-                  prominent: true,
-                ),
-                _ReturnedPaintMetadataRow(
-                  label: 'Operator',
-                  value: _displayOrDash(request.senderDisplayName),
-                ),
-                _ReturnedPaintMetadataRow(
-                  label: 'Time',
-                  value: formatLocalDateTime(request.createdAt),
-                ),
-                _ReturnedPaintMetadataRow(
-                  label: 'Location',
-                  value: _hideTechnicalId(apparatusLabel),
-                ),
-              ],
+            _ReturnedPaintMetadataRow(
+              label: 'Time',
+              value: formatLocalDateTime(request.createdAt),
             ),
-            if (_groupItemsByCategory(rasxot).isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _ReturnedPaintUsageSection(title: 'Rasxot', items: rasxot),
-            ],
-            if (_groupItemsByCategory(astatka).isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _ReturnedPaintUsageSection(title: 'Astatka', items: astatka),
-            ],
+            _ReturnedPaintMetadataRow(
+              label: 'Location',
+              value: _hideTechnicalId(apparatusLabel),
+            ),
           ],
         ),
-      ),
+        if (_groupItemsByCategory(rasxot).isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _ReturnedPaintUsageSection(title: 'Rasxot', items: rasxot),
+        ],
+        if (_groupItemsByCategory(astatka).isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _ReturnedPaintUsageSection(title: 'Astatka', items: astatka),
+        ],
+      ],
     );
   }
 }
@@ -420,13 +380,4 @@ class _ReportContentContainer extends StatelessWidget {
       child: child,
     );
   }
-}
-
-String _orderLabel(ReturnedPaintRequest request) {
-  final name = request.orderName.trim();
-  final code = request.orderCode.trim();
-  if (name.isNotEmpty && code.isNotEmpty) return '$name — #$code';
-  if (name.isNotEmpty) return name;
-  if (code.isNotEmpty) return '#$code';
-  return _displayOrDash(request.orderId);
 }
