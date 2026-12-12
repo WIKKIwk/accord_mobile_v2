@@ -2,6 +2,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/pickers/calendar_period_cell.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
@@ -216,8 +217,9 @@ class _WerkaArchiveMonthlyCalendarScreenState
                     runSpacing: 10,
                     children: [
                       for (int month = 1; month <= 12; month++)
-                        _MonthCell(
-                          month: month,
+                        CalendarPeriodCell(
+                          key: ValueKey('archive_month_$month'),
+                          width: 100,
                           label: localizations
                               .formatMonthYear(DateTime(_displayYear, month, 1))
                               .split(' ')
@@ -241,59 +243,6 @@ class _WerkaArchiveMonthlyCalendarScreenState
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _MonthCell extends StatelessWidget {
-  const _MonthCell({
-    required this.month,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final int month;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final theme = Theme.of(context);
-    return SizedBox(
-      width: 100,
-      child: Material(
-        color: active
-            ? scheme.primaryContainer
-            : scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(18),
-        child: GestureDetector(
-          key: ValueKey('archive_month_$month'),
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border:
-                  active ? Border.all(color: scheme.primary, width: 1.2) : null,
-            ),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: active
-                    ? scheme.onPrimaryContainer
-                    : scheme.onSurfaceVariant,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

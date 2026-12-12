@@ -2,6 +2,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/pickers/calendar_period_cell.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
@@ -223,9 +224,10 @@ class _WerkaArchiveYearlyCalendarScreenState
                         runSpacing: spacing,
                         children: [
                           for (final year in years)
-                            _YearCell(
+                            CalendarPeriodCell(
+                              key: ValueKey('archive_year_$year'),
                               width: cellWidth,
-                              year: year,
+                              label: context.l10n.uiText('$year'),
                               active: _activeYears.contains(year),
                               onTap: () => _openYear(year),
                             ),
@@ -247,59 +249,6 @@ class _WerkaArchiveYearlyCalendarScreenState
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _YearCell extends StatelessWidget {
-  const _YearCell({
-    required this.width,
-    required this.year,
-    required this.active,
-    required this.onTap,
-  });
-
-  final double width;
-  final int year;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final theme = Theme.of(context);
-    return SizedBox(
-      width: width,
-      child: Material(
-        color: active
-            ? scheme.primaryContainer
-            : scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(18),
-        child: GestureDetector(
-          key: ValueKey('archive_year_$year'),
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border:
-                  active ? Border.all(color: scheme.primary, width: 1.2) : null,
-            ),
-            child: UrduAwareText(
-              '$year',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: active
-                    ? scheme.onPrimaryContainer
-                    : scheme.onSurfaceVariant,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

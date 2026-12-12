@@ -312,7 +312,9 @@ extension __WerkaArchiveSentHubScreenStateAstPart01
           runSpacing: 10,
           children: [
             for (int month = 1; month <= 12; month++)
-              _SentHubMonthCell(
+              CalendarPeriodCell(
+                width: 86,
+                radius: 8,
                 label: localizations
                     .formatMonthYear(DateTime(_displayYear, month, 1))
                     .split(' ')
@@ -383,9 +385,10 @@ extension __WerkaArchiveSentHubScreenStateAstPart01
               runSpacing: spacing,
               children: [
                 for (final year in years)
-                  _SentHubYearCell(
+                  CalendarPeriodCell(
+                    radius: 8,
                     width: cellWidth,
-                    year: year,
+                    label: context.l10n.uiText('$year'),
                     active: _activeYears.contains(year),
                     onTap: () {
                       _openList(
