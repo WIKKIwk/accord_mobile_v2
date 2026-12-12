@@ -7,6 +7,7 @@ import '../../../core/notifications/hub/refresh_hub.dart';
 import '../../../core/notifications/store/werka_runtime_store.dart';
 import '../../../core/search/search_activity_store.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/forms/clearable_picker_field.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
@@ -139,85 +140,25 @@ class _WerkaCustomerIssueCustomerScreenState
                 _QrPrefillBanner(prefill: source),
               ],
               const SizedBox(height: 18),
-              Text(l10n.itemLabel, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.tonal(
-                      style: pickerButtonStyle,
-                      onPressed: _submitting ? null : _pickItem,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _selectedItem?.name ?? l10n.selectItem,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            size: 20,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_selectedItem != null) ...[
-                    const SizedBox(width: 8),
-                    IconButton.filledTonal(
-                      tooltip: 'Clear item',
-                      onPressed: _submitting ? null : _clearSelectedItem,
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ],
+              ClearablePickerField(
+                label: l10n.itemLabel,
+                text: _selectedItem?.name ?? l10n.selectItem,
+                style: pickerButtonStyle,
+                onPick: _pickItem,
+                onClear: _selectedItem == null ? null : _clearSelectedItem,
+                clearTooltip: 'Clear item',
+                enabled: !_submitting,
               ),
               const SizedBox(height: 14),
-              Text(l10n.customerLabel, style: theme.textTheme.bodySmall),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.tonal(
-                      style: pickerButtonStyle,
-                      onPressed: _submitting ? null : _pickCustomer,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              customerLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          if (_prefillCustomerLoading)
-                            const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          else
-                            const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 20,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_selectedCustomer != null) ...[
-                    const SizedBox(width: 8),
-                    IconButton.filledTonal(
-                      tooltip: 'Clear customer',
-                      onPressed: _submitting ? null : _clearSelectedCustomer,
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ],
+              ClearablePickerField(
+                label: l10n.customerLabel,
+                text: customerLabel,
+                style: pickerButtonStyle,
+                onPick: _pickCustomer,
+                onClear: _selectedCustomer == null ? null : _clearSelectedCustomer,
+                clearTooltip: 'Clear customer',
+                enabled: !_submitting,
+                loading: _prefillCustomerLoading,
               ),
               if (_selectedCustomer != null &&
                   _selectedItem == null &&
