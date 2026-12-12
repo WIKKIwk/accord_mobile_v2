@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/inventory/inventory_view_store.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/native_bluetooth_printer.dart';
@@ -220,6 +221,33 @@ void main() {
   tearDown(() {
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
+  });
+
+  test('detail reads retain page limits and validate the returned identity', () async {
+    final api = MobileApi.instance;
+    await http.runWithClient(() async {
+      await api.preparationProductionOrder(' zakaz-0317 ', offset: 12);
+      await api.preparationProductionBatch(' batch-lg ', offset: 12);
+      await expectLater(api.preparationProductionOrder('  '), throwsArgumentError);
+      await expectLater(api.preparationProductionBatch('x', offset: -1),
+          throwsArgumentError);
+    }, () => MockClient((request) async {
+      final params = request.url.queryParameters;
+      expect(params['offset'], '12');
+      expect(params['limit'], request.url.path.endsWith('/order') ? '30' : '50');
+      return _route(request);
+    }));
+    await http.runWithClient(() async {
+      await expectLater(api.preparationProductionOrder('other'), throwsFormatException);
+      await expectLater(api.preparationProductionBatch('other'), throwsFormatException);
+    }, () => MockClient((_) async => _json({
+          'order': _order(),
+          'batch': _batch(),
+          'rolls': [],
+          'batches': [],
+          'has_more': false,
+          'next_offset': null,
+        })));
   });
 
   test('production route requires the master role and its workspace capability',

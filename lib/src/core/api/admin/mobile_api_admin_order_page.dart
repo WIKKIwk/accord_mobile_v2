@@ -8,7 +8,6 @@ const adminOrdersListProjection = 'orders_list_v1';
 const adminProductionReadIdentityCompression = bool.fromEnvironment(
     'ACCORD_ADMIN_IDENTITY_COMPRESSION',
     defaultValue: false);
-final _adminSequencePresentationOrders = Expando<ProductionMapSaved>();
 
 /// Presentation states are deliberately separate from authoritative work states.
 const adminSequenceListDisplayStates = <String>{
@@ -23,8 +22,40 @@ const adminSequenceListDisplayStates = <String>{
   'completed',
 };
 
+/// Cache by row identity so a new snapshot of the same order gets a new view.
+/// The projection is for display only. Always hydrate before editing or acting.
+mixin _OrderListPresentation {
+  static final _views = Expando<ProductionMapSaved>();
+
+  String get id;
+  String get code;
+  String get title;
+  String get customerName;
+  String get imageId;
+  String get documentOrderNumber;
+
+  ProductionMapSaved toPresentationOrder() => _views[this] ??= ProductionMapSaved(
+        map: ProductionMapDefinition(
+          id: id,
+          code: code,
+          title: title,
+          productCode: '',
+          customerName: customerName,
+          imageId: imageId,
+          nodes: const [],
+          edges: const [],
+        ),
+        program: ProductionMapProgram(
+          mapId: id,
+          productCode: '',
+          operations: const [],
+        ),
+        documentOrderNumber: documentOrderNumber,
+      );
+}
+
 /// A list row is never an action contract or a complete production map.
-class AdminSequenceListRow {
+class AdminSequenceListRow with _OrderListPresentation {
   const AdminSequenceListRow({
     required this.id,
     required this.code,
@@ -38,15 +69,21 @@ class AdminSequenceListRow {
     this.documentOrderNumber = '',
   });
 
+  @override
   final String id;
+  @override
   final String code;
+  @override
   final String title;
+  @override
   final String customerName;
+  @override
   final String imageId;
   final String queueState;
   final String displayState;
   final bool canReorder;
   final bool frozen;
+  @override
   final String documentOrderNumber;
 
   factory AdminSequenceListRow.fromJson(Map<String, dynamic> json) {
@@ -80,28 +117,10 @@ class AdminSequenceListRow {
       frozen: json['frozen'] as bool? ?? json['queue_state'] == 'frozen',
     );
   }
-
-  /// Compatibility for display widgets only. Never persist this shell as a
-  /// canonical map or pass it to an editor/action: hydrate the detail first.
-  ProductionMapSaved toPresentationOrder() =>
-      _adminSequencePresentationOrders[this] ??= ProductionMapSaved(
-        map: ProductionMapDefinition(
-            id: id,
-            code: code,
-            title: title,
-            productCode: '',
-            customerName: customerName,
-            imageId: imageId,
-            nodes: const [],
-            edges: const []),
-        program: ProductionMapProgram(
-            mapId: id, productCode: '', operations: const []),
-        documentOrderNumber: documentOrderNumber,
-      );
 }
 
 /// A compact Orders card; these values carry no editor or action authority.
-class AdminOrderListRow {
+class AdminOrderListRow with _OrderListPresentation {
   const AdminOrderListRow({
     required this.id,
     required this.code,
@@ -113,12 +132,18 @@ class AdminOrderListRow {
     this.watermarks = const [],
   });
 
+  @override
   final String id;
+  @override
   final String code;
+  @override
   final String title;
+  @override
   final String customerName;
+  @override
   final String imageId;
   final String displayState;
+  @override
   final String documentOrderNumber;
   final List<AdminOrderListWatermark> watermarks;
 
@@ -146,26 +171,7 @@ class AdminOrderListRow {
       ]),
     );
   }
-
-  /// Display compatibility only; hydrate before opening any action or editor.
-  ProductionMapSaved toPresentationOrder() =>
-      _adminOrdersPresentationOrders[this] ??= ProductionMapSaved(
-        map: ProductionMapDefinition(
-            id: id,
-            code: code,
-            title: title,
-            productCode: '',
-            customerName: customerName,
-            imageId: imageId,
-            nodes: const [],
-            edges: const []),
-        program: ProductionMapProgram(
-            mapId: id, productCode: '', operations: const []),
-        documentOrderNumber: documentOrderNumber,
-      );
 }
-
-final _adminOrdersPresentationOrders = Expando<ProductionMapSaved>();
 
 class AdminOrderListWatermark {
   const AdminOrderListWatermark(

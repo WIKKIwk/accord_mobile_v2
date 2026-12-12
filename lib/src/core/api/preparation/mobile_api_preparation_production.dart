@@ -298,19 +298,30 @@ extension MobileApiPreparationProduction on MobileApi {
     return saved;
   }
 
+  Future<Map<String, dynamic>> _productionDetail(
+    String kind,
+    String id,
+    int offset, {
+    required int limit,
+    required String label,
+  }) async {
+    if (id.isEmpty || offset < 0) throw ArgumentError('$label tanlanmagan');
+    return _productionRead(kind, {
+      '${kind}_id': id,
+      'offset': '$offset',
+      'limit': '$limit',
+    });
+  }
+
   Future<PreparationProductionOrderPage> preparationProductionOrder(
       String orderId,
       {int offset = 0}) async {
-    if (orderId.trim().isEmpty || offset < 0) {
-      throw ArgumentError('Buyurtma tanlanmagan');
-    }
-    final page =
-        PreparationProductionOrderPage.fromJson(await _productionRead('order', {
-      'order_id': orderId.trim(),
-      'offset': '$offset',
-      'limit': '30',
-    }));
-    if (page.order.id != orderId.trim()) {
+    final id = orderId.trim();
+    final data = await _productionDetail(
+      'order', id, offset, limit: 30, label: 'Buyurtma',
+    );
+    final page = PreparationProductionOrderPage.fromJson(data);
+    if (page.order.id != id) {
       throw const FormatException('Buyurtma mos kelmadi');
     }
     return page;
@@ -319,16 +330,12 @@ extension MobileApiPreparationProduction on MobileApi {
   Future<PreparationProductionBatchPage> preparationProductionBatch(
       String batchId,
       {int offset = 0}) async {
-    if (batchId.trim().isEmpty || offset < 0) {
-      throw ArgumentError('Ishlab chiqarish tanlanmagan');
-    }
-    final page =
-        PreparationProductionBatchPage.fromJson(await _productionRead('batch', {
-      'batch_id': batchId.trim(),
-      'offset': '$offset',
-      'limit': '50',
-    }));
-    if (page.batch.id != batchId.trim()) {
+    final id = batchId.trim();
+    final data = await _productionDetail(
+      'batch', id, offset, limit: 50, label: 'Ishlab chiqarish',
+    );
+    final page = PreparationProductionBatchPage.fromJson(data);
+    if (page.batch.id != id) {
       throw const FormatException('Ishlab chiqarish mos kelmadi');
     }
     return page;
