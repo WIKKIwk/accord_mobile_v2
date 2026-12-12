@@ -9,7 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 
 typedef AdminWorkerProfileLoader = Future<AdminWorkerProfileDetail> Function();
 typedef AdminWorkerProfileApparatusLoader = Future<List<AdminApparatus>>
@@ -68,7 +68,7 @@ class _AdminWorkerProfileDetailScreenState
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
-      bottom: const AdminDock(activeTab: AdminDockTab.user),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.user),
       child: FutureBuilder<_WorkerProfileViewData>(
         future: _future,
         builder: (context, snapshot) {

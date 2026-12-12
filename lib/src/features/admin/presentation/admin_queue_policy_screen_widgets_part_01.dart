@@ -11,14 +11,14 @@ class AdminQueuePolicyScreen extends StatelessWidget {
     return AppShell(
       title: context.l10n.adminText('queue.title'),
       subtitle: '',
-      drawer: AdminNavigationDrawer(
+      drawer: ManagementNavigationDrawer(
         selectedIndex: 0,
         selectedRouteName: AppRoutes.adminApparatusSettings,
         onNavigate: (routeName) =>
-            AdminDrawerNavigation.openRoute(context, routeName),
+            DrawerNavigation.openRoute(context, routeName),
       ),
       nativeTopBar: true,
-      bottom: const AdminDock(activeTab: AdminDockTab.settings),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.settings),
       contentPadding: EdgeInsets.zero,
       child: ColoredBox(
         color: scheme.surfaceContainerHighest,

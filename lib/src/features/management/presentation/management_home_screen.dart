@@ -9,8 +9,8 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
-import '../../admin/presentation/widgets/admin_dock.dart';
-import '../../admin/presentation/widgets/admin_shell.dart';
+import 'widgets/management_dock.dart';
+import 'widgets/management_shell.dart';
 import '../../admin/state/admin_store.dart';
 import '../../shared/models/app_models.dart';
 import '../logic/management_home_access.dart';
@@ -90,14 +90,14 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
-    return AdminShell(
+    return ManagementShell(
       title: AppSession.instance.profile?.role == UserRole.brigader
           ? userRoleLabel(UserRole.brigader)
           : AppSession.instance.profile?.role == UserRole.salesManager
               ? userRoleLabel(UserRole.salesManager)
               : context.l10n.adminRoleName,
       selectedRouteName: AppSession.instance.homeRoute,
-      activeTab: AdminDockTab.home,
+      activeTab: ManagementDockTab.home,
       bottomDockFadeStrength: null,
       child: ColoredBox(
         color: AppTheme.shellStart(context),

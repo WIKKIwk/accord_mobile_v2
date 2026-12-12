@@ -1,7 +1,7 @@
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import 'admin_suppliers_screen.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import 'widgets/admin_party_create_scaffold.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +16,7 @@ class AdminSupplierCreateScreen extends StatelessWidget {
       phoneLabel: context.l10n.adminText('user.phone'),
       submitLabel: context.l10n.adminText('user.add_supplier'),
       savingLabel: context.l10n.adminText('user.saving'),
-      activeTab: AdminDockTab.user,
+      activeTab: ManagementDockTab.user,
       onCreate: (name, phone) {
         return MobileApi.instance.adminCreateSupplier(
           name: name,

@@ -1,4 +1,4 @@
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_dock.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_supplier_list_module.dart';
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -66,7 +66,7 @@ void main() {
         home: AppShell(
           title: 'Suppliers',
           subtitle: '',
-          bottom: const AdminDock(activeTab: AdminDockTab.user),
+          bottom: const ManagementDock(activeTab: ManagementDockTab.user),
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
@@ -113,8 +113,8 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: true),
         home: const Scaffold(
-          bottomNavigationBar: AdminDock(
-            activeTab: AdminDockTab.user,
+          bottomNavigationBar: ManagementDock(
+            activeTab: ManagementDockTab.user,
             showPrimaryFab: false,
           ),
         ),
@@ -140,7 +140,7 @@ void main() {
       MaterialApp(
         theme: theme,
         home: const Scaffold(
-          bottomNavigationBar: AdminDock(activeTab: null),
+          bottomNavigationBar: ManagementDock(activeTab: null),
         ),
       ),
     );
@@ -172,16 +172,16 @@ void main() {
           return MaterialPageRoute<void>(
             settings: settings,
             builder: (_) => const Scaffold(
-              bottomNavigationBar: AdminDock(
-                activeTab: AdminDockTab.user,
+              bottomNavigationBar: ManagementDock(
+                activeTab: ManagementDockTab.user,
                 showPrimaryFab: false,
               ),
             ),
           );
         },
         home: const Scaffold(
-          bottomNavigationBar: AdminDock(
-            activeTab: AdminDockTab.home,
+          bottomNavigationBar: ManagementDock(
+            activeTab: ManagementDockTab.home,
             showPrimaryFab: false,
           ),
         ),

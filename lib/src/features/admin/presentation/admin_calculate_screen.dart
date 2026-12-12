@@ -27,9 +27,9 @@ import '../../production/logic/production_map_pechat_rules.dart';
 import '../../production/logic/production_map_order_flow.dart';
 import '../../production/models/production_map_editor_args.dart';
 import '../../production/presentation/widgets/production_order_confirmation_sheet.dart';
-import 'widgets/admin_dock.dart';
-import 'widgets/admin_navigation_drawer.dart';
-import 'widgets/admin_drawer_navigation.dart';
+import '../../management/presentation/widgets/management_dock.dart';
+import '../../management/presentation/widgets/management_navigation_drawer.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'widgets/opened_order_edit_error_dialog.dart';
 import 'package:flutter/foundation.dart';
@@ -261,7 +261,7 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
         ? l10n.adminText('calculate.order_open')
         : resolvedName;
     return AppShell(
-      drawer: AdminNavigationDrawer(
+      drawer: ManagementNavigationDrawer(
         selectedIndex: 0,
         selectedRouteName: AppRoutes.adminCalculate,
         onNavigate: _openDrawerRoute,
@@ -290,7 +290,7 @@ class _AdminCalculateScreenState extends State<AdminCalculateScreen> {
         if (!_editingAllFields && widget.pendingOrderId.isEmpty)
           AppShellIconAction(icon: Icons.edit_outlined, onTap: _enableFullEdit),
       ],
-      bottom: const AdminDock(activeTab: AdminDockTab.home),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.home),
       bottomDockFadeStrength: null,
       contentPadding: EdgeInsets.zero,
       child: ColoredBox(

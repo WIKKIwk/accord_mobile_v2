@@ -144,7 +144,7 @@ class _AdminWerkaScreenState extends State<AdminWerkaScreen> {
         subtitle: '',
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-        bottom: const AdminDock(activeTab: AdminDockTab.settings),
+        bottom: const ManagementDock(activeTab: ManagementDockTab.settings),
         contentPadding: EdgeInsets.zero,
         child: FutureBuilder<AdminSettings>(
           future: _future,

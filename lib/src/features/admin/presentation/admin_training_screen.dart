@@ -26,8 +26,8 @@ import 'admin_calculate_screen.dart';
 import 'admin_training_order_helpers.dart';
 import 'progress_printer_picker.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
-import 'widgets/admin_dock.dart';
-import 'widgets/admin_shell.dart';
+import '../../management/presentation/widgets/management_dock.dart';
+import '../../management/presentation/widgets/management_shell.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 
 part 'admin_training_screen__AdminTrainingScreenState_methods_01.dart';
@@ -91,10 +91,10 @@ class _AdminTrainingScreenState extends State<AdminTrainingScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 112;
-    return AdminShell(
+    return ManagementShell(
       title: l10n.adminText('training.title'),
       selectedRouteName: AppRoutes.adminTraining,
-      activeTab: AdminDockTab.home,
+      activeTab: ManagementDockTab.home,
       primaryFabActions: [
         FabMenuAction(
           title: l10n.adminText('training.order_add'),

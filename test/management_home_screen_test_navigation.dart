@@ -136,7 +136,7 @@ void _registerHomeNavigationTests() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AdminNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
+          body: ManagementNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
         ),
       ),
     );
@@ -174,7 +174,7 @@ void _registerHomeNavigationTests() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AdminNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
+          body: ManagementNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
         ),
       ),
     );
@@ -214,7 +214,7 @@ void _registerHomeNavigationTests() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AdminNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
+          body: ManagementNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
         ),
       ),
     );
@@ -247,7 +247,7 @@ void _registerHomeNavigationTests() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AdminNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
+          body: ManagementNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
         ),
       ),
     );
@@ -270,7 +270,7 @@ void _registerHomeNavigationTests() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: AdminNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
+          body: ManagementNavigationDrawer(selectedIndex: 0, onNavigate: (_) {}),
         ),
       ),
     );

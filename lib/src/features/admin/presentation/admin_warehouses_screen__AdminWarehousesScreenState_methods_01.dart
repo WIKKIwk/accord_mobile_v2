@@ -259,7 +259,7 @@ extension __AdminWarehousesScreenStateAstPart01 on _AdminWarehousesScreenState {
       Navigator.of(context).pushReplacementNamed(routeName);
       return;
     }
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   void _openWarehouseDetailByName(String warehouse) {

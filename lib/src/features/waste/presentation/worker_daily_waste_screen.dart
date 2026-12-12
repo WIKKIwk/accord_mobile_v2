@@ -10,7 +10,7 @@ import '../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
 import '../../preparation/presentation/preparation_navigation.dart';
@@ -77,7 +77,7 @@ class _WorkerDailyWasteScreenState extends State<WorkerDailyWasteScreen> {
                     selectedIndex: 0,
                     selectedRouteName: AppRoutes.workerDailyWaste,
                     onNavigate: (route) =>
-                        AdminDrawerNavigation.openRoute(context, route),
+                        DrawerNavigation.openRoute(context, route),
                   ),
             bottom: preparation
                 ? const PreparationWorkerDock(

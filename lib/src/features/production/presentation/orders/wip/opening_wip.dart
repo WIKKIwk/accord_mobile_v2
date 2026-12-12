@@ -804,10 +804,10 @@ class _AdminOpeningWipScreenState extends State<AdminOpeningWipScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AdminShell(
+    return ManagementShell(
       title: context.l10n.adminText('production.opening_wip.title'),
       selectedRouteName: AppRoutes.adminOpeningWip,
-      activeTab: AdminDockTab.home,
+      activeTab: ManagementDockTab.home,
       bottomDockFadeStrength: null,
       child: ColoredBox(
         color: AppTheme.shellStart(context),

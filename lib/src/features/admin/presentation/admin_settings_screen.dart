@@ -7,7 +7,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../shared/models/app_models.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import 'package:flutter/material.dart';
 
 class AdminSettingsScreen extends StatefulWidget {
@@ -109,7 +109,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 0, 14, 0),
-        bottom: const AdminDock(activeTab: AdminDockTab.settings),
+        bottom: const ManagementDock(activeTab: ManagementDockTab.settings),
         child: FutureBuilder<AdminSettings>(
           future: _future,
           builder: (context, snapshot) {

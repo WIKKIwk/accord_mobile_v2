@@ -6,7 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/display/common_widgets.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import 'package:flutter/material.dart';
 
 class AdminCreateHubScreen extends StatelessWidget {
@@ -68,7 +68,7 @@ class AdminCreateHubScreen extends StatelessWidget {
       subtitle: '',
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      bottom: const AdminDock(activeTab: AdminDockTab.settings),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.settings),
       child: ListView(
         padding: const EdgeInsets.only(top: 4),
         children: [

@@ -498,7 +498,7 @@ class _ProductionOrdersScreenState
                           ? _apparatus
                           : const [],
                 )
-              : AdminNavigationDrawer(
+              : ManagementNavigationDrawer(
                   selectedIndex: 0,
                   selectedRouteName: AppRoutes.adminProductionMapOrders,
                   onNavigate: _openDrawerRoute,
@@ -576,8 +576,8 @@ class _ProductionOrdersScreenState
                   activeTab: AparatchiDockTab.home,
                   onQrScanRequested: _openWorkerQrScanner,
                 )
-              : AdminDock(
-                  activeTab: AdminDockTab.home,
+              : ManagementDock(
+                  activeTab: ManagementDockTab.home,
                   showPrimaryFab: _module != _OpenedOrderModule.sequence &&
                       _module != _OpenedOrderModule.move,
                 ),
@@ -1221,7 +1221,7 @@ class _ProductionOrdersScreenState
       Navigator.of(context).pushReplacementNamed(routeName);
       return;
     }
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   Future<void> _showOrderDetail(ProductionMapSaved order) async {

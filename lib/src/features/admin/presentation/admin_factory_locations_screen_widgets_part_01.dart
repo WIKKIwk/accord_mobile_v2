@@ -231,10 +231,10 @@ class _AdminFactoryLocationsScreenState
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 120;
-    return AdminShell(
+    return ManagementShell(
       title: context.l10n.adminFactoryStatesNavTitle,
       selectedRouteName: AppRoutes.adminFactoryLocations,
-      activeTab: AdminDockTab.home,
+      activeTab: ManagementDockTab.home,
       actions: [
         IconButton(
           tooltip: context.l10n.adminText('factory.state_create'),

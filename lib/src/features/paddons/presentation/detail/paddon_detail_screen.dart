@@ -19,7 +19,7 @@ import '../../../../core/widgets/shell/app_retry_state.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../admin/presentation/progress_printer_picker.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
-import '../../../admin/presentation/widgets/admin_drawer_navigation.dart';
+import '../../../../core/navigation/drawer_navigation.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
 import '../../../shared/models/app_models.dart';
@@ -177,7 +177,7 @@ class _PaddonDetailScreenState extends State<PaddonDetailScreen> {
                     : apparatusPaddonsRoute(widget.apparatusId,
                         apparatusName: widget.apparatusName),
                 onNavigate: (routeName) =>
-                    AdminDrawerNavigation.openRoute(context, routeName),
+                    DrawerNavigation.openRoute(context, routeName),
               )
             : null,
         bottom: widget.bottom ?? _buildDock(context),

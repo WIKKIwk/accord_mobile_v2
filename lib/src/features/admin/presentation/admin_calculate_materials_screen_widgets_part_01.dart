@@ -129,14 +129,14 @@ class _AdminCalculateMaterialsScreenState
   }
 
   void _openDrawerRoute(String routeName) {
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return AppShell(
-      drawer: AdminNavigationDrawer(
+      drawer: ManagementNavigationDrawer(
         selectedIndex: 0,
         selectedRouteName: AppRoutes.adminCalculateMaterials,
         onNavigate: _openDrawerRoute,
@@ -145,8 +145,8 @@ class _AdminCalculateMaterialsScreenState
       subtitle: '',
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      bottom: AdminDock(
-        activeTab: AdminDockTab.home,
+      bottom: ManagementDock(
+        activeTab: ManagementDockTab.home,
         primaryFabActions: [
           FabMenuAction(
             title: context.l10n.adminText('material.add'),

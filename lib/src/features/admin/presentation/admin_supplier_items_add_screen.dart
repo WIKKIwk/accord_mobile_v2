@@ -6,7 +6,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../shared/models/app_models.dart';
 import 'admin_supplier_items_view_screen.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import 'package:flutter/material.dart';
 
 class AdminSupplierItemsAddScreen extends StatefulWidget {
@@ -98,7 +98,7 @@ class _AdminSupplierItemsAddScreenState
       subtitle: '',
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      bottom: const AdminDock(activeTab: AdminDockTab.user),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.user),
       child: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: loading

@@ -149,8 +149,8 @@ class _AdminItemGroupCreateScreenState extends State<AdminItemGroupCreateScreen>
       subtitle: '',
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      bottom: AdminDock(
-        activeTab: AdminDockTab.settings,
+      bottom: ManagementDock(
+        activeTab: ManagementDockTab.settings,
         primaryFabActions: [
           FabMenuAction(
             title: l10n.adminText('item_group.add'),

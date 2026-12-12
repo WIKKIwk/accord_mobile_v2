@@ -4,7 +4,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_create_hub_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_dock.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -141,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ManagementHomeScreen), findsOneWidget);
     expect(find.text('Sotuv manageri'), findsOneWidget);
-    expect(find.byType(AdminDock), findsOneWidget);
+    expect(find.byType(ManagementDock), findsOneWidget);
     for (final title in [
       l10n.adminQuickOrdersTitle,
       l10n.adminWorkMapNavTitle

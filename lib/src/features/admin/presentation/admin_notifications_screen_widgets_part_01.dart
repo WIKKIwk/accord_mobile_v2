@@ -176,7 +176,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> wit
   }
 
   void _openDrawerRoute(String routeName) {
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   Future<void> _decideCompletionRequest(
@@ -227,7 +227,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> wit
   @override
   Widget build(BuildContext context) {
     return AppShell(
-      drawer: AdminNavigationDrawer(
+      drawer: ManagementNavigationDrawer(
         selectedIndex: 0,
         selectedRouteName: AppRoutes.adminNotifications,
         onNavigate: _openDrawerRoute,
@@ -237,7 +237,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> wit
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
-      bottom: const AdminDock(activeTab: AdminDockTab.home),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.home),
       child: _buildBody(context),
     );
   }

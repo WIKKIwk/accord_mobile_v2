@@ -11,8 +11,8 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import 'widgets/admin_app_update_settings_card.dart';
 import 'widgets/admin_lamination_settings_card.dart';
 import 'widgets/admin_qolip_start_settings_card.dart';
-import 'widgets/admin_dock.dart';
-import 'widgets/admin_shell.dart';
+import '../../management/presentation/widgets/management_dock.dart';
+import '../../management/presentation/widgets/management_shell.dart';
 import '../../shared/models/app_models.dart';
 
 class AdminAdditionalSettingsScreen extends StatefulWidget {
@@ -108,9 +108,9 @@ class _AdminAdditionalSettingsScreenState
   }
 
   @override
-  Widget build(BuildContext context) => AdminShell(
+  Widget build(BuildContext context) => ManagementShell(
         title: context.l10n.productionText('paddon.management.settings.title'),
-        activeTab: _rezkaMaster ? null : AdminDockTab.settings,
+        activeTab: _rezkaMaster ? null : ManagementDockTab.settings,
         operatorShell: _rezkaMaster,
         selectedRouteName: AppRoutes.adminAdditionalSettings,
         showPrimaryFab: false,

@@ -40,7 +40,7 @@ extension __AdminSuppliersScreenStateAstPart02 on _AdminSuppliersScreenState {
     if (current == routeName) {
       return;
     }
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   void _selectKind(AdminUserKind kind) {

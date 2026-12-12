@@ -43,7 +43,7 @@ extension __AdminRawMaterialSettingsScreenStateAstPart01
     if (current == routeName) {
       return;
     }
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   void _openMaterialDrawerRoute(String routeName) {

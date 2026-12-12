@@ -1,13 +1,11 @@
-import '../../../../app/app_routes.dart';
-import '../../../../core/navigation/app_root_navigation.dart';
-import '../../../../core/session/session.dart';
-import 'package:flutter/material.dart';
+import 'app_root_navigation.dart';
+import '../session/session.dart';
+import 'package:flutter/widgets.dart';
 
-abstract final class AdminDrawerNavigation {
-  AdminDrawerNavigation._();
+abstract final class DrawerNavigation {
+  DrawerNavigation._();
 
-  /// Drawer orqali admin sahifalar ochiladi.
-  /// [AppRoutes.adminHome] stack da bo'lsa u saqlanadi — ortga/swipe ishlashi uchun.
+  /// Keep the signed-in user's home route available for back navigation.
   static void openRoute(BuildContext context, String routeName) {
     final current = ModalRoute.of(context)?.settings.name;
     if (current == routeName) {

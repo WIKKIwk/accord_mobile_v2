@@ -11,9 +11,9 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
 import '../../shared/models/app_models.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
-import 'widgets/admin_shell.dart';
+import '../../management/presentation/widgets/management_shell.dart';
 import 'package:flutter/material.dart';
 
 part 'admin_wip_batches_screen__WipBatchStatusX_methods_01.dart';

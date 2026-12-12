@@ -9,7 +9,7 @@ import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/theme/theme_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/motion_widgets.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_navigation_drawer.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_navigation_drawer.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/profile_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';

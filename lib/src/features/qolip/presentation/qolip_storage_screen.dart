@@ -19,7 +19,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/scanner/raw_material_barcode.dart';
 import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
-import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
@@ -609,7 +609,7 @@ class _QolipStorageScreenState extends State<QolipStorageScreen>
         selectedIndex: -1,
         selectedRouteName:
             widget.archive ? AppRoutes.qolipArchive : AppRoutes.qolipPaddons,
-        onNavigate: (route) => AdminDrawerNavigation.openRoute(context, route),
+        onNavigate: (route) => DrawerNavigation.openRoute(context, route),
       ),
       bottom: QolipDock(
         activeTab: null,

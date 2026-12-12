@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import '../../../../core/session/state/app_session.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../admin/presentation/widgets/admin_dock.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../../customer/presentation/widgets/customer_dock.dart';
 import '../../../material_taminotchi/presentation/widgets/material_taminotchi_dock.dart';
@@ -137,7 +137,7 @@ class ChatRoleDock extends StatelessWidget {
     final profile = AppSession.instance.profile;
     final role = profile?.accessRole ?? profile?.role;
     return switch (role) {
-      UserRole.brigader || UserRole.salesManager || UserRole.admin => const AdminDock(
+      UserRole.brigader || UserRole.salesManager || UserRole.admin => const ManagementDock(
           activeTab: null,
           showPrimaryFab: false,
         ),

@@ -5,8 +5,8 @@ import '../../../shared/models/app_models.dart';
 import '../../../../core/widgets/navigation/role_navigation_drawer.dart';
 import 'package:flutter/material.dart';
 
-class AdminNavigationDrawer extends StatelessWidget {
-  const AdminNavigationDrawer({
+class ManagementNavigationDrawer extends StatelessWidget {
+  const ManagementNavigationDrawer({
     super.key,
     required this.selectedIndex,
     required this.onNavigate,
@@ -20,7 +20,7 @@ class AdminNavigationDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final destinations = _visibleAdminDrawerDestinations(context);
+    final destinations = _visibleManagementDrawerDestinations(context);
     final selectedRoute =
         selectedRouteName ?? _routeForLegacyIndex(selectedIndex);
     return RoleNavigationDrawer(
@@ -44,7 +44,7 @@ String _routeForLegacyIndex(int index) {
   };
 }
 
-List<RoleNavigationDrawerDestination> _visibleAdminDrawerDestinations(
+List<RoleNavigationDrawerDestination> _visibleManagementDrawerDestinations(
   BuildContext context,
 ) {
   final l10n = context.l10n;

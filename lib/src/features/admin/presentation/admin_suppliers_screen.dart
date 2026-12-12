@@ -16,9 +16,9 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../state/admin_users_role_store.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
-import 'widgets/admin_dock.dart';
-import 'widgets/admin_navigation_drawer.dart';
-import 'widgets/admin_drawer_navigation.dart';
+import '../../management/presentation/widgets/management_dock.dart';
+import '../../management/presentation/widgets/management_navigation_drawer.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'widgets/admin_supplier_list_module.dart';
 
@@ -111,7 +111,7 @@ class _AdminSuppliersScreenState extends State<AdminSuppliersScreen> {
     final l10n = context.l10n;
     return AppShell(
       animateOnEnter: false,
-      drawer: AdminNavigationDrawer(
+      drawer: ManagementNavigationDrawer(
         selectedIndex: 1,
         selectedRouteName: AppRoutes.adminSuppliers,
         onNavigate: _openDrawerRoute,
@@ -134,7 +134,7 @@ class _AdminSuppliersScreenState extends State<AdminSuppliersScreen> {
         },
       ),
       contentPadding: EdgeInsets.zero,
-      bottom: const AdminDock(activeTab: AdminDockTab.user),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.user),
       child: Column(
         children: [
           if (!_salesManager) _AdminUserRolePicker(

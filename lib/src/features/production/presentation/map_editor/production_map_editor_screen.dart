@@ -21,7 +21,7 @@ import '../../logic/production_map_edit_policy.dart';
 import '../../models/production_map_models.dart';
 import '../../../admin/state/calculate_order_store.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
-import '../../../admin/presentation/widgets/admin_dock.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -211,8 +211,8 @@ class _ProductionMapEditorScreenState
       ],
       contentPadding: EdgeInsets.zero,
       animateOnEnter: false,
-      bottom: const AdminDock(
-        activeTab: AdminDockTab.home,
+      bottom: const ManagementDock(
+        activeTab: ManagementDockTab.home,
         showPrimaryFab: false,
       ),
       child: ColoredBox(

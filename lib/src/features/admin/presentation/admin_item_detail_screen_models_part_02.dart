@@ -328,8 +328,8 @@ class _AdminItemDetailScreenState extends State<AdminItemDetailScreen> {
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         showProfileAction: false,
         contentPadding: EdgeInsets.zero,
-        bottom: const AdminDock(
-          activeTab: AdminDockTab.settings,
+        bottom: const ManagementDock(
+          activeTab: ManagementDockTab.settings,
           showPrimaryFab: false,
         ),
         child: ColoredBox(

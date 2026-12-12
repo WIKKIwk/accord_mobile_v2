@@ -25,7 +25,7 @@ import 'pin_setup_purpose.dart';
 import 'widgets/profile_info_chip.dart';
 import 'widgets/profile_avatar_preview.dart';
 import '../../admin/presentation/server_endpoint_switcher_sheet.dart';
-import '../../admin/presentation/widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import '../../supplier/presentation/widgets/supplier_dock.dart';
 import '../../supplier/presentation/widgets/supplier_navigation_drawer.dart';
 import '../../customer/presentation/widgets/customer_dock.dart';
@@ -228,8 +228,8 @@ class _ProfileScreenState extends State<ProfileScreen>
             _ProfileShellKind.rawMaterialSplit => const RawMaterialSplitDock(profile:true),
             _ProfileShellKind.metalayzer => const MetalayzerDock(profile:true),
             _ProfileShellKind.waste => const WasteDock(activeTab: WasteDockTab.profile),
-            _ProfileShellKind.admin => const AdminDock(
-                activeTab: AdminDockTab.user,
+            _ProfileShellKind.admin => const ManagementDock(
+                activeTab: ManagementDockTab.user,
                 showPrimaryFab: false,
               ),
             _ProfileShellKind.none => null,

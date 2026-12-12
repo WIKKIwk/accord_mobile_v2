@@ -16,7 +16,7 @@ import '../../chat/presentation/widgets/chat_profile_action_button.dart';
 import 'dart:async';
 
 import 'widgets/admin_aparatchi_apparatus_card.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import 'widgets/admin_profile_avatar.dart';
 import 'widgets/admin_warehouse_assignment_editor.dart';
 import 'package:flutter/material.dart';
@@ -138,7 +138,7 @@ class _AdminCustomerDetailScreenState extends State<AdminCustomerDetailScreen> {
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: EdgeInsets.zero,
-        bottom: const AdminDock(activeTab: AdminDockTab.user),
+        bottom: const ManagementDock(activeTab: ManagementDockTab.user),
         child: ListView(
           key: const ValueKey('admin-customer-detail-scroll'),
           padding: const EdgeInsets.fromLTRB(

@@ -3,8 +3,8 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/display/app_status_chip.dart';
-import 'widgets/admin_dock.dart';
-import 'widgets/admin_shell.dart';
+import '../../management/presentation/widgets/management_dock.dart';
+import '../../management/presentation/widgets/management_shell.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
@@ -121,10 +121,10 @@ class _AdminEmergencyResetScreenState extends State<AdminEmergencyResetScreen> {
     final l10n = context.l10n;
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136;
 
-    return AdminShell(
+    return ManagementShell(
       title: l10n.adminText('emergency_reset.title'),
       selectedRouteName: AppRoutes.adminEmergencyReset,
-      activeTab: AdminDockTab.settings,
+      activeTab: ManagementDockTab.settings,
       contentPadding: EdgeInsets.zero,
       child: ListView(
         padding: EdgeInsets.fromLTRB(12, 12, 12, bottomPadding),

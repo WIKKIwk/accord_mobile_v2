@@ -10,7 +10,7 @@ import '../../shared/models/app_models.dart';
 import 'admin_apparatus_capacity_panel.dart';
 import 'admin_factory_map_viewer.dart';
 import 'admin_queue_policy_screen.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import 'widgets/factory_map_unlink_dialog.dart';
 
 /// Aparatlar ro'yxatidan tap qilinganda ochiladigan alohida detail page.
@@ -141,7 +141,7 @@ class _AdminApparatusDetailScreenState
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
-      bottom: const AdminDock(activeTab: AdminDockTab.home),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.home),
       child: ColoredBox(
         color: AppTheme.shellStart(context),
         child: ListView(

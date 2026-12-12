@@ -126,7 +126,7 @@ class _AdminUserCreateScreenState extends State<AdminUserCreateScreen> {
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       bottom: widget.customerOnly
           ? null
-          : const AdminDock(activeTab: AdminDockTab.settings),
+          : const ManagementDock(activeTab: ManagementDockTab.settings),
       contentPadding: EdgeInsets.zero,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(

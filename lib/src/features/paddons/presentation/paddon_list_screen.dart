@@ -16,7 +16,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
-import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../shared/models/app_models.dart';
 import '../models/paddon_detail_args.dart';
 import '../logic/paddon_scope.dart';
@@ -276,7 +276,7 @@ class _PaddonListScreenState extends State<PaddonListScreen> {
         selectedRouteName: _routeName,
         apparatusLoader: () async => _apparatusOptions,
         onNavigate: (routeName) =>
-            AdminDrawerNavigation.openRoute(context, routeName),
+            DrawerNavigation.openRoute(context, routeName),
       ),
       bottom: AparatchiDock(
         activeTab: null,
@@ -335,7 +335,7 @@ class _PaddonListScreenState extends State<PaddonListScreen> {
                     title: Text(
                         apparatusPaddonsTitle(context.l10n, apparatus.name)),
                     trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => AdminDrawerNavigation.openRoute(
+                    onTap: () => DrawerNavigation.openRoute(
                         context,
                         apparatusPaddonsRoute(apparatus.id,
                             apparatusName: apparatus.name)),

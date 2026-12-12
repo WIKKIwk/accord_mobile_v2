@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
-import 'admin_dock.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
 
 class AdminPartyCreateScaffold extends StatefulWidget {
   const AdminPartyCreateScaffold({
@@ -22,7 +22,7 @@ class AdminPartyCreateScaffold extends StatefulWidget {
   final String phoneLabel;
   final String submitLabel;
   final String savingLabel;
-  final AdminDockTab activeTab;
+  final ManagementDockTab activeTab;
   final Future<void> Function(String name, String phone) onCreate;
   final VoidCallback? onCreated;
 
@@ -66,7 +66,7 @@ class _AdminPartyCreateScaffoldState extends State<AdminPartyCreateScaffold> {
       subtitle: '',
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      bottom: AdminDock(activeTab: widget.activeTab),
+      bottom: ManagementDock(activeTab: widget.activeTab),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
         children: [

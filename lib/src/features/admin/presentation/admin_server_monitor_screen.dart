@@ -17,7 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
-import 'widgets/admin_shell.dart';
+import '../../management/presentation/widgets/management_shell.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 part 'admin_server_monitor_screen__AdminServerMonitorScreenState_methods_01.dart';
@@ -70,7 +70,7 @@ class _AdminServerMonitorScreenState extends State<AdminServerMonitorScreen> {
           _goHomeOrPop();
         }
       },
-      child: AdminShell(
+      child: ManagementShell(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: _goHomeOrPop,

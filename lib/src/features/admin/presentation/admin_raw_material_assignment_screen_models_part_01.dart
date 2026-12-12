@@ -34,11 +34,11 @@ class AdminRawMaterialAssignmentScreen extends StatelessWidget {
                 Navigator.of(context).pushReplacementNamed(routeName);
               },
             )
-          : AdminNavigationDrawer(
+          : ManagementNavigationDrawer(
               selectedIndex: 0,
               selectedRouteName: AppRoutes.adminRawMaterialSettings,
               onNavigate: (routeName) =>
-                  AdminDrawerNavigation.openRoute(context, routeName),
+                  DrawerNavigation.openRoute(context, routeName),
             ),
       title: isMaterialTaminotchi
           ? context.l10n.adminText('raw_material.assign_title')
@@ -51,7 +51,7 @@ class AdminRawMaterialAssignmentScreen extends StatelessWidget {
       preferNativeTitle: isMaterialTaminotchi,
       bottom: isMaterialTaminotchi
           ? const MaterialTaminotchiDock()
-          : const AdminDock(activeTab: AdminDockTab.settings),
+          : const ManagementDock(activeTab: ManagementDockTab.settings),
       contentPadding: EdgeInsets.zero,
       child: AdminRawMaterialAssignmentPanel(
         bottomPadding: bottomPadding,

@@ -23,7 +23,7 @@ import '../../preparation/models/preparation_models.dart';
 import '../../preparation/presentation/preparation_navigation.dart';
 import 'widgets/admin_preparation_responsibility_editor.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import 'widgets/admin_profile_avatar.dart';
 import 'widgets/admin_warehouse_assignment_editor.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -184,7 +184,7 @@ class _AdminWorkerDetailScreenState extends State<AdminWorkerDetailScreen> {
                 selectedRouteName: AppRoutes.preparationWorkers,
                 showPrimaryFab: false,
               )
-            : const AdminDock(activeTab: AdminDockTab.user),
+            : const ManagementDock(activeTab: ManagementDockTab.user),
         child: ColoredBox(
           color: AppTheme.shellStart(context),
           child: ListView(

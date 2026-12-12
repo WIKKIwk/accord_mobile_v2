@@ -19,9 +19,9 @@ import 'admin_apparatus_capacity_panel.dart';
 import 'admin_apparatus_detail_screen.dart';
 import 'admin_queue_policy_screen.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
-import 'widgets/admin_dock.dart';
-import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_navigation_drawer.dart';
+import '../../management/presentation/widgets/management_dock.dart';
+import '../../../core/navigation/drawer_navigation.dart';
+import '../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -102,11 +102,11 @@ class _AdminApparatusSettingsScreenState
         title: _currentTitle(context.l10n),
         subtitle: '',
         drawer: isHub
-            ? AdminNavigationDrawer(
+            ? ManagementNavigationDrawer(
                 selectedIndex: 0,
                 selectedRouteName: AppRoutes.adminApparatusSettings,
                 onNavigate: (routeName) =>
-                    AdminDrawerNavigation.openRoute(context, routeName),
+                    DrawerNavigation.openRoute(context, routeName),
               )
             : null,
         leading: isHub
@@ -118,8 +118,8 @@ class _AdminApparatusSettingsScreenState
               ),
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-        bottom: AdminDock(
-          activeTab: AdminDockTab.home,
+        bottom: ManagementDock(
+          activeTab: ManagementDockTab.home,
           primaryFabActions: switch (_selectedModule) {
             AdminApparatusModule.catalog => [
                 FabMenuAction(

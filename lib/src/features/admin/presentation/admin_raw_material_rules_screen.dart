@@ -15,9 +15,9 @@ import '../../material_taminotchi/presentation/widgets/material_taminotchi_navig
 import '../../shared/models/app_models.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import '../models/admin_item_group_tree_entry.dart';
-import 'widgets/admin_dock.dart';
-import 'widgets/admin_navigation_drawer.dart';
-import 'widgets/admin_drawer_navigation.dart';
+import '../../management/presentation/widgets/management_dock.dart';
+import '../../management/presentation/widgets/management_navigation_drawer.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
@@ -101,7 +101,7 @@ class _AdminRawMaterialSettingsScreenState
       );
     }
     return AppShell(
-      drawer: AdminNavigationDrawer(
+      drawer: ManagementNavigationDrawer(
         selectedIndex: 0,
         selectedRouteName: AppRoutes.adminRawMaterialSettings,
         onNavigate: _openDrawerRoute,
@@ -109,7 +109,7 @@ class _AdminRawMaterialSettingsScreenState
       title: context.l10n.adminText('raw_material.settings_title'),
       subtitle: '',
       nativeTopBar: true,
-      bottom: const AdminDock(activeTab: AdminDockTab.settings),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.settings),
       contentPadding: EdgeInsets.zero,
       child: FutureBuilder<_RawMaterialRulesData>(
         future: _future,

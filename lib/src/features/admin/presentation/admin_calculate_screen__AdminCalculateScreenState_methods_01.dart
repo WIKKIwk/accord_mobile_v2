@@ -435,7 +435,7 @@ extension __AdminCalculateScreenStateAstPart01 on _AdminCalculateScreenState {
     if (current == routeName) {
       return;
     }
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   Future<void> _openOrders() async {

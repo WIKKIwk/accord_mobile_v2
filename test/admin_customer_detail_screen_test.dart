@@ -1,5 +1,5 @@
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_customer_detail_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_dock.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
 import 'package:accord_mobile_v2/src/features/chat/models/chat_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';

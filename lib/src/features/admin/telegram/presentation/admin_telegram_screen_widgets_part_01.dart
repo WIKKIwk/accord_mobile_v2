@@ -234,11 +234,11 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
-    return AdminShell(
+    return ManagementShell(
       title: context.l10n.adminTelegramTitle,
       subtitle: context.l10n.adminTelegramSubtitle,
       selectedRouteName: AppRoutes.adminTelegram,
-      activeTab: AdminDockTab.settings,
+      activeTab: ManagementDockTab.settings,
       bottomDockFadeStrength: null,
       child: FutureBuilder<TelegramAdminOverview>(
         future: _future,

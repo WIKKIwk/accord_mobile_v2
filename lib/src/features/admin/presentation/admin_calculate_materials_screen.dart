@@ -6,10 +6,10 @@ import '../../../core/widgets/forms/forms.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/m3_sequence_list.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
-import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_navigation_drawer.dart';
+import '../../../core/navigation/drawer_navigation.dart';
+import '../../management/presentation/widgets/management_navigation_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

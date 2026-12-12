@@ -402,7 +402,7 @@ extension __AdminWorkerSettingsScreenStateAstPart01
     if (current == routeName) {
       return;
     }
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   Future<void> _openWorkerCreateDialog() async {

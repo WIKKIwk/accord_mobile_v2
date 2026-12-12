@@ -24,7 +24,7 @@ import '../../production/models/production_map_models.dart';
 import 'admin_progress_qr_history_view.dart';
 import 'admin_progress_qr_scan_pdf.dart';
 import '../../production/models/worker_wip_qr_scan_args.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 part 'admin_progress_qr_scan_screen__AdminProgressQrScanScreenState_methods_01.dart';
@@ -96,7 +96,7 @@ class _AdminProgressQrScanScreenState extends State<AdminProgressQrScanScreen> {
         apparatus: _apparatusCatalog,
         manageItems: false,
         bottom: AppSession.instance.profile?.isAdminOrBrigader == true
-            ? const AdminDock(activeTab: AdminDockTab.home)
+            ? const ManagementDock(activeTab: ManagementDockTab.home)
             : null,
         footerBuilder: (context, _) => FilledButton.icon(
           key: const ValueKey('admin-paddon-scan-again'),

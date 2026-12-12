@@ -100,7 +100,7 @@ void _registeradmin_customer_detail_screen_testCases01() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Profil'), findsOneWidget);
-    expect(find.byType(AdminDock), findsOneWidget);
+    expect(find.byType(ManagementDock), findsOneWidget);
     expect(find.text('comfi'), findsWidgets);
     expect(find.text('+998901000333'), findsOneWidget);
     expect(find.text('Ref'), findsNothing);

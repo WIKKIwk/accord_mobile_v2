@@ -74,7 +74,7 @@ class _AdminWarehousesScreenState extends State<AdminWarehousesScreen>
                   selectedRouteName: AppRoutes.adminWarehouses,
                   onNavigate: _openDrawerRoute,
                 )
-              : AdminNavigationDrawer(
+              : ManagementNavigationDrawer(
                   selectedIndex: 0,
                   selectedRouteName: AppRoutes.adminWarehouses,
                   onNavigate: _openDrawerRoute,
@@ -110,8 +110,8 @@ class _AdminWarehousesScreenState extends State<AdminWarehousesScreen>
           ? const MaterialTaminotchiDock()
           : _werkaScoped
               ? null
-              : AdminDock(
-                  activeTab: AdminDockTab.settings,
+              : ManagementDock(
+                  activeTab: ManagementDockTab.settings,
                   primaryFabActions: [
                     FabMenuAction(
                       title: context.l10n.adminText('warehouse.create'),

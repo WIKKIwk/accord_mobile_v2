@@ -10,7 +10,7 @@ import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_materials_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_calculate_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_drawer_navigation.dart';
+import 'package:accord_mobile_v2/src/core/navigation/drawer_navigation.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/calculate_order_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/core/widgets/pickers/m3_picker_sheet.dart';
@@ -85,7 +85,7 @@ void main() {
     addTearDown(client.close);
     await http.runWithClient(() async {
       final navigator = await _pumpOrderForm(tester);
-      void openManager() => AdminDrawerNavigation.openRoute(
+      void openManager() => DrawerNavigation.openRoute(
             tester.element(find.byType(AdminCalculateScreen)),
             AppRoutes.adminCalculateMaterials,
           );
@@ -153,7 +153,7 @@ void main() {
     addTearDown(client.close);
     await http.runWithClient(() async {
       final navigator = await _pumpOrderForm(tester);
-      AdminDrawerNavigation.openRoute(
+      DrawerNavigation.openRoute(
           tester.element(find.byType(AdminCalculateScreen)),
           AppRoutes.adminCalculateMaterials);
       await tester.pumpAndSettle();
@@ -178,7 +178,7 @@ void main() {
           .upsertCalculateMaterial(material.copyWith(active: false));
     }
     final navigator = await _pumpOrderForm(tester);
-    AdminDrawerNavigation.openRoute(
+    DrawerNavigation.openRoute(
         tester.element(find.byType(AdminCalculateScreen)),
         AppRoutes.adminCalculateMaterials);
     await tester.pumpAndSettle();
@@ -203,7 +203,7 @@ void main() {
           .copyWith(active: false),
     );
     final navigator = await _pumpOrderForm(tester);
-    AdminDrawerNavigation.openRoute(
+    DrawerNavigation.openRoute(
         tester.element(find.byType(AdminCalculateScreen)),
         AppRoutes.adminCalculateMaterials);
     await tester.pumpAndSettle();
@@ -240,7 +240,7 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final active in [false, true]) {
-      AdminDrawerNavigation.openRoute(
+      DrawerNavigation.openRoute(
         tester.element(find.byType(AdminCalculateScreen)),
         AppRoutes.adminCalculateMaterials,
       );

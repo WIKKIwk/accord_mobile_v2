@@ -13,7 +13,7 @@ class AdminItemGroupBulkMoveScreen extends StatelessWidget {
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
-      bottom: const AdminDock(activeTab: AdminDockTab.settings),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.settings),
       child: const AdminItemGroupBulkMoveTab(),
     );
   }

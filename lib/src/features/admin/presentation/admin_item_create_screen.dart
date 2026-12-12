@@ -14,7 +14,7 @@ import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
@@ -103,8 +103,8 @@ class _AdminItemCreateScreenState extends State<AdminItemCreateScreen> {
         },
         searchCloseKey: const ValueKey('admin-item-search-close'),
       ),
-      bottom: AdminDock(
-        activeTab: AdminDockTab.settings,
+      bottom: ManagementDock(
+        activeTab: ManagementDockTab.settings,
         primaryAction: selectedCount == 0
             ? null
             : SizedBox(

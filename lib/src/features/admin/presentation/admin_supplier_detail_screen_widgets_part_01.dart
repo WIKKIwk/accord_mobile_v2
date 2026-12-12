@@ -192,7 +192,7 @@ class _AdminSupplierDetailScreenState extends State<AdminSupplierDetailScreen> {
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: EdgeInsets.zero,
-        bottom: const AdminDock(activeTab: AdminDockTab.user),
+        bottom: const ManagementDock(activeTab: ManagementDockTab.user),
         child: SafeArea(
           top: false,
           child: FutureBuilder<AdminSupplierDetail>(

@@ -4,7 +4,7 @@ import '../../../core/session/state/app_session.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/aparatchi_dock.dart';
 import 'widgets/aparatchi_navigation_drawer.dart';
@@ -42,7 +42,7 @@ class _AparatchiWorkInstructionsScreenState
         selectedIndex: 0,
         selectedRouteName: AppRoutes.apparatusWorkInstructions,
         onNavigate: (routeName) =>
-            AdminDrawerNavigation.openRoute(context, routeName),
+            DrawerNavigation.openRoute(context, routeName),
       ),
       bottom: const AparatchiDock(activeTab: null),
       contentPadding: EdgeInsets.zero,

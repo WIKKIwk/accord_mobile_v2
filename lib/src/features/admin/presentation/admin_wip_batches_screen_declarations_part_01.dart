@@ -78,10 +78,10 @@ class _AdminWipBatchesScreenState extends State<AdminWipBatchesScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
-    return AdminShell(
+    return ManagementShell(
       title: context.l10n.adminText('wip.title'),
       selectedRouteName: AppRoutes.adminWipBatches,
-      activeTab: AdminDockTab.home,
+      activeTab: ManagementDockTab.home,
       bottomDockFadeStrength: null,
       child: ColoredBox(
         color: AppTheme.shellStart(context),

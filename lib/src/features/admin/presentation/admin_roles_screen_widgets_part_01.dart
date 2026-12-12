@@ -197,10 +197,10 @@ class _AdminRolesScreenState extends State<AdminRolesScreen>
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
-    return AdminShell(
+    return ManagementShell(
       title: context.l10n.adminRolesTitle,
       selectedRouteName: AppRoutes.adminRoles,
-      activeTab: AdminDockTab.settings,
+      activeTab: ManagementDockTab.settings,
       bottomDockFadeStrength: null,
       child: _data == null
           ? _loading

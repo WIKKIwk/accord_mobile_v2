@@ -19,9 +19,9 @@ import '../../production/models/production_map_models.dart';
 import 'admin_factory_map_viewer.dart';
 import '../../production/presentation/orders/production_orders_screen.dart'
     show showAdminProductionMapOrderReadOnlyDetail;
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
-import 'widgets/admin_shell.dart';
+import '../../management/presentation/widgets/management_shell.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'widgets/factory_map_unlink_dialog.dart';
 

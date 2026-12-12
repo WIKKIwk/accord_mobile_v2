@@ -8,7 +8,7 @@ import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../models/admin_item_group_tree_entry.dart';
 import '../../shared/models/app_models.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import 'widgets/admin_item_group_items_tab.dart';
 import 'widgets/admin_item_group_parent_move_panel.dart';
 import 'widgets/admin_item_group_tree_tab.dart';

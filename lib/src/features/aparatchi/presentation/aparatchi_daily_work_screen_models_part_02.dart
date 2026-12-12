@@ -428,7 +428,7 @@ class _AparatchiDailyWorkScreenState extends State<AparatchiDailyWorkScreen> {
         selectedIndex: 1,
         selectedRouteName: AppRoutes.apparatusDailyWork,
         onNavigate: (routeName) =>
-            AdminDrawerNavigation.openRoute(context, routeName),
+            DrawerNavigation.openRoute(context, routeName),
       ),
       bottom: const AparatchiDock(activeTab: null),
       contentPadding: EdgeInsets.zero,

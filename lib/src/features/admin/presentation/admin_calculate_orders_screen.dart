@@ -13,10 +13,10 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../state/calculate_order_store.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
-import 'widgets/admin_dock.dart';
+import '../../management/presentation/widgets/management_dock.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
-import 'widgets/admin_navigation_drawer.dart';
-import 'widgets/admin_drawer_navigation.dart';
+import '../../management/presentation/widgets/management_navigation_drawer.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
@@ -100,7 +100,7 @@ class _AdminCalculateOrdersScreenState
     if (current == routeName) {
       return;
     }
-    AdminDrawerNavigation.openRoute(context, routeName);
+    DrawerNavigation.openRoute(context, routeName);
   }
 
   void _openTemplate(CalculateOrderTemplate template) {
@@ -161,7 +161,7 @@ class _AdminCalculateOrdersScreenState
     final scheme = Theme.of(context).colorScheme;
     final bottomPadding = MediaQuery.paddingOf(context).bottom + 240.0;
     return AppShell(
-      drawer: AdminNavigationDrawer(
+      drawer: ManagementNavigationDrawer(
         selectedIndex: 0,
         selectedRouteName: AppRoutes.adminCalculateOrders,
         onNavigate: _openDrawerRoute,
@@ -184,7 +184,7 @@ class _AdminCalculateOrdersScreenState
           _onSearchChanged('');
         },
       ),
-      bottom: const AdminDock(activeTab: AdminDockTab.home),
+      bottom: const ManagementDock(activeTab: ManagementDockTab.home),
       bottomDockFadeStrength: null,
       contentPadding: EdgeInsets.zero,
       child: ColoredBox(

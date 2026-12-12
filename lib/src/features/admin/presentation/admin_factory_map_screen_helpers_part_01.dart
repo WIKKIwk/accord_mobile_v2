@@ -367,10 +367,10 @@ class _AdminFactoryMapScreenState extends State<AdminFactoryMapScreen>
           focusedObjectId: _focusedObjectId),
     );
 
-    return AdminShell(
+    return ManagementShell(
       title: l10n.adminText('factory_map.title'),
       selectedRouteName: AppRoutes.adminFactoryMap,
-      activeTab: AdminDockTab.home,
+      activeTab: ManagementDockTab.home,
       showPrimaryFab: false,
       child: ColoredBox(
         color: scheme.surfaceContainerHighest,

@@ -14,9 +14,9 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../shared/models/app_models.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
-import 'widgets/admin_dock.dart';
-import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_navigation_drawer.dart';
+import '../../management/presentation/widgets/management_dock.dart';
+import '../../../core/navigation/drawer_navigation.dart';
+import '../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 

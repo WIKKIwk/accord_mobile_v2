@@ -9,8 +9,8 @@ import 'package:accord_mobile_v2/src/features/admin/logic/factory_map_bindings.d
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_factory_map_viewer.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_dock.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_shell.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_shell.dart';
 
 void main() {
   testWidgets(
@@ -100,7 +100,7 @@ void main() {
     ));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    expect(tester.widget<AdminDock>(find.byType(AdminDock)).showPrimaryFab,
+    expect(tester.widget<ManagementDock>(find.byType(ManagementDock)).showPrimaryFab,
         isFalse);
     expect(
         find.ancestor(
@@ -162,8 +162,8 @@ void main() {
     bindings.dispose();
     // Page-local configuration: navigating away never leaves a global FAB flag.
     expect(
-        const AdminShell(
-                title: '', activeTab: AdminDockTab.home, child: SizedBox())
+        const ManagementShell(
+                title: '', activeTab: ManagementDockTab.home, child: SizedBox())
             .showPrimaryFab,
         isTrue);
   });

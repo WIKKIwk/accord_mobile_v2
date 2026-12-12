@@ -6,13 +6,13 @@ import '../../../../core/native_dock_bridge.dart';
 import '../../../../core/widgets/navigation/role_dock.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
-import '../../../management/presentation/widgets/management_create_menu.dart';
+import 'management_create_menu.dart';
 import 'package:flutter/material.dart';
 
-enum AdminDockTab { home, user, suppliers, settings, activity }
+enum ManagementDockTab { home, user, suppliers, settings, activity }
 
-class AdminDock extends StatelessWidget {
-  const AdminDock({
+class ManagementDock extends StatelessWidget {
+  const ManagementDock({
     super.key,
     required this.activeTab,
     this.compact = true,
@@ -22,7 +22,7 @@ class AdminDock extends StatelessWidget {
     this.primaryAction,
   });
 
-  final AdminDockTab? activeTab;
+  final ManagementDockTab? activeTab;
   final bool compact;
   final bool tightToEdges;
   final bool showPrimaryFab;
@@ -79,7 +79,7 @@ class AdminDock extends StatelessWidget {
               }
               final currentRoute = ModalRoute.of(context)?.settings.name;
               if (activeTab == destination.tab &&
-                  !(destination.tab == AdminDockTab.home &&
+                  !(destination.tab == ManagementDockTab.home &&
                       currentRoute != AppSession.instance.homeRoute)) {
                 return;
               }
@@ -120,8 +120,8 @@ class AdminDock extends StatelessWidget {
   }
 }
 
-class _AdminDockDestination {
-  const _AdminDockDestination({
+class _ManagementDockDestination {
+  const _ManagementDockDestination({
     required this.id,
     required this.tab,
     required this.label,
@@ -132,7 +132,7 @@ class _AdminDockDestination {
   });
 
   final String id;
-  final AdminDockTab? tab;
+  final ManagementDockTab? tab;
   final String label;
   final IconData icon;
   final IconData selectedIcon;
@@ -140,7 +140,7 @@ class _AdminDockDestination {
   final bool primary;
 }
 
-List<_AdminDockDestination> _visibleDestinations({
+List<_ManagementDockDestination> _visibleDestinations({
   required String homeLabel,
   required String userLabel,
   required String createLabel,
@@ -148,23 +148,23 @@ List<_AdminDockDestination> _visibleDestinations({
   required bool includePrimaryAction,
 }) {
   final candidates = [
-    _AdminDockDestination(
+    _ManagementDockDestination(
       id: 'admin-home',
-      tab: AdminDockTab.home,
+      tab: ManagementDockTab.home,
       label: homeLabel,
       icon: Icons.home_outlined,
       selectedIcon: Icons.home_rounded,
       routeName: AppSession.instance.homeRoute,
     ),
-    _AdminDockDestination(
+    _ManagementDockDestination(
       id: 'admin-user',
-      tab: AdminDockTab.user,
+      tab: ManagementDockTab.user,
       label: userLabel,
       icon: Icons.person_outline_rounded,
       selectedIcon: Icons.person_rounded,
       routeName: AppRoutes.adminSuppliers,
     ),
-    _AdminDockDestination(
+    _ManagementDockDestination(
       id: 'admin-create',
       // The plus button is an action, not a selected navigation tab.
       tab: null,
@@ -174,9 +174,9 @@ List<_AdminDockDestination> _visibleDestinations({
       routeName: AppRoutes.adminCreateHub,
       primary: true,
     ),
-    _AdminDockDestination(
+    _ManagementDockDestination(
       id: 'admin-activity',
-      tab: AdminDockTab.activity,
+      tab: ManagementDockTab.activity,
       label: activityLabel,
       icon: Icons.history_outlined,
       selectedIcon: Icons.history_rounded,
