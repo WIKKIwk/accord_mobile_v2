@@ -3,87 +3,27 @@ import 'package:flutter/material.dart';
 import '../../../../core/widgets/cards/switch_settings_card.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/session/session.dart';
-import '../../../../core/session/session_read_scope.dart';
+import 'remote_switch_settings_card.dart';
 
-class AdminQolipStartSettingsCard extends StatefulWidget {
+class AdminQolipStartSettingsCard extends StatelessWidget {
   const AdminQolipStartSettingsCard({super.key});
 
   @override
-  State<AdminQolipStartSettingsCard> createState() =>
-      _AdminQolipStartSettingsCardState();
-}
-
-class _AdminQolipStartSettingsCardState
-    extends State<AdminQolipStartSettingsCard> {
-  AdminQolipStartSettings? _settings;
-  bool _busy = true;
-  bool _loadFailed = false;
-
-  bool get _isAdmin => AppSession.instance.profile?.isAdminOrBrigader == true;
-  String _text(String key) =>
-      context.l10n.productionText('qolip.start.settings.$key');
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    if (!_isAdmin) return;
-    final scope = currentSessionReadScope();
-    setState(() {
-      _busy = true;
-      _loadFailed = false;
-    });
-    try {
-      final settings = await MobileApi.instance.qolipStartSettings();
-      if (!mounted || !_isAdmin || scope != currentSessionReadScope()) return;
-      setState(() => _settings = settings);
-    } catch (_) {
-      if (!mounted || scope != currentSessionReadScope()) return;
-      setState(() => _loadFailed = true);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _save(bool enabled) async {
-    if (_busy || !_isAdmin) return;
-    final scope = currentSessionReadScope();
-    setState(() => _busy = true);
-    try {
-      final saved = await MobileApi.instance
-          .setQolipAutomaticConfirmationEnabled(enabled);
-      if (!mounted || !_isAdmin || scope != currentSessionReadScope()) return;
-      setState(() => _settings = saved);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.settingsSaved)));
-    } catch (_) {
-      if (!mounted || scope != currentSessionReadScope()) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(_text('save_failed'))));
-      await _load();
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (!_isAdmin) return const SizedBox.shrink();
-    return SwitchSettingsCard(
-      busy: _busy,
-      error: _loadFailed ? _text('load_failed') : null,
-      onRetry: _load,
-      settings: [
+    String text(String key) =>
+        context.l10n.productionText('qolip.start.settings.$key');
+    return RemoteSwitchSettingsCard<AdminQolipStartSettings>(
+      read: MobileApi.instance.qolipStartSettings,
+      loadError: text('load_failed'),
+      saveError: text('save_failed'),
+      settings: (value, save) => [
         SwitchSetting(
           key: const ValueKey('qolip-automatic-confirmation-switch'),
-          title: _text('title'),
-          subtitle: _text('description'),
-          value: _settings?.automaticConfirmationEnabled,
-          onChanged: _save,
+          title: text('title'),
+          subtitle: text('description'),
+          value: value?.automaticConfirmationEnabled,
+          onChanged: (enabled) => save(() =>
+              MobileApi.instance.setQolipAutomaticConfirmationEnabled(enabled)),
         ),
       ],
     );
