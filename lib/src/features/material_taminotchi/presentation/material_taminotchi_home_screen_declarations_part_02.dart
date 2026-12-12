@@ -44,16 +44,21 @@ class _MaterialActionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = _materialHomeActions(hasMaterialGroupScope);
+    final background = Theme.of(context).brightness == Brightness.dark
+        ? AppTheme.actionSurface(context)
+        : null;
     return M3SegmentSpacedColumn(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       children: [
         for (var i = 0; i < actions.length; i++)
-          _MaterialActionCard(
+          MenuActionRow(
             slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
               i,
               actions.length,
             ),
-            action: actions[i],
+            title: actions[i].title,
+            icon: actions[i].icon,
+            backgroundColor: background,
             onTap: () => actions[i].open(context, onOpenRoute),
           ),
       ],
@@ -115,50 +120,4 @@ List<_MaterialHomeAction> _materialHomeActions(bool hasMaterialGroupScope) {
   return candidates
       .where((action) => RouteAccess.canOpen(action.routeName))
       .toList(growable: false);
-}
-
-class _MaterialActionCard extends StatelessWidget {
-  const _MaterialActionCard({
-    required this.slot,
-    required this.action,
-    required this.onTap,
-  });
-
-  final M3SegmentVerticalSlot slot;
-  final _MaterialHomeAction action;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final theme = Theme.of(context);
-    final backgroundColor = theme.brightness == Brightness.dark
-        ? AppTheme.actionSurface(context)
-        : scheme.surfaceContainerLowest;
-    return M3SegmentFilledSurface(
-      slot: slot,
-      cornerRadius: slot == M3SegmentVerticalSlot.middle
-          ? M3SegmentedListGeometry.cornerMiddle
-          : M3SegmentedListGeometry.cornerLarge,
-      backgroundColor: backgroundColor,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        child: Row(
-          children: [
-            Icon(action.icon, size: 23, color: scheme.onSurfaceVariant),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(action.title, style: theme.textTheme.titleMedium),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 22,
-              color: scheme.onSurfaceVariant,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

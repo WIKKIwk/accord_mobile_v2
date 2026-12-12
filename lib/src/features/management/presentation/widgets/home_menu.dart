@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/cards/summary_card.dart';
+import '../../../../core/widgets/lists/menu_action_row.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../logic/management_home_access.dart';
 
@@ -28,63 +29,16 @@ class HomeActionList extends StatelessWidget {
       ),
       children: [
         for (var i = 0; i < actions.length; i++)
-          _HomeActionCard(
+          MenuActionRow(
             slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
               i,
               actions.length,
             ),
-            action: actions[i],
-            showIcon: access.showActionIcons,
+            title: actions[i].title,
+            icon: access.showActionIcons ? actions[i].icon : null,
             onTap: () => onOpenRoute(actions[i].routeName),
           ),
       ],
-    );
-  }
-}
-
-class _HomeActionCard extends StatelessWidget {
-  const _HomeActionCard({
-    required this.slot,
-    required this.action,
-    required this.showIcon,
-    required this.onTap,
-  });
-
-  final M3SegmentVerticalSlot slot;
-  final _HomeAction action;
-  final bool showIcon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return M3SegmentFilledSurface(
-      slot: slot,
-      cornerRadius: slot == M3SegmentVerticalSlot.middle
-          ? M3SegmentedListGeometry.cornerMiddle
-          : M3SegmentedListGeometry.cornerLarge,
-      backgroundColor: scheme.surfaceContainerLowest,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        child: Row(
-          children: [
-            if (showIcon) ...[
-              Icon(action.icon, size: 23, color: scheme.onSurfaceVariant),
-              const SizedBox(width: 14),
-            ],
-            Expanded(
-              child: Text(action.title, style: theme.textTheme.titleMedium),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 22,
-              color: scheme.onSurfaceVariant,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
