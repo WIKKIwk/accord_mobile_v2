@@ -119,6 +119,15 @@ void _pickerTest(String description, WidgetTesterCallback body) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    final font = FontLoader(AppTheme.fontFamily)
+      ..addFont(rootBundle.load('assets/fonts/google_sans/GoogleSans-Regular.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/google_sans/GoogleSans-Medium.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/google_sans/GoogleSans-Bold.ttf'));
+    await font.load();
+  });
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await ServerEndpointStore.instance.clearOverride();
@@ -135,11 +144,6 @@ void main() {
   _pickerTest(
       'compact QR button aligns with the counter and product rows expand without arrows',
       (tester) async {
-    final font = FontLoader(AppTheme.fontFamily)
-      ..addFont(rootBundle.load('assets/fonts/google_sans/GoogleSans-Regular.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/google_sans/GoogleSans-Medium.ttf'))
-      ..addFont(rootBundle.load('assets/fonts/google_sans/GoogleSans-Bold.ttf'));
-    await font.load();
     await http.runWithClient(() async {
       await _openPicker(tester,
           scan: false,

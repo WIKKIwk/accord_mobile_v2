@@ -149,6 +149,15 @@ Future<void> _tapPaddonFabEditAction(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    final font = FontLoader('PaddonButtonTestFont')
+      ..addFont(rootBundle.load(
+        'assets/fonts/google_sans/GoogleSans-Regular.ttf',
+      ));
+    await font.load();
+  });
+
   tearDown(() {
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
@@ -373,11 +382,6 @@ void main() {
     _setSession();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final font = FontLoader('PaddonButtonTestFont')
-      ..addFont(rootBundle.load(
-        'assets/fonts/google_sans/GoogleSans-Regular.ttf',
-      ));
-    await font.load();
     await tester.pumpWidget(_app(PaddonDetailScreen(
       code: '00001',
       loader: () async => _snapshot(),
