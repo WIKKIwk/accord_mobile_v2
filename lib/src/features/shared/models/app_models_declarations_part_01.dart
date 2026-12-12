@@ -2,83 +2,42 @@
 part of 'app_models.dart';
 
 enum UserRole {
-  supplier,
-  werka,
-  customer,
-  aparatchi,
-  qolipchi,
-  boyoqchi,
-  tayyorlovMasteri,
-  tayyorlovIshchisi,
-  materialTaminotchi,
-  admin,
-  homashyoRezkachi,
-  salesManager,
-  brigader,
-  rezkaMaster,
-  metalayzer,
-  chiqindiQabulchi;
+  supplier('supplier', "Ta'minotchi"),
+  werka('werka', 'Werka'),
+  customer('customer', 'Haridor'),
+  aparatchi('aparatchi', 'Aparatchi'),
+  qolipchi('qolipchi', 'Qolipchi'),
+  boyoqchi('boyoqchi', 'Bo‘yoqchi'),
+  tayyorlovMasteri('tayyorlov_masteri', 'Tayyorlov masteri'),
+  tayyorlovIshchisi('tayyorlov_ishchisi', 'Tayyorlov ishchisi'),
+  materialTaminotchi('material_taminotchi', "Material ta'minotchisi"),
+  admin('admin', 'Admin'),
+  homashyoRezkachi('homashyo_rezkachi', 'Homashyo rezkachisi'),
+  salesManager('sales_manager', 'Sotuv manageri'),
+  brigader('brigader', 'Brigader'),
+  rezkaMaster('rezka_master', 'Rezka master'),
+  metalayzer('metalayzer', 'Metalayzer'),
+  chiqindiQabulchi('chiqindi_qabulchi', 'Chiqindi qabul qiluvchi');
+
+  const UserRole(this._apiCode, this._label);
+
+  final String _apiCode;
+  final String _label;
+
+  static final _byApiCode = {for (final role in values) role._apiCode: role};
 
   bool get isApparatusOperator =>
       this == UserRole.aparatchi || this == UserRole.rezkaMaster;
 }
 
 UserRole userRoleFromJson(String? value) {
-  final roleValue = (value ?? '').trim().toLowerCase();
-  if (roleValue == 'tayyorlov_ishchisi') return UserRole.tayyorlovIshchisi;
-  if (roleValue == 'tayyorlov_masteri') return UserRole.tayyorlovMasteri;
-  if (roleValue == 'homashyo_rezkachi') return UserRole.homashyoRezkachi;
-  if (roleValue == 'chiqindi_qabulchi') return UserRole.chiqindiQabulchi;
-  if (roleValue == 'metalayzer') return UserRole.metalayzer;
-  if (roleValue == 'rezka_master') return UserRole.rezkaMaster;
-  if (roleValue == 'brigader') return UserRole.brigader;
-  if (roleValue == 'sales_manager') return UserRole.salesManager;
-  if (roleValue == 'omborchi') return UserRole.werka;
-  return roleValue == 'werka'
-      ? UserRole.werka
-      : roleValue == 'customer'
-          ? UserRole.customer
-          : roleValue == 'aparatchi'
-              ? UserRole.aparatchi
-              : roleValue == 'qolipchi'
-                  ? UserRole.qolipchi
-                  : roleValue == 'boyoqchi'
-                      ? UserRole.boyoqchi
-                      : roleValue == 'material_taminotchi'
-                          ? UserRole.materialTaminotchi
-                          : roleValue == 'admin'
-                              ? UserRole.admin
-                              : roleValue == 'supplier'
-                                  ? UserRole.supplier
-                                  : (throw FormatException(
-                                      'Unsupported user role: $value'));
+  final code = (value ?? '').trim().toLowerCase();
+  if (code == 'omborchi') return UserRole.werka;
+  return UserRole._byApiCode[code] ??
+      (throw FormatException('Unsupported user role: $value'));
 }
 
-String userRoleToJson(UserRole role) {
-  if (role == UserRole.tayyorlovIshchisi) return 'tayyorlov_ishchisi';
-  if (role == UserRole.tayyorlovMasteri) return 'tayyorlov_masteri';
-  if (role == UserRole.homashyoRezkachi) return 'homashyo_rezkachi';
-  if (role == UserRole.chiqindiQabulchi) return 'chiqindi_qabulchi';
-  if (role == UserRole.metalayzer) return 'metalayzer';
-  if (role == UserRole.rezkaMaster) return 'rezka_master';
-  if (role == UserRole.brigader) return 'brigader';
-  if (role == UserRole.salesManager) return 'sales_manager';
-  return role == UserRole.werka
-      ? 'werka'
-      : role == UserRole.customer
-          ? 'customer'
-          : role == UserRole.aparatchi
-              ? 'aparatchi'
-              : role == UserRole.qolipchi
-                  ? 'qolipchi'
-                  : role == UserRole.boyoqchi
-                      ? 'boyoqchi'
-                      : role == UserRole.materialTaminotchi
-                          ? 'material_taminotchi'
-                          : role == UserRole.admin
-                              ? 'admin'
-                              : 'supplier';
-}
+String userRoleToJson(UserRole role) => role._apiCode;
 
 bool canonicalApparatusIdIsValid(String value) {
   final normalized = value.trim();
@@ -117,31 +76,7 @@ bool canonicalAasxSha256IsValid(String value) {
   return RegExp(r'^[0-9a-f]{64}$').hasMatch(value.trim());
 }
 
-String userRoleLabel(UserRole role) {
-  if (role == UserRole.tayyorlovIshchisi) return 'Tayyorlov ishchisi';
-  if (role == UserRole.tayyorlovMasteri) return 'Tayyorlov masteri';
-  if (role == UserRole.homashyoRezkachi) return 'Homashyo rezkachisi';
-  if (role == UserRole.chiqindiQabulchi) return 'Chiqindi qabul qiluvchi';
-  if (role == UserRole.metalayzer) return 'Metalayzer';
-  if (role == UserRole.rezkaMaster) return 'Rezka master';
-  if (role == UserRole.brigader) return 'Brigader';
-  if (role == UserRole.salesManager) return 'Sotuv manageri';
-  return role == UserRole.werka
-      ? 'Werka'
-      : role == UserRole.customer
-          ? 'Haridor'
-          : role == UserRole.aparatchi
-              ? 'Aparatchi'
-              : role == UserRole.qolipchi
-                  ? 'Qolipchi'
-                  : role == UserRole.boyoqchi
-                      ? 'Bo‘yoqchi'
-                      : role == UserRole.materialTaminotchi
-                          ? 'Material ta\'minotchisi'
-                          : role == UserRole.admin
-                              ? 'Admin'
-                              : 'Ta\'minotchi';
-}
+String userRoleLabel(UserRole role) => role._label;
 
 enum DispatchStatus { draft, pending, accepted, partial, rejected, cancelled }
 
