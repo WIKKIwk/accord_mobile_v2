@@ -198,7 +198,10 @@ class _WerkaDetailScreenState extends State<WerkaDetailScreen> {
           ),
           const SizedBox(height: 26),
           for (int index = 0; index < detailRows.length; index++) ...[
-            _WerkaDetailInfoRow(
+            GroupedInfoRow(
+              isFirst: index == 0,
+              isLast: index == detailRows.length - 1,
+              horizontalPadding: 0,
               label: detailRows[index].label,
               value: detailRows[index].value,
             ),

@@ -7,12 +7,14 @@ class GroupedInfoRow extends StatelessWidget {
     required this.value,
     required this.isFirst,
     required this.isLast,
+    this.horizontalPadding = 18,
   });
 
   final String label;
   final String value;
   final bool isFirst;
   final bool isLast;
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class GroupedInfoRow extends StatelessWidget {
           bottomRight: Radius.circular(isLast ? 24 : 0),
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
