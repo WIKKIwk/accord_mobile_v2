@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
-import 'package:accord_mobile_v2/src/core/scanner/reliable_mobile_scanner.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/reliable_mobile_scanner.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/werka_qr_preview_screen.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';

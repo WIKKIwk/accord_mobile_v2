@@ -8,7 +8,8 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../localization/app_localizations.dart';
 import '../../scanner/barcode_value.dart';
-import '../../scanner/reliable_mobile_scanner.dart';
+import '../../scanner/reliable_scanner_session.dart';
+import 'reliable_mobile_scanner.dart';
 import '../../scanner/scanner_support.dart';
 import '../../theme/app_motion.dart';
 import 'raw_material_scanner_guide.dart';

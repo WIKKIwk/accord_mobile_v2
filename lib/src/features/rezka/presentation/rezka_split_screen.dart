@@ -10,7 +10,8 @@ import '../../../core/native_usb_printer.dart';
 import '../../../core/printing/session_bluetooth_printer.dart';
 import '../../../core/print_service.dart';
 import '../../../core/print_transport.dart';
-import '../../../core/scanner/reliable_mobile_scanner.dart';
+import '../../../core/scanner/reliable_scanner_session.dart';
+import '../../../core/widgets/scanner/reliable_mobile_scanner.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../gscale/gscale_mobile_app.dart'

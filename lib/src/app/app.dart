@@ -11,7 +11,7 @@ import '../core/network/network_requirement_runtime.dart';
 import '../core/notifications/runtime/notification_runtime.dart';
 import '../core/production/production_queue_warm_runtime.dart';
 import '../core/inventory/inventory_live_runtime.dart';
-import '../core/scanner/reliable_mobile_scanner.dart';
+import '../core/widgets/scanner/reliable_mobile_scanner.dart';
 import '../core/security/gate/app_lock_gate.dart';
 import '../features/chat/runtime/chat_runtime.dart';
 import '../features/preparation/presentation/preparation_navigation.dart';
