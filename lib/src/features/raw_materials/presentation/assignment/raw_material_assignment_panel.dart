@@ -9,7 +9,7 @@ import '../../logic/material_taminotchi/assignment_scope.dart';
 import '../../logic/assignment_status.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/feedback/app_sheet_handle.dart';
+import '../../../../core/widgets/feedback/detail_sheet.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../../core/widgets/lists/lists.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';

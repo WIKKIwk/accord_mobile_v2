@@ -197,224 +197,206 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
     final scheme = theme.colorScheme;
     final title =
         asset.itemName.trim().isEmpty ? asset.itemCode : asset.itemName;
-    return Material(
-      color: scheme.surfaceContainerLow,
-      surfaceTintColor: Colors.transparent,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
-          MediaQuery.viewPaddingOf(context).bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return DetailSheet(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AppSheetHandle(width: 36),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox.square(
-                  dimension: 44,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      _assetIcon(asset.kind),
-                      color: scheme.onSecondaryContainer,
+            SizedBox.square(
+              dimension: 44,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  _assetIcon(asset.kind),
+                  color: scheme.onSecondaryContainer,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                  if (asset.itemCode.trim().isNotEmpty &&
+                      asset.itemCode.trim() != title.trim()) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      asset.itemCode,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
-                      if (asset.itemCode.trim().isNotEmpty &&
-                          asset.itemCode.trim() != title.trim()) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          asset.itemCode,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _StatusBadge(status: asset.status),
-                    if (onQrRequested != null)
-                      IconButton(
-                        key: ValueKey(
-                          'inventory-asset-qr-button-${asset.assetRef}',
-                        ),
-                        onPressed: () => unawaited(onQrRequested!()),
-                        tooltip: 'QR kodni ko‘rish',
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(Icons.qr_code_2_rounded),
-                      ),
+                    ),
                   ],
-                ),
+                ],
+              ),
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _StatusBadge(status: asset.status),
+                if (onQrRequested != null)
+                  IconButton(
+                    key: ValueKey(
+                      'inventory-asset-qr-button-${asset.assetRef}',
+                    ),
+                    onPressed: () => unawaited(onQrRequested!()),
+                    tooltip: 'QR kodni ko‘rish',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.qr_code_2_rounded),
+                  ),
               ],
             ),
-            const SizedBox(height: 18),
-            if (asset.isPreparationReceiptWithoutQr)
-              const _AssetSheetDetail(
-                icon: Icons.receipt_long_outlined,
-                label: 'Kirim',
-                value: 'QR kodisiz',
-              )
-            else
-              _AssetSheetDetail(
-                icon: Icons.qr_code_rounded,
-                label: 'Identifikator',
-                value: asset.identifier,
-                fitValueOnOneLine: true,
-              ),
-            _AssetSheetDetail(
-              icon: Icons.scale_outlined,
-              label: 'Miqdor',
-              value: '${_qty(asset.qty)} ${asset.uom}',
-            ),
-            _AssetSheetDetail(
-              icon: Icons.location_on_outlined,
-              label: 'Fizik joy',
-              value: asset.physicalLocation.name,
-            ),
-            if (asset.paddonCode case final code?)
-              if (onPaddonRequested case final open?)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    key: const ValueKey('inventory-asset-open-paddon'),
-                    icon: const Icon(Icons.inventory_2_outlined),
-                    label: UrduAwareText('Paddon · $code'),
-                    onPressed: () => unawaited(open()),
-                  ),
-                )
-              else
-                _AssetSheetDetail(
-                  icon: Icons.inventory_2_outlined,
-                  label: 'Paddon',
-                  value: code,
-                ),
-            if (asset.kind == InventoryAssetKind.rawMaterial)
-              _AssetSheetDetail(
-                icon: Icons.check_circle_outline,
-                label: 'Metalayzer',
-                value: asset.isMetalayzer ? 'Metalayzer bo‘ldi' : 'Metalayzer bo‘lmagan',
-              ),
-            if (orderLabel != null && orderLabel!.isNotEmpty)
-              _AssetSheetDetail(
-                icon: Icons.receipt_long_outlined,
-                label: 'Buyurtma',
-                value: orderLabel!,
-              ),
-            if (asset.batchNote case final note? when note.text.isNotEmpty)
-              _AssetSheetDetail(
-                icon: Icons.sticky_note_2_outlined,
-                label: 'Batch eslatmasi',
-                value: note.text,
-              ),
-            if (asset.rollNote case final note? when note.text.isNotEmpty)
-              _AssetSheetDetail(
-                icon: Icons.sticky_note_2_outlined,
-                label: 'Rulon eslatmasi',
-                value: note.text,
-              ),
-            if (showOrderAssignment) ...[
-              const SizedBox(height: 10),
-              RawMaterialOrderAssignmentSection(
-                key: ValueKey(
-                  'inventory-raw-material-assignment-${asset.assetRef}',
-                ),
-                barcode: _rawMaterialAssetBarcode(asset),
-                allowAssignment: allowOrderAssignment,
-                onAssignmentChanged: onOrderAssignmentChanged,
-              ),
-            ],
-            if (transferRequiresWarehouseLocation) ...[
-              const SizedBox(height: 8),
-              UrduAwareText(
-                'Transfer qilishdan oldin mahsulotni omborga qaytaring.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.error,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-            if (showRelocation || showTransfer) ...[
-              const SizedBox(height: materialSheetActionGap),
-              if (busy)
-                const Center(child: AppLoadingIndicator())
-              else
-                Row(
-                  children: [
-                    if (showRelocation) ...[
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          style: materialSheetActionStyle,
-                          onPressed: onRelocate == null
-                              ? null
-                              : () => unawaited(onRelocate!()),
-                          icon: const Icon(Icons.pin_drop_outlined),
-                          label: const UrduAwareText('Joylashtirish'),
-                        ),
-                      ),
-                      if (showTransfer)
-                        const SizedBox(width: materialSheetActionGap),
-                    ],
-                    if (showTransfer)
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: materialSheetActionStyle,
-                          onPressed: onTransfer == null
-                              ? null
-                              : () => unawaited(onTransfer!()),
-                          icon: const Icon(Icons.swap_horiz_rounded),
-                          label: const UrduAwareText('Transfer'),
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-            if (onDelete != null) ...[
-              const SizedBox(height: materialSheetActionGap),
-              OutlinedButton.icon(
-                key: ValueKey(
-                  'inventory-asset-delete-button-${asset.assetRef}',
-                ),
-                onPressed: () => unawaited(onDelete!()),
-                style: materialSheetActionStyle.merge(
-                  OutlinedButton.styleFrom(
-                    foregroundColor: scheme.error,
-                    side: BorderSide(color: scheme.error),
-                  ),
-                ),
-                icon: const Icon(Icons.delete_outline_rounded),
-                label: const UrduAwareText('Homashyoni o‘chirish'),
-              ),
-            ],
           ],
         ),
-      ),
+        const SizedBox(height: 18),
+        if (asset.isPreparationReceiptWithoutQr)
+          const _AssetSheetDetail(
+            icon: Icons.receipt_long_outlined,
+            label: 'Kirim',
+            value: 'QR kodisiz',
+          )
+        else
+          _AssetSheetDetail(
+            icon: Icons.qr_code_rounded,
+            label: 'Identifikator',
+            value: asset.identifier,
+            fitValueOnOneLine: true,
+          ),
+        _AssetSheetDetail(
+          icon: Icons.scale_outlined,
+          label: 'Miqdor',
+          value: '${_qty(asset.qty)} ${asset.uom}',
+        ),
+        _AssetSheetDetail(
+          icon: Icons.location_on_outlined,
+          label: 'Fizik joy',
+          value: asset.physicalLocation.name,
+        ),
+        if (asset.paddonCode case final code?)
+          if (onPaddonRequested case final open?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('inventory-asset-open-paddon'),
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: UrduAwareText('Paddon · $code'),
+                onPressed: () => unawaited(open()),
+              ),
+            )
+          else
+            _AssetSheetDetail(
+              icon: Icons.inventory_2_outlined,
+              label: 'Paddon',
+              value: code,
+            ),
+        if (asset.kind == InventoryAssetKind.rawMaterial)
+          _AssetSheetDetail(
+            icon: Icons.check_circle_outline,
+            label: 'Metalayzer',
+            value: asset.isMetalayzer ? 'Metalayzer bo‘ldi' : 'Metalayzer bo‘lmagan',
+          ),
+        if (orderLabel != null && orderLabel!.isNotEmpty)
+          _AssetSheetDetail(
+            icon: Icons.receipt_long_outlined,
+            label: 'Buyurtma',
+            value: orderLabel!,
+          ),
+        if (asset.batchNote case final note? when note.text.isNotEmpty)
+          _AssetSheetDetail(
+            icon: Icons.sticky_note_2_outlined,
+            label: 'Batch eslatmasi',
+            value: note.text,
+          ),
+        if (asset.rollNote case final note? when note.text.isNotEmpty)
+          _AssetSheetDetail(
+            icon: Icons.sticky_note_2_outlined,
+            label: 'Rulon eslatmasi',
+            value: note.text,
+          ),
+        if (showOrderAssignment) ...[
+          const SizedBox(height: 10),
+          RawMaterialOrderAssignmentSection(
+            key: ValueKey(
+              'inventory-raw-material-assignment-${asset.assetRef}',
+            ),
+            barcode: _rawMaterialAssetBarcode(asset),
+            allowAssignment: allowOrderAssignment,
+            onAssignmentChanged: onOrderAssignmentChanged,
+          ),
+        ],
+        if (transferRequiresWarehouseLocation) ...[
+          const SizedBox(height: 8),
+          UrduAwareText(
+            'Transfer qilishdan oldin mahsulotni omborga qaytaring.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.error,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+        if (showRelocation || showTransfer) ...[
+          const SizedBox(height: materialSheetActionGap),
+          if (busy)
+            const Center(child: AppLoadingIndicator())
+          else
+            Row(
+              children: [
+                if (showRelocation) ...[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: materialSheetActionStyle,
+                      onPressed: onRelocate == null
+                          ? null
+                          : () => unawaited(onRelocate!()),
+                      icon: const Icon(Icons.pin_drop_outlined),
+                      label: const UrduAwareText('Joylashtirish'),
+                    ),
+                  ),
+                  if (showTransfer)
+                    const SizedBox(width: materialSheetActionGap),
+                ],
+                if (showTransfer)
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: materialSheetActionStyle,
+                      onPressed: onTransfer == null
+                          ? null
+                          : () => unawaited(onTransfer!()),
+                      icon: const Icon(Icons.swap_horiz_rounded),
+                      label: const UrduAwareText('Transfer'),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+        if (onDelete != null) ...[
+          const SizedBox(height: materialSheetActionGap),
+          OutlinedButton.icon(
+            key: ValueKey(
+              'inventory-asset-delete-button-${asset.assetRef}',
+            ),
+            onPressed: () => unawaited(onDelete!()),
+            style: materialSheetActionStyle.merge(
+              OutlinedButton.styleFrom(
+                foregroundColor: scheme.error,
+                side: BorderSide(color: scheme.error),
+              ),
+            ),
+            icon: const Icon(Icons.delete_outline_rounded),
+            label: const UrduAwareText('Homashyoni o‘chirish'),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -380,137 +380,119 @@ class _InventoryTransferDetailsSheet extends StatelessWidget {
     final runAction = onAction;
     final moved = showHistoryDates &&
         transfer.status == InventoryTransferStatus.received;
-    return Material(
-      color: scheme.surfaceContainerLow,
-      surfaceTintColor: Colors.transparent,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
-          MediaQuery.viewPaddingOf(context).bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return DetailSheet(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AppSheetHandle(width: 36),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox.square(
-                  dimension: 44,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.swap_horiz_rounded,
-                      color: scheme.onSecondaryContainer,
-                    ),
-                  ),
+            SizedBox.square(
+              dimension: 44,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: UrduAwareText(
-                    '${transfer.sourceWarehouse} → '
-                    '${transfer.destinationWarehouse}',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                child: Icon(
+                  Icons.swap_horiz_rounded,
+                  color: scheme.onSecondaryContainer,
                 ),
-                _StatusBadge(
-                  status: transfer.status.apiValue,
-                  label: moved ? 'Ko‘chirildi' : null,
-                ),
-              ],
+              ),
             ),
-            const SizedBox(height: 18),
-            for (final line in transfer.lines)
-              _AssetSheetDetail(
-                icon: Icons.category_outlined,
-                label: line.itemName.trim().isEmpty
-                    ? line.itemCode
-                    : line.itemName,
-                value: '${_qty(line.qty)} ${line.uom}',
+            const SizedBox(width: 12),
+            Expanded(
+              child: UrduAwareText(
+                '${transfer.sourceWarehouse} → '
+                '${transfer.destinationWarehouse}',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            if (transfer.lines.isEmpty)
-              const _AssetSheetDetail(
-                icon: Icons.category_outlined,
-                label: 'Mahsulot',
-                value: '—',
-              ),
-            _AssetSheetDetail(
-              icon: Icons.schedule_rounded,
-              label: showHistoryDates ? 'So‘rov sanasi' : 'Sana',
-              value: _transferTimestamp(transfer),
             ),
-            if (_transferCompletionTime(transfer) case final completed? when showHistoryDates)
-              _AssetSheetDetail(
-                icon: Icons.schedule_rounded,
-                label: moved ? 'Ko‘chirilgan vaqt' : _statusLabel(transfer.status.apiValue),
-                value: _inventoryTimestamp(completed),
-              ),
-            if (preparationReceivedAt case final receivedAt?)
-              _AssetSheetDetail(
-                icon: Icons.check_circle_outline_rounded,
-                label: 'Tayyorlovga qabul qilingan',
-                value: _inventoryTimestamp(receivedAt),
-              ),
-            for (final receipt in preparationReceipts)
-              _AssetSheetDetail(
-                icon: Icons.inventory_2_outlined,
-                label: receipt.material,
-                value: [
-                  if (receipt.kg.isNotEmpty) '${preparationDisplay(receipt.kg)} kg',
-                  if (receipt.receivedAt != preparationReceivedAt)
-                    _inventoryTimestamp(receipt.receivedAt),
-                ].join(' · '),
-              ),
-            if (transfer.note.trim().isNotEmpty)
-              _AssetSheetDetail(
-                icon: Icons.notes_rounded,
-                label: 'Izoh',
-                value: transfer.note,
-              ),
-            const SizedBox(height: materialSheetActionGap),
-            if (busy)
-              const Center(child: AppLoadingIndicator())
-            else if (actions.isNotEmpty && runAction != null)
-              Row(
-                children: [
-                  for (int index = 0; index < actions.length; index++) ...[
-                    if (index > 0)
-                      const SizedBox(width: materialSheetActionGap),
-                    Expanded(
-                      child: actions[index] == 'reject' ||
-                              actions[index] == 'cancel'
-                          ? OutlinedButton(
-                              style: materialSheetActionStyle,
-                              onPressed: () => unawaited(
-                                runAction(actions[index]),
-                              ),
-                              child: Text(actionLabelFor(actions[index])),
-                            )
-                          : FilledButton(
-                              style: materialSheetActionStyle,
-                              onPressed: () => unawaited(
-                                runAction(actions[index]),
-                              ),
-                              child: Text(actionLabelFor(actions[index])),
-                            ),
-                    ),
-                  ],
-                ],
-              ),
+            _StatusBadge(
+              status: transfer.status.apiValue,
+              label: moved ? 'Ko‘chirildi' : null,
+            ),
           ],
         ),
-      ),
+        const SizedBox(height: 18),
+        for (final line in transfer.lines)
+          _AssetSheetDetail(
+            icon: Icons.category_outlined,
+            label: line.itemName.trim().isEmpty
+                ? line.itemCode
+                : line.itemName,
+            value: '${_qty(line.qty)} ${line.uom}',
+          ),
+        if (transfer.lines.isEmpty)
+          const _AssetSheetDetail(
+            icon: Icons.category_outlined,
+            label: 'Mahsulot',
+            value: '—',
+          ),
+        _AssetSheetDetail(
+          icon: Icons.schedule_rounded,
+          label: showHistoryDates ? 'So‘rov sanasi' : 'Sana',
+          value: _transferTimestamp(transfer),
+        ),
+        if (_transferCompletionTime(transfer) case final completed? when showHistoryDates)
+          _AssetSheetDetail(
+            icon: Icons.schedule_rounded,
+            label: moved ? 'Ko‘chirilgan vaqt' : _statusLabel(transfer.status.apiValue),
+            value: _inventoryTimestamp(completed),
+          ),
+        if (preparationReceivedAt case final receivedAt?)
+          _AssetSheetDetail(
+            icon: Icons.check_circle_outline_rounded,
+            label: 'Tayyorlovga qabul qilingan',
+            value: _inventoryTimestamp(receivedAt),
+          ),
+        for (final receipt in preparationReceipts)
+          _AssetSheetDetail(
+            icon: Icons.inventory_2_outlined,
+            label: receipt.material,
+            value: [
+              if (receipt.kg.isNotEmpty) '${preparationDisplay(receipt.kg)} kg',
+              if (receipt.receivedAt != preparationReceivedAt)
+                _inventoryTimestamp(receipt.receivedAt),
+            ].join(' · '),
+          ),
+        if (transfer.note.trim().isNotEmpty)
+          _AssetSheetDetail(
+            icon: Icons.notes_rounded,
+            label: 'Izoh',
+            value: transfer.note,
+          ),
+        const SizedBox(height: materialSheetActionGap),
+        if (busy)
+          const Center(child: AppLoadingIndicator())
+        else if (actions.isNotEmpty && runAction != null)
+          Row(
+            children: [
+              for (int index = 0; index < actions.length; index++) ...[
+                if (index > 0)
+                  const SizedBox(width: materialSheetActionGap),
+                Expanded(
+                  child: actions[index] == 'reject' ||
+                          actions[index] == 'cancel'
+                      ? OutlinedButton(
+                          style: materialSheetActionStyle,
+                          onPressed: () => unawaited(
+                            runAction(actions[index]),
+                          ),
+                          child: Text(actionLabelFor(actions[index])),
+                        )
+                      : FilledButton(
+                          style: materialSheetActionStyle,
+                          onPressed: () => unawaited(
+                            runAction(actions[index]),
+                          ),
+                          child: Text(actionLabelFor(actions[index])),
+                        ),
+                ),
+              ],
+            ],
+          ),
+      ],
     );
   }
 }

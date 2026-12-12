@@ -176,114 +176,96 @@ class _MaterialStateAssetSheet extends StatelessWidget {
     final scheme = theme.colorScheme;
     final title =
         asset.itemName.trim().isEmpty ? asset.itemCode : asset.itemName;
-    return Material(
-      color: scheme.surfaceContainerLow,
-      surfaceTintColor: Colors.transparent,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
-          MediaQuery.viewPaddingOf(context).bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return DetailSheet(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AppSheetHandle(width: 36),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      if (asset.itemCode.trim().isNotEmpty &&
-                          asset.itemCode.trim() != title.trim()) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          asset.itemCode,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (onQrRequested != null)
-                  IconButton(
-                    key: ValueKey(
-                      'material-state-asset-qr-button-${asset.assetRef}',
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
-                    onPressed: () => unawaited(onQrRequested!()),
-                    tooltip: 'QR kodni ko‘rish',
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.qr_code_2_rounded),
                   ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            _MaterialStateAssetDetail(
-              icon: Icons.qr_code_rounded,
-              label: 'Identifikator',
-              value: asset.identifier,
-            ),
-            _MaterialStateAssetDetail(
-              icon: Icons.scale_outlined,
-              label: 'Miqdor',
-              value: '${formatRawQuantity(asset.qty)} ${asset.uom}'.trim(),
-            ),
-            _MaterialStateAssetDetail(
-              icon: Icons.location_on_outlined,
-              label: 'State',
-              value: asset.physicalLocation.name,
-            ),
-            const SizedBox(height: 10),
-            RawMaterialOrderAssignmentSection(
-              key: ValueKey(
-                'material-state-raw-assignment-${asset.assetRef}',
+                  if (asset.itemCode.trim().isNotEmpty &&
+                      asset.itemCode.trim() != title.trim()) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      asset.itemCode,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              barcode: rawMaterialAssetBarcode(asset),
-              allowAssignment: true,
-              onAssignmentChanged: onOrderAssignmentChanged,
             ),
-            const SizedBox(height: materialSheetActionGap),
-            if (busy)
-              const Center(child: AppLoadingIndicator())
-            else
-              FilledButton.icon(
-                key: const ValueKey('material-state-return-button'),
-                style: materialSheetActionStyle,
-                onPressed: canReturn && onReturn != null
-                    ? () => unawaited(onReturn!())
-                    : null,
-                icon: const Icon(Icons.keyboard_return_rounded),
-                label: const UrduAwareText('Omborga qaytarish'),
-              ),
-            if (!canReturn && !busy) ...[
-              const SizedBox(height: 8),
-              UrduAwareText(
-                'Mahsulotni qaytarish uchun uning ombor joylashuvi faol '
-                'bo‘lishi kerak.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.error,
+            if (onQrRequested != null)
+              IconButton(
+                key: ValueKey(
+                  'material-state-asset-qr-button-${asset.assetRef}',
                 ),
+                onPressed: () => unawaited(onQrRequested!()),
+                tooltip: 'QR kodni ko‘rish',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.qr_code_2_rounded),
               ),
-            ],
           ],
         ),
-      ),
+        const SizedBox(height: 18),
+        _MaterialStateAssetDetail(
+          icon: Icons.qr_code_rounded,
+          label: 'Identifikator',
+          value: asset.identifier,
+        ),
+        _MaterialStateAssetDetail(
+          icon: Icons.scale_outlined,
+          label: 'Miqdor',
+          value: '${formatRawQuantity(asset.qty)} ${asset.uom}'.trim(),
+        ),
+        _MaterialStateAssetDetail(
+          icon: Icons.location_on_outlined,
+          label: 'State',
+          value: asset.physicalLocation.name,
+        ),
+        const SizedBox(height: 10),
+        RawMaterialOrderAssignmentSection(
+          key: ValueKey(
+            'material-state-raw-assignment-${asset.assetRef}',
+          ),
+          barcode: rawMaterialAssetBarcode(asset),
+          allowAssignment: true,
+          onAssignmentChanged: onOrderAssignmentChanged,
+        ),
+        const SizedBox(height: materialSheetActionGap),
+        if (busy)
+          const Center(child: AppLoadingIndicator())
+        else
+          FilledButton.icon(
+            key: const ValueKey('material-state-return-button'),
+            style: materialSheetActionStyle,
+            onPressed: canReturn && onReturn != null
+                ? () => unawaited(onReturn!())
+                : null,
+            icon: const Icon(Icons.keyboard_return_rounded),
+            label: const UrduAwareText('Omborga qaytarish'),
+          ),
+        if (!canReturn && !busy) ...[
+          const SizedBox(height: 8),
+          UrduAwareText(
+            'Mahsulotni qaytarish uchun uning ombor joylashuvi faol '
+            'bo‘lishi kerak.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.error,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
