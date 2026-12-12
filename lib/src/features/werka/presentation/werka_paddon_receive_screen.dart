@@ -7,7 +7,7 @@ import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/raw_material_scan_dialog.dart';
+import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/werka_dock.dart';

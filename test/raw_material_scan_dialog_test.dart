@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/scanner/reliable_mobile_scanner.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/raw_material_scan_dialog.dart';
+import 'package:accord_mobile_v2/src/core/scanner/raw_material_barcode.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/production_quick_scanner_panel.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/raw_material_scan_dialog.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/raw_material_scanner_guide.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

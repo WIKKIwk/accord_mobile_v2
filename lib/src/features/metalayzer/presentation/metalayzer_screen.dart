@@ -15,7 +15,8 @@ import '../../../core/widgets/forms/app_input_decoration.dart';
 import '../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/raw_material_scan_dialog.dart';
+import '../../../core/scanner/raw_material_barcode.dart';
+import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import '../../shared/presentation/scanned_preparation_roll_notes.dart';
 import 'metalayzer_navigation.dart';
 

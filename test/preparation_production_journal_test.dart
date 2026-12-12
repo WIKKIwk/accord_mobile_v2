@@ -14,7 +14,7 @@ import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/navigation/role_navigation_drawer.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/raw_material_scan_dialog.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/raw_material_scan_dialog.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
 import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';

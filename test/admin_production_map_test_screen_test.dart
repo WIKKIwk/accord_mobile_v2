@@ -31,7 +31,8 @@ import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparat
 import 'package:accord_mobile_v2/src/features/admin/state/admin_order_page_cache.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_warm_store.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_test_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/raw_material_scan_dialog.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/production_quick_scanner_panel.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/raw_material_scan_dialog.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/widgets/aparatchi_dock.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/inventory_movement_models.dart';

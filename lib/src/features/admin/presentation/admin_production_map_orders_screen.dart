@@ -102,7 +102,9 @@ import '../../../core/widgets/display/production_combo_summary.dart';
 import '../../../core/cache/production_snapshot_models.dart';
 import '../../shared/models/app_models.dart';
 import '../../shared/presentation/widgets/order_image_viewer.dart';
-import 'raw_material_scan_dialog.dart';
+import '../../../core/scanner/raw_material_barcode.dart';
+import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
+import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import 'admin_production_map_test_screen.dart'
     show ProductionMapOrderContext, ProductionMapTestArgs;
 import 'widgets/admin_dock.dart';

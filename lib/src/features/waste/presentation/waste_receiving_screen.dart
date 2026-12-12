@@ -14,7 +14,7 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/raw_material_scan_dialog.dart';
+import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../gscale/gscale_mobile_app.dart' show showPrintDevicePicker;
 import 'waste_bin_configuration_dialog.dart';

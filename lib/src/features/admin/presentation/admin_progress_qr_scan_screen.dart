@@ -14,6 +14,7 @@ import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/scanner/barcode_value.dart';
 import '../../../core/scanner/reliable_mobile_scanner.dart';
+import '../../../core/scanner/scanner_support.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../../shared/presentation/scanned_preparation_roll_notes.dart';
@@ -37,7 +38,7 @@ part 'admin_progress_qr_scan_screen_helpers_part_06.dart';
 class _AdminProgressQrScanScreenState extends State<AdminProgressQrScanScreen> {
   void _applyStateChange(void Function() update) => setState(update);
 
-  final bool _scannerSupported = _supportsLiveScanner;
+  final bool _scannerSupported = supportsLiveScanner;
   final _manualQrController = TextEditingController();
   ReliableScannerSession? _scannerSession;
   bool _processing = false;
@@ -77,15 +78,6 @@ class _AdminProgressQrScanScreenState extends State<AdminProgressQrScanScreen> {
       unawaited(session.dispose());
     }
     super.dispose();
-  }
-
-  static bool get _supportsLiveScanner {
-    if (kIsWeb) {
-      return true;
-    }
-    return defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.macOS;
   }
 
   @override

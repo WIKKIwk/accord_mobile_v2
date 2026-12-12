@@ -21,7 +21,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/progress_printer_picker.dart';
-import '../../admin/presentation/raw_material_scan_dialog.dart';
+import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';

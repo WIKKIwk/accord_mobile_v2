@@ -11,7 +11,7 @@ class WerkaStockEntryQrScanScreen extends StatefulWidget {
 
 class _WerkaStockEntryQrScanScreenState
     extends State<WerkaStockEntryQrScanScreen> {
-  final bool _scannerSupported = _supportsLiveScanner;
+  final bool _scannerSupported = supportsLiveScanner;
   ReliableScannerSession? _scannerSession;
   bool _processing = false;
   bool _manualEntry = false;
@@ -36,15 +36,6 @@ class _WerkaStockEntryQrScanScreenState
       unawaited(session.dispose());
     }
     super.dispose();
-  }
-
-  static bool get _supportsLiveScanner {
-    if (kIsWeb) {
-      return true;
-    }
-    return defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.macOS;
   }
 
   Future<void> _startScanner() async {

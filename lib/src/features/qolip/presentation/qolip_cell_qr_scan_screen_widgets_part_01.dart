@@ -27,7 +27,7 @@ class _QolipQrScanScreen extends StatefulWidget {
 }
 
 class _QolipQrScanScreenState extends State<_QolipQrScanScreen> {
-  final bool _scannerSupported = _supportsLiveScanner;
+  final bool _scannerSupported = supportsLiveScanner;
   ReliableScannerSession? _scannerSession;
   bool _processing = false;
   String _statusText = '';
@@ -79,15 +79,6 @@ class _QolipQrScanScreenState extends State<_QolipQrScanScreen> {
       unawaited(session.dispose());
     }
     super.dispose();
-  }
-
-  static bool get _supportsLiveScanner {
-    if (kIsWeb) {
-      return true;
-    }
-    return defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.macOS;
   }
 
   Future<void> _startScanner() async {

@@ -10,7 +10,7 @@ import '../../../core/widgets/display/app_status_chip.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/raw_material_scan_dialog.dart';
+import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import 'waste_bin_details.dart';
 
 class WasteOperatorAction extends StatelessWidget {
