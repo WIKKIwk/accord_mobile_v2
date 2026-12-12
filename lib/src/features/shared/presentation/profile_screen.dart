@@ -24,7 +24,7 @@ import '../models/app_models.dart';
 import 'pin_setup_purpose.dart';
 import 'widgets/profile_info_chip.dart';
 import 'widgets/profile_avatar_preview.dart';
-import '../../admin/presentation/server_endpoint_switcher_sheet.dart';
+import '../../../core/widgets/pickers/server_endpoint_switcher_sheet.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../supplier/presentation/widgets/supplier_dock.dart';
 import '../../supplier/presentation/widgets/supplier_navigation_drawer.dart';

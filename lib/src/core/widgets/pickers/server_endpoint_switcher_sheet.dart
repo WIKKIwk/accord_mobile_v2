@@ -1,7 +1,7 @@
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/network/server_endpoint_store.dart';
-import '../../../core/widgets/feedback/spring_pressable.dart';
-import '../../../core/widgets/lists/m3_segmented_list.dart';
+import '../../localization/app_localizations.dart';
+import '../../network/server_endpoint_store.dart';
+import '../feedback/spring_pressable.dart';
+import '../lists/m3_segmented_list.dart';
 import 'package:flutter/material.dart';
 
 typedef ServerEndpointSelection = Future<bool> Function(

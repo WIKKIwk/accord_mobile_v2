@@ -1,7 +1,7 @@
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/spring_bottom_sheet.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/server_endpoint_switcher_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/pickers/server_endpoint_switcher_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
