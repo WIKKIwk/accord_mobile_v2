@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/widgets/buttons/rounded_tap_area.dart';
 import '../../../../core/widgets/forms/forms.dart';
 import '../../../shared/models/app_models.dart';
 
@@ -95,7 +96,7 @@ class ItemCreationForm extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          _TapBox(
+                          RoundedTapArea(
                             key: const ValueKey(
                               'admin-item-create-group-picker',
                             ),
@@ -189,7 +190,7 @@ class ItemCreationForm extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          _TapBox(
+                          RoundedTapArea(
                             key: const ValueKey(
                               'admin-item-create-uom-picker',
                             ),
@@ -264,7 +265,7 @@ class ItemCreationForm extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            _TapBox(
+                            RoundedTapArea(
                               key: const ValueKey(
                                 'admin-item-create-customer-picker',
                               ),
@@ -371,31 +372,6 @@ class ItemCreationForm extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _TapBox extends StatelessWidget {
-  const _TapBox({
-    super.key,
-    required this.child,
-    required this.onTap,
-    required this.borderRadius,
-  });
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final double borderRadius;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: child,
       ),
     );
   }

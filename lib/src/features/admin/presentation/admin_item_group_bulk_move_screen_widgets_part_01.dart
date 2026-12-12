@@ -83,30 +83,6 @@ class _AdminItemGroupBulkMoveCache {
   final bool allLoaded;
 }
 
-class _TapBox extends StatelessWidget {
-  const _TapBox({
-    required this.child,
-    required this.onTap,
-    required this.borderRadius,
-  });
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final double borderRadius;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: child,
-      ),
-    );
-  }
-}
-
 class _PillButton extends StatelessWidget {
   const _PillButton({
     required this.enabled,
@@ -123,7 +99,7 @@ class _PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return _TapBox(
+    return RoundedTapArea(
       onTap: enabled ? onTap : null,
       borderRadius: 999,
       child: Container(
