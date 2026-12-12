@@ -11,6 +11,10 @@ class _TelegramUserCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    const chipPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 3);
+    final chipStyle = theme.textTheme.labelSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
     final isAdmin = user.role == TelegramInviteRole.admin;
     final username = user.username.trim();
     return M3SegmentFilledSurface(
@@ -58,23 +62,27 @@ class _TelegramUserCard extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 4,
                     children: [
-                      _TelegramStatusPill(
+                      AppStatusChip(
+                        padding: chipPadding,
+                        textStyle: chipStyle,
                         label: user.deliveryMode == TelegramDeliveryMode.bot
                             ? context.l10n.adminTelegramDeliveryBot
                             : context.l10n.adminTelegramDeliveryUserProfile,
-                        color: scheme.primaryContainer,
-                        foregroundColor: scheme.onPrimaryContainer,
+                        background: scheme.primaryContainer,
+                        foreground: scheme.onPrimaryContainer,
                       ),
                       if (user.deliveryMode == TelegramDeliveryMode.userProfile)
-                        _TelegramStatusPill(
+                        AppStatusChip(
+                          padding: chipPadding,
+                          textStyle: chipStyle,
                           label: user.userProfileConnected
                               ? context.l10n.adminTelegramUserProfileConnected
                               : context
                                   .l10n.adminTelegramUserProfileNotConnected,
-                          color: user.userProfileConnected
+                          background: user.userProfileConnected
                               ? scheme.tertiaryContainer
                               : scheme.errorContainer,
-                          foregroundColor: user.userProfileConnected
+                          foreground: user.userProfileConnected
                               ? scheme.onTertiaryContainer
                               : scheme.onErrorContainer,
                         ),
@@ -136,38 +144,6 @@ class _TelegramUserCard extends StatelessWidget {
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TelegramStatusPill extends StatelessWidget {
-  const _TelegramStatusPill({
-    required this.label,
-    required this.color,
-    required this.foregroundColor,
-  });
-
-  final String label;
-  final Color color;
-  final Color foregroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: foregroundColor,
-                fontWeight: FontWeight.w700,
-              ),
         ),
       ),
     );

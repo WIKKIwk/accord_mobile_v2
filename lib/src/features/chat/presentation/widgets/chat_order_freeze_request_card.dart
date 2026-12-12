@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/display/app_status_chip.dart';
 import '../../../../core/widgets/display/detail_info_row.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/session/state/app_session.dart';
@@ -143,6 +144,10 @@ class _ChatOrderFreezeRequestCardState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    const chipPadding = EdgeInsets.symmetric(horizontal: 9, vertical: 4);
+    final chipStyle = theme.textTheme.labelMedium?.copyWith(
+      fontWeight: FontWeight.w800,
+    );
     final visual = _statusVisual(_status, scheme);
     final orderLabel = widget.data.orderNumber.trim().isEmpty
         ? widget.data.orderId.trim()
@@ -195,7 +200,9 @@ class _ChatOrderFreezeRequestCardState
                               ),
                             ),
                             const SizedBox(height: 5),
-                            _StatusChip(
+                            AppStatusChip(
+                              padding: chipPadding,
+                              textStyle: chipStyle,
                               label: visual.label,
                               foreground: visual.foreground,
                               background: visual.iconBackground,
@@ -261,38 +268,6 @@ class _ChatOrderFreezeRequestCardState
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({
-    required this.label,
-    required this.foreground,
-    required this.background,
-  });
-
-  final String label;
-  final Color foreground;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w800,
-              ),
         ),
       ),
     );

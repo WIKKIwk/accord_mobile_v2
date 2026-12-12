@@ -52,6 +52,7 @@ import '../../../../core/widgets/lists/m3_sequence_list.dart';
 import '../../../../core/widgets/transfer/work_map_apparatus_picker.dart';
 import '../../../../core/widgets/transfer/work_map_transfer_page.dart';
 import '../../../../core/widgets/transfer/transfer_list.dart';
+import '../../../../core/widgets/display/app_status_chip.dart';
 import '../../../../core/widgets/display/app_info_row.dart';
 import '../../../../core/widgets/display/image_fade.dart';
 import '../../../../core/widgets/display/order_image_provider.dart';

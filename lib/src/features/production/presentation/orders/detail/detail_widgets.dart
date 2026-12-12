@@ -1451,6 +1451,10 @@ class _SequenceStepTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    const chipPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 4);
+    final chipStyle = theme.textTheme.labelSmall?.copyWith(
+      fontWeight: FontWeight.w800,
+    );
     final icon = _nodeIcon(node);
     final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1485,7 +1489,9 @@ class _SequenceStepTile extends StatelessWidget {
                 if (current)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: _MapStatusChip(
+                    child: AppStatusChip(
+                      padding: chipPadding,
+                      textStyle: chipStyle,
                       label: context.l10n.productionText(
                         'worker.detail.current_machine',
                       ),
@@ -1521,7 +1527,9 @@ class _SequenceStepTile extends StatelessWidget {
                     node.kind == 'apparatus')
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: _MapStatusChip(
+                    child: AppStatusChip(
+                      padding: chipPadding,
+                      textStyle: chipStyle,
                       label: _statusLabel(
                           context, status ?? ApparatusQueueOrderState.pending),
                       foreground: _statusForeground(scheme),
@@ -1732,38 +1740,6 @@ class _StepNodeCircle extends StatelessWidget {
           isDone ? Icons.check_rounded : icon,
           size: 18,
           color: foreground,
-        ),
-      ),
-    );
-  }
-}
-
-class _MapStatusChip extends StatelessWidget {
-  const _MapStatusChip({
-    required this.label,
-    required this.foreground,
-    required this.background,
-  });
-  final String label;
-  final Color foreground;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w800,
-          ),
         ),
       ),
     );
