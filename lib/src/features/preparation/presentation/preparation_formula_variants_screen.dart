@@ -4,6 +4,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 import '../../../core/search/search_normalizer.dart';
 import '../../../core/session/session_read_scope.dart';
+import '../../../core/widgets/feedback/inline_retry_message.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/spring_bottom_sheet.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
@@ -316,14 +317,11 @@ class _PreparationFormulaVariantsScreenState
                             '${widget.orderCode} • ${widget.productTitle}',
                             style: Theme.of(context).textTheme.titleSmall)),
                     if (_error != null)
-                      Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(children: [
-                            Text(_error!),
-                            TextButton(
-                                onPressed: _load,
-                                child: const UrduAwareText('Qayta urinish')),
-                          ])),
+                      InlineRetryMessage(
+                        message: _error!,
+                        onRetry: _load,
+                        padding: const EdgeInsets.all(12),
+                      ),
                     if (_variants.isEmpty && _error == null)
                       const Padding(
                           padding: EdgeInsets.all(16),

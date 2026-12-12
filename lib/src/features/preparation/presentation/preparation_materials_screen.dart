@@ -365,15 +365,10 @@ class _PreparationMaterialsScreenState
                           MediaQuery.viewPaddingOf(context).bottom + 136),
                       children: [
                         if (_error != null)
-                          Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(children: [
-                                Text(_error!),
-                                TextButton(
-                                    onPressed: _load,
-                                    child:
-                                        const UrduAwareText('Qayta urinish')),
-                              ])),
+                          InlineRetryMessage(
+                            message: _error!,
+                            onRetry: _load,
+                          ),
                         if (_error == null && items.isEmpty)
                           Padding(
                               padding: const EdgeInsets.all(16),

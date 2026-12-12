@@ -400,15 +400,10 @@ class _PreparationFormulaOrdersScreenState
                             children: [
                               if (materialFilter != null) materialFilter,
                               if (_error != null)
-                                Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(children: [
-                                      Text(_error!),
-                                      TextButton(
-                                          onPressed: _load,
-                                          child: const UrduAwareText(
-                                              'Qayta urinish')),
-                                    ])),
+                                InlineRetryMessage(
+                                  message: _error!,
+                                  onRetry: _load,
+                                ),
                               if (_error == null && sets.isEmpty)
                                 Padding(
                                     padding: const EdgeInsets.all(16),
@@ -484,12 +479,14 @@ class _PreparationFormulaOrdersScreenState
                       UrduAwareText(materialName == null
                           ? 'Jami formulalar: ${entries.length} ta'
                           : '$materialName formulalari: ${entries.length} ta'),
-                      if (_error != null) ...[
-                        Text(_error!),
-                        TextButton(
-                            onPressed: _load,
-                            child: const UrduAwareText('Qayta urinish')),
-                      ] else if (entries.isEmpty)
+                      if (_error != null)
+                        InlineRetryMessage(
+                          message: _error!,
+                          onRetry: _load,
+                          padding: EdgeInsets.zero,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                        )
+                      else if (entries.isEmpty)
                         UrduAwareText(query.isEmpty && _materialId == null
                             ? 'Saqlangan formulalar yo‘q.'
                             : 'Formula topilmadi.'),
