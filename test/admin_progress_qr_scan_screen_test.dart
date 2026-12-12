@@ -1,4 +1,6 @@
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/progress_qr/progress_qr_passport.dart'
+    show ProgressQrChangeView, progressQrCorrectionChanges;
 import 'package:accord_mobile_v2/src/features/production/presentation/progress_qr/progress_qr_scan_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -114,7 +116,10 @@ void main() {
       createdAtUnix: 1710000000,
     );
 
-    final changes = progressQrCorrectionChanges(correction);
+    final changes = progressQrCorrectionChanges(
+      correction,
+      view: ProgressQrChangeView.timeline,
+    );
 
     expect(
       changes.map((change) => change.label),
@@ -128,5 +133,31 @@ void main() {
     expect(changes.first.after, '98.5 kg');
     expect(changes.last.before, 'kiritilmagan');
     expect(changes.last.after, 'Qayta tortildi');
+  });
+
+  test('timeline keeps distinct length fields and original roll units', () {
+    final correction = AdminProgressBatchCorrectionRecord.fromJson({
+      'old_values': {
+        'produced_qty': 15000,
+        'finished_goods_meter': 15000,
+        'uom': 'm',
+        'lamination_film_leftover_rolls': 1,
+      },
+      'new_values': {
+        'produced_qty': 16000,
+        'finished_goods_meter': 16000,
+        'uom': 'm',
+        'lamination_film_leftover_rolls': 2,
+      },
+    });
+    final timeline = progressQrCorrectionChanges(
+      correction,
+      view: ProgressQrChangeView.timeline,
+    );
+    expect(timeline.map((change) => change.before),
+        ['15000 m', '1 rulon', '15000 m']);
+    expect(timeline.last.label, 'Tayyor mahsulot uzunligi');
+    final passport = progressQrCorrectionChanges(correction);
+    expect(passport.map((change) => change.before), ['15 000 m', '1 ta']);
   });
 }

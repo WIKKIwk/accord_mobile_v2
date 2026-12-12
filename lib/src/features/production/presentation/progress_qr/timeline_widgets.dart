@@ -104,7 +104,11 @@ class _CorrectionTimelineStep extends StatelessWidget {
     final time = correction.createdAtUnix > 0
         ? formatUnixSecondsLocalDateTime(correction.createdAtUnix)
         : '';
-    final changes = progressQrCorrectionChanges(correction, l10n: context.l10n);
+    final changes = progressQrCorrectionChanges(
+      correction,
+      l10n: context.l10n,
+      view: ProgressQrChangeView.timeline,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(

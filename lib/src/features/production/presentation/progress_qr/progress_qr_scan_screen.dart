@@ -22,6 +22,8 @@ import '../../data/progress_qr_lookup.dart';
 import '../../logic/canonical_apparatus_display.dart';
 import '../../logic/progress_qr/lookup_error_message.dart';
 import '../../logic/progress_qr/lookup_policy.dart';
+import '../../logic/progress_qr/progress_qr_passport.dart'
+    show ProgressQrChangeView, progressQrCorrectionChanges;
 import '../../models/production_map_models.dart';
 import 'progress_qr_history_view.dart';
 import '../../reports/progress_qr/progress_qr_pdf.dart';
