@@ -1,18 +1,8 @@
-part of 'production_orders_screen.dart';
+import '../../../core/api/mobile_api.dart';
+import '../models/production_map_models.dart';
+import 'order_identity.dart';
 
-List<ProductionMapSaved> _visibleOrders({
-  required List<ProductionMapSaved> orders,
-  required String query,
-  Map<String, String> customerNameByMapId = const {},
-}) {
-  return _filterOrdersBySearch(
-    orders,
-    query: query,
-    customerNameByMapId: customerNameByMapId,
-  );
-}
-
-List<AdminClosedProductionOrder> _visibleClosedOrders({
+List<AdminClosedProductionOrder> filterClosedProductionOrders({
   required List<AdminClosedProductionOrder> orders,
   required String query,
 }) {
@@ -23,7 +13,7 @@ List<AdminClosedProductionOrder> _visibleClosedOrders({
   return orders.where((order) {
     final haystack = [
       order.orderId,
-      _closedOrderDisplayCode(order),
+      closedOrderDisplayCode(order),
       order.orderNumber,
       order.title,
       order.productCode,
@@ -44,8 +34,8 @@ List<AdminClosedProductionOrder> _visibleClosedOrders({
   }).toList(growable: false);
 }
 
-List<ProductionMapSaved> _filterOrdersBySearch(
-  List<ProductionMapSaved> orders, {
+List<ProductionMapSaved> filterProductionOrders({
+  required List<ProductionMapSaved> orders,
   required String query,
   Map<String, String> customerNameByMapId = const {},
 }) {
@@ -74,7 +64,7 @@ bool _orderMatchesSearch(
   }
   final map = order.map;
   final haystack = [
-    _openedOrderDisplayCode(map),
+    openedOrderDisplayCode(map),
     map.code,
     map.orderNumber,
     map.title,

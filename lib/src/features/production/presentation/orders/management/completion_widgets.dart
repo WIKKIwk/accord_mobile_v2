@@ -84,7 +84,7 @@ class _CompletionRequestRow extends StatelessWidget {
       slot,
       M3SegmentedListGeometry.cornerRadiusForSlot(slot),
     );
-    final code = _completionRequestDisplayCode(request);
+    final code = completionRequestDisplayCode(request);
     final worker = _closedActorLabel(
       displayName: request.workerDisplayName,
       role: request.workerRole,

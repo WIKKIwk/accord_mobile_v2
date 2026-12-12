@@ -72,7 +72,7 @@ class _SequenceModulePageState extends State<_SequenceModulePage> {
       for (final (index, order) in widget.orders.indexed)
         order.map.id.trim(): index,
     };
-    final orders = _visibleOrders(
+    final orders = filterProductionOrders(
       orders: widget.orders,
       query: widget.searchQuery,
       customerNameByMapId: widget.customerNameByMapId,

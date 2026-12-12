@@ -139,7 +139,7 @@ class _ClosedOrderTileState extends State<_ClosedOrderTile>
     super.build(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final code = _closedOrderDisplayCode(order);
+    final code = closedOrderDisplayCode(order);
     final documentNumber = widget.order.documentOrderNumber.isNotEmpty
         ? widget.order.documentOrderNumber
         : order.documentOrderNumber;

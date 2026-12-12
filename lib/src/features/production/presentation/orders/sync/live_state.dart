@@ -1223,7 +1223,7 @@ extension _AdminProductionMapOrdersLiveState
       return;
     }
     for (final apparatus in _apparatus) {
-      if (!_isAssignedWatchApparatus(apparatus, assignedApparatus:
+      if (!isAssignedWatchApparatus(apparatus, assignedApparatus:
           AppSession.instance.profile?.assignedApparatus ?? const <String>[])) continue;
       for (final order in _orders) {
         final id = order.map.id.trim();

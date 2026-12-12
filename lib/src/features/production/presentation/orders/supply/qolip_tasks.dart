@@ -299,7 +299,7 @@ class _QolipTasksPageState extends State<_QolipTasksPage>
               : _products[order.map.id]?.hasQolipSpec != true).toList();
     // The queue window is chosen before QR and text filters are applied.
     final visible = taskWindow != null
-        ? missing : _filterOrdersBySearch(missing, query: widget.searchQuery);
+        ? missing : filterProductionOrders(orders: missing, query: widget.searchQuery);
     final checkedCount = taskWindow?.checkedCount ?? window.length;
     final missingCount = taskWindow?.missingCount ?? missing.length;
     return Column(children: [

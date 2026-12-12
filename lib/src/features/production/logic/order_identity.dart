@@ -1,3 +1,4 @@
+import '../../../core/api/mobile_api.dart';
 import '../models/production_map_models.dart';
 
 /// Customer/subtitle authority: snapshot first, map fallback immediately.
@@ -11,4 +12,29 @@ String resolveCanonicalOrderCustomer({
   final snapshotCustomer = customersByMapId[map.id.trim()]?.trim() ?? '';
   if (snapshotCustomer.isNotEmpty) return snapshotCustomer;
   return map.customerName.trim();
+}
+
+String openedOrderDisplayCode(ProductionMapDefinition map) {
+  final code = map.code.trim();
+  if (code.isNotEmpty) return code;
+  return _orderNumber(map.orderNumber, map.id, allowIdFallback: false);
+}
+
+String closedOrderDisplayCode(AdminClosedProductionOrder order) =>
+    _orderNumber(order.orderNumber, order.orderId);
+
+String completionRequestDisplayCode(
+        AdminCompletionRequestNotification request) =>
+    _orderNumber(request.orderNumber, request.orderId);
+
+String _orderNumber(String number, String id, {bool allowIdFallback = true}) {
+  final orderNumber = number.trim();
+  if (orderNumber.isNotEmpty) return orderNumber;
+  final orderId = id.trim();
+  const prefix = 'zakaz-';
+  if (orderId.startsWith(prefix)) {
+    final suffix = orderId.substring(prefix.length).trim();
+    if (suffix.isNotEmpty) return suffix;
+  }
+  return allowIdFallback ? orderId : '';
 }

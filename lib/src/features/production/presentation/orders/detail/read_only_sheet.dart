@@ -2662,7 +2662,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
             operation == 'cut';
     final apparatusLabel =
         canonicalApparatusDisplayLabel(station, widget.apparatusCatalog);
-    final currentOrderCode = _openedOrderDisplayCode(widget.order.map).trim();
+    final currentOrderCode = openedOrderDisplayCode(widget.order.map).trim();
     final currentOrderTitle = _busyOrderDisplayLabel(widget.order, context.l10n);
     final currentOrderLabel =
         currentOrderCode.isEmpty || currentOrderCode == currentOrderTitle

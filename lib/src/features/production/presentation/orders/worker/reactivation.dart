@@ -3,7 +3,7 @@ part of '../production_orders_screen.dart';
 extension _AdminProductionMapOrdersReactivation
     on _ProductionOrdersScreenState {
   Future<void> _showCompletedOrderActions(
-      _WorkerCompletedOrderEntry entry) async {
+      WorkerCompletedOrderEntry entry) async {
     if (isWorkerListPresentationOrder(entry.order)) {
       await _hydrateWorkerHistory(entry, showActions: true);
       return;
@@ -45,7 +45,7 @@ extension _AdminProductionMapOrdersReactivation
   }
 
   Future<void> _showCompletedOrderReactivation(
-      _WorkerCompletedOrderEntry entry) async {
+      WorkerCompletedOrderEntry entry) async {
     final apparatus = entry.apparatus;
     if (!widget.workerMode ||
         apparatus?.operation.trim() != 'print' ||

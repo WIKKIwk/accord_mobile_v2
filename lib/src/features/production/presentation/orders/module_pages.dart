@@ -340,7 +340,7 @@ class _AdminModulesBody extends StatelessWidget {
                       bottomPadding: bottomPadding,
                       orders: activeOrders,
                       apparatusCatalog: apparatus,
-                      visibleOrders: _visibleOrders(
+                      visibleOrders: filterProductionOrders(
                         orders: activeOrders,
                         query: searchQuery,
                         customerNameByMapId: customerNameByMapId,
@@ -361,7 +361,7 @@ class _AdminModulesBody extends StatelessWidget {
                       topOrders: moveTopApparatus == null ||
                               moveBottomApparatus == null
                           ? const []
-                          : _visibleOrders(
+                          : filterProductionOrders(
                               orders: moveOrdersForApparatus(
                                 source: moveTopApparatus!,
                                 target: moveBottomApparatus!,
@@ -372,7 +372,7 @@ class _AdminModulesBody extends StatelessWidget {
                       bottomOrders: moveTopApparatus == null ||
                               moveBottomApparatus == null
                           ? const []
-                          : _visibleOrders(
+                          : filterProductionOrders(
                               orders: moveOrdersForApparatus(
                                 source: moveBottomApparatus!,
                                 target: moveTopApparatus!,
@@ -401,7 +401,7 @@ class _AdminModulesBody extends StatelessWidget {
                       bottomPadding: bottomPadding,
                       closedOrders: closedOrders,
                       apparatusCatalog: apparatus,
-                      visibleClosedOrders: _visibleClosedOrders(
+                      visibleClosedOrders: filterClosedProductionOrders(
                         orders: closedOrders,
                         query: searchQuery,
                       ),
@@ -785,8 +785,8 @@ class _WorkerWatchBody extends StatelessWidget {
   final String searchQuery;
   final double bottomPadding;
   final TabController tabController;
-  final ValueChanged<_WorkerCompletedOrderEntry> onTapCompletedOrder;
-  final ValueChanged<_WorkerCompletedOrderEntry> onLongPressCompletedOrder;
+  final ValueChanged<WorkerCompletedOrderEntry> onTapCompletedOrder;
+  final ValueChanged<WorkerCompletedOrderEntry> onLongPressCompletedOrder;
   final void Function({
     required AdminApparatus apparatus,
     required ProductionMapSaved order,
@@ -801,7 +801,7 @@ class _WorkerWatchBody extends StatelessWidget {
   final bool compactList;
   final Map<String, Map<String, String>> displayStatesByApparatus;
 
-  String _tabLabel(BuildContext context, _WorkerWatchTab tab) {
+  String _tabLabel(BuildContext context, WorkerWatchTab tab) {
     if (tab.isOrders) return context.l10n.adminText('production.orders');
     if (tab.isCompleted) {
       return context.l10n.productionText('worker.queue.tab.completed');
@@ -855,7 +855,7 @@ class _WorkerWatchBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tabs = _workerWatchTabs(
+    final tabs = workerWatchTabs(
       apparatus: apparatus,
       assignedApparatus: assignedApparatus,
       includeOrders: ordersPage != null,
@@ -885,15 +885,12 @@ class _WorkerWatchBody extends StatelessWidget {
                 Builder(
                   builder: (context) => tab.isCompleted
                       ? _AparatchiCompletedOrdersPage(
-                          orders: _limitOrders(_workerCompletedOrders(
+                          orders: _limitOrders(workerCompletedOrders(
                             orders: orders,
                             completedOrders: completedOrders,
                             apparatus: apparatus,
                             assignedApparatus: assignedApparatus,
                             orderControlsByOrderId: orderControlsByOrderId,
-                            queueStatesByApparatus: queueStatesByApparatus,
-                            queueActionControlsByApparatus:
-                                queueActionControlsByApparatus,
                             orderStatusesByOrderId: orderStatusesByOrderId,
                             query: searchQuery,
                           )),
@@ -917,7 +914,7 @@ class _WorkerWatchBody extends StatelessWidget {
                           apparatus: tab.apparatus!,
                           orders: _ordersForApparatus(tab.apparatus!),
                           bottomPadding: bottomPadding,
-                          isAssigned: _isAssignedWatchApparatus(
+                          isAssigned: isAssignedWatchApparatus(
                             tab.apparatus!,
                             assignedApparatus: assignedApparatus,
                           ),
@@ -1471,10 +1468,10 @@ class _AparatchiCompletedOrdersPage extends StatelessWidget {
     required this.onTapOrder,
     required this.onLongPressOrder,
   });
-  final List<_WorkerCompletedOrderEntry> orders;
+  final List<WorkerCompletedOrderEntry> orders;
   final double bottomPadding;
-  final ValueChanged<_WorkerCompletedOrderEntry> onTapOrder;
-  final ValueChanged<_WorkerCompletedOrderEntry> onLongPressOrder;
+  final ValueChanged<WorkerCompletedOrderEntry> onTapOrder;
+  final ValueChanged<WorkerCompletedOrderEntry> onLongPressOrder;
 
   @override
   Widget build(BuildContext context) {

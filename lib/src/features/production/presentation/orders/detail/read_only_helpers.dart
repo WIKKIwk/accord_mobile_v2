@@ -850,7 +850,7 @@ String _busyOrderDisplayLabel(
   if (title.isNotEmpty) {
     return title;
   }
-  return _openedOrderDisplayCode(order.map).trim();
+  return openedOrderDisplayCode(order.map).trim();
 }
 
 ProductionMapNode? _rezkaNodeForStation({

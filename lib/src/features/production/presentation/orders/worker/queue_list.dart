@@ -202,7 +202,7 @@ extension _WorkerCompactOrders on _ProductionOrdersScreenState {
         tone: TopNoticeTone.error);
   }
 
-  Future<void> _hydrateWorkerHistory(_WorkerCompletedOrderEntry entry,
+  Future<void> _hydrateWorkerHistory(WorkerCompletedOrderEntry entry,
       {bool showActions = false}) async {
     final apparatus = entry.apparatus;
     if (apparatus == null || _adminDetailOpening) return;
@@ -210,7 +210,7 @@ extension _WorkerCompactOrders on _ProductionOrdersScreenState {
     try {
       final detail = await _readWorkerListDetail(apparatus, entry.order.map.id);
       if (!mounted || detail == null) return;
-      final full = _WorkerCompletedOrderEntry(
+      final full = WorkerCompletedOrderEntry(
           order: detail.maps.single,
           apparatus: apparatus,
           apparatusId: entry.apparatusId,
@@ -233,7 +233,7 @@ extension _WorkerCompactOrders on _ProductionOrdersScreenState {
     if (snapshot == null || !snapshot.isWorkerList) return;
     final scope = currentSessionReadScope();
     for (final apparatus in _apparatus) {
-      if (!_isAssignedWatchApparatus(apparatus,
+      if (!isAssignedWatchApparatus(apparatus,
           assignedApparatus: AppSession.instance.profile?.assignedApparatus ??
               const <String>[])) {
         continue;

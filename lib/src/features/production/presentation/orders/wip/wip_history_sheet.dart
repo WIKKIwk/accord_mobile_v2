@@ -2,7 +2,7 @@ part of '../production_orders_screen.dart';
 
 class _WorkerFrozenOrderDetailsSheet extends StatelessWidget {
   const _WorkerFrozenOrderDetailsSheet({required this.entry});
-  final _WorkerCompletedOrderEntry entry;
+  final WorkerCompletedOrderEntry entry;
 
   @override
   Widget build(BuildContext context) {

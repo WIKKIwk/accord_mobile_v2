@@ -137,11 +137,9 @@ List<ProductionMapSaved> _productionMapOrdersForApparatus({
     (order) {
       final orderId = order.map.id.trim();
       if (excludeFrozen &&
-          _workerOrderIsFrozen(
+          workerOrderIsFrozen(
             orderId: orderId,
             orderControlsByOrderId: orderControlsByOrderId,
-            queueStatesByApparatus: queueStatesByApparatus,
-            queueActionControlsByApparatus: queueActionControlsByApparatus,
             orderStatusesByOrderId: orderStatusesByOrderId,
           )) {
         return false;
@@ -203,7 +201,7 @@ List<ProductionMapSaved> _productionMapOrdersForApparatus({
   if (!workerMode) {
     return ordered;
   }
-  return _filterOrdersBySearch(ordered, query: query);
+  return filterProductionOrders(orders: ordered, query: query);
 }
 
 bool _apparatusStageCompleted(

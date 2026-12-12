@@ -15,7 +15,7 @@ AdminTemporaryPauseControl? _eligibleWorkerTemporaryPause({
       apparatus == null ||
       profile?.role.isApparatusOperator != true ||
       !AppSession.instance.can('apparatus.queue.manage') ||
-      !_isAssignedWatchApparatus(apparatus,
+      !isAssignedWatchApparatus(apparatus,
           assignedApparatus: profile!.assignedApparatus) ||
       order.map.id.startsWith('training-') ||
       orderControl != AdminOrderControlState.active ||

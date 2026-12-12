@@ -92,43 +92,6 @@ class _ReadOnlyQueueActionRequest {
   final String printPreflightHoldId;
 }
 
-class _WorkerWatchTab {
-  const _WorkerWatchTab.orders()
-      : apparatus = null,
-        isOrders = true,
-        isCompleted = false;
-
-  const _WorkerWatchTab.apparatus(this.apparatus)
-      : isOrders = false,
-        isCompleted = false;
-
-  const _WorkerWatchTab.completed()
-      : apparatus = null,
-        isOrders = false,
-        isCompleted = true;
-  final AdminApparatus? apparatus;
-  final bool isOrders;
-  final bool isCompleted;
-}
-
-class _WorkerCompletedOrderEntry {
-  const _WorkerCompletedOrderEntry({
-    required this.order,
-    required this.apparatus,
-    required this.apparatusId,
-    required this.status,
-    required this.issueNote,
-  });
-  final ProductionMapSaved order;
-  final AdminApparatus? apparatus;
-  final String apparatusId;
-  final String status;
-  final String issueNote;
-  bool get isInProgress => status.trim().toLowerCase() == 'in_progress';
-  bool get isFrozen => status.trim().toLowerCase() == 'frozen';
-  bool get hasFreezeIssue => isFrozen || issueNote.trim().isNotEmpty;
-}
-
 class _MoveApparatusDefaults {
   const _MoveApparatusDefaults({
     required this.top,

@@ -942,7 +942,7 @@ class _ProductionOrdersScreenState
     final assigned = AppSession.instance.profile?.assignedApparatus ??
         const <String>[];
     return apparatus
-        .where((item) => _isAssignedWatchApparatus(
+        .where((item) => isAssignedWatchApparatus(
               item,
               assignedApparatus: assigned,
             ))
@@ -995,7 +995,7 @@ class _ProductionOrdersScreenState
     if (!widget.workerMode) return null;
     final assigned = AppSession.instance.profile?.assignedApparatus ??
         const <String>[];
-    final tabs = _workerWatchTabs(
+    final tabs = workerWatchTabs(
       apparatus: _workerVisibleApparatusFor(_apparatus),
       assignedApparatus: assigned,
       includeOrders: _hasRezkaOrdersTab,
@@ -1004,7 +1004,7 @@ class _ProductionOrdersScreenState
     if (index < 0 || index >= tabs.length) return null;
     final apparatus = tabs[index].apparatus;
     if (apparatus == null ||
-        !_isAssignedWatchApparatus(apparatus, assignedApparatus: assigned)) {
+        !isAssignedWatchApparatus(apparatus, assignedApparatus: assigned)) {
       return null;
     }
     return apparatus;
@@ -1395,7 +1395,7 @@ class _ProductionOrdersScreenState
                     : _customerByMapId[mapId] ?? detailOrder.map.customerName),
             canManageQueue:
                 widget.workerMode &&
-                _isAssignedWatchApparatus(
+                isAssignedWatchApparatus(
                   apparatus,
                   assignedApparatus:
                       AppSession.instance.profile?.assignedApparatus ??
@@ -2058,7 +2058,7 @@ class _ProductionOrdersScreenState
         AppSession.instance.profile?.assignedApparatus ?? const <String>[];
     if ((snapshot == null &&
             (_loadError != null || _queueSnapshotContractError)) ||
-        !_isAssignedWatchApparatus(station, assignedApparatus: assigned) ||
+        !isAssignedWatchApparatus(station, assignedApparatus: assigned) ||
         control?.isConsistentWith(orderControl, queueState: queueState) !=
             true) {
       return text;
@@ -2281,7 +2281,7 @@ class _ProductionOrdersScreenState
     final isRezka = operation == 'cut';
     final supportsAstatka = isLaminatsiya || isRezka || isBosma;
     if (!widget.workerMode ||
-        !_isAssignedWatchApparatus(
+        !isAssignedWatchApparatus(
           apparatus,
           assignedApparatus: AppSession.instance.profile?.assignedApparatus ??
               const <String>[],
@@ -3052,7 +3052,7 @@ class _ProductionOrdersScreenState
     }
   }
 
-  void _showCompletedOrderDetail(_WorkerCompletedOrderEntry entry) {
+  void _showCompletedOrderDetail(WorkerCompletedOrderEntry entry) {
     if (isWorkerListPresentationOrder(entry.order)) {
       unawaited(_hydrateWorkerHistory(entry));
       return;
@@ -3065,7 +3065,7 @@ class _ProductionOrdersScreenState
     _showWorkerWipHistory(entry);
   }
 
-  void _showWorkerFrozenOrderDetails(_WorkerCompletedOrderEntry entry) {
+  void _showWorkerFrozenOrderDetails(WorkerCompletedOrderEntry entry) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -3075,7 +3075,7 @@ class _ProductionOrdersScreenState
     );
   }
 
-  void _showWorkerWipHistory(_WorkerCompletedOrderEntry entry) {
+  void _showWorkerWipHistory(WorkerCompletedOrderEntry entry) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -3162,11 +3162,9 @@ class _ProductionOrdersScreenState
     );
   }
 
-  bool _isWorkerOrderFrozen(String orderId) => _workerOrderIsFrozen(
+  bool _isWorkerOrderFrozen(String orderId) => workerOrderIsFrozen(
     orderId: orderId,
     orderControlsByOrderId: _orderControlsByOrderId,
-    queueStatesByApparatus: _queueStatesByApparatus,
-    queueActionControlsByApparatus: _queueActionControlsByApparatus,
     orderStatusesByOrderId: _orderStatusesByOrderId,
   );
 }

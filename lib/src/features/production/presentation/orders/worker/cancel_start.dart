@@ -16,7 +16,7 @@ extension _AdminProductionMapOrdersCancelStart
         !(apparatus.usesLaminationWorkflow || apparatus.operation == 'cut') ||
         profile?.role.isApparatusOperator != true ||
         !AppSession.instance.can('apparatus.queue.manage') ||
-        !_isAssignedWatchApparatus(apparatus,
+        !isAssignedWatchApparatus(apparatus,
             assignedApparatus: profile!.assignedApparatus) ||
         order.map.id.startsWith('training-') ||
         control?.state != 'in_progress' ||

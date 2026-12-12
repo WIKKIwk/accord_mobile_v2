@@ -324,9 +324,9 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                                         ),
                                   ),
                                   Text(
-                                    _openedOrderDisplayCode(map).trim().isEmpty
+                                    openedOrderDisplayCode(map).trim().isEmpty
                                         ? '-'
-                                        : _openedOrderDisplayCode(map).trim(),
+                                        : openedOrderDisplayCode(map).trim(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: Theme.of(context)
@@ -431,7 +431,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                       outputProgress: outputProgress,
                       actionsEnabled: actionsEnabled,
                       apparatusCatalog: apparatusCatalog,
-                      orderCode: _openedOrderDisplayCode(map),
+                      orderCode: openedOrderDisplayCode(map),
                       documentOrderNumber: order.documentOrderNumber,
                       orderImageBytes: orderImageBytes,
                       orderImageLoading: orderImageLoading,
@@ -904,7 +904,7 @@ class _TayyorlovSummaryOrderHeader extends StatelessWidget {
         : product.isEmpty
             ? customer
             : '$customer • $product';
-    final orderCode = _openedOrderDisplayCode(map).trim();
+    final orderCode = openedOrderDisplayCode(map).trim();
     return _orderDetailSurfaceCard(
       context: context,
       child: Row(
@@ -1027,7 +1027,7 @@ class _TayyorlovFormulaButton extends StatelessWidget {
     await Navigator.of(context).push(
       PreparationOrderFormulaRoute(builder: (_) => PreparationFormulaVariantsScreen(
         orderId: orderId,
-        orderCode: _openedOrderDisplayCode(map).trim(),
+        orderCode: openedOrderDisplayCode(map).trim(),
         productCode: map.productCode.trim(),
         productTitle: _openedOrderPrimaryTitle(map, l10n: context.l10n).trim(),
         materialId: picked.materialId,

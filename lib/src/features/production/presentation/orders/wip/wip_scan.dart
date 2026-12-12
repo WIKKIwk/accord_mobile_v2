@@ -422,7 +422,7 @@ extension _ReadOnlyWorkerWipScan on _ReadOnlyOrderDetailSheetState {
     );
     var targetSnapshot = snapshot;
     if ((!sameOrder || stationId != openedStation) && station != null &&
-        _isAssignedWatchApparatus(station, assignedApparatus: assigned)) {
+        isAssignedWatchApparatus(station, assignedApparatus: assigned)) {
       final scoped = await _loadWorkerQrSnapshot(
         apparatus: stationId,
         orderId: wip.orderId,
@@ -466,7 +466,7 @@ extension _ReadOnlyWorkerWipScan on _ReadOnlyOrderDetailSheetState {
       );
     } else if (wip.status == 'in_use' &&
         station != null &&
-        !_isAssignedWatchApparatus(station, assignedApparatus: assigned)) {
+        !isAssignedWatchApparatus(station, assignedApparatus: assigned)) {
       guidance =
           '${context.l10n.productionText('worker.qr.roll_in_use', values: {
             'apparatus': canonicalApparatusDisplayLabel(
@@ -474,7 +474,7 @@ extension _ReadOnlyWorkerWipScan on _ReadOnlyOrderDetailSheetState {
             'order': orderLabel,
           })} ${context.l10n.productionText('worker.error.assigned_machine')}';
     } else if (station == null ||
-        !_isAssignedWatchApparatus(station, assignedApparatus: assigned)) {
+        !isAssignedWatchApparatus(station, assignedApparatus: assigned)) {
       guidance = candidates.any((id) => !widget.apparatusCatalog
               .any((apparatus) => apparatus.id.trim() == id.trim()))
           ? context.l10n.productionText('worker.qr.catalog_missing')

@@ -387,7 +387,7 @@ class _OpeningWipWizardState extends State<_OpeningWipWizard> {
           hintText: context.l10n.adminText('raw_material.order_search'),
           pageSize: 50,
           loadPage: (query, offset, limit) async {
-            final filtered = _filterOrdersBySearch(widget.orders, query: query);
+            final filtered = filterProductionOrders(orders: widget.orders, query: query);
             return filtered.skip(offset).take(limit).toList(growable: false);
           },
           itemTitle: _orderLabel,

@@ -53,26 +53,6 @@ String _rezkaOrderSettingsError(BuildContext context, Object error) {
   };
 }
 
-String _openedOrderDisplayCode(ProductionMapDefinition map) {
-  final code = map.code.trim();
-  if (code.isNotEmpty) {
-    return code;
-  }
-  final orderNumber = map.orderNumber.trim();
-  if (orderNumber.isNotEmpty) {
-    return orderNumber;
-  }
-  final id = map.id.trim();
-  const prefix = 'zakaz-';
-  if (id.startsWith(prefix)) {
-    final suffix = id.substring(prefix.length).trim();
-    if (suffix.isNotEmpty) {
-      return suffix;
-    }
-  }
-  return '';
-}
-
 String _openedOrderPrimaryTitle(
   ProductionMapDefinition map, {
   AppLocalizations? l10n,
@@ -127,40 +107,6 @@ String _openedOrderSubtitle(
           ) ??
           '$apparatusCount ta aparat',
   ].join(' • ');
-}
-
-String _closedOrderDisplayCode(AdminClosedProductionOrder order) {
-  final orderNumber = order.orderNumber.trim();
-  if (orderNumber.isNotEmpty) {
-    return orderNumber;
-  }
-  final id = order.orderId.trim();
-  const prefix = 'zakaz-';
-  if (id.startsWith(prefix)) {
-    final suffix = id.substring(prefix.length).trim();
-    if (suffix.isNotEmpty) {
-      return suffix;
-    }
-  }
-  return id;
-}
-
-String _completionRequestDisplayCode(
-  AdminCompletionRequestNotification request,
-) {
-  final orderNumber = request.orderNumber.trim();
-  if (orderNumber.isNotEmpty) {
-    return orderNumber;
-  }
-  final id = request.orderId.trim();
-  const prefix = 'zakaz-';
-  if (id.startsWith(prefix)) {
-    final suffix = id.substring(prefix.length).trim();
-    if (suffix.isNotEmpty) {
-      return suffix;
-    }
-  }
-  return id;
 }
 
 String _closedOrderTitle(AdminClosedProductionOrder order) {
@@ -300,4 +246,11 @@ String _completionRejectedNoticeText(
 ) {
   final message = decision.message.trim();
   return message.isNotEmpty ? message : "Sizni so'rovingiz rad etildi";
+}
+
+String _workerFrozenOrderMessage(AppLocalizations l10n, String orderTitle) {
+  final title = orderTitle.trim();
+  return title.isEmpty
+      ? l10n.productionText('worker.freeze.active')
+      : l10n.productionText('worker.freeze.named', values: {'order': title});
 }

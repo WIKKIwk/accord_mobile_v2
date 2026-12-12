@@ -24,7 +24,7 @@ extension _AdminProductionMapOrdersPrintPreflightReopen
           'apparatus.queue.manage'
         ].any(AppSession.instance.can) ||
         (widget.workerMode &&
-            !_isAssignedWatchApparatus(apparatus,
+            !isAssignedWatchApparatus(apparatus,
                 assignedApparatus:
                     AppSession.instance.profile?.assignedApparatus ??
                         const []))) {

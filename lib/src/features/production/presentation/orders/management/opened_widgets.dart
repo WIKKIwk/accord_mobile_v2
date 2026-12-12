@@ -723,7 +723,7 @@ class _OpenedOrderTitleLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TransferItemTitle(
-        code: _openedOrderDisplayCode(map),
+        code: openedOrderDisplayCode(map),
         title: _openedOrderPrimaryTitle(map, l10n: context.l10n),
         identity: map.id,
         theme: theme,
