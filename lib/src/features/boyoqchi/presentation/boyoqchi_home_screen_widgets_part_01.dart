@@ -82,7 +82,7 @@ class _BoyoqchiHomeScreenState extends State<BoyoqchiHomeScreen> {
             return const Center(child: AppLoadingIndicator());
           }
           if (snapshot.hasError) {
-            return _BoyoqchiMessage(
+            return ActionMessage(
               icon: Icons.cloud_off_rounded,
               title: 'Ma’lumotlar yuklanmadi',
               actionLabel: 'Qayta yuklash',
@@ -91,7 +91,7 @@ class _BoyoqchiHomeScreenState extends State<BoyoqchiHomeScreen> {
           }
           final requests = snapshot.data?.items ?? const [];
           if (requests.isEmpty) {
-            return _BoyoqchiMessage(
+            return ActionMessage(
               icon: Icons.inbox_outlined,
               title: 'Qaytarilgan bo‘yoq ma’lumotlari hali yo‘q',
               actionLabel: 'Yangilash',

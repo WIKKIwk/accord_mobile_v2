@@ -2,6 +2,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/display/animated_calendar_reveal.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
@@ -277,7 +278,7 @@ class _WerkaArchiveDailyCalendarScreenState
                             ),
                           ),
                         ),
-                        _AnimatedCalendarReveal(
+                        AnimatedCalendarReveal(
                           open: _calendarOpen,
                           child: Padding(
                             padding: const EdgeInsets.only(top: 12),
@@ -333,34 +334,6 @@ class _WerkaArchiveDailyCalendarScreenState
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _AnimatedCalendarReveal extends StatelessWidget {
-  const _AnimatedCalendarReveal({required this.open, required this.child});
-
-  final bool open;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRect(
-      child: AnimatedAlign(
-        alignment: Alignment.topCenter,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-        heightFactor: open ? 1 : 0,
-        child: IgnorePointer(
-          ignoring: !open,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            opacity: open ? 1 : 0,
-            child: child,
-          ),
-        ),
       ),
     );
   }

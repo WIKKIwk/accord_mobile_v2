@@ -3,6 +3,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/feedback/action_message.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
@@ -131,7 +132,7 @@ class _BoyoqchiAstatkaScreenState extends State<BoyoqchiAstatkaScreen> {
             return const Center(child: AppLoadingIndicator());
           }
           if (snapshot.hasError) {
-            return _AstatkaMessage(
+            return ActionMessage(
               icon: Icons.cloud_off_rounded,
               title: 'Astatka ma’lumotlari yuklanmadi',
               actionLabel: 'Qayta yuklash',
@@ -140,7 +141,7 @@ class _BoyoqchiAstatkaScreenState extends State<BoyoqchiAstatkaScreen> {
           }
           final requests = snapshot.data?.items ?? const [];
           if (requests.isEmpty) {
-            return _AstatkaMessage(
+            return ActionMessage(
               icon: Icons.inventory_2_outlined,
               title: 'Hisoblangan Astatka ma’lumotlari hali yo‘q',
               actionLabel: 'Yangilash',
@@ -382,42 +383,6 @@ class _AstatkaInfoRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _AstatkaMessage extends StatelessWidget {
-  const _AstatkaMessage({
-    required this.icon,
-    required this.title,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String actionLabel;
-  final Future<void> Function() onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 44),
-            const SizedBox(height: 12),
-            Text(title, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton.tonal(
-              onPressed: onAction,
-              child: Text(actionLabel),
-            ),
-          ],
-        ),
       ),
     );
   }
