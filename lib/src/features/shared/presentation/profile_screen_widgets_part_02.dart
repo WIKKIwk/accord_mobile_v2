@@ -313,7 +313,7 @@ class _LanguagePreferenceRow extends StatelessWidget {
                   subtitle: l10n.languageBody,
                   child: M3SegmentSpacedColumn(
                     children: [
-                      _ProfileSelectionOption(
+                      PreferenceOption(
                         index: 0,
                         itemCount: 4,
                         title: l10n.uzbek,
@@ -322,7 +322,7 @@ class _LanguagePreferenceRow extends StatelessWidget {
                         onTap: () =>
                             Navigator.of(context).pop(const Locale('uz')),
                       ),
-                      _ProfileSelectionOption(
+                      PreferenceOption(
                         index: 1,
                         itemCount: 4,
                         title: l10n.english,
@@ -331,7 +331,7 @@ class _LanguagePreferenceRow extends StatelessWidget {
                         onTap: () =>
                             Navigator.of(context).pop(const Locale('en')),
                       ),
-                      _ProfileSelectionOption(
+                      PreferenceOption(
                         index: 2,
                         itemCount: 4,
                         title: l10n.russian,
@@ -340,7 +340,7 @@ class _LanguagePreferenceRow extends StatelessWidget {
                         onTap: () =>
                             Navigator.of(context).pop(const Locale('ru')),
                       ),
-                      _ProfileSelectionOption(
+                      PreferenceOption(
                         index: 3,
                         itemCount: 4,
                         title: 'اردو (پاکستان)',

@@ -15,6 +15,7 @@ import '../../../core/widgets/forms/forms.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/spring_bottom_sheet.dart';
+import '../../../core/widgets/lists/preference_option.dart';
 import '../../../core/widgets/lists/preference_row.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
