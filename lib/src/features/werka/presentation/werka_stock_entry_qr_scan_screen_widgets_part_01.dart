@@ -72,7 +72,7 @@ class _WerkaStockEntryQrScanScreenState
   }
 
   Future<void> _handleDetect(BarcodeCapture capture) =>
-      _handleCode(_firstBarcodeValue(capture));
+      _handleCode(firstBarcodeValue(capture));
 
   Future<void> _enterCode() async {
     if (_processing) return;
@@ -256,20 +256,6 @@ class _WerkaStockEntryQrScanScreenState
     return trimmed;
   }
 
-  String _firstBarcodeValue(BarcodeCapture capture) {
-    for (final barcode in capture.barcodes) {
-      final rawValue = barcode.rawValue?.trim() ?? '';
-      if (rawValue.isNotEmpty) {
-        return rawValue;
-      }
-      final displayValue = barcode.displayValue?.trim() ?? '';
-      if (displayValue.isNotEmpty) {
-        return displayValue;
-      }
-    }
-    return '';
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -394,7 +380,9 @@ class _WerkaStockEntryQrScanScreenState
                                         PositionedDirectional(
                                           top: 12,
                                           end: 12,
-                                          child: _TorchButton(
+                                          child: ScannerTorchButton(
+                                            turnOnLabel: 'Flash yoqish',
+                                            turnOffLabel: 'Flash o‘chirish',
                                             controller:
                                                 _scannerSession!.controller,
                                           ),
@@ -407,7 +395,7 @@ class _WerkaStockEntryQrScanScreenState
                             ),
                           ),
                           const SizedBox(height: 18),
-                          _ScanStatusPill(
+                          ScanStatusPill(
                             text: _statusText,
                             isBusy: _processing && !_manualEntry,
                           ),
@@ -429,60 +417,6 @@ class _WerkaStockEntryQrScanScreenState
                 onBack: () => Navigator.of(context).maybePop(),
               ),
       ),
-    );
-  }
-}
-
-class _TorchButton extends StatelessWidget {
-  const _TorchButton({required this.controller});
-
-  final MobileScannerController controller;
-
-  Future<void> _toggleTorch() async {
-    try {
-      await controller.toggleTorch();
-    } catch (_) {
-      // Torch availability is device-specific; the button is best-effort.
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<MobileScannerState>(
-      valueListenable: controller,
-      builder: (context, state, child) {
-        if (!state.isInitialized ||
-            !state.isRunning ||
-            state.torchState == TorchState.unavailable) {
-          return const SizedBox.shrink();
-        }
-
-        final bool enabled = state.torchState == TorchState.on;
-        return Tooltip(
-          message: enabled ? 'Flash o‘chirish' : 'Flash yoqish',
-          child: Material(
-            color: enabled
-                ? Colors.white.withValues(alpha: 0.92)
-                : Colors.black.withValues(alpha: 0.42),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: _toggleTorch,
-              child: SizedBox.square(
-                dimension: 46,
-                child: Icon(
-                  enabled ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-                  color: enabled ? Colors.black : Colors.white,
-                  size: 22,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

@@ -66,7 +66,7 @@ class _ProductionQuickScannerPanelState
     if (!widget.allowConcurrentDetections && (_processing || widget.busy)) {
       return;
     }
-    final rawValue = _firstBarcodeValue(capture);
+    final rawValue = firstBarcodeValue(capture);
     if (rawValue.isEmpty) {
       return;
     }
@@ -94,20 +94,6 @@ class _ProductionQuickScannerPanelState
         });
       }
     }
-  }
-
-  String _firstBarcodeValue(BarcodeCapture capture) {
-    for (final barcode in capture.barcodes) {
-      final rawValue = barcode.rawValue?.trim() ?? '';
-      if (rawValue.isNotEmpty) {
-        return rawValue;
-      }
-      final displayValue = barcode.displayValue?.trim() ?? '';
-      if (displayValue.isNotEmpty) {
-        return displayValue;
-      }
-    }
-    return '';
   }
 
   void _submitManualValue() {

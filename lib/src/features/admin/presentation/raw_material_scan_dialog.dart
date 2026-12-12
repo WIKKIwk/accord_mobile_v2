@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/scanner/barcode_value.dart';
 import '../../../core/scanner/reliable_mobile_scanner.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/localization/urdu_aware_text.dart';

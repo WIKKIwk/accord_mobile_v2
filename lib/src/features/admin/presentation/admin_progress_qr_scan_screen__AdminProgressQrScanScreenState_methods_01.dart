@@ -125,7 +125,7 @@ extension __AdminProgressQrScanScreenStateAstPart01
         _openingWipReport != null) {
       return;
     }
-    final qrPayload = _extractQrPayload(_firstBarcodeValue(capture));
+    final qrPayload = _extractQrPayload(firstBarcodeValue(capture));
     if (qrPayload.isEmpty) {
       _applyStateChange(() => _scanStatus = _QrScanStatus.invalidQr);
       return;
@@ -450,19 +450,5 @@ extension __AdminProgressQrScanScreenStateAstPart01
       return uri.pathSegments.last.trim();
     }
     return trimmed;
-  }
-
-  String _firstBarcodeValue(BarcodeCapture capture) {
-    for (final barcode in capture.barcodes) {
-      final rawValue = barcode.rawValue?.trim() ?? '';
-      if (rawValue.isNotEmpty) {
-        return rawValue;
-      }
-      final displayValue = barcode.displayValue?.trim() ?? '';
-      if (displayValue.isNotEmpty) {
-        return displayValue;
-      }
-    }
-    return '';
   }
 }
