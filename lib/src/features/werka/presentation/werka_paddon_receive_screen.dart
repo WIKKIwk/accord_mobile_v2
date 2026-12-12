@@ -6,6 +6,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../../core/widgets/scanner/scan_feedback.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../paddons/presentation/detail/paddon_detail_screen.dart';
@@ -247,16 +248,12 @@ class _WerkaPaddonReceiveScreenState extends State<WerkaPaddonReceiveScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_busy && !_confirming) const LinearProgressIndicator(),
-        if (_error.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(
-              _error,
-              key: const ValueKey('werka-paddon-error'),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
+        ...scanFeedback(
+          context,
+          busy: _busy && !_confirming,
+          error: _error,
+          errorKey: const ValueKey('werka-paddon-error'),
+        ),
         if (receipt != null)
           Card.filled(
             margin: EdgeInsets.zero,
@@ -375,18 +372,12 @@ class _WerkaPaddonReceiveScreenState extends State<WerkaPaddonReceiveScreen> {
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 140),
                 children: [
-                  if (_busy && !_confirming) const LinearProgressIndicator(),
-                  if (_error.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(
-                        _error,
-                        key: const ValueKey('werka-paddon-error'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ),
+                  ...scanFeedback(
+                    context,
+                    busy: _busy && !_confirming,
+                    error: _error,
+                    errorKey: const ValueKey('werka-paddon-error'),
+                  ),
                   ProductionQuickScannerPanel(
                     key: const ValueKey('werka-paddon-scanner'),
                     onCodeDetected: _load,

@@ -74,24 +74,7 @@ class _ScannerView extends StatelessWidget {
             },
           ),
         ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.22),
-                    Colors.black.withValues(alpha: 0.04),
-                    Colors.black.withValues(alpha: 0.42),
-                  ],
-                  stops: const [0.0, 0.50, 1.0],
-                ),
-              ),
-            ),
-          ),
-        ),
+        const ScannerShade(strong: true),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 92, 18, 24),

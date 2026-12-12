@@ -6,6 +6,7 @@ import '../../scanner/reliable_scanner_session.dart';
 import '../shell/app_shell.dart';
 import 'reliable_mobile_scanner.dart';
 import 'scan_status_pill.dart';
+import 'scanner_shade.dart';
 import 'scanner_torch_button.dart';
 
 /// The caller owns the camera session, barcode interpretation and navigation.
@@ -89,24 +90,7 @@ class QrScannerPage extends StatelessWidget {
             },
           ),
         ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.18),
-                    Colors.black.withValues(alpha: 0.06),
-                    Colors.black.withValues(alpha: 0.34),
-                  ],
-                  stops: const [0.0, 0.52, 1.0],
-                ),
-              ),
-            ),
-          ),
-        ),
+        const ScannerShade(),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),

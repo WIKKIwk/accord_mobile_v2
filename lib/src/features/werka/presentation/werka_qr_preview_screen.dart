@@ -4,6 +4,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../../core/widgets/scanner/scan_feedback.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import 'werka_paddon_receive_screen.dart';
 import 'widgets/werka_dock.dart';
@@ -231,15 +232,12 @@ class _WerkaWipPreviewScreenState extends State<WerkaWipPreviewScreen> {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 140),
           children: [
-            if (_busy && !_confirming) const LinearProgressIndicator(),
-            if (_error.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(_error,
-                    key: const ValueKey('werka-wip-error'),
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error)),
-              ),
+            ...scanFeedback(
+              context,
+              busy: _busy && !_confirming,
+              error: _error,
+              errorKey: const ValueKey('werka-wip-error'),
+            ),
             Card.filled(
               child: Padding(
                 padding: const EdgeInsets.all(16),
