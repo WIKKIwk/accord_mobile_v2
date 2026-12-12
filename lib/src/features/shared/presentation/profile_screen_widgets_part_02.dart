@@ -367,51 +367,16 @@ class _LanguagePreferenceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
+    return PreferenceRow.choice(
+      title: l10n.languageTitle,
+      subtitle: l10n.languageBody,
+      value: switch (currentLocale.languageCode) {
+        'uz' => l10n.uzbek,
+        'ru' => l10n.russian,
+        'ur' => 'اردو',
+        _ => l10n.english,
+      },
       onTap: () => _openLanguagePicker(context),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.languageTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.languageBody,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              currentLocale.languageCode == 'uz'
-                  ? l10n.uzbek
-                  : currentLocale.languageCode == 'ru'
-                      ? l10n.russian
-                      : currentLocale.languageCode == 'ur'
-                          ? 'اردو'
-                          : l10n.english,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -424,29 +389,10 @@ class _ThemeModePreferenceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.themeModeTitle, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                l10n.themeModeBody,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 16),
-        _ThemeIconToggle(isDark: isDark),
-      ],
+    return PreferenceRow(
+      title: l10n.themeModeTitle,
+      subtitle: l10n.themeModeBody,
+      trailing: _ThemeIconToggle(isDark: isDark),
     );
   }
 }

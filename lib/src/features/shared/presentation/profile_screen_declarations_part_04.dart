@@ -172,83 +172,61 @@ class _BiometricPreferenceRow extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.biometricEnableTitle,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                enabled
-                    ? l10n.biometricEnabledBody
-                    : l10n.biometricDisabledBody,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 16),
-        Theme(
-          data: theme.copyWith(
-            switchTheme: SwitchThemeData(
-              thumbColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.disabled)) {
-                  return scheme.surfaceContainerHighest;
-                }
-                if (states.contains(WidgetState.selected)) {
-                  return scheme.onPrimary;
-                }
-                return scheme.outline;
-              }),
-              trackColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.disabled)) {
-                  return scheme.surfaceContainerHighest.withValues(alpha: 0.55);
-                }
-                if (states.contains(WidgetState.selected)) {
-                  return scheme.primary;
-                }
+    return PreferenceRow(
+      title: l10n.biometricEnableTitle,
+      subtitle: enabled ? l10n.biometricEnabledBody : l10n.biometricDisabledBody,
+      trailing: Theme(
+        data: theme.copyWith(
+          switchTheme: SwitchThemeData(
+            thumbColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.disabled)) {
                 return scheme.surfaceContainerHighest;
-              }),
-              trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) {
-                  return Colors.transparent;
-                }
-                return scheme.outlineVariant;
-              }),
-              trackOutlineWidth: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) {
-                  return 0;
-                }
-                return 1;
-              }),
-              overlayColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.pressed)) {
-                  return scheme.primary.withValues(alpha: 0.12);
-                }
+              }
+              if (states.contains(WidgetState.selected)) {
+                return scheme.onPrimary;
+              }
+              return scheme.outline;
+            }),
+            trackColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.disabled)) {
+                return scheme.surfaceContainerHighest.withValues(alpha: 0.55);
+              }
+              if (states.contains(WidgetState.selected)) {
+                return scheme.primary;
+              }
+              return scheme.surfaceContainerHighest;
+            }),
+            trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
                 return Colors.transparent;
-              }),
-              thumbIcon: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) {
-                  return const Icon(Icons.check_rounded, size: 14);
-                }
-                return const Icon(Icons.close_rounded, size: 12);
-              }),
-            ),
-          ),
-          child: Switch(
-            value: enabled,
-            onChanged: interactive ? onChanged : null,
+              }
+              return scheme.outlineVariant;
+            }),
+            trackOutlineWidth: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
+                return 0;
+              }
+              return 1;
+            }),
+            overlayColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.pressed)) {
+                return scheme.primary.withValues(alpha: 0.12);
+              }
+              return Colors.transparent;
+            }),
+            thumbIcon: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
+                return const Icon(Icons.check_rounded, size: 14);
+              }
+              return const Icon(Icons.close_rounded, size: 12);
+            }),
           ),
         ),
-      ],
+        child: Switch(
+          value: enabled,
+          onChanged: interactive ? onChanged : null,
+        ),
+      ),
     );
   }
 }
