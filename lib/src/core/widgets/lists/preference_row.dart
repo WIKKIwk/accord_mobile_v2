@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../display/app_status_chip.dart';
+import 'row_text.dart';
 
 /// Settings with a dedicated control or a tappable current value.
 class PreferenceRow extends StatelessWidget {
@@ -35,21 +36,7 @@ class PreferenceRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final row = Row(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
+        Expanded(child: RowText(title: title, subtitle: subtitle)),
         const SizedBox(width: 16),
         _trailing ??
             AppStatusChip(

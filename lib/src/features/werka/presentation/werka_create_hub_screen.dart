@@ -1,6 +1,8 @@
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_motion.dart';
+import '../../../core/widgets/lists/m3_segmented_list.dart';
+import '../../../core/widgets/lists/row_text.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import 'widgets/werka_dock.dart';
@@ -107,11 +109,10 @@ class _CreateHubRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final borderRadius = BorderRadius.only(
-      topLeft: Radius.circular(isFirst ? 28 : 0),
-      topRight: Radius.circular(isFirst ? 28 : 0),
-      bottomLeft: Radius.circular(isLast ? 28 : 0),
-      bottomRight: Radius.circular(isLast ? 28 : 0),
+    final borderRadius = M3SegmentedListGeometry.groupedRowRadius(
+      isFirst: isFirst,
+      isLast: isLast,
+      radius: 28,
     );
     return PressableScale(
       onTap: onTap,
@@ -129,19 +130,7 @@ class _CreateHubRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 6),
-                      Text(
-                        description,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: RowText(title: title, subtitle: description, spacing: 6),
                 ),
                 const SizedBox(width: 12),
                 Icon(

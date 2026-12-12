@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../lists/m3_segmented_list.dart';
+
 class GroupedInfoRow extends StatelessWidget {
   const GroupedInfoRow({
     super.key,
@@ -22,11 +24,9 @@ class GroupedInfoRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(isFirst ? 24 : 0),
-          topRight: Radius.circular(isFirst ? 24 : 0),
-          bottomLeft: Radius.circular(isLast ? 24 : 0),
-          bottomRight: Radius.circular(isLast ? 24 : 0),
+        borderRadius: M3SegmentedListGeometry.groupedRowRadius(
+          isFirst: isFirst,
+          isLast: isLast,
         ),
       ),
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 16),

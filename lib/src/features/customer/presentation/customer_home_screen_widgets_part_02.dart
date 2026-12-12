@@ -19,11 +19,9 @@ class _CustomerPreviewRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    final borderRadius = BorderRadius.only(
-      topLeft: Radius.circular(isFirst ? 24 : 0),
-      topRight: Radius.circular(isFirst ? 24 : 0),
-      bottomLeft: Radius.circular(isLast ? 24 : 0),
-      bottomRight: Radius.circular(isLast ? 24 : 0),
+    final borderRadius = M3SegmentedListGeometry.groupedRowRadius(
+      isFirst: isFirst,
+      isLast: isLast,
     );
 
     return Material(

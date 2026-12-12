@@ -273,11 +273,9 @@ class _SupplierPendingRow extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(isFirst ? 24 : 0),
-              topRight: Radius.circular(isFirst ? 24 : 0),
-              bottomLeft: Radius.circular(isLast ? 24 : 0),
-              bottomRight: Radius.circular(isLast ? 24 : 0),
+            borderRadius: M3SegmentedListGeometry.groupedRowRadius(
+              isFirst: isFirst,
+              isLast: isLast,
             ),
             onTap: () => Navigator.of(
               context,

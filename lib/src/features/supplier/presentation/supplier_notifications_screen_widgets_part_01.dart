@@ -204,14 +204,9 @@ class _SupplierNotificationsScreenState
           if (store.historyError != null &&
               !store.loadedHistory &&
               items.isEmpty) {
-            return AppRefreshIndicator(
-              onRefresh: _reload,
-              allowRefreshOnShortContent: true,
-              child: ListView(
-                physics: const TopRefreshScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(0, 0, 0, bottomPadding),
-                children: [AppRetryState(onRetry: _reload)],
-              ),
+            return RefreshableRetryList(
+              onRetry: _reload,
+              padding: EdgeInsets.fromLTRB(0, 0, 0, bottomPadding),
             );
           }
 

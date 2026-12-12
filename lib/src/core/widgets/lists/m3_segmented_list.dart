@@ -31,6 +31,18 @@ abstract final class M3SegmentedListGeometry {
   /// pastki va keyingi segmentning yuqori burchaklari shu radius bilan «yumshoq» tutashadi.
   static const Radius joinMicro = Radius.circular(6);
 
+  /// Adjacent rows have square inner edges, including the middle rows.
+  static BorderRadius groupedRowRadius({
+    required bool isFirst,
+    required bool isLast,
+    double radius = 24,
+  }) {
+    return BorderRadius.vertical(
+      top: isFirst ? Radius.circular(radius) : Radius.zero,
+      bottom: isLast ? Radius.circular(radius) : Radius.zero,
+    );
+  }
+
   /// [cornerRadius] — segment slotiga mos [BorderRadius] (asosan [cornerLarge] yoki [cornerMiddle]).
   static BorderRadius borderRadius(
     M3SegmentVerticalSlot slot,

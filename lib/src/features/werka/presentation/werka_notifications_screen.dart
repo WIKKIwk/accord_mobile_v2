@@ -10,7 +10,7 @@ import '../../../core/session/session.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/scroll/bottom_stretch_scroll_view.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
+import '../../../core/widgets/lists/refreshable_retry_list.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
