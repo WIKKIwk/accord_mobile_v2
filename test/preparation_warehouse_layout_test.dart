@@ -63,12 +63,13 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byType(SummaryCard), findsNWidgets(6));
+      expect(find.byType(SummaryCard), findsNWidgets(7));
       for (final title in [
         'Ombor',
         'Seriyolarim',
         'Transfer va tarix',
         'Buyurtmalar',
+        'Ish xaritasi',
         'Ishlab chiqarish',
         'Formulalar',
       ]) {
@@ -258,13 +259,15 @@ void main() {
           await tester.fling(homeList, const Offset(0, 600), 1000);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          expect(find.text('Tayyorlov ombori'), findsOneWidget);
+          final warehouseCard = find.widgetWithText(SummaryCard, 'Ombor');
+          expect(warehouseCard, findsOneWidget);
           expect(find.textContaining('Sizga ombor biriktirilmagan.'),
               findsNothing);
-          await tester.ensureVisible(find.text('Tayyorlov ombori'));
+          await tester.ensureVisible(warehouseCard);
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Tayyorlov ombori'));
+          await tester.tap(warehouseCard);
           await tester.pumpAndSettle();
+          expect(find.text('Ombor: Tayyorlov ombori'), findsOneWidget);
           expect(tester.takeException(), isNull);
           expect(find.text('Ombordan seriyo qidirish'), findsOneWidget);
           expect(find.text('Bu omborda hali kirim yo‘q.'), findsOneWidget);

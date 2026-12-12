@@ -372,7 +372,7 @@ void main() {
           home: PreparationScreen()));
       await tester.pumpAndSettle();
       expect(find.text('Homashyo'), findsNothing);
-      await tester.tap(find.text('Tayyorlov ombori'));
+      await tester.tap(find.text('Ombor'));
       await tester.pumpAndSettle();
       expect(find.text('60 kg'), findsOneWidget);
       await tester.tap(find.text('Kley'));
