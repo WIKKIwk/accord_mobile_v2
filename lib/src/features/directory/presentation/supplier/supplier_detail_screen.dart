@@ -7,7 +7,6 @@ import '../../../../core/timers/retry_after_countdown.dart';
 import '../../../../core/widgets/forms/inline_phone_field.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/display/app_detail_field.dart';
-import '../../../../core/widgets/display/app_status_chip.dart';
 import '../../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
@@ -18,7 +17,7 @@ import '../../../shared/presentation/widgets/profile_info_chip.dart';
 import '../../../chat/models/chat_models.dart';
 import '../../../chat/presentation/widgets/chat_profile_action_button.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
-import '../../../shared/presentation/widgets/profile_avatar.dart';
+import '../../../shared/presentation/widgets/profile_header.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';

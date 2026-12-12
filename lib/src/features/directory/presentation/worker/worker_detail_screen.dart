@@ -14,7 +14,6 @@ import '../../../../core/timers/retry_after_countdown.dart';
 import '../../../../core/widgets/forms/inline_phone_field.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/display/app_detail_field.dart';
-import '../../../../core/widgets/display/app_status_chip.dart';
 import '../../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../logic/assignment_scope.dart';
@@ -27,7 +26,7 @@ import '../../../preparation/presentation/preparation_navigation.dart';
 import '../widgets/preparation_responsibility_editor.dart';
 import '../../../production/logic/canonical_apparatus_display.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
-import '../../../shared/presentation/widgets/profile_avatar.dart';
+import '../../../shared/presentation/widgets/profile_header.dart';
 import '../widgets/warehouse_assignment_editor.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 

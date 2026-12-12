@@ -6,7 +6,6 @@ import '../../../../core/timers/retry_after_countdown.dart';
 import '../../../../core/widgets/forms/inline_phone_field.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/display/app_detail_field.dart';
-import '../../../../core/widgets/display/app_status_chip.dart';
 import '../../../../core/widgets/shell/app_retry_state.dart';
 import '../../../../core/widgets/feedback/app_sheet_handle.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
@@ -21,7 +20,7 @@ import 'dart:async';
 
 import '../widgets/apparatus_assignment_card.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
-import '../../../shared/presentation/widgets/profile_avatar.dart';
+import '../../../shared/presentation/widgets/profile_header.dart';
 import '../widgets/warehouse_assignment_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

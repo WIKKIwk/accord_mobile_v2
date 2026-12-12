@@ -243,66 +243,14 @@ class _AdminWerkaDetailCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 204,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                top: 112,
-                child: ColoredBox(color: scheme.surface),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: 112,
-                child: ColoredBox(color: Colors.black),
-              ),
-              Positioned(
-                right: 14,
-                top: 14,
-                child: AppStatusChip(label: l10n.adminText('profile.ready')),
-              ),
-              Positioned(
-                left: 16,
-                top: 74,
-                child: ProfileAvatar(
-                  avatarUrl: avatarUrl,
-                  refreshUrl: () async => (await MobileApi.instance.adminSettings()).werkaAvatarUrl,
-                  fallbackText: nameInitials(displayName, fallback: 'O'),
-                ),
-              ),
-              Positioned(
-                left: 124,
-                right: 16,
-                top: 140,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.08,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l10n.adminText('profile.description'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        ProfileHeader(
+          displayName: displayName,
+          subtitle: l10n.adminText('profile.description'),
+          statusLabel: l10n.adminText('profile.ready'),
+          avatarUrl: avatarUrl,
+          refreshAvatarUrl: () async =>
+              (await MobileApi.instance.adminSettings()).werkaAvatarUrl,
+          initials: nameInitials(displayName, fallback: 'O'),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),

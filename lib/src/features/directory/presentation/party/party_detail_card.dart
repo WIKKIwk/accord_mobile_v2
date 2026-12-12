@@ -70,66 +70,13 @@ class _PartyDetailCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 204,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                top: 112,
-                child: ColoredBox(color: scheme.surface),
-              ),
-              const Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: 112,
-                child: ColoredBox(color: Colors.black),
-              ),
-              Positioned(
-                right: 14,
-                top: 14,
-                child: AppStatusChip(label: statusLabel),
-              ),
-              Positioned(
-                left: 16,
-                top: 74,
-                child: ProfileAvatar(
-                  avatarUrl: detail.avatarUrl,
-                  refreshUrl: refreshAvatarUrl,
-                  fallbackText: initials,
-                ),
-              ),
-              Positioned(
-                left: 124,
-                right: 16,
-                top: 140,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      detail.name.trim().isEmpty ? namelessLabel : detail.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.08,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      profileSubtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        ProfileHeader(
+          displayName: detail.name.trim().isEmpty ? namelessLabel : detail.name,
+          subtitle: profileSubtitle,
+          statusLabel: statusLabel,
+          avatarUrl: detail.avatarUrl,
+          refreshAvatarUrl: refreshAvatarUrl,
+          initials: initials,
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
