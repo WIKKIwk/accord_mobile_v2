@@ -1,7 +1,7 @@
+import '../../../catalog/presentation/widgets/item_group_picker.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../shared/models/app_models.dart';
-import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../../../core/widgets/forms/labeled_picker_field.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
@@ -68,7 +68,8 @@ class _AdminItemGroupParentMovePanelState
     if (submitting || groups.isEmpty) {
       return;
     }
-    final picked = await _showGroupPicker(
+    final picked = await showItemGroupPicker(
+      context: context,
       title: context.l10n.adminText('item_group.movable_group'),
       hintText: context.l10n.adminText('item_group.group_search'),
       groups: groups,
@@ -89,7 +90,8 @@ class _AdminItemGroupParentMovePanelState
     if (submitting || groups.isEmpty) {
       return;
     }
-    final picked = await _showGroupPicker(
+    final picked = await showItemGroupPicker(
+      context: context,
       title: context.l10n.adminText('item_group.new_parent'),
       hintText: context.l10n.adminText('item_group.parent_search_short'),
       groups: groups,
@@ -98,42 +100,6 @@ class _AdminItemGroupParentMovePanelState
       return;
     }
     setState(() => parentName = picked);
-  }
-
-  Future<String?> _showGroupPicker({
-    required String title,
-    required String hintText,
-    required List<String> groups,
-  }) {
-    return showModalBottomSheet<String>(
-      context: context,
-      isDismissible: true,
-      enableDrag: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.32),
-      sheetAnimationStyle: kM3PickerSheetAnimation,
-      builder: (context) {
-        return M3AsyncPickerSheet<String>(
-          title: title,
-          hintText: hintText,
-          pageSize: 50,
-          loadPage: (query, offset, limit) async {
-            final normalizedQuery = query.trim().toLowerCase();
-            final filtered = normalizedQuery.isEmpty
-                ? groups
-                : groups.where((group) {
-                    return group.toLowerCase().contains(normalizedQuery);
-                  }).toList(growable: false);
-            return filtered.skip(offset).take(limit).toList(growable: false);
-          },
-          itemTitle: (group) => group,
-          itemSubtitle: (_) => '',
-          onSelected: (group) => Navigator.of(context).pop(group),
-        );
-      },
-    );
   }
 
   Future<void> _move() async {

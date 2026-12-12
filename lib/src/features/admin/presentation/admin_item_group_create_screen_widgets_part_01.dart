@@ -257,7 +257,7 @@ class _ItemGroupCreateDialogCardState
     if (_saving || groups.isEmpty) {
       return;
     }
-    final picked = await _showItemGroupPicker(
+    final picked = await showItemGroupPicker(
       context: context,
       title: context.l10n.adminText('item_group.parent_select'),
       hintText: context.l10n.adminText('item_group.parent_search'),

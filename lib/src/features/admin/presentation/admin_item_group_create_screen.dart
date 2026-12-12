@@ -4,7 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/forms/forms.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../../core/widgets/pickers/m3_picker_sheet.dart';
+import '../../catalog/presentation/widgets/item_group_picker.dart';
 import '../../catalog/models/item_group_tree_entry.dart';
 import '../../shared/models/app_models.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
