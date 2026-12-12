@@ -2222,43 +2222,7 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
                                       ),
                                       if (_completionError.isNotEmpty) ...[
                                         const SizedBox(height: 10),
-                                        DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            color: scheme.errorContainer
-                                                .withValues(alpha: 0.55),
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(10),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Icon(
-                                                  Icons.error_outline_rounded,
-                                                  size: 18,
-                                                  color: scheme.error,
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Expanded(
-                                                  child: Text(
-                                                    _completionError,
-                                                    style: theme
-                                                        .textTheme.bodySmall
-                                                        ?.copyWith(
-                                                      color: scheme
-                                                          .onErrorContainer,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      height: 1.3,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
+                                        InlineErrorMessage(message: _completionError),
                                       ],
                                     ],
                                   )

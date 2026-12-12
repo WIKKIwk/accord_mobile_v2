@@ -6,6 +6,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/feedback/inline_error_message.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -705,7 +706,11 @@ class _PreparationOrderFormulaScreenState
                   draft.every((row) => row.material != null &&
                       row.percentController.text.trim().isNotEmpty)) ...[
                 const SizedBox(height: 8),
-                _FormulaEditorError(message: error),
+                InlineErrorMessage(
+                  key: const ValueKey('preparation-formula-error'),
+                  message: error,
+                  emphasized: true,
+                ),
               ],
             ],
             if (additives.isNotEmpty) ...[
@@ -1078,7 +1083,11 @@ class _PreparationOrderFormulaScreenState
                               ],
                               if (_editorError != null) ...[
                                 const SizedBox(height: 8),
-                                _FormulaEditorError(message: _editorError!),
+                                InlineErrorMessage(
+                                  key: const ValueKey('preparation-formula-error'),
+                                  message: _editorError!,
+                                  emphasized: true,
+                                ),
                               ],
                               const SizedBox(height: 8),
                               FilledButton(
@@ -1471,48 +1480,6 @@ class _FormulaTotalBar extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Validatsiya xatosi — fieldlar tagida emas, Saqlash tugmasi tepasida.
-class _FormulaEditorError extends StatelessWidget {
-  const _FormulaEditorError({required this.message});
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return DecoratedBox(
-      key: const ValueKey('preparation-formula-error'),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 20,
-              color: scheme.onErrorContainer,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                message,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onErrorContainer,
-                  fontWeight: FontWeight.w600,
-                ),
               ),
             ),
           ],

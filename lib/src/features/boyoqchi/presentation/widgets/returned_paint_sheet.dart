@@ -6,6 +6,7 @@ import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/api/mobile_api.dart';
+import '../../../../core/widgets/feedback/inline_error_message.dart';
 import '../../../../core/widgets/forms/forms.dart';
 import '../../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../models/returned_paint_models.dart';
@@ -342,7 +343,7 @@ class _ReturnedPaintSheetState extends State<ReturnedPaintSheet>
                 ],
                 if (_error.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  _ReturnedPaintErrorMessage(message: _error),
+                  InlineErrorMessage(message: _error),
                 ],
                 const SizedBox(height: 14),
                 if (_selectedPaint == null) ...[

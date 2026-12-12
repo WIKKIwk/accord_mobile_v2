@@ -42,6 +42,7 @@ import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/forms/forms.dart';
+import '../../../../core/widgets/feedback/inline_error_message.dart';
 import '../../../../core/widgets/feedback/inline_loading_indicator.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
