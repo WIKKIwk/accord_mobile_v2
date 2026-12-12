@@ -1,48 +1,48 @@
 import 'dart:async';
 
-import '../../../app/app_routes.dart';
-import '../../../core/api/mobile_api.dart';
-import '../../../core/formatters/date_time_formatters.dart';
-import '../../../core/formatters/quantity_formatters.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/search/search_normalizer.dart';
-import '../../../core/session/session.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
-import '../../../core/widgets/lists/lists.dart';
-import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../material_taminotchi/presentation/widgets/material_taminotchi_dock.dart';
-import '../../material_taminotchi/presentation/widgets/material_taminotchi_navigation_drawer.dart';
-import '../../shared/models/app_models.dart';
-import '../../../core/widgets/pickers/m3_picker_sheet.dart';
-import '../../production/logic/canonical_apparatus_display.dart';
-import '../../production/logic/production_map_chain.dart';
-import '../../production/models/production_map_models.dart';
-import '../../../core/scanner/raw_material_barcode.dart';
-import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
-import '../../shared/presentation/scanned_preparation_roll_notes.dart';
-import '../../management/presentation/widgets/management_dock.dart';
-import '../../../core/widgets/forms/order_picker_field.dart';
-import '../../management/presentation/widgets/management_navigation_drawer.dart';
-import '../../../core/widgets/cards/summary_card.dart';
-import '../../../core/navigation/drawer_navigation.dart';
-import '../../../core/widgets/filters/expandable_filter_chip.dart';
-import '../../../core/widgets/feedback/top_notice.dart';
+import '../../../../app/app_routes.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/formatters/date_time_formatters.dart';
+import '../../../../core/formatters/quantity_formatters.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/search/search_normalizer.dart';
+import '../../../../core/session/session.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../../../core/widgets/lists/lists.dart';
+import '../../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../../../core/widgets/shell/app_retry_state.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../material_taminotchi/presentation/widgets/material_taminotchi_dock.dart';
+import '../../../material_taminotchi/presentation/widgets/material_taminotchi_navigation_drawer.dart';
+import '../../../shared/models/app_models.dart';
+import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
+import '../../../production/logic/canonical_apparatus_display.dart';
+import '../../../production/logic/production_map_chain.dart';
+import '../../../production/models/production_map_models.dart';
+import '../../../../core/scanner/raw_material_barcode.dart';
+import '../../../../core/widgets/scanner/raw_material_scan_dialog.dart';
+import '../../../shared/presentation/scanned_preparation_roll_notes.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
+import '../../../../core/widgets/forms/order_picker_field.dart';
+import '../../../management/presentation/widgets/management_navigation_drawer.dart';
+import '../../../../core/widgets/cards/summary_card.dart';
+import '../../../../core/navigation/drawer_navigation.dart';
+import '../../../../core/widgets/filters/expandable_filter_chip.dart';
+import '../../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
-part 'admin_raw_material_assignment_screen__AdminRawMaterialAssignmentPanelState_methods_01.dart';
-part 'admin_raw_material_assignment_screen__AdminRawMaterialAssignmentPanelState_methods_02.dart';
-part 'admin_raw_material_assignment_screen__AdminRawMaterialAssignmentPanelState_methods_03.dart';
-part 'admin_raw_material_assignment_screen_models_part_01.dart';
-part 'admin_raw_material_assignment_screen_widgets_part_02.dart';
-part 'admin_raw_material_assignment_screen_widgets_part_03.dart';
+part 'assignment_loading_and_scanning.dart';
+part 'assignment_actions_and_qr_tab.dart';
+part 'manual_assignment_tab.dart';
+part 'assignment_views.dart';
+part 'manual_assignment_sheets.dart';
+part 'assignment_detail_cards.dart';
 
 const double _rawMaterialAssignmentPanelGap = 4;
 
-class _AdminRawMaterialAssignmentPanelState
-    extends State<AdminRawMaterialAssignmentPanel>
+class _RawMaterialAssignmentPanelState
+    extends State<RawMaterialAssignmentPanel>
     with SingleTickerProviderStateMixin {
   void _applyStateChange(void Function() update) => setState(update);
 
@@ -98,7 +98,7 @@ class _AdminRawMaterialAssignmentPanelState
   }
 
   @override
-  void didUpdateWidget(covariant AdminRawMaterialAssignmentPanel oldWidget) {
+  void didUpdateWidget(covariant RawMaterialAssignmentPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialBarcode.trim() != widget.initialBarcode.trim()) {
       _initialBarcodeHandled = false;

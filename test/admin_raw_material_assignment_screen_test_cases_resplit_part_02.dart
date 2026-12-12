@@ -19,7 +19,7 @@ void _registeradmin_raw_material_assignment_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -82,7 +82,7 @@ void _registeradmin_raw_material_assignment_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -129,7 +129,7 @@ void _registeradmin_raw_material_assignment_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -230,7 +230,7 @@ void _registeradmin_raw_material_assignment_screen_testCases02() {
                 GlobalWidgetsLocalizations.delegate,
               ],
               supportedLocales: AppLocalizations.supportedLocales,
-              home: const AdminRawMaterialAssignmentScreen(),
+              home: const RawMaterialAssignmentScreen(),
             ),
           );
           await tester.pumpAndSettle();
@@ -310,7 +310,7 @@ void _registeradmin_raw_material_assignment_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -381,8 +381,8 @@ void _registeradmin_raw_material_assignment_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialSettingsScreen(
-            initialTab: AdminRawMaterialSettingsTab.assignments,
+          home: const RawMaterialSettingsScreen(
+            initialTab: RawMaterialSettingsTab.assignments,
           ),
         ),
       );

@@ -1,35 +1,35 @@
-import 'admin_raw_material_assignment_screen.dart';
-import '../../../app/app_routes.dart';
-import '../../../core/api/mobile_api.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/session/session.dart';
-import '../../../core/widgets/forms/forms.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/feedback/app_dialog_action_row.dart';
-import '../../../core/widgets/lists/lists.dart';
-import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../material_taminotchi/presentation/widgets/material_taminotchi_dock.dart';
-import '../../material_taminotchi/presentation/widgets/material_taminotchi_navigation_drawer.dart';
-import '../../shared/models/app_models.dart';
-import '../../production/logic/canonical_apparatus_display.dart';
-import '../../catalog/models/item_group_tree_entry.dart';
-import '../../management/presentation/widgets/management_dock.dart';
-import '../../management/presentation/widgets/management_navigation_drawer.dart';
-import '../../../core/navigation/drawer_navigation.dart';
-import '../../../core/widgets/navigation/surface_tab_bar.dart';
-import '../../../core/widgets/feedback/top_notice.dart';
+import '../assignment/raw_material_assignment_panel.dart';
+import '../../../../app/app_routes.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/session/session.dart';
+import '../../../../core/widgets/forms/forms.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/feedback/app_dialog_action_row.dart';
+import '../../../../core/widgets/lists/lists.dart';
+import '../../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../../../core/widgets/shell/app_retry_state.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../material_taminotchi/presentation/widgets/material_taminotchi_dock.dart';
+import '../../../material_taminotchi/presentation/widgets/material_taminotchi_navigation_drawer.dart';
+import '../../../shared/models/app_models.dart';
+import '../../../production/logic/canonical_apparatus_display.dart';
+import '../../../catalog/models/item_group_tree_entry.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
+import '../../../management/presentation/widgets/management_navigation_drawer.dart';
+import '../../../../core/navigation/drawer_navigation.dart';
+import '../../../../core/widgets/navigation/surface_tab_bar.dart';
+import '../../../../core/widgets/feedback/top_notice.dart';
 import 'package:flutter/material.dart';
 
-part 'admin_raw_material_rules_screen__AdminRawMaterialSettingsScreenState_methods_01.dart';
-part 'admin_raw_material_rules_screen_declarations_part_01.dart';
-part 'admin_raw_material_rules_screen_widgets_part_02.dart';
+part 'settings_actions.dart';
+part 'rule_editor.dart';
+part 'requirement_widgets.dart';
 
 const double _rawMaterialRulesPanelGap = 4;
 
-class _AdminRawMaterialSettingsScreenState
-    extends State<AdminRawMaterialSettingsScreen>
+class _RawMaterialSettingsScreenState
+    extends State<RawMaterialSettingsScreen>
     with SingleTickerProviderStateMixin {
   void _applyStateChange(void Function() update) => setState(update);
 
@@ -70,7 +70,7 @@ class _AdminRawMaterialSettingsScreenState
 
   bool get _isMaterialAssignmentMode {
     final profile = AppSession.instance.profile;
-    return widget.initialTab == AdminRawMaterialSettingsTab.assignments &&
+    return widget.initialTab == RawMaterialSettingsTab.assignments &&
         profile?.role == UserRole.materialTaminotchi;
   }
 
@@ -93,7 +93,7 @@ class _AdminRawMaterialSettingsScreenState
         preferNativeTitle: true,
         bottom: const MaterialTaminotchiDock(),
         contentPadding: EdgeInsets.zero,
-        child: AdminRawMaterialAssignmentPanel(
+        child: RawMaterialAssignmentPanel(
           bottomPadding: bottomPadding,
           groupScopeReady: hasMaterialGroupScope,
           initialBarcode: widget.initialBarcode,
@@ -150,7 +150,7 @@ class _AdminRawMaterialSettingsScreenState
                 child: TabBarView(
                   controller: _tabController,
                   children: [
-                    AdminRawMaterialAssignmentPanel(
+                    RawMaterialAssignmentPanel(
                       bottomPadding: bottomPadding,
                       initialBarcode: widget.initialBarcode,
                     ),
@@ -214,7 +214,7 @@ class _AdminRawMaterialSettingsScreenState
                                       });
                                       _tabController.animateTo(
                                         _rawMaterialSettingsTabIndex(
-                                          AdminRawMaterialSettingsTab.rules,
+                                          RawMaterialSettingsTab.rules,
                                         ),
                                       );
                                     },

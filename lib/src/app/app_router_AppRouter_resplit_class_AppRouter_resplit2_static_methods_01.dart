@@ -377,18 +377,18 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       );
     case AppRoutes.adminRawMaterialSettings:
       return AppRouter._buildRoute(
-          settings, const AdminRawMaterialSettingsScreen());
+          settings, const RawMaterialSettingsScreen());
     case AppRoutes.adminRawMaterialRules:
       return AppRouter._buildRoute(
-          settings, const AdminRawMaterialSettingsScreen());
+          settings, const RawMaterialSettingsScreen());
     case AppRoutes.adminRawMaterialAssignments:
       final args = settings.arguments;
       return AppRouter._buildRoute(
         settings,
-        AdminRawMaterialSettingsScreen(
-          initialTab: AdminRawMaterialSettingsTab.assignments,
+        RawMaterialSettingsScreen(
+          initialTab: RawMaterialSettingsTab.assignments,
           initialBarcode:
-              args is AdminRawMaterialAssignmentArgs ? args.initialBarcode : '',
+              args is RawMaterialAssignmentArgs ? args.initialBarcode : '',
         ),
       );
     case AppRoutes.adminApparatusCreate:

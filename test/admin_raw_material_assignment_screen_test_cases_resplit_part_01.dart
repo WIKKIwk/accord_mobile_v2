@@ -39,7 +39,7 @@ void _registeradmin_raw_material_assignment_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -87,7 +87,7 @@ void _registeradmin_raw_material_assignment_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -117,7 +117,7 @@ void _registeradmin_raw_material_assignment_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -182,7 +182,7 @@ void _registeradmin_raw_material_assignment_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -271,7 +271,7 @@ void _registeradmin_raw_material_assignment_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialAssignmentScreen(),
+          home: const RawMaterialAssignmentScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -339,7 +339,7 @@ void _registeradmin_raw_material_assignment_screen_testCases01() {
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pushNamed(
                       AppRoutes.adminRawMaterialAssignments,
-                      arguments: const AdminRawMaterialAssignmentArgs(
+                      arguments: const RawMaterialAssignmentArgs(
                         initialBarcode: '30AA',
                       ),
                     ),

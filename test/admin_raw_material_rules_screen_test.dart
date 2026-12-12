@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/theme/theme_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_raw_material_rules_screen.dart';
+import 'package:accord_mobile_v2/src/features/raw_materials/presentation/settings/raw_material_settings_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

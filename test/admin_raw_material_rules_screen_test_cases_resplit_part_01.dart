@@ -46,8 +46,8 @@ void _registeradmin_raw_material_rules_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialRulesScreen(
-            initialTab: AdminRawMaterialSettingsTab.rules,
+          home: const RawMaterialRulesScreen(
+            initialTab: RawMaterialSettingsTab.rules,
           ),
         ),
       );
@@ -242,8 +242,8 @@ void _registeradmin_raw_material_rules_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialRulesScreen(
-            initialTab: AdminRawMaterialSettingsTab.rules,
+          home: const RawMaterialRulesScreen(
+            initialTab: RawMaterialSettingsTab.rules,
           ),
         ),
       );
@@ -280,8 +280,8 @@ void _registeradmin_raw_material_rules_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialRulesScreen(
-            initialTab: AdminRawMaterialSettingsTab.rules,
+          home: const RawMaterialRulesScreen(
+            initialTab: RawMaterialSettingsTab.rules,
           ),
         ),
       );
@@ -369,8 +369,8 @@ void _registeradmin_raw_material_rules_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialRulesScreen(
-            initialTab: AdminRawMaterialSettingsTab.rules,
+          home: const RawMaterialRulesScreen(
+            initialTab: RawMaterialSettingsTab.rules,
           ),
         ),
       );

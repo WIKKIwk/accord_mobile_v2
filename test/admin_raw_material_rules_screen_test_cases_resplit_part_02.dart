@@ -20,7 +20,7 @@ void _registeradmin_raw_material_rules_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminRawMaterialRulesScreen(),
+          home: const RawMaterialRulesScreen(),
         ),
       );
       await tester.pumpAndSettle();

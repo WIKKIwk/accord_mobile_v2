@@ -246,7 +246,7 @@ class _MaterialTaminotchiHomeScreenState
     }
     Navigator.of(context).pushNamed(
       AppRoutes.adminRawMaterialAssignments,
-      arguments: AdminRawMaterialAssignmentArgs(
+      arguments: RawMaterialAssignmentArgs(
         initialBarcode: rawMaterialBarcodeFromQr(barcode),
       ),
     );
