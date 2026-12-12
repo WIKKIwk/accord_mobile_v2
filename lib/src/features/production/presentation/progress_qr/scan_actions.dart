@@ -39,54 +39,8 @@ extension _ProgressScanActions
       _QrScanStatus.openingWipReady => l10n.productionText(
           'worker.opening_wip.confirmed',
         ),
-      _QrScanStatus.error => _errorText(l10n),
+      _QrScanStatus.error => progressQrErrorMessage(_scanError, l10n),
     };
-  }
-
-  String _errorText(AppLocalizations l10n) {
-    final error = _scanError;
-    if (error is TimeoutException) {
-      return l10n.productionText('worker.error.network_timeout');
-    }
-    if (error is http.ClientException) {
-      return l10n.productionText('worker.qr.connection');
-    }
-    if (error is FormatException || error is TypeError) {
-      return l10n.productionText('worker.qr.invalid_response');
-    }
-    if (error is MobileApiException) {
-      final code = error.code.trim().toLowerCase();
-      if (code == 'order_frozen' && error.orderTitle.trim().isNotEmpty) {
-        return l10n.productionText('worker.freeze.named',
-            values: {'order': error.orderTitle.trim()});
-      }
-      final key = switch (code) {
-        'unauthorized' => 'worker.qr.session_expired',
-        'forbidden' => 'worker.qr.forbidden',
-        'order_freeze_requested' => 'worker.qr.freeze_requested',
-        'progress_batch_in_use' => 'worker.error.wip_in_use',
-        'progress_batch_already_used' => 'worker.error.wip_used',
-        'progress_qr_invalid_response' ||
-        'progress_qr_validation_missing' ||
-        'progress_input_invalid' =>
-          'worker.qr.invalid_response',
-        'order_not_found' || 'map_not_found' => 'worker.qr.order_unavailable',
-        _ => '',
-      };
-      if (key.isNotEmpty) return l10n.productionText(key);
-      if (error.statusCode == 401) {
-        return l10n.productionText('worker.qr.session_expired');
-      }
-      if (error.statusCode == 403) {
-        return l10n.productionText('worker.qr.forbidden');
-      }
-      if ((error.statusCode ?? 0) >= 500) {
-        return l10n.productionText('worker.qr.server');
-      }
-      final specific = l10n.productionErrorMessage(code);
-      if (specific.isNotEmpty) return specific;
-    }
-    return l10n.productionText('worker.qr.lookup_failed');
   }
 
   Future<void> _startScanner({bool preserveLookupError = false}) async {
@@ -125,7 +79,7 @@ extension _ProgressScanActions
         _openingWipReport != null) {
       return;
     }
-    final qrPayload = _extractQrPayload(firstBarcodeValue(capture));
+    final qrPayload = progressQrPayload(firstBarcodeValue(capture));
     if (qrPayload.isEmpty) {
       _applyStateChange(() => _scanStatus = _QrScanStatus.invalidQr);
       return;
@@ -170,25 +124,22 @@ extension _ProgressScanActions
     });
     await _stopScanner();
     try {
-      final report = await MobileApi.instance.adminProgressQrReport(normalized);
-      if (!mounted) {
-        return;
-      }
-      if (_openWorkerWipQueue(normalized)) {
-        return;
-      }
-      _applyStateChange(() {
-        _report = report;
-        _processing = false;
-        _scanStatus = _QrScanStatus.reportReady;
-      });
-    } catch (error) {
-      Object lookupError = error;
-      if (_shouldTryPaddonLookup(normalized)) {
-        try {
-          final paddonReport = await MobileApi.instance.adminPaddonQrReport(
-            normalized,
-          );
+      await lookupProgressQr(
+        normalized,
+        onBatch: (report) {
+          if (!mounted) {
+            return;
+          }
+          if (_openWorkerWipQueue(normalized)) {
+            return;
+          }
+          _applyStateChange(() {
+            _report = report;
+            _processing = false;
+            _scanStatus = _QrScanStatus.reportReady;
+          });
+        },
+        onPaddon: (paddonReport) {
           if (!mounted) {
             return;
           }
@@ -197,15 +148,8 @@ extension _ProgressScanActions
             _processing = false;
             _scanStatus = _QrScanStatus.paddonReady;
           });
-          return;
-        } catch (fallbackError) {
-          lookupError = _preferFallbackLookupError(lookupError, fallbackError);
-        }
-      }
-      if (_shouldTryOpeningWipLookup(error)) {
-        try {
-          final openingWipReport =
-              await MobileApi.instance.adminOpeningWipQrReport(normalized);
+        },
+        onOpeningWip: (openingWipReport) {
           if (!mounted) {
             return;
           }
@@ -217,16 +161,8 @@ extension _ProgressScanActions
             _processing = false;
             _scanStatus = _QrScanStatus.openingWipReady;
           });
-          return;
-        } catch (fallbackError) {
-          lookupError = _preferFallbackLookupError(lookupError, fallbackError);
-        }
-      }
-      if (_shouldTryRawMaterialLookup(error)) {
-        try {
-          final rawReport = await MobileApi.instance.adminRawMaterialLookup(
-            barcode: normalized,
-          );
+        },
+        onMaterial: (rawReport) async {
           if (!mounted) {
             return;
           }
@@ -240,18 +176,16 @@ extension _ProgressScanActions
             rawReport.barcode,
             isCurrent: () => identical(_rawMaterialReport, rawReport),
           );
-          return;
-        } catch (fallbackError) {
-          lookupError = _preferFallbackLookupError(lookupError, fallbackError);
-        }
-      }
+        },
+      );
+    } catch (error) {
       if (!mounted) {
         return;
       }
       _applyStateChange(() {
         _processing = false;
         _scanStatus = _QrScanStatus.error;
-        _scanError = lookupError;
+        _scanError = error;
       });
       await _startScanner(preserveLookupError: true);
     }
@@ -307,7 +241,7 @@ extension _ProgressScanActions
     if (value == null || !mounted) {
       return;
     }
-    await _handleQrPayload(_extractQrPayload(value));
+    await _handleQrPayload(progressQrPayload(value));
   }
 
   void _scanAgain() {
@@ -386,69 +320,5 @@ extension _ProgressScanActions
         _applyStateChange(() => _sharing = false);
       }
     }
-  }
-
-  bool _shouldTryRawMaterialLookup(Object error) {
-    if (error is! MobileApiException) {
-      return false;
-    }
-    return error.code == 'progress_batch_not_found' ||
-        error.code == 'progress_batch_not_accepted';
-  }
-
-  Object _preferFallbackLookupError(Object current, Object fallback) {
-    if (!_shouldTryOpeningWipLookup(current)) {
-      return current;
-    }
-    if (fallback is TimeoutException ||
-        fallback is http.ClientException ||
-        fallback is FormatException ||
-        fallback is TypeError) {
-      return fallback;
-    }
-    if (fallback is MobileApiException &&
-        (fallback.statusCode == 401 ||
-            fallback.statusCode == 403 ||
-            (fallback.statusCode ?? 0) >= 500 ||
-            fallback.code == 'unauthorized' ||
-            fallback.code == 'forbidden')) {
-      return fallback;
-    }
-    return current;
-  }
-
-  bool _shouldTryOpeningWipLookup(Object error) {
-    if (error is! MobileApiException) {
-      return false;
-    }
-    return error.code == 'progress_batch_not_found' ||
-        error.code == 'progress_batch_not_accepted';
-  }
-
-  bool _shouldTryPaddonLookup(String qrPayload) {
-    return RegExp(r'^\d{5}$').hasMatch(qrPayload.trim());
-  }
-
-  String _extractQrPayload(String rawValue) {
-    final trimmed = rawValue.trim();
-    if (trimmed.isEmpty) {
-      return '';
-    }
-    final uri = Uri.tryParse(trimmed);
-    if (uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.pathSegments.isNotEmpty) {
-      final queryPayload = (uri.queryParameters['qr_payload'] ??
-              uri.queryParameters['progress_qr'] ??
-              uri.queryParameters['epc'] ??
-              uri.queryParameters['barcode'] ??
-              '')
-          .trim();
-      if (queryPayload.isNotEmpty) {
-        return queryPayload;
-      }
-      return uri.pathSegments.last.trim();
-    }
-    return trimmed;
   }
 }

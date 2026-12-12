@@ -138,7 +138,7 @@ import '../../../../core/printing/progress_printer_option.dart';
 import '../../../shared/presentation/progress_printer_picker.dart';
 import '../../../admin/presentation/pending_order_widgets.dart';
 
-import '../progress_qr/progress_qr_scan_screen.dart';
+import '../../models/progress_qr_scan_args.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

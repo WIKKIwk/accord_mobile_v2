@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:http/http.dart' as http;
 
 import '../../../../core/api/mobile_api.dart';
 import '../../../../app/app_routes.dart';
@@ -19,7 +18,10 @@ import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/scanned_preparation_roll_notes.dart';
 import '../../../paddons/presentation/detail/paddon_detail_screen.dart';
+import '../../data/progress_qr_lookup.dart';
 import '../../logic/canonical_apparatus_display.dart';
+import '../../logic/progress_qr/lookup_error_message.dart';
+import '../../logic/progress_qr/lookup_policy.dart';
 import '../../models/production_map_models.dart';
 import 'progress_qr_history_view.dart';
 import '../../reports/progress_qr/progress_qr_pdf.dart';
