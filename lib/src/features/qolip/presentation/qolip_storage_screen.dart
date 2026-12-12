@@ -19,8 +19,8 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/raw_material_scan_dialog.dart';
 import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
-import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
 import '../../shared/models/app_models.dart';
 import '../state/qolip_data_revision.dart';
@@ -557,7 +557,7 @@ class _QolipStorageScreenState extends State<QolipStorageScreen>
       automaticallyImplyNativeLeading: false,
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         key: _searchFieldKey,
         controller: _search,
         focusNode: _searchFocusNode,
@@ -672,7 +672,7 @@ class _QolipStorageScreenState extends State<QolipStorageScreen>
                 ),
               ],
               if (widget.archive) ...[
-                AdminExpandableFilterChip<String>(
+                ExpandableFilterChip<String>(
                   chipKey: const ValueKey('qolip-archive-warehouse-filter'),
                   label: _s(context, 'warehouse'),
                   emptyLabel: _s(context, 'all'),
@@ -690,16 +690,16 @@ class _QolipStorageScreenState extends State<QolipStorageScreen>
                   },
                   optionKeyPrefix: 'qolip-archive-warehouse-option',
                   options: [
-                    AdminFilterChipOption(value: '', label: _s(context, 'all')),
+                    FilterChipOption(value: '', label: _s(context, 'all')),
                     for (final warehouse in {
                       ..._warehouses,
                       if (_warehouseFilter.isNotEmpty) _warehouseFilter,
                     })
-                      AdminFilterChipOption(value: warehouse, label: warehouse),
+                      FilterChipOption(value: warehouse, label: warehouse),
                   ],
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                 ),
-                AdminExpandableFilterChip<String>(
+                ExpandableFilterChip<String>(
                   chipKey: const ValueKey('qolip-archive-kind-filter'),
                   label: _s(context, 'kind'),
                   emptyLabel: _s(context, 'all'),
@@ -720,10 +720,10 @@ class _QolipStorageScreenState extends State<QolipStorageScreen>
                   },
                   optionKeyPrefix: 'qolip-archive-kind-option',
                   options: [
-                    AdminFilterChipOption(value: 'all', label: _s(context, 'all')),
-                    AdminFilterChipOption(
+                    FilterChipOption(value: 'all', label: _s(context, 'all')),
+                    FilterChipOption(
                         value: 'paddon', label: _s(context, 'paddons')),
-                    AdminFilterChipOption(
+                    FilterChipOption(
                         value: 'qolip', label: _s(context, 'molds')),
                   ],
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),

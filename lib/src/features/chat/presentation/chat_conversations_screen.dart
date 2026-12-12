@@ -10,7 +10,7 @@ import '../../../core/theme/theme_controller.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../models/chat_models.dart';
 import '../state/chat_store.dart';
@@ -54,7 +54,7 @@ class _ChatConversationsScreenState extends State<ChatConversationsScreen> {
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: searchFocusNode,
       showProfileActionResolver: () => !searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: searchController,
         focusNode: searchFocusNode,
         hintText: 'Chatlardan qidirish',

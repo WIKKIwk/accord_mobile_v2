@@ -9,8 +9,8 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/progressive_fade.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
-import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../shared/models/app_models.dart';
 import '../models/chat_models.dart';
@@ -127,7 +127,8 @@ class _ChatDirectoryScreenState extends State<ChatDirectoryScreen> {
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: searchFocusNode,
       showProfileActionResolver: () => !searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
+        fallbackRoute: AppRoutes.adminHome,
         controller: searchController,
         focusNode: searchFocusNode,
         hintText: 'Foydalanuvchi qidirish',
@@ -140,7 +141,7 @@ class _ChatDirectoryScreenState extends State<ChatDirectoryScreen> {
       contentPadding: EdgeInsets.zero,
       child: Column(
         children: [
-          AdminExpandableFilterChip<UserRole?>(
+          ExpandableFilterChip<UserRole?>(
             chipKey: const ValueKey('chat-directory-role-filter'),
             label: context.l10n.adminText('users.role'),
             emptyLabel: context.l10n.adminText('users.all_roles'),
@@ -151,13 +152,13 @@ class _ChatDirectoryScreenState extends State<ChatDirectoryScreen> {
                 setState(() => roleFilterExpanded = !roleFilterExpanded),
             onSelect: _selectRole,
             options: [
-              AdminFilterChipOption(
+              FilterChipOption(
                 value: null,
                 label: context.l10n.adminText('users.all_roles'),
                 key: const ValueKey('chat-directory-role-option-all'),
               ),
               for (final role in UserRole.values)
-                AdminFilterChipOption(
+                FilterChipOption(
                   value: role,
                   label: _roleLabel(role),
                   key: ValueKey(

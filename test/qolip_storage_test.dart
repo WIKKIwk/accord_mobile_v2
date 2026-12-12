@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/paddon_widgets.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_storage_screen.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_products_screen.dart'
@@ -756,7 +756,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Archive dates'), findsOneWidget);
       await tester.tap(find.descendant(
-          of: find.byType(AdminCatalogSearchField),
+          of: find.byType(AppSearchField),
           matching: find.byType(EditableText)));
       tester.view.viewInsets = const FakeViewPadding(bottom: 320);
       await tester.pumpAndSettle();
@@ -786,7 +786,7 @@ void main() {
     await http.runWithClient(() async {
       await tester.pumpWidget(app(const QolipStorageScreen(archive: true)));
       await tester.pumpAndSettle();
-      final search = find.byType(AdminCatalogSearchField);
+      final search = find.byType(AppSearchField);
       expect(find.descendant(of: find.byType(AppBar), matching: search),
           findsOneWidget);
       expect(find.byType(TextField), findsNothing);
@@ -1114,7 +1114,7 @@ void main() {
     await http.runWithClient(() async {
       await tester.pumpWidget(app(const QolipStorageScreen()));
       await tester.pumpAndSettle();
-      final search = find.byType(AdminCatalogSearchField);
+      final search = find.byType(AppSearchField);
       expect(find.descendant(of: find.byType(AppBar), matching: search),
           findsOneWidget);
       expect(find.byType(TextField), findsNothing);
@@ -1170,14 +1170,14 @@ void main() {
       final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
       expect(nav.canPop(), isFalse);
       await tester.tap(find.descendant(
-          of: find.byType(AdminCatalogSearchField),
+          of: find.byType(AppSearchField),
           matching: find.byIcon(Icons.menu_rounded)));
       await tester.pumpAndSettle();
       expect(nav.canPop(), isTrue);
       await nav.maybePop();
       await tester.pumpAndSettle();
       expect(nav.canPop(), isFalse);
-      expect(find.byType(AdminCatalogSearchField), findsOneWidget);
+      expect(find.byType(AppSearchField), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
         () =>
@@ -1198,11 +1198,11 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(
-          of: find.byType(AdminCatalogSearchField),
+          of: find.byType(AppSearchField),
           matching: find.byIcon(Icons.arrow_back_rounded)));
       await tester.pumpAndSettle();
       expect(find.text('Open'), findsOneWidget);
-      expect(find.byType(AdminCatalogSearchField), findsNothing);
+      expect(find.byType(AppSearchField), findsNothing);
       expect(tester.takeException(), isNull);
     },
         () =>

@@ -19,7 +19,7 @@ import '../../../core/widgets/feedback/app_dialog_action_row.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../gscale/gscale_mobile_app.dart'
     show DiscoveredServer, driverUrlForRs, showPrintDevicePicker;

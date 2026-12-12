@@ -17,9 +17,9 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/admin_production_map_orders_screen.dart'
     show showProductionMapEarlyCloseDialog;
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
-import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
+import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../admin/presentation/widgets/admin_top_notice.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
 import 'preparation_cutting_edit_screen.dart';
@@ -536,7 +536,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
         nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
         profileActionListenable: _searchFocus,
         showProfileActionResolver: () => !_searchFocus.hasFocus,
-        titleWidget: AdminCatalogSearchField(
+        titleWidget: AppSearchField(
           controller: _search,
           focusNode: _searchFocus,
           hintText: 'Rulonlarni qidirish',
@@ -561,7 +561,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
               ? const SizedBox.shrink()
               : Column(
                   children: [
-                    AdminSurfaceTabBar(
+                    SurfaceTabBar(
                       controller: _tabs,
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,

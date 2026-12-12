@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/widgets/paddon_widgets.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/raw_material_scan_dialog.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_storage_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/foundation.dart';
@@ -362,7 +362,7 @@ void main() {
       await tester.tap(a);
       await tester.pumpAndSettle();
       final input = find.descendant(
-          of: find.byType(AdminCatalogSearchField),
+          of: find.byType(AppSearchField),
           matching: find.byType(EditableText));
       final focus = tester.widget<EditableText>(input).focusNode;
       await tester.tap(input);
@@ -375,7 +375,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(toggle);
       await tester.pumpAndSettle();
-      expect(find.byType(AdminCatalogSearchField), findsOneWidget);
+      expect(find.byType(AppSearchField), findsOneWidget);
       expect(find.byKey(const ValueKey('qolip-picker-products')), findsOneWidget);
       expect(focus.hasFocus, isFalse);
       await _scanner(tester).onCodeDetected('M-A');
@@ -438,7 +438,7 @@ void main() {
     await http.runWithClient(() async {
       await _openPicker(tester, scan: false);
       final input = find.descendant(
-          of: find.byType(AdminCatalogSearchField),
+          of: find.byType(AppSearchField),
           matching: find.byType(EditableText));
       await tester.enterText(input, 'M-B');
       await tester.pump(const Duration(milliseconds: 350));

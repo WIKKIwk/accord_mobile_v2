@@ -12,7 +12,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../shared/models/app_models.dart';
 import '../state/qolip_data_revision.dart';
@@ -230,7 +230,7 @@ class _QolipSetsScreenState extends State<QolipSetsScreen> {
       automaticallyImplyNativeLeading: false,
       profileActionListenable: _focus,
       showProfileActionResolver: () => !_focus.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _search,
         focusNode: _focus,
         hintText: l10n.qolipManagementText('search'),

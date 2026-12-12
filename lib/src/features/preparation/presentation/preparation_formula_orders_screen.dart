@@ -139,16 +139,16 @@ class _PreparationFormulaOrdersScreenState
   Widget _buildMaterialFilter(Map<String, String> materials) {
     final options = materials.entries.toList()
       ..sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       chipKey: const ValueKey('preparation-formulas-material-filter'),
       label: 'Xomashyo',
       emptyLabel: 'Barchasi',
       icon: Icons.filter_alt_outlined,
       selectedValue: _materialId,
       options: [
-        const AdminFilterChipOption(value: '', label: 'Barchasi'),
+        const FilterChipOption(value: '', label: 'Barchasi'),
         for (final option in options)
-          AdminFilterChipOption(
+          FilterChipOption(
             key: ValueKey('preparation-formulas-material-${option.key}'),
             value: option.key,
             label: option.value,
@@ -347,7 +347,7 @@ class _PreparationFormulaOrdersScreenState
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _search,
         focusNode: _searchFocus,
         hintText: _saved
@@ -378,7 +378,7 @@ class _PreparationFormulaOrdersScreenState
       child: Column(children: [
         IgnorePointer(
           ignoring: _busy || !_sameScope,
-          child: AdminSurfaceTabBar(controller: _tabs, tabs: const [
+          child: SurfaceTabBar(controller: _tabs, tabs: const [
             Tab(child: UrduAwareText('Saqlangan formulalar')),
             Tab(child: UrduAwareText('Mahsulot bo‘yicha')),
           ]),

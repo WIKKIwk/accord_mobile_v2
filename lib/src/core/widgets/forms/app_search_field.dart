@@ -1,10 +1,9 @@
-import '../../../../app/app_router.dart';
-import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/theme/app_theme.dart';
+import '../../localization/app_localizations.dart';
+import '../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-class AdminCatalogSearchField extends StatelessWidget {
-  const AdminCatalogSearchField({
+class AppSearchField extends StatelessWidget {
+  const AppSearchField({
     super.key,
     required this.controller,
     required this.focusNode,
@@ -14,6 +13,7 @@ class AdminCatalogSearchField extends StatelessWidget {
     this.onActivate,
     this.onBack,
     this.onBackWithContext,
+    this.fallbackRoute,
     this.leadingIcon = Icons.arrow_back_rounded,
     this.leadingTooltip,
     this.showLeading = true,
@@ -29,6 +29,10 @@ class AdminCatalogSearchField extends StatelessWidget {
   final VoidCallback? onActivate;
   final VoidCallback? onBack;
   final void Function(BuildContext context)? onBackWithContext;
+
+  /// Optional destination when this field is on the first route.
+  final String? fallbackRoute;
+
   final IconData leadingIcon;
   final String? leadingTooltip;
   final bool showLeading;
@@ -49,7 +53,10 @@ class AdminCatalogSearchField extends StatelessWidget {
       nav.pop();
       return;
     }
-    nav.pushNamedAndRemoveUntil(AppRoutes.adminHome, (route) => false);
+    final fallback = fallbackRoute;
+    if (fallback != null) {
+      nav.pushNamedAndRemoveUntil(fallback, (route) => false);
+    }
   }
 
   @override

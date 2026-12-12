@@ -528,7 +528,7 @@ class _AdminProductionMapOrdersScreenState
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: isTayyorlovMasteri && widget.supplyViewerMode

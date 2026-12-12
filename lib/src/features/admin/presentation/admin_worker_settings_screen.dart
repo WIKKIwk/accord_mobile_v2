@@ -27,7 +27,7 @@ import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_surface_tab_bar.dart';
+import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import 'widgets/admin_top_notice.dart';
 
 part 'admin_worker_settings_screen__AdminWorkerSettingsScreenState_methods_01.dart';
@@ -186,7 +186,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
       contentPadding: EdgeInsets.zero,
       child: Column(
         children: [
-          AdminSurfaceTabBar(
+          SurfaceTabBar(
             controller: _tabController,
             tabs: [
               Tab(

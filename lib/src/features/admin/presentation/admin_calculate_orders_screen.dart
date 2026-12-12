@@ -12,7 +12,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../state/calculate_order_store.dart';
-import 'widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_order_image_thumb.dart';
 import 'widgets/admin_navigation_drawer.dart';
@@ -173,7 +173,8 @@ class _AdminCalculateOrdersScreenState
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
+        fallbackRoute: AppRoutes.adminHome,
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: context.l10n.adminText('calculate.order_search'),

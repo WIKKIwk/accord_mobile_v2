@@ -307,14 +307,14 @@ class _QolipTasksPageState extends State<_QolipTasksPage>
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AdminExpandableFilterChip<String>(
+          ExpandableFilterChip<String>(
             label: l10n.productionText('worker.queue.filter.apparatus'),
             emptyLabel: l10n.productionText('worker.queue.filter.unselected'),
             icon: Icons.precision_manufacturing_rounded,
             selectedValue: widget.selected?.id,
             options: [
               for (final item in widget.apparatus)
-                AdminFilterChipOption(value: item.id, label: item.name)
+                FilterChipOption(value: item.id, label: item.name)
             ],
             expanded: _apparatusExpanded,
             onToggle: () =>
@@ -327,7 +327,7 @@ class _QolipTasksPageState extends State<_QolipTasksPage>
             padding: EdgeInsets.zero,
           ),
           const SizedBox(height: 6),
-          AdminExpandableFilterChip<int>(
+          ExpandableFilterChip<int>(
             chipKey: ValueKey(
                 '${widget.materialMode ? 'material' : 'qolip'}-tasks-limit'),
             optionKeyPrefix:
@@ -338,7 +338,7 @@ class _QolipTasksPageState extends State<_QolipTasksPage>
             selectedValue: _limit,
             options: [
               for (final count in [5, 10, 20, 50])
-                AdminFilterChipOption(
+                FilterChipOption(
                     value: count,
                     label:
                         l10n.qolipText('tasks.count', values: {'count': count}))

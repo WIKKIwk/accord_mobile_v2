@@ -193,8 +193,8 @@ void _registerAdminItemSelectionTests() {
       expect(find.text('Tanlangan: 2 ta'), findsOneWidget);
       expect(
           tester
-              .widget<AdminExpandableFilterChip<String>>(
-                  find.byType(AdminExpandableFilterChip<String>))
+              .widget<ExpandableFilterChip<String>>(
+                  find.byType(ExpandableFilterChip<String>))
               .expanded,
           isFalse);
       response.complete(client.successResponse());

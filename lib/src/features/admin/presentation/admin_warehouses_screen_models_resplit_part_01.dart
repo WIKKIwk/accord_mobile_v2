@@ -88,7 +88,7 @@ class _AdminWarehousesScreenState extends State<AdminWarehousesScreen>
       automaticallyImplyNativeLeading: false,
       profileActionListenable: _materialItemsSearchFocusNode,
       showProfileActionResolver: () => !_materialItemsSearchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _materialItemsSearchController,
         focusNode: _materialItemsSearchFocusNode,
         hintText: materialScoped || _werkaScoped
@@ -157,7 +157,7 @@ class _AdminWarehousesScreenState extends State<AdminWarehousesScreen>
           if (materialScoped) {
             return Column(
               children: [
-                AdminSurfaceTabBar(
+                SurfaceTabBar(
                   controller: _pageTabController,
                   tabs: [
                     Tab(
@@ -195,7 +195,7 @@ class _AdminWarehousesScreenState extends State<AdminWarehousesScreen>
               _selectedWarehouseSummary(data.sections, _selectedWarehouse);
           return Column(
             children: [
-              AdminSurfaceTabBar(
+              SurfaceTabBar(
                 controller: _pageTabController,
                 tabs: [
                   Tab(

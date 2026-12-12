@@ -27,7 +27,7 @@ void _registerAdminItemGroupFilterTests() {
       await _pumpAdminItemCreateScreen(tester, waitForItems: true);
 
       final filter = find.byKey(const ValueKey('admin-items-group-filter'));
-      expect(find.byType(AdminExpandableFilterChip<String>), findsOneWidget);
+      expect(find.byType(ExpandableFilterChip<String>), findsOneWidget);
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
       await tester.tap(filter);
       await tester.pumpAndSettle();
@@ -168,8 +168,8 @@ void _registerAdminItemGroupFilterTests() {
     await tester.pumpAndSettle();
     expect(requests, hasLength(4));
     expect(find.text('Fresh group A item'), findsOneWidget);
-    final filter = tester.widget<AdminExpandableFilterChip<String>>(
-      find.byType(AdminExpandableFilterChip<String>),
+    final filter = tester.widget<ExpandableFilterChip<String>>(
+      find.byType(ExpandableFilterChip<String>),
     );
     expect(filter.selectedValue, 'Group A');
     expect(filter.expanded, isFalse);
@@ -209,7 +209,7 @@ void _registerAdminItemGroupFilterTests() {
     await tester.pumpAndSettle();
     expect(find.text('Item 001'), findsOneWidget);
     expect(find.text('Mahsulot guruhlari yuklanmadi'), findsOneWidget);
-    expect(find.byType(AdminExpandableFilterChip<String>), findsNothing);
+    expect(find.byType(ExpandableFilterChip<String>), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

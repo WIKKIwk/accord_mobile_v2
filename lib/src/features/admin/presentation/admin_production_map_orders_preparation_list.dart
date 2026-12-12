@@ -555,16 +555,16 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
 
   Widget _buildMicronFilter() {
     final microns = _micronCounts.keys.toList()..sort();
-    return AdminExpandableFilterChip<int>(
+    return ExpandableFilterChip<int>(
       chipKey: const ValueKey('preparation-micron-filter'),
       label: 'Mikron',
       emptyLabel: _micron == null ? 'Barchasi' : '$_micron µm',
       icon: Icons.filter_alt_outlined,
       selectedValue: _micron,
       options: [
-        const AdminFilterChipOption(value: 0, label: 'Barchasi'),
+        const FilterChipOption(value: 0, label: 'Barchasi'),
         for (final micron in microns)
-          AdminFilterChipOption(
+          FilterChipOption(
             key: ValueKey('preparation-micron-$micron'),
             value: micron,
             label: '$micron µm (${_micronCounts[micron]})',
@@ -706,7 +706,7 @@ class _PreparationOrdersListState extends State<AdminProductionMapOrdersScreen>
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _searchController,
         focusNode: _searchFocus,
         hintText: 'Buyurtmalar navbatidan qidirish',

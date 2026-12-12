@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/localization/urdu_aware_text.dart';
+import '../../localization/urdu_aware_text.dart';
 
-class AdminFilterChipOption<T> {
-  const AdminFilterChipOption({
+class FilterChipOption<T> {
+  const FilterChipOption({
     required this.value,
     required this.label,
     this.key,
@@ -15,8 +15,8 @@ class AdminFilterChipOption<T> {
   final VoidCallback? onLongPress;
 }
 
-class AdminExpandableFilterChip<T> extends StatelessWidget {
-  const AdminExpandableFilterChip({
+class ExpandableFilterChip<T> extends StatelessWidget {
+  const ExpandableFilterChip({
     super.key,
     required this.label,
     required this.emptyLabel,
@@ -35,7 +35,7 @@ class AdminExpandableFilterChip<T> extends StatelessWidget {
   final String emptyLabel;
   final IconData icon;
   final T? selectedValue;
-  final List<AdminFilterChipOption<T>> options;
+  final List<FilterChipOption<T>> options;
   final bool expanded;
   final VoidCallback onToggle;
   final ValueChanged<T> onSelect;
@@ -133,7 +133,7 @@ class AdminExpandableFilterChip<T> extends StatelessWidget {
     );
   }
 
-  AdminFilterChipOption<T>? _selectedOption() {
+  FilterChipOption<T>? _selectedOption() {
     for (final option in options) {
       if (option.value == selectedValue) {
         return option;

@@ -15,11 +15,11 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../state/admin_users_role_store.dart';
-import 'widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_expandable_filter_chip.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'widgets/admin_supplier_list_module.dart';
 
 part 'admin_suppliers_screen__AdminSuppliersScreenState_methods_01.dart';
@@ -122,7 +122,8 @@ class _AdminSuppliersScreenState extends State<AdminSuppliersScreen> {
       automaticallyImplyNativeLeading: false,
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
+        fallbackRoute: AppRoutes.adminHome,
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: l10n.adminText('users.search'),

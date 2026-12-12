@@ -9,7 +9,7 @@ import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../state/qolip_data_revision.dart';
 import 'qolip_mileage_sheet.dart';
 import 'widgets/qolip_dock.dart';
@@ -157,7 +157,7 @@ class _QolipReworksScreenState extends State<QolipReworksScreen> {
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
           controller: _search,
           focusNode: _focus,
           hintText: l10n.qolipReworkText('search'),

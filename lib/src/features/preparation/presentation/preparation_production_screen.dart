@@ -22,11 +22,11 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/progress_printer_picker.dart';
 import '../../admin/presentation/raw_material_scan_dialog.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
-import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
-import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
+import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../admin/presentation/widgets/admin_top_notice.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_models.dart';
@@ -759,7 +759,7 @@ class PreparationProductionScreenState
 
   Widget _buildJournalSearch() => IgnorePointer(
       ignoring: !currentAccount,
-      child: AdminCatalogSearchField(
+      child: AppSearchField(
         key: const ValueKey('production-search'),
         controller: _search,
         focusNode: _searchFocus,
@@ -787,7 +787,7 @@ class PreparationProductionScreenState
       if (!widget.materialPaddonsOnly)
         IgnorePointer(
           ignoring: !currentAccount,
-          child: AdminSurfaceTabBar(
+          child: SurfaceTabBar(
             key: const ValueKey('production-view-tabs'),
             controller: _tabs,
             labelPadding: const EdgeInsets.symmetric(horizontal: 2),
@@ -813,7 +813,7 @@ class PreparationProductionScreenState
         ),
       IgnorePointer(
         ignoring: !currentAccount,
-        child: AdminExpandableFilterChip<String>(
+        child: ExpandableFilterChip<String>(
           chipKey: ValueKey(_showPaddons
               ? 'paddon-balance-filter'
               : 'production-status-filter'),
@@ -823,29 +823,29 @@ class PreparationProductionScreenState
           selectedValue: _showPaddons ? _paddonStatus : _status,
           options: _showPaddons
               ? const [
-                  AdminFilterChipOption(
+                  FilterChipOption(
                       key: ValueKey('paddon-balance-all'),
                       value: 'all',
                       label: 'Barchasi'),
-                  AdminFilterChipOption(
+                  FilterChipOption(
                       key: ValueKey('paddon-balance-available'),
                       value: 'available',
                       label: 'Qoldig‘i bor'),
-                  AdminFilterChipOption(
+                  FilterChipOption(
                       key: ValueKey('paddon-balance-empty'),
                       value: 'empty',
                       label: 'Bo‘sh'),
                 ]
               : const [
-                  AdminFilterChipOption(
+                  FilterChipOption(
                       key: ValueKey('production-status-all'),
                       value: 'all',
                       label: 'Barchasi'),
-                  AdminFilterChipOption(
+                  FilterChipOption(
                       key: ValueKey('production-status-active'),
                       value: 'active',
                       label: 'Davom etmoqda'),
-                  AdminFilterChipOption(
+                  FilterChipOption(
                       key: ValueKey('production-status-completed'),
                       value: 'completed',
                       label: 'Yakunlangan'),

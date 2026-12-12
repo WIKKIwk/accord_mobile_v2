@@ -19,7 +19,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../admin/presentation/widgets/production_orders_tab_bar.dart';
 import '../../admin/presentation/widgets/production_sequence_row.dart';
 import '../../admin/presentation/widgets/worker_queue_limit_filter.dart';
@@ -441,7 +441,7 @@ class _PreparationCuttingWorkScreenState
             widget.daily ? null : () => !_searchFocus.hasFocus,
         titleWidget: widget.daily
             ? null
-            : AdminCatalogSearchField(
+            : AppSearchField(
                 controller: _search,
                 focusNode: _searchFocus,
                 hintText:

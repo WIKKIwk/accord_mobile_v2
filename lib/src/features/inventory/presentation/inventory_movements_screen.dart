@@ -24,8 +24,8 @@ import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import '../../admin/presentation/raw_material_scan_dialog.dart';
 import '../../shared/presentation/scanned_preparation_roll_notes.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
-import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../gscale/gscale_mobile_app.dart'
     show PrintDeviceSelection, showPrintDevicePicker;
@@ -504,7 +504,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
   Widget _buildInventorySearch(bool showPaddons) {
     final controller =
         showPaddons ? _paddonsSearchController : _searchController;
-    return AdminCatalogSearchField(
+    return AppSearchField(
       controller: controller,
       focusNode: _searchFocusNode,
       hintText: showPaddons

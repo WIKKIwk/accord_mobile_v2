@@ -1,6 +1,6 @@
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/shared_header_title.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -144,6 +144,49 @@ void main() {
     expect(find.text('Drawer content'), findsOneWidget);
   });
 
+  testWidgets('search goes back before using the workspace fallback', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    final focusNode = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focusNode.dispose);
+
+    Widget searchPage() => Scaffold(
+          body: AppSearchField(
+            controller: controller,
+            focusNode: focusNode,
+            hintText: 'Search',
+            onChanged: (_) {},
+            onClear: controller.clear,
+            fallbackRoute: '/workspace',
+          ),
+        );
+
+    await tester.pumpWidget(MaterialApp(
+      home: searchPage(),
+      routes: {
+        '/workspace': (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.pushNamed(context, '/search'),
+                child: const Text('Open search'),
+              ),
+            ),
+        '/search': (_) => searchPage(),
+      },
+    ));
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    final workspace = find.text('Open search');
+    expect(workspace, findsOneWidget);
+    final previous = tester.element(workspace);
+    await tester.tap(workspace);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(tester.element(workspace), same(previous));
+  });
+
   testWidgets('search field menu leading opens the worker drawer', (
     tester,
   ) async {
@@ -160,7 +203,7 @@ void main() {
           subtitle: '',
           nativeTopBar: true,
           automaticallyImplyNativeLeading: false,
-          titleWidget: AdminCatalogSearchField(
+          titleWidget: AppSearchField(
             controller: controller,
             focusNode: focusNode,
             hintText: 'Buyurtmani izlash',

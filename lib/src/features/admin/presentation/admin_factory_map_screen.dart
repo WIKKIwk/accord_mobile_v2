@@ -20,7 +20,7 @@ import 'admin_factory_map_viewer.dart';
 import 'admin_production_map_orders_screen.dart'
     show showAdminProductionMapOrderReadOnlyDetail;
 import 'widgets/admin_dock.dart';
-import 'widgets/admin_expandable_filter_chip.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'widgets/admin_shell.dart';
 import 'widgets/admin_top_notice.dart';
 import 'widgets/factory_map_unlink_dialog.dart';

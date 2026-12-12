@@ -167,7 +167,7 @@ class _WipLocationFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = selectedLocation.trim();
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       chipKey: const ValueKey('admin-wip-location-filter-chip'),
       label: context.l10n.adminText('wip.location'),
       emptyLabel: context.l10n.adminText('wip.all_locations'),
@@ -178,13 +178,13 @@ class _WipLocationFilterBar extends StatelessWidget {
       onSelect: onChanged,
       optionKeyPrefix: 'admin-wip-location-option-chip',
       options: [
-        AdminFilterChipOption(
+        FilterChipOption(
           value: '',
           label: context.l10n.adminText('wip.all_locations'),
           key: ValueKey('admin-wip-location-option-chip-all'),
         ),
         for (final location in locations)
-          AdminFilterChipOption(
+          FilterChipOption(
             value: location,
             label: canonicalApparatusDisplayLabel(
               location,

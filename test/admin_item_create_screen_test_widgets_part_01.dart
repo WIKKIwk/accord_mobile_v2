@@ -42,7 +42,7 @@ Future<void> _openItemsTab(WidgetTester tester) async {
 
 Finder _appBarSearchEditable() {
   return find.descendant(
-    of: find.byType(AdminCatalogSearchField),
+    of: find.byType(AppSearchField),
     matching: find.byType(EditableText),
   );
 }

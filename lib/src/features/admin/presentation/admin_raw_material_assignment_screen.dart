@@ -27,7 +27,7 @@ import 'widgets/admin_picker_field.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_expandable_filter_chip.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'widgets/admin_top_notice.dart';
 import 'package:flutter/material.dart';
 

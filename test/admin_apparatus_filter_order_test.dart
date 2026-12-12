@@ -1,6 +1,6 @@
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_sequence_apparatus_filter.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_apparatus_filter_order_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -42,8 +42,8 @@ Widget _host({
     );
 
 List<String> _displayedIds(WidgetTester tester) => tester
-    .widget<AdminExpandableFilterChip<String>>(
-      find.byType(AdminExpandableFilterChip<String>),
+    .widget<ExpandableFilterChip<String>>(
+      find.byType(ExpandableFilterChip<String>),
     )
     .options
     .map((option) => option.value)
@@ -331,8 +331,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('apparatus-filter-order-edit')),
         findsNothing);
-    final filter = tester.widget<AdminExpandableFilterChip<String>>(
-      find.byType(AdminExpandableFilterChip<String>),
+    final filter = tester.widget<ExpandableFilterChip<String>>(
+      find.byType(ExpandableFilterChip<String>),
     );
     expect(
         filter.options.every((option) => option.onLongPress == null), isTrue);

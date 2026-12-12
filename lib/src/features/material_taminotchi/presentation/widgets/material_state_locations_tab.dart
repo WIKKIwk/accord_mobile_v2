@@ -12,7 +12,7 @@ import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../../core/widgets/shell/app_retry_state.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
-import '../../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../../core/widgets/cards/summary_card.dart';
 import '../../../shared/models/inventory_movement_models.dart';
 import 'raw_material_list_assignment.dart';
@@ -133,7 +133,7 @@ class MaterialStateLocationsTabState extends State<MaterialStateLocationsTab> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(4, 4, 4, widget.bottomPadding),
               children: [
-                AdminExpandableFilterChip<String>(
+                ExpandableFilterChip<String>(
                   key: const ValueKey('material-state-filter'),
                   chipKey: const ValueKey('material-state-filter-chip'),
                   label: 'State',
@@ -143,7 +143,7 @@ class MaterialStateLocationsTabState extends State<MaterialStateLocationsTab> {
                       selectedStateId.isEmpty ? null : selectedStateId,
                   options: [
                     for (final stateId in stateIds)
-                      AdminFilterChipOption<String>(
+                      FilterChipOption<String>(
                         value: stateId,
                         label: stateNames[stateId]!,
                         key: ValueKey('material-state-option-$stateId'),

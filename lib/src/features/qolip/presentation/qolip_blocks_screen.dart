@@ -8,7 +8,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../shared/models/app_models.dart';
 import '../qolip_search_matcher.dart';
 import 'widgets/qolip_dock.dart';
@@ -224,7 +224,7 @@ class _QolipBlocksScreenState extends State<QolipBlocksScreen> {
       automaticallyImplyNativeLeading: false,
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: l10n.qolipText('blocks.search'),

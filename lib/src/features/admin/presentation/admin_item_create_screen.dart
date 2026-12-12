@@ -11,8 +11,8 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../models/admin_item_group_tree_entry.dart';
 import '../../shared/models/app_models.dart';
 import '../../werka/presentation/widgets/m3_picker_sheet.dart';
-import 'widgets/admin_catalog_search_field.dart';
-import 'widgets/admin_expandable_filter_chip.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_order_image_thumb.dart';
@@ -90,7 +90,8 @@ class _AdminItemCreateScreenState extends State<AdminItemCreateScreen> {
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: _itemsSearchFocusNode,
       showProfileActionResolver: () => !_itemsSearchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
+        fallbackRoute: AppRoutes.adminHome,
         controller: _itemsSearchController,
         focusNode: _itemsSearchFocusNode,
         hintText: context.l10n.adminText('item.search'),

@@ -420,7 +420,7 @@ class _AdminItemsListTabState extends State<AdminItemsListTab>
                     if (group.trim().isNotEmpty) group.trim(),
                   if (_group.isNotEmpty) _group,
                 };
-                return AdminExpandableFilterChip<String>(
+                return ExpandableFilterChip<String>(
                   chipKey: const ValueKey('admin-items-group-filter'),
                   label: context.l10n.adminText('item.group_label'),
                   emptyLabel: context.l10n.adminText('item.all_groups'),
@@ -435,13 +435,13 @@ class _AdminItemsListTabState extends State<AdminItemsListTab>
                   onSelect: _handleGroupChanged,
                   optionKeyPrefix: 'admin-items-group-option',
                   options: [
-                    AdminFilterChipOption(
+                    FilterChipOption(
                       value: '',
                       label: context.l10n.adminText('item.all_groups'),
                       key: const ValueKey('admin-items-group-filter-all'),
                     ),
                     for (final group in groups)
-                      AdminFilterChipOption(value: group, label: group),
+                      FilterChipOption(value: group, label: group),
                   ],
                 );
               },

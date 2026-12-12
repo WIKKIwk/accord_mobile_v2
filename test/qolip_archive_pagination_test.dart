@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -152,7 +152,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       final search = find.descendant(
-          of: find.byType(AdminCatalogSearchField),
+          of: find.byType(AppSearchField),
           matching: find.byType(EditableText));
       await tester.enterText(search, 'new');
       await tester.pump(const Duration(milliseconds: 350));

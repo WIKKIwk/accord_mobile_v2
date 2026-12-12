@@ -15,7 +15,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../admin/presentation/widgets/admin_order_image_thumb.dart';
 import '../../shared/models/app_models.dart';
@@ -132,7 +132,7 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
       titleWidget: _selectionMode == null
-          ? AdminCatalogSearchField(
+          ? AppSearchField(
               controller: _search,
               focusNode: _searchFocusNode,
               hintText: l10n.qolipText('products.search'),

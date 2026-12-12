@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_home_screen.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_storage_screen.dart';
 import 'package:accord_mobile_v2/src/features/qolip/state/qolip_data_revision.dart';
@@ -142,7 +142,7 @@ void _session(String ref) {
 
 Future<void> _openPaddons(WidgetTester tester) async {
   await tester.tap(find.descendant(
-      of: find.byType(AdminCatalogSearchField),
+      of: find.byType(AppSearchField),
       matching: find.byIcon(Icons.menu_rounded)));
   await tester.pumpAndSettle();
   await tester.drag(find.byType(NavigationDrawer), const Offset(0, -600));
@@ -252,7 +252,7 @@ void main() {
       await tester.pumpAndSettle();
       final homeState = tester.state(find.byType(QolipHomeScreen));
       await _openPaddons(tester);
-      final fieldContext = tester.element(find.byType(AdminCatalogSearchField));
+      final fieldContext = tester.element(find.byType(AppSearchField));
       AppShellDrawerScope.maybeOf(fieldContext)!.openDrawer();
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(

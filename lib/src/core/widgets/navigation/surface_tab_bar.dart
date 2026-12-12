@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class AdminSurfaceTabBar extends StatelessWidget {
-  const AdminSurfaceTabBar({
+class SurfaceTabBar extends StatelessWidget {
+  const SurfaceTabBar({
     super.key,
     required this.controller,
     required this.tabs,

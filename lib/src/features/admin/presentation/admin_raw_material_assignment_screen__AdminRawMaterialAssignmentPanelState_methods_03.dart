@@ -36,7 +36,7 @@ extension __AdminRawMaterialAssignmentPanelStateAstPart03
                   ignoring: _saving ||
                       _manualAssigningBarcode.isNotEmpty ||
                       _manualCandidatesLoading,
-                  child: AdminExpandableFilterChip<String>(
+                  child: ExpandableFilterChip<String>(
                     label: context.l10n.adminText('raw_material.apparatus'),
                     emptyLabel: context.l10n.adminText('raw_material.select'),
                     icon: Icons.precision_manufacturing_outlined,
@@ -45,7 +45,7 @@ extension __AdminRawMaterialAssignmentPanelStateAstPart03
                         : _selectedApparatus,
                     options: [
                       for (final apparatus in _apparatusOptions)
-                        AdminFilterChipOption<String>(
+                        FilterChipOption<String>(
                           value: apparatus,
                           label: _apparatusLabel(apparatus),
                           key: ValueKey(

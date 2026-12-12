@@ -841,7 +841,7 @@ class _SequenceAssignmentApparatusFilter extends StatelessWidget {
           const SizedBox(height: 4),
           IgnorePointer(
             ignoring: busy,
-            child: AdminExpandableFilterChip<String>(
+            child: ExpandableFilterChip<String>(
               label: context.l10n.adminText('label.apparatus'),
               emptyLabel: options.isEmpty
                   ? context.l10n.adminText(
@@ -853,7 +853,7 @@ class _SequenceAssignmentApparatusFilter extends StatelessWidget {
                   selectedApparatus.trim().isEmpty ? null : selectedApparatus,
               options: [
                 for (final apparatus in options)
-                  AdminFilterChipOption<String>(
+                  FilterChipOption<String>(
                     value: apparatus,
                     label: productionMapStageDisplayTitle(
                       map: map,

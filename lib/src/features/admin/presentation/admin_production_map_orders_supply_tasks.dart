@@ -371,7 +371,7 @@ class _SupplyTasksScreenState extends State<AdminProductionMapOrdersScreen>
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _searchController,
         focusNode: _searchFocus,
         hintText: material

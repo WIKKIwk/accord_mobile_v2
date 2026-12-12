@@ -244,7 +244,7 @@ class _AdminRoleTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdminSurfaceTabBar(
+    return SurfaceTabBar(
       controller: controller,
       tabs: [
         Tab(height: 38, text: context.l10n.adminRolesTitle),

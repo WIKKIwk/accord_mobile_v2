@@ -10,7 +10,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_storage_screen.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_products_screen.dart'
@@ -112,7 +112,7 @@ Finder selectProduct(String code) => find.byKey(
     ValueKey('qolip-picker-product-select-product:${code.toLowerCase()}'));
 Finder moldRow(String code) => find.byKey(ValueKey('qolip-picker-mold-$code'));
 Finder pickerSearch() => find.descendant(
-    of: find.byType(AdminCatalogSearchField),
+    of: find.byType(AppSearchField),
     matching: find.byType(EditableText));
 
 Future<void> visibleTap(WidgetTester tester, Finder target) async {
@@ -490,7 +490,7 @@ void main() {
       await openPicker(tester);
       await tester.binding.setSurfaceSize(const Size(320, 640));
       await tester.pumpAndSettle();
-      final search = find.byType(AdminCatalogSearchField);
+      final search = find.byType(AppSearchField);
       expect(find.descendant(of: find.byType(AppBar), matching: search),
           findsOneWidget);
       expect(find.byType(TextField), findsNothing);

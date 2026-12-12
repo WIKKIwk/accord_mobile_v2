@@ -3,7 +3,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
 import '../../../shared/models/app_models.dart';
-import 'admin_expandable_filter_chip.dart';
+import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'admin_item_group_selected_items.dart';
 import 'package:flutter/material.dart';
 
@@ -273,7 +273,7 @@ class _GroupSelector extends StatelessWidget {
       return _NoticeCard(text: l10n.adminText('item_group.not_found'));
     }
     final selected = selectedGroup?.trim();
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       chipKey: const ValueKey('admin-item-group-items-filter-chip'),
       label: l10n.adminText('item_group.group'),
       emptyLabel: l10n.adminText('item_group.not_selected'),
@@ -285,7 +285,7 @@ class _GroupSelector extends StatelessWidget {
       optionKeyPrefix: 'admin-item-group-items-option-chip',
       options: [
         for (final group in groups)
-          AdminFilterChipOption(
+          FilterChipOption(
             value: group,
             label: group,
             key: ValueKey(

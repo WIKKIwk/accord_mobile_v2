@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/chat/presentation/chat_directory_screen.dart';
 import 'package:accord_mobile_v2/src/features/chat/state/chat_store.dart';
@@ -136,7 +136,7 @@ void main() {
       requests.add(request.url);
       return _directoryResponse(request);
     }, () async {
-      expect(find.byType(AdminExpandableFilterChip<UserRole?>), findsOneWidget);
+      expect(find.byType(ExpandableFilterChip<UserRole?>), findsOneWidget);
       expect(requests.last.queryParameters, isNot(contains('role')));
 
       for (final role in UserRole.values) {

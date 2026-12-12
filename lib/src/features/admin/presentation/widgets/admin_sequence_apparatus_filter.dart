@@ -6,7 +6,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/lists/m3_sequence_list.dart';
 import '../../../shared/models/app_models.dart';
 import '../../state/admin_apparatus_filter_order_store.dart';
-import 'admin_expandable_filter_chip.dart';
+import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'admin_top_notice.dart';
 
 enum _ApparatusFilterAction { edit, reset }
@@ -270,14 +270,14 @@ class _AdminSequenceApparatusFilterState
   Widget build(BuildContext context) {
     final ordered = _orderedApparatus;
     final selectedId = widget.selectedId?.trim();
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       label: context.l10n.productionText('worker.queue.filter.apparatus'),
       emptyLabel: context.l10n.productionText('worker.queue.filter.unselected'),
       icon: Icons.precision_manufacturing_rounded,
       selectedValue: selectedId?.isEmpty == true ? null : selectedId,
       options: [
         for (final apparatus in ordered)
-          AdminFilterChipOption(
+          FilterChipOption(
             value: apparatus.id.trim(),
             label: apparatus.name.trim(),
             onLongPress: _loaded && !_editing && _profileRef.isNotEmpty

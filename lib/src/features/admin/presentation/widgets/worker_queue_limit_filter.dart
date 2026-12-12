@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/production/worker_queue_limit_store.dart';
-import 'admin_expandable_filter_chip.dart';
+import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 
 class WorkerQueueLimitFilter extends StatefulWidget {
   const WorkerQueueLimitFilter({
@@ -31,7 +31,7 @@ class _WorkerQueueLimitFilterState extends State<WorkerQueueLimitFilter> {
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-      child: AdminExpandableFilterChip<int>(
+      child: ExpandableFilterChip<int>(
         chipKey: const ValueKey('worker-queue-limit'),
         optionKeyPrefix: 'worker-queue-limit',
         label: label,
@@ -40,7 +40,7 @@ class _WorkerQueueLimitFilterState extends State<WorkerQueueLimitFilter> {
         selectedValue: widget.limit,
         options: [
           for (final count in WorkerQueueLimitStore.choices)
-            AdminFilterChipOption(
+            FilterChipOption(
               value: count,
               label: count == WorkerQueueLimitStore.allLimit
                   ? switch (language) {

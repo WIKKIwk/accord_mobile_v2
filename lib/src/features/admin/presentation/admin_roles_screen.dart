@@ -13,7 +13,7 @@ import '../../shared/models/app_models.dart';
 import 'widgets/admin_apparatus_scope_picker.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_shell.dart';
-import 'widgets/admin_surface_tab_bar.dart';
+import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import 'widgets/admin_top_notice.dart';
 import 'package:flutter/material.dart';
 import '../../../core/localization/urdu_aware_text.dart';

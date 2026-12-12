@@ -15,12 +15,12 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
-import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/cards/summary_card.dart';
-import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
+import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../inventory/presentation/inventory_movements_screen.dart'
     show showInventoryAssetPreview;
 import '../../inventory/presentation/inventory_transfer.dart';

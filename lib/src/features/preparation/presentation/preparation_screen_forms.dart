@@ -351,7 +351,7 @@ class _PreparationWarehouseScreenState
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: showPreparedRolls ? 'Ombordan rulon qidirish' : 'Ombordan seriyo qidirish',
@@ -432,7 +432,7 @@ class _PreparationWarehouseScreenState
       child: Column(
         children: [
           if (_hasStockViews)
-            AdminSurfaceTabBar(
+            SurfaceTabBar(
               controller: _stockTabs,
               onTap: (index) => setState(() { if (index == 0) _clearRollSelection(); }),
               tabs: const [
@@ -446,7 +446,7 @@ class _PreparationWarehouseScreenState
               ],
             ),
           if (_warehouses.isNotEmpty)
-            AdminExpandableFilterChip<String>(
+            ExpandableFilterChip<String>(
               key: const ValueKey('preparation-warehouse-filter'),
               label: 'Ombor',
               emptyLabel: 'Tanlanmagan',
@@ -454,7 +454,7 @@ class _PreparationWarehouseScreenState
               selectedValue: _warehouse,
               options: [
                 for (final w in _warehouses)
-                  AdminFilterChipOption(
+                  FilterChipOption(
                     value: w,
                     label: w,
                     onLongPress: !widget.locked &&

@@ -329,7 +329,8 @@ class _PreparationMaterialsScreenState
       nativeTitleTextStyle: AppTheme.werkaNativeAppBarTitleStyle(context),
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
+        fallbackRoute: AppRoutes.adminHome,
         controller: _search,
         focusNode: _searchFocus,
         hintText: 'Seriyo qidirish',

@@ -18,7 +18,7 @@ import '../models/admin_item_group_tree_entry.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
-import 'widgets/admin_surface_tab_bar.dart';
+import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import 'widgets/admin_top_notice.dart';
 import 'package:flutter/material.dart';
 
@@ -128,7 +128,7 @@ class _AdminRawMaterialSettingsScreenState
           final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 128;
           return Column(
             children: [
-              AdminSurfaceTabBar(
+              SurfaceTabBar(
                 controller: _tabController,
                 tabs: [
                   Tab(

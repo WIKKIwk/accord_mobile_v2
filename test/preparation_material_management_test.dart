@@ -9,7 +9,7 @@ import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/spring_bottom_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -322,7 +322,7 @@ void main() {
       expect(find.byIcon(Icons.refresh), findsNothing);
       expect(
           find.descendant(
-              of: find.byType(AdminCatalogSearchField),
+              of: find.byType(AppSearchField),
               matching: find.byIcon(Icons.arrow_back_rounded)),
           findsOneWidget);
       final refresh = tester.element(find.byType(AppRefreshIndicator));

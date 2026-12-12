@@ -7,7 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/widgets/forms/forms.dart';
-import '../../../admin/presentation/widgets/admin_surface_tab_bar.dart';
+import '../../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../models/returned_paint_models.dart';
 import '../../state/returned_paint_draft_store.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
@@ -346,7 +346,7 @@ class _ReturnedPaintSheetState extends State<ReturnedPaintSheet>
                 ],
                 const SizedBox(height: 14),
                 if (_selectedPaint == null) ...[
-                  AdminSurfaceTabBar(
+                  SurfaceTabBar(
                     controller: _usageController,
                     tabs: const [
                       Tab(height: 38, text: 'Rasxot'),

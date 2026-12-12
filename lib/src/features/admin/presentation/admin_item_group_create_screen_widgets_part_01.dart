@@ -167,7 +167,7 @@ class _AdminItemGroupCreateScreenState extends State<AdminItemGroupCreateScreen>
       contentPadding: EdgeInsets.zero,
       child: Column(
         children: [
-          AdminSurfaceTabBar(
+          SurfaceTabBar(
             controller: _tabController,
             tabs: [
               Tab(height: 38, text: l10n.adminText('item_group.tree_tab')),

@@ -101,7 +101,7 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
       automaticallyImplyNativeLeading: false,
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
-      titleWidget: AdminCatalogSearchField(
+      titleWidget: AppSearchField(
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: l10n.qolipText('home.search'),

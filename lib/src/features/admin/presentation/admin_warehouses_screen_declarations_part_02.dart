@@ -141,7 +141,7 @@ class _WarehouseFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = selectedWarehouse.trim();
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       chipKey: const ValueKey('admin-warehouse-filter-chip'),
       label: context.l10n.adminText('label.warehouse'),
       emptyLabel: context.l10n.adminText('warehouse.unselected'),
@@ -153,7 +153,7 @@ class _WarehouseFilterBar extends StatelessWidget {
       optionKeyPrefix: 'admin-warehouse-option-chip',
       options: [
         for (final warehouse in warehouses)
-          AdminFilterChipOption(
+          FilterChipOption(
             value: warehouse.warehouse,
             label: warehouse.warehouse,
             key: ValueKey(

@@ -411,7 +411,7 @@ class _MoldPickerState extends State<_MoldPicker>
             ? null
             : ListenableBuilder(
                 listenable: _activityChanges,
-                builder: (context, _) => AdminCatalogSearchField(
+                builder: (context, _) => AppSearchField(
                   controller: _search,
                   focusNode: _searchFocusNode,
                   hintText: _s(context, 'search'),

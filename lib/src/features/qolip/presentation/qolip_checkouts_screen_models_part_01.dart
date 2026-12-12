@@ -277,7 +277,7 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
           _selectedDebtIds.isEmpty && !_searchFocusNode.hasFocus,
       titleWidget: _selectedDebtIds.isNotEmpty
           ? _selectionTitle(context)
-          : AdminCatalogSearchField(
+          : AppSearchField(
               controller: _searchController,
               focusNode: _searchFocusNode,
               hintText: l10n.qolipText('checkouts.search'),

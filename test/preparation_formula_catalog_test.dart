@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_order_formula_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -71,7 +71,7 @@ void main() {
       await tester.pumpWidget(
           fixtures.app(home: const PreparationFormulaOrdersScreen()));
       await tester.pumpAndSettle();
-      expect(find.byType(AdminExpandableFilterChip<String>), findsOneWidget);
+      expect(find.byType(ExpandableFilterChip<String>), findsOneWidget);
       expect(find.text('Xomashyo: Barchasi'), findsOneWidget);
       expect(find.text('PET formula'), findsOneWidget);
       await tester.tap(filter);

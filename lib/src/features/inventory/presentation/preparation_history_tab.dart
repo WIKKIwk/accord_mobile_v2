@@ -180,7 +180,7 @@ class _PreparationHistoryTabState extends State<_PreparationHistoryTab>
     final warehouseId = widget.visibleWarehouseId;
     final warehouses = widget.warehouses.toList(growable: false);
     if (warehouses.isEmpty) return const SizedBox.shrink();
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       chipKey: const ValueKey('preparation-transfer-history-warehouse'),
       label: 'Ombor',
       emptyLabel: 'Barcha omborlar',
@@ -195,9 +195,9 @@ class _PreparationHistoryTabState extends State<_PreparationHistoryTab>
         widget.onWarehouseSelected(value);
       },
       options: [
-        const AdminFilterChipOption(value: '', label: 'Barcha omborlar'),
+        const FilterChipOption(value: '', label: 'Barcha omborlar'),
         for (final warehouse in warehouses)
-          AdminFilterChipOption(
+          FilterChipOption(
             value: warehouse.warehouseId,
             label: warehouse.name,
           ),

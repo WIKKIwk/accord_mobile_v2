@@ -16,8 +16,8 @@ import 'package:accord_mobile_v2/src/core/widgets/navigation/role_navigation_dra
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/raw_material_scan_dialog.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
+import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/inventory/presentation/inventory_movements_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/models/preparation_production_models.dart';
@@ -3442,11 +3442,11 @@ void main() {
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
       await _openOrders(tester);
-      final search = find.byType(AdminCatalogSearchField);
+      final search = find.byType(AppSearchField);
       expect(search, findsOneWidget);
       expect(find.ancestor(of: search, matching: find.byType(AppBar)),
           findsOneWidget);
-      expect(find.byType(AdminExpandableFilterChip<String>), findsOneWidget);
+      expect(find.byType(ExpandableFilterChip<String>), findsOneWidget);
       expect(
           find.byKey(const ValueKey('production-status-active')), findsNothing);
       final more = find.byKey(const ValueKey('production-load-more'));
@@ -3479,14 +3479,14 @@ void main() {
       expect(
           find.byKey(const ValueKey('production-status-active')), findsNothing);
       expect(find.text('Holat: Davom etmoqda'), findsOneWidget);
-      tester.widget<AdminCatalogSearchField>(search).focusNode.unfocus();
+      tester.widget<AppSearchField>(search).focusNode.unfocus();
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(
           of: search, matching: find.byIcon(Icons.close_rounded)));
       await tester.pumpAndSettle();
       expect(queries.last['q'], isEmpty);
       expect(queries.last['status'], 'active');
-      expect(tester.widget<AdminCatalogSearchField>(search).controller.text,
+      expect(tester.widget<AppSearchField>(search).controller.text,
           isEmpty);
       expect(tester.takeException(), isNull);
     }, (request) {

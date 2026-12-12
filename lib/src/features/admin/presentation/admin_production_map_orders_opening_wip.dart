@@ -1223,7 +1223,7 @@ class _OpeningWipApparatusFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       chipKey: const ValueKey('opening-wip-apparatus-filter-chip'),
       label: context.l10n.adminText('wip.apparatus'),
       emptyLabel: context.l10n.adminText('wip.all_apparatus'),
@@ -1234,13 +1234,13 @@ class _OpeningWipApparatusFilterBar extends StatelessWidget {
       onSelect: onChanged,
       optionKeyPrefix: 'opening-wip-apparatus-option-chip',
       options: [
-        AdminFilterChipOption(
+        FilterChipOption(
           value: '',
           label: context.l10n.adminText('wip.all_apparatus'),
           key: const ValueKey('opening-wip-apparatus-option-chip-all'),
         ),
         for (final id in apparatusIds)
-          AdminFilterChipOption(
+          FilterChipOption(
             value: id,
             label: canonicalApparatusDisplayLabel(id, apparatusCatalog),
             key: ValueKey('opening-wip-apparatus-option-chip-$id'),

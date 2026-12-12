@@ -309,7 +309,7 @@ class _FactoryApparatusLiveSheetState
             ),
           ),
           const Divider(height: 1),
-          AdminExpandableFilterChip<FactoryMapOrderFilter>(
+          ExpandableFilterChip<FactoryMapOrderFilter>(
             chipKey: const ValueKey('factory-map-order-filter-chip'),
             label: l10n.adminText('factory_map.filter'),
             emptyLabel: _factoryMapFilterLabel(l10n, _orderFilter),
@@ -323,7 +323,7 @@ class _FactoryApparatusLiveSheetState
             optionKeyPrefix: 'factory-map-order-filter-option',
             options: [
               for (final filter in FactoryMapOrderFilter.values)
-                AdminFilterChipOption<FactoryMapOrderFilter>(
+                FilterChipOption<FactoryMapOrderFilter>(
                   value: filter,
                   label: _factoryMapFilterLabel(l10n, filter),
                   key: ValueKey(

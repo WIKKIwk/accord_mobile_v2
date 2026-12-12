@@ -325,7 +325,7 @@ extension __InventoryMovementsScreenStateAstPart03
   }
 
   Widget _stockUseFilter() {
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       chipKey: const ValueKey('inventory-stock-use-filter-chip'),
       label: 'Turi',
       emptyLabel: 'Barchasi',
@@ -352,12 +352,12 @@ extension __InventoryMovementsScreenStateAstPart03
         if (changed) unawaited(_loadAssets());
       },
       options: [
-        const AdminFilterChipOption(value: '', label: 'Barchasi'),
-        AdminFilterChipOption(
+        const FilterChipOption(value: '', label: 'Barchasi'),
+        FilterChipOption(
           value: InventoryStockUse.preparationInput.apiValue,
           label: 'Tayyorlov uchun',
         ),
-        AdminFilterChipOption(
+        FilterChipOption(
           value: InventoryStockUse.preparedRoll.apiValue,
           label: 'Tayyor rulonlar',
         ),
@@ -367,7 +367,7 @@ extension __InventoryMovementsScreenStateAstPart03
 
   Widget _warehouseFilter() {
     final selected = _selectedWarehouseId.trim();
-    return AdminExpandableFilterChip<String>(
+    return ExpandableFilterChip<String>(
       key: const ValueKey('inventory-warehouse-filter'),
       chipKey: const ValueKey('inventory-warehouse-filter-chip'),
       label: 'Ombor',
@@ -384,12 +384,12 @@ extension __InventoryMovementsScreenStateAstPart03
       optionKeyPrefix: 'inventory-warehouse-option-chip',
       options: [
         if (_preparationScoped)
-          const AdminFilterChipOption<String>(
+          const FilterChipOption<String>(
             value: '',
             label: 'Barcha omborlar',
           ),
         for (final location in _visibleWarehouseLocations())
-          AdminFilterChipOption<String>(
+          FilterChipOption<String>(
             value: location.warehouseId,
             label: location.name,
             key: ValueKey('inventory-warehouse-option-${location.warehouseId}'),

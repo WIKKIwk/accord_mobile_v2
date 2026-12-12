@@ -78,7 +78,7 @@ class _AdminUserRolePicker extends StatelessWidget {
     final l10n = context.l10n;
     final selectedLabel =
         selectedKind == null ? null : _adminUserKindLabel(l10n, selectedKind!);
-    return AdminExpandableFilterChip<AdminUserKind>(
+    return ExpandableFilterChip<AdminUserKind>(
       chipKey: const ValueKey('admin-users-role-filter-chip'),
       label: l10n.adminText('users.role'),
       emptyLabel: selectedLabel ?? l10n.adminText('users.none_selected'),
@@ -90,7 +90,7 @@ class _AdminUserRolePicker extends StatelessWidget {
       optionKeyPrefix: 'admin-users-role-option-chip',
       options: [
         for (final kind in _adminUserTabKinds)
-          AdminFilterChipOption(
+          FilterChipOption(
             value: kind,
             label: _adminUserKindLabel(l10n, kind),
             key: ValueKey('admin-users-role-option-chip-${kind.name}'),

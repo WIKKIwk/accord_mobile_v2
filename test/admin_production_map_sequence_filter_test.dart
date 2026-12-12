@@ -4,7 +4,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_sequence_list.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
+import 'package:accord_mobile_v2/src/core/widgets/filters/expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_apparatus_filter_order_store.dart';
 import 'package:accord_mobile_v2/src/features/admin/state/admin_sequence_apparatus_store.dart';
 import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
@@ -140,8 +140,8 @@ void main() {
 
       // It should IMMEDIATELY have '9 ta rangli bosma aparat' selected!
       expect(find.text('Aparat: 9 ta rangli bosma aparat'), findsOneWidget);
-      final filter = tester.widget<AdminExpandableFilterChip<String>>(
-        find.byType(AdminExpandableFilterChip<String>),
+      final filter = tester.widget<ExpandableFilterChip<String>>(
+        find.byType(ExpandableFilterChip<String>),
       );
       expect(filter.options.first.value, _print9Id);
     },

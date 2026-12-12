@@ -328,7 +328,7 @@ class _WarehouseDetailsTabState extends State<_WarehouseDetailsTab> {
                     ],
                   ],
                       leading: [
-                        AdminSurfaceTabBar(
+                        SurfaceTabBar(
                           controller: stockController,
                           tabs: stockTabs,
                         ),
