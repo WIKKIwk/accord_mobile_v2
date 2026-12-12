@@ -370,13 +370,18 @@ class _MaterialHistoryPanel extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 children: [
                   for (var i = 0; i < visible.length; i++)
-                    _MaterialHistoryCard(
+                    HistoryEventRow(
                       slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                         i,
                         visible.length,
                       ),
-                      event: visible[i],
-                      apparatusCatalog: apparatusCatalog,
+                      icon: _materialHistoryIcon(visible[i].eventType),
+                      title: _materialHistoryTitle(visible[i]),
+                      subtitle: _materialHistorySubtitle(
+                        visible[i],
+                        apparatusCatalog,
+                      ),
+                      timeLabel: _materialHistoryTime(visible[i].occurredAtUnix),
                       onTap: () => onEventTap(visible[i]),
                     ),
                 ],

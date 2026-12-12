@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../logic/history_labels.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/print_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/lists/history_event_row.dart';
 import '../../../core/widgets/lists/history_states.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
@@ -12,6 +14,7 @@ import '../models/raw_material_split_models.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_print.dart';
 import 'raw_material_split_result_view.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class RawMaterialSplitHistoryScreen extends StatefulWidget {
@@ -227,10 +230,13 @@ class _RawMaterialSplitHistoryScreenState
                     padding: EdgeInsets.zero,
                     children: [
                       for (var i = 0; i < history.length; i++)
-                        RawSplitHistoryCard(
+                        HistoryEventRow(
                           slot: M3SegmentedListGeometry
                               .standaloneListSlotForIndex(i, history.length),
-                          result: history[i],
+                          icon: Icons.content_cut,
+                          title: rawSplitTitle(history[i]),
+                          subtitle: rawSplitSubtitle(history[i]),
+                          timeLabel: rawSplitTime(history[i].createdAt),
                           onTap: () => _showResultDetails(history[i]),
                         ),
                     ],
@@ -251,13 +257,15 @@ class _RawMaterialSplitHistoryScreenState
                   padding: EdgeInsets.zero,
                   children: [
                     for (var i = 0; i < issues.length; i++)
-                      RawSplitIssueCard(
+                      HistoryEventRow(
                         slot:
                             M3SegmentedListGeometry.standaloneListSlotForIndex(
                                 i, issues.length),
-                        issue: issues[i],
-                        hasResult: history.any(
-                          (result) => result.issueId == issues[i].id,
+                        icon: Icons.warning_amber_rounded,
+                        title: issues[i].source.itemName,
+                        subtitle: issues[i].check.message,
+                        timeLabel: context.l10n.uiText(
+                          rawSplitIssueTime(issues[i].createdAt),
                         ),
                         onTap: () => _showIssueDetails(
                           issues[i],
