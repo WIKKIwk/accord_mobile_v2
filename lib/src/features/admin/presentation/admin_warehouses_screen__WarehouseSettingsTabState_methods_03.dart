@@ -295,36 +295,12 @@ extension __WarehouseSettingsTabStateAstPart03 on _WarehouseSettingsTabState {
             ],
           ),
           actions: [
-            SizedBox(
-              width: double.infinity,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(false),
-                      child: Text(
-                        dialogContext.l10n.adminText('action.cancel'),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      key: const ValueKey('warehouse-delete-confirm'),
-                      onPressed: () => Navigator.of(dialogContext).pop(true),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: scheme.error,
-                      ),
-                      child: Text(
-                        dialogContext.l10n.adminText('action.delete'),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            AppDialogActionRow.destructive(
+              cancelLabel: dialogContext.l10n.adminText('action.cancel'),
+              confirmLabel: dialogContext.l10n.adminText('action.delete'),
+              confirmKey: const ValueKey('warehouse-delete-confirm'),
+              onCancel: () => Navigator.of(dialogContext).pop(false),
+              onConfirm: () => Navigator.of(dialogContext).pop(true),
             ),
           ],
         );

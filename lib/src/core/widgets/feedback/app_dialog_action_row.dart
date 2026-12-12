@@ -12,7 +12,21 @@ class AppDialogActionRow extends StatelessWidget {
     this.buttonRadius = 14,
     this.gap = 12,
     this.vertical = false,
-  });
+  })  : _destructive = false,
+        confirmKey = null;
+
+  /// Stack the cancel action first and apply the theme's error color to confirm.
+  const AppDialogActionRow.destructive({
+    super.key,
+    required this.cancelLabel,
+    required this.confirmLabel,
+    required this.onCancel,
+    required this.onConfirm,
+    this.confirmKey,
+  })  : _destructive = true,
+        buttonRadius = 14,
+        gap = 8,
+        vertical = true;
 
   final String cancelLabel;
   final String confirmLabel;
@@ -21,26 +35,35 @@ class AppDialogActionRow extends StatelessWidget {
   final double buttonRadius;
   final double gap;
   final bool vertical;
+  final bool _destructive;
+  final Key? confirmKey;
 
   @override
   Widget build(BuildContext context) {
     final cancelButton = OutlinedButton(
-      style: appOutlinedActionButtonStyle(borderRadius: buttonRadius),
+      style: _destructive
+          ? null
+          : appOutlinedActionButtonStyle(borderRadius: buttonRadius),
       onPressed: onCancel,
       child: Text(cancelLabel),
     );
     final confirmButton = FilledButton(
-      style: appFilledActionButtonStyle(borderRadius: buttonRadius),
+      key: confirmKey,
+      style: _destructive
+          ? FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error)
+          : appFilledActionButtonStyle(borderRadius: buttonRadius),
       onPressed: onConfirm,
       child: Text(confirmLabel),
     );
     if (vertical) {
       return Column(
+        mainAxisSize: _destructive ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          confirmButton,
+          _destructive ? cancelButton : confirmButton,
           SizedBox(height: gap),
-          cancelButton,
+          _destructive ? confirmButton : cancelButton,
         ],
       );
     }

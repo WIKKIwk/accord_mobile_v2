@@ -90,35 +90,11 @@ extension __AdminWorkerSettingsScreenStateAstPart02
           ),
           actions: [
             if (!blocked)
-              SizedBox(
-                width: double.infinity,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(false),
-                        child: Text(
-                          dialogContext.l10n.adminText('action.cancel'),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(true),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: scheme.error,
-                        ),
-                        child: Text(
-                          dialogContext.l10n.adminText('action.deactivate'),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              AppDialogActionRow.destructive(
+                cancelLabel: dialogContext.l10n.adminText('action.cancel'),
+                confirmLabel: dialogContext.l10n.adminText('action.deactivate'),
+                onCancel: () => Navigator.of(dialogContext).pop(false),
+                onConfirm: () => Navigator.of(dialogContext).pop(true),
               )
             else
               FilledButton(
