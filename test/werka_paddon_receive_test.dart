@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/werka_paddon_receive_screen.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/core/formatters/date_time_formatters.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/scanner/production_quick_scanner_panel.dart';
@@ -87,7 +87,7 @@ Future<void> showScreen(
 Finder get accept => find.byKey(const ValueKey('werka-paddon-receive'));
 Future<void> reveal(WidgetTester tester, Finder target, {double delta = 300}) async {
   await tester.scrollUntilVisible(target, delta, scrollable: find.descendant(
-      of: find.byType(AparatchiPaddonDetailScreen),
+      of: find.byType(PaddonDetailScreen),
       matching: find.byType(Scrollable)).first);
   await tester.pumpAndSettle();
 }
@@ -133,7 +133,7 @@ void main() {
           expect(p.snapshotToken, 'token');
           return receipt;
         });
-    expect(find.byType(AparatchiPaddonDetailScreen), findsOneWidget);
+    expect(find.byType(PaddonDetailScreen), findsOneWidget);
     final creator = find.byKey(const ValueKey('paddon-created-by'));
     expect(find.descendant(of: creator, matching: find.text('Paddonni ochgan')),
         findsOneWidget);
@@ -169,7 +169,7 @@ void main() {
             return {apparatusId: language == 'en' ? '  ' : apparatusId};
           });
       final unspecified = tester
-          .element(find.byType(AparatchiPaddonDetailScreen))
+          .element(find.byType(PaddonDetailScreen))
           .l10n.adminText('wip.unspecified');
       final locationRow = find.byWidgetPredicate((widget) =>
           widget is Row && widget.children.any((child) =>
@@ -192,7 +192,7 @@ void main() {
         receive: (_, warehouse) async => receipt);
     expect(find.textContaining('apparatus:'), findsNothing);
     final unspecified = tester
-        .element(find.byType(AparatchiPaddonDetailScreen))
+        .element(find.byType(PaddonDetailScreen))
         .l10n.adminText('wip.unspecified');
     expect(find.text(unspecified), findsOneWidget);
     await confirm(tester);
@@ -232,7 +232,7 @@ void main() {
         return receipt;
       },
     );
-    expect(find.byType(AparatchiPaddonDetailScreen), findsOneWidget);
+    expect(find.byType(PaddonDetailScreen), findsOneWidget);
     expect(find.byKey(const ValueKey('app-primary-navigation-button')),
         findsNothing);
     final group = find.byKey(const ValueKey('paddon-bobina-group-2000000'));

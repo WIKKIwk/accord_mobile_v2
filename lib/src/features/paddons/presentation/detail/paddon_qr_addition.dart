@@ -1,6 +1,6 @@
-part of 'aparatchi_paddon_detail_screen.dart';
+part of 'paddon_detail_screen.dart';
 
-extension _PaddonQrAddition on _AparatchiPaddonDetailScreenState {
+extension _PaddonQrAddition on _PaddonDetailScreenState {
   void _startQrScanning(AdminPaddonSnapshot snapshot) {
     if (_busy ||
         widget.busy ||

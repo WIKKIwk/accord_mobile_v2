@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'aparatchi_paddon_transfer_screen.dart';
+import 'transfer/paddon_transfer_screen.dart';
 
 import 'package:flutter/material.dart';
 
@@ -18,27 +18,27 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
 import '../../shared/models/app_models.dart';
-import 'aparatchi_paddon_detail_screen.dart';
-import 'aparatchi_paddon_scope.dart';
-import 'widgets/aparatchi_dock.dart';
-import 'widgets/aparatchi_navigation_drawer.dart';
+import 'detail/paddon_detail_screen.dart';
+import '../logic/paddon_scope.dart';
+import '../../aparatchi/presentation/widgets/aparatchi_dock.dart';
+import '../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
 import '../../../core/widgets/paddon_widgets.dart';
 
-typedef AparatchiPaddonsLoader = Future<List<AdminPaddon>> Function();
+typedef PaddonListLoader = Future<List<AdminPaddon>> Function();
 
-class AparatchiPaddonsScreen extends StatefulWidget {
-  const AparatchiPaddonsScreen(
+class PaddonListScreen extends StatefulWidget {
+  const PaddonListScreen(
       {super.key, this.loader, this.apparatusId = '', this.apparatusName = ''});
 
-  final AparatchiPaddonsLoader? loader;
+  final PaddonListLoader? loader;
   final String apparatusId;
   final String apparatusName;
 
   @override
-  State<AparatchiPaddonsScreen> createState() => _AparatchiPaddonsScreenState();
+  State<PaddonListScreen> createState() => _PaddonListScreenState();
 }
 
-class _AparatchiPaddonsScreenState extends State<AparatchiPaddonsScreen> {
+class _PaddonListScreenState extends State<PaddonListScreen> {
   late Future<List<AdminPaddon>> _future;
   bool _creatingPaddon = false;
   bool _deletingPaddon = false;
@@ -81,7 +81,7 @@ class _AparatchiPaddonsScreenState extends State<AparatchiPaddonsScreen> {
   }
 
   @override
-  void didUpdateWidget(covariant AparatchiPaddonsScreen oldWidget) {
+  void didUpdateWidget(covariant PaddonListScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.apparatusId != widget.apparatusId ||
         oldWidget.loader != widget.loader) {
@@ -145,7 +145,7 @@ class _AparatchiPaddonsScreenState extends State<AparatchiPaddonsScreen> {
 
   Future<void> _openTransfer() async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => AparatchiPaddonTransferScreen(apparatusId: _apparatusId),
+      builder: (_) => PaddonTransferScreen(apparatusId: _apparatusId),
     ));
     if (mounted) await _retry();
   }
@@ -165,7 +165,7 @@ class _AparatchiPaddonsScreenState extends State<AparatchiPaddonsScreen> {
   Future<void> _openPaddon(AdminPaddon paddon) async {
     await Navigator.of(context).pushNamed(
       AppRoutes.apparatusPaddonDetail,
-      arguments: AparatchiPaddonDetailArgs(
+      arguments: PaddonDetailArgs(
         code: paddon.code,
         apparatusId: _apparatusId,
         apparatusName: _apparatusName,

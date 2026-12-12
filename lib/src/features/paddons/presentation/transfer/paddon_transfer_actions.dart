@@ -1,6 +1,6 @@
-part of 'aparatchi_paddon_transfer_screen.dart';
+part of 'paddon_transfer_screen.dart';
 
-extension _PaddonTransferActions on _AparatchiPaddonTransferScreenState {
+extension _PaddonTransferActions on _PaddonTransferScreenState {
   Future<void> _reload() async {
     final generation = ++_generation;
     final scope = currentSessionReadScope();

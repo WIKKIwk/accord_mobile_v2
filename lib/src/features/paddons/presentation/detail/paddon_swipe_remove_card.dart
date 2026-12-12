@@ -1,4 +1,4 @@
-part of 'aparatchi_paddon_detail_screen.dart';
+part of 'paddon_detail_screen.dart';
 
 class _PaddonSwipeRemoveCard extends StatefulWidget {
   const _PaddonSwipeRemoveCard({

@@ -10,7 +10,7 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_dock.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/worker_wip_details.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/foundation.dart';
@@ -198,8 +198,8 @@ void main() {
               );
               await tester.pumpAndSettle();
 
-              final detail = tester.widget<AparatchiPaddonDetailScreen>(
-                find.byType(AparatchiPaddonDetailScreen),
+              final detail = tester.widget<PaddonDetailScreen>(
+                find.byType(PaddonDetailScreen),
               );
               expect(detail.manageItems, isFalse);
               expect(detail.snapshot!.items, hasLength(6));
@@ -329,7 +329,7 @@ void main() {
               ));
               await tester.pumpAndSettle();
               expect(
-                find.byType(AparatchiPaddonDetailScreen),
+                find.byType(PaddonDetailScreen),
                 findsNothing,
               );
               expect(find.byIcon(Icons.keyboard_alt_outlined), findsOneWidget);

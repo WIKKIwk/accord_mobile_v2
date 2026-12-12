@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -78,7 +78,7 @@ Widget _app(_UnlockServer server) => MaterialApp(
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
-      home: AparatchiPaddonDetailScreen(
+      home: PaddonDetailScreen(
         code: '00001',
         snapshot: AdminPaddonSnapshot.fromJson(server.payload()),
         loader: server.load,

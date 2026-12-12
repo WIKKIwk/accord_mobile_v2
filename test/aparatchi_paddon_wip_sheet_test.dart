@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/worker_wip_details.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/worker_wip_details_sheet.dart';
@@ -145,7 +145,7 @@ void main() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: AparatchiPaddonDetailScreen(
+            home: PaddonDetailScreen(
               code: '00007',
               apparatus: const [
                 AdminApparatus(

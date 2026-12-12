@@ -5,7 +5,7 @@ import '../../shared/models/app_models.dart';
 typedef PaddonApparatusLoader = Future<List<AdminApparatus>> Function();
 
 /// Display formatting only: batch identities and quantities remain unchanged.
-class AparatchiPaddonDisplay {
+class PaddonDisplay {
   static String orderSummary(AdminProgressBatch batch) {
     final payloadNumber =
         batch.payloadJson['order_number']?.toString().trim() ?? '';

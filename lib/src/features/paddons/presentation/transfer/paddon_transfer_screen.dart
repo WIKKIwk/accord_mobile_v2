@@ -1,33 +1,33 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-import '../../../core/api/mobile_api.dart';
-import '../../../core/formatters/quantity_formatters.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/session/session_read_scope.dart';
-import '../../../core/session/state/app_session.dart';
-import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
-import '../../../core/widgets/lists/m3_segmented_list.dart';
-import '../../../core/widgets/navigation/native_back_button.dart';
-import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../../core/widgets/transfer/two_pane_transfer.dart';
-import '../../../core/widgets/transfer/transfer_list.dart';
-import '../../shared/models/app_models.dart';
-import 'aparatchi_paddon_display.dart';
-import 'aparatchi_paddon_scope.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/formatters/quantity_formatters.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/session/session_read_scope.dart';
+import '../../../../core/session/state/app_session.dart';
+import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../../../core/widgets/lists/m3_segmented_list.dart';
+import '../../../../core/widgets/navigation/native_back_button.dart';
+import '../../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../../../core/widgets/shell/app_retry_state.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../../core/widgets/transfer/two_pane_transfer.dart';
+import '../../../../core/widgets/transfer/transfer_list.dart';
+import '../../../shared/models/app_models.dart';
+import '../paddon_display.dart';
+import '../../logic/paddon_scope.dart';
 
-part 'aparatchi_paddon_transfer_actions.dart';
+part 'paddon_transfer_actions.dart';
 
-class AparatchiPaddonTransferScreen extends StatefulWidget {
-  const AparatchiPaddonTransferScreen({super.key, this.apparatusId = ''});
+class PaddonTransferScreen extends StatefulWidget {
+  const PaddonTransferScreen({super.key, this.apparatusId = ''});
 
   final String apparatusId;
 
   @override
-  State<AparatchiPaddonTransferScreen> createState() =>
-      _AparatchiPaddonTransferScreenState();
+  State<PaddonTransferScreen> createState() =>
+      _PaddonTransferScreenState();
 }
 
 class _PaddonTransferDrag
@@ -35,8 +35,8 @@ class _PaddonTransferDrag
   const _PaddonTransferDrag({required super.items, required super.source});
 }
 
-class _AparatchiPaddonTransferScreenState
-    extends State<AparatchiPaddonTransferScreen> {
+class _PaddonTransferScreenState
+    extends State<PaddonTransferScreen> {
   List<AdminPaddon> _paddons = [];
   List<AdminApparatus> _apparatus = [];
   AdminPaddonSnapshot? _source;
@@ -172,7 +172,7 @@ class _AparatchiPaddonTransferScreenState
       );
 
   String _paddonLocation(AdminPaddon paddon) {
-    String label(String value) => AparatchiPaddonDisplay.apparatusOrLocation(
+    String label(String value) => PaddonDisplay.apparatusOrLocation(
           value,
           _apparatus,
           context.l10n,
@@ -248,7 +248,7 @@ class _AparatchiPaddonTransferScreenState
       identity: item.batchId,
       title: TransferItemTitle(
           code: '',
-          title: AparatchiPaddonDisplay.orderSummary(item),
+          title: PaddonDisplay.orderSummary(item),
           identity: item.batchId,
           theme: theme,
           scheme: theme.colorScheme),

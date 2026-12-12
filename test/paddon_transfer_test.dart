@@ -5,8 +5,8 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/widgets/transfer/two_pane_transfer.dart';
 import 'package:accord_mobile_v2/src/core/widgets/transfer/transfer_list.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_transfer_screen.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddons_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/transfer/paddon_transfer_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/paddon_list_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -125,7 +125,7 @@ class _Server {
   });
 }
 
-Widget _app({Widget home = const AparatchiPaddonTransferScreen()}) =>
+Widget _app({Widget home = const PaddonTransferScreen()}) =>
     MaterialApp(
       locale: const Locale('uz'),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -157,7 +157,7 @@ void main() {
         (tester) async {
       server.operation = operation;
       await http.runWithClient(() async {
-        await tester.pumpWidget(_app(home: const AparatchiPaddonsScreen()));
+        await tester.pumpWidget(_app(home: const PaddonListScreen()));
         await tester.pumpAndSettle();
         await tester
             .tap(find.byKey(const ValueKey('app-primary-navigation-button')));
@@ -168,7 +168,7 @@ void main() {
         if (operation == 'cut') {
           await tester.tap(action);
           await tester.pumpAndSettle();
-          expect(find.byType(AparatchiPaddonTransferScreen), findsOneWidget);
+          expect(find.byType(PaddonTransferScreen), findsOneWidget);
         }
         await tester.pumpWidget(const SizedBox.shrink());
       }, () => server.client);

@@ -1,6 +1,6 @@
-part of 'aparatchi_paddon_detail_screen.dart';
+part of 'paddon_detail_screen.dart';
 
-extension _PaddonPrintWorkflow on _AparatchiPaddonDetailScreenState {
+extension _PaddonPrintWorkflow on _PaddonDetailScreenState {
   Future<void> _unlockPaddon() async {
     if (_busy || _printingQr || widget.busy || _qrScanMode) return;
     final scope = currentSessionReadScope();

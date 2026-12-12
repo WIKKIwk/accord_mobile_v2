@@ -7,10 +7,10 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_production_map_orders_screen.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_scope.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_transfer_screen.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddons_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/logic/paddon_scope.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/transfer/paddon_transfer_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/paddon_list_screen.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -271,7 +271,7 @@ void main() {
       (tester) async {
     final listScopes = <String?>[];
     Map<String, dynamic>? createBody;
-    AparatchiPaddonDetailArgs? opened;
+    PaddonDetailArgs? opened;
     final client = MockClient((request) async {
       final path = request.url.path;
       if (path.endsWith('/admin/apparatus')) {
@@ -311,7 +311,7 @@ void main() {
         home: const Scaffold(),
         onGenerateRoute: (settings) {
           if (settings.name == AppRoutes.apparatusPaddonDetail) {
-            opened = settings.arguments as AparatchiPaddonDetailArgs;
+            opened = settings.arguments as PaddonDetailArgs;
             return MaterialPageRoute<void>(
                 settings: settings,
                 builder: (_) => const Scaffold(body: Text('Created detail')));
@@ -349,7 +349,7 @@ void main() {
       throw StateError('Unscoped list must not load');
     });
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(const AparatchiPaddonsScreen()));
+      await tester.pumpWidget(_app(const PaddonListScreen()));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('paddon-apparatus-$rezka')),
           findsOneWidget);
@@ -434,7 +434,7 @@ void main() {
     });
     await http.runWithClient(() async {
       await tester.pumpWidget(
-          _app(const AparatchiPaddonTransferScreen(apparatusId: rezka)));
+          _app(const PaddonTransferScreen(apparatusId: rezka)));
       await tester.pumpAndSettle();
       expect(listScopes, unorderedEquals([rezka, rezka2]));
       expect(find.text('0011 • Rezka'), findsOneWidget);

@@ -10,7 +10,7 @@ import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/werka_archive_batch_qr_lookup_screen.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/werka_paddon_receive_screen.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/werka_stock_entry_lookup_screen.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/werka_stock_entry_qr_scan_screen.dart';
 import 'package:flutter/material.dart';
@@ -373,8 +373,8 @@ void main() {
       _detect(tester, 'PALLET-A-2026');
       await tester.pumpAndSettle();
       expectSync(routes.single.name, AppRoutes.werkaQrPreview);
-      expectSync(tester.widget<AparatchiPaddonDetailScreen>(
-        find.byType(AparatchiPaddonDetailScreen),
+      expectSync(tester.widget<PaddonDetailScreen>(
+        find.byType(PaddonDetailScreen),
       ).code, 'PALLET-A-2026');
       final refresh = find.text('Qayta tekshirish');
       await tester.scrollUntilVisible(refresh, 180,

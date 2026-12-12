@@ -18,7 +18,7 @@ import '../../../core/scanner/scanner_support.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../../shared/presentation/scanned_preparation_roll_notes.dart';
-import '../../aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
+import '../../paddons/presentation/detail/paddon_detail_screen.dart';
 import '../logic/canonical_apparatus_display.dart';
 import '../models/production_map_models.dart';
 import 'admin_progress_qr_history_view.dart';
@@ -87,7 +87,7 @@ class _AdminProgressQrScanScreenState extends State<AdminProgressQrScanScreen> {
     final report = _report;
     final paddonReport = _paddonReport;
     if (paddonReport != null) {
-      return AparatchiPaddonDetailScreen(
+      return PaddonDetailScreen(
         code: paddonReport.paddon.code,
         snapshot: paddonReport,
         loader: () => MobileApi.instance.adminPaddonQrReport(

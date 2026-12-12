@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/native_bluetooth_printer.dart';
 import 'package:accord_mobile_v2/src/core/printing/session_bluetooth_printer.dart';
 import 'package:accord_mobile_v2/src/core/production/active_rezka_paddon_store.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/widgets/active_rezka_paddon_action.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -161,7 +161,7 @@ void main() {
   });
 
   Future<void> openAndPrint(WidgetTester tester) async {
-    await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+    await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: server.snapshot,
         apparatusLoader: () async => const [])));

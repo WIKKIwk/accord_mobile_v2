@@ -2,7 +2,7 @@ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -70,7 +70,7 @@ Widget _app(Future<AdminPaddonSnapshot> Function() loader,
           .copyWith(textScaler: TextScaler.linear(textScale)),
       child: child!,
     ),
-    home: AparatchiPaddonDetailScreen(
+    home: PaddonDetailScreen(
       code: '00004',
       loader: loader,
       apparatusLoader: () async => const [],

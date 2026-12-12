@@ -432,28 +432,28 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.apparatusPaddons:
       return AppRouter._buildRoute(
         settings,
-        AparatchiPaddonsScreen(
+        PaddonListScreen(
           apparatusId: routeUri?.queryParameters['apparatus'] ?? '',
           apparatusName: routeUri?.queryParameters['name'] ?? '',
         ),
       );
     case AppRoutes.apparatusPaddonDetail:
       final args = settings.arguments;
-      final code = args is AparatchiPaddonDetailArgs
+      final code = args is PaddonDetailArgs
           ? args.code
           : args is String
               ? args
               : '';
       if (code.trim().isEmpty) {
-        return AppRouter._buildRoute(settings, const AparatchiPaddonsScreen());
+        return AppRouter._buildRoute(settings, const PaddonListScreen());
       }
       return AppRouter._buildRoute(
           settings,
-          AparatchiPaddonDetailScreen(
+          PaddonDetailScreen(
             code: code,
-            apparatusId: args is AparatchiPaddonDetailArgs ? args.apparatusId : '',
-            apparatusName: args is AparatchiPaddonDetailArgs ? args.apparatusName : '',
-            initialSnapshot: args is AparatchiPaddonDetailArgs
+            apparatusId: args is PaddonDetailArgs ? args.apparatusId : '',
+            apparatusName: args is PaddonDetailArgs ? args.apparatusName : '',
+            initialSnapshot: args is PaddonDetailArgs
                 ? args.initialSnapshot
                 : null,
           ));

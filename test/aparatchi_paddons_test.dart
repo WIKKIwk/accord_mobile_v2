@@ -8,9 +8,9 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/formatters/date_time_formatters.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_detail_screen.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddon_display.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_paddons_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/paddon_display.dart';
+import 'package:accord_mobile_v2/src/features/paddons/presentation/paddon_list_screen.dart';
 import 'package:accord_mobile_v2/src/core/widgets/scanner/production_quick_scanner_panel.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/foundation.dart';
@@ -168,7 +168,7 @@ void main() {
       };
       final initial = AdminPaddonSnapshot.fromJson(payload());
       await http.runWithClient(() async {
-        await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+        await tester.pumpWidget(_app(PaddonDetailScreen(
           code:'00001', loader: () async => initial,
           apparatus: const [],
         )));
@@ -229,7 +229,7 @@ void main() {
         'payload_json': item.payload,
         'label_item_name': item.label,
       });
-      expect(AparatchiPaddonDisplay.orderSummary(batch), item.expected);
+      expect(PaddonDisplay.orderSummary(batch), item.expected);
     });
   }
 
@@ -241,7 +241,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       _setSession();
       await tester.pumpWidget(_app(
-        AparatchiPaddonDetailScreen(
+        PaddonDetailScreen(
           code: '00001',
           loader: () async => _snapshot(),
           apparatusLoader: () async => const [],
@@ -285,7 +285,7 @@ void main() {
       'executor_name': 'Qobil',
     });
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: () async => AdminPaddonSnapshot(
           paddon: snapshot.paddon,
@@ -320,7 +320,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       _setSession();
       await tester.pumpWidget(_app(
-        AparatchiPaddonDetailScreen(
+        PaddonDetailScreen(
           code: '00001',
           snapshot: AdminPaddonSnapshot(
             paddon: _paddon(createdByDisplayName: '  Qobil  '),
@@ -347,7 +347,7 @@ void main() {
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     _setSession();
-    await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+    await tester.pumpWidget(_app(PaddonDetailScreen(
       code: '00001',
       snapshot: AdminPaddonSnapshot(
         paddon: _paddon(createdByDisplayName: '  '),
@@ -376,7 +376,7 @@ void main() {
         'assets/fonts/google_sans/GoogleSans-Regular.ttf',
       ));
     await font.load();
-    await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+    await tester.pumpWidget(_app(PaddonDetailScreen(
       code: '00001',
       loader: () async => _snapshot(),
       apparatusLoader: () async => const [],
@@ -448,7 +448,7 @@ void main() {
     var writes = 0;
     http.Request? submittedRequest;
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: () async => _snapshot(),
         apparatusLoader: () async => const [],
@@ -475,7 +475,7 @@ void main() {
       final body = jsonDecode(submittedRequest!.body) as Map<String, dynamic>;
       expect(body['code'], '00001');
       expect(body['progress_batch_ids'], ['free-wip-001']);
-      expect(find.byType(AparatchiPaddonDetailScreen), findsOneWidget);
+      expect(find.byType(PaddonDetailScreen), findsOneWidget);
       expect(find.text('Jami brutto: 44.375 kg'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }, () => MockClient((request) async {
@@ -506,20 +506,20 @@ void main() {
     var creates = 0;
     var loads = 0;
     http.Request? createRequest;
-    AparatchiPaddonDetailArgs? openedDetail;
+    PaddonDetailArgs? openedDetail;
     final response = Completer<http.Response>();
     final created = AdminPaddon.fromJson({
       'id': 'paddon-2', 'code': '00002', 'item_count': 0,
     });
     await http.runWithClient(() async {
       await tester.pumpWidget(_app(
-        AparatchiPaddonsScreen(loader: () async {
+        PaddonListScreen(loader: () async {
           loads++;
           return [if (creates > 0) created, _paddon()];
         }),
         onGenerateRoute: (settings) {
           expect(settings.name, AppRoutes.apparatusPaddonDetail);
-          openedDetail = settings.arguments as AparatchiPaddonDetailArgs;
+          openedDetail = settings.arguments as PaddonDetailArgs;
           return MaterialPageRoute<void>(
             settings: settings,
             builder: (context) => Scaffold(
@@ -600,7 +600,7 @@ void main() {
       () async {
         await tester.pumpWidget(
           _app(
-            AparatchiPaddonsScreen(loader: () async => [_paddon()]),
+            PaddonListScreen(loader: () async => [_paddon()]),
             onGenerateRoute: AppRouter.onGenerateRoute,
           ),
         );
@@ -609,7 +609,7 @@ void main() {
         expect(detailReads, 0);
         await tester.tap(find.byKey(const ValueKey('paddon-card-00001')));
         await tester.pumpAndSettle();
-        expect(find.byType(AparatchiPaddonDetailScreen), findsOneWidget);
+        expect(find.byType(PaddonDetailScreen), findsOneWidget);
         expect(detailReads, 1);
         expect(catalogReads, 1); // Detail still needs location names.
         expect(find.text('Fresh paddon snapshot'), findsOneWidget);
@@ -659,24 +659,24 @@ void main() {
     () {
       _setSession();
       final initial = _snapshot();
-      final seed = AparatchiPaddonDetailSeed(initial);
+      final seed = PaddonDetailSeed(initial);
       expect(seed.takeForCode('00001'), same(initial));
       expect(seed.takeForCode('00001'), isNull);
-      expect(AparatchiPaddonDetailSeed(initial).takeForCode('00002'), isNull);
-      final accountSeed = AparatchiPaddonDetailSeed(initial);
+      expect(PaddonDetailSeed(initial).takeForCode('00002'), isNull);
+      final accountSeed = PaddonDetailSeed(initial);
       AppSession.instance.profile = null;
       expect(accountSeed.takeForCode('00001'), isNull);
       _setSession();
-      final revisionSeed = AparatchiPaddonDetailSeed(initial);
+      final revisionSeed = PaddonDetailSeed(initial);
       AppSession.instance.revision.value++;
       expect(revisionSeed.takeForCode('00001'), same(initial));
-      final capabilitySeed = AparatchiPaddonDetailSeed(initial);
+      final capabilitySeed = PaddonDetailSeed(initial);
       AppSession.instance.profile = AppSession.instance.profile!.copyWith(
         capabilities: const [],
       );
       expect(capabilitySeed.takeForCode('00001'), isNull);
       _setSession();
-      final assignmentSeed = AparatchiPaddonDetailSeed(initial);
+      final assignmentSeed = PaddonDetailSeed(initial);
       AppSession.instance.profile = AppSession.instance.profile!.copyWith(
         assignedApparatus: const ['apparatus:another'],
       );
@@ -689,13 +689,13 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     _setSession();
-    final seed = AparatchiPaddonDetailSeed(_snapshot());
+    final seed = PaddonDetailSeed(_snapshot());
     _setSession(canManage: true);
     AppSession.instance.revision.value++;
     var reads = 0;
     await tester.pumpWidget(
       _app(
-        AparatchiPaddonDetailScreen(
+        PaddonDetailScreen(
           code: '00001',
           initialSnapshot: seed,
           apparatusLoader: () async => const [],
@@ -719,7 +719,7 @@ void main() {
     var deleted = false;
     var requests = 0;
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonsScreen(
+      await tester.pumpWidget(_app(PaddonListScreen(
         loader: () async => deleted ? [] : [_paddon(itemCount: 0)],
       )));
       await tester.pumpAndSettle();
@@ -765,7 +765,7 @@ void main() {
       _setSession(canManage: true);
       var requests = 0;
       await http.runWithClient(() async {
-        await tester.pumpWidget(_app(AparatchiPaddonsScreen(
+        await tester.pumpWidget(_app(PaddonListScreen(
           loader: () async => [_paddon(itemCount: count)],
         )));
         await tester.pumpAndSettle();
@@ -820,7 +820,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        AparatchiPaddonsScreen(
+        PaddonListScreen(
           loader: () async => [_paddon()],
         ),
         theme: AppTheme.light(),
@@ -863,7 +863,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        AparatchiPaddonDetailScreen(apparatusLoader: () async => const [],
+        PaddonDetailScreen(apparatusLoader: () async => const [],
           code: '00001',
           loader: () async => _snapshot(),
         ),
@@ -920,7 +920,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     var writes = 0;
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: () async => _snapshotWithAssignedWips(3),
         apparatusLoader: () async => const [],
@@ -977,7 +977,7 @@ void main() {
     _setSession();
     var writes = 0;
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: () async => _snapshot(),
         apparatusLoader: () async => const [],
@@ -1022,7 +1022,7 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        AparatchiPaddonDetailScreen(apparatusLoader: () async => const [],
+        PaddonDetailScreen(apparatusLoader: () async => const [],
           code: '00001',
           loader: () async => _snapshotWithAssignedWips(18),
         ),
@@ -1049,7 +1049,7 @@ void main() {
     _setSession(canManage: true);
     var requests = 0;
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: () async => _snapshot(),
         apparatusLoader: () async => const [],
@@ -1113,7 +1113,7 @@ void main() {
       _setSession(canManage: true);
       var writes = 0;
       await http.runWithClient(() async {
-        await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+        await tester.pumpWidget(_app(PaddonDetailScreen(
           code: '00001',
           loader: () async => _snapshot(),
           apparatusLoader: () async => const [],
@@ -1174,7 +1174,7 @@ void main() {
         ],
       };
       await http.runWithClient(() async {
-        await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+        await tester.pumpWidget(_app(PaddonDetailScreen(
           code: '00001',
           loader: () async => writes > 0 && outcome != 'rejected'
               ? AdminPaddonSnapshot.fromJson(remaining)
@@ -1246,7 +1246,7 @@ void main() {
         (tester) async {
       SharedPreferences.setMockInitialValues({});
       _setSession(canManage: true);
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: () async => _snapshot(),
         apparatusLoader: () async => const [],
@@ -1274,7 +1274,7 @@ void main() {
         _setSession();
         var writes = 0;
         await http.runWithClient(() async {
-          await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+          await tester.pumpWidget(_app(PaddonDetailScreen(
             code: '00001',
             loader: () async => _snapshot(),
             apparatusLoader: () async => const [],
@@ -1334,7 +1334,7 @@ void main() {
     _setSession();
     var requests = 0;
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: () async => _snapshot(),
         apparatusLoader: () async => const [],
@@ -1389,7 +1389,7 @@ void main() {
     _setSession();
     var writes = 0;
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         loader: () async => _snapshot(),
         apparatusLoader: () async => const [],
@@ -1447,7 +1447,7 @@ void main() {
 
       await tester.pumpWidget(
         _app(
-          AparatchiPaddonDetailScreen(apparatusLoader: () async => const [],
+          PaddonDetailScreen(apparatusLoader: () async => const [],
             code: '00001',
             loader: () async {
               loadCount += 1;
@@ -1504,7 +1504,7 @@ void main() {
       'wip_status': 'waiting',
     };
     await http.runWithClient(() async {
-      await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+      await tester.pumpWidget(_app(PaddonDetailScreen(
         code: '00001',
         apparatus: const [],
         snapshot: AdminPaddonSnapshot.fromJson({
@@ -1551,7 +1551,7 @@ void main() {
 
   testWidgets('cutting cards preserve unknown weights', (tester) async {
     SharedPreferences.setMockInitialValues({}); _setSession();
-    await tester.pumpWidget(_app(AparatchiPaddonsScreen( loader: () async =>
+    await tester.pumpWidget(_app(PaddonListScreen( loader: () async =>
       [_paddon(totalGrossKg: null, totalNetKg: 0)])));
     await tester.pumpAndSettle();
     // List card is compact: only code + WIP count, no weights.
@@ -1567,7 +1567,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     _setSession();
     const id = 'progress-batch:17894018964434500:apparatus-default-asset-010';
-    await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(
+    await tester.pumpWidget(_app(PaddonDetailScreen(
       code: '00001',
       apparatusLoader: () async => const [],
       loader: () async => AdminPaddonSnapshot(
@@ -1623,9 +1623,9 @@ void main() {
       final expectedLocation =
           '2-qator • ${catalogUnavailable ? 'Belgilanmagan' : 'Rezka 1'}';
       for (final screen in [
-        AparatchiPaddonsScreen(
+        PaddonListScreen(
             loader: () async => [paddon]),
-        AparatchiPaddonDetailScreen(
+        PaddonDetailScreen(
           code: paddon.code,
           apparatusLoader: catalog,
           loader: () async =>
@@ -1634,7 +1634,7 @@ void main() {
       ]) {
         await tester.pumpWidget(_app(screen));
         await tester.pumpAndSettle();
-        final isList = screen is AparatchiPaddonsScreen;
+        final isList = screen is PaddonListScreen;
         if (isList) {
           // List card is compact: only code + WIP count.
           expect(find.text('00001'), findsOneWidget);
@@ -1666,7 +1666,7 @@ void main() {
             {'batch_id':id, 'apparatus':'apparatus:default:asset-010'}],
         };
         await http.runWithClient(() async {
-          await tester.pumpWidget(_app(AparatchiPaddonDetailScreen(apparatusLoader: () async => const [], code:'00001', loader:() async {
+          await tester.pumpWidget(_app(PaddonDetailScreen(apparatusLoader: () async => const [], code:'00001', loader:() async {
             loads++; return writes == 0 ? _snapshot() : AdminPaddonSnapshot.fromJson(payload);
           })));
           await tester.pumpAndSettle();

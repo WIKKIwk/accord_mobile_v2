@@ -1,4 +1,4 @@
-part of 'aparatchi_paddon_detail_screen.dart';
+part of 'paddon_detail_screen.dart';
 
 int _paddonBobinaWeightUnits(double? kg) {
   // Match the six decimal places used to store kilograms in PostgreSQL.

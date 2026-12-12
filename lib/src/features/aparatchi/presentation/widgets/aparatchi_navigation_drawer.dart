@@ -9,7 +9,7 @@ import '../../../../core/session/state/app_session.dart';
 import '../../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../admin/logic/canonical_apparatus_groups.dart';
 import '../../../shared/models/app_models.dart';
-import '../aparatchi_paddon_scope.dart';
+import '../../../paddons/logic/paddon_scope.dart';
 import 'package:flutter/material.dart';
 
 class AparatchiNavigationDrawer extends StatefulWidget {
