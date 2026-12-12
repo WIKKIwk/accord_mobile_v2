@@ -2,11 +2,11 @@ import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/feedback/list_error_card.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+import '../../shared/presentation/widgets/dispatch_record_summary.dart';
 import '../../shared/models/app_models.dart';
 import '../state/supplier_store.dart';
 import 'widgets/supplier_dock.dart';
 import 'package:flutter/material.dart';
-import '../../../core/localization/urdu_aware_text.dart';
 
 enum SupplierSubmittedCategory {
   pendingDispatches,
@@ -146,44 +146,9 @@ class _SupplierSubmittedCategoryDetailScreenState
                               ),
                               child: SizedBox(
                                 width: double.infinity,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(18),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Expanded(
-                                            child: UrduAwareText(
-                                              '${record.sentQty.toStringAsFixed(0)} ${record.uom}',
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.headlineMedium,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Text(
-                                            record.createdLabel,
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.bodySmall,
-                                          ),
-                                        ],
-                                      ),
-                                      if (record.note.trim().isNotEmpty) ...[
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          record.note,
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
+                                child: DispatchRecordSummary(
+                                  record: record,
+                                  showAcceptedQuantity: false,
                                 ),
                               ),
                             );
