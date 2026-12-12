@@ -1,4 +1,4 @@
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../navigation/app_root_navigation.dart';
 import '../../native_dock_bridge.dart';
 import '../../../features/chat/state/chat_store.dart';

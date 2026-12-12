@@ -1,4 +1,4 @@
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/localization/app_localizations.dart';

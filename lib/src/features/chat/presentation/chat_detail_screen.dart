@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';

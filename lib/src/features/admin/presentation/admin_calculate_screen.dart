@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import 'widgets/rezka_order_option_switches.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';

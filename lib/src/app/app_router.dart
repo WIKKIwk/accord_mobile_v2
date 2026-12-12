@@ -129,6 +129,10 @@ import '../core/session/state/app_session.dart';
 import '../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 
+import 'app_routes.dart';
+
+export 'app_routes.dart';
+
 part 'app_router_declarations_part_01.dart';
 part 'app_router_AppRouter_resplit_class.dart';
 part 'app_router_AppRouter_resplit_class_AppRouter_resplit2_static_staticDockRoutes.dart';

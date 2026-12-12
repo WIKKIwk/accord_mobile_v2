@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import '../gscale_mobile_app.dart';
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session.dart';
 import '../../../core/native_bluetooth_printer.dart';

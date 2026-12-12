@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/scanner/barcode_value.dart';
 import '../../../core/scanner/reliable_mobile_scanner.dart';

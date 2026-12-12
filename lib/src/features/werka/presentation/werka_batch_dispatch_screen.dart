@@ -1,4 +1,4 @@
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/app_preview.dart';
 import '../../../core/customer/customer_priority.dart';

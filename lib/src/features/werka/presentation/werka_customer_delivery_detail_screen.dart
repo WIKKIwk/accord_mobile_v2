@@ -1,5 +1,5 @@
 import '../../../core/localization/app_localizations.dart';
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_shell.dart';

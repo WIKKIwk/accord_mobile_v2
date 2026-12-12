@@ -1,4 +1,4 @@
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/files/archive_pdf_photo_saver.dart';
 import '../../../core/files/archive_pdf_saver.dart';

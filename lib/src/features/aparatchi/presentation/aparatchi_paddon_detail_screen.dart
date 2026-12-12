@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/widgets/paddon_weight_totals.dart';
 import '../../../core/widgets/paddon_widgets.dart';
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/app_router.dart';
+import '../../../../app/app_routes.dart';
 import '../../models/chat_models.dart';
 import '../../state/chat_failure.dart';
 import '../../state/chat_store.dart';

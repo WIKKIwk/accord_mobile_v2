@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/navigation/app_root_navigation.dart';
 
 abstract final class QolipHomeNavigation {

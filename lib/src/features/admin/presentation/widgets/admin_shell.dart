@@ -1,4 +1,4 @@
-import '../../../../app/app_router.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import 'admin_dock.dart';

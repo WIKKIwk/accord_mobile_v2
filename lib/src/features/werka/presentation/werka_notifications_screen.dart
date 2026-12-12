@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/cache/json_cache_store.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/notifications/store/notification_hidden_store.dart';

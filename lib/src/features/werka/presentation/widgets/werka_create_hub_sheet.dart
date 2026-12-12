@@ -1,4 +1,4 @@
-import '../../../../app/app_router.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import 'package:flutter/material.dart';

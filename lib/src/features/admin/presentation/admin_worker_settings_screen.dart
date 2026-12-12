@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../aparatchi/presentation/widgets/aparatchi_dock.dart';

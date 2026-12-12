@@ -1,6 +1,6 @@
 import '../../../core/api/mobile_api.dart';
 import '../../../core/security/state/security_controller.dart';
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/navigation/app_root_navigation.dart';

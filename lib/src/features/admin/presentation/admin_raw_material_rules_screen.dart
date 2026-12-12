@@ -1,5 +1,5 @@
 import 'admin_raw_material_assignment_screen.dart';
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';

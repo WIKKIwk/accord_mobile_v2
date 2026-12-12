@@ -1,4 +1,4 @@
-import '../../../../app/app_router.dart';
+import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/navigation/role_navigation_drawer.dart';
 import 'package:flutter/material.dart';

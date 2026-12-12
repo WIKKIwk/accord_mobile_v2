@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../features/shared/data/profile_avatar_cache.dart';
 import '../../../features/auth/presentation/account_switcher_launcher.dart';
 import '../../localization/app_localizations.dart';

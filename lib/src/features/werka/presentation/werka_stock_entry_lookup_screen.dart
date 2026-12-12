@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../../../app/app_router.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/customer/customer_priority.dart';
 import '../../../core/formatters/quantity_formatters.dart';
