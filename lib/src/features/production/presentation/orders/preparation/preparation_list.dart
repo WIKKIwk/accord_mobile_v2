@@ -418,7 +418,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       }
       _reconnect?.cancel();
       _reconnect =
-          Timer(productionMapLiveReconnectDelay(_reconnectAttempt++), () {
+          Timer(liveReconnectDelay(_reconnectAttempt++), () {
         if (_current && generation == _liveGeneration) _connectLive();
       });
     }

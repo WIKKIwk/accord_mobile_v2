@@ -312,7 +312,7 @@ extension _AdminProductionMapOrdersLiveState
         if (!_workerRetryAllowed) return;
       }
       // Spread retries across devices, and cap repeated outages at 30s.
-      final baseDelay = productionMapLiveReconnectDelay(_liveReconnectAttempt);
+      final baseDelay = liveReconnectDelay(_liveReconnectAttempt);
       final delay = Duration(milliseconds:
           (baseDelay.inMilliseconds * (0.5 + Random().nextDouble() * 0.5)).round());
       _liveReconnectAttempt++;
@@ -540,7 +540,7 @@ extension _AdminProductionMapOrdersLiveState
     if (decision == CanonicalSnapshotDecision.applyLegacy) {
       // Legacy live payload without `rev`: only rebuild when content
       // actually changed to avoid duplicate rebuilds.
-      if (_ordersRevision(orders) == _ordersRevision(_orders) &&
+      if (productionOrdersRevision(orders) == productionOrdersRevision(_orders) &&
           !_queueSnapshotChanged(snapshot) && !_queueSnapshotNeedsReconcile) {
         _updateScreenState(() {
           _replaceLiveSnapshotExtras(snapshot);
@@ -1268,7 +1268,7 @@ extension _AdminProductionMapOrdersLiveState
     }
     final generation = ++_workerCompletedOrdersGeneration;
     try {
-      final completed = await _loadCompletedProductionMapOrders();
+      final completed = await loadCompletedProductionOrders();
       if (!mounted || generation != _workerCompletedOrdersGeneration) {
         return;
       }
@@ -1317,7 +1317,7 @@ extension _AdminProductionMapOrdersLiveState
     if (!widget.workerMode) {
       return;
     }
-    final newRejectedDecisions = _newRejectedCompletionRequestDecisions(
+    final newRejectedDecisions = newRejectedCompletionRequestDecisions(
       decisions: decisions,
       shownDecisionIds: _shownCompletionDecisionIds,
     );
@@ -1464,14 +1464,14 @@ extension _AdminProductionMapOrdersLiveState
     _mapsRefreshInFlight = true;
     final readScope = currentSessionReadScope();
     try {
-      final loaded = await _loadProductionMapOrdersAndApparatus();
+      final loaded = await loadProductionOrdersAndApparatus();
       if (!mounted || readScope != currentSessionReadScope()) {
         return;
       }
       final orders = loaded.orders;
       final apparatus = loaded.apparatus;
       if ((!widget.workerMode || _apparatusReadScope == readScope) &&
-          !_productionMapOrdersOrApparatusChanged(
+          !ordersOrApparatusChanged(
             currentOrders: _orders,
             nextOrders: orders,
             currentApparatus: _apparatus,
@@ -1535,7 +1535,7 @@ extension _AdminProductionMapOrdersLiveState
       } else {
         final legacyMaps = await MobileApi.instance.adminProductionMaps();
         if (!mounted || readScope != currentSessionReadScope()) return;
-        orders = _productionMapZakazOrders(legacyMaps);
+        orders = productionOrdersFromMaps(legacyMaps);
       }
       if (!mounted || readScope != currentSessionReadScope() ||
           windowGeneration != _workerQueueWindowGeneration) {
@@ -1630,7 +1630,7 @@ extension _AdminProductionMapOrdersLiveState
       if (!isCurrent()) return;
       if (_workerCatalogReady &&
           (!widget.workerMode || _apparatusReadScope == readScope) &&
-          _apparatusListsHaveSameCanonicalRevisions(_apparatus, apparatus)) {
+          sameApparatusRevisions(_apparatus, apparatus)) {
         return;
       }
       if (widget.workerMode &&

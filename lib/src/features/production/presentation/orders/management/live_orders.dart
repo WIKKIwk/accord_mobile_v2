@@ -167,7 +167,7 @@ extension _AdminOrdersPagedLive on _ProductionOrdersScreenState {
         }
       }
       if (!active()) return;
-      final delay = productionMapLiveReconnectDelay(attempt++);
+      final delay = liveReconnectDelay(attempt++);
       final retry = Completer<void>();
       _adminNotificationFinished = retry;
       _adminNotificationRetry = Timer(Duration(milliseconds:

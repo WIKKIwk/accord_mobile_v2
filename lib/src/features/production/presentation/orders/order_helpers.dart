@@ -294,3 +294,10 @@ List<ProductionMapNode> _linearProductionMapNodes(ProductionMapDefinition map) {
 }
 
 String _productionMapQtyLabel(double value) => formatRawQuantity(value);
+
+String _completionRejectedNoticeText(
+  AdminCompletionRequestDecisionNotification decision,
+) {
+  final message = decision.message.trim();
+  return message.isNotEmpty ? message : "Sizni so'rovingiz rad etildi";
+}

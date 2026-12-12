@@ -122,7 +122,7 @@ class _AdminNotificationsScreenState extends State<AdminNotificationsScreen> wit
         }
       }
       if (!active()) return;
-      final base = productionMapLiveReconnectDelay(_retryAttempt++);
+      final base = liveReconnectDelay(_retryAttempt++);
       final delay = Duration(milliseconds:
           (base.inMilliseconds * (0.5 + Random().nextDouble() * 0.5)).round());
       final retry = Completer<void>();

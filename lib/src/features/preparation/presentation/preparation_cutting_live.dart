@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import '../../../core/api/mobile_api.dart';
-import '../../production/presentation/orders/production_orders_screen.dart'
-    show productionMapLiveReconnectDelay;
+import '../../../core/network/live_reconnect_delay.dart';
 import '../models/preparation_cutting_work.dart';
 
 /// Both Tayyorlov screens use the Admin socket transport and retry schedule.
@@ -30,7 +29,7 @@ class PreparationCuttingLive {
     void retry() {
       if (!active() || generation != _generation) return;
       stop();
-      _reconnect = Timer(productionMapLiveReconnectDelay(_attempt++), start);
+      _reconnect = Timer(liveReconnectDelay(_attempt++), start);
     }
 
     _subscription = _source().listen((map) {

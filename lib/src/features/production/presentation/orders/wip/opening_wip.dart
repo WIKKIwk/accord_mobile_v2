@@ -783,7 +783,7 @@ class _AdminOpeningWipScreenState extends State<AdminOpeningWipScreen> {
     final snapshot = results[2] as AdminApparatusQueueSnapshot;
     return _OpeningWipPageData(
       orders: _openingWipEligibleOrders(
-        orders: _productionMapZakazOrders(orders),
+        orders: productionOrdersFromMaps(orders),
         stageStatesByOrderId: snapshot.stageStates,
       ),
       apparatus: apparatus,

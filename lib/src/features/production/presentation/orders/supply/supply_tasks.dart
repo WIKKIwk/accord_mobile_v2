@@ -254,7 +254,7 @@ class _SupplyTasksScreenState extends State<ProductionOrdersScreen>
     _live = null;
     _firstMessage?.cancel();
     _firstMessage = null;
-    final delay = productionMapLiveReconnectDelay(_reconnectAttempt++);
+    final delay = liveReconnectDelay(_reconnectAttempt++);
     // This timer reconnects the socket; it never polls an HTTP list.
     _reconnect = Timer(delay, () {
       _reconnect = null;

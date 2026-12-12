@@ -261,7 +261,7 @@ class _AdminModulesBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final activeOrders = orderRows.isNotEmpty
         ? pagedOrders ?? orders
-        : _activeProductionMapOrders(
+        : activeProductionOrders(
             orders: pagedOrders ?? orders,
             orderStatusesByOrderId: orderStatusesByOrderId,
             queueStatesByApparatus: queueStatesByApparatus,

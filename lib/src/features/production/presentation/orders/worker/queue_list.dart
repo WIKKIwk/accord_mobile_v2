@@ -3,7 +3,7 @@ part of '../production_orders_screen.dart';
 extension _WorkerCompactOrders on _ProductionOrdersScreenState {
   List<ProductionMapSaved> _ordersInQueueSnapshot(
           AdminApparatusQueueSnapshot snapshot) =>
-      _productionMapZakazOrders(widget.workerMode && snapshot.isWorkerList
+      productionOrdersFromMaps(widget.workerMode && snapshot.isWorkerList
           ? snapshot.workerListRows.values
               .map((row) => row.toPresentationOrder())
               .toList(growable: false)

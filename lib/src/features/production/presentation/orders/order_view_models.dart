@@ -138,15 +138,6 @@ class _MoveApparatusDefaults {
   final AdminApparatus? bottom;
 }
 
-class _ProductionMapOrdersAndApparatus {
-  const _ProductionMapOrdersAndApparatus({
-    required this.orders,
-    required this.apparatus,
-  });
-  final List<ProductionMapSaved> orders;
-  final List<AdminApparatus> apparatus;
-}
-
 class _ProductionMapOrderMetrics {
   const _ProductionMapOrderMetrics({
     required this.baseMetrajByMapId,

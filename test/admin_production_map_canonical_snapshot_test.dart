@@ -1,6 +1,8 @@
+import 'package:accord_mobile_v2/src/core/network/live_reconnect_delay.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
-import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/order_identity.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/order_sync.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ProductionMapDefinition _testMap({
@@ -232,12 +234,14 @@ void main() {
 
   group('live reconnect backoff', () {
     test('1s -> 2s -> 4s -> 8s -> capped at 30s', () {
-      expect(productionMapLiveReconnectDelay(0), const Duration(seconds: 1));
-      expect(productionMapLiveReconnectDelay(1), const Duration(seconds: 2));
-      expect(productionMapLiveReconnectDelay(2), const Duration(seconds: 4));
-      expect(productionMapLiveReconnectDelay(3), const Duration(seconds: 8));
-      expect(productionMapLiveReconnectDelay(5), const Duration(seconds: 30));
-      expect(productionMapLiveReconnectDelay(10), const Duration(seconds: 30));
+      expect(liveReconnectDelay(-1), const Duration(seconds: 1));
+      expect(liveReconnectDelay(0), const Duration(seconds: 1));
+      expect(liveReconnectDelay(1), const Duration(seconds: 2));
+      expect(liveReconnectDelay(2), const Duration(seconds: 4));
+      expect(liveReconnectDelay(3), const Duration(seconds: 8));
+      expect(liveReconnectDelay(4), const Duration(seconds: 16));
+      expect(liveReconnectDelay(5), const Duration(seconds: 30));
+      expect(liveReconnectDelay(10), const Duration(seconds: 30));
     });
   });
 
