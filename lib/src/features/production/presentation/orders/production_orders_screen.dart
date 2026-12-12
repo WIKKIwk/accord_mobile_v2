@@ -89,6 +89,7 @@ import '../../logic/production_map_wip_facts.dart';
 import '../../logic/canonical_apparatus_display.dart';
 import '../../logic/production_map_edit_policy.dart';
 import '../../logic/production_map_chain.dart';
+import '../../logic/production_orders_workspace.dart';
 import '../../logic/production_map_pechat_rules.dart';
 import '../../models/production_map_models.dart';
 import '../../../admin/state/calculate_order_store.dart';
@@ -208,3 +209,100 @@ part 'worker/output_progress.dart';
 const double _openedOrderPanelCardGap = 4;
 const double _openedOrderPanelTopGap = 8;
 const ShapeBorder _orderDetailSheetShape = workerOrderDetailSheetShape;
+
+class ProductionOrdersScreen extends StatefulWidget {
+  const ProductionOrdersScreen({
+    super.key,
+    this.readOnly = false,
+    this.workerMode = false,
+    this.initialWorkerQrPayload = '',
+    this.supplyViewerMode = false,
+    this.qolipTasksMode = false,
+    this.materialTasksMode = false,
+    this.progressDriverUrlPicker,
+    this.closedOrdersLoader,
+    this.completionRequestsLoader,
+    this.queueSnapshotLoader,
+    this.apparatusLoader,
+    this.liveEventsLoader,
+    this.notificationEventsLoader,
+    this.orderPageLoader,
+    this.orderDetailLoader,
+    this.sequenceWarmStore,
+    this.supplyTaskWindowLoader,
+    this.supplyTaskEventsLoader,
+    this.supplyOrderDetailLoader,
+  }) : assert(!(workerMode && supplyViewerMode));
+
+  const ProductionOrdersScreen.workerQueue({
+    Key? key,
+    String initialWorkerQrPayload = '',
+  }) : this(
+          key: key,
+          readOnly: true,
+          workerMode: true,
+          initialWorkerQrPayload: initialWorkerQrPayload,
+        );
+
+  const ProductionOrdersScreen.supplySequence({Key? key})
+      : this(key: key, readOnly: true, supplyViewerMode: true);
+
+  const ProductionOrdersScreen.qolipTasks({Key? key})
+      : this(
+          key: key,
+          readOnly: true,
+          supplyViewerMode: true,
+          qolipTasksMode: true,
+        );
+
+  const ProductionOrdersScreen.materialTasks({Key? key})
+      : this(
+          key: key,
+          readOnly: true,
+          supplyViewerMode: true,
+          materialTasksMode: true,
+        );
+
+  final bool readOnly;
+  final bool workerMode;
+  final String initialWorkerQrPayload;
+  final bool supplyViewerMode;
+  final bool qolipTasksMode;
+  final bool materialTasksMode;
+  final Future<String?> Function(BuildContext context)? progressDriverUrlPicker;
+  final Future<List<AdminClosedProductionOrder>> Function()? closedOrdersLoader;
+  final Future<List<AdminCompletionRequestNotification>> Function()?
+      completionRequestsLoader;
+  final Future<AdminApparatusQueueSnapshot> Function()? queueSnapshotLoader;
+  final Future<List<AdminApparatus>> Function()? apparatusLoader;
+  final Stream<Object> Function()? liveEventsLoader;
+  final Stream<List<AdminCompletionRequestNotification>> Function()? notificationEventsLoader;
+  final AdminProductionOrderPageLoader? orderPageLoader;
+  final Future<AdminApparatusQueueSnapshot> Function({
+    required String apparatus,
+    required String orderId,
+  })? orderDetailLoader;
+  final AdminSequenceWarmStore? sequenceWarmStore;
+  final SupplyTaskWindowLoader? supplyTaskWindowLoader;
+  final SupplyTaskEventsLoader? supplyTaskEventsLoader;
+  final Future<ProductionMapSaved> Function(String)? supplyOrderDetailLoader;
+
+  @override
+  // Task routes must not initialize the global production stream/state.
+  // ignore: no_logic_in_create_state
+  State<ProductionOrdersScreen> createState() {
+    final workspace = productionOrdersWorkspace(
+      role: AppSession.instance.profile?.role,
+      testMode: AppSession.instance.isTestModeSession,
+      supplyViewer: supplyViewerMode,
+      taskList: qolipTasksMode || materialTasksMode,
+      hasQueueLoader: queueSnapshotLoader != null,
+      hasTaskLoader: supplyTaskWindowLoader != null,
+    );
+    return switch (workspace) {
+      ProductionOrdersWorkspace.preparation => _PreparationOrdersListState(),
+      ProductionOrdersWorkspace.supplyTasks => _SupplyTasksScreenState(),
+      ProductionOrdersWorkspace.orders => _ProductionOrdersScreenState(),
+    };
+  }
+}

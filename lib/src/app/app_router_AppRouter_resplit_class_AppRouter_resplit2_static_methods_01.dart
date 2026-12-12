@@ -329,28 +329,17 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
     case AppRoutes.qolipTasks:
       return AppRouter._buildRoute(
         settings,
-        const ProductionOrdersScreen(
-          readOnly: true,
-          supplyViewerMode: true,
-          qolipTasksMode: true,
-        ),
+        const ProductionOrdersScreen.qolipTasks(),
       );
     case AppRoutes.materialTasks:
       return AppRouter._buildRoute(
         settings,
-        const ProductionOrdersScreen(
-          readOnly: true,
-          supplyViewerMode: true,
-          materialTasksMode: true,
-        ),
+        const ProductionOrdersScreen.materialTasks(),
       );
     case AppRoutes.supplySequence:
       return AppRouter._buildRoute(
         settings,
-        const ProductionOrdersScreen(
-          readOnly: true,
-          supplyViewerMode: true,
-        ),
+        const ProductionOrdersScreen.supplySequence(),
       );
     case AppRoutes.adminProgressQrScan:
       final args = settings.arguments;
@@ -414,9 +403,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       final args = settings.arguments;
       return AppRouter._buildRoute(
         settings,
-        ProductionOrdersScreen(
-          readOnly: true,
-          workerMode: true,
+        ProductionOrdersScreen.workerQueue(
           initialWorkerQrPayload: args is WorkerWipQrScanArgs
               ? args.qrPayload
               : '',

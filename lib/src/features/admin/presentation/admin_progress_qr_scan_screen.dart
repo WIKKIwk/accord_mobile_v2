@@ -23,7 +23,7 @@ import '../../production/logic/canonical_apparatus_display.dart';
 import '../../production/models/production_map_models.dart';
 import 'admin_progress_qr_history_view.dart';
 import 'admin_progress_qr_scan_pdf.dart';
-import '../../production/presentation/orders/production_orders_screen.dart' show WorkerWipQrScanArgs;
+import '../../production/models/worker_wip_qr_scan_args.dart';
 import 'widgets/admin_dock.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 

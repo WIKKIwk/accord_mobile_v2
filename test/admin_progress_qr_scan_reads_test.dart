@@ -6,8 +6,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_screen.dart';
-import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart'
-    show WorkerWipQrScanArgs;
+import 'package:accord_mobile_v2/src/features/production/models/worker_wip_qr_scan_args.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
