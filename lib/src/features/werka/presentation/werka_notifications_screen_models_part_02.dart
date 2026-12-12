@@ -54,19 +54,11 @@ class _WerkaNotificationsScreenState extends State<WerkaNotificationsScreen>
       return;
     }
 
-    if (!await confirmClearNotifications(context)) {
-      return;
-    }
-    await hideNotifications(
-      profile: AppSession.instance.profile,
-      ids: visibleItems.map((item) => item.id),
+    final cleared = await confirmAndClearNotifications(
+      context,
+      currentIds: () => visibleItems.map((item) => item.id),
     );
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _highlightedUnreadIds.clear();
-    });
+    if (cleared && mounted) setState(_highlightedUnreadIds.clear);
   }
 
   void _showTopInfoBanner(String message) {

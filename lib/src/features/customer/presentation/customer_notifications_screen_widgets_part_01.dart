@@ -95,20 +95,11 @@ class _CustomerNotificationsScreenState
   }
 
   Future<void> _clearAll() async {
-    if (!await confirmClearNotifications(context)) {
-      return;
-    }
-    final current = CustomerStore.instance.historyItems;
-    await hideNotifications(
-      profile: AppSession.instance.profile,
-      ids: current.map((item) => item.id),
+    final cleared = await confirmAndClearNotifications(
+      context,
+      currentIds: () => CustomerStore.instance.historyItems.map((item) => item.id),
     );
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _highlightedUnreadIds.clear();
-    });
+    if (cleared && mounted) setState(_highlightedUnreadIds.clear);
   }
 
   void _openDrawerRoute(String route) {
