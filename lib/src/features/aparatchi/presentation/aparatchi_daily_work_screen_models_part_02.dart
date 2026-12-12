@@ -136,23 +136,7 @@ class _AparatchiDailyWorkScreenState extends State<AparatchiDailyWorkScreen> {
   Future<void> _showWip(AdminProgressBatch batch) async {
     final payload = batch.qrPayload.trim();
     if (payload.isEmpty) {
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(
-            context.l10n.productionText('worker.daily.wip_qr_missing'),
-          ),
-          content: Text(
-            context.l10n.productionText('worker.daily.wip_qr_missing.body'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(context.l10n.productionText('worker.action.close')),
-            ),
-          ],
-        ),
-      );
+      await showMissingWipQrDialog(context);
       return;
     }
     await showModalBottomSheet<void>(

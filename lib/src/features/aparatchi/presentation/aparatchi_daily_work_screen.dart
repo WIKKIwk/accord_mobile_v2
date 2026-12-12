@@ -19,6 +19,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+import '../../shared/presentation/widgets/missing_wip_qr_dialog.dart';
 import '../../shared/presentation/progress_printer_picker.dart';
 import '../../../core/navigation/drawer_navigation.dart';
 import '../../shared/models/app_models.dart';

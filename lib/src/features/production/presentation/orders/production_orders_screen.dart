@@ -108,6 +108,7 @@ import '../../logic/production_orders_workspace.dart';
 import '../../logic/production_map_pechat_rules.dart';
 import '../../models/production_map_models.dart';
 import '../../state/calculate_order_store.dart';
+import '../../../shared/presentation/widgets/missing_wip_qr_dialog.dart';
 import '../../../shared/presentation/widgets/worker_wip_details.dart';
 import '../../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import '../../state/sequence_apparatus_store.dart';
