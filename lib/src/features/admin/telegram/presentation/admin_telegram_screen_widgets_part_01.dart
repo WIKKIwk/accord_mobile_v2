@@ -310,7 +310,11 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
               ),
               const SizedBox(height: 8),
               if (data.users.isEmpty)
-                _TelegramEmptyUsersCard()
+                EmptyListCard(
+                  text: context.l10n.adminTelegramNoUsers,
+                  padding: const EdgeInsets.all(18),
+                  textAlign: null,
+                )
               else ...[
                 _TelegramUserGroup(
                   title: context.l10n.adminTelegramAdminRoleTitle,

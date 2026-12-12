@@ -3,9 +3,18 @@ import 'package:flutter/material.dart';
 import 'm3_segmented_list.dart';
 
 class EmptyListCard extends StatelessWidget {
-  const EmptyListCard({super.key, required this.text});
+  const EmptyListCard({
+    super.key,
+    required this.text,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+    this.textAlign = TextAlign.center,
+    this.textStyle,
+  });
 
   final String text;
+  final EdgeInsetsGeometry padding;
+  final TextAlign? textAlign;
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -15,13 +24,14 @@ class EmptyListCard extends StatelessWidget {
       cornerRadius: M3SegmentedListGeometry.cornerLarge,
       backgroundColor: scheme.surfaceContainerLowest,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        padding: padding,
         child: Text(
           text,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+          textAlign: textAlign,
+          style: textStyle ??
+              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
         ),
       ),
     );

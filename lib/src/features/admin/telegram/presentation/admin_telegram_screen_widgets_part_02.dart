@@ -195,24 +195,3 @@ class _TelegramUserGroup extends StatelessWidget {
     );
   }
 }
-
-class _TelegramEmptyUsersCard extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return M3SegmentFilledSurface(
-      slot: M3SegmentVerticalSlot.top,
-      cornerRadius: M3SegmentedListGeometry.cornerLarge,
-      backgroundColor: scheme.surfaceContainerLowest,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Text(
-          context.l10n.adminTelegramNoUsers,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-        ),
-      ),
-    );
-  }
-}
