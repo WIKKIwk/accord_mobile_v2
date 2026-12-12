@@ -5,7 +5,7 @@ import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/progress_qr/progress_qr_scan_screen.dart';
 import 'package:accord_mobile_v2/src/features/production/models/worker_wip_qr_scan_args.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -90,7 +90,7 @@ Widget _app({
           onPressed: () async {
             final result = await Navigator.of(context).push<String>(
               MaterialPageRoute<String>(
-                builder: (_) => AdminProgressQrScanScreen(scanOnly: scanOnly),
+                builder: (_) => ProgressQrScanScreen(scanOnly: scanOnly),
               ),
             );
             onResult?.call(result);
@@ -106,7 +106,7 @@ Future<void> _openScanner(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Open scanner'));
   await tester.pumpAndSettle();
-  expect(find.byType(AdminProgressQrScanScreen), findsOneWidget);
+  expect(find.byType(ProgressQrScanScreen), findsOneWidget);
 }
 
 Future<void> _enterManual(WidgetTester tester, String value) async {
@@ -180,10 +180,10 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await tester.pumpAndSettle();
       expect(results, isEmpty);
-      expect(find.byType(AdminProgressQrScanScreen), findsOneWidget);
+      expect(find.byType(ProgressQrScanScreen), findsOneWidget);
       await _enterManual(tester, '   ');
       expect(results, isEmpty);
-      expect(find.byType(AdminProgressQrScanScreen), findsOneWidget);
+      expect(find.byType(ProgressQrScanScreen), findsOneWidget);
       // Reauth changes the token/revision but the raw scanner owns no data.
       await AppSession.instance.setSession(
         token: 'scanner-refreshed-token',
@@ -192,12 +192,12 @@ void main() {
       await _enterManual(
           tester, 'https://example.test/scan/ignored?qr_payload=00001');
       expect(results, ['00001']);
-      expect(find.byType(AdminProgressQrScanScreen), findsNothing);
+      expect(find.byType(ProgressQrScanScreen), findsNothing);
       await _openScanner(tester);
       await _enterManual(tester, '  40011234567890ABCDEF  ');
       expect(results, ['00001', '40011234567890ABCDEF']);
       await _openScanner(tester);
-      Navigator.of(tester.element(find.byType(AdminProgressQrScanScreen)))
+      Navigator.of(tester.element(find.byType(ProgressQrScanScreen)))
           .pop();
       await tester.pumpAndSettle();
       expect(results, ['00001', '40011234567890ABCDEF', null]);
@@ -265,7 +265,7 @@ void main() {
       expect(catalogReads, 1);
       await _enterManual(tester, 'bad-report');
       expect(reportReads, 1);
-      expect(find.byType(AdminProgressQrScanScreen), findsOneWidget);
+      expect(find.byType(ProgressQrScanScreen), findsOneWidget);
       expect(find.text(_manualTitle), findsOneWidget);
       await _enterManual(tester, 'good-report');
       expect(reportReads, 2);
@@ -482,7 +482,7 @@ void main() {
       await _openScanner(tester);
       await _enterManual(tester, 'worker-production-qr');
       expect(find.text('Worker queue'), findsOneWidget);
-      expect(find.byType(AdminProgressQrScanScreen), findsNothing);
+      expect(find.byType(ProgressQrScanScreen), findsNothing);
       expect((queueSettings!.arguments as WorkerWipQrScanArgs).qrPayload,
           'worker-production-qr');
       expect(paths, [
@@ -532,13 +532,13 @@ void main() {
         await _enterManual(tester, qr);
         if (handsOffToQueue) {
           expect(find.text('Worker queue'), findsOneWidget);
-          expect(find.byType(AdminProgressQrScanScreen), findsNothing);
+          expect(find.byType(ProgressQrScanScreen), findsNothing);
           expect(
               (queueSettings!.arguments as WorkerWipQrScanArgs).qrPayload,
               qr);
         } else {
           expect(queueSettings, isNull);
-          expect(find.byType(AdminProgressQrScanScreen), findsOneWidget);
+          expect(find.byType(ProgressQrScanScreen), findsOneWidget);
           expect(find.text(_manualTitle), findsNothing);
           expect(find.text(source == 'paddon' ? qr : '$source product'),
               findsWidgets);
@@ -609,7 +609,7 @@ void main() {
       await tester.pumpWidget(_app());
       await _openScanner(tester);
       expect(catalogReads, 1);
-      Navigator.of(tester.element(find.byType(AdminProgressQrScanScreen)))
+      Navigator.of(tester.element(find.byType(ProgressQrScanScreen)))
           .pop();
       await tester.pumpAndSettle();
       catalog.complete(_catalogResponse());

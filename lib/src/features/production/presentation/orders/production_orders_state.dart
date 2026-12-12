@@ -1565,7 +1565,7 @@ class _ProductionOrdersScreenState
     try {
       final result = await Navigator.of(context).pushNamed(
         AppRoutes.adminProgressQrScan,
-        arguments: const AdminProgressQrScanArgs(scanOnly: true),
+        arguments: const ProgressQrScanArgs(scanOnly: true),
       );
       if (!accountIsCurrent() || result is! String || result.trim().isEmpty) {
         return;

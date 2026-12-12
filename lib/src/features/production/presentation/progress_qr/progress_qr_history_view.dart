@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/api/mobile_api.dart';
-import '../../../core/localization/app_localizations.dart';
-import 'admin_progress_qr_passport.dart';
-import '../../../core/localization/urdu_aware_text.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../logic/progress_qr/progress_qr_passport.dart';
+import '../../../../core/localization/urdu_aware_text.dart';
 
 /// A roll's proven manufacturing occurrences. Numbers identify actual outputs,
 /// including repeated apparatus visits; link rows describe branches explicitly.
-class AdminProgressQrHistoryView extends StatelessWidget {
-  const AdminProgressQrHistoryView({
+class ProgressQrHistoryView extends StatelessWidget {
+  const ProgressQrHistoryView({
     super.key,
     required this.report,
     required this.apparatusNamesById,

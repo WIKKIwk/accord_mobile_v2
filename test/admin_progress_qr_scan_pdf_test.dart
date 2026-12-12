@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_passport.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_pdf.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/progress_qr/progress_qr_passport.dart';
+import 'package:accord_mobile_v2/src/features/production/reports/progress_qr/progress_qr_pdf.dart';
 
 void main() {
   const apparatusNamesById = {
@@ -122,7 +122,7 @@ void main() {
       },
     });
 
-    final pdf = AdminProgressQrScanPdf.buildProgress(
+    final pdf = ProgressQrPdf.buildProgress(
       report,
       apparatusNamesById: apparatusNamesById,
     );

@@ -6,36 +6,36 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:http/http.dart' as http;
 
-import '../../../core/api/mobile_api.dart';
-import '../../../app/app_routes.dart';
-import '../../../core/session/session.dart';
-import '../../../core/formatters/date_time_formatters.dart';
-import '../../../core/formatters/quantity_formatters.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/scanner/barcode_value.dart';
-import '../../../core/scanner/reliable_mobile_scanner.dart';
-import '../../../core/scanner/scanner_support.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../shared/models/app_models.dart';
-import '../../shared/presentation/scanned_preparation_roll_notes.dart';
-import '../../paddons/presentation/detail/paddon_detail_screen.dart';
-import '../../production/logic/canonical_apparatus_display.dart';
-import '../../production/models/production_map_models.dart';
-import 'admin_progress_qr_history_view.dart';
-import 'admin_progress_qr_scan_pdf.dart';
-import '../../production/models/worker_wip_qr_scan_args.dart';
-import '../../management/presentation/widgets/management_dock.dart';
-import '../../../core/localization/urdu_aware_text.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../app/app_routes.dart';
+import '../../../../core/session/session.dart';
+import '../../../../core/formatters/date_time_formatters.dart';
+import '../../../../core/formatters/quantity_formatters.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/scanner/barcode_value.dart';
+import '../../../../core/scanner/reliable_mobile_scanner.dart';
+import '../../../../core/scanner/scanner_support.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../shared/models/app_models.dart';
+import '../../../shared/presentation/scanned_preparation_roll_notes.dart';
+import '../../../paddons/presentation/detail/paddon_detail_screen.dart';
+import '../../logic/canonical_apparatus_display.dart';
+import '../../models/production_map_models.dart';
+import 'progress_qr_history_view.dart';
+import '../../reports/progress_qr/progress_qr_pdf.dart';
+import '../../models/worker_wip_qr_scan_args.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
+import '../../../../core/localization/urdu_aware_text.dart';
 
-part 'admin_progress_qr_scan_screen__AdminProgressQrScanScreenState_methods_01.dart';
-part 'admin_progress_qr_scan_screen_models_part_01.dart';
-part 'admin_progress_qr_scan_screen_widgets_part_02.dart';
-part 'admin_progress_qr_scan_screen_declarations_part_03.dart';
-part 'admin_progress_qr_scan_screen_declarations_part_04.dart';
-part 'admin_progress_qr_scan_screen_declarations_part_05.dart';
-part 'admin_progress_qr_scan_screen_helpers_part_06.dart';
+part 'scan_actions.dart';
+part 'scan_views.dart';
+part 'report_share_button.dart';
+part 'report_sections.dart';
+part 'timeline_widgets.dart';
+part 'scanner_feedback.dart';
+part 'report_text.dart';
 
-class _AdminProgressQrScanScreenState extends State<AdminProgressQrScanScreen> {
+class _ProgressQrScanScreenState extends State<ProgressQrScanScreen> {
   void _applyStateChange(void Function() update) => setState(update);
 
   final bool _scannerSupported = supportsLiveScanner;

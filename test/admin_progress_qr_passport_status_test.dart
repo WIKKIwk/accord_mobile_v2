@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_passport.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_pdf.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/progress_qr/progress_qr_passport.dart';
+import 'package:accord_mobile_v2/src/features/production/reports/progress_qr/progress_qr_pdf.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/progress_qr/progress_qr_scan_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -104,7 +104,7 @@ void main() {
         }
         expect(passport.toPlainText(),
             isNot(contains('Ishlab chiqarish tugagan')));
-        final pdf = utf8.decode(AdminProgressQrScanPdf.buildProgress(report));
+        final pdf = utf8.decode(ProgressQrPdf.buildProgress(report));
         expect(pdf, contains('Buyurtma holati:'));
         expect(pdf, isNot(contains('Ishlab chiqarish tugagan')));
       });
@@ -159,7 +159,7 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate
           ],
-          home: AdminProgressQrScanScreen(),
+          home: ProgressQrScanScreen(),
         ));
         await tester.pumpAndSettle();
         await tester.tap(find.text('QR ni qo‘lda kiritish'));

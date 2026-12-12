@@ -4,9 +4,9 @@ import 'dart:ui' as ui;
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_history_view.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_passport.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_pdf.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/progress_qr/progress_qr_history_view.dart';
+import 'package:accord_mobile_v2/src/features/production/logic/progress_qr/progress_qr_passport.dart';
+import 'package:accord_mobile_v2/src/features/production/reports/progress_qr/progress_qr_pdf.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -198,7 +198,7 @@ void main() {
     expect(passport.corrections, isEmpty);
     expect(passport.issues, isEmpty);
     expect(passport.historyNotice, isNotEmpty);
-    final pdf = String.fromCharCodes(AdminProgressQrScanPdf.buildProgress(
+    final pdf = String.fromCharCodes(ProgressQrPdf.buildProgress(
         report,
         apparatusNamesById: _names));
     expect(pdf, isNot(contains('Ali')));
@@ -299,7 +299,7 @@ void main() {
               key: const ValueKey('history-capture'), child: child!),
         ),
         home: Scaffold(
-            body: AdminProgressQrHistoryView(
+            body: ProgressQrHistoryView(
           report: AdminProgressQrReport.fromJson(_chain()),
           apparatusNamesById: _names,
           sharing: false,

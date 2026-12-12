@@ -50,7 +50,7 @@ import '../features/admin/presentation/admin_push_config_screen.dart';
 import '../features/admin/presentation/admin_roles_screen.dart';
 import '../features/admin/presentation/admin_training_screen.dart';
 import '../features/admin/telegram/presentation/admin_telegram_screen.dart';
-import '../features/admin/presentation/admin_progress_qr_scan_screen.dart';
+import '../features/production/presentation/progress_qr/progress_qr_scan_screen.dart';
 import '../features/admin/presentation/admin_raw_material_assignment_screen.dart';
 import '../features/production/models/production_map_editor_args.dart';
 import '../features/production/presentation/map_editor/production_map_editor_screen.dart';

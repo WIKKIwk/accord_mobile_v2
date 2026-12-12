@@ -1,4 +1,4 @@
-part of 'admin_progress_qr_passport.dart';
+part of 'progress_qr_passport.dart';
 
 List<AdminProgressQrSessionResources> _passportResources(
     AdminProgressQrReport report, Iterable<AdminProgressBatch> batches) {

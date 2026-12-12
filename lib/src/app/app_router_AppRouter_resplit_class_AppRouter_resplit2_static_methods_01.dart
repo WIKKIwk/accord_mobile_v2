@@ -345,8 +345,8 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       final args = settings.arguments;
       return AppRouter._buildRoute(
         settings,
-        AdminProgressQrScanScreen(
-          scanOnly: args is AdminProgressQrScanArgs && args.scanOnly,
+        ProgressQrScanScreen(
+          scanOnly: args is ProgressQrScanArgs && args.scanOnly,
         ),
       );
     case AppRoutes.adminServerMonitor:

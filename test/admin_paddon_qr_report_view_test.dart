@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_progress_qr_scan_screen.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/progress_qr/progress_qr_scan_screen.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
 import 'package:accord_mobile_v2/src/features/paddons/presentation/detail/paddon_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/worker_wip_details.dart';
@@ -69,7 +69,7 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-          home: AdminProgressQrScanScreen(),
+          home: ProgressQrScanScreen(),
         ));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
@@ -186,7 +186,7 @@ void main() {
                       child: child!,
                     ),
                   ),
-                  home: const AdminProgressQrScanScreen(),
+                  home: const ProgressQrScanScreen(),
                 ),
               );
               await tester.pumpAndSettle();
