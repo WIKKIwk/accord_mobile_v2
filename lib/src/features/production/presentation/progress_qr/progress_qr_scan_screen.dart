@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'qr_report_summary_card.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../app/app_routes.dart';
 import '../../../../core/session/session.dart';

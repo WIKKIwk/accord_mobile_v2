@@ -209,53 +209,19 @@ class _RawMaterialReportView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       children: [
-        Card.filled(
-          color: scheme.tertiaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.inventory_2_rounded,
-                      color: scheme.onTertiaryContainer,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        context.l10n.productionText(
-                          'worker.qr.report.material_title',
-                        ),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: scheme.onTertiaryContainer,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  report.itemName.trim().isNotEmpty
-                      ? report.itemName
-                      : report.itemCode,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  [
-                    report.itemGroup,
-                    report_text.quantityTextFromParts(report.qty, report.uom),
-                    report_text.rawMaterialStatusLabel(report.status, context.l10n),
-                  ].where((item) => item.trim().isNotEmpty).join(' • '),
-                ),
-              ],
-            ),
-          ),
+        QrReportSummaryCard(
+          background: scheme.tertiaryContainer,
+          foreground: scheme.onTertiaryContainer,
+          icon: Icons.inventory_2_rounded,
+          title: context.l10n.productionText('worker.qr.report.material_title'),
+          name: report.itemName.trim().isNotEmpty
+              ? report.itemName
+              : report.itemCode,
+          details: [
+            report.itemGroup,
+            report_text.quantityTextFromParts(report.qty, report.uom),
+            report_text.rawMaterialStatusLabel(report.status, context.l10n),
+          ],
         ),
         const SizedBox(height: 12),
         _ReportShareButton(onPressed: onShare, isBusy: sharing),
@@ -346,51 +312,17 @@ class _OpeningWipQrReportView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       children: [
-        Card.filled(
-          color: scheme.secondaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.qr_code_2_rounded,
-                      color: scheme.onSecondaryContainer,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        context.l10n.adminText(
-                          'production.opening_wip.details_title',
-                        ),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: scheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  itemName,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  [
-                    if (batch.orderId.trim().isNotEmpty)
-                      '${context.l10n.adminText('production.opening_wip.order')}: ${batch.orderId}',
-                    status,
-                  ].where((item) => item.trim().isNotEmpty).join(' • '),
-                ),
-              ],
-            ),
-          ),
+        QrReportSummaryCard(
+          background: scheme.secondaryContainer,
+          foreground: scheme.onSecondaryContainer,
+          icon: Icons.qr_code_2_rounded,
+          title: context.l10n.adminText('production.opening_wip.details_title'),
+          name: itemName,
+          details: [
+            if (batch.orderId.trim().isNotEmpty)
+              '${context.l10n.adminText('production.opening_wip.order')}: ${batch.orderId}',
+            status,
+          ],
         ),
         const SizedBox(height: 12),
         _InfoSection(
