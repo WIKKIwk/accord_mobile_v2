@@ -76,58 +76,44 @@ extension MobileApiGScale on MobileApi {
   Future<GScaleRpsBatchResponse> gscaleRpsBatchStart(
     GScaleRpsBatchStartRequest request,
   ) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/rps/batch/start'),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode(request.toJson()),
-      ),
-    );
-    final payload = _gscaleDecodeObject(response.body);
-    if (response.statusCode != 200) {
-      throw MobileApiException(
-        code: _gscaleText(payload['error'], fallback: 'rps_batch_start_failed'),
-        message: _gscaleText(
-          payload['detail'],
-          fallback: _gscaleText(
-            payload['message'],
-            fallback: 'RPS batch start failed',
-          ),
-        ),
-        statusCode: response.statusCode,
-      );
-    }
+    final payload = await _sendRpsBatch('start', request.toJson());
     return GScaleRpsBatchResponse.fromJson(payload);
   }
 
   Future<GScaleRpsBatchResponse> gscaleRpsBatchUpdate(
     GScaleRpsBatchUpdateRequest request,
   ) async {
+    final payload = await _sendRpsBatch('update', request.toJson());
+    return GScaleRpsBatchResponse.fromJson(payload);
+  }
+
+  Future<Map<String, dynamic>> _sendRpsBatch(
+    String action,
+    Map<String, dynamic> data,
+  ) async {
     final response = await _sendAuthorized(
       () => _post(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/rps/batch/update'),
+        Uri.parse('${MobileApi.baseUrl}/v1/mobile/rps/batch/$action'),
         headers: _headers(requireToken())
           ..['Content-Type'] = 'application/json',
-        body: jsonEncode(request.toJson()),
+        body: jsonEncode(data),
       ),
     );
     final payload = _gscaleDecodeObject(response.body);
     if (response.statusCode != 200) {
       throw MobileApiException(
-        code:
-            _gscaleText(payload['error'], fallback: 'rps_batch_update_failed'),
+        code: _gscaleText(payload['error'], fallback: 'rps_batch_${action}_failed'),
         message: _gscaleText(
           payload['detail'],
           fallback: _gscaleText(
             payload['message'],
-            fallback: 'RPS batch update failed',
+            fallback: 'RPS batch $action failed',
           ),
         ),
         statusCode: response.statusCode,
       );
     }
-    return GScaleRpsBatchResponse.fromJson(payload);
+    return payload;
   }
 
   Future<GScaleRpsBatchResponse> gscaleRpsBatchState() async {
@@ -194,56 +180,14 @@ extension MobileApiGScale on MobileApi {
   Future<GScaleRpsBatchResponse> gscaleRpsBatchStop(
     GScaleRpsBatchStopRequest request,
   ) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/rps/batch/stop'),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode(request.toJson()),
-      ),
-    );
-    final payload = _gscaleDecodeObject(response.body);
-    if (response.statusCode != 200) {
-      throw MobileApiException(
-        code: _gscaleText(payload['error'], fallback: 'rps_batch_stop_failed'),
-        message: _gscaleText(
-          payload['detail'],
-          fallback: _gscaleText(
-            payload['message'],
-            fallback: 'RPS batch stop failed',
-          ),
-        ),
-        statusCode: response.statusCode,
-      );
-    }
+    final payload = await _sendRpsBatch('stop', request.toJson());
     return GScaleRpsBatchResponse.fromJson(payload);
   }
 
   Future<GScaleMaterialReceiptPrintResponse> gscaleRpsBatchPrint(
     GScaleRpsBatchPrintRequest request,
   ) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/rps/batch/print'),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode(request.toJson()),
-      ),
-    );
-    final payload = _gscaleDecodeObject(response.body);
-    if (response.statusCode != 200) {
-      throw MobileApiException(
-        code: _gscaleText(payload['error'], fallback: 'rps_batch_print_failed'),
-        message: _gscaleText(
-          payload['detail'],
-          fallback: _gscaleText(
-            payload['message'],
-            fallback: 'RPS batch print failed',
-          ),
-        ),
-        statusCode: response.statusCode,
-      );
-    }
+    final payload = await _sendRpsBatch('print', request.toJson());
     return GScaleMaterialReceiptPrintResponse.fromJson(payload);
   }
 
