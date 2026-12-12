@@ -506,7 +506,7 @@ class _ScannedRawMaterialAssignmentSection extends StatelessWidget {
       );
     }
 
-    final canUnlink = _scannedRawMaterialCanBeUnlinked(detail, assignment);
+    final canUnlink = scannedRawMaterialCanBeUnlinked(detail, assignment);
     final lockMessage = canUnlink
         ? ''
         : _scannedRawMaterialLockMessage(context, detail, assignment);
@@ -543,12 +543,12 @@ class _ScannedRawMaterialAssignmentSection extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    if (_scannedRawMaterialStatus(detail, assignment)
+                    if (scannedRawMaterialStatus(detail, assignment)
                         .isNotEmpty) ...[
                       const SizedBox(height: 3),
                       Text(
                         _assignmentStockStatusLabel(
-                          _scannedRawMaterialStatus(detail, assignment),
+                          scannedRawMaterialStatus(detail, assignment),
                           context.l10n,
                         ),
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -618,46 +618,6 @@ class _ScannedRawMaterialAssignmentSection extends StatelessWidget {
   }
 }
 
-AdminRawMaterialLookup _rawMaterialLookupWithoutAssignment(
-  AdminRawMaterialLookup detail,
-) {
-  return AdminRawMaterialLookup(
-    barcode: detail.barcode,
-    warehouse: detail.warehouse,
-    itemCode: detail.itemCode,
-    itemName: detail.itemName,
-    itemGroup: detail.itemGroup,
-    qty: detail.qty,
-    uom: detail.uom,
-    status: 'available',
-    reservedOrderId: '',
-    sourceReceiptId: detail.sourceReceiptId,
-    isMetalayzer: detail.isMetalayzer,
-  );
-}
-
-String _scannedRawMaterialStatus(
-  AdminRawMaterialLookup detail,
-  AdminRawMaterialAssignment assignment,
-) {
-  if (assignment.consumedQty > 0) {
-    return 'consumed';
-  }
-  final assignmentStatus = assignment.stockStatus.trim().toLowerCase();
-  if (assignmentStatus.isNotEmpty) {
-    return assignmentStatus;
-  }
-  return detail.status.trim().toLowerCase();
-}
-
-bool _scannedRawMaterialCanBeUnlinked(
-  AdminRawMaterialLookup detail,
-  AdminRawMaterialAssignment assignment,
-) {
-  final status = _scannedRawMaterialStatus(detail, assignment);
-  return status.isEmpty || status == 'available';
-}
-
 String _scannedRawMaterialOrderTitle(
   AdminRawMaterialLookup detail,
   AdminRawMaterialAssignment assignment,
@@ -705,7 +665,7 @@ String _scannedRawMaterialLockMessage(
   AdminRawMaterialLookup detail,
   AdminRawMaterialAssignment assignment,
 ) {
-  final key = switch (_scannedRawMaterialStatus(detail, assignment)) {
+  final key = switch (scannedRawMaterialStatus(detail, assignment)) {
     'in_use' => 'raw_material.unlink_blocked_in_use',
     'consumed' => 'raw_material.unlink_blocked_consumed',
     _ => 'raw_material.unlink_blocked_generic',

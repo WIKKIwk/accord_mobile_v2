@@ -6,6 +6,7 @@ import '../../../../core/formatters/quantity_formatters.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/search/search_normalizer.dart';
 import '../../logic/material_taminotchi/assignment_scope.dart';
+import '../../logic/assignment_status.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';

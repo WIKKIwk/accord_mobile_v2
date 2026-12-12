@@ -245,7 +245,7 @@ extension _AssignmentActionsAndQrTab
         final scanned = _scannedMaterial;
         if (scanned?.assignment != null &&
             _assignmentKey(scanned!.assignment!) == key) {
-          _scannedMaterial = _rawMaterialLookupWithoutAssignment(scanned);
+          _scannedMaterial = rawMaterialLookupWithoutAssignment(scanned);
           _scannedDiagnostic = null;
         }
       });

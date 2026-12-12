@@ -1,4 +1,5 @@
 import '../../logic/material_taminotchi/assignment_scope.dart';
+import '../../logic/requirement_groups.dart';
 import '../assignment/raw_material_assignment_screen.dart';
 import '../assignment/raw_material_assignment_panel.dart';
 import '../../../../app/app_routes.dart';

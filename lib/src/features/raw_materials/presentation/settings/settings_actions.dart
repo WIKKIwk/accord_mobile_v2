@@ -11,7 +11,7 @@ extension _RawMaterialSettingsActions
     final apparatus = results[0] as List<AdminApparatus>;
     final rules = results[1] as List<AdminRawMaterialRule>;
     final itemGroups = results[2] as List<ItemGroupTreeEntry>;
-    final rawMaterialGroups = _rawMaterialGroupsFrom(itemGroups);
+    final rawMaterialGroups = rawMaterialGroupsFrom(itemGroups);
     _apparatus = apparatus;
     final apparatusById = {
       for (final item in apparatus) item.id.trim(): item,
@@ -48,8 +48,8 @@ extension _RawMaterialSettingsActions
   void _fillGroupsFor(String apparatusId) {
     final rule = _ruleFor(apparatusId);
     if (rule != null) {
-      _selectedRequirementGroups = _effectiveRequirementGroupsFor(rule);
-      _groupsController.text = _requirementGroupsSummary(
+      _selectedRequirementGroups = effectiveRequirementGroupsFor(rule);
+      _groupsController.text = requirementGroupsSummary(
         _selectedRequirementGroups,
       );
       _selectedStartPolicy = rule.startPolicy;
@@ -101,7 +101,7 @@ extension _RawMaterialSettingsActions
     }
     _applyStateChange(() {
       _selectedRequirementGroups = selected;
-      _groupsController.text = _requirementGroupsSummary(selected);
+      _groupsController.text = requirementGroupsSummary(selected);
     });
   }
 
@@ -116,7 +116,7 @@ extension _RawMaterialSettingsActions
     }
     final currentRule = _ruleFor(apparatusId);
     final requirementGroups = _selectedRequirementGroups;
-    final groups = _itemGroupsFromRequirementGroups(requirementGroups);
+    final groups = itemGroupsFromRequirementGroups(requirementGroups);
     if (apparatus == null || currentRule == null || groups.isEmpty || _saving) {
       showTopNotice(
         context,
@@ -140,8 +140,8 @@ extension _RawMaterialSettingsActions
       }
       _applyStateChange(() {
         _replaceRule(saved);
-        _selectedRequirementGroups = _effectiveRequirementGroupsFor(saved);
-        _groupsController.text = _requirementGroupsSummary(
+        _selectedRequirementGroups = effectiveRequirementGroupsFor(saved);
+        _groupsController.text = requirementGroupsSummary(
           _selectedRequirementGroups,
         );
         _selectedStartPolicy = saved.startPolicy;
