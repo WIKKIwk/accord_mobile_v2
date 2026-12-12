@@ -5,7 +5,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/navigation/app_root_navigation.dart';
 import '../../../../core/native_dock_bridge.dart';
 import '../../../../core/widgets/navigation/role_dock.dart';
-import '../../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import 'package:flutter/material.dart';
 
 enum AparatchiDockTab { home, profile }
@@ -28,7 +28,7 @@ class AparatchiDock extends StatelessWidget {
   final bool tightToEdges;
   final bool showPrimaryFab;
   final Future<void> Function()? onQrScanRequested;
-  final List<AdminFabMenuAction>? primaryActions;
+  final List<FabMenuAction>? primaryActions;
 
   @override
   Widget build(BuildContext context) {
@@ -59,10 +59,10 @@ class AparatchiDock extends StatelessWidget {
             return;
           }
           if (index == 1) {
-            showAdminCreateHubSheet(
+            showDockActionMenu(
               context,
               actions: primaryActions ?? [
-                AdminFabMenuAction(
+                FabMenuAction(
                   title: l10n.productionText('worker.action.scan'),
                   icon: Icons.qr_code_scanner_rounded,
                   onTap: () {
@@ -77,7 +77,7 @@ class AparatchiDock extends StatelessWidget {
                     );
                   },
                 ),
-                AdminFabMenuAction(
+                FabMenuAction(
                   title: l10n.productionText('worker.daily'),
                   icon: Icons.today_rounded,
                   onTap: () => AppRootNavigation.replaceRootRoute(
@@ -85,7 +85,7 @@ class AparatchiDock extends StatelessWidget {
                     AppRoutes.apparatusDailyWork,
                   ),
                 ),
-                AdminFabMenuAction(
+                FabMenuAction(
                   title: l10n.productionText('worker.paddons'),
                   icon: Icons.inventory_2_rounded,
                   onTap: () => AppRootNavigation.replaceRootRoute(
@@ -110,7 +110,7 @@ class AparatchiDock extends StatelessWidget {
         }
 
         return ValueListenableBuilder<bool>(
-          valueListenable: adminCreateHubMenuOpen,
+          valueListenable: dockActionMenuOpen,
           builder: (context, menuOpen, _) {
             return RoleDock(
               compact: compact,

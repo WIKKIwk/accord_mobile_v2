@@ -1,6 +1,7 @@
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_create_hub_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/navigation/fab_action_menu.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_create_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,8 +36,8 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(_wrap(Builder(builder: (context) {
       return TextButton(
-        onPressed: () => showAdminCreateHubSheet(context, actions: [
-          AdminFabMenuAction(
+        onPressed: () => showDockActionMenu(context, actions: [
+          FabMenuAction(
             title: 'Disabled action',
             icon: Icons.add_rounded,
             enabled: false,
@@ -52,7 +53,7 @@ void main() {
     await tester.tap(find.text('Disabled action'));
     await tester.pumpAndSettle();
     expect(taps, 0);
-    expect(adminCreateHubMenuOpen.value, isTrue);
+    expect(dockActionMenuOpen.value, isTrue);
     await tester.tap(find.byKey(const ValueKey('admin-hub-toggle-button')));
     await tester.pumpAndSettle();
   });
@@ -63,7 +64,7 @@ void main() {
         Builder(
           builder: (context) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              showAdminCreateHubSheet(context);
+              showManagementCreateMenu(context);
             });
             return const SizedBox.shrink();
           },
@@ -93,7 +94,7 @@ void main() {
         Builder(
           builder: (context) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              showAdminCreateHubSheet(context);
+              showManagementCreateMenu(context);
             });
             return const SizedBox.shrink();
           },

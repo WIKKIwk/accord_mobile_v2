@@ -23,7 +23,7 @@ import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import 'admin_worker_detail_screen.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import 'widgets/admin_apparatus_scope_picker.dart';
-import 'widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import 'widgets/admin_drawer_navigation.dart';
@@ -119,7 +119,7 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
                       snapshot.connectionState == ConnectionState.done &&
                       snapshot.hasData
                   ? [
-                      AdminFabMenuAction(
+                      FabMenuAction(
                         title: context.l10n.adminText('worker.add'),
                         icon: Icons.person_add_alt_1_rounded,
                         onTap: _openWorkerCreateDialog,
@@ -170,12 +170,12 @@ class _AdminWorkerSettingsScreenState extends State<AdminWorkerSettingsScreen>
           showPrimaryFab: _tabController.index != 2,
           activeTab: null,
           primaryFabActions: [
-            AdminFabMenuAction(
+            FabMenuAction(
               title: context.l10n.adminText('worker.add'),
               icon: Icons.person_add_alt_1_rounded,
               onTap: _openWorkerCreateDialog,
             ),
-            AdminFabMenuAction(
+            FabMenuAction(
               title: context.l10n.adminText('worker.group_add'),
               icon: Icons.groups_2_outlined,
               onTap: _openWorkerGroupCreateDialog,

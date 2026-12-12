@@ -120,7 +120,7 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
         onNavigate: _openDrawerRoute,
       ),
       bottom: ValueListenableBuilder<bool>(
-        valueListenable: adminCreateHubMenuOpen,
+        valueListenable: dockActionMenuOpen,
         builder: (context, menuOpen, _) => QolipDock(
           activeTab: QolipDockTab.home,
           showPrimaryFab: !menuOpen,

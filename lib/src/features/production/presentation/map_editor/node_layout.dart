@@ -350,10 +350,10 @@ extension _MapNodeLayout
     });
   }
 
-  List<AdminFabMenuAction> _mapToolActions() {
+  List<FabMenuAction> _mapToolActions() {
     if (_apparatusCatalogLoading) {
       return [
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Aparatlar yuklanmoqda',
           icon: Icons.hourglass_top_rounded,
           enabled: false,
@@ -364,7 +364,7 @@ extension _MapNodeLayout
     }
     if (_apparatusCatalogError != null) {
       return [
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Aparatlarni qayta yuklash',
           icon: Icons.refresh_rounded,
           onTap: () => _runMapToolAction(
@@ -377,7 +377,7 @@ extension _MapNodeLayout
     final groupActions = [
       for (final group in canonicalApparatusGroups(_apparatusCatalog))
         if (group.isClassified && _apparatusGroupMatchesOrder(group))
-          AdminFabMenuAction(
+          FabMenuAction(
             title: canonicalApparatusGroupLabel(group, context.l10n),
             icon: _apparatusGroupMenuIcon(group.operation),
             enabled: !_apparatusGroupBlocked(group),
@@ -392,7 +392,7 @@ extension _MapNodeLayout
     ];
     return [
       if (groupActions.isEmpty)
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Mos aparatlar topilmadi',
           icon: Icons.precision_manufacturing_rounded,
           enabled: false,
@@ -401,19 +401,19 @@ extension _MapNodeLayout
       else
         ...groupActions,
       if (_canEditMapFlexoLak)
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Flexo lak',
           icon: Icons.format_paint_outlined,
           onTap: () => _runMapToolAction(() => unawaited(_editMapFlexoLak())),
         ),
       _taskToolAction(),
       if (!_orderMode) ...[
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Formula',
           icon: Icons.functions_rounded,
           onTap: () => _runMapToolAction(() => _addNode('formula')),
         ),
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Condition',
           icon: Icons.call_split_rounded,
           onTap: () => _runMapToolAction(() => _addNode('condition')),
@@ -422,8 +422,8 @@ extension _MapNodeLayout
     ];
   }
 
-  AdminFabMenuAction _taskToolAction() {
-    return AdminFabMenuAction(
+  FabMenuAction _taskToolAction() {
+    return FabMenuAction(
       title: 'Ishlov',
       icon: Icons.engineering_rounded,
       onTap: () => _runMapToolAction(() => _addNode('task')),

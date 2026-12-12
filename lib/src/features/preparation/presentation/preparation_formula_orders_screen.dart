@@ -369,7 +369,7 @@ class _PreparationFormulaOrdersScreenState
       ),
       contentPadding: EdgeInsets.zero,
       bottom: PreparationDock(primaryFabActions: [
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Shnek formulasi qo‘shish',
           icon: Icons.functions_rounded,
           onTap: _createFormula,

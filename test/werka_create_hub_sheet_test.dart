@@ -1,6 +1,6 @@
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_create_hub_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/navigation/fab_action_menu.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/werka_create_hub_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -38,7 +38,7 @@ Future<void> openHub(WidgetTester tester) async {
 void main() {
   testWidgets('Werka reuses shared FAB, open state and role-specific actions',
       (tester) async {
-    expect(identical(werkaCreateHubMenuOpen, adminCreateHubMenuOpen), isTrue);
+    expect(identical(werkaCreateHubMenuOpen, dockActionMenuOpen), isTrue);
     await openHub(tester);
     expect(werkaCreateHubMenuOpen.value, isTrue);
     expect(

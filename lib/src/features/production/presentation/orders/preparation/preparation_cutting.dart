@@ -58,9 +58,9 @@ _CutPlan _planCutGroups(
 extension _PreparationCutting on _PreparationOrdersListState {
   bool get _mixedCutting => _materialId == null && _window?.mixedCutting == true;
 
-  List<AdminFabMenuAction> get _cutActions => [
+  List<FabMenuAction> get _cutActions => [
         for (final mode in _CutMode.values)
-          AdminFabMenuAction(
+          FabMenuAction(
               title: mode.title, icon: mode.icon, onTap: () => _startCut(mode)),
       ];
 

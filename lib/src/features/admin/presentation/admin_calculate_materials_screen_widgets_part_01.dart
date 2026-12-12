@@ -148,7 +148,7 @@ class _AdminCalculateMaterialsScreenState
       bottom: AdminDock(
         activeTab: AdminDockTab.home,
         primaryFabActions: [
-          AdminFabMenuAction(
+          FabMenuAction(
             title: context.l10n.adminText('material.add'),
             icon: Icons.add_box_outlined,
             enabled: !_saving,

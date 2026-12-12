@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/features/production/models/production_map_m
 import 'package:accord_mobile_v2/src/features/production/logic/production_map_eligibility.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_editor_args.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/map_editor/production_map_editor_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_create_hub_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/navigation/fab_action_menu.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -106,8 +106,8 @@ void main() {
         final enabledFamilyIds =
             enabledIds.where(familyIds.contains).toList(growable: false);
         await _openMap(tester, width, kadrCount: kadrCount, groups: groups);
-        final menu = tester.widget<AdminFabOverlayActionMenu>(
-          find.byType(AdminFabOverlayActionMenu),
+        final menu = tester.widget<FabOverlayActionMenu>(
+          find.byType(FabOverlayActionMenu),
         );
         expect(
             menu.actions

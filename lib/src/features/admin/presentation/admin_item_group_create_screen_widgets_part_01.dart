@@ -152,12 +152,12 @@ class _AdminItemGroupCreateScreenState extends State<AdminItemGroupCreateScreen>
       bottom: AdminDock(
         activeTab: AdminDockTab.settings,
         primaryFabActions: [
-          AdminFabMenuAction(
+          FabMenuAction(
             title: l10n.adminText('item_group.add'),
             icon: Icons.create_new_folder_outlined,
             onTap: _openGroupCreateDialog,
           ),
-          AdminFabMenuAction(
+          FabMenuAction(
             title: l10n.adminText('item_group.move_parent'),
             icon: Icons.drive_file_move_outline,
             onTap: _openParentMoveDialog,

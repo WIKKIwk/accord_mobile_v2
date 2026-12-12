@@ -20,7 +20,7 @@ import '../../../core/scanner/raw_material_barcode.dart';
 import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
@@ -615,19 +615,19 @@ class _QolipStorageScreenState extends State<QolipStorageScreen>
         activeTab: null,
         primaryActions: [
           if (!widget.archive)
-            AdminFabMenuAction(
+            FabMenuAction(
               title: _s(context, 'create'),
               icon: Icons.add_rounded,
               enabled: !_saving,
               onTap: () => unawaited(_create()),
             ),
-          AdminFabMenuAction(
+          FabMenuAction(
             title: _s(context, 'scan_paddon'),
             icon: Icons.qr_code_scanner_rounded,
             enabled: !_saving,
             onTap: () => unawaited(_scanPaddon()),
           ),
-          AdminFabMenuAction(
+          FabMenuAction(
             title: '${_s(context, 'molds')}: ${_s(context, 'archive_action')}',
             icon: Icons.archive_outlined,
             enabled: !_saving,

@@ -4,7 +4,7 @@ import '../../../../core/navigation/app_root_navigation.dart';
 import '../../../../core/native_dock_bridge.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/navigation/role_dock.dart';
-import '../../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../shared/models/app_models.dart';
 import '../qolip_home_navigation.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +31,7 @@ class QolipDock extends StatelessWidget {
   final bool tightToEdges;
   final bool showPrimaryFab;
   final VoidCallback? onPrimaryFabTap;
-  final List<AdminFabMenuAction>? primaryActions;
+  final List<FabMenuAction>? primaryActions;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +92,7 @@ class QolipDock extends StatelessWidget {
               primary: true,
               onTap: hasActions
                   ? () =>
-                      showAdminCreateHubSheet(context, actions: primaryActions!)
+                      showDockActionMenu(context, actions: primaryActions!)
                   : onPrimaryFabTap!,
             ),
           RoleDockDestination(
@@ -111,7 +111,7 @@ class QolipDock extends StatelessWidget {
             : destinations.indexWhere((destination) => destination.active);
 
         return ValueListenableBuilder<bool>(
-          valueListenable: adminCreateHubMenuOpen,
+          valueListenable: dockActionMenuOpen,
           builder: (context, menuOpen, _) => RoleDock(
             compact: compact,
             tightToEdges: tightToEdges,

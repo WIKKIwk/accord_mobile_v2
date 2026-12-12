@@ -5,7 +5,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/navigation/app_root_navigation.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_create_hub_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/navigation/fab_action_menu.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_navigation.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -139,7 +139,7 @@ void main() {
           bottomNavigationBar: PreparationDock(
             profile: true,
             primaryFabActions: [
-              AdminFabMenuAction(
+              FabMenuAction(
                 title: 'Amal',
                 icon: Icons.add,
                 onTap: () {},

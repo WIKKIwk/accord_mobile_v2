@@ -13,7 +13,7 @@ import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
-import 'widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import 'widgets/admin_dock.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/cards/summary_card.dart';
@@ -130,7 +130,7 @@ class _AdminItemCreateScreenState extends State<AdminItemCreateScreen> {
                 ),
               ),
         primaryFabActions: [
-          AdminFabMenuAction(
+          FabMenuAction(
             title: context.l10n.adminText('item.add_title'),
             icon: Icons.inventory_2_outlined,
             onTap: _openItemCreateDialog,

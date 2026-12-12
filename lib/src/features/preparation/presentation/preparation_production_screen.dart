@@ -24,7 +24,7 @@ import '../../admin/presentation/progress_printer_picker.dart';
 import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
@@ -103,14 +103,14 @@ abstract class _JournalState<W extends StatefulWidget, T> extends State<W>
 
   bool _scanningPaddon = false;
 
-  AdminFabMenuAction _paddonScanAction({VoidCallback? onChanged}) =>
-      AdminFabMenuAction(
+  FabMenuAction _paddonScanAction({VoidCallback? onChanged}) =>
+      FabMenuAction(
         title: 'Paddon QR skaneri',
         icon: Icons.qr_code_scanner_rounded,
         onTap: () => _scanPaddon(onChanged: onChanged),
       );
 
-  List<AdminFabMenuAction> get _ordinaryJournalActions => [
+  List<FabMenuAction> get _ordinaryJournalActions => [
     if (currentAccount &&
         AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
         AppSession.instance.can('preparation.access'))
@@ -619,25 +619,25 @@ class PreparationProductionScreenState
     }
   }
 
-  List<AdminFabMenuAction> get _journalFabActions {
+  List<FabMenuAction> get _journalFabActions {
     final selectedCount = _selectedBatches.length;
     if (selectedCount == 0) {
       return _selectedRolls.isEmpty ? _paddonActions : _rollFabActions;
     }
     return [
-      AdminFabMenuAction(
+      FabMenuAction(
         title: selectedCount == 1
             ? 'Partiyaga eslatma'
             : '$selectedCount ta partiyaga eslatma',
         icon: Icons.edit_note_rounded,
         onTap: _editSelectedBatchNotes,
       ),
-      AdminFabMenuAction(
+      FabMenuAction(
         title: 'Paddonga biriktirish',
         icon: Icons.inventory_2_outlined,
         onTap: _attachSelectedBatches,
       ),
-      AdminFabMenuAction(
+      FabMenuAction(
         title: 'Tanlovni bekor qilish',
         icon: Icons.close_rounded,
         onTap: () {
@@ -647,7 +647,7 @@ class PreparationProductionScreenState
     ];
   }
 
-  List<AdminFabMenuAction> get _paddonActions => [
+  List<FabMenuAction> get _paddonActions => [
     if (_showPaddons &&
         currentAccount &&
         !loading &&
@@ -655,7 +655,7 @@ class PreparationProductionScreenState
         AppSession.instance.can(
           widget.materialPaddonsOnly ? 'gscale.print' : 'preparation.access',
         ))
-      AdminFabMenuAction(
+      FabMenuAction(
         title: 'Paddon qo‘shish',
         icon: Icons.inventory_2_outlined,
         onTap: _receivePaddon,
@@ -1044,7 +1044,7 @@ class _ProductionBatchState extends _JournalState<
                     batch.rollCount > 0 &&
                     currentAccount &&
                     AppSession.instance.can('preparation.access'))
-                  AdminFabMenuAction(
+                  FabMenuAction(
                     title: 'Paddonga biriktirish',
                     icon: Icons.inventory_2_outlined,
                     onTap: () => showProductionPaddonPicker(

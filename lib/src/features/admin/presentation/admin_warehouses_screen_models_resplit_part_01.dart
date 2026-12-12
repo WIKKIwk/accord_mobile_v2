@@ -113,7 +113,7 @@ class _AdminWarehousesScreenState extends State<AdminWarehousesScreen>
               : AdminDock(
                   activeTab: AdminDockTab.settings,
                   primaryFabActions: [
-                    AdminFabMenuAction(
+                    FabMenuAction(
                       title: context.l10n.adminText('warehouse.create'),
                       icon: Icons.warehouse_outlined,
                       onTap: _openWarehouseCreateDialog,

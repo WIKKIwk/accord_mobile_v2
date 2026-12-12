@@ -15,7 +15,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../admin/presentation/widgets/admin_drawer_navigation.dart';
 import '../../shared/models/app_models.dart';
 import '../models/paddon_detail_args.dart';
@@ -282,7 +282,7 @@ class _PaddonListScreenState extends State<PaddonListScreen> {
         activeTab: null,
         primaryActions: [
           if (_canTransfer)
-            AdminFabMenuAction(
+            FabMenuAction(
               title:
                   context.l10n.productionText('worker.paddon.transfer.title'),
               icon: Icons.swap_vert_rounded,
@@ -290,7 +290,7 @@ class _PaddonListScreenState extends State<PaddonListScreen> {
               onTap: () => unawaited(_openTransfer()),
             ),
           if (!_needsApparatus)
-            AdminFabMenuAction(
+            FabMenuAction(
               title: context.l10n.productionText('worker.paddon.create'),
               icon: Icons.add_rounded,
               enabled: !_creatingPaddon,

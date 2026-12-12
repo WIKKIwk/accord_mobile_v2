@@ -18,7 +18,7 @@ import '../logic/factory_map_bindings.dart';
 import 'admin_apparatus_capacity_panel.dart';
 import 'admin_apparatus_detail_screen.dart';
 import 'admin_queue_policy_screen.dart';
-import 'widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import 'widgets/admin_navigation_drawer.dart';
@@ -122,7 +122,7 @@ class _AdminApparatusSettingsScreenState
           activeTab: AdminDockTab.home,
           primaryFabActions: switch (_selectedModule) {
             AdminApparatusModule.catalog => [
-                AdminFabMenuAction(
+                FabMenuAction(
                   title: context.l10n.adminText('apparatus.add'),
                   icon: Icons.precision_manufacturing_outlined,
                   onTap: () => unawaited(_showEditor()),
@@ -130,7 +130,7 @@ class _AdminApparatusSettingsScreenState
                 ),
               ],
             AdminApparatusModule.groups => [
-                AdminFabMenuAction(
+                FabMenuAction(
                   title: context.l10n.adminText('apparatus.group_add'),
                   icon: Icons.create_new_folder_outlined,
                   onTap: () => unawaited(_showCollectionEditor()),

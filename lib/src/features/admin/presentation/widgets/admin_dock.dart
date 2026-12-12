@@ -5,7 +5,8 @@ import '../../../../core/navigation/profile_route_overlay_notifier.dart';
 import '../../../../core/native_dock_bridge.dart';
 import '../../../../core/widgets/navigation/role_dock.dart';
 import '../../../../core/session/session.dart';
-import 'admin_create_hub_sheet.dart';
+import '../../../../core/widgets/navigation/fab_action_menu.dart';
+import '../../../management/presentation/widgets/management_create_menu.dart';
 import 'package:flutter/material.dart';
 
 enum AdminDockTab { home, user, suppliers, settings, activity }
@@ -25,7 +26,7 @@ class AdminDock extends StatelessWidget {
   final bool compact;
   final bool tightToEdges;
   final bool showPrimaryFab;
-  final List<AdminFabMenuAction>? primaryFabActions;
+  final List<FabMenuAction>? primaryFabActions;
   final Widget? primaryAction;
 
   @override
@@ -60,7 +61,7 @@ class AdminDock extends StatelessWidget {
         final effectiveSelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
 
         return ValueListenableBuilder<bool>(
-          valueListenable: adminCreateHubMenuOpen,
+          valueListenable: dockActionMenuOpen,
           builder: (context, menuOpen, _) {
             void handleSelection(int index) {
               if (index < 0 || index >= destinations.length) {
@@ -68,10 +69,12 @@ class AdminDock extends StatelessWidget {
               }
               final destination = destinations[index];
               if (destination.primary) {
-                showAdminCreateHubSheet(
-                  context,
-                  actions: primaryFabActions,
-                );
+                final actions = primaryFabActions;
+                if (actions == null) {
+                  showManagementCreateMenu(context);
+                } else {
+                  showDockActionMenu(context, actions: actions);
+                }
                 return;
               }
               final currentRoute = ModalRoute.of(context)?.settings.name;

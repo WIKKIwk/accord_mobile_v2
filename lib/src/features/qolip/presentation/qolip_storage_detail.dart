@@ -223,20 +223,20 @@ class _QolipPaddonScreenState extends State<QolipPaddonScreen>
         activeTab: null,
         primaryActions: [
           if (detail?.paddon.editable == true)
-            AdminFabMenuAction(
+            FabMenuAction(
               title: _s(context, 'scan_add'),
               icon: Icons.qr_code_scanner_rounded,
               enabled: enabled,
               onTap: () => unawaited(_add(scan: true)),
             ),
           if (detail?.paddon.editable == true)
-            AdminFabMenuAction(
+            FabMenuAction(
               title: _s(context, 'add'),
               icon: Icons.playlist_add_rounded,
               enabled: enabled,
               onTap: () => unawaited(_add()),
             ),
-          AdminFabMenuAction(
+          FabMenuAction(
             title: _s(context, 'inspect'),
             icon: Icons.fact_check_outlined,
             enabled: enabled,

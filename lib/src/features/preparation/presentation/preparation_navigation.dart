@@ -10,7 +10,7 @@ import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/navigation/role_dock.dart';
 import '../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 
 enum PreparationWorkerTab {
   queue(AppRoutes.preparationWorkerQueue, 'Navbat',
@@ -178,7 +178,7 @@ class PreparationDock extends StatelessWidget {
   final bool profile;
   final String? selectedRouteName;
   final bool showPrimaryFab;
-  final List<AdminFabMenuAction>? primaryFabActions;
+  final List<FabMenuAction>? primaryFabActions;
 
   @override
   Widget build(BuildContext context) {
@@ -186,8 +186,8 @@ class PreparationDock extends StatelessWidget {
         _PreparationWorkersNavigationScope>();
     final workersEnabled = workerNavigation?.enabled == true &&
         AppRouter.canOpenRoute(AppRoutes.preparationWorkers);
-    final hasActions =
-        showPrimaryFab && (primaryFabActions?.isNotEmpty ?? false);
+    final actions = primaryFabActions;
+    final hasActions = showPrimaryFab && actions != null && actions.isNotEmpty;
     final workersSelected =
         workersEnabled && selectedRouteName == AppRoutes.preparationWorkers;
     final destinations = [
@@ -209,9 +209,9 @@ class PreparationDock extends StatelessWidget {
           selectedIcon: Icons.add_rounded,
           active: false,
           primary: true,
-          onTap: () => showAdminCreateHubSheet(
+          onTap: () => showDockActionMenu(
             context,
-            actions: primaryFabActions,
+            actions: actions,
           ),
         ),
       if (workersEnabled)
@@ -237,7 +237,7 @@ class PreparationDock extends StatelessWidget {
       ),
     ];
     return ValueListenableBuilder<bool>(
-      valueListenable: adminCreateHubMenuOpen,
+      valueListenable: dockActionMenuOpen,
       builder: (context, menuOpen, _) => RoleDock(
         compact: true,
         tightToEdges: true,

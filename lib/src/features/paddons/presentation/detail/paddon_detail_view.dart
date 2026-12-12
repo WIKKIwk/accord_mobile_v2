@@ -13,14 +13,14 @@ extension _PaddonDetailView
           return AparatchiDock(
             activeTab: null,
             primaryActions: [
-              AdminFabMenuAction(
+              FabMenuAction(
                 title: _qrConfirmLabel(context),
                 icon: Icons.check_rounded,
                 enabled: actionsEnabled && !widget.busy &&
                     _qrLookupsPending == 0 && _scannedWips.isNotEmpty,
                 onTap: () => unawaited(_confirmScannedWips()),
               ),
-              AdminFabMenuAction(
+              FabMenuAction(
                 title: context.l10n.productionText('worker.paddon.scan.close'),
                 icon: Icons.close_rounded,
                 enabled: !_busy && !widget.busy,
@@ -34,14 +34,14 @@ extension _PaddonDetailView
           activeTab: null,
           primaryActions: [
             if (!hasSelection)
-              AdminFabMenuAction(
+              FabMenuAction(
                 title: context.l10n.productionText('worker.paddon.add_wip'),
                 icon: Icons.qr_code_scanner_rounded,
                 enabled: actionsEnabled,
                 onTap: () => _startQrScanning(snapshot.data!),
               ),
             for (final mode in _PaddonEditMode.values)
-              AdminFabMenuAction(
+              FabMenuAction(
                 title: _editModeActionLabel(context, mode),
                 icon: mode == _PaddonEditMode.add
                     ? Icons.playlist_add_rounded
@@ -50,7 +50,7 @@ extension _PaddonDetailView
                 onTap: () => unawaited(_handleEditModeAction(mode)),
               ),
             if (hasSelection)
-              AdminFabMenuAction(
+              FabMenuAction(
                 title: context.l10n.productionText('worker.action.cancel'),
                 icon: Icons.close_rounded,
                 enabled: actionsEnabled,

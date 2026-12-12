@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_create_hub_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/navigation/fab_action_menu.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_formula_variants_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_order_formula_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -124,10 +124,10 @@ void main() {
     await TestModeController.instance.setEnabled(false);
     AppSession.instance.token = 'token';
     AppSession.instance.profile = fixtures.profile(UserRole.tayyorlovMasteri);
-    adminCreateHubMenuOpen.value = false;
+    dockActionMenuOpen.value = false;
   });
   tearDown(() {
-    adminCreateHubMenuOpen.value = false;
+    dockActionMenuOpen.value = false;
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
   });

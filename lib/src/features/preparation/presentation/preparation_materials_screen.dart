@@ -344,7 +344,7 @@ class _PreparationMaterialsScreenState
       bottom: PreparationDock(
         primaryFabActions: [
           if (_current && !_saving && !_loading && !_refreshing)
-            AdminFabMenuAction(
+            FabMenuAction(
               title: 'Seriyo qo‘shish',
               icon: Icons.add_rounded,
               onTap: _createMaterial,

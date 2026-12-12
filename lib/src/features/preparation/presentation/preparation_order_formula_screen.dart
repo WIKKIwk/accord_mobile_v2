@@ -8,7 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../gscale/presentation/gscale_mode_screen.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../models/preparation_models.dart';
@@ -880,13 +880,13 @@ class _PreparationOrderFormulaScreenState
         primaryFabActions: [
           if (!widget.manageSavedFormula &&
               AppRouter.canOpenRoute(AppRoutes.gscaleMode))
-            AdminFabMenuAction(
+            FabMenuAction(
               title: 'Ishlab chiqarishni boshlash',
               icon: Icons.play_arrow_rounded,
               enabled: !_loading && !_saving && !_deleting && !_openingReceipt,
               onTap: _startProduction,
             ),
-          AdminFabMenuAction(
+          FabMenuAction(
             title: widget.manageSavedFormula
                 ? 'Ichki formula qo‘shish'
                 : 'Shnek formula qo‘shish',

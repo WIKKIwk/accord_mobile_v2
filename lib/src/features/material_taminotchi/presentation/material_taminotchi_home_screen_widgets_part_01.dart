@@ -168,13 +168,13 @@ class _MaterialTaminotchiHomeScreenState
     setState(() => _materialFabOpen = open);
   }
 
-  List<AdminFabMenuAction> _materialFabActions(
+  List<FabMenuAction> _materialFabActions(
     bool hasMaterialGroupScope,
   ) {
-    final actions = <AdminFabMenuAction>[];
+    final actions = <FabMenuAction>[];
     if (AppRouter.canOpenRoute(AppRoutes.gscaleMode)) {
       actions.add(
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Kirim',
           icon: Icons.scale_outlined,
           onTap: () {
@@ -186,7 +186,7 @@ class _MaterialTaminotchiHomeScreenState
     }
     if (AppRouter.canOpenRoute(AppRoutes.adminRawMaterialAssignments)) {
       actions.add(
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'QR skanerlash',
           icon: Icons.qr_code_scanner_rounded,
           onTap: () {
@@ -196,7 +196,7 @@ class _MaterialTaminotchiHomeScreenState
         ),
       );
       actions.add(
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Homashyo biriktirish',
           icon: Icons.inventory_2_outlined,
           onTap: () {
@@ -217,7 +217,7 @@ class _MaterialTaminotchiHomeScreenState
     }
     if (AppRouter.canOpenRoute(AppRoutes.inventoryMovements)) {
       actions.add(
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Ombor boshqaruvi',
           icon: Icons.warehouse_outlined,
           onTap: () {
@@ -304,7 +304,7 @@ class _MaterialTaminotchiHomeScreenState
             PositionedDirectional(
               end: 16,
               bottom: 16,
-              child: AdminFabActionMenu(
+              child: FabActionMenu(
                 key: const ValueKey('material-raw-material-scan-fab'),
                 open: _materialFabOpen,
                 actions: fabActions,

@@ -25,7 +25,7 @@ import '../../shared/models/app_models.dart';
 import 'admin_calculate_screen.dart';
 import 'admin_training_order_helpers.dart';
 import 'progress_printer_picker.dart';
-import 'widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_shell.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
@@ -96,7 +96,7 @@ class _AdminTrainingScreenState extends State<AdminTrainingScreen> {
       selectedRouteName: AppRoutes.adminTraining,
       activeTab: AdminDockTab.home,
       primaryFabActions: [
-        AdminFabMenuAction(
+        FabMenuAction(
           title: l10n.adminText('training.order_add'),
           icon: Icons.playlist_add_rounded,
           onTap: _openTrainingOrder,

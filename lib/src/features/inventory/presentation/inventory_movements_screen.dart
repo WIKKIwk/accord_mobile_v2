@@ -24,7 +24,7 @@ import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import '../../../core/scanner/raw_material_barcode.dart';
 import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../shared/presentation/scanned_preparation_roll_notes.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/cards/summary_card.dart';
@@ -442,27 +442,27 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
             PositionedDirectional(
               end: 16,
               bottom: 16,
-              child: AdminFabActionMenu(
+              child: FabActionMenu(
                 key: const ValueKey('inventory-movements-fab'),
                 open: _inventoryFabOpen,
                 actions: showPaddons
                     ? _materialPaddonActions()
                     : [
                         if (showRollNotes)
-                          AdminFabMenuAction(
+                          FabMenuAction(
                             title: 'Eslatma qo‘shish',
                             icon: Icons.edit_note_rounded,
                             onTap: _editWarehouseRollNotes,
                           ),
                         if (showPaddonAttachment)
-                          AdminFabMenuAction(
+                          FabMenuAction(
                             title: _pendingPaddonAttachment
                                 ? 'Biriktirish natijasini tekshirish'
                                 : 'Paddonga biriktirish',
                             icon: Icons.inventory_2_outlined,
                             onTap: _attachSelectedInventoryRolls,
                           ),
-                        AdminFabMenuAction(
+                        FabMenuAction(
                           title: 'QR orqali izlash',
                           icon: Icons.qr_code_scanner_rounded,
                           onTap: _openQrLookup,
@@ -482,9 +482,9 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
     );
   }
 
-  List<AdminFabMenuAction> _materialPaddonActions() => [
+  List<FabMenuAction> _materialPaddonActions() => [
         if (AppSession.instance.can('gscale.print'))
-          AdminFabMenuAction(
+          FabMenuAction(
             title: 'Paddon qo‘shish',
             icon: Icons.inventory_2_outlined,
             onTap: () {
@@ -492,7 +492,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
               _materialPaddonsKey.currentState?.addMaterialPaddon();
             },
           ),
-        AdminFabMenuAction(
+        FabMenuAction(
           title: 'Paddon QR skaneri',
           icon: Icons.qr_code_scanner_rounded,
           onTap: () {

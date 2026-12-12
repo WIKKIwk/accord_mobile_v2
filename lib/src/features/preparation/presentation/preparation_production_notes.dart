@@ -89,18 +89,18 @@ mixin _ProductionRollNotes<W extends StatefulWidget, T> on _JournalState<W, T> {
     unawaited(load(silent: true));
   }
 
-  List<AdminFabMenuAction> get _rollFabActions => [
-    AdminFabMenuAction(
+  List<FabMenuAction> get _rollFabActions => [
+    FabMenuAction(
       title: 'Eslatma qo‘shish',
       icon: Icons.edit_note_rounded,
       onTap: _editRollNotes,
     ),
-    AdminFabMenuAction(
+    FabMenuAction(
       title: 'Paddonga biriktirish',
       icon: Icons.inventory_2_outlined,
       onTap: _attachRollsToPaddon,
     ),
-    AdminFabMenuAction(
+    FabMenuAction(
       title: 'Tanlovni bekor qilish',
       icon: Icons.close_rounded,
       onTap: () {

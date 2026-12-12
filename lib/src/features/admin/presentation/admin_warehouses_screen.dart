@@ -26,7 +26,7 @@ import '../../production/logic/canonical_apparatus_display.dart';
 import '../../production/models/production_map_models.dart';
 import '../state/admin_warehouse_filter_store.dart';
 import 'widgets/admin_dock.dart';
-import 'widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import 'widgets/admin_navigation_drawer.dart';
 import '../../../core/widgets/cards/summary_card.dart';

@@ -11,7 +11,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../models/preparation_models.dart';
 import 'preparation_navigation.dart';
@@ -289,12 +289,12 @@ class _PreparationFormulaVariantsScreenState
         nativeTopBar: true,
         contentPadding: EdgeInsets.zero,
         bottom: PreparationDock(primaryFabActions: [
-          AdminFabMenuAction(
+          FabMenuAction(
             title: 'Variant qo‘shish',
             icon: Icons.add_rounded,
             onTap: _create,
           ),
-          AdminFabMenuAction(
+          FabMenuAction(
             title: 'Qidirib variant qo‘shish',
             icon: Icons.manage_search_rounded,
             onTap: _reuse,

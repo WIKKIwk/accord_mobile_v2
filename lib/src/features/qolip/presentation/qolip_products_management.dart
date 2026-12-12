@@ -3,20 +3,20 @@ part of 'qolip_products_screen.dart';
 extension _QolipProductsManagement on _QolipProductsScreenState {
   Future<void> _addQolip(QolipProduct product) async {
     final l10n = context.l10n;
-    showAdminCreateHubSheet(
+    showDockActionMenu(
       context,
       actions: [
-        AdminFabMenuAction(
+        FabMenuAction(
           title: l10n.qolipManagementText('add'),
           icon: Icons.add_rounded,
           onTap: () => unawaited(_addProductMold(product)),
         ),
-        AdminFabMenuAction(
+        FabMenuAction(
           title: l10n.qolipManagementText('choose'),
           icon: Icons.layers_outlined,
           onTap: () => unawaited(_chooseProductSet(product)),
         ),
-        AdminFabMenuAction(
+        FabMenuAction(
           title: l10n.qolipManagementText('new_set'),
           icon: Icons.playlist_add_rounded,
           onTap: () => unawaited(

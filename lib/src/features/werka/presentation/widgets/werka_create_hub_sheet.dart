@@ -1,18 +1,18 @@
 import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
-import '../../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import 'package:flutter/material.dart';
 
 // The same FAB animation, style and open state used by the other roles.
-final ValueNotifier<bool> werkaCreateHubMenuOpen = adminCreateHubMenuOpen;
+final ValueNotifier<bool> werkaCreateHubMenuOpen = dockActionMenuOpen;
 
 void showWerkaCreateHubSheet(BuildContext context) {
   final navigator = Navigator.of(context);
   final l10n = context.l10n;
-  AdminFabMenuAction action(String title, IconData icon, String route) =>
-      AdminFabMenuAction(
+  FabMenuAction action(String title, IconData icon, String route) =>
+      FabMenuAction(
           title: title, icon: icon, onTap: () => navigator.pushNamed(route));
-  showAdminCreateHubSheet(context, actions: [
+  showDockActionMenu(context, actions: [
     action('QR skaner', Icons.qr_code_scanner_rounded,
         AppRoutes.werkaStockEntryQrScan),
     action(l10n.unannouncedTitle, Icons.inventory_2_outlined,

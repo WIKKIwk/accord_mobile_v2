@@ -175,21 +175,21 @@ extension __QolipHomeScreenStateAstPart03 on _QolipHomeScreenState {
       return;
     }
     final l10n = context.l10n;
-    final actions = <AdminFabMenuAction>[
+    final actions = <FabMenuAction>[
       if (data.blocks.isNotEmpty)
-        AdminFabMenuAction(
+        FabMenuAction(
           title: l10n.qolipText('home.issue_title'),
           icon: Icons.person_add_alt_1_rounded,
           onTap: () => unawaited(_openIssueQolips(data.blocks)),
         ),
       if (data.blocks.isNotEmpty)
-        AdminFabMenuAction(
+        FabMenuAction(
           title: l10n.qolipText('home.scan'),
           icon: Icons.qr_code_scanner_rounded,
           onTap: () => unawaited(_scanQolipOrCell(data.blocks)),
         ),
       if (data.warehouses.isNotEmpty)
-        AdminFabMenuAction(
+        FabMenuAction(
           title: l10n.qolipText('home.attach'),
           icon: Icons.add_location_alt_rounded,
           onTap: () => unawaited(_openFabAction(data)),
@@ -198,7 +198,7 @@ extension __QolipHomeScreenStateAstPart03 on _QolipHomeScreenState {
     if (actions.isEmpty) {
       return;
     }
-    showAdminCreateHubSheet(context, actions: actions);
+    showDockActionMenu(context, actions: actions);
   }
 
   Future<void> _openAttachSheet(

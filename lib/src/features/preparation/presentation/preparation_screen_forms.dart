@@ -377,7 +377,7 @@ class _PreparationWarehouseScreenState
                 if (showPreparedRolls && _warehouse != null &&
                     _selectedRolls.isEmpty && !widget.locked &&
                     AppRouter.canOpenRoute(AppRoutes.gscaleMode))
-                  AdminFabMenuAction(
+                  FabMenuAction(
                     title: 'Rulonni tortish',
                     icon: Icons.scale_outlined,
                     onTap: () async {
@@ -387,20 +387,20 @@ class _PreparationWarehouseScreenState
                   ),
                 if (_canManageWarehouseRolls && _selectedRolls.isNotEmpty) ...[
                   if (_canPackSelectedRolls)
-                    AdminFabMenuAction(
+                    FabMenuAction(
                       title: 'Paddonga biriktirish',
                       icon: Icons.inventory_2_outlined,
                       onTap: _attachWarehouseRolls,
                       enabled: !_resolvingRoll && !_transferringRolls,
                     ),
                   if (_canTransferSelectedRolls)
-                    AdminFabMenuAction(
+                    FabMenuAction(
                       title: 'Boshqa omborga ko‘chirish',
                       icon: Icons.swap_horiz_rounded,
                       onTap: _transferWarehouseRolls,
                       enabled: !_resolvingRoll && !_transferringRolls,
                     ),
-                  AdminFabMenuAction(
+                  FabMenuAction(
                     title: 'Tanlovni bekor qilish',
                     icon: Icons.close_rounded,
                     onTap: () => setState(_clearRollSelection),
@@ -411,7 +411,7 @@ class _PreparationWarehouseScreenState
                     _warehouse != null &&
                     !widget.locked &&
                     !_managingWarehouse)
-                  AdminFabMenuAction(
+                  FabMenuAction(
                     title: _canReceiveSeriyo ? 'Seriyo kirimi' : 'Rulonni tortish',
                     icon: _canReceiveSeriyo
                         ? Icons.add_circle_outline_rounded
@@ -422,7 +422,7 @@ class _PreparationWarehouseScreenState
                     !widget.locked &&
                     !_managingWarehouse &&
                     _materialWarehouses.isNotEmpty)
-                  AdminFabMenuAction(
+                  FabMenuAction(
                     title: 'Ombor qo‘shish',
                     icon: Icons.warehouse_outlined,
                     onTap: _createWarehouse,

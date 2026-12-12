@@ -4,7 +4,7 @@ import '../../../../core/widgets/shell/app_shell.dart';
 import 'admin_dock.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
-import 'admin_create_hub_sheet.dart';
+import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import 'admin_drawer_navigation.dart';
 import 'admin_navigation_drawer.dart';
 import 'package:flutter/foundation.dart';
@@ -39,7 +39,7 @@ class AdminShell extends StatelessWidget {
   final EdgeInsets contentPadding;
   final bool includeDrawer;
   final bool operatorShell;
-  final List<AdminFabMenuAction>? primaryFabActions;
+  final List<FabMenuAction>? primaryFabActions;
   final bool showPrimaryFab;
 
   void _openDrawerRoute(BuildContext context, String routeName) {

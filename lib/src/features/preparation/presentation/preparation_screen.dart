@@ -17,7 +17,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
@@ -266,12 +266,12 @@ class _PreparationScreenState extends State<PreparationScreen> {
     }
   }
 
-  List<AdminFabMenuAction> _fabActions(PreparationSnapshot data) => [
+  List<FabMenuAction> _fabActions(PreparationSnapshot data) => [
         if (_current && !_saving && _pending == null &&
             data.assignedWarehouses.any((w) =>
                 _receivableSeriyo(data.materials, w, data.materialWarehouses)
                     .isNotEmpty))
-          AdminFabMenuAction(
+          FabMenuAction(
             title: 'Seriyo kirimi',
             icon: Icons.add_circle_outline_rounded,
             enabled: !_locked,
@@ -279,7 +279,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
           ),
         if (_current && !_saving && _pending == null &&
             AppRouter.canOpenRoute(AppRoutes.gscaleMode))
-          AdminFabMenuAction(
+          FabMenuAction(
             title: 'Rulonni tortish',
             icon: Icons.scale_outlined,
             enabled: !_locked,

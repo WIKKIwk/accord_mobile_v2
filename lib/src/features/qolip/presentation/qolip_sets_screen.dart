@@ -13,7 +13,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../shared/models/app_models.dart';
 import '../state/qolip_data_revision.dart';
 import 'qolip_color_picker.dart';
@@ -69,8 +69,8 @@ class _QolipSetsScreenState extends State<QolipSetsScreen> {
   void _openFabAction() {
     if (_saving) return;
     _focus.unfocus();
-    showAdminCreateHubSheet(context, actions: [
-      AdminFabMenuAction(
+    showDockActionMenu(context, actions: [
+      FabMenuAction(
         title: context.l10n.qolipManagementText('create'),
         icon: Icons.add_rounded,
         onTap: () => unawaited(_create()),
@@ -246,7 +246,7 @@ class _QolipSetsScreenState extends State<QolipSetsScreen> {
           selectedRouteName: AppRoutes.qolipSets,
           onNavigate: _navigate),
       bottom: ValueListenableBuilder<bool>(
-        valueListenable: adminCreateHubMenuOpen,
+        valueListenable: dockActionMenuOpen,
         builder: (context, menuOpen, _) => QolipDock(
           activeTab: null,
           showPrimaryFab: !menuOpen,

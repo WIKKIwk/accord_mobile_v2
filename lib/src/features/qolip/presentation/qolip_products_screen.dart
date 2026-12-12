@@ -16,7 +16,7 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
-import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
+import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../shared/models/app_models.dart';
 import '../state/qolip_data_revision.dart';
@@ -153,7 +153,7 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
         onNavigate: _openDrawerRoute,
       ),
       bottom: ValueListenableBuilder<bool>(
-        valueListenable: adminCreateHubMenuOpen,
+        valueListenable: dockActionMenuOpen,
         builder: (context, menuOpen, _) => QolipDock(
           activeTab: QolipDockTab.products,
           showPrimaryFab: !menuOpen,

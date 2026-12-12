@@ -29,21 +29,21 @@ extension __QolipProductsScreenStateAstPart01 on _QolipProductsScreenState {
             _selectedContainerKeys.length == 1
         ? _details[_selectedContainerKeys.single]
         : null;
-    final addMold = AdminFabMenuAction(
+    final addMold = FabMenuAction(
       title: l10n.qolipText('products.add'),
       icon: Icons.inventory_2_rounded,
       onTap: () => unawaited(selectedProduct == null
           ? _openQolipSpecSheet()
           : _addProductMold(selectedProduct)),
     );
-    showAdminCreateHubSheet(
+    showDockActionMenu(
       context,
       actions: [
         if (informationTarget != null &&
             QolipCatalogStore.instance
                     .productInformationStatus(informationTarget.key) !=
                 null)
-          AdminFabMenuAction(
+          FabMenuAction(
             title: l10n.qolipInformationText('add'),
             icon: Icons.note_add_outlined,
             onTap: () => unawaited(
@@ -52,7 +52,7 @@ extension __QolipProductsScreenStateAstPart01 on _QolipProductsScreenState {
           ),
         if (_selectedQolipCodes.isNotEmpty) ...[
           addMold,
-          AdminFabMenuAction(
+          FabMenuAction(
             title: l10n.qolipReworkText(
                 _selectionMode == _QolipSelectionMode.containers
                     ? 'send_sets' : 'send_molds'),
@@ -60,13 +60,13 @@ extension __QolipProductsScreenStateAstPart01 on _QolipProductsScreenState {
             onTap: () => unawaited(_sendSelectionToRework()),
           ),
         ] else if (_selectionMode == null) ...[
-          AdminFabMenuAction(
+          FabMenuAction(
             title: l10n.qolipManagementText('title'),
             icon: Icons.layers_outlined,
             onTap: () => _openDrawerRoute(AppRoutes.qolipSets),
           ),
           addMold,
-          AdminFabMenuAction(
+          FabMenuAction(
             title: l10n.qolipText('products.ledger'),
             icon: Icons.menu_book_rounded,
             onTap: () => _openDrawerRoute(AppRoutes.qolipCheckouts),
