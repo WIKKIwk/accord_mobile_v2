@@ -69,7 +69,7 @@ extension MobileApiGScale on MobileApi {
     return SearchActivityStore.instance.sortByItemCode(
       items,
       itemCode: (item) => item.code,
-      fallback: _compareSupplierItems,
+      fallback: compareSupplierItemsByName,
     );
   }
 
