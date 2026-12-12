@@ -1,26 +1,5 @@
 part of '../production_orders_screen.dart';
 
-List<_OrderWatermarkData> _summaryOrderWatermarks(AdminOrderListRow row,
-        List<AdminApparatus> catalog, AppLocalizations l10n) =>
-    [
-      for (final mark in row.watermarks)
-        _OrderWatermarkData(
-            label: mark.kind == 'active'
-                ? _canonicalApparatusWatermarkLabel(mark.apparatusId,
-                    apparatusCatalog: catalog)
-                : l10n.adminText(
-                    mark.kind == 'waiting' && mark.apparatusId.isEmpty
-                        ? 'orders.watermark.waiting_generic'
-                        : 'orders.watermark.${mark.kind}',
-                    values: mark.apparatusId.isEmpty
-                        ? const {}
-                        : {
-                            'apparatus': _canonicalApparatusWatermarkLabel(
-                                mark.apparatusId,
-                                apparatusCatalog: catalog)
-                          })),
-    ];
-
 extension _AdminOrdersListDetails on _ProductionOrdersScreenState {
   Map<String, AdminOrderListRow> get _adminOrdersRows =>
       _module != _OpenedOrderModule.orders

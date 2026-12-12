@@ -436,7 +436,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                       orderImageBytes: orderImageBytes,
                       orderImageLoading: orderImageLoading,
                       onViewOrderImage: onViewOrderImage,
-                      productTitle: _openedOrderPrimaryTitle(
+                      productTitle: openedOrderPrimaryTitle(
                         map,
                         l10n: context.l10n,
                       ),
@@ -898,7 +898,7 @@ class _TayyorlovSummaryOrderHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final customer = customerName?.trim() ?? '';
-    final product = _openedOrderPrimaryTitle(map, l10n: context.l10n).trim();
+    final product = openedOrderPrimaryTitle(map, l10n: context.l10n).trim();
     final orderProductLabel = customer.isEmpty
         ? product
         : product.isEmpty
@@ -1029,7 +1029,7 @@ class _TayyorlovFormulaButton extends StatelessWidget {
         orderId: orderId,
         orderCode: openedOrderDisplayCode(map).trim(),
         productCode: map.productCode.trim(),
-        productTitle: _openedOrderPrimaryTitle(map, l10n: context.l10n).trim(),
+        productTitle: openedOrderPrimaryTitle(map, l10n: context.l10n).trim(),
         materialId: picked.materialId,
         materialName: materialName,
         customerName: customerName,

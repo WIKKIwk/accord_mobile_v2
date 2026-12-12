@@ -403,7 +403,7 @@ class _OpeningWipWizardState extends State<_OpeningWipWizard> {
               shrinkWrap: true,
               padding: EdgeInsets.zero,
               children: [
-                _OpenedOrderList(
+                OpenedOrderList(
                   orders: orders,
                   apparatusCatalog: widget.apparatusCatalog,
                   customerNameByMapId: snapshot.orderCustomers,

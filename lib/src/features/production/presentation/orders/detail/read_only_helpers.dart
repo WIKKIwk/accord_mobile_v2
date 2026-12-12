@@ -846,7 +846,7 @@ String _busyOrderDisplayLabel(
   ProductionMapSaved order,
   AppLocalizations l10n,
 ) {
-  final title = _openedOrderPrimaryTitle(order.map, l10n: l10n).trim();
+  final title = openedOrderPrimaryTitle(order.map, l10n: l10n).trim();
   if (title.isNotEmpty) {
     return title;
   }

@@ -1,16 +1,22 @@
-part of '../production_orders_screen.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../shared/presentation/widgets/order_image_thumb.dart';
+import '../../models/production_map_models.dart';
+import 'order_titles.dart';
 
 /// Every viewer uses the same order-authorized image route as the detail
 /// sheet. An admin's private template cache is not an order-image authority.
-class _ProductionMapOrderCoverImage extends StatelessWidget {
-  const _ProductionMapOrderCoverImage({required this.map});
+class ProductionOrderCoverImage extends StatelessWidget {
+  const ProductionOrderCoverImage({super.key, required this.map});
 
   final ProductionMapDefinition map;
 
   @override
   Widget build(BuildContext context) {
     final title = map.title.trim().isEmpty
-        ? _openedOrderPrimaryTitle(map, l10n: context.l10n)
+        ? openedOrderPrimaryTitle(map, l10n: context.l10n)
         : map.title.trim();
     return OrderCoverThumb(
       imageUrl: MobileApi.instance.adminProductionMapOrderImageUrl(

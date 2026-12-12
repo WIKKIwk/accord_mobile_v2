@@ -53,7 +53,7 @@ class _MoveModulePage extends StatelessWidget {
     final top = topApparatus;
     final bottom = bottomApparatus;
     if (top == null || bottom == null) {
-      return _EmptyOpenedOrders(
+      return EmptyOpenedOrders(
         message: context.l10n.adminText('production.move.no_equipment'),
       );
     }

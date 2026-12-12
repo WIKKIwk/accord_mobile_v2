@@ -17,7 +17,7 @@ class _ClosedOrdersModulePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (visibleClosedOrders.isEmpty) {
-      return ListView(children: [_EmptyOpenedOrders(message: context.l10n.adminText(
+      return ListView(children: [EmptyOpenedOrders(message: context.l10n.adminText(
           closedOrders.isEmpty ? 'production.closed_empty' : 'production.search_empty'))]);
     }
     return ListView.builder(
@@ -178,7 +178,7 @@ class _ClosedOrderTileState extends State<_ClosedOrderTile>
           },
           tilePadding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          leading: _OpenedOrderIndexBadge(index: index),
+          leading: TransferIndexBadge(index: index),
           title: OrderDocumentNumberLine(
             number: documentNumber,
             numberFirst: false,

@@ -67,15 +67,15 @@ class _OrdersModulePage extends StatelessWidget {
                   onPressed: onRetryPendingOrders,
                   icon: const Icon(Icons.refresh)))),
         if (orders.isEmpty && pendingOrders.isEmpty && pendingRows.isEmpty)
-          SliverToBoxAdapter(child: _EmptyOpenedOrders(
+          SliverToBoxAdapter(child: EmptyOpenedOrders(
             message: context.l10n.adminText('production.open_empty'),
           ))
         else if (visibleOrders.isEmpty && pendingOrders.isEmpty && pendingRows.isEmpty)
-          SliverToBoxAdapter(child: _EmptyOpenedOrders(
+          SliverToBoxAdapter(child: EmptyOpenedOrders(
             message: context.l10n.adminText('production.search_empty'),
           ))
         else
-          _OpenedOrderList(
+          OpenedOrderList(
             asSliver: true,
             pendingOrders: pendingOrders,
             orderRows: orderRows,
@@ -1498,7 +1498,7 @@ class _AparatchiCompletedOrdersPage extends StatelessWidget {
             ),
           ),
           if (orders.isEmpty)
-            _EmptyOpenedOrders(
+            EmptyOpenedOrders(
               message: context.l10n.productionText(
                 'worker.queue.completed.empty',
               ),

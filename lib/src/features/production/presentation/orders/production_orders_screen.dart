@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' show cos, sin, min, max, Random;
+import 'dart:math' show min, max, Random;
 import 'package:crypto/crypto.dart' show sha256;
 
 import '../../../../app/access/route_access.dart';
@@ -139,6 +139,10 @@ import '../../../../core/widgets/feedback/top_notice.dart';
 import '../widgets/opened_order_edit_error_dialog.dart';
 import '../../../../core/printing/progress_printer_option.dart';
 import '../../../shared/presentation/progress_printer_picker.dart';
+import '../widgets/opened_order_list.dart';
+import '../widgets/order_card_colors.dart';
+import '../widgets/order_titles.dart';
+import '../widgets/production_order_cover_image.dart';
 import '../widgets/pending_order_widgets.dart';
 
 import '../../models/progress_qr_scan_args.dart';
@@ -178,8 +182,6 @@ part 'detail/stage_participants.dart';
 part 'transfer/move_widgets.dart';
 part 'management/closed_widgets.dart';
 part 'management/closed_log_sheet.dart';
-part 'management/opened_widgets.dart';
-part 'detail/order_cover_image.dart';
 part 'management/completion_widgets.dart';
 part 'sequence/sequence_widgets.dart';
 part 'sequence/sequence_assignment_sheet.dart';

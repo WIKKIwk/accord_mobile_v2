@@ -31,13 +31,13 @@ class _MoveOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return _OpenedOrderCardRow(
+    return OpenedOrderCardRow(
       slot: slot,
       order: order,
       onTap: disabled ? null : onToggleSelect,
       borderRadiusOverride: borderRadiusOverride,
       disabled: disabled,
-      leading: _OpenedOrderIndexBadge(
+      leading: TransferIndexBadge(
         index: index,
         selected: selected,
         onTap: disabled ? null : onToggleSelect,

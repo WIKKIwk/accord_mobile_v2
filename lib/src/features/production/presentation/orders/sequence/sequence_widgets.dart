@@ -301,13 +301,13 @@ class _SequenceModulePageState extends State<_SequenceModulePage> {
             },
           ),
           if (selected == null)
-            _EmptyOpenedOrders(
+            EmptyOpenedOrders(
               message: context.l10n.productionText(
                 'worker.queue.empty.select_apparatus',
               ),
             )
           else if (orders.isEmpty)
-            _EmptyOpenedOrders(
+            EmptyOpenedOrders(
               message: context.l10n.productionText(
                 widget.searchQuery.trim().isEmpty
                     ? 'worker.queue.empty.for_apparatus'
@@ -505,7 +505,7 @@ class _SequenceOrderRow extends StatefulWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final map = order.map;
-    final orderSubtitle = _openedOrderSubtitle(
+    final orderSubtitle = openedOrderSubtitle(
       map,
       customerName: customerName,
       includeApparatusCount: showApparatusCount,
@@ -516,7 +516,7 @@ class _SequenceOrderRow extends StatefulWidget {
       if (apparatusLabel.trim().isNotEmpty) apparatusLabel.trim(),
       if (orderSubtitle.isNotEmpty) orderSubtitle,
     ].join(' • ');
-    final gradient = _orderCardBackgroundGradient(tone);
+    final gradient = orderCardBackgroundGradient(tone);
     final passedForeground = tone == OrderCardTone.printPreflightPassed
         ? const Color(0xFF102A0B)
         : null;
@@ -525,12 +525,12 @@ class _SequenceOrderRow extends StatefulWidget {
       identity: map.id,
       index: (position ?? index + 1) - 1,
       cover: imagesEnabled
-          ? _ProductionMapOrderCoverImage(map: map)
+          ? ProductionOrderCoverImage(map: map)
           : OrderCoverImage(
               displayName: map.title,
               heroTag: 'production-order-cover-${map.id.trim()}',
             ),
-      title: _OpenedOrderTitleLine(
+      title: OpenedOrderTitleLine(
         map: map,
         theme: theme,
         scheme: scheme,
@@ -541,7 +541,7 @@ class _SequenceOrderRow extends StatefulWidget {
       documentOrderNumber: order.documentOrderNumber,
       subtitleColor: secondaryColor ?? passedForeground,
       backgroundColor: backgroundColor ??
-          (gradient == null ? _orderCardBackgroundColor(context, tone) : null),
+          (gradient == null ? orderCardBackgroundColor(context, tone) : null),
       backgroundGradient: gradient,
       statusLabel: statusLabel,
       statusBackgroundColor: statusBackgroundColor,
