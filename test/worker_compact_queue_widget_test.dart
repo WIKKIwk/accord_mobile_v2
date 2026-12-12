@@ -503,6 +503,9 @@ void main() {
 
     await http.runWithClient(() async {
       await harness.mount(tester);
+      // The master's first tab lists orders. Long-press the apparatus queue row.
+      await tester.tap(find.widgetWithText(Tab, _rezkaCatalog.name));
+      await tester.pumpAndSettle();
       await tester.longPress(orderRow);
       await finishMenuAnimation();
       expect(_sheet(), findsNothing);
