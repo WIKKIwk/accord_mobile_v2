@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'connection_settings_form.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../models/telegram_models.dart';
 
@@ -74,76 +75,25 @@ class _TelegramUserbotSettingsSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        4,
-        20,
-        MediaQuery.viewInsetsOf(context).bottom + 24,
+    return ConnectionSettingsForm(
+      title: l10n.adminTelegramUserbotSettingsTitle,
+      subtitle: l10n.adminTelegramUserbotSettingsSubtitle,
+      identifierController: _apiIdController,
+      identifierKeyboard: TextInputType.number,
+      identifierDecoration: InputDecoration(
+        labelText: l10n.adminTelegramUserbotApiIdLabel,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.adminTelegramUserbotSettingsTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.adminTelegramUserbotSettingsSubtitle,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: _apiIdController,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.adminTelegramUserbotApiIdLabel,
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _apiHashController,
-              obscureText: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: l10n.adminTelegramUserbotApiHashLabel,
-                hintText: widget.initial.apiHashConfigured
-                    ? l10n.adminTelegramUserbotApiHashKeepHint
-                    : '32 ta hex belgi',
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _error!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: _submit,
-              icon: const Icon(Icons.save_rounded),
-              label: Text(l10n.adminTelegramSaveUserbotSettings),
-            ),
-          ],
-        ),
+      secretController: _apiHashController,
+      secretSuggestions: false,
+      secretDecoration: InputDecoration(
+        labelText: l10n.adminTelegramUserbotApiHashLabel,
+        hintText: widget.initial.apiHashConfigured
+            ? l10n.adminTelegramUserbotApiHashKeepHint
+            : '32 ta hex belgi',
       ),
+      errorText: _error,
+      saveLabel: l10n.adminTelegramSaveUserbotSettings,
+      onSubmit: _submit,
     );
   }
 }
