@@ -7,8 +7,6 @@ class _WerkaNotificationsScreenState extends State<WerkaNotificationsScreen>
   List<DispatchRecord>? _cachedItems;
   Set<String> _highlightedUnreadIds = <String>{};
   int _refreshVersion = 0;
-  double _cardStretch = 0.0;
-  double _cardPull = 0.0;
   final ValueNotifier<double> _bottomDockFadeStrength = ValueNotifier(0);
 
   @override
@@ -220,36 +218,6 @@ class _WerkaNotificationsScreenState extends State<WerkaNotificationsScreen>
     await _syncFromStore();
   }
 
-  bool _handleScrollNotification(ScrollNotification notification) {
-    _syncBottomDockFade(notification.metrics);
-
-    if (notification is OverscrollNotification) {
-      final isAtBottom = notification.metrics.extentAfter <= 0.0;
-      if (isAtBottom &&
-          notification.dragDetails != null &&
-          notification.overscroll > 0) {
-        _cardPull = (_cardPull + notification.overscroll).clamp(0.0, 280.0);
-        final easedPull = 1.0 - math.exp(-_cardPull / 110.0);
-        final nextStretch = (easedPull * 0.075).clamp(0.0, 0.075).toDouble();
-        if (nextStretch != _cardStretch) {
-          setState(() => _cardStretch = nextStretch);
-        }
-        return false;
-      }
-    }
-
-    if (notification is ScrollEndNotification) {
-      if (_cardStretch != 0.0 || _cardPull != 0.0) {
-        setState(() {
-          _cardStretch = 0.0;
-          _cardPull = 0.0;
-        });
-      }
-    }
-
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
@@ -365,38 +333,19 @@ class _WerkaNotificationsScreenState extends State<WerkaNotificationsScreen>
                 return AppRefreshIndicator(
                   onRefresh: _reload,
                   allowRefreshOnShortContent: true,
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: _handleScrollNotification,
-                    child: ListView(
-                      physics: const TopRefreshScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(0, 4, 0, bottomPadding),
-                      children: [
-                        TweenAnimationBuilder<double>(
-                          tween: Tween<double>(
-                            begin: 1.0,
-                            end: 1.0 + _cardStretch,
-                          ),
-                          duration: const Duration(milliseconds: 110),
-                          curve: Curves.easeOutCubic,
-                          builder: (context, scaleY, child) {
-                            return Transform.scale(
-                              scaleY: scaleY,
-                              alignment: Alignment.bottomCenter,
-                              child: child,
-                            );
-                          },
-                          child: _WerkaNotificationsSection(
-                            items: orderedItems,
-                            highlightedUnreadIds: _highlightedUnreadIds,
-                            onTapRecord: (id) {
-                              final record = orderedItems.firstWhere(
-                                (item) => item.id == id,
-                              );
-                              _openDetail(record);
-                            },
-                          ),
-                        ),
-                      ],
+                  child: BottomStretchScrollView(
+                    onScroll: _syncBottomDockFade,
+                    physics: const TopRefreshScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(0, 4, 0, bottomPadding),
+                    child: _WerkaNotificationsSection(
+                      items: orderedItems,
+                      highlightedUnreadIds: _highlightedUnreadIds,
+                      onTapRecord: (id) {
+                        final record = orderedItems.firstWhere(
+                          (item) => item.id == id,
+                        );
+                        _openDetail(record);
+                      },
                     ),
                   ),
                 );

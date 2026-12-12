@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/notifications/store/notification_hidden_store.dart';
@@ -8,6 +6,7 @@ import '../../../core/notifications/store/notification_unread_store.dart';
 import '../../../core/session/session.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../../core/widgets/scroll/bottom_stretch_scroll_view.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
