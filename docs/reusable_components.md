@@ -99,6 +99,23 @@ Mavjud komponentni topgach, chaqiruvlarini ham ko‘ring. Masalan, `rg -n 'Detai
 - [Ma’lumot olish](../lib/src/features/directory/data/user_directory_repository.dart) va [sessiya keshini](../lib/src/features/directory/state/user_directory_cache.dart) alohida saqlang. Boshqa sahifaga shu ma’lumot kerak bo‘lsa, mavjud repozitoriydan foydalaning.
 - Navigatsiyada [AppRoutes](../lib/src/app/app_routes.dart) va [RouteAccess.canOpen](../lib/src/app/access/route_access.dart) ishlatiladi. `AppRoutes.adminHome` kabi amaldagi marshrut identifikatorlari saqlanadi. Menyuda sahifani ko‘rsatishdan oldin `RouteAccess.canOpen(routeName)` bilan ruxsatni tekshiring.
 
+### Bir nechta modul ishlatadigan qoidalar
+
+| Vazifa | Qayerda ishlatiladi |
+| --- | --- |
+| Mahsulotlarni saralash | [Mahsulot va mijoz bo‘yicha tartib](../lib/src/features/catalog/logic/item_option_order.dart) API va tanlash oynalarida bir xil. |
+| Rolni o‘qish va yozish | [UserRole](../lib/src/features/shared/models/app_models_declarations_part_01.dart) kod va nomni saqlaydi. Ekran uchun `userRoleLabel`, so‘rov uchun `userRoleToJson` ishlating. |
+| Bildirishnoma tarixi | [syncNotificationHistory va hideNotifications](../lib/src/core/notifications/store/notification_history.dart) profilga tegishli yozuvlarni yangilaydi. [Tasdiqlash oynasi](../lib/src/features/shared/presentation/clear_notifications.dart) hisob o‘zgarganda amalni bekor qiladi. |
+| WIP QR’ni qayta chop etish | Printer tanlangach [reprintWipQr](../lib/src/features/production/data/wip_qr_reprint.dart) server javobini va mahalliy chop etishni tekshiradi. |
+| Qayta urinish | [EarliestRetryTimer](../lib/src/core/timers/earliest_retry_timer.dart) bitta navbat uchun eng yaqin vaqtni saqlaydi. Mustaqil navbatlar alohida taymer ishlatadi. |
+| Sozlamalarni saqlash | [SwitchSettingsController](../lib/src/features/admin/state/switch_settings_controller.dart) hisob, ruxsat va qayta o‘qishni tekshiradi. [RemoteSwitchSettingsCard](../lib/src/features/admin/presentation/widgets/remote_switch_settings_card.dart) ekrandagi holatni boshqaradi. |
+
+### API so‘rovlari
+
+`MobileApi` ichida HTTP 200 va JSON qaytaradigan oddiy so‘rovlar uchun [umumiy funksiyalar](../lib/src/core/api/mobile_api_json.dart) bor. Ro‘yxatlar uchun `_getJsonList`, bitta obyekt uchun `_requestJsonObject` ishlatiladi. Manzil, HTTP usuli, model, sinov ma’lumotlari va xato talqini tegishli modulda qoladi.
+
+[Partiyani boshqarish](../lib/src/core/api/gscale/mobile_api_gscale_declarations_part_01.dart) xato javobidagi qo‘shimcha tafsilotlarni ham o‘qiydi. [Tayyorlov sahifalari](../lib/src/core/api/preparation/mobile_api_preparation_production.dart) profil va qaytgan identifikatorni tekshiradi. [Buyurtma ro‘yxati](../lib/src/core/api/admin/mobile_api_admin_order_page.dart) uchun `toPresentationOrder()` faqat ko‘rsatishga yetarli. Tahrirlashdan oldin to‘liq yozuvni oling.
+
 [Arxitektura testi](../test/reusable_components_architecture_test.dart) umumiy UI va logika orasidagi bevosita bog‘liqliklarni tekshiradi.
 
 ```sh

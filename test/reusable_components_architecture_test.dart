@@ -57,6 +57,12 @@ void main() {
   test('shared logic, data and session state stay independent of screens', () {
     final roots = [
       'app/access',
+      'core/api',
+      'core/customer',
+      'core/notifications/store',
+      'core/timers',
+      'features/admin/state',
+      'features/shared/models',
       'core/scanner',
       'core/printing',
       'core/search',
