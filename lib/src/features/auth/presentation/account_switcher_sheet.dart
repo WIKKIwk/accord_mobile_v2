@@ -1,7 +1,7 @@
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/accounts/saved_account_store.dart';
+import '../../../core/widgets/buttons/switcher_add_button.dart';
 import '../../../core/widgets/display/initial_avatar.dart';
-import '../../../core/widgets/feedback/spring_pressable.dart';
 import '../../../core/widgets/feedback/spring_bottom_sheet.dart';
 import '../../../core/widgets/forms/pin_pad.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
@@ -213,31 +213,12 @@ class _AccountSwitcherSheetState extends State<AccountSwitcherSheet> {
           ),
         ],
         const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: SpringPressable(
-            enabled: !_busy,
-            child: FilledButton.icon(
-              key: const ValueKey<String>('add-saved-account'),
-              onPressed: _busy ? null : widget.onAddAccount,
-              style: FilledButton.styleFrom(
-                // To'liq dumaloq, qirrasiz: StadiumBorder.
-                shape: const StadiumBorder(),
-                side: BorderSide.none,
-                minimumSize: const Size(double.infinity, 64),
-                padding: const EdgeInsets.symmetric(
-                  vertical: 20,
-                  horizontal: 24,
-                ),
-                textStyle: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                iconSize: 22,
-              ),
-              icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: Text(l10n.accountAdd),
-            ),
-          ),
+        SwitcherAddButton(
+          buttonKey: const ValueKey<String>('add-saved-account'),
+          label: l10n.accountAdd,
+          icon: Icons.person_add_alt_1_rounded,
+          onPressed: _busy ? null : widget.onAddAccount,
+          side: BorderSide.none,
         ),
       ],
     );

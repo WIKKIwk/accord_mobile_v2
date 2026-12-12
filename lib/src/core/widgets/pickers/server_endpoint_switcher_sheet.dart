@@ -1,7 +1,7 @@
+import '../buttons/switcher_add_button.dart';
 import '../../localization/app_localizations.dart';
 import '../../network/server_endpoint_store.dart';
 import '../feedback/app_sheet_handle.dart';
-import '../feedback/spring_pressable.dart';
 import '../lists/m3_segmented_list.dart';
 import 'package:flutter/material.dart';
 
@@ -254,29 +254,11 @@ class _ServerEndpointSwitcherSheetState
         ],
         if (widget.onSave != null) ...[
           const SizedBox(height: 14),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: SpringPressable(
-              enabled: !_busy,
-              child: FilledButton.icon(
-                key: const ValueKey<String>('add-saved-server'),
-                onPressed: _busy ? null : _openAdd,
-                style: FilledButton.styleFrom(
-                  shape: const StadiumBorder(),
-                  minimumSize: const Size(double.infinity, 64),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 20,
-                    horizontal: 24,
-                  ),
-                  textStyle: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  iconSize: 22,
-                ),
-                icon: const Icon(Icons.add_link_rounded),
-                label: Text(l10n.adminText('server.add_endpoint')),
-              ),
-            ),
+          SwitcherAddButton(
+            buttonKey: const ValueKey<String>('add-saved-server'),
+            label: l10n.adminText('server.add_endpoint'),
+            icon: Icons.add_link_rounded,
+            onPressed: _busy ? null : _openAdd,
           ),
         ],
       ],
