@@ -57,6 +57,7 @@ import '../features/raw_materials/models/raw_material_assignment_args.dart';
 import '../features/production/models/production_map_editor_args.dart';
 import '../features/production/presentation/map_editor/production_map_editor_screen.dart';
 import '../features/production/models/worker_wip_qr_scan_args.dart';
+import '../features/production/presentation/opening_wip/opening_wip_screen.dart';
 import '../features/production/presentation/orders/production_orders_screen.dart';
 import '../features/raw_materials/presentation/settings/raw_material_settings_screen.dart';
 import '../features/admin/presentation/admin_server_monitor_screen.dart';

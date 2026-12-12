@@ -325,7 +325,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       return AppRouter._buildRoute(
           settings, const ProductionOrdersScreen());
     case AppRoutes.adminOpeningWip:
-      return AppRouter._buildRoute(settings, const AdminOpeningWipScreen());
+      return AppRouter._buildRoute(settings, const OpeningWipScreen());
     case AppRoutes.qolipTasks:
       return AppRouter._buildRoute(
         settings,

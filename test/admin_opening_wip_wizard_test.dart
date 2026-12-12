@@ -3,6 +3,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/production/models/production_map_models.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/opening_wip/opening_wip_screen.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_thumb.dart';
 import 'package:accord_mobile_v2/src/core/widgets/pickers/m3_picker_sheet.dart';
@@ -63,7 +64,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminOpeningWipScreen(
+        home: OpeningWipScreen(
           progressDriverUrlPicker: (_) async {
             printerPickerCalls += 1;
             return 'http://printer.test';
@@ -293,7 +294,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminOpeningWipScreen(),
+        home: const OpeningWipScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -410,7 +411,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminOpeningWipScreen(),
+        home: const OpeningWipScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -473,7 +474,7 @@ void main() {
         initialRoute: '/opening-wip',
         routes: {
           '/': (_) => const Scaffold(body: Text('HOME_MARKER')),
-          '/opening-wip': (_) => AdminOpeningWipScreen(
+          '/opening-wip': (_) => OpeningWipScreen(
                 progressDriverUrlPicker: (_) async => 'http://printer.test',
               ),
         },
@@ -499,7 +500,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('HOME_MARKER'), findsNothing);
-    expect(find.byType(AdminOpeningWipScreen), findsOneWidget);
+    expect(find.byType(OpeningWipScreen), findsOneWidget);
     expect(
       find.byKey(const ValueKey('opening-wip-fields')),
       findsOneWidget,
@@ -541,7 +542,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminOpeningWipScreen(),
+        home: const OpeningWipScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -593,7 +594,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminOpeningWipScreen(),
+        home: const OpeningWipScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -625,7 +626,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminOpeningWipScreen(),
+        home: const OpeningWipScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -669,7 +670,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminOpeningWipScreen(),
+        home: const OpeningWipScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -781,7 +782,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminOpeningWipScreen(),
+        home: const OpeningWipScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -865,7 +866,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminOpeningWipScreen(
+        home: OpeningWipScreen(
           progressDriverUrlPicker: (_) async {
             printerPickerCalls += 1;
             return 'http://printer.test';
@@ -939,7 +940,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminOpeningWipScreen(),
+        home: const OpeningWipScreen(),
       ),
     );
     await tester.pumpAndSettle();
