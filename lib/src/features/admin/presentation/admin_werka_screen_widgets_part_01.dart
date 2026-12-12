@@ -233,8 +233,6 @@ class _AdminWerkaDetailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final displayName = name.text.trim().isEmpty
         ? l10n.adminText('profile.name_placeholder')
         : name.text.trim();
@@ -281,21 +279,10 @@ class _AdminWerkaDetailCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              IconButton(
-                key: const ValueKey('admin-werka-detail-admin-toggle'),
-                tooltip: expanded
-                    ? l10n.adminText('profile.controls_close')
-                    : l10n.adminText('profile.controls_open'),
-                onPressed: () => onExpandedChanged(!expanded),
-                icon: AnimatedRotation(
-                  turns: expanded ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOutCubic,
-                  child: Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
+              ProfileControlsToggle(
+                buttonKey: const ValueKey('admin-werka-detail-admin-toggle'),
+                expanded: expanded,
+                onExpandedChanged: onExpandedChanged,
               ),
             ],
           ),

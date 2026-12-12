@@ -62,8 +62,6 @@ class _PartyDetailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final phone = detail.phone.trim();
     final initials = nameInitials(detail.name, fallback: 'H');
 
@@ -129,21 +127,10 @@ class _PartyDetailCard extends StatelessWidget {
               ),
               if (customerManagementEnabled) ...[
                 const SizedBox(width: 8),
-                IconButton(
-                  key: const ValueKey('admin-customer-detail-admin-toggle'),
-                  tooltip: expanded
-                      ? l10n.adminText('profile.controls_close')
-                      : l10n.adminText('profile.controls_open'),
-                  onPressed: () => onExpandedChanged(!expanded),
-                  icon: AnimatedRotation(
-                    turns: expanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
+                ProfileControlsToggle(
+                  buttonKey: const ValueKey('admin-customer-detail-admin-toggle'),
+                  expanded: expanded,
+                  onExpandedChanged: onExpandedChanged,
                 ),
               ],
             ],

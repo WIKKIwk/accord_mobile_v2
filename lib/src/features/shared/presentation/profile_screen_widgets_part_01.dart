@@ -171,70 +171,21 @@ class _ProfileHeroCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 204,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                top: 112,
-                child: ColoredBox(color: scheme.surface),
-              ),
-              const Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: 112,
-                child: _ProfileCoverPreview(),
-              ),
-              Positioned(
-                right: 14,
-                top: 14,
-                child: _ProfileCoverActionButton(
-                  icon: Icons.edit_rounded,
-                  onTap: onEditProfile,
-                ),
-              ),
-              Positioned(
-                left: 16,
-                top: 74,
-                child: _ProfileAvatarWithCamera(
-                  displayName: displayName,
-                  cachedAvatarBytes: cachedAvatarBytes,
-                  pendingAvatarBytes: pendingAvatarBytes,
-                  savingAvatar: savingAvatar,
-                  onPickAvatar: onPickAvatar,
-                ),
-              ),
-              Positioned(
-                left: 128,
-                right: 16,
-                top: 140,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.08,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        ProfileHeaderLayout(
+          displayName: displayName,
+          subtitle: subtitle,
+          textLeft: 128,
+          cover: const _ProfileCoverPreview(),
+          action: _ProfileCoverActionButton(
+            icon: Icons.edit_rounded,
+            onTap: onEditProfile,
+          ),
+          avatar: _ProfileAvatarWithCamera(
+            displayName: displayName,
+            cachedAvatarBytes: cachedAvatarBytes,
+            pendingAvatarBytes: pendingAvatarBytes,
+            savingAvatar: savingAvatar,
+            onPickAvatar: onPickAvatar,
           ),
         ),
         Padding(

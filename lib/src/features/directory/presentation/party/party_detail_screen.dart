@@ -11,6 +11,7 @@ import '../../../../core/widgets/pickers/searchable_selection_sheet.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../shared/presentation/widgets/profile_controls_toggle.dart';
 import '../../logic/assignment_scope.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/widgets/access_code_field.dart';

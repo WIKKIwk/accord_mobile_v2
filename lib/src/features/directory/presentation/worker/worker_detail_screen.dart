@@ -15,6 +15,7 @@ import '../../../../core/widgets/forms/inline_phone_field.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../shared/presentation/widgets/profile_controls_toggle.dart';
 import '../../logic/assignment_scope.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/widgets/access_code_field.dart';

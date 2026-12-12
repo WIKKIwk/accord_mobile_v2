@@ -8,6 +8,7 @@ import '../../directory/presentation/party/party_detail_screen.dart';
 import '../../directory/presentation/supplier/supplier_detail_screen.dart';
 import '../../directory/presentation/worker/worker_detail_screen.dart';
 import '../../shared/presentation/widgets/profile_avatar.dart';
+import '../../shared/presentation/widgets/profile_header.dart';
 import '../../shared/presentation/widgets/profile_info_chip.dart';
 import '../../shared/models/app_models.dart';
 import '../models/chat_models.dart';
@@ -102,8 +103,6 @@ class _ChatParticipantSummaryProfile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final displayName = participant.displayName.trim().isEmpty
         ? 'Nomsiz foydalanuvchi'
         : participant.displayName.trim();
@@ -125,65 +124,14 @@ class _ChatParticipantSummaryProfile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: 204,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        top: 112,
-                        child: ColoredBox(color: scheme.surface),
-                      ),
-                      const Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 0,
-                        height: 112,
-                        child: ColoredBox(color: Colors.black),
-                      ),
-                      const Positioned(
-                        right: 14,
-                        top: 14,
-                        child: _ParticipantStatusChip(),
-                      ),
-                      Positioned(
-                        left: 16,
-                        top: 74,
-                        child: ProfileAvatar(
-                          avatarUrl: participant.avatarUrl,
-                          refreshUrl: () => MobileApi.instance.chatPeerAvatarUrl(participant),
-                          fallbackText: nameInitials(displayName, fallback: 'A'),
-                        ),
-                      ),
-                      Positioned(
-                        left: 124,
-                        right: 16,
-                        top: 140,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                height: 1.08,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              profileSubtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                ProfileHeaderLayout(
+                  displayName: displayName,
+                  subtitle: profileSubtitle,
+                  action: const _ParticipantStatusChip(),
+                  avatar: ProfileAvatar(
+                    avatarUrl: participant.avatarUrl,
+                    refreshUrl: () => MobileApi.instance.chatPeerAvatarUrl(participant),
+                    fallbackText: nameInitials(displayName, fallback: 'A'),
                   ),
                 ),
                 Padding(

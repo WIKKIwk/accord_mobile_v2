@@ -23,6 +23,40 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ProfileHeaderLayout(
+      displayName: displayName,
+      subtitle: subtitle,
+      action: AppStatusChip(label: statusLabel),
+      avatar: ProfileAvatar(
+        avatarUrl: avatarUrl,
+        refreshUrl: refreshAvatarUrl,
+        fallbackText: initials,
+      ),
+    );
+  }
+}
+
+/// The editable profile and the read-only cards share the same geometry.
+class ProfileHeaderLayout extends StatelessWidget {
+  const ProfileHeaderLayout({
+    super.key,
+    required this.displayName,
+    required this.subtitle,
+    required this.action,
+    required this.avatar,
+    this.cover = const ColoredBox(color: Colors.black),
+    this.textLeft = 124,
+  });
+
+  final String displayName;
+  final String subtitle;
+  final Widget action;
+  final Widget avatar;
+  final Widget cover;
+  final double textLeft;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return SizedBox(
@@ -34,29 +68,25 @@ class ProfileHeader extends StatelessWidget {
             top: 112,
             child: ColoredBox(color: scheme.surface),
           ),
-          const Positioned(
+          Positioned(
             left: 0,
             right: 0,
             top: 0,
             height: 112,
-            child: ColoredBox(color: Colors.black),
+            child: cover,
           ),
           Positioned(
             right: 14,
             top: 14,
-            child: AppStatusChip(label: statusLabel),
+            child: action,
           ),
           Positioned(
             left: 16,
             top: 74,
-            child: ProfileAvatar(
-              avatarUrl: avatarUrl,
-              refreshUrl: refreshAvatarUrl,
-              fallbackText: initials,
-            ),
+            child: avatar,
           ),
           Positioned(
-            left: 124,
+            left: textLeft,
             right: 16,
             top: 140,
             child: Column(

@@ -24,6 +24,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../data/profile_avatar_cache.dart';
 import '../models/app_models.dart';
 import 'pin_setup_purpose.dart';
+import 'widgets/profile_header.dart';
 import 'widgets/profile_info_chip.dart';
 import 'widgets/profile_avatar_preview.dart';
 import '../../../core/widgets/pickers/server_endpoint_switcher_sheet.dart';
