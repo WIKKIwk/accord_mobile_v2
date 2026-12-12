@@ -30,55 +30,6 @@ Future<void> _showIssuedCode(BuildContext context, String code) async {
   );
 }
 
-Future<void> _assignCustomRole(
-  AdminRoleDefinition? role,
-  UserRole principalRole,
-  String principalRef, {
-  List<String> assignedItemGroups = const [],
-}) async {
-  if (role == null) {
-    return;
-  }
-  await MobileApi.instance.adminUpsertRoleAssignment(
-    AdminRoleAssignment(
-      principalRole: principalRole,
-      principalRef: principalRef,
-      roleId: role.id,
-      assignedItemGroups: assignedItemGroups,
-    ),
-  );
-}
-
-UserRole _principalRoleForAssignedRole(AdminRoleDefinition role) {
-  if (_isMaterialTaminotchiRole(role)) {
-    return UserRole.materialTaminotchi;
-  }
-  if (role.id == 'aparatchi') {
-    return UserRole.aparatchi;
-  }
-  if (role.id == 'qolipchi') {
-    return UserRole.qolipchi;
-  }
-  if (role.id == 'boyoqchi') {
-    return UserRole.boyoqchi;
-  }
-  return role.baseRole ?? UserRole.customer;
-}
-
-List<String> _normalizedItemGroups(List<String> groups) {
-  final normalized = groups
-      .map((group) => group.trim())
-      .where((group) => group.isNotEmpty)
-      .toSet()
-      .toList(growable: false)
-    ..sort();
-  return normalized;
-}
-
-List<String> _sortedSelection(Set<String> groups) {
-  return groups.toList(growable: false)..sort();
-}
-
 String _userCreateErrorMessage(Object error, AppLocalizations l10n) {
   if (error is MobileApiException) {
     final message = error.message.trim();

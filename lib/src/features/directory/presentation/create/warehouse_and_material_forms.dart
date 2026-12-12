@@ -293,7 +293,7 @@ class _WerkaCreateTabState extends State<_WerkaCreateTab> {
           adminName: current.adminName,
         ),
       );
-      await _assignCustomRole(widget.assignedRole, UserRole.werka, 'werka');
+      await assignCustomRole(widget.assignedRole, UserRole.werka, 'werka');
       if (!mounted) {
         return;
       }

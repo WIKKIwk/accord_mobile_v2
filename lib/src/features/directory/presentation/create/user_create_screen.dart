@@ -11,7 +11,9 @@ import '../../../shared/models/app_models.dart';
 import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../state/user_directory_cache.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
+import '../../data/user_creation_repository.dart';
 import '../../logic/role_assignments.dart';
+import '../../logic/user_creation_roles.dart';
 import '../widgets/apparatus_scope_picker.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
 import 'dart:async';
@@ -24,31 +26,20 @@ part 'account_forms.dart';
 part 'warehouse_and_material_forms.dart';
 part 'user_form_fields.dart';
 
-const AdminRoleDefinition _materialTaminotchiRoleDefinition =
-    AdminRoleDefinition(
-  id: 'material_taminotchi',
-  label: 'Material taminotchisi',
-  baseRole: UserRole.materialTaminotchi,
-  capabilityCodes: [
-    'gscale.catalog.read',
-    'gscale.print',
-    'rps.batch.manage',
-    'catalog.item.create',
-    'raw_material.assign',
-  ],
-  system: true,
-);
+class UserCreateScreen extends StatefulWidget {
+  const UserCreateScreen({super.key})
+      : customerOnly = false,
+        initialName = '';
 
-const AdminRoleDefinition _boyoqchiRoleDefinition = AdminRoleDefinition(
-  id: 'boyoqchi',
-  label: 'Bo‘yoqchi',
-  baseRole: UserRole.boyoqchi,
-  capabilityCodes: [
-    'boyoqchi.access',
-    'returned_paint.request.read',
-  ],
-  system: true,
-);
+  const UserCreateScreen.customer({super.key, this.initialName = ''})
+      : customerOnly = true;
+
+  final bool customerOnly;
+  final String initialName;
+
+  @override
+  State<UserCreateScreen> createState() => _UserCreateScreenState();
+}
 
 const EdgeInsets _userCreatePagePadding = EdgeInsets.fromLTRB(
   12,

@@ -37,7 +37,7 @@ class _CustomerCreateTabState extends State<_CustomerCreateTab> {
         name: name.text.trim(),
         phone: phone.text.trim(),
       );
-      await _assignCustomRole(
+      await assignCustomRole(
         widget.assignedRole,
         UserRole.customer,
         customer.ref,
@@ -136,7 +136,7 @@ class _SupplierCreateTabState extends State<_SupplierCreateTab> {
         name: name.text.trim(),
         phone: phone.text.trim(),
       );
-      await _assignCustomRole(
+      await assignCustomRole(
         widget.assignedRole,
         UserRole.supplier,
         supplier.ref,
@@ -221,7 +221,7 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
   bool get _isRawMaterialSplitRole =>
       widget.assignedRole.baseRole == UserRole.homashyoRezkachi;
   bool get _isMaterialTaminotchiAssignedRole =>
-      _isMaterialTaminotchiRole(widget.assignedRole);
+      isMaterialTaminotchiRole(widget.assignedRole);
 
   @override
   void initState() {
@@ -260,7 +260,7 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
         return;
       }
       setState(() {
-        itemGroups = _normalizedItemGroups(groups);
+        itemGroups = normalizeCreationItemGroups(groups);
         loadingItemGroups = false;
       });
     } catch (_) {
@@ -333,13 +333,13 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
                 .code;
         if ((_isPreparationRole || _isRawMaterialSplitRole) &&
             !widget.assignedRole.system) {
-          await _assignCustomRole(widget.assignedRole, role, user.id);
+          await assignCustomRole(widget.assignedRole, role, user.id);
         }
       } else if (_isMaterialTaminotchiAssignedRole) {
         final material = await MobileApi.instance.adminCreateMaterialTaminotchi(
           name: name.text.trim(),
           phone: phone.text.trim(),
-          assignedItemGroups: _sortedSelection(selectedItemGroups),
+          assignedItemGroups: sortGroupSelection(selectedItemGroups),
         );
         issuedCode = material.code;
       } else {
@@ -359,10 +359,10 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
               (await MobileApi.instance.adminRegenerateCustomerCode(user.ref))
                   .code;
         } else {
-          final principalRole = _principalRoleForAssignedRole(
+          final principalRole = principalRoleForAssignment(
             widget.assignedRole,
           );
-          await _assignCustomRole(
+          await assignCustomRole(
             widget.assignedRole,
             principalRole,
             user.ref,
@@ -436,7 +436,7 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
     setState(() {
       selectedItemGroups
         ..clear()
-        ..addAll(_sortedSelection(picked));
+        ..addAll(sortGroupSelection(picked));
     });
   }
 
@@ -491,7 +491,7 @@ class _CustomRoleCreateTabState extends State<_CustomRoleCreateTab> {
                 const SizedBox(height: 16),
                 _MaterialItemGroupScopeSelector(
                   loading: loadingItemGroups,
-                  selectedGroups: _sortedSelection(selectedItemGroups),
+                  selectedGroups: sortGroupSelection(selectedItemGroups),
                   onTap: _openItemGroupPicker,
                 ),
               ],
