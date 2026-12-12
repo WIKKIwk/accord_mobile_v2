@@ -575,20 +575,7 @@ class _PreparationWarehouseStockRow extends StatelessWidget {
       value: '$available kg',
       onTap: onTap,
       showChevron: onTap != null,
-      leading: SizedBox.square(
-        dimension: 30,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            Icons.inventory_2_rounded,
-            size: 16,
-            color: scheme.onSecondaryContainer,
-          ),
-        ),
-      ),
+      leading: const SquareIconBadge(Icons.inventory_2_rounded),
       title: title,
       subtitle: material.consumableBalances == null
           ? 'Mavjud qoldiq'
@@ -754,20 +741,7 @@ class _PreparationMaterialDetailScreenState
                   subtitle: material.code,
                   value:
                       '${preparationDisplay(material.available(widget.warehouse))} kg',
-                  leading: SizedBox.square(
-                    dimension: 30,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: scheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        Icons.inventory_2_rounded,
-                        size: 16,
-                        color: scheme.onSecondaryContainer,
-                      ),
-                    ),
-                  ),
+                  leading: const SquareIconBadge(Icons.inventory_2_rounded),
                   showChevron: false,
                   titleMaxLines: 1,
                   subtitleMaxLines: 1,

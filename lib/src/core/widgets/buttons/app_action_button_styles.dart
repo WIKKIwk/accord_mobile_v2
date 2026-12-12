@@ -22,3 +22,12 @@ ButtonStyle appOutlinedActionButtonStyle({double borderRadius = 14}) {
     minimumSize: const Size(0, 54),
   );
 }
+
+ButtonStyle appCompactActionButtonStyle(TextTheme textTheme) {
+  return FilledButton.styleFrom(
+    minimumSize: const Size(0, 36),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    textStyle: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+  );
+}

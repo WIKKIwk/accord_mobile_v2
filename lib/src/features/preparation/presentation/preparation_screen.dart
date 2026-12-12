@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../core/widgets/display/square_icon_badge.dart';
 import '../../waste/presentation/waste_operator_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../app/access/route_access.dart';

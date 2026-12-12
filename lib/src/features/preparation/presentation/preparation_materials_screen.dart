@@ -396,20 +396,7 @@ class _PreparationMaterialsScreenState
                                     ? 'Ombor biriktirilmagan'
                                     : items[i].warehouses.join(', '),
                                 value: '',
-                                leading: SizedBox.square(
-                                  dimension: 30,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: scheme.secondaryContainer,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Icon(
-                                      Icons.inventory_2_rounded,
-                                      size: 16,
-                                      color: scheme.onSecondaryContainer,
-                                    ),
-                                  ),
-                                ),
+                                leading: const SquareIconBadge(Icons.inventory_2_rounded),
                                 trailing: IconButton(
                                     tooltip: 'Homashyo amallari',
                                     icon: const Icon(Icons.more_vert),

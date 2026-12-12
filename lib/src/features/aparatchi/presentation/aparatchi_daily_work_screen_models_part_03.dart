@@ -229,19 +229,7 @@ class _DailyWorkSummary extends StatelessWidget {
                     alignment: AlignmentDirectional.centerEnd,
                     child: FilledButton.icon(
                       onPressed: onChooseDate,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        textStyle: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      style: appCompactActionButtonStyle(theme.textTheme),
                       icon: const Icon(Icons.calendar_month_rounded, size: 18),
                       label: Text(
                         context.l10n.productionText('worker.action.select'),

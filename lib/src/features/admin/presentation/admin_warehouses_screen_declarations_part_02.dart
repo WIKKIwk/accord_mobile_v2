@@ -370,7 +370,6 @@ class _WarehouseItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final title = item.name.trim().isEmpty ? item.code : item.name;
     final subtitle = <String>[
       if (item.orderId.trim().isNotEmpty) item.orderId.trim(),
@@ -381,20 +380,7 @@ class _WarehouseItemRow extends StatelessWidget {
 
     return _WarehouseExpandableSummaryCard(
       slot: slot,
-      leading: SizedBox.square(
-        dimension: 30,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            Icons.inventory_2_rounded,
-            size: 16,
-            color: scheme.onSecondaryContainer,
-          ),
-        ),
-      ),
+      leading: const SquareIconBadge(Icons.inventory_2_rounded),
       title: title,
       subtitle: subtitle,
       onTap: onTap,

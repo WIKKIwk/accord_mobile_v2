@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/display/square_icon_badge.dart';
 import '../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
@@ -243,20 +244,7 @@ class _AdminApparatusDetailScreenState
         children: [
           Row(
             children: [
-              SizedBox.square(
-                dimension: 36,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Icon(
-                    _detailApparatusIcon(_apparatus),
-                    size: 18,
-                    color: scheme.onSecondaryContainer,
-                  ),
-                ),
-              ),
+              SquareIconBadge.large(_detailApparatusIcon(_apparatus)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

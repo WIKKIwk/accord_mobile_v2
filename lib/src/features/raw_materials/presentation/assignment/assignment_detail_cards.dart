@@ -260,20 +260,7 @@ class _ScannedRawMaterialCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                SizedBox.square(
-                  dimension: 30,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.inventory_2_rounded,
-                      size: 16,
-                      color: scheme.onSecondaryContainer,
-                    ),
-                  ),
-                ),
+                const SquareIconBadge(Icons.inventory_2_rounded),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

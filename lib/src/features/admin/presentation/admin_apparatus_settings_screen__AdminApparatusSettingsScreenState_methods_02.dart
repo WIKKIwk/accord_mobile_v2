@@ -383,20 +383,7 @@ class _AdminApparatusListRow extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
       value: '',
       showChevron: false,
-      leading: SizedBox.square(
-        dimension: 30,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            _apparatusIcon(apparatus),
-            size: 16,
-            color: scheme.onSecondaryContainer,
-          ),
-        ),
-      ),
+      leading: SquareIconBadge(_apparatusIcon(apparatus)),
       title: apparatus.name,
       subtitle: subtitleLine,
       titleMaxLines: 1,

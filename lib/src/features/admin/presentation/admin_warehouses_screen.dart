@@ -9,6 +9,7 @@ import '../../../core/session/session.dart';
 import '../../../core/test_mode/test_mode_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
+import '../../../core/widgets/display/square_icon_badge.dart';
 import '../../../core/widgets/feedback/dialog_title_row.dart';
 import '../../../core/widgets/forms/inline_search_bar.dart';
 import '../../../core/widgets/forms/forms.dart';

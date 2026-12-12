@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/display/labeled_metric.dart';
 import '../../../../core/widgets/paddon_weight_totals.dart';
 import '../../../../core/widgets/paddon_widgets.dart';
@@ -102,19 +103,7 @@ class PaddonDetailHeader extends StatelessWidget {
                   child: FilledButton.icon(
                     key: const ValueKey('paddon-print-qr'),
                     onPressed: onPrintQr,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 36),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      textStyle: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    style: appCompactActionButtonStyle(theme.textTheme),
                     icon: printingQr
                         ? const SizedBox.square(
                             dimension: 18,

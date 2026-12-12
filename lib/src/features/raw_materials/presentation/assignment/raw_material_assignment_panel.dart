@@ -5,6 +5,7 @@ import '../../../../core/formatters/date_time_formatters.dart';
 import '../../../../core/formatters/quantity_formatters.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/search/search_normalizer.dart';
+import '../../../../core/widgets/display/square_icon_badge.dart';
 import '../../logic/material_taminotchi/assignment_scope.dart';
 import '../../logic/assignment_status.dart';
 import '../../../../core/session/session.dart';
