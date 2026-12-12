@@ -43,12 +43,12 @@ extension _CalculateProducts on _OrderCalculatorScreenState {
   String get _activeItemCode =>
       _multipleProducts ? (_combo?.itemCode ?? _products.firstOrNull?.itemCode ?? '') : _itemCode;
   double get _activeFrameSize =>
-      _multipleProducts ? 0 : _parseRequiredDouble(_frameProductSizeMm.text);
+      _multipleProducts ? 0 : parseCalculatorNumber(_frameProductSizeMm.text);
   double get _activeFrameCount => _multipleProducts
       ? _activeProducts
           .fold<int>(0, (sum, row) => sum + row.frameCount)
           .toDouble()
-      : _parseRequiredDouble(_frameCount.text);
+      : parseCalculatorNumber(_frameCount.text);
   double get _usefulWidth => _multipleProducts
       ? _activeProducts.fold<double>(0, (sum, row) => sum + row.widthMm)
       : _activeFrameSize * _activeFrameCount;

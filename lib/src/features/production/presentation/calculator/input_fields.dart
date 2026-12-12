@@ -75,13 +75,14 @@ class _NumberInput extends StatelessWidget {
             borderRadius: 30,
           ),
           validator: validator ??
-              (required
-                  ? (value) => allowZero
-                      ? _requiredNonNegativeNumber(value, context.l10n)
-                      : _requiredPositiveNumber(value, context.l10n)
-                  : (value) => allowZero
-                      ? _optionalNonNegativeNumber(value, context.l10n)
-                      : _optionalPositiveNumber(value, context.l10n)),
+              (value) => _inputErrorText(
+                    validateCalculatorNumber(
+                      value,
+                      required: required,
+                      allowZero: allowZero,
+                    ),
+                    context.l10n,
+                  ),
         ),
       ),
     );
@@ -116,82 +117,19 @@ class _IntegerInput extends StatelessWidget {
             suffixText: suffixText,
             borderRadius: 30,
           ),
-          validator: (value) => _optionalPositiveInteger(value, context.l10n),
+          validator: (value) => _inputErrorText(validateRollCount(value), context.l10n),
         ),
       ),
     );
   }
 }
 
-String? _requiredText(String? value, [AppLocalizations? l10n]) {
-  if (value == null || value.trim().isEmpty) {
-    return l10n?.adminText('calculate.required') ?? 'Majburiy';
-  }
-  return null;
-}
-
-String? _requiredPositiveNumber(String? value, [AppLocalizations? l10n]) {
-  final requiredError = _requiredText(value, l10n);
-  if (requiredError != null) {
-    return requiredError;
-  }
-  return _optionalPositiveNumber(value, l10n);
-}
-
-String? _requiredNonNegativeNumber(String? value, [AppLocalizations? l10n]) {
-  final requiredError = _requiredText(value, l10n);
-  if (requiredError != null) {
-    return requiredError;
-  }
-  return _optionalNonNegativeNumber(value, l10n);
-}
-
-String? _optionalPositiveNumber(String? value, [AppLocalizations? l10n]) {
-  final normalized = value?.trim().replaceAll(',', '.') ?? '';
-  if (normalized.isEmpty) {
-    return null;
-  }
-  final parsed = double.tryParse(normalized);
-  if (parsed == null || parsed <= 0) {
-    return l10n?.adminText('calculate.invalid') ?? 'Noto‘g‘ri';
-  }
-  return null;
-}
-
-String? _optionalNonNegativeNumber(String? value, [AppLocalizations? l10n]) {
-  final normalized = value?.trim().replaceAll(',', '.') ?? '';
-  if (normalized.isEmpty) {
-    return null;
-  }
-  final parsed = double.tryParse(normalized);
-  if (parsed == null || parsed < 0) {
-    return l10n?.adminText('calculate.invalid') ?? 'Noto‘g‘ri';
-  }
-  return null;
-}
-
-String? _optionalPositiveInteger(String? value, [AppLocalizations? l10n]) {
-  final normalized = value?.trim() ?? '';
-  if (normalized.isEmpty) {
-    return null;
-  }
-  final parsed = int.tryParse(normalized);
-  if (parsed == null || parsed <= 0) {
-    return l10n?.adminText('calculate.invalid') ?? 'Noto‘g‘ri';
-  }
-  return null;
-}
-
-double _parseRequiredDouble(String value) {
-  return double.parse(value.trim().replaceAll(',', '.'));
-}
-
-double? _parseOptionalDouble(String value) {
-  final normalized = value.trim().replaceAll(',', '.');
-  if (normalized.isEmpty) {
-    return null;
-  }
-  return double.parse(normalized);
+String? _inputErrorText(CalculatorInputError? error, AppLocalizations l10n) {
+  return switch (error) {
+    CalculatorInputError.required => l10n.adminText('calculate.required'),
+    CalculatorInputError.invalid => l10n.adminText('calculate.invalid'),
+    null => null,
+  };
 }
 
 String _formatBytes(int value) {

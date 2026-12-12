@@ -454,7 +454,7 @@ extension _LayerActions on _OrderCalculatorScreenState {
           productCode: _activeItemCode.trim().isNotEmpty
               ? _activeItemCode.trim()
               : cleanSourceMap.productCode,
-          rollCount: _parseOptionalDouble(_rollCount.text),
+          rollCount: parseOptionalCalculatorNumber(_rollCount.text),
           widthMm: _derivedWidthMm(),
           printValSizeMm: _activePrintValSizeMm,
           clearPrintValSize: !_calculateByVal,
@@ -546,7 +546,7 @@ extension _LayerActions on _OrderCalculatorScreenState {
       orderName: _resolvedOrderName(),
       productName: _resolvedOrderName(),
       itemCode: _activeItemCode,
-      rollCount: _parseOptionalDouble(_rollCount.text),
+      rollCount: parseOptionalCalculatorNumber(_rollCount.text),
       widthMm: _derivedWidthMm(),
       printValSizeMm: _activePrintValSizeMm,
       duplicateRezkaLabels: _duplicateRezkaLabels,

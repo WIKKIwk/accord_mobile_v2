@@ -239,18 +239,8 @@ extension _CalculationActions on _OrderCalculatorScreenState {
   bool get _isFlexo => _productionOptions?.printMethod == 'flexo';
 
   double get _activeEdgeAllowanceMm => _isFlexo
-      ? _parseRequiredDouble(_edgeAllowanceMm.text)
+      ? parseCalculatorNumber(_edgeAllowanceMm.text)
       : kCalculateEdgeAllowanceMm;
-
-  String? _edgeAllowanceValidationError(String? value,
-      [AppLocalizations? l10n]) {
-    final error = _requiredNonNegativeNumber(value, l10n);
-    if (error != null) return error;
-    if (!_parseRequiredDouble(value!).isFinite) {
-      return l10n?.adminText('calculate.invalid') ?? 'Noto‘g‘ri';
-    }
-    return null;
-  }
 
   List<Widget> _edgeAllowanceChildren(AppLocalizations l10n) => [
         if (_isFlexo)
@@ -262,22 +252,12 @@ extension _CalculationActions on _OrderCalculatorScreenState {
             suffixText: 'mm',
             required: true,
             allowZero: true,
-            validator: (value) => _edgeAllowanceValidationError(value, l10n),
+            validator: (value) => _inputErrorText(validateEdgeAllowance(value), l10n),
           ),
       ];
 
   double? get _activePrintValSizeMm =>
-      _calculateByVal ? _parseRequiredDouble(_printValSizeMm.text) : null;
-
-  String? _printValSizeValidationError(String? value,
-      [AppLocalizations? l10n]) {
-    final error = _requiredPositiveNumber(value, l10n);
-    if (error != null) return error;
-    if (!_parseRequiredDouble(value!).isFinite) {
-      return l10n?.adminText('calculate.invalid') ?? 'Noto‘g‘ri';
-    }
-    return null;
-  }
+      _calculateByVal ? parseCalculatorNumber(_printValSizeMm.text) : null;
 
   List<Widget> _printValChildren(AppLocalizations l10n) => [
         Material(
@@ -297,28 +277,29 @@ extension _CalculationActions on _OrderCalculatorScreenState {
             label: l10n.adminText('calculate.val_size'),
             suffixText: 'mm',
             required: true,
-            validator: (value) => _printValSizeValidationError(value, l10n),
+            validator: (value) => _inputErrorText(validatePrintValSize(value), l10n),
           ),
       ];
 
   String? _templateValidationError() {
-    final checks = <String?>[
-      if (_multipleProducts) _productsValidationError(),
-      if (!_multipleProducts) ...[
-        _requiredText(_product.text),
-        _requiredPositiveNumber(_frameProductSizeMm.text),
-        _requiredPositiveNumber(_frameCount.text),
-      ],
-      if (_isFlexo) _edgeAllowanceValidationError(_edgeAllowanceMm.text),
-      if (_calculateByVal) _printValSizeValidationError(_printValSizeMm.text),
-      _requiredNonNegativeNumber(_wastePercent.text),
-      for (final layer in _layers) ...[
-        _requiredText(layer.material.text),
-        _requiredPositiveNumber(layer.micron.text),
-      ],
-      _optionalPositiveInteger(_rollCount.text),
-    ];
-    if (checks.any((error) => error != null)) {
+    if ((_multipleProducts && _productsValidationError() != null) ||
+        !validTemplateInputs(
+          singleProduct: _multipleProducts
+              ? null
+              : (
+                  name: _product.text,
+                  frameSize: _frameProductSizeMm.text,
+                  frameCount: _frameCount.text,
+                ),
+          edgeAllowance: _isFlexo ? _edgeAllowanceMm.text : null,
+          printValSize: _calculateByVal ? _printValSizeMm.text : null,
+          wastePercent: _wastePercent.text,
+          layers: _layers.map((layer) => (
+                material: layer.material.text,
+                micron: layer.micron.text,
+              )),
+          rollCount: _rollCount.text,
+        )) {
       return context.l10n.adminText('calculate.order_details_required');
     }
     return null;
@@ -365,12 +346,12 @@ extension _CalculationActions on _OrderCalculatorScreenState {
           status: _orderType,
           materialDisplay: '',
           color: '',
-          kg: _parseRequiredDouble(_kg.text),
+          kg: parseCalculatorNumber(_kg.text),
           frameProductSizeMm: _activeFrameSize,
           frameCount: _activeFrameCount,
           edgeAllowanceMm: _activeEdgeAllowanceMm,
-          wastePercent: _parseRequiredDouble(_wastePercent.text),
-          rollCount: _parseOptionalDouble(_rollCount.text),
+          wastePercent: parseCalculatorNumber(_wastePercent.text),
+          rollCount: parseOptionalCalculatorNumber(_rollCount.text),
           layers: _layerInputs,
           note: _note.text,
         ),
@@ -701,7 +682,7 @@ extension _CalculationActions on _OrderCalculatorScreenState {
         frameProductSizeMm: _frameProductSizeMm.text,
         frameCount: _frameCount.text,
         widthMm: _isFlexo &&
-                _edgeAllowanceValidationError(_edgeAllowanceMm.text) != null
+                validateEdgeAllowance(_edgeAllowanceMm.text) != null
             ? '—'
             : _fmtInput(_derivedWidthMm()),
         rollCount: _rollCount.text,

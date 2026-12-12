@@ -315,7 +315,7 @@ class _LayerInputs extends StatelessWidget {
               ),
               borderRadius: 30,
             ),
-            validator: (value) => _requiredPositiveNumber(value, l10n),
+            validator: (value) => _inputErrorText(validateCalculatorNumber(value), l10n),
           ),
         ),
         if (onRemove != null) ...[

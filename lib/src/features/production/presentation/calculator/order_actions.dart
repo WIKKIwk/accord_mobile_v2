@@ -40,7 +40,7 @@ extension _OrderActions on _OrderCalculatorScreenState {
       final source = await MobileApi.instance.adminProductionMap(sourceMapId);
       if (!mounted || !templateStore.isCurrentScope(templateScope)) return;
       final sourceMap = _reusableSourceMap(source.map);
-      final kg = _parseRequiredDouble(_kg.text);
+      final kg = parseCalculatorNumber(_kg.text);
       final currentDraft = _buildTemplateDraft();
       final signatureFields = currentDraft.toJson()..remove('saved_at');
       final signature = '$signatureFields|$_duplicateRezkaLabels|'
@@ -64,7 +64,7 @@ extension _OrderActions on _OrderCalculatorScreenState {
         productCode: _activeItemCode.trim().isNotEmpty
             ? _activeItemCode.trim()
             : sourceMap.productCode,
-        rollCount: _parseOptionalDouble(_rollCount.text),
+        rollCount: parseOptionalCalculatorNumber(_rollCount.text),
         widthMm: _derivedWidthMm(),
         printValSizeMm: _activePrintValSizeMm,
         clearPrintValSize: !_calculateByVal,
@@ -257,10 +257,10 @@ extension _OrderActions on _OrderCalculatorScreenState {
           ]),
           title: _resolvedOrderName(),
           customerName: _customer.text.trim(),
-          rollCount: _parseOptionalDouble(_rollCount.text),
+          rollCount: parseOptionalCalculatorNumber(_rollCount.text),
           widthMm: _derivedWidthMm(),
           printValSizeMm: _activePrintValSizeMm,
-          orderKg: _parseRequiredDouble(_kg.text),
+          orderKg: parseCalculatorNumber(_kg.text),
           baseLength: plannedLength,
           duplicateRezkaLabels: _duplicateRezkaLabels,
           nodes: productionMapOrderFlowNodes(orderContext),
@@ -389,8 +389,8 @@ extension _OrderActions on _OrderCalculatorScreenState {
       printValSizeMm: _activePrintValSizeMm,
       edgeAllowanceMm: _activeEdgeAllowanceMm,
       widthMm: _derivedWidthMm(),
-      wastePercent: _parseRequiredDouble(_wastePercent.text),
-      rollCount: _parseOptionalDouble(_rollCount.text),
+      wastePercent: parseCalculatorNumber(_wastePercent.text),
+      rollCount: parseOptionalCalculatorNumber(_rollCount.text),
       layers: layers,
       firstLayerMaterial: firstLayer.material,
       firstLayerMicron: firstLayer.micron,
@@ -399,7 +399,7 @@ extension _OrderActions on _OrderCalculatorScreenState {
       thirdLayerMaterial: thirdLayer.material,
       thirdLayerMicron: thirdLayer.micron,
       note: _note.text.trim(),
-      kg: _kg.text.trim().isEmpty ? 0 : _parseRequiredDouble(_kg.text),
+      kg: _kg.text.trim().isEmpty ? 0 : parseCalculatorNumber(_kg.text),
       sourceMapId: _sourceMapId,
       variantId: _templateVariantId,
     );

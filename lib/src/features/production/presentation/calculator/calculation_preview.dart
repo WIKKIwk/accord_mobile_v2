@@ -53,7 +53,7 @@ extension _CalculationPreview on _OrderCalculatorScreenState {
                   _openingSavedOrder || _openingTrainingOrder
               ? null
               : _selectMicronPlan,
-          rollCount: _parseOptionalDouble(_rollCount.text),
+          rollCount: parseOptionalCalculatorNumber(_rollCount.text),
           widthMm: _activePrintValSizeMm ?? _derivedWidthMm(),
           onViewMap: widget.openedOrder != null || _sourceMapId.trim().isEmpty
               ? null

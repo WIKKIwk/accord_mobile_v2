@@ -268,7 +268,7 @@ class _CalculateMaterialEditorState extends State<_CalculateMaterialEditor> {
                   labelText: l10n.adminText('calculate.material_name'),
                   borderRadius: 30,
                 ),
-                validator: (value) => _requiredText(value, l10n),
+                validator: (value) => _inputErrorText(validateCalculatorText(value), l10n),
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
