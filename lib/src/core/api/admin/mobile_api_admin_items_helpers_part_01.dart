@@ -206,17 +206,19 @@ MobileApiException _adminItemDetailException(http.Response response) {
   );
 }
 
-MobileApiException _rawMaterialStockUpdateException(http.Response response) {
-  var code = 'raw_material_stock_update_failed';
+String _stockErrorCode(http.Response response, String fallback) {
   try {
     final payload = jsonDecode(response.body);
-    if (payload is Map && payload['error'] is String) {
-      final error = (payload['error'] as String).trim();
-      if (error.isNotEmpty) {
-        code = error;
-      }
-    }
-  } catch (_) {}
+    final code = payload is Map ? payload['error'] : null;
+    if (code is String && code.trim().isNotEmpty) return code.trim();
+  } on FormatException {
+    // A non-JSON response still needs an operation-specific error.
+  }
+  return fallback;
+}
+
+MobileApiException _rawMaterialStockUpdateException(http.Response response) {
+  final code = _stockErrorCode(response, 'raw_material_stock_update_failed');
   return MobileApiException(
     code: code,
     statusCode: response.statusCode,
@@ -236,16 +238,7 @@ MobileApiException _rawMaterialStockUpdateException(http.Response response) {
 }
 
 MobileApiException _rawMaterialStockDeleteException(http.Response response) {
-  var code = 'raw_material_stock_delete_failed';
-  try {
-    final payload = jsonDecode(response.body);
-    if (payload is Map && payload['error'] is String) {
-      final error = (payload['error'] as String).trim();
-      if (error.isNotEmpty) {
-        code = error;
-      }
-    }
-  } catch (_) {}
+  final code = _stockErrorCode(response, 'raw_material_stock_delete_failed');
   return MobileApiException(
     code: code,
     statusCode: response.statusCode,
@@ -286,16 +279,7 @@ class AdminRawMaterialStockReprintPreparation {
 }
 
 MobileApiException _rawMaterialStockReprintException(http.Response response) {
-  var code = 'raw_material_stock_reprint_failed';
-  try {
-    final payload = jsonDecode(response.body);
-    if (payload is Map && payload['error'] is String) {
-      final error = (payload['error'] as String).trim();
-      if (error.isNotEmpty) {
-        code = error;
-      }
-    }
-  } catch (_) {}
+  final code = _stockErrorCode(response, 'raw_material_stock_reprint_failed');
   return MobileApiException(
     code: code,
     statusCode: response.statusCode,

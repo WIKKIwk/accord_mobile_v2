@@ -368,7 +368,13 @@ extension MobileApiPaddons on MobileApi {
     ];
   }
 
-  Future<AdminPaddonSnapshot> adminPaddonDetail(String code) async {
+  Future<AdminPaddonSnapshot> adminPaddonDetail(String code) =>
+      _readPaddonSnapshot('detail', code);
+
+  Future<AdminPaddonSnapshot> _readPaddonSnapshot(
+    String path,
+    String code,
+  ) async {
     final normalizedCode = code.trim();
     if (normalizedCode.isEmpty) {
       throw const MobileApiException(
@@ -376,49 +382,18 @@ extension MobileApiPaddons on MobileApi {
         message: 'Paddon topilmadi',
       );
     }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/paddons/detail',
-        ).replace(
-          queryParameters: {'code': normalizedCode},
-        ),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw _adminProductionMapException(response, 'paddon_not_found');
-    }
-    return AdminPaddonSnapshot.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+    return _requestJsonObject(
+      _JsonMethod.get,
+      'admin/production-maps/paddons/$path',
+      query: {'code': normalizedCode},
+      decode: AdminPaddonSnapshot.fromJson,
+      onError: (response) =>
+          _adminProductionMapException(response, 'paddon_not_found'),
     );
   }
 
-  Future<AdminPaddonSnapshot> adminPaddonQrReport(String code) async {
-    final normalizedCode = code.trim();
-    if (normalizedCode.isEmpty) {
-      throw const MobileApiException(
-        code: 'paddon_not_found',
-        message: 'Paddon topilmadi',
-      );
-    }
-    final response = await _sendAuthorized(
-      () => _get(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/paddons/qr/report',
-        ).replace(
-          queryParameters: {'code': normalizedCode},
-        ),
-        headers: _headers(requireToken()),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw _adminProductionMapException(response, 'paddon_not_found');
-    }
-    return AdminPaddonSnapshot.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
-  }
+  Future<AdminPaddonSnapshot> adminPaddonQrReport(String code) =>
+      _readPaddonSnapshot('qr/report', code);
 
   Future<AdminPaddonQrPrintResult> adminPaddonPrintQr({
     required String code,
@@ -570,30 +545,8 @@ extension MobileApiPaddons on MobileApi {
   Future<AdminPaddonSnapshot> adminPaddonAddWips({
     required String paddonCode,
     required List<String> progressBatchIds,
-  }) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/paddons/items/add-batch',
-        ),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({
-          'code': paddonCode.trim(),
-          'progress_batch_ids': progressBatchIds
-              .map((batchId) => batchId.trim())
-              .where((batchId) => batchId.isNotEmpty)
-              .toList(growable: false),
-        }),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw _adminProductionMapException(response, 'paddon_items_add');
-    }
-    return AdminPaddonSnapshot.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
-  }
+  }) =>
+      _changePaddonWips('add', paddonCode, progressBatchIds);
 
   Future<AdminPaddonSnapshot> adminPaddonRemoveWip({
     required String paddonCode,
@@ -623,28 +576,27 @@ extension MobileApiPaddons on MobileApi {
   Future<AdminPaddonSnapshot> adminPaddonRemoveWips({
     required String paddonCode,
     required List<String> progressBatchIds,
-  }) async {
-    final response = await _sendAuthorized(
-      () => _post(
-        Uri.parse(
-          '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/paddons/items/remove-batch',
-        ),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({
-          'code': paddonCode.trim(),
-          'progress_batch_ids': progressBatchIds
-              .map((batchId) => batchId.trim())
-              .where((batchId) => batchId.isNotEmpty)
-              .toList(growable: false),
-        }),
-      ),
-    );
-    if (response.statusCode != 200) {
-      throw _adminProductionMapException(response, 'paddon_items_remove');
-    }
-    return AdminPaddonSnapshot.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
+  }) =>
+      _changePaddonWips('remove', paddonCode, progressBatchIds);
+
+  Future<AdminPaddonSnapshot> _changePaddonWips(
+    String action,
+    String code,
+    List<String> batchIds,
+  ) {
+    return _requestJsonObject(
+      _JsonMethod.post,
+      'admin/production-maps/paddons/items/$action-batch',
+      body: {
+        'code': code.trim(),
+        'progress_batch_ids': batchIds
+            .map((id) => id.trim())
+            .where((id) => id.isNotEmpty)
+            .toList(growable: false),
+      },
+      decode: AdminPaddonSnapshot.fromJson,
+      onError: (response) =>
+          _adminProductionMapException(response, 'paddon_items_$action'),
     );
   }
 }
