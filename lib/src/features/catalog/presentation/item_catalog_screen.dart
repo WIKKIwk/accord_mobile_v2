@@ -5,6 +5,8 @@ import '../../../core/session/session.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/navigation/app_navigation_bar.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+import '../logic/catalog_access.dart';
+import '../logic/item_creation.dart';
 import '../logic/item_groups.dart';
 import '../models/item_group_tree_entry.dart';
 import '../../shared/models/app_models.dart';
@@ -57,8 +59,7 @@ class _ItemCatalogScreenState extends State<ItemCatalogScreen> {
   CustomerDirectoryEntry? selectedCustomer;
   bool saving = false;
 
-  bool get _salesManager =>
-      AppSession.instance.profile?.role == UserRole.salesManager;
+  CatalogAccess get _access => CatalogAccess(AppSession.instance.profile?.role);
 
   @override
   void initState() {
@@ -165,7 +166,7 @@ class _ItemCatalogScreenState extends State<ItemCatalogScreen> {
           group: group,
           limit: limit,
           offset: offset,
-          includeImages: !_salesManager,
+          includeImages: _access.includeImages,
         ),
       ),
     );

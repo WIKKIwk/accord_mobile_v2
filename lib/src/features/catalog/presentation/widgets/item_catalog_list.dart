@@ -11,6 +11,7 @@ import '../../../../core/widgets/cards/summary_card.dart';
 import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../logic/catalog_access.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/widgets/order_image_thumb.dart';
 
@@ -69,10 +70,13 @@ class ItemCatalogListState extends State<ItemCatalogList>
   bool get moving => _moving;
   bool get submittingMove => _submittingMove;
 
-  bool get _canSelect =>
-      AppSession.instance.profile?.role != UserRole.salesManager &&
-      widget.onSelectionChanged != null &&
-      AppSession.instance.can('catalog.item.bulk_move');
+  CatalogAccess get _access => CatalogAccess(AppSession.instance.profile?.role);
+
+  bool get _canSelect => _access.canSelect(
+        selectionEnabled: widget.onSelectionChanged != null,
+        canBulkMove: AppSession.instance.can('catalog.item.bulk_move'),
+      );
+
   bool _groupFilterExpanded = false;
   int _requestVersion = 0;
   List<SupplierItem> _items = const <SupplierItem>[];
@@ -442,10 +446,11 @@ class ItemCatalogListState extends State<ItemCatalogList>
     final items = _items;
     final searchRows = widget.embeddedSearchInAppBar ? 0 : 1;
     final notice = _buildListNotice(context);
-    final canOpenItem = (_canSelect && _selectedCodes.isNotEmpty) ||
-        widget.onItemTap != null ||
-        (AppSession.instance.profile?.role != UserRole.salesManager &&
-            AppSession.instance.canUseAdminComponents);
+    final canOpenItem = _access.canOpen(
+      selecting: _canSelect && _selectedCodes.isNotEmpty,
+      hasCustomHandler: widget.onItemTap != null,
+      canUseAdminComponents: AppSession.instance.canUseAdminComponents,
+    );
     return ColoredBox(
       color: AppTheme.shellStart(context),
       child: Column(

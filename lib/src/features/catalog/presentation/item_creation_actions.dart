@@ -22,7 +22,7 @@ extension _ItemCreationActions on _ItemCatalogScreenState {
       final tree = await MobileApi.instance.adminItemGroupTree();
       _itemGroupTree = tree;
       final ordered = orderItemGroupsByParent(tree)
-          .where((group) => !_salesManager || _requiresCustomer(group))
+          .where((group) => !_access.finishedGoodsOnly || _requiresCustomer(group))
           .toList(growable: false);
       if (ordered.isNotEmpty) {
         if (mounted) {
@@ -32,7 +32,7 @@ extension _ItemCreationActions on _ItemCatalogScreenState {
       }
     } catch (_) {}
     final groups = (await MobileApi.instance.adminItemGroups())
-        .where((group) => !_salesManager || _requiresCustomer(group))
+        .where((group) => !_access.finishedGoodsOnly || _requiresCustomer(group))
         .toList(growable: false);
     if (mounted) {
       _syncItemGroupSelection(groups);
@@ -41,32 +41,14 @@ extension _ItemCreationActions on _ItemCatalogScreenState {
   }
 
   void _syncItemGroupSelection(List<String> groups) {
-    final current = itemGroup.text.trim();
-    if (current.isNotEmpty) {
-      for (final group in groups) {
-        if (group.trim().toLowerCase() == current.toLowerCase()) {
-          if (itemGroup.text != group) {
-            itemGroup.text = group;
-          }
-          return;
-        }
-      }
+    final selected = selectedItemGroup(itemGroup.text, groups);
+    if (itemGroup.text.trim().isEmpty || itemGroup.text != selected) {
+      itemGroup.text = selected;
     }
-    final fallback = groups.contains('All Item Groups')
-        ? 'All Item Groups'
-        : (groups.isNotEmpty ? groups.first : '');
-    itemGroup.text = fallback;
   }
 
   void _syncUomSelection(List<String> values) {
-    final current = uom.text.trim().toLowerCase();
-    for (final value in values) {
-      if (value.trim().toLowerCase() == current) {
-        uom.text = value.trim();
-        return;
-      }
-    }
-    uom.text = values.first.trim();
+    uom.text = (matchingCatalogValue(uom.text, values) ?? values.first).trim();
   }
 
   Future<SupplierItem?> _save() async {
@@ -89,13 +71,7 @@ extension _ItemCreationActions on _ItemCatalogScreenState {
     if (!mounted || saving) {
       return null;
     }
-    String? selectedUom;
-    for (final value in availableUoms) {
-      if (value.trim().toLowerCase() == uom.text.trim().toLowerCase()) {
-        selectedUom = value;
-        break;
-      }
-    }
+    final selectedUom = matchingCatalogValue(uom.text, availableUoms);
     if (selectedUom == null) {
       showTopNotice(
         context,
@@ -107,25 +83,19 @@ extension _ItemCreationActions on _ItemCatalogScreenState {
     uom.text = selectedUom.trim();
     final group = itemGroup.text.trim();
     final isFinishedGoods = _requiresCustomer(group);
-    if (_salesManager && !isFinishedGoods) {
-      showTopNotice(context, 'Faqat tayyor mahsulot qo‘shish mumkin',
-          tone: TopNoticeTone.error);
-      return null;
-    }
-    if (isFinishedGoods && name.text.trim().isEmpty) {
-      showTopNotice(
-        context,
-        context.l10n.adminText('item.name_required'),
-        tone: TopNoticeTone.error,
-      );
-      return null;
-    }
-    if (isFinishedGoods && selectedCustomer == null) {
-      showTopNotice(
-        context,
-        context.l10n.adminText('item.customer_required'),
-        tone: TopNoticeTone.error,
-      );
+    final issue = validateItemCreation(
+      access: _access,
+      requiresCustomer: isFinishedGoods,
+      name: name.text,
+      hasCustomer: selectedCustomer != null,
+    );
+    if (issue != null) {
+      final message = switch (issue) {
+        ItemCreationError.restrictedGroup => 'Faqat tayyor mahsulot qo‘shish mumkin',
+        ItemCreationError.missingName => context.l10n.adminText('item.name_required'),
+        ItemCreationError.missingCustomer => context.l10n.adminText('item.customer_required'),
+      };
+      showTopNotice(context, message, tone: TopNoticeTone.error);
       return null;
     }
     _applyStateChange(() => saving = true);
