@@ -1414,7 +1414,10 @@ void main() {
       await tester.pumpAndSettle();
       await tapVisible(tester, find.byKey(
           const ValueKey('qolip-archive-product-expand-unlinked')));
-      await tester.tap(find.text('Q-ONE'));
+      final moldRow = find.text('Q-ONE');
+      await Scrollable.ensureVisible(tester.element(moldRow), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(moldRow.hitTestable());
       await tester.pumpAndSettle();
 
       final sheet = tester.widget<RpsQrReprintSheet>(
