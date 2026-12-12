@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart' show sha256;
 
 import '../../../../app/access/route_access.dart';
 import '../../../../app/app_routes.dart';
+import '../../../../core/widgets/display/labeled_metric.dart';
 import '../../../../core/widgets/display/detail_info_row.dart';
 import '../../../../core/widgets/display/icon_detail_section.dart';
 import '../widgets/rezka_order_option_switches.dart';

@@ -483,7 +483,7 @@ class _MoldPickerState extends State<_MoldPicker>
                           children: [
                             ListenableBuilder(
                               listenable: _selectionChanges,
-                              builder: (context, _) => PaddonMetric(
+                              builder: (context, _) => LabeledMetric(
                                   label: _s(context, 'selected'),
                                   value: '${_selected.length}'),
                             ),

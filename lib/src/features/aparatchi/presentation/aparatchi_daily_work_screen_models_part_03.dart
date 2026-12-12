@@ -262,49 +262,24 @@ class _DailyWorkSummary extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _DailyWorkMetric(
+                LabeledMetric(
+                  foreground: scheme.onPrimaryContainer,
                   label: context.l10n.productionText('worker.daily.order'),
                   value: '${adminProgressBatchOrderCount(batches)}',
                 ),
-                _DailyWorkMetric(
+                LabeledMetric(
+                  foreground: scheme.onPrimaryContainer,
                   label: 'WIP',
                   value: '${batches.length}',
                 ),
-                _DailyWorkMetric(
+                LabeledMetric(
+                  foreground: scheme.onPrimaryContainer,
                   label: context.l10n.productionText('worker.daily.used'),
                   value: '$processedCount',
                 ),
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DailyWorkMetric extends StatelessWidget {
-  const _DailyWorkMetric({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.onPrimaryContainer.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: UrduAwareText(
-          '$label: $value',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: scheme.onPrimaryContainer,
-                fontWeight: FontWeight.w800,
-              ),
         ),
       ),
     );

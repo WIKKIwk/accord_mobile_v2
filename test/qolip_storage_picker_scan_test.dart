@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
-import 'package:accord_mobile_v2/src/core/widgets/paddon_widgets.dart';
+import 'package:accord_mobile_v2/src/core/widgets/display/labeled_metric.dart';
 import 'package:accord_mobile_v2/src/core/widgets/scanner/production_quick_scanner_panel.dart';
 import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_storage_screen.dart';
@@ -148,7 +148,7 @@ void main() {
           theme: AppTheme.light());
       final summary = find.byKey(const ValueKey('qolip-picker-summary'));
       final metric = find.descendant(
-          of: summary, matching: find.byType(PaddonMetric));
+          of: summary, matching: find.byType(LabeledMetric));
       final toggle = find.byKey(const ValueKey('qolip-picker-scan-toggle'));
       final metricRect = tester.getRect(metric);
       final toggleRect = tester.getRect(toggle);

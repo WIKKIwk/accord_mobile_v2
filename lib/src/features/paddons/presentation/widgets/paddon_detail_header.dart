@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/widgets/display/labeled_metric.dart';
 import '../../../../core/widgets/paddon_weight_totals.dart';
 import '../../../../core/widgets/paddon_widgets.dart';
 import '../../../shared/models/app_models.dart';
@@ -175,7 +176,7 @@ class PaddonDetailHeader extends StatelessWidget {
                       Text(context.l10n.productionText('worker.paddon.locked')),
                   onPressed: onUnlock,
                 ),
-              PaddonMetric(
+              LabeledMetric(
                 label: 'WIP',
                 value: '${snapshot.items.length}',
               ),

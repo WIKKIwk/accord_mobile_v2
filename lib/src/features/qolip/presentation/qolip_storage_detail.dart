@@ -452,7 +452,7 @@ class _QolipPaddonScreenState extends State<QolipPaddonScreen>
                     size: 18),
                 label: Text(_status(context, p)),
               ),
-              PaddonMetric(
+              LabeledMetric(
                   label: _s(context, 'molds'), value: '${detail.items.length}'),
             ]),
         const SizedBox(height: 12),
@@ -743,7 +743,7 @@ class QolipArchiveDetailScreenState extends State<QolipArchiveDetailScreen>
                           label: Text(_s(
                               context, isArchived ? 'archived' : 'returned')),
                         ),
-                        PaddonMetric(
+                        LabeledMetric(
                             label: _s(context, 'molds'),
                             value: '${molds.length}'),
                       ]),

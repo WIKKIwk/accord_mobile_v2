@@ -9,6 +9,7 @@ import '../../../core/navigation/app_root_navigation.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/session.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/display/labeled_metric.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
@@ -661,10 +662,10 @@ class _QolipStorageScreenState extends State<QolipStorageScreen>
                       Text(_s(context, 'paddons_hint')),
                       const SizedBox(height: 14),
                       Wrap(spacing: 8, runSpacing: 8, children: [
-                        PaddonMetric(
+                        LabeledMetric(
                             label: _s(context, 'loaded_paddons'),
                             value: '${_paddons.length}'),
-                        PaddonMetric(
+                        LabeledMetric(
                             label: _s(context, 'molds'),
                             value:
                                 '${_paddons.fold<int>(0, (n, p) => n + p.itemCount)}'),

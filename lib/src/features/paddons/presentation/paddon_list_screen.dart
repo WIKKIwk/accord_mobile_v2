@@ -9,6 +9,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/display/labeled_metric.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/spring_bottom_sheet.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
@@ -447,11 +448,11 @@ class _PaddonsSummary extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              PaddonMetric(
+              LabeledMetric(
                 label: context.l10n.productionText('worker.paddons'),
                 value: '$paddonCount',
               ),
-              PaddonMetric(
+              LabeledMetric(
                 label: context.l10n.productionText('worker.daily.wip'),
                 value: '$wipCount',
               ),

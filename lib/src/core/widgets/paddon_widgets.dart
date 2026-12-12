@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../localization/urdu_aware_text.dart';
 import 'lists/m3_segmented_list.dart';
 
 /// Shared presentation for production and mold pallets. Lifecycle actions stay
@@ -17,34 +16,6 @@ class PaddonPanel extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         child: Padding(padding: const EdgeInsets.all(16), child: child),
       );
-}
-
-class PaddonMetric extends StatelessWidget {
-  const PaddonMetric({super.key, required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.onSurface.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: UrduAwareText(
-          '$label: $value',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-        ),
-      ),
-    );
-  }
 }
 
 class PaddonListCard extends StatelessWidget {

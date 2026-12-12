@@ -819,23 +819,29 @@ class _WorkerWipHistorySummary extends StatelessWidget {
               spacing: 8,
               runSpacing: 6,
               children: [
-                _WorkerWipCountChip(
+                LabeledMetric(
+                  foreground: scheme.onTertiaryContainer,
+                  compact: true,
                   label: context.l10n.productionText(
                     'worker.wip.status.waiting',
                   ),
-                  value: waitingCount,
+                  value: '$waitingCount',
                 ),
-                _WorkerWipCountChip(
+                LabeledMetric(
+                  foreground: scheme.onTertiaryContainer,
+                  compact: true,
                   label: context.l10n.productionText(
                     'worker.wip.status.in_progress',
                   ),
-                  value: inUseCount,
+                  value: '$inUseCount',
                 ),
-                _WorkerWipCountChip(
+                LabeledMetric(
+                  foreground: scheme.onTertiaryContainer,
+                  compact: true,
                   label: context.l10n.productionText(
                     'worker.wip.status.used',
                   ),
-                  value: processedCount,
+                  value: '$processedCount',
                 ),
               ],
             ),
@@ -963,33 +969,6 @@ class _WorkerWipTotalLine extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(color: color),
           ),
       ],
-    );
-  }
-}
-
-class _WorkerWipCountChip extends StatelessWidget {
-  const _WorkerWipCountChip({required this.label, required this.value});
-  final String label;
-  final int value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.onTertiaryContainer.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: UrduAwareText(
-          '$label: $value',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: scheme.onTertiaryContainer,
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-      ),
     );
   }
 }
