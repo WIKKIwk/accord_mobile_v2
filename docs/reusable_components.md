@@ -45,6 +45,8 @@ Mavjud komponentni topgach, chaqiruvlarini ham ko‘ring. Masalan, `rg -n 'Detai
 | Ombordagi xususiyatni ikonka bilan chiqarish | [AssetDetailRow](../lib/src/core/widgets/display/asset_detail_row.dart) qiymatni o‘ngga tekislaydi. Katta shrift tanlanganda qiymat keyingi qatorga o‘tishi mumkin. |
 | Bir guruhdagi birinchi va oxirgi qator | [GroupedInfoRow](../lib/src/core/widgets/display/grouped_info_row.dart) qatorning guruhdagi joyiga qarab burchaklarni yumaloqlaydi. |
 | Son yoki holat | [LabeledMetric](../lib/src/core/widgets/display/labeled_metric.dart) nom va qiymatni, [AppStatusChip](../lib/src/core/widgets/display/app_status_chip.dart) holat matnini ko‘rsatadi. WIP uchun [WipStatusChip](../lib/src/features/shared/presentation/widgets/wip_status_chip.dart) va [WipBatchStatus](../lib/src/features/shared/models/wip_batch_status.dart) bor. |
+| Belgili kvadrat | [SquareIconBadge](../lib/src/core/widgets/display/square_icon_badge.dart) qator uchun 30, `.large` tafsilot uchun 36 piksel joy oladi. |
+| Profil qopqog‘i va amallar | [ProfileHeaderLayout](../lib/src/features/shared/presentation/widgets/profile_header.dart) avatar, fon yoki amal tugmasini almashtirish uchun ishlatiladi. [ProfileControlsToggle](../lib/src/features/shared/presentation/widgets/profile_controls_toggle.dart) ochilish holatini tashqaridan oladi. |
 | Profil va kirish kodi | [ProfileHeader](../lib/src/features/shared/presentation/widgets/profile_header.dart), [InitialAvatar](../lib/src/core/widgets/display/initial_avatar.dart) va [AccessCodeField](../lib/src/features/shared/presentation/widgets/access_code_field.dart). Kodni ko‘rsatish yoki yangilash ruxsatini sahifa tekshiradi. |
 | Foydalanuvchi sozlamalari | [PreferenceRow](../lib/src/core/widgets/lists/preference_row.dart) boshqaruv elementini, `.choice` tanlangan qiymatni qabul qiladi. [PreferenceOption](../lib/src/core/widgets/lists/preference_option.dart) til yoki rang tanlash oynasida ishlaydi. |
 | Saqlanadigan sozlamalar | [SwitchSettingsCard](../lib/src/core/widgets/cards/switch_settings_card.dart) bir nechta tugma, yuklanish va qayta urinishni ko‘rsatadi. Qiymatlarni serverdan olish va saqlash sahifada qoladi. |
@@ -53,6 +55,12 @@ Mavjud komponentni topgach, chaqiruvlarini ham ko‘ring. Masalan, `rg -n 'Detai
 
 | Vazifa | Komponent va tanlash mezoni |
 | --- | --- |
+| Yonma-yon joylashgan ro‘yxat qatorlari | [M3SegmentedListGeometry.groupedRowRadius](../lib/src/core/widgets/lists/m3_segmented_list.dart) tutash qirralarni tekis qoldiradi. [RowText](../lib/src/core/widgets/lists/row_text.dart) sarlavha va izohni chiqaradi. |
+| Bo‘sh ro‘yxatni qayta yuklash | [RefreshableRetryList](../lib/src/core/widgets/lists/refreshable_retry_list.dart) tugma va pastga tortish uchun bitta qayta yuklash funksiyasini chaqiradi. |
+| Oynani yopish | [DialogTitleRow](../lib/src/core/widgets/feedback/dialog_title_row.dart) sarlavha va yopish tugmasini chiqaradi. Saqlash paytida tugmani o‘chirish uchun `onClose: null` bering. |
+| Qidirib, tanlab, keyin tasdiqlash | [SearchableSelectionSheet](../lib/src/core/widgets/pickers/searchable_selection_sheet.dart) mahalliy ro‘yxatni filtrlaydi. Tanlangan qiymatlar va tasdiqlash tugmasini chaqiruvchi boshqaradi. |
+| Tanlovni o‘chirish | [ClearablePickerField](../lib/src/core/widgets/forms/clearable_picker_field.dart) tanlash oynasini ochadi. `onClear` berilganda tozalash tugmasi ham ko‘rinadi. |
+| Ixcham amal tugmasi | [appCompactActionButtonStyle](../lib/src/core/widgets/buttons/app_action_button_styles.dart) sana va QR kabi sarlavha amallariga mos. |
 | Tafsilot oynasi | [DetailSheet va DetailSheetHeader](../lib/src/core/widgets/feedback/detail_sheet.dart). `DetailSheet` ichida tutqich bor. Alohida oynalar uchun [AppSheetHandle](../lib/src/core/widgets/feedback/app_sheet_handle.dart) ishlatiladi. To‘g‘ri burchakli tutqich uchun `cornerRadius: 0` bering. |
 | Ochiladigan karta | [ExpandableSummaryCard](../lib/src/core/widgets/lists/expandable_summary_card.dart) tafsilotni ochilganda quradi. Faqat sarlavha kerak bo‘lsa [ExpandableSectionHeader](../lib/src/core/widgets/lists/expandable_section_header.dart) ishlatiladi. |
 | Menyu va tarix | [MenuActionRow](../lib/src/core/widgets/lists/menu_action_row.dart) va `.withSubtitle` menyu uchun. [HistoryEventRow](../lib/src/core/widgets/lists/history_event_row.dart) hodisa, sana va tafsilot uchun. |
@@ -62,6 +70,8 @@ Mavjud komponentni topgach, chaqiruvlarini ham ko‘ring. Masalan, `rg -n 'Detai
 | Formadagi xato | [InlineErrorMessage](../lib/src/core/widgets/feedback/inline_error_message.dart) validator qaytargan xabarni ko‘rsatadi. |
 | Sana va davr | [DateFilterHeader](../lib/src/core/widgets/filters/date_filter_header.dart), [CalendarPeriodHeader](../lib/src/core/widgets/pickers/calendar_period_header.dart) va [CalendarPeriodCell](../lib/src/core/widgets/pickers/calendar_period_cell.dart). Davr qadamini sahifa belgilaydi. |
 | Audio va video | [AudioProgressBar](../lib/src/core/widgets/display/audio_progress_bar.dart) uchun `onChanged` berilmasa, vaqtni surib bo‘lmaydi. [MediaLoadError](../lib/src/features/chat/presentation/widgets/media_load_error.dart) media yuklanmaganda ishlatiladi. |
+| Printer va tarozi qidiruvi | [DeviceSearchCard](../lib/src/core/widgets/feedback/device_search_card.dart) qidiruv holatini belgi yoki jarayon indikatori bilan ko‘rsatadi. |
+| Skaner | [ScannerShade](../lib/src/core/widgets/scanner/scanner_shade.dart) kamera ustidagi gradientni chizadi. [scanFeedback](../lib/src/core/widgets/scanner/scan_feedback.dart) yuklanish va xato holatlarini ro‘yxatga qo‘shadi. |
 | Chop etish | [PrinterSelectionRow](../lib/src/core/widgets/printing/printer_selection_row.dart) mahalliy printerda Wi-Fi ro‘yxatini yashira oladi. |
 
 ### Modul ichida qayta ishlatiladigan qismlar
