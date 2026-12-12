@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../logic/history_labels.dart';
+import '../../../core/widgets/printing/printer_selection_row.dart';
 import '../../../core/widgets/feedback/detail_sheet.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
 import '../models/raw_material_split_models.dart';
@@ -137,34 +138,16 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
             label: const UrduAwareText('Printer tanlash'),
           )
         else
-          Row(
-            children: [
-              const Icon(Icons.print_outlined, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: UrduAwareText(
-                  'Printer: ${widget.printerLabel}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-              if (widget.showWifiSelector)
-                DropdownButton<String>(
-                  value: _wifi,
-                  onChanged: _printing
-                      ? null
-                      : (value) {
-                          if (value == null) return;
-                          setState(() => _wifi = value);
-                          widget.onWifiChanged(value);
-                        },
-                  items: const [
-                    DropdownMenuItem(
-                        value: 'godex', child: UrduAwareText('GoDEX')),
-                    DropdownMenuItem(
-                        value: 'zebra', child: UrduAwareText('Zebra')),
-                  ],
-                ),
-            ],
+          PrinterSelectionRow(
+            label: widget.printerLabel!,
+            showWifiSelector: widget.showWifiSelector,
+            wifiPrinter: _wifi,
+            onWifiChanged: _printing
+                ? null
+                : (value) {
+                    setState(() => _wifi = value);
+                    widget.onWifiChanged(value);
+                  },
           ),
         const SizedBox(height: 12),
         FilledButton.icon(

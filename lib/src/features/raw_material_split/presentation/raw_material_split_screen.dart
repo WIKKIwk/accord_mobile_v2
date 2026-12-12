@@ -5,6 +5,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/print_service.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/printing/printer_selection_row.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/scanner/raw_material_barcode.dart';
 import '../../../core/widgets/scanner/raw_material_scan_dialog.dart';
@@ -677,26 +678,14 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                   label: const UrduAwareText('Skanerlash')),
               if (_printer != null) ...[
                 const SizedBox(height: 16),
-                Row(children: [
-                  const Icon(Icons.print_outlined, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                      child: UrduAwareText(
-                          'Printer: ${_printer!.transport.apiValue}',
-                          style: Theme.of(context).textTheme.bodySmall)),
-                  if (!_printer!.transport.isLocal)
-                    DropdownButton<String>(
-                        value: _wifiPrinter,
-                        onChanged: _busy
-                            ? null
-                            : (v) => setState(() => _wifiPrinter = v!),
-                        items: const [
-                          DropdownMenuItem(
-                              value: 'godex', child: UrduAwareText('GoDEX')),
-                          DropdownMenuItem(
-                              value: 'zebra', child: UrduAwareText('Zebra'))
-                        ]),
-                ]),
+                PrinterSelectionRow(
+                  label: _printer!.transport.apiValue,
+                  showWifiSelector: !_printer!.transport.isLocal,
+                  wifiPrinter: _wifiPrinter,
+                  onWifiChanged: _busy
+                      ? null
+                      : (value) => setState(() => _wifiPrinter = value),
+                ),
               ],
               if (_source case final source?) ...[
                 const Divider(height: 32),
