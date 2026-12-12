@@ -115,7 +115,7 @@ class MonitorSnapshot {
         ? nestedPrinterState
         : topLevelPrinterState;
     final hasPrinterState = printerStateJson.isNotEmpty;
-    final printerConnected = _boolValue(
+    final printerConnected = printerStatusFlag(
       printerStateJson['connected'] ?? printerStateJson['ok'],
     );
     final rawPrinterLabel = _text(printerStateJson['label']);

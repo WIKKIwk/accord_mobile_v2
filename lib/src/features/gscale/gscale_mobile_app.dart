@@ -15,6 +15,7 @@ import '../../core/localization/app_localizations.dart';
 import '../../core/localization/locale_controller.dart';
 import '../../core/native_bluetooth_printer.dart';
 import '../../core/native_usb_printer.dart';
+import '../../core/printing/printer_server.dart';
 import '../../core/printing/session_bluetooth_printer.dart';
 import '../../core/print_service.dart';
 import '../../core/print_transport.dart';
@@ -34,6 +35,15 @@ import 'material_receipt_defaults.dart';
 import 'network_candidates_stub.dart'
     if (dart.library.io) 'network_candidates_io.dart' as network_candidates;
 import '../../core/localization/urdu_aware_text.dart';
+
+export '../../core/printing/printer_server.dart'
+    show
+        DiscoveredServer,
+        PrinterServerActivity,
+        ServerEndpoint,
+        ServerHandshake,
+        driverUrlForRs,
+        printTargetLabel;
 
 // Keep in sync with gscale-zebra mobileapi approved ports.
 
