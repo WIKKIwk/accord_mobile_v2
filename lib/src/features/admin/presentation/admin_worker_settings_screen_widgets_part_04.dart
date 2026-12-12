@@ -34,12 +34,6 @@ class _WorkerGroupExpandableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final radius = M3SegmentedListGeometry.borderRadius(
-      slot,
-      M3SegmentedListGeometry.cornerRadiusForSlot(slot),
-    );
     final summary = '$apparatusName • '
         '${_workerShiftLabel(group.shift, context.l10n)} • '
         '${group.startTime}-${group.endTime} • '
@@ -52,107 +46,30 @@ class _WorkerGroupExpandableCard extends StatelessWidget {
       values: {'count': group.workerIds.length},
     )}';
 
-    return Material(
+    return ExpandableSummaryCard(
       key: ValueKey('worker-group-card-$identityKey'),
-      color: scheme.surfaceContainerLowest,
-      elevation: 2,
-      shadowColor: scheme.shadow.withValues(alpha: 0.16),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InkWell(
-            onTap: () => onExpandedChanged(!expanded),
-            child: Padding(
-              padding:
-                  EdgeInsetsDirectional.fromSTEB(14, 8, 4, expanded ? 8 : 8),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: expanded ? 0 : 45),
-                child: Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: 30,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: scheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          Icons.groups_2_rounded,
-                          size: 16,
-                          color: scheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            context.l10n.adminText(
-                              'worker.group_title',
-                              values: {'code': group.groupCode},
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            summary,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              height: 1.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    AnimatedRotation(
-                      turns: expanded ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      child: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 22,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: expanded
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                    child: _WorkerGroupExpandedControls(
-                      group: group,
-                      workers: workers,
-                      assignedWorkerGroups: assignedWorkerGroups,
-                      editing: editing,
-                      saving: saving,
-                      onEdit: () => onEditChanged(true),
-                      onCancelEdit: () => onEditChanged(false),
-                      onChanged: onChanged,
-                      onSave: onSave,
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+      icon: Icons.groups_2_rounded,
+      title: context.l10n.adminText(
+        'worker.group_title',
+        values: {'code': group.groupCode},
+      ),
+      subtitle: summary,
+      slot: slot,
+      expanded: expanded,
+      onExpandedChanged: onExpandedChanged,
+      detailsBuilder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        child: _WorkerGroupExpandedControls(
+          group: group,
+          workers: workers,
+          assignedWorkerGroups: assignedWorkerGroups,
+          editing: editing,
+          saving: saving,
+          onEdit: () => onEditChanged(true),
+          onCancelEdit: () => onEditChanged(false),
+          onChanged: onChanged,
+          onSave: onSave,
+        ),
       ),
     );
   }

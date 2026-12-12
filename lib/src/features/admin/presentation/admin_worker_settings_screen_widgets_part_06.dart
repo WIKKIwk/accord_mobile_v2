@@ -53,198 +53,118 @@ class _WorkerSettingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final radius = M3SegmentedListGeometry.borderRadius(
-      slot,
-      M3SegmentedListGeometry.cornerRadiusForSlot(slot),
-    );
     final phone = worker.phone.trim();
     final level = adminWorkerLevels.contains(worker.level)
         ? worker.level
         : adminWorkerLevels.last;
     final l10n = context.l10n;
-    return Material(
+    return ExpandableSummaryCard(
       key: ValueKey('worker-settings-card-${worker.id}'),
-      color: scheme.surfaceContainerLowest,
-      elevation: 2,
-      shadowColor: scheme.shadow.withValues(alpha: 0.16),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InkWell(
-            onTap: () => onExpandedChanged(!expanded),
-            child: Padding(
-              padding:
-                  EdgeInsetsDirectional.fromSTEB(14, 8, 4, expanded ? 8 : 8),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: expanded ? 0 : 45),
-                child: Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: 30,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainerHighest,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.engineering_rounded,
-                          size: 16,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            worker.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            [
-                              _workerLevelLabel(level, l10n),
-                              if (phone.isNotEmpty) phone,
-                            ].join(' • '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              height: 1.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    AnimatedRotation(
-                      turns: expanded ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      child: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 22,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+      icon: Icons.engineering_rounded,
+      title: worker.name,
+      subtitle: [
+        _workerLevelLabel(level, l10n),
+        if (phone.isNotEmpty) phone,
+      ].join(' • '),
+      subtitleMaxLines: 1,
+      slot: slot,
+      expanded: expanded,
+      onExpandedChanged: onExpandedChanged,
+      detailsBuilder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 10),
+            Text(
+              l10n.adminText(
+                'worker.worker_details',
+                values: {'name': worker.name},
+              ),
+              style: theme.textTheme.labelLarge,
+            ),
+            const SizedBox(height: 10),
+            _WorkerGroupInfoRow(
+              label: l10n.adminText('worker.name_label'),
+              value: worker.name,
+            ),
+            _WorkerGroupInfoRow(
+              label: l10n.adminText('worker.level'),
+              value: _workerLevelLabel(level, l10n),
+            ),
+            _WorkerGroupInfoRow(
+              label: l10n.adminText('worker.phone_label'),
+              value: phone.isEmpty
+                  ? l10n.adminText('worker.not_entered')
+                  : phone,
+            ),
+            _WorkerGroupInfoRow(
+              label: l10n.adminText('worker.id'),
+              value: worker.id,
+            ),
+            if (showApparatusAssignment) ...[
+              const SizedBox(height: 4),
+              _WorkerApparatusAssignmentField(
+                workerId: worker.id,
+                workerName:
+                    requireCutApparatus ? worker.name : null,
+                requireCutApparatus: requireCutApparatus,
+                apparatus: apparatus,
+                selected: assignedApparatus.toSet(),
+                saving: savingApparatus,
+                onSave: onSaveApparatus,
+              ),
+            ],
+            if (preparationApparatus case final field?) ...[
+              const SizedBox(height: 4),
+              field,
+            ],
+            if (onOpenProfile != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: onOpenProfile,
+                  icon: const Icon(Icons.person_outline),
+                  label: const Text('Profilni ochish'),
                 ),
               ),
-            ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: expanded
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 10),
-                        Text(
-                          l10n.adminText(
-                            'worker.worker_details',
-                            values: {'name': worker.name},
-                          ),
-                          style: theme.textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: 10),
-                        _WorkerGroupInfoRow(
-                          label: l10n.adminText('worker.name_label'),
-                          value: worker.name,
-                        ),
-                        _WorkerGroupInfoRow(
-                          label: l10n.adminText('worker.level'),
-                          value: _workerLevelLabel(level, l10n),
-                        ),
-                        _WorkerGroupInfoRow(
-                          label: l10n.adminText('worker.phone_label'),
-                          value: phone.isEmpty
-                              ? l10n.adminText('worker.not_entered')
-                              : phone,
-                        ),
-                        _WorkerGroupInfoRow(
-                          label: l10n.adminText('worker.id'),
-                          value: worker.id,
-                        ),
-                        if (showApparatusAssignment) ...[
-                          const SizedBox(height: 4),
-                          _WorkerApparatusAssignmentField(
-                            workerId: worker.id,
-                            workerName:
-                                requireCutApparatus ? worker.name : null,
-                            requireCutApparatus: requireCutApparatus,
-                            apparatus: apparatus,
-                            selected: assignedApparatus.toSet(),
-                            saving: savingApparatus,
-                            onSave: onSaveApparatus,
-                          ),
-                        ],
-                        if (preparationApparatus case final field?) ...[
-                          const SizedBox(height: 4),
-                          field,
-                        ],
-                        if (onOpenProfile != null)
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TextButton.icon(
-                              onPressed: onOpenProfile,
-                              icon: const Icon(Icons.person_outline),
-                              label: const Text('Profilni ochish'),
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        if (showIdentityActions)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              if (showNameEdit) ...[
-                                IconButton.filledTonal(
-                                  tooltip: l10n.adminText('worker.edit_name'),
-                                  onPressed: deleting ? null : onEditName,
-                                  icon: const Icon(Icons.edit_outlined),
-                                ),
-                                const SizedBox(width: 8),
-                              ],
-                              IconButton.filledTonal(
-                                tooltip: l10n.adminText('worker.edit_level'),
-                                onPressed: deleting ? null : onEditLevel,
-                                icon: const Icon(Icons.stars_outlined),
-                              ),
-                              if (showDeactivation) ...[
-                                const SizedBox(width: 8),
-                                IconButton.filledTonal(
-                                  tooltip: l10n.adminText(
-                                    'worker.deactivate_tooltip',
-                                  ),
-                                  onPressed: deleting ? null : onDelete,
-                                  style: IconButton.styleFrom(
-                                    foregroundColor: scheme.error,
-                                  ),
-                                  icon: deleting
-                                      ? const Icon(Icons.hourglass_top_rounded)
-                                      : const Icon(Icons.person_off_outlined),
-                                ),
-                              ],
-                            ],
-                          ),
-                      ],
+            const SizedBox(height: 12),
+            if (showIdentityActions)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (showNameEdit) ...[
+                    IconButton.filledTonal(
+                      tooltip: l10n.adminText('worker.edit_name'),
+                      onPressed: deleting ? null : onEditName,
+                      icon: const Icon(Icons.edit_outlined),
                     ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+                    const SizedBox(width: 8),
+                  ],
+                  IconButton.filledTonal(
+                    tooltip: l10n.adminText('worker.edit_level'),
+                    onPressed: deleting ? null : onEditLevel,
+                    icon: const Icon(Icons.stars_outlined),
+                  ),
+                  if (showDeactivation) ...[
+                    const SizedBox(width: 8),
+                    IconButton.filledTonal(
+                      tooltip: l10n.adminText(
+                        'worker.deactivate_tooltip',
+                      ),
+                      onPressed: deleting ? null : onDelete,
+                      style: IconButton.styleFrom(
+                        foregroundColor: scheme.error,
+                      ),
+                      icon: deleting
+                          ? const Icon(Icons.hourglass_top_rounded)
+                          : const Icon(Icons.person_off_outlined),
+                    ),
+                  ],
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

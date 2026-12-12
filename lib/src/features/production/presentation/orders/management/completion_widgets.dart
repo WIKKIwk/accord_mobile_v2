@@ -80,10 +80,6 @@ class _CompletionRequestRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final radius = M3SegmentedListGeometry.borderRadius(
-      slot,
-      M3SegmentedListGeometry.cornerRadiusForSlot(slot),
-    );
     final code = completionRequestDisplayCode(request);
     final worker = _closedActorLabel(
       displayName: request.workerDisplayName,
@@ -116,99 +112,26 @@ class _CompletionRequestRow extends StatelessWidget {
             },
           );
 
-    return Material(
-      color:
+    return ExpandableSummaryCard(
+      title: title,
+      subtitle: subtitle,
+      compact: true,
+      backgroundColor:
           (decisionRequired ? scheme.errorContainer : scheme.secondaryContainer)
               .withValues(alpha: 0.32),
-      elevation: 2,
-      shadowColor: scheme.shadow.withValues(alpha: 0.16),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InkWell(
-            onTap: () => onExpandedChanged(!expanded),
-            child: Padding(
-              padding:
-                  EdgeInsetsDirectional.fromSTEB(14, 8, 4, expanded ? 8 : 8),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: expanded ? 0 : 45),
-                child: Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: 30,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: scheme.errorContainer,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Icon(
-                          decisionRequired
-                              ? Icons.priority_high_rounded
-                              : Icons.info_outline_rounded,
-                          size: 18,
-                          color: decisionRequired
-                              ? scheme.onErrorContainer
-                              : scheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              height: 1.15,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    AnimatedRotation(
-                      turns: expanded ? 0.5 : 0,
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      child: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 22,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: expanded
-                ? _CompletionRequestDetail(
-                    request: request,
-                    apparatusLabel: apparatusLabel,
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+      icon: decisionRequired
+          ? Icons.priority_high_rounded
+          : Icons.info_outline_rounded,
+      iconColor: decisionRequired
+          ? scheme.onErrorContainer
+          : scheme.onSecondaryContainer,
+      iconBackground: scheme.errorContainer,
+      slot: slot,
+      expanded: expanded,
+      onExpandedChanged: onExpandedChanged,
+      detailsBuilder: (context) => _CompletionRequestDetail(
+        request: request,
+        apparatusLabel: apparatusLabel,
       ),
     );
   }
