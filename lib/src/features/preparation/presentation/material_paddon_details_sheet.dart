@@ -11,7 +11,7 @@ import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../admin/presentation/progress_printer_picker.dart';
-import '../../admin/presentation/widgets/admin_catalog_list_row.dart';
+import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../shared/models/app_models.dart';
 import '../models/preparation_models.dart';
 import 'material_paddon_issue_dialog.dart';
@@ -389,7 +389,7 @@ class _PaddonContentRow extends StatelessWidget {
     final balance = item.unweighedCount > 0
         ? 'Vazni tortilmagan'
         : 'Jami ${preparationDisplay(item.remainingKg)} kg';
-    return AdminCatalogListRow(
+    return CatalogListRow(
       slot: slot,
       icon: Icons.category_outlined,
       title: l10n.uiText(item.itemName),

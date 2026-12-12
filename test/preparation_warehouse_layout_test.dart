@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/models/preparation_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -63,7 +63,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AdminSummaryCard), findsNWidgets(6));
+      expect(find.byType(SummaryCard), findsNWidgets(6));
       for (final title in [
         'Ombor',
         'Seriyolarim',
@@ -74,9 +74,9 @@ void main() {
       ]) {
         final finder = find.ancestor(
           of: find.text(title),
-          matching: find.byType(AdminSummaryCard),
+          matching: find.byType(SummaryCard),
         );
-        final card = tester.widget<AdminSummaryCard>(finder);
+        final card = tester.widget<SummaryCard>(finder);
         expect(card.showChevron, isFalse, reason: title);
         expect(card.value, isEmpty, reason: title);
         expect(card.onTap, isNotNull, reason: title);

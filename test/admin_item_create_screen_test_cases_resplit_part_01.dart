@@ -378,7 +378,7 @@ void _registeradmin_item_create_screen_testCases01() {
       expect(find.text('Item 001'), findsOneWidget);
       expect(find.text('Hamma itemlar'), findsNothing);
       expect(find.text('80 item'), findsNothing);
-      expect(find.byType(AdminSummaryCard), findsWidgets);
+      expect(find.byType(SummaryCard), findsWidgets);
 
       final itemListScroll = find.descendant(
         of: find.byType(AdminItemsListTab),

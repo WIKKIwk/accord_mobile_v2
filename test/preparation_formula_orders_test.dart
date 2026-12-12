@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_list_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
+import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_order_formula_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -104,7 +104,7 @@ void main() {
       await tester.pumpAndSettle();
       final product = find.byKey(
           const ValueKey('preparation-formula-set-950200000001'));
-      expect(tester.widget<AdminCatalogListRow>(product).value, '2 ta formula');
+      expect(tester.widget<CatalogListRow>(product).value, '2 ta formula');
       await tester.tap(product);
       await tester.pumpAndSettle();
 
@@ -119,8 +119,8 @@ void main() {
       expect(otherMaterial, findsOneWidget);
       expect(find.byKey(const ValueKey('preparation-product-recipe-v3')),
           findsNothing);
-      expect(tester.widget<AdminCatalogListRow>(lg).title, 'LG');
-      expect(tester.widget<AdminCatalogListRow>(lg).subtitle,
+      expect(tester.widget<CatalogListRow>(lg).title, 'LG');
+      expect(tester.widget<CatalogListRow>(lg).subtitle,
           '950400000001 • PE PR');
       expect(find.text('LG • PE PR • A'), findsNothing);
       expect(find.text('LG • PE PR • B'), findsNothing);
@@ -231,10 +231,10 @@ void main() {
       expect(find.text('O‘zim yaratgan homashyolar'), findsNothing);
       final materialCard = find.ancestor(
           of: find.text('Ombor'),
-          matching: find.byType(AdminSummaryCard));
+          matching: find.byType(SummaryCard));
       final orderCard = find.ancestor(
           of: find.text('Ishlab chiqarish'),
-          matching: find.byType(AdminSummaryCard));
+          matching: find.byType(SummaryCard));
       expect(tester.getSize(materialCard).height,
           lessThanOrEqualTo(tester.getSize(orderCard).height));
       await tester.tap(find.text('Formulalar'));
@@ -243,7 +243,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('950200000001'), findsOneWidget);
       expect(find.text('Test product'), findsOneWidget);
-      final row = tester.widget<AdminCatalogListRow>(find.byKey(
+      final row = tester.widget<CatalogListRow>(find.byKey(
           const ValueKey('preparation-formula-set-950200000001')));
       expect(row.title, 'Test product');
       expect(row.subtitle, '950200000001');
@@ -253,7 +253,7 @@ void main() {
       await tester
           .tap(find.byKey(const ValueKey('preparation-formula-set-950200000001')));
       await tester.pumpAndSettle();
-      final formulaRow = tester.widget<AdminCatalogListRow>(formulaCard());
+      final formulaRow = tester.widget<CatalogListRow>(formulaCard());
       expect(formulaRow.title, 'Mat A • A');
       expect(formulaRow.subtitle, 'Shnek ulushi: 100%\nKley • 60%\nUn • 40%');
       expect(formulaRow.subtitleMaxLines, 3);

@@ -131,7 +131,7 @@ extension __OperatorDashboardPageStateAstPart06 on _OperatorDashboardPageState {
     final totalLabel =
         '${grossQty.toStringAsFixed(3)} / ${netQty.toStringAsFixed(3)} $unit';
 
-    return AdminSummaryCard(
+    return SummaryCard(
       key: ValueKey('batch-history-${session.sessionId}'),
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),

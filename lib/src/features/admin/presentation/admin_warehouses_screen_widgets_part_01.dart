@@ -60,7 +60,7 @@ class _WasteWarehouseStockCard extends StatelessWidget {
   final _WarehouseSummarySection summary;
 
   @override
-  Widget build(BuildContext context) => AdminSummaryCard(
+  Widget build(BuildContext context) => SummaryCard(
         slot: M3SegmentVerticalSlot.top,
         borderRadiusOverride: BorderRadius.circular(16),
         cornerRadius: 16,

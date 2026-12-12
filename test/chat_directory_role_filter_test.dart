@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/chat/presentation/chat_directory_screen.dart';
 import 'package:accord_mobile_v2/src/features/chat/state/chat_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -143,7 +143,7 @@ void main() {
         final code = userRoleToJson(role);
         await _selectRole(tester, code);
         expect(requests.last.queryParameters['role'], code);
-        expect(find.byType(AdminSummaryCard), findsOneWidget);
+        expect(find.byType(SummaryCard), findsOneWidget);
         expect(find.text('Contact $code'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }

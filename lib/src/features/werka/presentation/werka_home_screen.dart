@@ -11,7 +11,7 @@ import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
-import '../../admin/presentation/widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import '../../shared/models/app_models.dart';
 import '../state/werka_store.dart';
 import 'widgets/werka_dock.dart';
@@ -218,7 +218,7 @@ class _WerkaSummaryList extends StatelessWidget {
       child: M3SegmentSpacedColumn(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         children: [
-          AdminSummaryCard(
+          SummaryCard(
             slot: M3SegmentVerticalSlot.top,
             cornerRadius: M3SegmentedListGeometry.cornerLarge,
             backgroundColor:
@@ -231,7 +231,7 @@ class _WerkaSummaryList extends StatelessWidget {
             ),
             elevation: 4,
           ),
-          AdminSummaryCard(
+          SummaryCard(
             slot: M3SegmentVerticalSlot.middle,
             cornerRadius: M3SegmentedListGeometry.cornerMiddle,
             backgroundColor:
@@ -244,7 +244,7 @@ class _WerkaSummaryList extends StatelessWidget {
             ),
             elevation: 4,
           ),
-          AdminSummaryCard(
+          SummaryCard(
             slot: M3SegmentVerticalSlot.bottom,
             cornerRadius: M3SegmentedListGeometry.cornerLarge,
             backgroundColor:

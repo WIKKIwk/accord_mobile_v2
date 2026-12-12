@@ -25,7 +25,7 @@ import '../../shared/presentation/scanned_preparation_roll_notes.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_picker_field.dart';
 import 'widgets/admin_navigation_drawer.dart';
-import 'widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import 'widgets/admin_expandable_filter_chip.dart';
 import 'widgets/admin_top_notice.dart';

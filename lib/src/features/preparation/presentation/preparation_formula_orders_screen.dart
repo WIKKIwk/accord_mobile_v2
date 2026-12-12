@@ -417,7 +417,7 @@ class _PreparationFormulaOrdersScreenState
                                             ? 'Saqlangan formulalar yo‘q.'
                                             : 'Formula komplekti topilmadi.')),
                               for (final (index, entry) in sets.indexed)
-                                AdminCatalogListRow(
+                                CatalogListRow(
                                   key: ValueKey(
                                       'preparation-formula-set-${entry.set.id}'),
                                   slot: M3SegmentedListGeometry
@@ -500,7 +500,7 @@ class _PreparationFormulaOrdersScreenState
             );
           }
           final entry = entries[index - 1];
-          return AdminCatalogListRow(
+          return CatalogListRow(
             key: ValueKey('preparation-catalog-formula-${entry.id}'),
             slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                 index - 1, entries.length),
@@ -730,7 +730,7 @@ class _PreparationFormulaSetDetailsState
                         ? 'Bu komplektda formula qolmadi.'
                         : 'Tanlangan xomashyo bo‘yicha formula qolmadi.')),
               for (final (index, entry) in recipes.indexed)
-                AdminCatalogListRow(
+                CatalogListRow(
                   key: ValueKey('preparation-product-recipe-${entry.id}'),
                   slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                       index, rowCount),
@@ -743,7 +743,7 @@ class _PreparationFormulaSetDetailsState
                   onLongPress: _busy ? null : () => _renameRecipe(entry),
                 ),
               for (final (index, entry) in legacyFormulas.indexed)
-                AdminCatalogListRow(
+                CatalogListRow(
                   key: ValueKey(
                       'preparation-order-formula-${entry.materialId}-${entry.variantId.isEmpty ? '' : '${entry.variantId}-'}${entry.formula.name}'),
                   slot: M3SegmentedListGeometry.standaloneListSlotForIndex(

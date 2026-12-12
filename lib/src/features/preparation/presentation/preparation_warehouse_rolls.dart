@@ -336,7 +336,7 @@ class _PreparationWarehouseRollsState
                   : null;
               return Semantics(
                 selected: showSelection ? selected : null,
-                child: AdminCatalogListRow(
+                child: CatalogListRow(
                   slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                       index, count),
                   key: ValueKey('warehouse-roll-${roll.assetRef}'),

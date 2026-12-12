@@ -374,7 +374,7 @@ class _AdminApparatusListRow extends StatelessWidget {
     final familyLabel = _apparatusOptionLabel(apparatus.family, l10n);
     final subtitleLine = '$familyLabel · ${apparatus.id}';
 
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       onTap: onTap,

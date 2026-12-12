@@ -1,8 +1,8 @@
-import '../../../../core/widgets/lists/m3_segmented_list.dart';
+import '../lists/m3_segmented_list.dart';
 import 'package:flutter/material.dart';
 
-class AdminSummaryCard extends StatelessWidget {
-  const AdminSummaryCard({
+class SummaryCard extends StatelessWidget {
+  const SummaryCard({
     super.key,
     required this.slot,
     required this.cornerRadius,

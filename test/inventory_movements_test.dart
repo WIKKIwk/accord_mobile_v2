@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/features/admin/logic/canonical_apparatus_display.dart';
 import 'package:accord_mobile_v2/src/features/admin/models/production_map_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/raw_material_scan_dialog.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/inventory/presentation/inventory_movements_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/inventory_movement_models.dart';
@@ -368,7 +368,7 @@ void main() {
     final unassignedCardFinder =
         find.byKey(const ValueKey('inventory-asset-card-raw:1'));
     final unassignedCard =
-        tester.widget<AdminSummaryCard>(unassignedCardFinder);
+        tester.widget<SummaryCard>(unassignedCardFinder);
     expect(unassignedCard.title, 'Polietilen');
     expect(unassignedCard.subtitle, '30AA • 10 kg • Mavjud');
     expect(
@@ -549,7 +549,7 @@ void main() {
     final firstCardFinder =
         find.byKey(const ValueKey('inventory-asset-card-raw:1'));
     final initialBackground =
-        tester.widget<AdminSummaryCard>(firstCardFinder).backgroundColor;
+        tester.widget<SummaryCard>(firstCardFinder).backgroundColor;
     await tester.longPress(
       find.byKey(const ValueKey('inventory-asset-raw:1')),
     );
@@ -562,7 +562,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.widget<AdminSummaryCard>(firstCardFinder).backgroundColor,
+      tester.widget<SummaryCard>(firstCardFinder).backgroundColor,
       initialBackground,
     );
 
@@ -823,7 +823,7 @@ void main() {
 
     expect(tabStayedMounted, isTrue);
     expect(siblingStayedMounted, isTrue);
-    final changedCard = tester.widget<AdminSummaryCard>(
+    final changedCard = tester.widget<SummaryCard>(
       find.byKey(const ValueKey('inventory-asset-card-raw:1')),
     );
     expect(changedCard.subtitle, contains('Band'));
@@ -927,7 +927,7 @@ void main() {
     final assignedWarehouseCardFinder =
         find.byKey(const ValueKey('inventory-asset-card-raw:1'));
     final assignedWarehouseCard =
-        tester.widget<AdminSummaryCard>(assignedWarehouseCardFinder);
+        tester.widget<SummaryCard>(assignedWarehouseCardFinder);
     expect(assignedWarehouseCard.title, 'Z-100 · Test zakaz');
     expect(assignedWarehouseCard.subtitle, 'Polietilen • 10 kg • Mavjud');
     expect(assignedWarehouseCard.subtitle, isNot(contains('30AA')));
@@ -1202,7 +1202,7 @@ void main() {
     final assignedStateCardFinder =
         find.byKey(const ValueKey('material-state-asset-card-raw:1'));
     final assignedStateCard =
-        tester.widget<AdminSummaryCard>(assignedStateCardFinder);
+        tester.widget<SummaryCard>(assignedStateCardFinder);
     expect(assignedStateCard.title, 'Z-200 · State zakaz');
     expect(assignedStateCard.subtitle, 'Polietilen • 10 kg • Mavjud');
     expect(assignedStateCard.subtitle, isNot(contains('30AA')));

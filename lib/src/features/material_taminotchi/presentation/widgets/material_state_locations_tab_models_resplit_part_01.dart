@@ -106,7 +106,7 @@ class _MaterialStateAssetRow extends StatelessWidget {
             scheme.surfaceContainerLowest,
           )
         : scheme.surfaceContainerLowest;
-    return AdminSummaryCard(
+    return SummaryCard(
       key: ValueKey('material-state-asset-card-${asset.assetRef}'),
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),

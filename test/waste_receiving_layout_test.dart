@@ -9,8 +9,8 @@ import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/navigation/app_navigation_bar.dart';
 import 'package:accord_mobile_v2/src/core/widgets/navigation/role_dock.dart';
 import 'package:accord_mobile_v2/src/core/widgets/printing/bluetooth_printer_list.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_list_row.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
+import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/waste/presentation/waste_receiving_screen.dart';
 import 'package:accord_mobile_v2/src/features/waste/presentation/waste_warehouses_screen.dart';
@@ -250,16 +250,16 @@ void main() {
       expect(navigation.destinations.map((item) => item.label),
           ['Qabul', 'Omborlar', 'Profil', 'Chat']);
 
-      final rows = find.byType(AdminCatalogListRow);
+      final rows = find.byType(CatalogListRow);
       expect(
-          tester.widgetList<AdminCatalogListRow>(rows).map((row) => row.slot), [
+          tester.widgetList<CatalogListRow>(rows).map((row) => row.slot), [
         M3SegmentVerticalSlot.top,
         M3SegmentVerticalSlot.middle,
         M3SegmentVerticalSlot.bottom,
       ]);
       final cards = find.descendant(
         of: rows,
-        matching: find.byType(AdminSummaryCard),
+        matching: find.byType(SummaryCard),
       );
       for (var index = 1; index < 3; index++) {
         expect(
@@ -298,7 +298,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Bo‘sh · Tara 2 kg'), findsOneWidget);
       expect(find.text('Qutini sozlash'), findsOneWidget);
-      expect(tester.widget<AdminCatalogListRow>(rows.at(1)).backgroundColor,
+      expect(tester.widget<CatalogListRow>(rows.at(1)).backgroundColor,
           isNotNull);
 
       navigation.onDestinationSelected(1);

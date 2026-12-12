@@ -8,7 +8,7 @@ import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/inventory/presentation/inventory_movements_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -117,7 +117,7 @@ void main() {
       final otherTitle = find.text('Boshqa master ruloni');
       final otherRoll = find.byKey(const ValueKey('warehouse-roll-other'));
       Finder card(Finder row) =>
-          find.descendant(of: row, matching: find.byType(AdminSummaryCard));
+          find.descendant(of: row, matching: find.byType(SummaryCard));
       double rowGap() =>
           tester.getTopLeft(card(otherRoll)).dy -
           tester.getBottomLeft(card(firstRoll)).dy;
@@ -982,8 +982,8 @@ void main() {
       expect(tester.getTopLeft(newer).dy, lessThan(tester.getTopLeft(receipt).dy));
       expect(tester.getTopLeft(older).dy - tester.getBottomLeft(receipt).dy,
           M3SegmentedListGeometry.gap);
-      expect(tester.widget<AdminSummaryCard>(find.descendant(
-        of: older, matching: find.byType(AdminSummaryCard),
+      expect(tester.widget<SummaryCard>(find.descendant(
+        of: older, matching: find.byType(SummaryCard),
       )).slot, M3SegmentVerticalSlot.bottom);
 
       await tester.tap(find.byKey(

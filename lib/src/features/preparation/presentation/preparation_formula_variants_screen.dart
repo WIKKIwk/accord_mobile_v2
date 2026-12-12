@@ -10,7 +10,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../admin/presentation/widgets/admin_catalog_list_row.dart';
+import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../werka/presentation/widgets/m3_picker_sheet.dart';
 import '../models/preparation_models.dart';
@@ -330,7 +330,7 @@ class _PreparationFormulaVariantsScreenState
                           child: UrduAwareText(
                               'Hali shnek varianti yo‘q. FAB orqali variant qo‘shing.')),
                     for (var i = 0; i < _variants.length; i++)
-                      AdminCatalogListRow(
+                      CatalogListRow(
                         key: ValueKey(
                             'preparation-formula-variant-${_variants[i].id}'),
                         slot: M3SegmentedListGeometry

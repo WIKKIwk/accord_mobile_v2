@@ -79,7 +79,7 @@ class _InventoryAssetListRow extends StatelessWidget {
     final backgroundColor = tint != null
         ? scheme.tintedMaterialRow(tint)
         : scheme.surfaceContainerLowest;
-    return AdminSummaryCard(
+    return SummaryCard(
       key: ValueKey('inventory-asset-card-${asset.assetRef}'),
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),

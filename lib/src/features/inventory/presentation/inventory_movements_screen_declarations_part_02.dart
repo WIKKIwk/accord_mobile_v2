@@ -125,7 +125,7 @@ class _InventoryTransferListRow extends StatelessWidget {
         '$description\n${_transferSummary(transfer)}',
       _ => _transferSummary(transfer),
     };
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       onTap: onTap,

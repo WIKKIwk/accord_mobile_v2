@@ -9,7 +9,7 @@ import '../../../core/session/session.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../admin/presentation/widgets/admin_catalog_list_row.dart';
+import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../admin/presentation/widgets/admin_top_notice.dart';
 import '../../werka/presentation/widgets/m3_picker_sheet.dart';
 import '../models/preparation_models.dart';
@@ -296,7 +296,7 @@ class _ProductionPaddonPickerState extends State<_ProductionPaddonPicker> {
               final availability = compatible
                   ? '$count ta rulon biriktiriladi'
                   : 'Bu omborda yaroqli rulon yo‘q';
-              return AdminCatalogListRow(
+              return CatalogListRow(
                 key: ValueKey('production-existing-paddon-${paddon.code}'),
                 slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                   index, paddons.length,

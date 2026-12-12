@@ -6,7 +6,7 @@ import '../../../../core/session/session_read_scope.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../../core/widgets/feedback/spring_bottom_sheet.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
-import '../../../admin/presentation/widgets/admin_summary_card.dart';
+import '../../../../core/widgets/cards/summary_card.dart';
 import '../../models/preparation_models.dart';
 import 'preparation_input_dialog.dart';
 
@@ -130,7 +130,7 @@ class PreparationHistoryOperationCard extends StatelessWidget {
       value = '−${preparationDisplay(preparationDecimalText(total))} kg';
     }
 
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       backgroundColor: scheme.surfaceContainerLowest,

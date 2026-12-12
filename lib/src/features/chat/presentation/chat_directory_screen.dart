@@ -11,7 +11,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/progressive_fade.dart';
 import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
 import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
-import '../../admin/presentation/widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import '../../shared/models/app_models.dart';
 import '../models/chat_models.dart';
 import '../state/chat_failure.dart';
@@ -239,7 +239,7 @@ class _ChatDirectoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       onTap: onTap,

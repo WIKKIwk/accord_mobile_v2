@@ -4,7 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
-import '../../admin/presentation/widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/werka_dock.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +85,7 @@ class _WerkaArchiveSegmentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: cornerRadius,
       backgroundColor: scheme.surfaceContainerLowest,

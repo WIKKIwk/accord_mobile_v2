@@ -29,7 +29,7 @@ import 'widgets/admin_dock.dart';
 import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_catalog_search_field.dart';
 import 'widgets/admin_navigation_drawer.dart';
-import 'widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import 'widgets/admin_expandable_filter_chip.dart';
 import 'widgets/admin_surface_tab_bar.dart';

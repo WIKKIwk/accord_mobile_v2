@@ -611,7 +611,7 @@ class _AdminItemRow extends StatelessWidget {
       if (item.itemGroup.trim().isNotEmpty) item.itemGroup.trim(),
     ].join(' • ');
 
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       backgroundColor:

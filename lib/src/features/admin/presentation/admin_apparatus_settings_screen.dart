@@ -22,7 +22,7 @@ import 'widgets/admin_create_hub_sheet.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_drawer_navigation.dart';
 import 'widgets/admin_navigation_drawer.dart';
-import 'widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import 'widgets/admin_top_notice.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
@@ -230,7 +230,7 @@ class _AdminApparatusSettingsScreenState
     required VoidCallback onTap,
   }) {
     final scheme = Theme.of(context).colorScheme;
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       onTap: onTap,

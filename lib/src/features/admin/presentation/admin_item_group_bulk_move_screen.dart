@@ -11,7 +11,7 @@ import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/admin_dock.dart';
-import 'widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 
 part 'admin_item_group_bulk_move_screen__AdminItemGroupBulkMoveTabState_methods_01.dart';
 part 'admin_item_group_bulk_move_screen__AdminItemGroupBulkMoveTabState_methods_02.dart';

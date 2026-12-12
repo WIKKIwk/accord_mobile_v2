@@ -16,10 +16,10 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
-import '../../admin/presentation/widgets/admin_catalog_list_row.dart';
+import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
-import '../../admin/presentation/widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
 import '../../inventory/presentation/inventory_movements_screen.dart'
     show showInventoryAssetPreview;
@@ -324,7 +324,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                       padding: const EdgeInsets.symmetric(
                         horizontal: _adminHomePanelCardGap,
                       ),
-                      child: AdminSummaryCard(
+                      child: SummaryCard(
                         slot: M3SegmentVerticalSlot.top,
                         cornerRadius: M3SegmentedListGeometry.cornerLarge,
                         borderRadiusOverride: BorderRadius.circular(
@@ -349,7 +349,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                       padding: const EdgeInsets.symmetric(
                         horizontal: _adminHomePanelCardGap,
                       ),
-                      child: AdminSummaryCard(
+                      child: SummaryCard(
                         slot: M3SegmentVerticalSlot.top,
                         cornerRadius: M3SegmentedListGeometry.cornerLarge,
                         borderRadiusOverride: BorderRadius.circular(
@@ -468,7 +468,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                                 const PreparationFormulaOrdersScreen())
                           ),
                         ])
-                          AdminSummaryCard(
+                          SummaryCard(
                             slot: slot,
                             cornerRadius: slot == M3SegmentVerticalSlot.middle
                                 ? M3SegmentedListGeometry.cornerMiddle

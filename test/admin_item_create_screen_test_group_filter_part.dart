@@ -66,7 +66,7 @@ void _registerAdminItemGroupFilterTests() {
           'GET /v1/mobile/admin/items?q=Item+161&group=Homashyo&include_images=true&limit=80',
         ),
       );
-      expect(find.widgetWithText(AdminSummaryCard, 'Item 161'), findsOneWidget);
+      expect(find.widgetWithText(SummaryCard, 'Item 161'), findsOneWidget);
       expect(find.text('Item 001'), findsNothing);
 
       await tester.ensureVisible(filter);
@@ -79,7 +79,7 @@ void _registerAdminItemGroupFilterTests() {
         contains(
             'GET /v1/mobile/admin/items?q=Item+161&include_images=true&limit=80'),
       );
-      expect(find.widgetWithText(AdminSummaryCard, 'Item 161'), findsOneWidget);
+      expect(find.widgetWithText(SummaryCard, 'Item 161'), findsOneWidget);
       expect(
           seenRequests.every((request) => request.startsWith('GET ')), isTrue);
       expect(tester.takeException(), isNull);

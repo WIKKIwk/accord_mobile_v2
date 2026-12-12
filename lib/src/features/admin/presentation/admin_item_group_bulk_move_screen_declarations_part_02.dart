@@ -273,7 +273,7 @@ class _ItemRow extends StatelessWidget {
       if (item.warehouse.isNotEmpty) item.warehouse,
     ].where((part) => part.isNotEmpty).join(' • ');
 
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       onTap: onTap,

@@ -23,7 +23,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/progress_printer_picker.dart';
 import '../../admin/presentation/raw_material_scan_dialog.dart';
 import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
-import '../../admin/presentation/widgets/admin_catalog_list_row.dart';
+import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
 import '../../admin/presentation/widgets/admin_surface_tab_bar.dart';
@@ -1221,7 +1221,7 @@ class _JournalListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AdminCatalogListRow(
+    return CatalogListRow(
       slot: slot,
       addLeadingGap: false,
       icon: icon,
@@ -1255,7 +1255,7 @@ class _ProductionRecipe extends StatelessWidget {
     final recipe = formula;
     if (recipe == null || recipe.isEmpty) {
       if (slot != null) {
-        return AdminCatalogListRow(
+        return CatalogListRow(
           slot: slot!,
           addLeadingGap: false,
           icon: Icons.functions_rounded,

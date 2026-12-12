@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/theme_controller.dart';
-import '../../../../core/widgets/lists/m3_segmented_list.dart';
-import 'admin_summary_card.dart';
+import '../../theme/theme_controller.dart';
+import 'm3_segmented_list.dart';
+import '../cards/summary_card.dart';
 
-class AdminCatalogListRow extends StatelessWidget {
-  const AdminCatalogListRow({
+class CatalogListRow extends StatelessWidget {
+  const CatalogListRow({
     super.key,
     required this.slot,
     required this.title,
@@ -64,7 +64,7 @@ class AdminCatalogListRow extends StatelessWidget {
             ? M3SegmentedListGeometry.gap
             : 0,
       ),
-      child: AdminSummaryCard(
+      child: SummaryCard(
         slot: slot,
         cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
         onTap: onTap,

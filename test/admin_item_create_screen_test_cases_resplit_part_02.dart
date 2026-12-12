@@ -242,9 +242,9 @@ void _registeradmin_item_create_screen_testCases02() {
     );
     await tester.pumpAndSettle();
 
-    final row = find.widgetWithText(AdminSummaryCard, 'Item 001');
+    final row = find.widgetWithText(SummaryCard, 'Item 001');
     expect(row, findsOneWidget);
-    expect(tester.widget<AdminSummaryCard>(row).showChevron, isTrue);
+    expect(tester.widget<SummaryCard>(row).showChevron, isTrue);
     await tester.tap(row);
     await tester.pumpAndSettle();
 

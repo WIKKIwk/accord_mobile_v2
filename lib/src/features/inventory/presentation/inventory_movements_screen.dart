@@ -26,7 +26,7 @@ import '../../shared/presentation/scanned_preparation_roll_notes.dart';
 import '../../admin/presentation/widgets/admin_create_hub_sheet.dart';
 import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
 import '../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
-import '../../admin/presentation/widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import '../../gscale/gscale_mobile_app.dart'
     show PrintDeviceSelection, showPrintDevicePicker;
 import '../../material_taminotchi/presentation/widgets/material_state_locations_tab.dart';

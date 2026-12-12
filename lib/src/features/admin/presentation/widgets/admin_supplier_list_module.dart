@@ -1,6 +1,6 @@
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../shared/models/app_models.dart';
-import 'admin_catalog_list_row.dart';
+import '../../../../core/widgets/lists/catalog_list_row.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
@@ -67,7 +67,7 @@ class AdminSupplierListRow extends StatelessWidget {
       if (phone.isNotEmpty) phone,
     ].join(' • ');
 
-    return AdminCatalogListRow(
+    return CatalogListRow(
       slot: slot,
       onTap: onTap,
       icon: Icons.person_outline_rounded,

@@ -312,7 +312,7 @@ class _ManualCandidateListRow extends StatelessWidget {
       _formatQty(candidate.qty, candidate.uom),
       candidate.warehouse.trim(),
     ].where((item) => item.isNotEmpty).join(' • ');
-    return AdminSummaryCard(
+    return SummaryCard(
       key: ValueKey('raw-material-candidate-${candidate.barcode}'),
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
@@ -380,7 +380,7 @@ class _ManualAssignmentListRow extends StatelessWidget {
         _formatQty(assignment.stockQty, assignment.stockUom),
       assignment.stockWarehouse.trim(),
     ].where((item) => item.isNotEmpty).join(' • ');
-    return AdminSummaryCard(
+    return SummaryCard(
       key: ValueKey('manual-raw-material-${_assignmentKey(assignment)}'),
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),

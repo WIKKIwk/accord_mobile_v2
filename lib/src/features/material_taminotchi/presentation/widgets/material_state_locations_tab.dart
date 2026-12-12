@@ -13,7 +13,7 @@ import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../../core/widgets/shell/app_retry_state.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import '../../../admin/presentation/widgets/admin_expandable_filter_chip.dart';
-import '../../../admin/presentation/widgets/admin_summary_card.dart';
+import '../../../../core/widgets/cards/summary_card.dart';
 import '../../../shared/models/inventory_movement_models.dart';
 import 'raw_material_list_assignment.dart';
 import 'raw_material_order_assignment_section.dart';

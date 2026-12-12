@@ -96,8 +96,8 @@ void _registerAdminItemSelectionTests() {
       expect(find.text('Tanlangan: 2 ta'), findsOneWidget);
       expect(
           tester
-              .widget<AdminSummaryCard>(
-                  find.widgetWithText(AdminSummaryCard, 'Item 002'))
+              .widget<SummaryCard>(
+                  find.widgetWithText(SummaryCard, 'Item 002'))
               .showChevron,
           isFalse);
       await tester.tap(find.text('Item 001'));
@@ -130,7 +130,7 @@ void _registerAdminItemSelectionTests() {
       await tester.enterText(_appBarSearchEditable(), 'Item 004');
       await _pumpAdminItemCreateScreen(tester);
       expect(find.text('Tanlangan: 2 ta'), findsOneWidget);
-      expect(find.widgetWithText(AdminSummaryCard, 'Item 004'), findsOneWidget);
+      expect(find.widgetWithText(SummaryCard, 'Item 004'), findsOneWidget);
       await tester
           .tap(find.byKey(const ValueKey('admin-items-clear-selection')));
       await tester.pumpAndSettle();

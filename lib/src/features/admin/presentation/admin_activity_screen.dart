@@ -12,7 +12,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../shared/models/app_models.dart';
 import '../state/admin_store.dart';
 import 'widgets/admin_dock.dart';
-import 'widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import 'package:flutter/material.dart';
 
 class AdminActivityScreen extends StatefulWidget {
@@ -201,7 +201,7 @@ class _AdminActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       title: item.supplierName,

@@ -15,10 +15,10 @@ import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/navigation/role_navigation_drawer.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/raw_material_scan_dialog.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_list_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_search_field.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/inventory/presentation/inventory_movements_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/models/preparation_production_models.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/material_paddon_details_sheet.dart';
@@ -636,7 +636,7 @@ void main() {
       );
       final packed = find.byKey(const ValueKey('inventory-asset-packed'));
       final free = find.byKey(const ValueKey('inventory-asset-free'));
-      final packedCard = tester.widget<AdminSummaryCard>(
+      final packedCard = tester.widget<SummaryCard>(
         find.byKey(const ValueKey('inventory-asset-card-packed')),
       );
       final theme = Theme.of(tester.element(packed));
@@ -840,9 +840,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      final rows = tester.widgetList<AdminCatalogListRow>(find.descendant(
+      final rows = tester.widgetList<CatalogListRow>(find.descendant(
         of: find.byType(BottomSheet),
-        matching: find.byType(AdminCatalogListRow),
+        matching: find.byType(CatalogListRow),
       )).toList();
       expect(rows.map((row) => row.slot), [
         M3SegmentVerticalSlot.top,
@@ -1854,9 +1854,9 @@ void main() {
               await tester.pumpAndSettle();
               expect(lookedUp, [code]);
             }
-            final row = tester.widget<AdminCatalogListRow>(find.descendant(
+            final row = tester.widget<CatalogListRow>(find.descendant(
               of: find.byType(BottomSheet),
-              matching: find.byType(AdminCatalogListRow),
+              matching: find.byType(CatalogListRow),
             ));
             expect(row.title, 'Granula');
             expect(row.subtitle, 'Partiya: LOT-1\n3 ta qop');
@@ -2417,9 +2417,9 @@ void main() {
         tint.withValues(alpha: dark ? 0.20 : 0.12),
         scheme.surfaceContainerLowest,
       );
-      AdminCatalogListRow row(Finder roll) => tester.widget(find.descendant(
+      CatalogListRow row(Finder roll) => tester.widget(find.descendant(
             of: roll,
-            matching: find.byType(AdminCatalogListRow),
+            matching: find.byType(CatalogListRow),
           ));
       expect(row(packedRoll).backgroundColor, pink);
       expect(row(packedRoll).iconTint, tint);
@@ -2673,7 +2673,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();
       final incompatible = find.byKey(const ValueKey('production-existing-paddon-$otherCode'));
-      expect(tester.widget<AdminCatalogListRow>(incompatible).onTap, isNull);
+      expect(tester.widget<CatalogListRow>(incompatible).onTap, isNull);
       expect(find.textContaining('Bu omborda yaroqli rulon yo‘q'), findsOneWidget);
 
       await tester.enterText(search, code);
@@ -3129,16 +3129,16 @@ void main() {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
       await _openOrders(tester);
 
-      AdminCatalogListRow row(String key) => tester.widget<AdminCatalogListRow>(
+      CatalogListRow row(String key) => tester.widget<CatalogListRow>(
             find.descendant(
               of: find.byKey(ValueKey(key)),
-              matching: find.byType(AdminCatalogListRow),
+              matching: find.byType(CatalogListRow),
             ),
           );
-      AdminSummaryCard card(String key) => tester.widget<AdminSummaryCard>(
+      SummaryCard card(String key) => tester.widget<SummaryCard>(
             find.descendant(
               of: find.byKey(ValueKey(key)),
-              matching: find.byType(AdminSummaryCard),
+              matching: find.byType(SummaryCard),
             ),
           );
 
@@ -3228,10 +3228,10 @@ void main() {
           _app(const PreparationProductionBatchScreen(batchId: 'batch-lg')));
       await tester.pumpAndSettle();
 
-      AdminCatalogListRow row(String key) => tester.widget<AdminCatalogListRow>(
+      CatalogListRow row(String key) => tester.widget<CatalogListRow>(
             find.descendant(
               of: find.byKey(ValueKey(key)),
-              matching: find.byType(AdminCatalogListRow),
+              matching: find.byType(CatalogListRow),
             ),
           );
       const summary = 'production-batch-summary';
@@ -3259,9 +3259,9 @@ void main() {
       expect(
           row(firstRoll).subtitle, contains('23 kg • 125 m • 495 mm • 50 mkm'));
       expect(row(firstRoll).onTap, isNotNull);
-      final card = tester.widget<AdminSummaryCard>(find.descendant(
+      final card = tester.widget<SummaryCard>(find.descendant(
         of: find.byKey(const ValueKey(firstRoll)),
-        matching: find.byType(AdminSummaryCard),
+        matching: find.byType(SummaryCard),
       ));
       expect(card.backgroundColor, scheme.surfaceContainerLowest);
       expect(card.showChevron, isFalse);

@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_catalog_list_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_expandable_filter_chip.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_order_formula_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
@@ -89,7 +89,7 @@ void main() {
       await tester.tap(find.text('Mahsulot bo‘yicha'));
       await tester.pumpAndSettle();
       expect(find.text('Xomashyo: PE'), findsOneWidget);
-      expect(tester.widget<AdminCatalogListRow>(product).value, '2 ta formula');
+      expect(tester.widget<CatalogListRow>(product).value, '2 ta formula');
       expect(otherProduct, findsNothing);
       await tester.tap(product);
       await tester.pumpAndSettle();
@@ -102,7 +102,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Barchasi'));
       await tester.pumpAndSettle();
-      expect(tester.widget<AdminCatalogListRow>(product).value, '3 ta formula');
+      expect(tester.widget<CatalogListRow>(product).value, '3 ta formula');
       expect(otherProduct, findsOneWidget);
     }, () => MockClient((request) async {
       expect(request.url.path, '/v1/mobile/preparation/formula-catalog');

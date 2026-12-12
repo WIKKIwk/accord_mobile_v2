@@ -12,7 +12,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../state/admin_store.dart';
 import 'widgets/admin_dock.dart';
 import 'widgets/admin_shell.dart';
-import 'widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import 'package:flutter/material.dart';
 
 const double _adminHomePanelCardGap = 4;
@@ -414,7 +414,7 @@ class _AdminHomeShortcutList extends StatelessWidget {
       ),
       children: [
         for (var i = 0; i < shortcuts.length; i++)
-          AdminSummaryCard(
+          SummaryCard(
             slot: _slotFor(i, shortcuts.length),
             cornerRadius: (i == 0 || i == shortcuts.length - 1)
                 ? M3SegmentedListGeometry.cornerLarge

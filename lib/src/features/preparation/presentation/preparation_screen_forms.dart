@@ -566,7 +566,7 @@ class _PreparationWarehouseStockRow extends StatelessWidget {
     final available = preparationDisplay(material.available(warehouse));
     final consumable = preparationDisplay(material.consumable(warehouse));
 
-    return AdminSummaryCard(
+    return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       backgroundColor: scheme.surfaceContainerLowest,
@@ -743,7 +743,7 @@ class _PreparationMaterialDetailScreenState
                 padding: const EdgeInsets.symmetric(
                   horizontal: _adminHomePanelCardGap,
                 ),
-                child: AdminSummaryCard(
+                child: SummaryCard(
                   slot: M3SegmentVerticalSlot.top,
                   cornerRadius: M3SegmentedListGeometry.cornerLarge,
                   borderRadiusOverride: BorderRadius.circular(
@@ -823,7 +823,7 @@ class _PreparationMaterialDetailScreenState
                         if (isReversal && reason.isNotEmpty) 'Sabab: $reason',
                         if (!isReversal && reversed) 'Bekor qilingan',
                       ].join('\n');
-                      return AdminSummaryCard(
+                      return SummaryCard(
                         slot: _slotFor(i, receipts.length),
                         cornerRadius:
                             M3SegmentedListGeometry.cornerRadiusForSlot(
@@ -876,7 +876,7 @@ class _PreparationMaterialDetailScreenState
                     Builder(builder: (_) {
                       final doc = consumptions[i]['doc']!;
                       final line = consumptions[i]['line']!;
-                      return AdminSummaryCard(
+                      return SummaryCard(
                         slot: _slotFor(i, consumptions.length),
                         cornerRadius:
                             M3SegmentedListGeometry.cornerRadiusForSlot(

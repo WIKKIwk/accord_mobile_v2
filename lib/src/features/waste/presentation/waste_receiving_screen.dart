@@ -15,7 +15,7 @@ import '../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/raw_material_scan_dialog.dart';
-import '../../admin/presentation/widgets/admin_catalog_list_row.dart';
+import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../gscale/gscale_mobile_app.dart' show showPrintDevicePicker;
 import 'waste_bin_configuration_dialog.dart';
 import 'waste_bin_details.dart';
@@ -591,7 +591,7 @@ class _WasteReceivingScreenState extends State<WasteReceivingScreen> {
                   Semantics(
                     key: ValueKey(item.code),
                     selected: item.code == bin?.code,
-                    child: AdminCatalogListRow(
+                    child: CatalogListRow(
                       slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                         index,
                         visible.length,

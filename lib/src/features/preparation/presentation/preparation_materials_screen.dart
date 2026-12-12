@@ -385,7 +385,7 @@ class _PreparationMaterialsScreenState
                               final slot = M3SegmentedListGeometry
                                   .standaloneListSlotForIndex(i, items.length);
                               final scheme = Theme.of(context).colorScheme;
-                              return AdminSummaryCard(
+                              return SummaryCard(
                                 key: ValueKey(
                                     'preparation-material-${items[i].code}'),
                                 slot: slot,

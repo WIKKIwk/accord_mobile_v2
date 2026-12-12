@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/core/inventory/inventory_view_store.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_summary_card.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/inventory/presentation/inventory_movements_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +74,7 @@ void main() {
 
       final frozenFinder =
           find.byKey(const ValueKey('inventory-asset-card-raw:frozen'));
-      final frozenCard = tester.widget<AdminSummaryCard>(frozenFinder);
+      final frozenCard = tester.widget<SummaryCard>(frozenFinder);
       final scheme = Theme.of(tester.element(frozenFinder)).colorScheme;
       expect(
         frozenCard.backgroundColor,

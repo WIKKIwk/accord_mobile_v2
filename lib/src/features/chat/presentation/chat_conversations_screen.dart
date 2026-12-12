@@ -11,7 +11,7 @@ import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../admin/presentation/widgets/admin_catalog_search_field.dart';
-import '../../admin/presentation/widgets/admin_summary_card.dart';
+import '../../../core/widgets/cards/summary_card.dart';
 import '../models/chat_models.dart';
 import '../state/chat_store.dart';
 import 'widgets/chat_avatar.dart';
@@ -214,7 +214,7 @@ class _ConversationTile extends StatelessWidget {
       button: true,
       label: '${conversation.displayTitle}, '
           '${message?.previewText ?? 'Suhbat boshlandi'}',
-      child: AdminSummaryCard(
+      child: SummaryCard(
         slot: slot,
         cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
         onTap: onTap,
