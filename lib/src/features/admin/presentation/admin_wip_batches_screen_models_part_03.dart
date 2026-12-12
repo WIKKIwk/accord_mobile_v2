@@ -3,7 +3,7 @@ part of 'admin_wip_batches_screen.dart';
 
 String _buildFriendlySummary({
   required AdminProgressBatch batch,
-  required _WipBatchStatus status,
+  required WipBatchStatus status,
   required String sourceApparatus,
   required String currentPlace,
   required String worker,
@@ -80,7 +80,7 @@ String _buildFriendlySummary({
     );
   }
   return switch (status) {
-    _WipBatchStatus.waiting => l10n.adminText(
+    WipBatchStatus.waiting => l10n.adminText(
         'wip.summary.waiting',
         values: {
           'product': product,
@@ -100,7 +100,7 @@ String _buildFriendlySummary({
           'worker': workerText,
         },
       ),
-    _WipBatchStatus.inUse => l10n.adminText(
+    WipBatchStatus.inUse => l10n.adminText(
         'wip.summary.in_use',
         values: {
           'product': product,
@@ -119,7 +119,7 @@ String _buildFriendlySummary({
           'worker': workerText,
         },
       ),
-    _WipBatchStatus.processed => l10n.adminText(
+    WipBatchStatus.processed => l10n.adminText(
         'wip.summary.processed',
         values: {
           'product': product,

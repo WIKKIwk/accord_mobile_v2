@@ -700,13 +700,13 @@ class _WorkerWipHistoryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final waitingCount = batches
-        .where((batch) => _workerWipKind(batch) == _WorkerWipKind.waiting)
+        .where((batch) => _workerWipKind(batch) == WipBatchStatus.waiting)
         .length;
     final inUseCount = batches
-        .where((batch) => _workerWipKind(batch) == _WorkerWipKind.inUse)
+        .where((batch) => _workerWipKind(batch) == WipBatchStatus.inUse)
         .length;
     final processedCount = batches
-        .where((batch) => _workerWipKind(batch) == _WorkerWipKind.processed)
+        .where((batch) => _workerWipKind(batch) == WipBatchStatus.processed)
         .length;
 
     return ListView(
@@ -1071,10 +1071,11 @@ class _WorkerWipHistoryCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: _WorkerWipStatusChip(
-                      label: statusLabel,
-                      kind: kind,
-                    ),
+                    child: WipStatusChip(
+                             status: kind,
+                             label: statusLabel,
+                             compact: true,
+                           ),
                   ),
                 ],
               ),
@@ -1168,45 +1169,6 @@ class _WorkerWipHistoryCard extends StatelessWidget {
   }
 }
 
-class _WorkerWipStatusChip extends StatelessWidget {
-  const _WorkerWipStatusChip({required this.label, required this.kind});
-  final String label;
-  final _WorkerWipKind kind;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final background = switch (kind) {
-      _WorkerWipKind.waiting => scheme.tertiaryContainer,
-      _WorkerWipKind.inUse => scheme.primaryContainer,
-      _WorkerWipKind.processed => scheme.secondaryContainer,
-    };
-    final foreground = switch (kind) {
-      _WorkerWipKind.waiting => scheme.onTertiaryContainer,
-      _WorkerWipKind.inUse => scheme.onPrimaryContainer,
-      _WorkerWipKind.processed => scheme.onSecondaryContainer,
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w800,
-              ),
-        ),
-      ),
-    );
-  }
-}
-
 class _WorkerWipHistoryError extends StatelessWidget {
   const _WorkerWipHistoryError({
     required this.onRetry,
@@ -1250,20 +1212,18 @@ class _WorkerWipHistoryEmpty extends StatelessWidget {
   }
 }
 
-enum _WorkerWipKind { waiting, inUse, processed }
-
-_WorkerWipKind _workerWipKind(AdminProgressBatch batch) {
+WipBatchStatus _workerWipKind(AdminProgressBatch batch) {
   final flow = batch.statusDetail.flowStatus.trim();
   final wipStatus = batch.wipStatus.trim();
   if (flow == 'in_progress' || wipStatus == 'in_use') {
-    return _WorkerWipKind.inUse;
+    return WipBatchStatus.inUse;
   }
   if (flow == 'consumed_by_next_stage' ||
       flow == 'accepted_to_stock' ||
       wipStatus == 'processed') {
-    return _WorkerWipKind.processed;
+    return WipBatchStatus.processed;
   }
-  return _WorkerWipKind.waiting;
+  return WipBatchStatus.waiting;
 }
 
 String _workerWipStatusLabel(

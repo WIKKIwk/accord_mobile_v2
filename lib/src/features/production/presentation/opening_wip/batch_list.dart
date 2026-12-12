@@ -181,7 +181,10 @@ class _OpeningWipListTabState extends State<_OpeningWipListTab> {
           ),
           RpsQrDetail(
             sheetContext.l10n.adminText('wip.product_status'),
-            _openingWipStatusLabel(sheetContext, batch.wipStatus),
+            wipStatusLabel(
+              sheetContext.l10n,
+              WipBatchStatus.fromApiValue(batch.wipStatus),
+            ),
           ),
           if (createdAt.isNotEmpty)
             RpsQrDetail(
@@ -500,7 +503,9 @@ class _OpeningWipBatchTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                _OpeningWipStatusPill(status: batch.wipStatus),
+                WipStatusChip(
+                  status: WipBatchStatus.fromApiValue(batch.wipStatus),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -567,52 +572,6 @@ class _OpeningWipBatchTile extends StatelessWidget {
               ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OpeningWipStatusPill extends StatelessWidget {
-  const _OpeningWipStatusPill({required this.status});
-  final String status;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final normalized = status.trim().toLowerCase();
-    final Color background;
-    final Color foreground;
-    switch (normalized) {
-      case 'waiting':
-        background = scheme.tertiaryContainer;
-        foreground = scheme.onTertiaryContainer;
-        break;
-      case 'in_use':
-        background = scheme.primaryContainer;
-        foreground = scheme.onPrimaryContainer;
-        break;
-      case 'processed':
-        background = scheme.secondaryContainer;
-        foreground = scheme.onSecondaryContainer;
-        break;
-      default:
-        background = scheme.surfaceContainerHighest;
-        foreground = scheme.onSurfaceVariant;
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Text(
-          _openingWipStatusLabel(context, status),
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w700,
-              ),
         ),
       ),
     );

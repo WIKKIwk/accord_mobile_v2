@@ -5,15 +5,6 @@ String _openingWipBatchTitle(AdminOpeningWipBatch batch) {
   return name.isEmpty ? 'Opening WIP #${batch.sequenceNo}' : name;
 }
 
-String _openingWipStatusLabel(BuildContext context, String status) {
-  return switch (status.trim().toLowerCase()) {
-    'waiting' => context.l10n.adminText('wip.status.waiting'),
-    'in_use' => context.l10n.adminText('wip.status.in_use'),
-    'processed' => context.l10n.adminText('wip.status.processed'),
-    _ => context.l10n.adminText('wip.unspecified'),
-  };
-}
-
 String _openingWipReprintError(BuildContext context, Object error) {
   if (error is MobileApiException && error.message.trim().isNotEmpty) {
     return error.message.trim();

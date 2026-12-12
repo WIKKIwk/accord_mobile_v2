@@ -12,6 +12,7 @@ import '../../../core/print_service.dart';
 import '../../../core/production/roll_weight_validation.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/display/app_status_chip.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';

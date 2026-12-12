@@ -78,31 +78,19 @@ class _DailyWorkStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final status = _dailyWorkStatus(batch);
-    final background = switch (status) {
-      'Ishlatilgan' => scheme.secondaryContainer,
-      'Jarayonda' => scheme.tertiaryContainer,
-      _ => scheme.primaryContainer,
+    final (background, foreground) = switch (status) {
+      'Ishlatilgan' => (scheme.secondaryContainer, scheme.onSecondaryContainer),
+      'Jarayonda' => (scheme.tertiaryContainer, scheme.onTertiaryContainer),
+      _ => (scheme.primaryContainer, scheme.onPrimaryContainer),
     };
-    final foreground = switch (status) {
-      'Ishlatilgan' => scheme.onSecondaryContainer,
-      'Jarayonda' => scheme.onTertiaryContainer,
-      _ => scheme.onPrimaryContainer,
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        child: Text(
-          _dailyWorkStatusLabel(context, batch),
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w800,
-              ),
-        ),
-      ),
+    return AppStatusChip(
+      label: _dailyWorkStatusLabel(context, batch),
+      background: background,
+      foreground: foreground,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      textStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
     );
   }
 }

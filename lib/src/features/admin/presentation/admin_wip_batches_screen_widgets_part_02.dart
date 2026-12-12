@@ -11,7 +11,7 @@ class _WipBatchTile extends StatelessWidget {
 
   final AdminProgressBatch batch;
   final List<AdminApparatus> apparatusCatalog;
-  final _WipBatchStatus status;
+  final WipBatchStatus status;
   final M3SegmentVerticalSlot slot;
 
   @override
@@ -90,7 +90,7 @@ class _WipBatchTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                _WipStatusPill(status: status),
+                WipStatusChip(status: status),
               ],
             ),
             const SizedBox(height: 12),
@@ -185,43 +185,6 @@ class _WipBatchTile extends StatelessWidget {
   }
 }
 
-class _WipStatusPill extends StatelessWidget {
-  const _WipStatusPill({required this.status});
-
-  final _WipBatchStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final Color background = switch (status) {
-      _WipBatchStatus.waiting => scheme.tertiaryContainer,
-      _WipBatchStatus.inUse => scheme.primaryContainer,
-      _WipBatchStatus.processed => scheme.secondaryContainer,
-    };
-    final Color foreground = switch (status) {
-      _WipBatchStatus.waiting => scheme.onTertiaryContainer,
-      _WipBatchStatus.inUse => scheme.onPrimaryContainer,
-      _WipBatchStatus.processed => scheme.onSecondaryContainer,
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        child: Text(
-          status.title(context.l10n),
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-      ),
-    );
-  }
-}
-
 String _firstNotEmpty(List<String> values) {
   for (final value in values) {
     final trimmed = value.trim();
@@ -253,7 +216,7 @@ List<AdminProgressBatch> filterWipBatchesForWaitingDisplay(
   final normalized = location.trim();
   return [
     for (final batch in batches)
-      if (batch.wipStatus.trim() == _WipBatchStatus.waiting.apiValue &&
+      if (batch.wipStatus.trim() == WipBatchStatus.waiting.apiValue &&
           (normalized.isEmpty || canonicalWaitingLocation(batch) == normalized))
         batch,
   ];
@@ -269,7 +232,7 @@ bool isFinalFreeWip(AdminProgressBatch batch) {
         status: batch.status,
         nextApparatus: batch.nextApparatus,
       ) &&
-      batch.wipStatus.trim() == _WipBatchStatus.waiting.apiValue &&
+      batch.wipStatus.trim() == WipBatchStatus.waiting.apiValue &&
       batch.nextApparatus.trim().isEmpty;
 }
 

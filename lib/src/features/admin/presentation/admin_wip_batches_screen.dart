@@ -10,6 +10,8 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
+import '../../shared/presentation/widgets/wip_status_chip.dart';
+import '../../shared/models/wip_batch_status.dart';
 import '../../shared/models/app_models.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import '../../management/presentation/widgets/management_dock.dart';
@@ -25,13 +27,3 @@ part 'admin_wip_batches_screen_models_part_03.dart';
 const double _wipPanelGap = 4;
 const double _wipPanelTopGap = 8;
 const int _wipFetchLimit = 250;
-
-extension _WipBatchStatusX on _WipBatchStatus {
-  String get apiValue {
-    return switch (this) {
-      _WipBatchStatus.waiting => 'waiting',
-      _WipBatchStatus.inUse => 'in_use',
-      _WipBatchStatus.processed => 'processed',
-    };
-  }
-}
