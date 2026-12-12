@@ -22,10 +22,10 @@ void _registeradmin_suppliers_screen_testCases01() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           routes: {
-            AppRoutes.adminSuppliers: (_) => const AdminSuppliersScreen(),
+            AppRoutes.adminSuppliers: (_) => const UserDirectoryScreen(),
             AppRoutes.adminUserCreate: (_) => const AdminUserCreateScreen(),
           },
-          home: const AdminSuppliersScreen(),
+          home: const UserDirectoryScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -114,7 +114,7 @@ void _registeradmin_suppliers_screen_testCases01() {
               return AdminWorkerProfileDetailScreen(entry: entry);
             },
           },
-          home: const AdminSuppliersScreen(),
+          home: const UserDirectoryScreen(),
         ),
       );
 
@@ -173,7 +173,7 @@ void _registeradmin_suppliers_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminSuppliersScreen(),
+          home: const UserDirectoryScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -258,7 +258,7 @@ void _registeradmin_suppliers_screen_testCases01() {
               return AdminWorkerProfileDetailScreen(entry: entry);
             },
           },
-          home: const AdminSuppliersScreen(),
+          home: const UserDirectoryScreen(),
         ),
       );
 
@@ -346,7 +346,7 @@ void _registeradmin_suppliers_screen_testCases01() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminSuppliersScreen(),
+          home: const UserDirectoryScreen(),
         ),
       );
 

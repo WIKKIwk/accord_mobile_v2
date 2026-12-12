@@ -9,11 +9,11 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_loading_indicator.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_suppliers_screen.dart';
+import 'package:accord_mobile_v2/src/features/directory/presentation/users/user_directory_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_user_create_screen.dart';
 import 'package:accord_mobile_v2/src/features/directory/presentation/worker/worker_detail_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_worker_profile_detail_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_users_role_store.dart';
+import 'package:accord_mobile_v2/src/features/directory/state/directory_role_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -32,7 +32,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(const <String, Object>{});
     await TestModeController.instance.setEnabled(false);
-    AdminUsersRoleStore.instance.clearCache();
+    DirectoryRoleStore.instance.clearCache();
     AppSession.instance.token = 'token';
     AppSession.instance.profile = const SessionProfile(
       role: UserRole.admin,
@@ -43,13 +43,13 @@ void main() {
       avatarUrl: '',
       capabilities: ['admin.access'],
     );
-    AdminSuppliersScreen.invalidateCache();
+    UserDirectoryScreen.invalidateCache();
   });
 
   tearDown(() {
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
-    AdminSuppliersScreen.invalidateCache();
+    UserDirectoryScreen.invalidateCache();
   });
 
   _registeradmin_suppliers_screen_testCases01();

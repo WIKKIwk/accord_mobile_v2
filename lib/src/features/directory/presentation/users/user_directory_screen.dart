@@ -2,31 +2,31 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../app/app_routes.dart';
-import '../../../core/api/mobile_api.dart';
-import '../../../core/localization/app_localizations.dart';
-import '../../../core/session/session.dart';
-import '../../../core/session/session_read_scope.dart';
-import '../../../core/widgets/lists/m3_animated_list_entry.dart';
-import '../../../core/widgets/lists/m3_segmented_list.dart';
-import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
-import '../../../core/widgets/shell/app_loading_indicator.dart';
-import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../../core/widgets/shell/app_shell.dart';
-import '../../shared/models/app_models.dart';
-import '../state/admin_users_role_store.dart';
-import '../../../core/widgets/forms/app_search_field.dart';
-import '../../management/presentation/widgets/management_dock.dart';
-import '../../management/presentation/widgets/management_navigation_drawer.dart';
-import '../../../core/navigation/drawer_navigation.dart';
-import '../../../core/widgets/filters/expandable_filter_chip.dart';
-import '../../shared/presentation/widgets/user_directory_list.dart';
+import '../../../../app/app_routes.dart';
+import '../../../../core/api/mobile_api.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/session/session.dart';
+import '../../../../core/session/session_read_scope.dart';
+import '../../../../core/widgets/lists/m3_animated_list_entry.dart';
+import '../../../../core/widgets/lists/m3_segmented_list.dart';
+import '../../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
+import '../../../../core/widgets/shell/app_loading_indicator.dart';
+import '../../../../core/widgets/shell/app_retry_state.dart';
+import '../../../../core/widgets/shell/app_shell.dart';
+import '../../../shared/models/app_models.dart';
+import '../../state/directory_role_store.dart';
+import '../../../../core/widgets/forms/app_search_field.dart';
+import '../../../management/presentation/widgets/management_dock.dart';
+import '../../../management/presentation/widgets/management_navigation_drawer.dart';
+import '../../../../core/navigation/drawer_navigation.dart';
+import '../../../../core/widgets/filters/expandable_filter_chip.dart';
+import '../../../shared/presentation/widgets/user_directory_list.dart';
 
-part 'admin_suppliers_screen__AdminSuppliersScreenState_methods_01.dart';
-part 'admin_suppliers_screen__AdminSuppliersScreenState_methods_02.dart';
-part 'admin_suppliers_screen_widgets_part_01.dart';
+part 'directory_actions.dart';
+part 'directory_list.dart';
+part 'directory_role_filter.dart';
 
-const List<AdminUserKind> _adminUserTabKinds = [
+const List<AdminUserKind> _directoryTabKinds = [
   AdminUserKind.werka,
   AdminUserKind.customer,
   AdminUserKind.supplier,
@@ -43,12 +43,12 @@ const List<AdminUserKind> _adminUserTabKinds = [
   AdminUserKind.chiqindiQabulchi,
 ];
 
-class _AdminSuppliersScreenState extends State<AdminSuppliersScreen> {
+class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
   void _applyStateChange(void Function() update) => setState(update);
 
   static const int _pageSize = 50;
   static const double _prefetchExtentAfterFactor = 2.5;
-  static _AdminSuppliersCache? _cache;
+  static _UserDirectoryCache? _cache;
   static final ValueNotifier<int> _usersChanged = ValueNotifier<int>(0);
 
   static void invalidateCache() {
@@ -88,7 +88,7 @@ class _AdminSuppliersScreenState extends State<AdminSuppliersScreen> {
     super.initState();
     _selectedKind = _salesManager
         ? AdminUserKind.customer
-        : AdminUsersRoleStore.instance.cachedRole;
+        : DirectoryRoleStore.instance.cachedRole;
     _usersChanged.addListener(_handleUsersChanged);
     _bootstrap();
     unawaited(_restoreSavedRolePreference());
@@ -137,7 +137,7 @@ class _AdminSuppliersScreenState extends State<AdminSuppliersScreen> {
       bottom: const ManagementDock(activeTab: ManagementDockTab.user),
       child: Column(
         children: [
-          if (!_salesManager) _AdminUserRolePicker(
+          if (!_salesManager) _DirectoryRoleFilter(
             selectedKind: _selectedKind,
             expanded: _roleMenuOpen,
             onToggle: () => setState(() => _roleMenuOpen = !_roleMenuOpen),

@@ -1,6 +1,6 @@
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
-import 'admin_suppliers_screen.dart';
+import '../../directory/presentation/users/user_directory_screen.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import 'widgets/admin_party_create_scaffold.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +24,7 @@ class AdminCustomerCreateScreen extends StatelessWidget {
         );
       },
       onCreated: () {
-        AdminSuppliersScreen.invalidateCache();
+        UserDirectoryScreen.invalidateCache();
       },
     );
   }

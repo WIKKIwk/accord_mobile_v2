@@ -1,4 +1,4 @@
-import 'package:accord_mobile_v2/src/features/admin/state/admin_users_role_store.dart';
+import 'package:accord_mobile_v2/src/features/directory/state/directory_role_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,11 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    AdminUsersRoleStore.instance.clearCache();
+    DirectoryRoleStore.instance.clearCache();
   });
 
   test('saves and restores selected role', () async {
-    final store = AdminUsersRoleStore.instance;
+    final store = DirectoryRoleStore.instance;
 
     await store.saveRole(AdminUserKind.werka);
     expect(store.cachedRole, AdminUserKind.werka);
@@ -23,8 +23,8 @@ void main() {
   });
 
   test('parses role names case-insensitively', () {
-    expect(AdminUsersRoleStore.parseKind('customer'), AdminUserKind.customer);
-    expect(AdminUsersRoleStore.parseKind('WERKA'), AdminUserKind.werka);
-    expect(AdminUsersRoleStore.parseKind('unknown_role'), isNull);
+    expect(DirectoryRoleStore.parseKind('customer'), AdminUserKind.customer);
+    expect(DirectoryRoleStore.parseKind('WERKA'), AdminUserKind.werka);
+    expect(DirectoryRoleStore.parseKind('unknown_role'), isNull);
   });
 }

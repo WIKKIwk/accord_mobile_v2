@@ -445,7 +445,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
                 : null,
           ));
     case AppRoutes.adminSuppliers:
-      return AppRouter._buildRoute(settings, const AdminSuppliersScreen());
+      return AppRouter._buildRoute(settings, const UserDirectoryScreen());
     case AppRoutes.adminWorkerSettings:
       return AppRouter._buildRoute(settings, const AdminWorkerSettingsScreen());
     case AppRoutes.adminWarehouses:
@@ -463,7 +463,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       final String customerRef =
           entry?.id.trim() ?? (args is String ? args.trim() : '');
       if (customerRef.isEmpty) {
-        return AppRouter._buildRoute(settings, const AdminSuppliersScreen());
+        return AppRouter._buildRoute(settings, const UserDirectoryScreen());
       }
       final isMaterialTaminotchi =
           entry?.kind == AdminUserKind.materialTaminotchi ||
@@ -491,7 +491,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
           ? settings.arguments as AdminUserListEntry
           : null;
       if (entry == null) {
-        return AppRouter._buildRoute(settings, const AdminSuppliersScreen());
+        return AppRouter._buildRoute(settings, const UserDirectoryScreen());
       }
       return AppRouter._buildRoute(
         settings,
@@ -505,7 +505,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
           ? settings.arguments as AdminUserListEntry
           : null;
       if (entry == null) {
-        return AppRouter._buildRoute(settings, const AdminSuppliersScreen());
+        return AppRouter._buildRoute(settings, const UserDirectoryScreen());
       }
       return AppRouter._buildRoute(
         settings,
@@ -544,7 +544,7 @@ Route<dynamic> _AppRouter_onGenerateRoute_resplit2AstPart(
       final supplierRef =
           entry?.id.trim() ?? (args is String ? args.trim() : '');
       if (supplierRef.isEmpty) {
-        return AppRouter._buildRoute(settings, const AdminSuppliersScreen());
+        return AppRouter._buildRoute(settings, const UserDirectoryScreen());
       }
       return AppRouter._buildRoute(
         settings,

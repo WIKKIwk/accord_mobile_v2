@@ -5,8 +5,8 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/accounts/saved_account_runtime.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_suppliers_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_users_role_store.dart';
+import 'package:accord_mobile_v2/src/features/directory/presentation/users/user_directory_screen.dart';
+import 'package:accord_mobile_v2/src/features/directory/state/directory_role_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -43,12 +43,12 @@ void main() {
     );
     await AppSession.instance
         .setSession(token: 'original-token', profile: _admin);
-    await AdminUsersRoleStore.instance.saveRole(AdminUserKind.worker);
-    AdminSuppliersScreen.invalidateCache();
+    await DirectoryRoleStore.instance.saveRole(AdminUserKind.worker);
+    UserDirectoryScreen.invalidateCache();
   });
 
   tearDown(() {
-    AdminUsersRoleStore.instance.clearCache();
+    DirectoryRoleStore.instance.clearCache();
   });
 
   testWidgets('renders the worker list after automatic reauthentication', (
@@ -121,7 +121,7 @@ Future<void> _pumpUsers(
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AdminSuppliersScreen(),
+        home: UserDirectoryScreen(),
       ),
     );
     await tester.pumpAndSettle(

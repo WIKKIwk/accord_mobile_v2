@@ -3,10 +3,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../shared/models/app_models.dart';
 
-class AdminUsersRoleStore {
-  AdminUsersRoleStore._();
+class DirectoryRoleStore {
+  DirectoryRoleStore._();
 
-  static final AdminUsersRoleStore instance = AdminUsersRoleStore._();
+  static final DirectoryRoleStore instance = DirectoryRoleStore._();
 
   AdminUserKind? _cachedRole;
 

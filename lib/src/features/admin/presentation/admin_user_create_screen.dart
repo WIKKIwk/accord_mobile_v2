@@ -9,7 +9,7 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
-import 'admin_suppliers_screen.dart';
+import '../../directory/presentation/users/user_directory_screen.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../directory/logic/role_assignments.dart';
 import '../../directory/presentation/widgets/apparatus_scope_picker.dart';

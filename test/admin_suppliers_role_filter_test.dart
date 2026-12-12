@@ -2,8 +2,8 @@ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/admin/presentation/admin_suppliers_screen.dart';
-import 'package:accord_mobile_v2/src/features/admin/state/admin_users_role_store.dart';
+import 'package:accord_mobile_v2/src/features/directory/presentation/users/user_directory_screen.dart';
+import 'package:accord_mobile_v2/src/features/directory/state/directory_role_store.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -17,7 +17,7 @@ void main() {
     SharedPreferences.setMockInitialValues(const <String, Object>{
       'test_mode_enabled': true,
     });
-    AdminUsersRoleStore.instance.clearCache();
+    DirectoryRoleStore.instance.clearCache();
     resetMobileApiTestModeData();
     AppSession.instance.token = 'token';
     AppSession.instance.profile = const SessionProfile(
@@ -34,7 +34,7 @@ void main() {
   tearDown(() {
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
-    AdminUsersRoleStore.instance.clearCache();
+    DirectoryRoleStore.instance.clearCache();
   });
 
   testWidgets(
@@ -59,7 +59,7 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminSuppliersScreen(),
+          home: UserDirectoryScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -74,7 +74,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Rol: Omborchi'), findsOneWidget);
-      expect(AdminUsersRoleStore.instance.cachedRole, AdminUserKind.werka);
+      expect(DirectoryRoleStore.instance.cachedRole, AdminUserKind.werka);
 
       // Navigate away and return
       await tester.pumpWidget(const SizedBox.shrink());
@@ -90,7 +90,7 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminSuppliersScreen(),
+          home: UserDirectoryScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -111,12 +111,12 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final key = AdminUsersRoleStore.preferenceKey(profileRef: 'ADMIN-001');
+      final key = DirectoryRoleStore.preferenceKey(profileRef: 'ADMIN-001');
       SharedPreferences.setMockInitialValues({
         'test_mode_enabled': true,
         key: AdminUserKind.customer.name,
       });
-      AdminUsersRoleStore.instance.clearCache();
+      DirectoryRoleStore.instance.clearCache();
 
       await tester.pumpWidget(
         const MaterialApp(
@@ -128,14 +128,14 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AdminSuppliersScreen(),
+          home: UserDirectoryScreen(),
         ),
       );
       await tester.pumpAndSettle();
 
       // Cold start: It should restore 'Rol: Haridor' (localized for customer)
       expect(find.text('Rol: Haridor'), findsOneWidget);
-      expect(AdminUsersRoleStore.instance.cachedRole, AdminUserKind.customer);
+      expect(DirectoryRoleStore.instance.cachedRole, AdminUserKind.customer);
     },
   );
 }

@@ -47,7 +47,7 @@ void _registeradmin_suppliers_screen_testCases02() {
               return const Scaffold(body: Text('detail'));
             },
           },
-          home: const AdminSuppliersScreen(),
+          home: const UserDirectoryScreen(),
         ),
       );
 
@@ -121,7 +121,7 @@ void _registeradmin_suppliers_screen_testCases02() {
               return AdminWorkerProfileDetailScreen(entry: entry);
             },
           },
-          home: const AdminSuppliersScreen(),
+          home: const UserDirectoryScreen(),
         ),
       );
 
@@ -279,7 +279,7 @@ void _registeradmin_suppliers_screen_testCases02() {
             GlobalWidgetsLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AdminSuppliersScreen(),
+          home: const UserDirectoryScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -340,7 +340,7 @@ void _registeradmin_suppliers_screen_testCases02() {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AdminSuppliersScreen(),
+            home: const UserDirectoryScreen(),
           ),
         );
         await tester.pumpAndSettle();
