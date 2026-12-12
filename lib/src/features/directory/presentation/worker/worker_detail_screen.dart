@@ -17,6 +17,7 @@ import '../../../../core/widgets/display/app_detail_field.dart';
 import '../../../../core/widgets/display/app_status_chip.dart';
 import '../../../../core/widgets/lists/app_segment_surface_card.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
+import '../../logic/assignment_scope.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/widgets/profile_info_chip.dart';
 import '../../../chat/models/chat_models.dart';

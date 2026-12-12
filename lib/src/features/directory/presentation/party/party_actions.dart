@@ -299,7 +299,7 @@ extension _PartyDetailActions
     try {
       final loadGroups =
           widget.materialItemGroupsLoader ?? MobileApi.instance.adminItemGroups;
-      final available = _normalizedScopeValues([
+      final available = normalizeAssignmentValues([
         ...await loadGroups(),
         ...detail.assignedItemGroups,
       ]);
@@ -320,8 +320,8 @@ extension _PartyDetailActions
       if (!mounted || selected == null) {
         return;
       }
-      final normalized = _normalizedScopeValues(selected);
-      if (_sameScopeValues(normalized, detail.assignedItemGroups)) {
+      final normalized = normalizeAssignmentValues(selected);
+      if (sameAssignmentValues(normalized, detail.assignedItemGroups)) {
         return;
       }
       final updateGroups = widget.materialItemGroupsUpdater ??
@@ -331,7 +331,7 @@ extension _PartyDetailActions
         assignedItemGroups: normalized,
       );
       final updated = await _loadDetail();
-      if (!_sameScopeValues(updated.assignedItemGroups, normalized)) {
+      if (!sameAssignmentValues(updated.assignedItemGroups, normalized)) {
         throw const MobileApiException(
           code: 'material_item_groups_not_confirmed',
           message: 'Server mahsulot guruhlari saqlanganini tasdiqlamadi',

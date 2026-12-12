@@ -93,7 +93,7 @@ extension _WorkerDetailActions
         ? await MobileApi.instance.adminWarehouseAssignments()
         : await loadAssignments();
     final normalizedRef = _workerId.toLowerCase();
-    return normalizeAdminWarehouseNames(
+    return normalizeAssignmentValues(
       assignments
           .where(
             (assignment) =>

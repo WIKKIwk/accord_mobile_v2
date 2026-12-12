@@ -6,21 +6,6 @@ typedef MaterialItemGroupsUpdater = Future<AdminCustomerDetail> Function({
   required List<String> assignedItemGroups,
 });
 
-typedef MaterialWarehouseAssigner = Future<AdminWarehouseAssignment>
-    Function({
-  required String warehouse,
-  required UserRole principalRole,
-  required String principalRef,
-  required String displayName,
-});
-
-typedef MaterialWarehouseUnassigner = Future<AdminWarehouseAssignment>
-    Function({
-  required String warehouse,
-  required UserRole principalRole,
-  required String principalRef,
-});
-
 class PartyDetailScreen extends StatefulWidget {
   const PartyDetailScreen({
     super.key,
@@ -63,39 +48,12 @@ class PartyDetailScreen extends StatefulWidget {
   final Future<List<String>> Function()? materialItemGroupsLoader;
   final MaterialItemGroupsUpdater? materialItemGroupsUpdater;
   final Future<List<AdminWarehouse>> Function()? materialWarehousesLoader;
-  final MaterialWarehouseAssigner? materialWarehouseAssigner;
-  final MaterialWarehouseUnassigner? materialWarehouseUnassigner;
+  final WarehouseEditorAssigner? materialWarehouseAssigner;
+  final WarehouseEditorUnassigner? materialWarehouseUnassigner;
 
   @override
   State<PartyDetailScreen> createState() =>
       _PartyDetailScreenState();
-}
-
-List<String> _normalizedScopeValues(Iterable<String> values) {
-  final byKey = <String, String>{};
-  for (final value in values) {
-    final normalized = value.trim();
-    if (normalized.isEmpty) {
-      continue;
-    }
-    byKey.putIfAbsent(normalized.toLowerCase(), () => normalized);
-  }
-  final result = byKey.values.toList(growable: false);
-  result
-      .sort((left, right) => left.toLowerCase().compareTo(right.toLowerCase()));
-  return result;
-}
-
-bool _sameScopeValues(Iterable<String> left, Iterable<String> right) {
-  final leftKeys = left
-      .map((value) => value.trim().toLowerCase())
-      .where((value) => value.isNotEmpty)
-      .toSet();
-  final rightKeys = right
-      .map((value) => value.trim().toLowerCase())
-      .where((value) => value.isNotEmpty)
-      .toSet();
-  return leftKeys.length == rightKeys.length && leftKeys.containsAll(rightKeys);
 }
 
 String _operationErrorMessage(String fallback, Object error) {

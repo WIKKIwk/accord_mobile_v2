@@ -4,6 +4,7 @@ import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../logic/assignment_scope.dart';
 import '../../../shared/models/app_models.dart';
 import 'warehouse_picker_sheet.dart';
 
@@ -80,7 +81,7 @@ class _WarehouseAssignmentEditorState
       final assignedKeys = widget.assignedWarehouses
           .map((warehouse) => warehouse.trim().toLowerCase())
           .toSet();
-      final available = normalizeAdminWarehouseNames(
+      final available = normalizeAssignmentValues(
         warehouses
             .where((warehouse) =>
                 !warehouse.isGroup && warehouse.isWaste == isWasteReceiver)
@@ -133,7 +134,7 @@ class _WarehouseAssignmentEditorState
         );
       }
       if (mounted) {
-        widget.onChanged(normalizeAdminWarehouseNames(updated));
+        widget.onChanged(normalizeAssignmentValues(updated));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -205,7 +206,7 @@ class _WarehouseAssignmentEditorState
         );
       }
       if (mounted) {
-        widget.onChanged(normalizeAdminWarehouseNames(updated));
+        widget.onChanged(normalizeAssignmentValues(updated));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -309,18 +310,4 @@ class _WarehouseAssignmentEditorState
       ],
     );
   }
-}
-
-List<String> normalizeAdminWarehouseNames(Iterable<String> values) {
-  final byKey = <String, String>{};
-  for (final value in values) {
-    final normalized = value.trim();
-    if (normalized.isNotEmpty) {
-      byKey.putIfAbsent(normalized.toLowerCase(), () => normalized);
-    }
-  }
-  final result = byKey.values.toList(growable: false);
-  result
-      .sort((left, right) => left.toLowerCase().compareTo(right.toLowerCase()));
-  return result;
 }
