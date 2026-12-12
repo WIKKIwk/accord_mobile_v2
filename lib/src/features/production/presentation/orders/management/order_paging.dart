@@ -719,8 +719,8 @@ extension _AdminOrdersPaging on _ProductionOrdersScreenState {
           jsonEncode([order.map.toJson(), template?.toJson()]).hashCode;
       if (_adminMetricSignatures[id] == signature) continue;
       _adminMetricSignatures[id] = signature;
-      final kg = _productionMapOrderKg(order.map, templates);
-      final base = await _productionMapBaseMetrajForOrder(order.map, templates);
+      final kg = productionOrderKg(order.map, templates);
+      final base = await loadProductionOrderBaseLength(order.map, templates);
       if (!mounted ||
           account != _adminPageAccount ||
           _adminMetricSignatures[id] != signature) {

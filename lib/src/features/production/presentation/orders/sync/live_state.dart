@@ -1767,7 +1767,7 @@ extension _AdminProductionMapOrdersLiveState
       return;
     }
     final templates = CalculateOrderTemplateStore.instance.templates;
-    final metrics = await _productionMapOrderMetrics(orders, templates);
+    final metrics = await loadProductionOrderMetrics(orders, templates);
     if (!mounted) {
       return;
     }

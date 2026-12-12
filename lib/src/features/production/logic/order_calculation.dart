@@ -1,6 +1,16 @@
-part of 'production_orders_screen.dart';
+import '../../../core/api/mobile_api.dart';
+import '../models/production_map_models.dart';
+import 'order_identity.dart';
 
-double? _productionMapOrderKg(
+Set<String> _orderKeys(ProductionMapDefinition map) {
+  final mapId = map.id.trim();
+  final idSuffix = mapId.startsWith('zakaz-') ? mapId.substring(6).trim() : '';
+  return {map.orderNumber.trim(), map.code.trim(), idSuffix}
+      .where((value) => value.isNotEmpty)
+      .toSet();
+}
+
+double? productionOrderKg(
   ProductionMapDefinition map,
   List<CalculateOrderTemplate> templates,
 ) {
@@ -8,14 +18,14 @@ double? _productionMapOrderKg(
   if (stored != null && stored > 0) {
     return stored;
   }
-  final template = _calculateTemplateForProductionMap(map, templates);
+  final template = orderTemplateForMap(map, templates);
   if (template != null && template.kg > 0) {
     return template.kg;
   }
   return null;
 }
 
-CalculateOrderTemplate? _calculateTemplateForProductionMap(
+CalculateOrderTemplate? orderTemplateForMap(
   ProductionMapDefinition map,
   List<CalculateOrderTemplate> templates,
 ) {
@@ -25,11 +35,7 @@ CalculateOrderTemplate? _calculateTemplateForProductionMap(
       return template;
     }
   }
-  final orderNumber = map.orderNumber.trim();
-  final code = map.code.trim();
-  final idSuffix = mapId.startsWith('zakaz-') ? mapId.substring(6).trim() : '';
-  final orderKeys =
-      {orderNumber, code, idSuffix}.where((value) => value.isNotEmpty).toSet();
+  final orderKeys = _orderKeys(map);
   for (final template in templates) {
     final templateOrder = template.orderNumber.trim();
     final templateCode = template.code.trim();
@@ -40,7 +46,7 @@ CalculateOrderTemplate? _calculateTemplateForProductionMap(
   final productKeys = {
     map.productCode.trim().toLowerCase(),
     map.title.trim().toLowerCase(),
-    _openedOrderProductTitle(map).toLowerCase(),
+    orderProductTitle(map).toLowerCase(),
   }..removeWhere((value) => value.isEmpty);
   if (productKeys.isEmpty) {
     return null;
@@ -67,7 +73,34 @@ CalculateOrderTemplate? _calculateTemplateForProductionMap(
   return fallback;
 }
 
-CalculateRequest _calculateRequestForOrder({
+CalculateRequest? baseLengthRequest(
+  ProductionMapDefinition map,
+  CalculateOrderTemplate? template,
+) {
+  final widthMm = template != null && template.widthMm > 0
+      ? template.widthMm
+      : (map.widthMm ?? 0);
+  final kg =
+      template != null && template.kg > 0 ? template.kg : (map.orderKg ?? 0);
+  if (kg <= 0 || widthMm <= 0) return null;
+  if (template != null) {
+    return calculationRequestForOrder(map: map, template: template);
+  }
+  return CalculateRequest(
+    product: map.title,
+    kg: kg,
+    frameProductSizeMm: widthMm > kCalculateEdgeAllowanceMm
+        ? widthMm - kCalculateEdgeAllowanceMm
+        : 0,
+    frameCount: 1,
+    edgeAllowanceMm: kCalculateEdgeAllowanceMm,
+    rollCount: map.rollCount,
+    firstLayer: const CalculateLayerInput(),
+    secondLayer: const CalculateLayerInput(),
+  );
+}
+
+CalculateRequest calculationRequestForOrder({
   required ProductionMapDefinition map,
   required CalculateOrderTemplate template,
 }) {
@@ -100,99 +133,7 @@ CalculateRequest _calculateRequestForOrder({
   );
 }
 
-Future<double?> _productionMapBaseMetrajForOrder(
-  ProductionMapDefinition map,
-  List<CalculateOrderTemplate> templates,
-) async {
-  final stored = map.baseLength;
-  if (stored != null && stored > 0) {
-    return stored;
-  }
-  final template = _calculateTemplateForProductionMap(map, templates);
-  if (template == null && (map.orderKg ?? 0) <= 0) {
-    return null;
-  }
-  if (template == null) {
-    return _productionMapBaseMetrajFromMapOnly(map);
-  }
-  return _productionMapBaseMetrajForTemplate(map, template);
-}
-
-Future<double?> _productionMapBaseMetrajFromMapOnly(
-  ProductionMapDefinition map,
-) async {
-  final kg = map.orderKg ?? 0;
-  final widthMm = map.widthMm ?? 0;
-  if (kg <= 0 || widthMm <= 0) {
-    return null;
-  }
-  try {
-    final response = await MobileApi.instance.calculate(
-      CalculateRequest(
-        product: map.title,
-        kg: kg,
-        frameProductSizeMm: widthMm > kCalculateEdgeAllowanceMm
-            ? widthMm - kCalculateEdgeAllowanceMm
-            : 0,
-        frameCount: 1,
-        edgeAllowanceMm: kCalculateEdgeAllowanceMm,
-        rollCount: map.rollCount,
-        firstLayer: const CalculateLayerInput(),
-        secondLayer: const CalculateLayerInput(),
-      ),
-    );
-    if (response.results.isEmpty) {
-      return null;
-    }
-    final plannedLength = response.results.first.roundedLength;
-    return plannedLength > 0 ? plannedLength : null;
-  } catch (_) {
-    return null;
-  }
-}
-
-Future<double?> _productionMapBaseMetrajForTemplate(
-  ProductionMapDefinition map,
-  CalculateOrderTemplate template,
-) async {
-  final widthMm = template.widthMm > 0 ? template.widthMm : (map.widthMm ?? 0);
-  final kg = template.kg > 0 ? template.kg : (map.orderKg ?? 0);
-  if (kg <= 0 || widthMm <= 0) {
-    return null;
-  }
-  try {
-    final response = await MobileApi.instance.calculate(
-      _calculateRequestForOrder(map: map, template: template),
-    );
-    if (response.results.isEmpty) {
-      return null;
-    }
-    final plannedLength = response.results.first.roundedLength;
-    return plannedLength > 0 ? plannedLength : null;
-  } catch (_) {
-    return null;
-  }
-}
-
-Future<Map<String, double>> _productionMapBaseMetrajByMapId(
-  List<ProductionMapSaved> orders,
-  List<CalculateOrderTemplate> templates,
-) async {
-  final metraj = <String, double>{};
-  for (final order in orders) {
-    final mapId = order.map.id.trim();
-    if (mapId.isEmpty || metraj.containsKey(mapId)) {
-      continue;
-    }
-    final base = await _productionMapBaseMetrajForOrder(order.map, templates);
-    if (base != null) {
-      metraj[mapId] = base;
-    }
-  }
-  return metraj;
-}
-
-Map<String, double> _productionMapOrderKgByMapId(
+Map<String, double> orderKgByMapId(
   List<ProductionMapSaved> orders,
   List<CalculateOrderTemplate> templates,
 ) {
@@ -202,7 +143,7 @@ Map<String, double> _productionMapOrderKgByMapId(
     if (mapId.isEmpty) {
       continue;
     }
-    final kg = _productionMapOrderKg(order.map, templates);
+    final kg = productionOrderKg(order.map, templates);
     if (kg != null && kg > 0) {
       kgByMap[mapId] = kg;
     }
@@ -210,7 +151,7 @@ Map<String, double> _productionMapOrderKgByMapId(
   return kgByMap;
 }
 
-Map<String, String> _productionMapCustomerByMapId(
+Map<String, String> customersByMapId(
   List<ProductionMapSaved> orders,
   List<CalculateOrderTemplate> templates,
 ) {
@@ -232,7 +173,7 @@ String? _calculateCustomerForProductionMap(
   ProductionMapDefinition map,
   List<CalculateOrderTemplate> templates,
 ) {
-  final directCustomer = _calculateTemplateForProductionMap(
+  final directCustomer = orderTemplateForMap(
     map,
     templates,
   )?.customer.trim();
@@ -240,12 +181,7 @@ String? _calculateCustomerForProductionMap(
     return directCustomer;
   }
 
-  final mapId = map.id.trim();
-  final orderNumber = map.orderNumber.trim();
-  final code = map.code.trim();
-  final idSuffix = mapId.startsWith('zakaz-') ? mapId.substring(6).trim() : '';
-  final orderKeys =
-      {orderNumber, code, idSuffix}.where((value) => value.isNotEmpty).toSet();
+  final orderKeys = _orderKeys(map);
   for (final template in templates) {
     final customer = template.customer.trim();
     if (customer.isEmpty) {
@@ -260,7 +196,7 @@ String? _calculateCustomerForProductionMap(
   final productKeys = {
     map.productCode.trim().toLowerCase(),
     map.title.trim().toLowerCase(),
-    _openedOrderProductTitle(map).toLowerCase(),
+    orderProductTitle(map).toLowerCase(),
     for (final node in map.nodes)
       if (node.itemCode.trim().isNotEmpty) node.itemCode.trim().toLowerCase(),
   }..removeWhere((value) => value.isEmpty);
@@ -277,15 +213,4 @@ String? _calculateCustomerForProductionMap(
     }
   }
   return null;
-}
-
-Future<_ProductionMapOrderMetrics> _productionMapOrderMetrics(
-  List<ProductionMapSaved> orders,
-  List<CalculateOrderTemplate> templates,
-) async {
-  return _ProductionMapOrderMetrics(
-    baseMetrajByMapId: await _productionMapBaseMetrajByMapId(orders, templates),
-    orderKgByMapId: _productionMapOrderKgByMapId(orders, templates),
-    customerByMapId: _productionMapCustomerByMapId(orders, templates),
-  );
 }

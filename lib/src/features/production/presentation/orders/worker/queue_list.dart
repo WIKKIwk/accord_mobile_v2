@@ -138,8 +138,8 @@ extension _WorkerCompactOrders on _ProductionOrdersScreenState {
         key,
         () async => (
               base:
-                  await _productionMapBaseMetrajForOrder(saved.map, templates),
-              kg: _productionMapOrderKg(saved.map, templates),
+                  await loadProductionOrderBaseLength(saved.map, templates),
+              kg: productionOrderKg(saved.map, templates),
             ));
     while (_adminOrderDetailMetrics.length > 8) {
       _adminOrderDetailMetrics.remove(

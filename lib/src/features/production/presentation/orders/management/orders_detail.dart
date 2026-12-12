@@ -162,9 +162,9 @@ extension _AdminOrdersListDetails on _ProductionOrdersScreenState {
                       metrics = _adminOrderDetailMetrics.putIfAbsent(
                           key,
                           () async => (
-                                base: await _productionMapBaseMetrajForOrder(
+                                base: await loadProductionOrderBaseLength(
                                     saved.map, templates),
-                                kg: _productionMapOrderKg(saved.map, templates)
+                                kg: productionOrderKg(saved.map, templates)
                               ));
                       while (_adminOrderDetailMetrics.length > 8) {
                         _adminOrderDetailMetrics.remove(_adminOrderDetailMetrics
@@ -186,7 +186,7 @@ extension _AdminOrdersListDetails on _ProductionOrdersScreenState {
                               baseMetraj:
                                   result.data?.base ?? saved.map.baseLength,
                               orderKg: result.data?.kg ??
-                                  _productionMapOrderKg(saved.map, templates),
+                                  productionOrderKg(saved.map, templates),
                               customerName: detail == null
                                   ? row.customerName
                                   : detail.orderCustomers[id] ??

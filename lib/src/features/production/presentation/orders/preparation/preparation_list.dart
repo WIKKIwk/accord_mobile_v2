@@ -627,8 +627,8 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       }
       final map = snapshot.maps.single.map;
       final templates = snapshot.calculationTemplates.values.toList();
-      baseMetraj = await _productionMapBaseMetrajForOrder(map, templates);
-      orderKg = _productionMapOrderKg(map, templates);
+      baseMetraj = await loadProductionOrderBaseLength(map, templates);
+      orderKg = productionOrderKg(map, templates);
       return snapshot;
     }
 

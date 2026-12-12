@@ -61,21 +61,11 @@ String _openedOrderPrimaryTitle(
   if (title.isNotEmpty) {
     return title;
   }
-  final product = _openedOrderProductTitle(map);
+  final product = orderProductTitle(map);
   if (product.isNotEmpty) {
     return product;
   }
   return l10n?.productionText('worker.order.fallback') ?? 'Zakaz';
-}
-
-String _openedOrderProductTitle(ProductionMapDefinition map) {
-  for (final node in map.nodes) {
-    final title = node.title.trim();
-    if (node.kind == 'end' && title.isNotEmpty && title != map.title.trim()) {
-      return title;
-    }
-  }
-  return '';
 }
 
 String _openedOrderSubtitle(
@@ -85,7 +75,7 @@ String _openedOrderSubtitle(
   int? apparatusCountOverride,
   AppLocalizations? l10n,
 }) {
-  final productTitle = _openedOrderProductTitle(map);
+  final productTitle = orderProductTitle(map);
   // Canonical customer authority: snapshot lookup first, map fallback
   // immediately. Never start empty and fill later (flicker).
   final lookupCustomer = customerName.trim();

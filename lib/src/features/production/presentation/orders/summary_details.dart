@@ -253,7 +253,7 @@ class _OrderMicronVariantsState extends State<_OrderMicronVariants> {
   }
 
   Future<void> _load() async {
-    final request = _calculateRequestForOrder(
+    final request = calculationRequestForOrder(
       map: widget.map,
       template: widget.template,
     );

@@ -38,3 +38,13 @@ String _orderNumber(String number, String id, {bool allowIdFallback = true}) {
   }
   return allowIdFallback ? orderId : '';
 }
+
+String orderProductTitle(ProductionMapDefinition map) {
+  for (final node in map.nodes) {
+    final title = node.title.trim();
+    if (node.kind == 'end' && title.isNotEmpty && title != map.title.trim()) {
+      return title;
+    }
+  }
+  return '';
+}
