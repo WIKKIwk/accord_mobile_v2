@@ -145,8 +145,7 @@ void _registeradmin_calculate_screen_testCases01() {
       findsNothing,
     );
 
-    await tester.tap(find.text('Buyurtma turi').last);
-    await tester.pumpAndSettle();
+    await _openOrderPicker(tester, 'Buyurtma turi');
 
     expect(find.widgetWithText(ListTile, 'Paket'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Rulon'), findsOneWidget);
@@ -157,8 +156,7 @@ void _registeradmin_calculate_screen_testCases01() {
     await tester.pumpAndSettle();
 
     expect(find.text('Paket'), findsOneWidget);
-    await tester.tap(find.text('Ishlab chiqarish turi'));
-    await tester.pumpAndSettle();
+    await _openOrderPicker(tester, 'Ishlab chiqarish turi');
     expect(find.widgetWithText(ListTile, 'Flexo'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Temir'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Paket'), findsNothing);

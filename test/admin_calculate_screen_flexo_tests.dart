@@ -31,13 +31,19 @@ Future<void> _pumpFlexoScreen(
   }
 }
 
+Future<void> _openOrderPicker(WidgetTester tester, String label) async {
+  final field = find.widgetWithText(InkWell, label);
+  await Scrollable.ensureVisible(tester.element(field), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _pickFlexoOrderType(WidgetTester tester, String value) async {
-  final picker = find.text(
+  await _openOrderPicker(
+    tester,
     ['Flexo', 'Temir'].contains(value) ? 'Ishlab chiqarish turi' : 'Buyurtma turi',
   );
-  await tester.ensureVisible(picker);
-  await tester.tap(picker);
-  await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(ListTile, value));
   await tester.pumpAndSettle();
 }
