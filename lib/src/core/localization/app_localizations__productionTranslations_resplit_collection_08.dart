@@ -323,6 +323,26 @@ const _productionTranslationsPart08 = {
     'en': 'Daily work data could not be loaded',
     'ru': 'Не удалось загрузить данные ежедневной работы',
   },
+  'worker.daily.cuts': {
+    'uz': 'Bichimlar',
+    'en': 'Cutting jobs',
+    'ru': 'Раскрои',
+  },
+  'worker.daily.completed_cuts': {
+    'uz': 'Tugallangan bichimlar',
+    'en': 'Completed cutting jobs',
+    'ru': 'Завершённые раскрои',
+  },
+  'worker.daily.rolls': {
+    'uz': 'Rulonlar',
+    'en': 'Rolls',
+    'ru': 'Рулоны',
+  },
+  'worker.daily.remainder': {
+    'uz': 'Astatka',
+    'en': 'Remainder',
+    'ru': 'Остаток',
+  },
   'worker.daily.produced_wips': {
     'uz': 'Chop etilgan WIPlar',
     'en': 'Produced WIPs',

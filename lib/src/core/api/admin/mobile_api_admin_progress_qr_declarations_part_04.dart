@@ -181,25 +181,20 @@ extension MobileApiAdminProgressQr on MobileApi {
 
   Future<List<AdminProgressBatch>> adminProgressQrHistory({
     int limit = 200,
-    DateTime? rezkaTeamDay,
+    DateTime? productionDay,
   }) async {
     final boundedLimit = limit.clamp(1, 200).toInt();
     final profile = AppSession.instance.profile;
     final scope = currentSessionReadScope();
-    final day = rezkaTeamDay?.toLocal();
-    if (day != null && profile?.role != UserRole.rezkaMaster) {
+    final team = productionDay != null && profile?.role == UserRole.rezkaMaster;
+    if (productionDay != null && !team && profile?.role != UserRole.aparatchi) {
       throw const MobileApiException(code: 'forbidden', message: '');
     }
-    final from = day == null
-        ? null
-        : DateTime(day.year, day.month, day.day).millisecondsSinceEpoch ~/ 1000;
-    final until = day == null
-        ? null
-        : DateTime(day.year, day.month, day.day + 1).millisecondsSinceEpoch ~/ 1000;
+    final range = productionDay == null ? null : productionDayRange(productionDay);
     final workerRef = profile?.ref.trim() ?? '';
     final workerName = profile?.displayName.trim() ?? '';
     if (await TestModeController.instance.isEnabled()) {
-      if (from != null && until != null) {
+      if (team && range != null) {
         final allowed = {
           for (final apparatus in _testModeApparatusCatalog())
             if (apparatus.operation == 'cut' &&
@@ -208,16 +203,18 @@ extension MobileApiAdminProgressQr on MobileApi {
               apparatus.id,
         };
         return _testModeProgressBatchesByQr.values.where((batch) {
-          final started = batch.startedAtUnix > 0
-              ? batch.startedAtUnix
-              : batch.completedAtUnix;
-          final completed = batch.completedAtUnix > 0
-              ? batch.completedAtUnix
-              : started;
           return allowed.contains(batch.apparatus) &&
               batch.payloadJson['origin'] != 'layer_remainder' &&
-              started < until && completed >= from;
+              batch.wipStatus != 'peremotka' &&
+              productionDayIncludes(range, batch.startedAtUnix, batch.completedAtUnix);
         }).toList(growable: false);
+      }
+      if (range != null) {
+        return _testModeProgressBatchesByQr.values.where((batch) =>
+            workerRef.isNotEmpty && batch.workerRef.trim() == workerRef &&
+            batch.payloadJson['origin'] != 'layer_remainder' &&
+            productionDayIncludes(range, batch.startedAtUnix, batch.completedAtUnix)
+        ).toList(growable: false);
       }
       if (workerRef.isEmpty && workerName.isEmpty) {
         return const [];
@@ -241,10 +238,10 @@ extension MobileApiAdminProgressQr on MobileApi {
         '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/progress-qr/history',
       ).replace(queryParameters: {
         'limit': boundedLimit.toString(),
-        if (from != null && until != null) ...{
-          'rezka_team': 'true',
-          'from_unix': from.toString(),
-          'until_unix': until.toString(),
+        if (range != null) ...{
+          if (team) 'rezka_team': 'true',
+          'from_unix': range.from.toString(),
+          'until_unix': range.until.toString(),
           if (cursor != null) 'before_batch_id': cursor,
         },
       });
@@ -266,7 +263,13 @@ extension MobileApiAdminProgressQr on MobileApi {
         batches.addAll(raw.map((item) =>
             AdminProgressBatch.fromJson((item as Map).cast<String, dynamic>())));
       }
-      if (day == null) break;
+      if (range == null) break;
+      // Older servers return only the latest personal history, without a cursor.
+      // A full page cannot guarantee that this day's results are complete.
+      if (!team && !payload.containsKey('next_before_batch_id') &&
+          raw is List && raw.length < boundedLimit && cursor == null) {
+        break;
+      }
       final next = payload['next_before_batch_id'];
       if (raw is! List || !payload.containsKey('next_before_batch_id') ||
           (next != null && (next is! String || next.isEmpty || !cursors.add(next)))) {

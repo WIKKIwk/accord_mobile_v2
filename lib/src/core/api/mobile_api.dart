@@ -1,6 +1,7 @@
 import '../../features/catalog/logic/item_option_order.dart';
 import '../../features/directory/logic/assignment_scope.dart';
 import '../../features/production/logic/apparatus_queue_state.dart';
+import '../production/production_day.dart';
 import '../session/session_read_scope.dart';
 import '../models/order_product.dart';
 import '../models/production_combo.dart';

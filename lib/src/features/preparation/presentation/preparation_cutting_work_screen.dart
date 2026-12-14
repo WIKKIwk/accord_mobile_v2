@@ -29,12 +29,9 @@ import 'preparation_cutting_history_sheet.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_cutting_live.dart';
 import 'preparation_navigation.dart';
-import 'widgets/preparation_cutting_order_summary.dart';
 
 class PreparationCuttingWorkScreen extends StatefulWidget {
-  const PreparationCuttingWorkScreen({super.key, this.daily = false});
-
-  final bool daily;
+  const PreparationCuttingWorkScreen({super.key});
 
   @override
   State<PreparationCuttingWorkScreen> createState() =>
@@ -64,11 +61,11 @@ class _PreparationCuttingWorkScreenState
   int _queueLimit = WorkerQueueLimitStore.defaultLimit;
   List<PreparationCuttingJob> _jobs = const [];
   List<PreparationCuttingJob>? _historyJobs;
-  TabController? _tabs;
+  late final TabController _tabs;
   bool _showHistory = false;
   final _activeQueue = ValueNotifier<List<PreparationCuttingJob>>(const []);
   late final _live = PreparationCuttingLive(
-    active: () => _current && _foreground && !widget.daily,
+    active: () => _current && _foreground,
     onMap: _applyLiveQueue,
     onDenied: () => unawaited(_read()),
   );
@@ -82,8 +79,6 @@ class _PreparationCuttingWorkScreenState
   int _historyRequest = 0;
   bool _readingHistory = false;
   String? _historyError;
-  String? _date;
-  String? _requestedDate;
   String? _error;
 
   bool get _current => mounted && _scope == currentSessionReadScope();
@@ -92,12 +87,10 @@ class _PreparationCuttingWorkScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (!widget.daily) {
-      _tabs = TabController(length: 2, vsync: this)..addListener(_tabChanged);
-      unawaited(_loadLimit());
-      unawaited(_loadWarehouse());
-      _live.start();
-    }
+    _tabs = TabController(length: 2, vsync: this)..addListener(_tabChanged);
+    unawaited(_loadLimit());
+    unawaited(_loadWarehouse());
+    _live.start();
     unawaited(_read());
   }
 
@@ -106,7 +99,7 @@ class _PreparationCuttingWorkScreenState
     _live.stop();
     _activeQueue.dispose();
     _searchDebounce?.cancel();
-    _tabs?.dispose();
+    _tabs.dispose();
     _search.dispose();
     _searchFocus.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -212,7 +205,7 @@ class _PreparationCuttingWorkScreenState
   }
 
   void _tabChanged() {
-    final showHistory = _tabs!.index == 1;
+    final showHistory = _tabs.index == 1;
     if (!_current || _showHistory == showHistory) return;
     _searchDebounce?.cancel();
     _showHistory = showHistory;
@@ -293,20 +286,15 @@ class _PreparationCuttingWorkScreenState
     final generation = ++_generation;
     final updates = _liveUpdates;
     try {
-      final api = MobileApi.instance;
-      final daily = widget.daily
-          ? await api.preparationCuttingDaily(date: _requestedDate)
-          : null;
-      final queue = widget.daily ? null : await api.preparationCuttingQueue();
+      final queue = await MobileApi.instance.preparationCuttingQueue();
       if (!_current || generation != _generation) return;
       setState(() {
-        if (updates == _liveUpdates) _jobs = daily?.jobs ?? queue!.jobs;
-        _warehouses = queue?.warehouses ?? const [];
-        _date = daily?.date;
+        if (updates == _liveUpdates) _jobs = queue.jobs;
+        _warehouses = queue.warehouses;
         _error = null;
         _loading = false;
       });
-      if (queue != null && updates == _liveUpdates) {
+      if (updates == _liveUpdates) {
         _activeQueue.value = queue.jobs;
       }
     } catch (error) {
@@ -328,24 +316,6 @@ class _PreparationCuttingWorkScreenState
     } finally {
       _readsInFlight--;
     }
-  }
-
-  Future<void> _pickDate() async {
-    final tashkent = DateTime.now().toUtc().add(const Duration(hours: 5));
-    final today = DateTime(tashkent.year, tashkent.month, tashkent.day);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date == null ? today : DateTime.parse(_date!),
-      firstDate: DateTime(2000),
-      lastDate: today,
-    );
-    if (picked == null || !_current) return;
-    setState(() {
-      _requestedDate = picked.toIso8601String().split('T').first;
-      _loading = true;
-      _error = null;
-    });
-    await _read();
   }
 
   Future<void> _open(
@@ -386,13 +356,13 @@ class _PreparationCuttingWorkScreenState
         builder: (_) => PreparationCuttingJobSheet(
           job: detailJob,
           canStart: head,
-          queue: widget.daily ? null : _activeQueue,
+          queue: _activeQueue,
           onChanged: _read,
           initialAction: initialAction,
           warehouse: _activeWarehouse,
         ),
       );
-      if (_current && !widget.daily) await _read(quiet: true);
+      if (_current) await _read(quiet: true);
     } finally {
       _openingSheet = false;
     }
@@ -424,135 +394,56 @@ class _PreparationCuttingWorkScreenState
     );
   }
 
-  PreparationWorkerTab get _tab =>
-      widget.daily ? PreparationWorkerTab.daily : PreparationWorkerTab.queue;
-
   @override
   Widget build(BuildContext context) => AppShell(
-        title: widget.daily ? 'Kunlik ish' : 'Bichimlar navbati',
+        title: 'Bichimlar navbati',
         subtitle: '',
         nativeTopBar: true,
-        actions: widget.daily ? null : [_warehouseAction()],
-        automaticallyImplyNativeLeading: widget.daily,
-        preferDrawerLeading: widget.daily,
-        nativeTitleTextStyle:
-            widget.daily ? null : AppTheme.nativeAppBarTitleStyle(context),
-        profileActionListenable: widget.daily ? null : _searchFocus,
-        showProfileActionResolver:
-            widget.daily ? null : () => !_searchFocus.hasFocus,
-        titleWidget: widget.daily
-            ? null
-            : AppSearchField(
-                controller: _search,
-                focusNode: _searchFocus,
-                hintText:
-                    context.l10n.productionText('worker.queue.search.open'),
-                onChanged: (_) => _searchChanged(),
-                onClear: () {
-                  _search.clear();
-                  _searchChanged();
-                },
-                onBackWithContext: (context) =>
-                    AppShellDrawerScope.maybeOf(context)?.openDrawer(),
-                leadingIcon: Icons.menu_rounded,
-                leadingTooltip:
-                    MaterialLocalizations.of(context).openAppDrawerTooltip,
-              ),
-        contentPadding: widget.daily
-            ? const EdgeInsetsDirectional.fromSTEB(4, 0, 6, 0)
-            : EdgeInsets.zero,
-        drawer: PreparationWorkerDrawer(tab: _tab),
-        bottom: PreparationWorkerDock(tab: _tab),
+        actions: [_warehouseAction()],
+        automaticallyImplyNativeLeading: false,
+        preferDrawerLeading: false,
+        nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
+        profileActionListenable: _searchFocus,
+        showProfileActionResolver: () => !_searchFocus.hasFocus,
+        titleWidget: AppSearchField(
+          controller: _search,
+          focusNode: _searchFocus,
+          hintText: context.l10n.productionText('worker.queue.search.open'),
+          onChanged: (_) => _searchChanged(),
+          onClear: () {
+            _search.clear();
+            _searchChanged();
+          },
+          onBackWithContext: (context) =>
+              AppShellDrawerScope.maybeOf(context)?.openDrawer(),
+          leadingIcon: Icons.menu_rounded,
+          leadingTooltip:
+              MaterialLocalizations.of(context).openAppDrawerTooltip,
+        ),
+        contentPadding: EdgeInsets.zero,
+        drawer: const PreparationWorkerDrawer(tab: PreparationWorkerTab.queue),
+        bottom: const PreparationWorkerDock(tab: PreparationWorkerTab.queue),
         child: ListenableBuilder(
           listenable: AppSession.instance.revision,
           builder: (context, _) => !_current
               ? const SizedBox.shrink()
-              : widget.daily
-                  ? _dailyBody()
-                  : Column(
-                      children: [
-                        ProductionOrdersTabBar(
-                          controller: _tabs!,
-                          labels: const ['Navbat', 'Tugallangan'],
-                        ),
-                        Expanded(
-                          child: TabBarView(
-                            controller: _tabs,
-                            children: [
-                              _queueBody(context, history: false),
-                              _queueBody(context, history: true),
-                            ],
-                          ),
-                        ),
-                      ],
+              : Column(
+                  children: [
+                    ProductionOrdersTabBar(
+                      controller: _tabs,
+                      labels: const ['Navbat', 'Tugallangan'],
                     ),
-        ),
-      );
-
-  Widget _dailyBody() => AppRefreshIndicator(
-        onRefresh: _read,
-        allowRefreshOnShortContent: true,
-        child: CustomScrollView(
-          physics: const TopRefreshScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(
-                child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _pickDate,
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: Text(_date?.split('-').reversed.join('.') ?? 'Bugun'),
-              ),
-            )),
-            if (_loading || _error != null || _jobs.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: _loading
-                      ? const AppLoadingIndicator()
-                      : _error != null
-                          ? Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(_error!, textAlign: TextAlign.center),
-                                TextButton(
-                                  onPressed: () => unawaited(_read()),
-                                  child: const Text('Qayta urinish'),
-                                ),
-                              ],
-                            )
-                          : const Text('Tanlangan kunda ish tugatilmagan.'),
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.all(6),
-                sliver: SliverList.builder(
-                  itemCount: _jobs.length,
-                  itemBuilder: (_, index) {
-                    final job = _jobs[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: M3SegmentFilledSurface(
-                        key: ValueKey('preparation-cut-job-${job.id}'),
-                        slot:
-                            M3SegmentedListGeometry.standaloneListSlotForIndex(
-                                index, _jobs.length),
-                        cornerRadius: 18,
-                        onTap: () => unawaited(_open(job, head: false)),
-                        child: ListTile(
-                          leading: const CircleAvatar(
-                              child: Icon(Icons.check_rounded)),
-                          title: Text(cuttingJobTitle(job)),
-                          subtitle: Text(_subtitle(job)),
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                        ),
+                    Expanded(
+                      child: TabBarView(
+                        controller: _tabs,
+                        children: [
+                          _queueBody(context, history: false),
+                          _queueBody(context, history: true),
+                        ],
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
-              ),
-          ],
         ),
       );
 
@@ -668,7 +559,7 @@ class _PreparationCuttingWorkScreenState
       ),
       subtitle: history
           ? '${(job.completion?.rolls ?? job.detachedRolls).length} ta rulon · ${completed ? 'Tugallangan' : 'Tugallanmoqda'}'
-          : _subtitle(job),
+          : cuttingJobSubtitle(job),
       backgroundColor:
           accent == null ? null : productionSequenceTint(context, accent),
       onTap: history
@@ -679,15 +570,5 @@ class _PreparationCuttingWorkScreenState
           : () =>
               unawaited(_open(job, head: _isQueueHead(job), showActions: true)),
     );
-  }
-
-  String _subtitle(PreparationCuttingJob job) {
-    final completion = job.completion;
-    if (completion != null) {
-      final metres =
-          completion.rolls.fold(0.0, (total, roll) => total + roll.metres);
-      return '${completion.rolls.length} ta rulon · ${preparationCuttingNumber(metres)} m';
-    }
-    return '${job.plan.orders.length} ta buyurtma · ${preparationCuttingStatus(job)}';
   }
 }

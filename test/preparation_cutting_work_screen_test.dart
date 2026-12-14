@@ -715,6 +715,15 @@ void main() {
       await tester.tap(find.byIcon(Icons.menu_rounded));
       await tester.pumpAndSettle();
       await press('Kunlik ish');
+      expect(find.text('Bichimlar: 1'), findsOneWidget);
+      expect(find.text('Rulonlar: 2'), findsOneWidget);
+      expect(find.text('Metraj: 9\u202f900 m'), findsOneWidget);
+      expect(find.text('Astatka: 120 m'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('preparation-cut-job-25')));
+      await tester.pumpAndSettle();
+      expect(find.text('Jami astatka: 120 m'), findsOneWidget);
+      expect(finish, findsNothing);
+      await closeSheet();
       expect(find.text('2 ta rulon · 9\u202f900 m'), findsOneWidget);
       expect(find.byIcon(Icons.menu), findsOneWidget);
       await tester.tap(find.byIcon(Icons.menu));

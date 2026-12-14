@@ -23,6 +23,7 @@ Avval vazifa bo‘yicha nomni qidiring. Masalan, «Brigader sahifasida kunlik ja
 | Vazifa | Sahifa yoki komponent |
 | --- | --- |
 | Bosh menyu va jo‘natmalar tarixi | [ManagementHomeScreen](../lib/src/features/management/presentation/management_home_screen.dart) va [DispatchActivityScreen](../lib/src/features/management/presentation/dispatch_activity_screen.dart) |
+| Ishchining kunlik ishi | [WorkerDailyWorkScreen](../lib/src/features/shared/presentation/worker_daily_work_screen.dart) Toshkent vaqti bo‘yicha aparatchining WIP’lari, rezka masteri jamoasi yoki tayyorlov ishchisining tugallangan bichimlarini ko‘rsatadi. |
 | Ishlab chiqarish navbatlari | [ProductionOrdersScreen](../lib/src/features/production/presentation/orders/production_orders_screen.dart) uchun `.workerQueue`, `.supplySequence`, `.qolipTasks` yoki `.materialTasks` |
 | Ochiq buyurtmalar ro‘yxati va boshlang‘ich WIP | [OpenedOrderList](../lib/src/features/production/presentation/widgets/opened_order_list.dart) va [OpeningWipScreen](../lib/src/features/production/presentation/opening_wip/opening_wip_screen.dart) |
 | Buyurtma hisobi va texnologik xarita | [OrderCalculatorScreen](../lib/src/features/production/presentation/calculator/order_calculator_screen.dart) va [ProductionMapEditorScreen](../lib/src/features/production/presentation/map_editor/production_map_editor_screen.dart) |

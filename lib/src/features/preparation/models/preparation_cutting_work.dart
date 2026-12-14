@@ -149,6 +149,8 @@ class PreparationCuttingCompletion {
   final double remainder;
   final String note;
   final List<PreparationCuttingRoll> rolls;
+
+  double get totalMetres => rolls.fold(0.0, (sum, roll) => sum + roll.metres);
 }
 
 typedef PreparationCuttingRoll = ({

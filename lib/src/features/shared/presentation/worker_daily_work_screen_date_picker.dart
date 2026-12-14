@@ -1,4 +1,4 @@
-part of 'aparatchi_daily_work_screen.dart';
+part of 'worker_daily_work_screen.dart';
 
 class _DailyWorkDatePickerDialog extends StatefulWidget {
   const _DailyWorkDatePickerDialog({

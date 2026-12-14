@@ -4,7 +4,8 @@ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
-import 'package:accord_mobile_v2/src/features/aparatchi/presentation/aparatchi_daily_work_screen.dart';
+import 'package:accord_mobile_v2/src/features/shared/logic/worker_daily_work.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/worker_daily_work_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -75,7 +76,8 @@ void main() {
     });
     final selected = DateTime(2026, 10, 30);
     final prior = DateTime(2026, 10, 29);
-    int unix(DateTime value) => value.millisecondsSinceEpoch ~/ 1000;
+    int unix(DateTime value) =>
+        DateTime.utc(value.year, value.month, value.day, -5).millisecondsSinceEpoch ~/ 1000;
     final requests = <Map<String, String>>[];
     final select = AppLocalizations(const Locale('uz'))
         .productionText('worker.action.select');
@@ -89,7 +91,7 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AparatchiDailyWorkScreen(
+        home: WorkerDailyWorkScreen(
           initialDate: selected,
           apparatusLoader: () async => _dailyWorkApparatusCatalog,
         ),
@@ -147,6 +149,67 @@ void main() {
     }));
   });
 
+  test('personal daily history reads every page within the Tashkent day', () async {
+    SharedPreferences.setMockInitialValues(const <String, Object>{});
+    await TestModeController.instance.setEnabled(false);
+    AppSession.instance
+      ..token = 'token'
+      ..profile = const SessionProfile(
+        role: UserRole.aparatchi,
+        displayName: 'Operator',
+        legalName: '',
+        ref: 'operator',
+        phone: '',
+        avatarUrl: '',
+        capabilities: ['apparatus.queue.read'],
+      );
+    addTearDown(() {
+      AppSession.instance.token = null;
+      AppSession.instance.profile = null;
+    });
+    final day = DateTime(2026, 8, 1);
+    final midnight = DateTime.utc(2026, 7, 31, 19).millisecondsSinceEpoch ~/ 1000;
+    final pages = <String?>[];
+    final result = await http.runWithClient(
+      () => MobileApi.instance.adminProgressQrHistory(productionDay: day),
+      () => MockClient((request) async {
+        final query = request.url.queryParameters;
+        expect(query['from_unix'], '$midnight');
+        expect(query['until_unix'], '${midnight + 86400}');
+        expect(query.containsKey('rezka_team'), isFalse);
+        expect(query.containsKey('worker_ref'), isFalse);
+        pages.add(query['before_batch_id']);
+        final ids = pages.length == 1
+            ? List.generate(200, (index) => 200 - index)
+            : [0];
+        return http.Response(jsonEncode({
+          'batches': [
+            for (final i in ids)
+              {
+                'apparatus': 'apparatus:default:asset-010',
+                'batch_id': 'batch-$i',
+                'order_id': 'order',
+                'completed_at_unix': midnight + i,
+              },
+          ],
+          'next_before_batch_id': pages.length == 1 ? 'batch-1' : null,
+        }), 200);
+      }),
+    );
+    expect(pages, [null, 'batch-1']);
+    expect(dailyWorkBatches(result, day), hasLength(201));
+  });
+
+  test('overnight WIPs include midnight in Tashkent, excluding next day', () {
+    final day = DateTime(2026, 8, 1);
+    final boundary = DateTime.utc(2026, 7, 31, 19);
+    expect(dailyWorkBatches([
+      _batch(batchId: 'before', orderId: 'a', startedAt: boundary.subtract(const Duration(seconds: 1))),
+      _batch(batchId: 'overnight', orderId: 'b', startedAt: boundary.subtract(const Duration(hours: 1)), completedAt: boundary),
+      _batch(batchId: 'next', orderId: 'c', startedAt: boundary.add(const Duration(days: 1))),
+    ], day).map((batch) => batch.batchId), ['overnight']);
+  });
+
   test('daily WIP history is date sorted and counts unique orders', () {
     final day = DateTime(2026, 8, 1);
     final batches = [
@@ -169,10 +232,10 @@ void main() {
       ),
     ];
 
-    final daily = adminProgressBatchesForLocalDay(batches, day);
+    final daily = dailyWorkBatches(batches, day);
 
     expect(daily.map((batch) => batch.batchId), ['wip-2', 'wip-1']);
-    expect(adminProgressBatchOrderCount(daily), 1);
+    expect(dailyWorkOrderCount(daily), 1);
   });
 
   testWidgets('daily work groups WIPs under their order', (tester) async {
@@ -221,7 +284,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AparatchiDailyWorkScreen(
+        home: WorkerDailyWorkScreen(
           initialDate: day,
           historyLoader: () async => batches,
           apparatusLoader: () async => _dailyWorkApparatusCatalog,
@@ -307,7 +370,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AparatchiDailyWorkScreen(
+        home: WorkerDailyWorkScreen(
           initialDate: day,
           historyLoader: () async => batches,
           apparatusLoader: () async => _dailyWorkApparatusCatalog,
@@ -329,7 +392,7 @@ void main() {
 
   test('daily WIP history is not restricted by apparatus name', () {
     final day = DateTime(2026, 8, 1);
-    final daily = adminProgressBatchesForLocalDay(
+    final daily = dailyWorkBatches(
       [
         _batch(
           batchId: 'pechat-wip',
@@ -355,7 +418,7 @@ void main() {
 
   test('Rezka worker daily history keeps the worker-scoped WIP', () {
     final day = DateTime(2026, 8, 1);
-    final daily = adminProgressBatchesForLocalDay(
+    final daily = dailyWorkBatches(
       [
         _batch(
           batchId: 'rezka-wip',
@@ -411,7 +474,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AparatchiDailyWorkScreen(
+        home: WorkerDailyWorkScreen(
           initialDate: day,
           historyLoader: () async => [batch],
           apparatusLoader: () async => _dailyWorkApparatusCatalog,
@@ -499,7 +562,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AparatchiDailyWorkScreen(
+        home: WorkerDailyWorkScreen(
           initialDate: day,
           historyLoader: () async => [batch],
           apparatusLoader: () async => _dailyWorkApparatusCatalog,
@@ -635,7 +698,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: AparatchiDailyWorkScreen(
+        home: WorkerDailyWorkScreen(
           initialDate: day,
           historyLoader: () async => [batch],
           apparatusLoader: () async => _dailyWorkApparatusCatalog,

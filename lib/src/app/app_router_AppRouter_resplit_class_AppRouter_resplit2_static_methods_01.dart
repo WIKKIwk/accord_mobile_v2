@@ -412,8 +412,9 @@ Route<dynamic> _appRouterOnGenerateRoute(
     case AppRoutes.apparatusWorkInstructions:
       return AppRouter._buildRoute(
           settings, const AparatchiWorkInstructionsScreen());
+    case AppRoutes.preparationWorkerDaily:
     case AppRoutes.apparatusDailyWork:
-      return AppRouter._buildRoute(settings, const AparatchiDailyWorkScreen());
+      return AppRouter._buildRoute(settings, const WorkerDailyWorkScreen());
     case AppRoutes.workerDailyWaste:
       return AppRouter._buildRoute(settings, const WorkerDailyWasteScreen());
     case AppRoutes.apparatusPaddons:
@@ -633,8 +634,6 @@ Route<dynamic> _appRouterOnGenerateRoute(
           settings, const AdminWorkerSettingsScreen.preparation());
     case AppRoutes.preparationWorkerQueue:
       return AppRouter._buildRoute(settings, const PreparationWorkerWorkspace());
-    case AppRoutes.preparationWorkerDaily:
-      return AppRouter._buildRoute(settings, const PreparationCuttingWorkScreen(daily: true));
     case AppRoutes.preparationTransfers:
     case AppRoutes.preparationTransferHistory:
       final args = settings.arguments;

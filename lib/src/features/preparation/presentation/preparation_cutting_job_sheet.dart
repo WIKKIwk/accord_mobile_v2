@@ -28,6 +28,14 @@ import 'widgets/preparation_cutting_order_summary.dart';
 String cuttingJobTitle(PreparationCuttingJob job) =>
     '${job.plan.material} · ${job.plan.micron} µm · ${preparationCuttingNumber(job.plan.width)} mm';
 
+String cuttingJobSubtitle(PreparationCuttingJob job) {
+  final completion = job.completion;
+  if (completion != null) {
+    return '${completion.rolls.length} ta rulon · ${preparationCuttingNumber(completion.totalMetres)} m';
+  }
+  return '${job.plan.orders.length} ta buyurtma · ${preparationCuttingStatus(job)}';
+}
+
 String preparationCuttingStatus(PreparationCuttingJob job) =>
     switch (job.controlState) {
       'frozen' => 'Muzlatilgan',

@@ -1,6 +1,6 @@
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/app_entry_screen.dart';
-import '../features/aparatchi/presentation/aparatchi_daily_work_screen.dart';
+import '../features/shared/presentation/worker_daily_work_screen.dart';
 import '../features/paddons/models/paddon_detail_args.dart';
 import '../features/paddons/presentation/detail/paddon_detail_screen.dart';
 import '../features/paddons/presentation/paddon_list_screen.dart';
@@ -18,7 +18,6 @@ import '../features/chat/models/chat_models.dart';
 import '../features/boyoqchi/presentation/boyoqchi_astatka_screen.dart';
 import '../features/boyoqchi/presentation/boyoqchi_home_screen.dart';
 import '../features/preparation/presentation/preparation_apparatus_workers_screen.dart';
-import '../features/preparation/presentation/preparation_cutting_work_screen.dart';
 import '../features/preparation/presentation/preparation_worker_workspace.dart';
 import '../features/preparation/presentation/preparation_work_map_screen.dart';
 import '../features/preparation/presentation/preparation_screen.dart';
