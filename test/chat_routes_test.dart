@@ -9,8 +9,16 @@ void main() {
     AppSession.instance.profile = null;
   });
 
+  const chatRoutes = [
+    AppRoutes.chat,
+    AppRoutes.chatDirectory,
+    AppRoutes.chatDetail,
+    AppRoutes.chatParticipantProfile,
+  ];
   for (final role in UserRole.values) {
-    test('${role.name} can open every chat route', () {
+    final canChat = role != UserRole.tayyorlovIshchisi;
+    final access = canChat ? 'can open' : 'cannot open';
+    test('${role.name} $access chat routes', () {
       AppSession.instance.token = 'token';
       AppSession.instance.profile = SessionProfile(
         role: role,
@@ -21,9 +29,13 @@ void main() {
         avatarUrl: '',
       );
 
-      expect(AppRouter.canOpenRoute(AppRoutes.chat), isTrue);
-      expect(AppRouter.canOpenRoute(AppRoutes.chatDirectory), isTrue);
-      expect(AppRouter.canOpenRoute(AppRoutes.chatDetail), isTrue);
+      for (final route in chatRoutes) {
+        expect(AppRouter.canOpenRoute(route), canChat, reason: route);
+      }
+      if (role == UserRole.tayyorlovIshchisi) {
+        expect(AppRouter.canOpenRoute(AppRoutes.preparationWorkerQueue), isTrue);
+        expect(AppRouter.canOpenRoute(AppRoutes.preparationWorkerDaily), isTrue);
+      }
     });
   }
 }
