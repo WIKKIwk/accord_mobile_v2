@@ -200,62 +200,52 @@ class _DailyWorkSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final localizations = MaterialLocalizations.of(context);
     return Card.filled(
       margin: EdgeInsets.zero,
-      color: scheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 10, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.productionText('worker.daily'),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FilledButton.icon(
-                      onPressed: onChooseDate,
-                      style: appCompactActionButtonStyle(theme.textTheme),
-                      icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                      label: Text(
-                        context.l10n.productionText('worker.action.select'),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            UrduAwareText(
-              '${_dailyWorkDateLabel(date)} • $workerName',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onPrimaryContainer,
+      color: scheme.surfaceContainerLowest,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Semantics(
+            button: true,
+            hint: localizations.datePickerHelpText,
+            child: ListTile(
+              onTap: onChooseDate,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              leading:
+                  Icon(Icons.calendar_month_rounded, color: scheme.primary),
+              title: Text(
+                toBeginningOfSentenceCase(localizations.formatFullDate(date)),
+                style: theme.textTheme.titleMedium,
               ),
+              subtitle: UrduAwareText(
+                workerName,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              trailing: const Icon(Icons.keyboard_arrow_down_rounded),
             ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (label, value) in metrics)
-                  LabeledMetric(
-                    foreground: scheme.onPrimaryContainer,
-                    label: label,
-                    value: value,
-                  ),
-              ],
+          ),
+          Divider(
+            height: 1,
+            indent: 16,
+            endIndent: 16,
+            color: scheme.outlineVariant,
+          ),
+          const SizedBox(height: 6),
+          for (final (index, (label, value)) in metrics.indexed)
+            GroupedInfoRow(
+              label: label,
+              value: value,
+              isFirst: index == 0,
+              isLast: index == metrics.length - 1,
+              horizontalPadding: 16,
+              compact: true,
             ),
-          ],
-        ),
+          const SizedBox(height: 8),
+        ],
       ),
     );
   }

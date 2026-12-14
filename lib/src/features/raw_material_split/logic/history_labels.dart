@@ -3,9 +3,9 @@ import '../models/raw_material_split_models.dart';
 String rawSplitTitle(RawSplitResult result) =>
     '${rawSplitDisplay(result.sourceKg)} → ${rawSplitDisplay(result.outputKg)} kg';
 
-String rawSplitSubtitle(RawSplitResult result) {
+String rawSplitSubtitle(RawSplitResult result, {bool includeWarehouse = true}) {
   final parts = <String>[
-    if (result.source.warehouse.trim().isNotEmpty)
+    if (includeWarehouse && result.source.warehouse.trim().isNotEmpty)
       result.source.warehouse.trim(),
     '${result.outputs.length} rulon',
     '${rawSplitDisplay(result.wasteKg)} kg chiqindi',

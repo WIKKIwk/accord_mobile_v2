@@ -111,7 +111,8 @@ void main() {
       await tester.tap(wip);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('daily-work-wip-edit-rezka-anis')), findsNothing);
-      final dateButton = find.text(select).first;
+      final dateButton =
+          find.widgetWithIcon(ListTile, Icons.calendar_month_rounded);
       await tester.ensureVisible(dateButton);
       await tester.tap(dateButton);
       await tester.pumpAndSettle();

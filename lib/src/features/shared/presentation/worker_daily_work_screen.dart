@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show toBeginningOfSentenceCase;
 
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
@@ -14,11 +15,10 @@ import '../../../core/production/roll_weight_validation.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/display/app_status_chip.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
-import '../../../core/widgets/display/labeled_metric.dart';
+import '../../../core/widgets/display/grouped_info_row.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';

@@ -5,6 +5,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/printing/session_bluetooth_printer.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/core/widgets/display/grouped_info_row.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_action_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_sheet.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/production_sequence_row.dart';
@@ -715,10 +716,17 @@ void main() {
       await tester.tap(find.byIcon(Icons.menu_rounded));
       await tester.pumpAndSettle();
       await press('Kunlik ish');
-      expect(find.text('Bichimlar: 1'), findsOneWidget);
-      expect(find.text('Rulonlar: 2'), findsOneWidget);
-      expect(find.text('Metraj: 9\u202f900 m'), findsOneWidget);
-      expect(find.text('Astatka: 120 m'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<GroupedInfoRow>(find.byType(GroupedInfoRow))
+            .map((r) => (r.label, r.value)),
+        [
+          ('Bichimlar', '1'),
+          ('Rulonlar', '2'),
+          ('Metraj', '9\u202f900 m'),
+          ('Astatka', '120 m'),
+        ],
+      );
       await tester.tap(find.byKey(const ValueKey('preparation-cut-job-25')));
       await tester.pumpAndSettle();
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);

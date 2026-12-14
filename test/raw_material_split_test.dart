@@ -11,6 +11,7 @@ import 'package:accord_mobile_v2/src/features/shared/logic/worker_daily_work.dar
 import 'package:accord_mobile_v2/src/features/shared/presentation/worker_daily_work_screen.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
+import 'package:accord_mobile_v2/src/core/widgets/display/grouped_info_row.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/features/gscale/gscale_mobile_app.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_worker_workspace.dart';
@@ -1033,6 +1034,8 @@ void main() {
       'legacy daily response uses the assigned small machine on the selected day',
       (tester) async {
     AppSession.instance.profile = _preparationWorker;
+    await tester.binding.setSurfaceSize(const Size(360, 780));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final day = DateTime(2026, 12, 11);
     final roll = {
       ..._source,
@@ -1072,16 +1075,35 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light(),
         home: WorkerDailyWorkScreen(initialDate: day),
       ));
       await tester.pumpAndSettle();
       expect(find.textContaining('Kichik Rezka'), findsOneWidget);
-      expect(find.text('Bo‘lingan rulonlar: 1'), findsOneWidget);
-      expect(find.text('Chiqqan rulonlar: 2'), findsOneWidget);
-      expect(find.text('Metraj: 200 m'), findsOneWidget);
-      expect(find.text('Jami netto: 42 kg'), findsOneWidget);
-      expect(find.text('Jami chiqindi: 2 kg'), findsOneWidget);
-      expect(find.byKey(const ValueKey('daily-split-match')), findsOneWidget);
+      expect(find.text('Kunlik ish'), findsOneWidget);
+      final rows = find.byType(GroupedInfoRow);
+      expect(
+        tester.widgetList<GroupedInfoRow>(rows).map((r) => (r.label, r.value)),
+        [
+          ('Bo‘lingan rulonlar', '1'),
+          ('Chiqqan rulonlar', '2'),
+          ('Metraj', '200 m'),
+          ('Jami netto', '42 kg'),
+          ('Jami chiqindi', '2 kg'),
+        ],
+      );
+      for (var i = 1; i < 5; i++) {
+        expect(tester.getTopLeft(rows.at(i)).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(rows.at(i - 1)).dy));
+      }
+      final work = find.byKey(const ValueKey('daily-split-match'));
+      expect(work, findsOneWidget);
+      expect(
+        find.descendant(
+            of: work,
+            matching: find.textContaining('10:56 • Raw W\n44 → 42 kg')),
+        findsOneWidget,
+      );
     },
         () => MockClient((request) async {
               expect(request.method, 'GET');
@@ -1226,11 +1248,19 @@ void main() {
         expect(find.byType(WorkerDailyWorkScreen), findsOneWidget);
         expect(dates, [day(today)]);
         expect(find.textContaining(label), findsWidgets);
-        expect(find.text('Bo‘lingan rulonlar: 1'), findsOneWidget);
-        expect(find.text('Chiqqan rulonlar: 2'), findsOneWidget);
-        expect(find.text('Metraj: 2500 m'), findsOneWidget);
-        expect(find.text('Jami netto: 98 kg'), findsOneWidget);
-        expect(find.text('Jami chiqindi: 2 kg'), findsOneWidget);
+        final rows = find.byType(GroupedInfoRow);
+        expect(
+          tester
+              .widgetList<GroupedInfoRow>(rows)
+              .map((r) => (r.label, r.value)),
+          [
+            ('Bo‘lingan rulonlar', '1'),
+            ('Chiqqan rulonlar', '2'),
+            ('Metraj', '2500 m'),
+            ('Jami netto', '98 kg'),
+            ('Jami chiqindi', '2 kg'),
+          ],
+        );
         final row = find.byKey(const ValueKey('daily-split-split-result'));
         await tester.ensureVisible(row);
         await tester.tap(row);
@@ -1240,10 +1270,13 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
 
-        final calendar = find.byIcon(Icons.calendar_month_rounded);
+        final calendar =
+            find.widgetWithIcon(ListTile, Icons.calendar_month_rounded);
         await tester.ensureVisible(calendar);
+        await tester.pumpAndSettle();
         await tester.tap(calendar);
         await tester.pumpAndSettle();
+        expect(find.byType(CalendarDatePicker), findsOneWidget);
         tester
             .widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
             .onDateChanged(previous);
@@ -1257,7 +1290,15 @@ void main() {
         await tester.pumpAndSettle();
         expect(dates, [day(today), day(previous)]);
         expect(row, findsNothing);
-        expect(find.text('Chiqqan rulonlar: 0'), findsOneWidget);
+        expect(
+          tester
+              .widget<GroupedInfoRow>(find.widgetWithText(
+                GroupedInfoRow,
+                'Chiqqan rulonlar',
+              ))
+              .value,
+          '0',
+        );
         expect(find.text('Tanlangan kunda rulon bo‘linmagan.'), findsOneWidget);
         await tester.tap(find.byIcon(Icons.menu));
         await tester.pumpAndSettle();

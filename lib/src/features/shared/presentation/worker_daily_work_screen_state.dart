@@ -535,9 +535,9 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
         key: ValueKey(_selectedDate),
         physics: const TopRefreshScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          4,
-          4,
-          4,
+          12,
+          8,
+          12,
           MediaQuery.viewPaddingOf(context).bottom + 120,
         ),
         itemCount: count == 0 ? 2 : count + 1,
@@ -552,18 +552,17 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
                   metrics: metrics,
                   onChooseDate: _chooseDate,
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.productionText(splitting
-                      ? 'worker.daily.completed_splits'
-                      : _preparation
-                          ? 'worker.daily.completed_cuts'
-                          : 'worker.daily.produced_wips'),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+                  child: Text(
+                    l10n.productionText(splitting
+                        ? 'worker.daily.completed_splits'
+                        : _preparation
+                            ? 'worker.daily.completed_cuts'
+                            : 'worker.daily.produced_wips'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
-                const SizedBox(height: 8),
               ],
             );
           }
@@ -632,22 +631,39 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
   }
 
   Widget _splitRow(RawSplitResult split, int row, int count) {
+    final theme = Theme.of(context);
     final instant = DateTime.tryParse(split.createdAt ?? '');
-    final time = instant == null
-        ? ''
-        : productionDateTimeLabel(instant.millisecondsSinceEpoch ~/ 1000);
+    final warehouse = split.source.warehouse.trim();
+    final location = [
+      if (instant != null)
+        productionDateTimeLabel(
+          instant.millisecondsSinceEpoch ~/ 1000,
+          includeDate: false,
+        ),
+      if (warehouse.isNotEmpty) warehouse,
+    ].join(' • ');
+    final slot = M3SegmentedListGeometry.standaloneListSlotForIndex(row, count);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: SummaryCard(
         key: ValueKey('daily-split-${split.id}'),
-        slot: M3SegmentedListGeometry.standaloneListSlotForIndex(row, count),
-        cornerRadius: 18,
+        slot: slot,
+        cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
+        borderRadiusOverride: count == 1
+            ? BorderRadius.circular(M3SegmentedListGeometry.cornerLarge)
+            : null,
         title: split.source.labelName,
-        subtitle:
-            [if (time.isNotEmpty) time, rawSplitSubtitle(split)].join(' • '),
-        subtitleMaxLines: 3,
-        value: rawSplitTitle(split),
-        valueMaxLines: 2,
+        titleStyle: theme.textTheme.titleMedium,
+        subtitle: [
+          if (location.isNotEmpty) location,
+          '${rawSplitTitle(split)} • ${rawSplitSubtitle(split, includeWarehouse: false)}',
+        ].join('\n'),
+        subtitleStyle: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          height: 1.5,
+        ),
+        subtitleMaxLines: 5,
+        value: '',
         onTap: () => showModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,

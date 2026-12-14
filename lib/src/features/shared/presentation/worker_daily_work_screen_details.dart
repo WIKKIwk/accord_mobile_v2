@@ -171,11 +171,6 @@ String _dailyWorkApparatusLabel(
   return l10n.productionText('worker.daily.apparatus.worker');
 }
 
-String _dailyWorkDateLabel(DateTime value) {
-  return '${value.day.toString().padLeft(2, '0')}.'
-      '${value.month.toString().padLeft(2, '0')}.${value.year}';
-}
-
 String _dailyWorkIdSuffix(String value) {
   final trimmed = value.trim().toLowerCase();
   if (trimmed.isEmpty) return '';

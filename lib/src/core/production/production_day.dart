@@ -13,14 +13,15 @@ DateTime productionToday() {
   return (from: from, until: from + Duration.secondsPerDay);
 }
 
-String productionDateTimeLabel(int unixSeconds) {
+String productionDateTimeLabel(int unixSeconds, {bool includeDate = true}) {
   if (unixSeconds <= 0) return '';
   final time =
       DateTime.fromMillisecondsSinceEpoch(unixSeconds * 1000, isUtc: true)
           .add(_tashkentOffset);
   String two(int value) => value.toString().padLeft(2, '0');
-  return '${two(time.day)}.${two(time.month)}.${time.year} '
-      '${two(time.hour)}:${two(time.minute)}';
+  final clock = '${two(time.hour)}:${two(time.minute)}';
+  if (!includeDate) return clock;
+  return '${two(time.day)}.${two(time.month)}.${time.year} $clock';
 }
 
 bool productionDayIncludes(({int from, int until}) range, int start, int end) {
