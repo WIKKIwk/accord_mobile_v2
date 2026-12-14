@@ -141,6 +141,9 @@ extension _PaddonDetailView
                       items.length,
                     ),
                     batch: items[index],
+                    product: widget.showProductBreakdown
+                        ? paddonProduct(items[index])
+                        : null,
                     apparatusCatalog: widget.apparatus ?? _apparatus,
                     selected: selectedBatchIds.contains(
                       items[index].batchId.trim(),
@@ -183,6 +186,7 @@ extension _PaddonDetailView
       );
       return;
     }
+    final product = widget.showProductBreakdown ? paddonProduct(batch) : null;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -190,6 +194,8 @@ extension _PaddonDetailView
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => WorkerWipDetailsSheet(
         batch: batch,
+        orderNumber: product?.orderNumber ?? '',
+        productName: product?.name ?? '',
         apparatusCatalog: widget.apparatus ?? _apparatus,
         viewer: AppSession.instance.profile,
         previewKey: ValueKey('paddon-wip-preview-${batch.batchId}'),
@@ -255,6 +261,7 @@ extension _PaddonDetailView
             children: [
               PaddonDetailHeader(
                 snapshot: data,
+                showProductBreakdown: widget.showProductBreakdown,
                 apparatus: widget.apparatus ?? _apparatus,
                 onPrintQr: _busy || widget.busy || _printingQr || _qrScanMode
                     ? null : _printPaddonQr,

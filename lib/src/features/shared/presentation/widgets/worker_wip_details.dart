@@ -4,6 +4,7 @@ import '../../../../core/api/mobile_api.dart';
 import '../../../../core/formatters/date_time_formatters.dart';
 import '../../../../core/formatters/quantity_formatters.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../logic/wip_weights.dart';
 import '../../models/app_models.dart';
 import '../../../production/logic/canonical_apparatus_display.dart';
 
@@ -25,21 +26,7 @@ class WorkerWipDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final missing = l10n.productionText('worker.paddon.bobina_unknown');
-    final rawGross = batch.payloadJson['gross_qty'];
-    // Use the same measured gross and unknown-tare semantics as the backend.
-    final gross = _weightUnits(rawGross == null
-        ? batch.finishedGoodsKg
-        : rawGross is num
-            ? rawGross.toDouble()
-            : null);
-    final bobina = _weightUnits(batch.bobinaKg);
-    final net = gross == null || gross <= 0
-        ? null
-        : batch.payloadJson['include_bobina_in_net'] == true
-            ? gross
-            : bobina != null && bobina <= gross
-                ? gross - bobina
-                : null;
+    final (:gross, :bobina, :net) = wipWeightUnits(batch);
     String weight(int? units) =>
         units == null ? missing : _quantity(units / 1000000, 'kg');
     final source = _apparatusName([batch.apparatus]);
@@ -190,13 +177,6 @@ class WorkerWipDetails extends StatelessWidget {
     }
     return l10n.productionText('worker.qr.history.worker_missing');
   }
-}
-
-int? _weightUnits(double? value) {
-  if (value == null || !value.isFinite || value < 0 || value >= 1e12) {
-    return null;
-  }
-  return (value * 1000000).round();
 }
 
 String _quantity(double value, String unit) {

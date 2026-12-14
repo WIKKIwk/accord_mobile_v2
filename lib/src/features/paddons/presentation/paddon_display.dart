@@ -1,34 +1,23 @@
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../shared/models/app_models.dart';
+import '../logic/paddon_products.dart';
 
 typedef PaddonApparatusLoader = Future<List<AdminApparatus>> Function();
 
 /// Display formatting only: batch identities and quantities remain unchanged.
 class PaddonDisplay {
-  static String orderSummary(AdminProgressBatch batch) {
-    final payloadNumber =
-        batch.payloadJson['order_number']?.toString().trim() ?? '';
+  static String orderSummary(AdminProgressBatch batch,
+      {PaddonProduct? product}) {
+    final payloadNumber = product != null && product.orderNumber.isNotEmpty
+        ? product.orderNumber
+        : batch.payloadJson['order_number']?.toString().trim() ?? '';
     final orderId = batch.orderId.trim();
     final number = payloadNumber.isNotEmpty
         ? payloadNumber
         : RegExp(r'^zakaz-(\d+)$').firstMatch(orderId)?.group(1) ??
             (RegExp(r'^\d+$').hasMatch(orderId) ? orderId : '—');
-    final payloadTitle =
-        batch.payloadJson['order_title']?.toString().trim() ?? '';
-    final title = payloadTitle.isNotEmpty
-        ? payloadTitle
-        : batch.labelItemName
-            .split(RegExp(r',\s*apparat:', caseSensitive: false))
-            .first
-            .replaceFirst(
-              RegExp(
-                r'\s+(?:yarim tayyor(?: mahsulot)?|tayyor mahsulot)\s*$',
-                caseSensitive: false,
-              ),
-              '',
-            )
-            .trim();
+    final title = product?.name ?? paddonOrderTitle(batch);
     return '$number - ${title.isEmpty ? '—' : title}';
   }
 

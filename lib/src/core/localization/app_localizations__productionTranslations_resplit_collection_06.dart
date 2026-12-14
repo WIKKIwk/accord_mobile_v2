@@ -182,6 +182,12 @@ const _productionTranslationsPart06 = {
     'ru': 'Всего нетто',
     'en': 'Total net',
   },
+  'worker.paddon.product_net': {
+    'uz': 'Mahsulotlar bo‘yicha netto',
+    'en': 'Net weight by product',
+    'ru': 'Вес нетто по продукции',
+    'ur': 'ہر پروڈکٹ کا خالص وزن',
+  },
   'worker.paddon.bobina_summary': {
     'uz': 'Babina og‘irligi bo‘yicha',
     'en': 'By bobbin weight',

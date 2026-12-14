@@ -356,6 +356,7 @@ class _WerkaPaddonReceiveScreenState extends State<WerkaPaddonReceiveScreen> {
                   ),
               ],
               manageItems: false,
+              showProductBreakdown: true,
               busy: _busy,
               bottom: _busy
                   ? const SizedBox.shrink()

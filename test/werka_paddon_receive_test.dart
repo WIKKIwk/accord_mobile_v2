@@ -23,6 +23,8 @@ WerkaPaddonPreview preview(
         bool ready = true,
         Map<String, dynamic>? received,
         String location = 'Rezka',
+        double grossKg = 21,
+        double netKg = 19.875,
         List<Map<String, dynamic>>? items}) =>
     WerkaPaddonPreview.fromJson({
       'paddon': {
@@ -31,9 +33,9 @@ WerkaPaddonPreview preview(
         'location': location,
         'created_by_ref': 'worker-1',
         'created_by_display_name': 'Qobil',
-        'total_gross_kg': 21,
-        'total_net_kg': 19.875,
-        'item_count': 2
+        'total_gross_kg': grossKg,
+        'total_net_kg': netKg,
+        'item_count': items?.length ?? 2
       },
       'items': items ?? [
         for (var i = 0; i < 2; i++)
@@ -119,6 +121,93 @@ void main() {
         'label_item_name': label,
       },
   ];
+
+  testWidgets('warehouse groups combo rolls by product and shows child orders',
+      (tester) async {
+    final rolls = [
+      for (var i = 0; i < 3; i++)
+        <String, dynamic>{
+          'batch_id': 'combo-$i',
+          'apparatus': apparatusId,
+          'order_id': 'zakaz-120',
+          'qr_payload': 'QR-$i',
+          'label_item_code': i == 1 ? 'RED' : 'GREEN',
+          'label_item_name': i == 1 ? 'Robi qizil' : 'Robi yashil',
+          'finished_goods_kg': i == 1 ? 6 : 7,
+          'bobina_kg': 0.5,
+          'payload_json': {
+            'order_title': 'Robi combo',
+            'order_number': '120',
+            'product_code': i == 1 ? 'RED' : 'GREEN',
+            'product_name': i == 1 ? 'Robi qizil' : 'Robi yashil',
+            'product_order_number': i == 1 ? '120/2' : '120/1',
+            'gross_qty': i == 1 ? 6 : 7.5,
+            'include_bobina_in_net': i == 1,
+          },
+        },
+    ];
+    await showScreen(tester, initialCode: null,
+        load: (_) async => preview(items: rolls, netKg: 20));
+    final scanner = tester.widget<ProductionQuickScannerPanel>(
+        find.byType(ProductionQuickScannerPanel));
+    await scanner.onCodeDetected('00001');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buyurtma: 120/1 - Robi yashil'), findsNWidgets(2));
+    expect(find.text('Buyurtma: 120/2 - Robi qizil'), findsOneWidget);
+    expect(find.textContaining('Robi combo'), findsNothing);
+    expect(find.text('Mahsulotlar bo‘yicha netto'), findsOneWidget);
+    expect(find.text('Jami netto: 20 kg'), findsOneWidget);
+    final green = find.byKey(const ValueKey('paddon-product-GREEN'));
+    final red = find.byKey(const ValueKey('paddon-product-RED'));
+    expect(find.descendant(of: green, matching: find.text('Robi yashil')),
+        findsOneWidget);
+    expect(find.descendant(of: green, matching: find.textContaining('2 ta rulon')),
+        findsOneWidget);
+    expect(find.descendant(of: green, matching: find.text('14 kg')),
+        findsOneWidget);
+    expect(find.descendant(of: red, matching: find.text('6 kg')), findsOneWidget);
+
+    final first = find.byKey(const ValueKey('paddon-wip-card-combo-0'));
+    await reveal(tester, first);
+    await tester.longPress(first);
+    await tester.pumpAndSettle();
+    expect(find.text('120/1 • Robi yashil'), findsOneWidget);
+  });
+
+  testWidgets('warehouse totals each product across independent orders',
+      (tester) async {
+    final rolls = [
+      for (var i = 0; i < 3; i++)
+        <String, dynamic>{
+          'batch_id': 'single-$i',
+          'apparatus': apparatusId,
+          'order_id': 'zakaz-${300 + i}',
+          'label_item_code': 'zakaz-${300 + i}',
+          'qr_payload': 'QR-$i',
+          'finished_goods_kg': i == 1 ? 5.25 : 8.125,
+          'bobina_kg': i == 1 ? 0.25 : 0.5,
+          'payload_json': {'order_title': i == 1 ? 'Choy' : 'Qahva'},
+        },
+    ];
+    await showScreen(tester,
+        load: (_) async => preview(items: rolls, grossKg: 21.5, netKg: 20.25));
+    final summary = find.byKey(const ValueKey('paddon-product-summary'));
+    for (final text in ['Qahva', '15.25 kg', 'Choy', '5 kg']) {
+      expect(find.descendant(of: summary, matching: find.text(text)),
+          findsOneWidget);
+    }
+    expect(find.text('Jami netto: 20.25 kg'), findsOneWidget);
+    expect(find.text('Buyurtma: 300 - Qahva'), findsOneWidget);
+    expect(find.text('Buyurtma: 302 - Qahva'), findsOneWidget);
+    final filter = find.byKey(const ValueKey('paddon-bobina-group-250000'));
+    await reveal(tester, filter);
+    await tester.tap(filter);
+    await tester.pumpAndSettle();
+    expect(find.text('Buyurtma: 300 - Qahva'), findsNothing);
+    expect(find.descendant(of: summary, matching: find.text('15.25 kg')),
+        findsOneWidget);
+  });
 
   testWidgets('shared details retain apparatus labels and receipt behavior',
       (tester) async {

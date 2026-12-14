@@ -27,6 +27,7 @@ import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import '../../logic/bobina_weights.dart';
 import '../../logic/paddon_detail_seed.dart';
+import '../../logic/paddon_products.dart';
 import '../../logic/paddon_scope.dart';
 import '../paddon_display.dart';
 import '../widgets/paddon_detail_header.dart';
@@ -53,6 +54,7 @@ class PaddonDetailScreen extends StatefulWidget {
     this.bottom,
     this.footerBuilder,
     this.manageItems = true,
+    this.showProductBreakdown = false,
     this.busy = false,
     this.apparatusId = '',
     this.apparatusName = '',
@@ -69,6 +71,7 @@ class PaddonDetailScreen extends StatefulWidget {
   final Widget? bottom;
   final Widget Function(BuildContext, Future<void> Function())? footerBuilder;
   final bool manageItems;
+  final bool showProductBreakdown;
   final bool busy;
 
   @override

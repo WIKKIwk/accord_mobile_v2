@@ -7,6 +7,7 @@ import '../../../../core/widgets/cards/swipe_remove_card.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../shared/models/app_models.dart';
 import '../../../shared/presentation/widgets/worker_wip_details.dart';
+import '../../logic/paddon_products.dart';
 import '../paddon_display.dart';
 
 class PaddonWipCard extends StatelessWidget {
@@ -14,6 +15,7 @@ class PaddonWipCard extends StatelessWidget {
     super.key,
     required this.slot,
     required this.batch,
+    this.product,
     required this.apparatusCatalog,
     required this.viewer,
     this.selected = false,
@@ -25,6 +27,7 @@ class PaddonWipCard extends StatelessWidget {
 
   final M3SegmentVerticalSlot slot;
   final AdminProgressBatch batch;
+  final PaddonProduct? product;
   final List<AdminApparatus> apparatusCatalog;
   final SessionProfile? viewer;
   final bool selected;
@@ -37,7 +40,7 @@ class PaddonWipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
-    final orderSummary = PaddonDisplay.orderSummary(batch);
+    final orderSummary = PaddonDisplay.orderSummary(batch, product: product);
     final card = M3SegmentFilledSurface(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),

@@ -9,11 +9,13 @@ import '../../../../core/widgets/paddon_widgets.dart';
 import '../../../shared/models/app_models.dart';
 import '../paddon_display.dart';
 import 'paddon_bobina_summary.dart';
+import 'paddon_product_summary.dart';
 
 class PaddonDetailHeader extends StatelessWidget {
   const PaddonDetailHeader({
     super.key,
     required this.snapshot,
+    this.showProductBreakdown = false,
     required this.apparatus,
     required this.onPrintQr,
     required this.printingQr,
@@ -25,6 +27,7 @@ class PaddonDetailHeader extends StatelessWidget {
   });
 
   final AdminPaddonSnapshot snapshot;
+  final bool showProductBreakdown;
   final List<AdminApparatus> apparatus;
   final VoidCallback? onPrintQr;
   final bool printingQr;
@@ -182,6 +185,10 @@ class PaddonDetailHeader extends StatelessWidget {
               )),
               onPressed: onReviewScans,
             ),
+          ],
+          if (showProductBreakdown && snapshot.items.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            PaddonProductSummary(items: snapshot.items),
           ],
           if (snapshot.items.isNotEmpty) ...[
             const SizedBox(height: 16),
