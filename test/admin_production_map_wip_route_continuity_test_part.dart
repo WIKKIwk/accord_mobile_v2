@@ -370,7 +370,7 @@ void _registerWipRouteContinuityTests() {
                   return http.Response('{"completed_orders":[]}', 200);
                 }
                 if (request.url.path.endsWith('/raw-material-assignments')) {
-                  return http.Response('{"assignments":[]}', 200);
+                  return http.Response('[]', 200);
                 }
                 return http.Response('{"error":"not_found"}', 404);
               }));

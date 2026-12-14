@@ -139,6 +139,9 @@ void _registerWorkerMaterialPresentationTests() {
               if (request.url.path.endsWith('/order-scan-bootstrap')) {
                 return http.Response('', 404);
               }
+              if (request.url.path.endsWith('/raw-material-assignments')) {
+                return http.Response('[]', 200);
+              }
               if (request.url.path.endsWith('/sequence')) {
                 return http.Response(
                     jsonEncode({

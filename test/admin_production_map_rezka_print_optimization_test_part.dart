@@ -265,6 +265,9 @@ void _registerRezkaPrintOptimizationTests() {
             200,
           );
         }
+        if (request.url.path.endsWith('/raw-material-assignments')) {
+          return http.Response('[]', 200);
+        }
         if (request.method == 'GET') {
           events.add('read');
           return http.Response(

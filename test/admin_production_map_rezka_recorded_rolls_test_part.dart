@@ -805,6 +805,9 @@ void _registerRezkaRecordedRollTests() {
         if (request.url.path.endsWith('/order-scan-bootstrap')) {
           return http.Response('', 404);
         }
+        if (request.url.path.endsWith('/raw-material-assignments')) {
+          return http.Response('[]', 200);
+        }
         if (request.method == 'GET') {
           return http.Response(
               jsonEncode(_rezkaAutofillSnapshot(order, cycle, frames,
@@ -1053,6 +1056,9 @@ void _registerRezkaRecordedRollTests() {
       if (request.url.path.endsWith('/rezka-output-report') ||
           request.url.path.endsWith('/order-scan-bootstrap')) {
         return http.Response('', 404);
+      }
+      if (request.url.path.endsWith('/raw-material-assignments')) {
+        return http.Response('[]', 200);
       }
       if (request.method == 'GET') {
         return http.Response(

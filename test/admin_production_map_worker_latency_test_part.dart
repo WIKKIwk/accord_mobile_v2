@@ -177,6 +177,10 @@ void _registerWorkerLatencyTests() {
                   if (request.url.path.endsWith('/order-scan-bootstrap')) {
                     return Future.value(http.Response('', 404));
                   }
+                  if (request.url.path.endsWith('/raw-material-assignments')) {
+                    return refresh.future.then((response) =>
+                        response.statusCode == 200 ? http.Response('[]', 200) : response);
+                  }
                   return request.method == 'POST'
                       ? post.future
                       : refresh.future;
@@ -388,6 +392,9 @@ void _registerWorkerColourLatencyTests() {
           expect(tester.takeException(), isNull);
         }, () => MockClient((request) {
           requests.add(request);
+          if (request.url.path.endsWith('/raw-material-assignments')) {
+            return Future.value(http.Response('[]', 200));
+          }
           if (outcome == 'live during recovery') {
             if (request.method == 'POST' && requests.where((r) => r.method == 'POST').length > 1) {
               return nextPost.future;
