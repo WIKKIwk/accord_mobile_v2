@@ -269,5 +269,5 @@ class _OperatorDashboardPageState extends State<OperatorDashboardPage>
 
   @override
   Widget build(BuildContext context) =>
-      __OperatorDashboardPageState_resplit2BuildAstPart(context);
+      _buildOperatorDashboardPageState(context);
 }

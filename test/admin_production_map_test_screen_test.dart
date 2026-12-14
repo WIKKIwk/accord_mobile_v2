@@ -200,7 +200,7 @@ void main() {
     setMobileApiTestModeForceCompletedProductionMapOrdersLoadFailure(false);
   });
 
-  _registeradmin_production_map_test_screen_testCases01();
+  _registerAdminProductionMapTestScreenCases01();
   _registerAlternativeVisibilityTests();
   _registerRepeatedStageToneTests();
   _registerAdminStatusScopeTests();
@@ -238,55 +238,55 @@ void main() {
   _registerPrintMethodRoutingTests();
   _registerOrderSummaryTests();
 
-  _registeradmin_production_map_test_screen_testCases02();
+  _registerAdminProductionMapTestScreenCases02();
 
-  _registeradmin_production_map_test_screen_testCases03();
+  _registerAdminProductionMapTestScreenCases03();
 
-  _registeradmin_production_map_test_screen_testCases04();
+  _registerAdminProductionMapTestScreenCases04();
 
-  _registeradmin_production_map_test_screen_testCases05();
+  _registerAdminProductionMapTestScreenCases05();
 
-  _registeradmin_production_map_test_screen_testCases06();
+  _registerAdminProductionMapTestScreenCases06();
 
-  _registeradmin_production_map_test_screen_testCases07();
+  _registerAdminProductionMapTestScreenCases07();
 
-  _registeradmin_production_map_test_screen_testCases08();
+  _registerAdminProductionMapTestScreenCases08();
 
-  _registeradmin_production_map_test_screen_testCases09();
+  _registerAdminProductionMapTestScreenCases09();
 
-  _registeradmin_production_map_test_screen_testCases10();
+  _registerAdminProductionMapTestScreenCases10();
 
-  _registeradmin_production_map_test_screen_testCases11();
+  _registerAdminProductionMapTestScreenCases11();
 
-  _registeradmin_production_map_test_screen_testCases12();
+  _registerAdminProductionMapTestScreenCases12();
 
-  _registeradmin_production_map_test_screen_testCases13();
+  _registerAdminProductionMapTestScreenCases13();
 
-  _registeradmin_production_map_test_screen_testCases14();
+  _registerAdminProductionMapTestScreenCases14();
 
-  _registeradmin_production_map_test_screen_testCases15();
+  _registerAdminProductionMapTestScreenCases15();
 
-  _registeradmin_production_map_test_screen_testCases16();
+  _registerAdminProductionMapTestScreenCases16();
   _registerRezkaIntermediateAstatkaTests();
   _registerRezkaAstatkaSafetyTests();
 
-  _registeradmin_production_map_test_screen_testCases17();
+  _registerAdminProductionMapTestScreenCases17();
 
-  _registeradmin_production_map_test_screen_testCases18();
+  _registerAdminProductionMapTestScreenCases18();
 
-  _registeradmin_production_map_test_screen_testCases19();
+  _registerAdminProductionMapTestScreenCases19();
   _registerRezkaWipCompletionWasteTests();
   _registerRezkaRecordedRollTests();
   _registerRezkaPrintOptimizationTests();
   _registerRezkaDeviationWarningTests();
 
-  _registeradmin_production_map_test_screen_testCases20();
+  _registerAdminProductionMapTestScreenCases20();
 
-  _registeradmin_production_map_test_screen_testCases21();
+  _registerAdminProductionMapTestScreenCases21();
 
-  _registeradmin_production_map_test_screen_testCases22();
+  _registerAdminProductionMapTestScreenCases22();
 
-  _registeradmin_production_map_test_screen_testCases23();
+  _registerAdminProductionMapTestScreenCases23();
   _registerWorkerLatencyTests();
   _registerWorkerColourLatencyTests();
   _registerWorkerNoticeTests();

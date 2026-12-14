@@ -56,9 +56,9 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  _registeradmin_calculate_screen_testCases01();
+  _registerAdminCalculateScreenCases01();
 
-  _registeradmin_calculate_screen_testCases02();
+  _registerAdminCalculateScreenCases02();
   _registerPrintValTests();
   _registerProductTests();
   _registerComboTests();

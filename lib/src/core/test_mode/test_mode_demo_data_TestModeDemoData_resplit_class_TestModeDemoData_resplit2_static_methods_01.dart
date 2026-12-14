@@ -2,7 +2,7 @@
 part of 'test_mode_demo_data.dart';
 
 List<AdminWarehouseStockItem>
-    _TestModeDemoData_warehouseItemPage_resplit2AstPart({
+    _testModeDemoDataWarehouseItemPage({
   required String warehouse,
   String query = '',
   int limit = 80,
@@ -21,7 +21,7 @@ List<AdminWarehouseStockItem>
 }
 
 List<AdminWarehouseStockRoll>
-    _TestModeDemoData_warehouseItemRolls_resplit2AstPart({
+    _testModeDemoDataWarehouseItemRolls({
   required String warehouse,
   required String itemCode,
   int limit = 500,
@@ -60,7 +60,7 @@ List<AdminWarehouseStockRoll>
   return TestModeDemoData._page(rolls, limit: limit, offset: offset);
 }
 
-List<SupplierItem> _TestModeDemoData_itemPage_resplit2AstPart({
+List<SupplierItem> _testModeDemoDataItemPage({
   String query = '',
   String group = '',
   int limit = 50,
@@ -82,13 +82,13 @@ List<SupplierItem> _TestModeDemoData_itemPage_resplit2AstPart({
   return TestModeDemoData._page(filtered, limit: limit, offset: offset);
 }
 
-List<AdminSupplier> _TestModeDemoData_supplierPage_resplit2AstPart(
+List<AdminSupplier> _testModeDemoDataSupplierPage(
     {int limit = 20, int offset = 0}) {
   return TestModeDemoData._page(TestModeDemoData.suppliers,
       limit: limit, offset: offset);
 }
 
-List<CustomerDirectoryEntry> _TestModeDemoData_customerPage_resplit2AstPart({
+List<CustomerDirectoryEntry> _testModeDemoDataCustomerPage({
   int limit = 20,
   int offset = 0,
 }) {
@@ -96,7 +96,7 @@ List<CustomerDirectoryEntry> _TestModeDemoData_customerPage_resplit2AstPart({
       limit: limit, offset: offset);
 }
 
-AdminUserListPage _TestModeDemoData_userListPage_resplit2AstPart({
+AdminUserListPage _testModeDemoDataUserListPage({
   String query = '',
   int limit = 20,
   int offset = 0,
@@ -142,7 +142,7 @@ AdminUserListPage _TestModeDemoData_userListPage_resplit2AstPart({
   );
 }
 
-AdminSupplierDetail _TestModeDemoData_supplierDetail_resplit2AstPart(
+AdminSupplierDetail _testModeDemoDataSupplierDetail(
     String ref) {
   final supplier = TestModeDemoData.suppliers.firstWhere(
     (item) => item.ref == ref,
@@ -165,7 +165,7 @@ AdminSupplierDetail _TestModeDemoData_supplierDetail_resplit2AstPart(
   );
 }
 
-AdminCustomerDetail _TestModeDemoData_customerDetail_resplit2AstPart(
+AdminCustomerDetail _testModeDemoDataCustomerDetail(
     String ref) {
   final customer = TestModeDemoData.customers.firstWhere(
     (item) => item.ref == ref,
@@ -183,7 +183,7 @@ AdminCustomerDetail _TestModeDemoData_customerDetail_resplit2AstPart(
   );
 }
 
-List<T> _TestModeDemoData__page_resplit2AstPart<T>(
+List<T> _testModeDemoDataPage<T>(
   List<T> source, {
   required int limit,
   required int offset,

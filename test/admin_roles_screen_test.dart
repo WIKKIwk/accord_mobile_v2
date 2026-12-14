@@ -15,4 +15,4 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'admin_roles_screen_test_helpers_part_01.dart';
 part 'admin_roles_screen_test_declarations_part_02.dart';
-void main() => _largeLibrarySplitter_admin_roles_screen_test_main();
+void main() => _registerAdminRolesScreenTests();

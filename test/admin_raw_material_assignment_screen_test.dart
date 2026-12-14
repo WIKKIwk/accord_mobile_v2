@@ -44,7 +44,7 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  _registeradmin_raw_material_assignment_screen_testCases01();
+  _registerAdminRawMaterialAssignmentScreenCases01();
 
-  _registeradmin_raw_material_assignment_screen_testCases02();
+  _registerAdminRawMaterialAssignmentScreenCases02();
 }

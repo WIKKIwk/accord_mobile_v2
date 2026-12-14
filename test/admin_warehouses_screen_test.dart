@@ -82,9 +82,9 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  _registeradmin_warehouses_screen_testCases01();
+  _registerAdminWarehousesScreenCases01();
 
-  _registeradmin_warehouses_screen_testCases02();
+  _registerAdminWarehousesScreenCases02();
   _registerWarehouseStockDetailsTests();
 }
 

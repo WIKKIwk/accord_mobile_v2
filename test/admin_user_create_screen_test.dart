@@ -42,7 +42,7 @@ void main() {
   });
 
   _registerSalesManagerCustomerCreateTests();
-  _registeradmin_user_create_screen_testCases01();
+  _registerAdminUserCreateScreenCases01();
 
-  _registeradmin_user_create_screen_testCases02();
+  _registerAdminUserCreateScreenCases02();
 }

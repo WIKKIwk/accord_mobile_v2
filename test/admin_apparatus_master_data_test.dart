@@ -28,7 +28,7 @@ void main() {
     await TestModeController.instance.setEnabled(false);
   });
 
-  _registeradmin_apparatus_master_data_testCases01();
+  _registerAdminApparatusMasterDataCases01();
 
-  _registeradmin_apparatus_master_data_testCases02();
+  _registerAdminApparatusMasterDataCases02();
 }

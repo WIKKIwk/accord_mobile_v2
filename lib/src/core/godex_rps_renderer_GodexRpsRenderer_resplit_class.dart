@@ -10,20 +10,20 @@ class GodexRpsRenderer {
   const GodexRpsRenderer._();
 
   static const _legacyGraphicNames =
-      _godex_rps_renderer_GodexRpsRenderer_resplit_class_GodexRpsRenderer__legacyGraphicNames_resplit2Value;
+      _godexRpsRendererLegacyGraphicNames;
   static int _androidGraphicSequence = 0;
 
   static QrCodeMatrix qrMatrix(String payload) =>
-      _GodexRpsRenderer_qrMatrix_resplit2AstPart(payload);
+      _godexRpsRendererQrMatrix(payload);
 
   static Uint8List render(UsbRpsPrintRequest request) =>
-      _GodexRpsRenderer_render_resplit2AstPart(request);
+      _godexRpsRendererRender(request);
 
   static GodexRpsPrintJob renderAndroid(
     UsbRpsPrintRequest request, {
     String? graphicToken,
   }) =>
-      _GodexRpsRenderer_renderAndroid_resplit2AstPart(request,
+      _godexRpsRendererRenderAndroid(request,
           graphicToken: graphicToken);
 
   static GodexRpsPrintJob _renderJob(
@@ -32,7 +32,7 @@ class GodexRpsRenderer {
     required bool deleteExistingGraphics,
     required bool includeFinalStatus,
   }) =>
-      _GodexRpsRenderer__renderJob_resplit2AstPart(request,
+      _godexRpsRendererRenderJob(request,
           graphicNames: graphicNames,
           deleteExistingGraphics: deleteExistingGraphics,
           includeFinalStatus: includeFinalStatus);
@@ -43,7 +43,7 @@ class GodexRpsRenderer {
     required bool deleteExistingGraphics,
     required bool includeFinalStatus,
   }) =>
-      _GodexRpsRenderer__renderQolipCell_resplit2AstPart(request,
+      _godexRpsRendererRenderQolipCell(request,
           graphicNames: graphicNames,
           deleteExistingGraphics: deleteExistingGraphics,
           includeFinalStatus: includeFinalStatus);
@@ -54,30 +54,30 @@ class GodexRpsRenderer {
     required bool deleteExistingGraphics,
     required bool includeFinalStatus,
   }) =>
-      _GodexRpsRenderer__renderQolipCode_resplit2AstPart(request,
+      _godexRpsRendererRenderQolipCode(request,
           graphicNames: graphicNames,
           deleteExistingGraphics: deleteExistingGraphics,
           includeFinalStatus: includeFinalStatus);
 
   static Uint8List _renderCellNameGraphic(String cellName) =>
-      _GodexRpsRenderer__renderCellNameGraphic_resplit2AstPart(cellName);
+      _godexRpsRendererRenderCellNameGraphic(cellName);
 
   static Uint8List _renderQolipCodeTextGraphic(String name, String code) =>
-      _GodexRpsRenderer__renderQolipCodeTextGraphic_resplit2AstPart(name, code);
+      _godexRpsRendererRenderQolipCodeTextGraphic(name, code);
 
   static Uint8List renderRepeated(UsbRpsPrintRequest request) =>
-      _GodexRpsRenderer_renderRepeated_resplit2AstPart(request);
+      _godexRpsRendererRenderRepeated(request);
 
   static GodexRpsPrintJob renderAndroidRepeated(
     UsbRpsPrintRequest request,
   ) =>
-      _GodexRpsRenderer_renderAndroidRepeated_resplit2AstPart(request);
+      _godexRpsRendererRenderAndroidRepeated(request);
 
   static List<String> _buildPackCommands(
     _PackLabelContent content, {
     required _GodexGraphicNames graphicNames,
   }) =>
-      _GodexRpsRenderer__buildPackCommands_resplit2AstPart(content,
+      _godexRpsRendererBuildPackCommands(content,
           graphicNames: graphicNames);
 
   static List<String> _buildProgressCommands(
@@ -88,7 +88,7 @@ class GodexRpsRenderer {
     required double progressQty,
     required String progressUnit,
   }) =>
-      _GodexRpsRenderer__buildProgressCommands_resplit2AstPart(content,
+      _godexRpsRendererBuildProgressCommands(content,
           graphicNames: graphicNames,
           grossQty: grossQty,
           netIncludesBobina: netIncludesBobina,
@@ -96,27 +96,27 @@ class GodexRpsRenderer {
           progressUnit: progressUnit);
 
   static _GodexGraphicNames _androidGraphicNames(String? graphicToken) =>
-      _GodexRpsRenderer__androidGraphicNames_resplit2AstPart(graphicToken);
+      _godexRpsRendererAndroidGraphicNames(graphicToken);
 
   static String _nextAndroidGraphicToken() =>
-      _GodexRpsRenderer__nextAndroidGraphicToken_resplit2AstPart();
+      _godexRpsRendererNextAndroidGraphicToken();
 
   static Uint8List _renderPackEpcGraphic(_PackLabelContent content) =>
-      _GodexRpsRenderer__renderPackEpcGraphic_resplit2AstPart(content);
+      _godexRpsRendererRenderPackEpcGraphic(content);
 
   static Uint8List _renderQrGraphic(String payload, int qrBoxDots) =>
-      _GodexRpsRenderer__renderQrGraphic_resplit2AstPart(payload, qrBoxDots);
+      _godexRpsRendererRenderQrGraphic(payload, qrBoxDots);
 
   static void _drawText(
           _MonoBitmap canvas, int x, int y, int scale, String text) =>
-      _GodexRpsRenderer__drawText_resplit2AstPart(canvas, x, y, scale, text);
+      _godexRpsRendererDrawText(canvas, x, y, scale, text);
 
   static void _drawChar(
           _MonoBitmap canvas, int x, int y, int scale, String ch) =>
-      _GodexRpsRenderer__drawChar_resplit2AstPart(canvas, x, y, scale, ch);
+      _godexRpsRendererDrawChar(canvas, x, y, scale, ch);
 
   static Uint8List _encodeMonoBmp(_MonoBitmap src) =>
-      _GodexRpsRenderer__encodeMonoBmp_resplit2AstPart(src);
+      _godexRpsRendererEncodeMonoBmp(src);
 
   static List<String> _wrapTextForEzpl(
     String text,
@@ -125,23 +125,23 @@ class GodexRpsRenderer {
     int pitchDots,
     int minChars,
   ) =>
-      _GodexRpsRenderer__wrapTextForEzpl_resplit2AstPart(
+      _godexRpsRendererWrapTextForEzpl(
           text, widthDots, xMul, pitchDots, minChars);
 
   static List<String> _wrapWordsByCharCount(String text, int width,
           {required bool breakLong}) =>
-      _GodexRpsRenderer__wrapWordsByCharCount_resplit2AstPart(text, width,
+      _godexRpsRendererWrapWordsByCharCount(text, width,
           breakLong: breakLong);
 
   static String _uppercaseClean(String value) =>
-      _GodexRpsRenderer__uppercaseClean_resplit2AstPart(value);
+      _godexRpsRendererUppercaseClean(value);
 
   static String _sanitizeLabelText(String value) =>
-      _GodexRpsRenderer__sanitizeLabelText_resplit2AstPart(value);
+      _godexRpsRendererSanitizeLabelText(value);
 
   static String _normalizeKgValue(String text) =>
-      _GodexRpsRenderer__normalizeKgValue_resplit2AstPart(text);
+      _godexRpsRendererNormalizeKgValue(text);
 
   static Uint8List _ascii(String value) =>
-      _GodexRpsRenderer__ascii_resplit2AstPart(value);
+      _godexRpsRendererAscii(value);
 }

@@ -7,14 +7,14 @@ class AppLocalizations {
   final Locale locale;
 
   static const supportedLocales =
-      _app_localizations_AppLocalizations_resplit_class_AppLocalizations_supportedLocales_resplit2Value;
+      _appLocalizationsSupportedLocales;
 
   static AppLocalizations of(BuildContext context) =>
-      _AppLocalizations_of_resplit2AstPart(context);
+      _appLocalizationsOf(context);
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
-      _app_localizations_AppLocalizations_resplit_class_AppLocalizations_delegate_resplit2Value;
+      _appLocalizationsDelegate;
 
   static const Map<String, Map<String, String>> _productionTranslations =
-      _app_localizations_AppLocalizations_resplit_class_AppLocalizations__productionTranslations_resplit2Value;
+      _appLocalizationsProductionTranslations;
 }

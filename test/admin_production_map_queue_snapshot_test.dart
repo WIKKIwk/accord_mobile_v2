@@ -15,9 +15,9 @@ const _godexId = 'apparatus:test:godex-demo';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  _registeradmin_production_map_queue_snapshot_testCases01();
+  _registerAdminProductionMapQueueSnapshotCases01();
 
-  _registeradmin_production_map_queue_snapshot_testCases02();
+  _registerAdminProductionMapQueueSnapshotCases02();
 
-  _registeradmin_production_map_queue_snapshot_testCases03();
+  _registerAdminProductionMapQueueSnapshotCases03();
 }

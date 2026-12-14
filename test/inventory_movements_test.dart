@@ -25,7 +25,7 @@ part 'inventory_material_sheet_layout_test_part.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  _registerinventory_movements_testCases01();
+  _registerInventoryMovementsCases01();
   _registerInventoryMaterialSheetLayoutTests();
 
   const source = InventoryLocation(
@@ -1347,7 +1347,7 @@ void main() {
     );
   });
 
-  _registerinventory_movements_testCases02(
+  _registerInventoryMovementsCases02(
     source: source,
     destination: destination,
     factoryState: factoryState,

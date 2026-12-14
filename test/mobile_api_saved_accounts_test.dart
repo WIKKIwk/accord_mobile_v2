@@ -14,4 +14,4 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'mobile_api_saved_accounts_test_helpers_part_01.dart';
 part 'mobile_api_saved_accounts_test_helpers_part_02.dart';
-void main() => _largeLibrarySplitter_mobile_api_saved_accounts_test_main();
+void main() => _registerMobileApiSavedAccountsTests();

@@ -37,7 +37,7 @@ void main() {
     AppSession.instance.token = null;
   });
 
-  _registeradmin_training_api_testCases01();
+  _registerAdminTrainingApiCases01();
 
-  _registeradmin_training_api_testCases02();
+  _registerAdminTrainingApiCases02();
 }

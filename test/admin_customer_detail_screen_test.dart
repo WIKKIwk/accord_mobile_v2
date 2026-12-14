@@ -13,7 +13,7 @@ part 'admin_customer_detail_screen_test_cases_resplit_part_02.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  _registeradmin_customer_detail_screen_testCases01();
+  _registerAdminCustomerDetailScreenCases01();
 
-  _registeradmin_customer_detail_screen_testCases02();
+  _registerAdminCustomerDetailScreenCases02();
 }

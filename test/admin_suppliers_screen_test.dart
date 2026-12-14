@@ -53,9 +53,9 @@ void main() {
     UserDirectoryCache.instance.invalidate();
   });
 
-  _registeradmin_suppliers_screen_testCases01();
+  _registerAdminSuppliersScreenCases01();
 
-  _registeradmin_suppliers_screen_testCases02();
+  _registerAdminSuppliersScreenCases02();
 
-  _registeradmin_suppliers_screen_testCases03();
+  _registerAdminSuppliersScreenCases03();
 }

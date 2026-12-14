@@ -5,43 +5,43 @@ class TestModeDemoData {
   const TestModeDemoData._();
 
   static const AdminSettings adminSettings =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_adminSettings_resplit2Value;
+      _testModeDemoDataAdminSettings;
 
   static const TelegramAdminOverview telegramAdminOverview =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_telegramAdminOverview_resplit2Value;
+      _testModeDemoDataTelegramAdminOverview;
 
   static const List<SupplierItem> items =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_items_resplit2Value;
+      _testModeDemoDataItems;
 
   static const List<AdminWarehouseStockItem> warehouseStockItems =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_warehouseStockItems_resplit2Value;
+      _testModeDemoDataWarehouseStockItems;
 
   static const List<AdminWarehouse> warehouses =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_warehouses_resplit2Value;
+      _testModeDemoDataWarehouses;
 
   static const List<AdminApparatus> apparatus =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_apparatus_resplit2Value;
+      _testModeDemoDataApparatus;
 
   static const List<AdminRawMaterialStockEntry> rawMaterialStock =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_rawMaterialStock_resplit2Value;
+      _testModeDemoDataRawMaterialStock;
 
   static const List<AdminSupplier> suppliers =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_suppliers_resplit2Value;
+      _testModeDemoDataSuppliers;
 
   static const List<CustomerDirectoryEntry> customers =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_customers_resplit2Value;
+      _testModeDemoDataCustomers;
 
   static const List<AdminRoleDefinition> roles =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_roles_resplit2Value;
+      _testModeDemoDataRoles;
 
   static const List<AdminRoleAssignment> roleAssignments =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_roleAssignments_resplit2Value;
+      _testModeDemoDataRoleAssignments;
 
   static const List<String> itemGroups =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_itemGroups_resplit2Value;
+      _testModeDemoDataItemGroups;
 
   static const List<ItemGroupTreeEntry> itemGroupTree =
-      _test_mode_demo_data_TestModeDemoData_resplit_class_TestModeDemoData_itemGroupTree_resplit2Value;
+      _testModeDemoDataItemGroupTree;
 
   static List<AdminWarehouseStockItem> warehouseItemPage({
     required String warehouse,
@@ -49,7 +49,7 @@ class TestModeDemoData {
     int limit = 80,
     int offset = 0,
   }) =>
-      _TestModeDemoData_warehouseItemPage_resplit2AstPart(
+      _testModeDemoDataWarehouseItemPage(
           warehouse: warehouse, query: query, limit: limit, offset: offset);
 
   static List<AdminWarehouseStockRoll> warehouseItemRolls({
@@ -58,7 +58,7 @@ class TestModeDemoData {
     int limit = 500,
     int offset = 0,
   }) =>
-      _TestModeDemoData_warehouseItemRolls_resplit2AstPart(
+      _testModeDemoDataWarehouseItemRolls(
         warehouse: warehouse,
         itemCode: itemCode,
         limit: limit,
@@ -80,18 +80,18 @@ class TestModeDemoData {
     int limit = 50,
     int offset = 0,
   }) =>
-      _TestModeDemoData_itemPage_resplit2AstPart(
+      _testModeDemoDataItemPage(
           query: query, group: group, limit: limit, offset: offset);
 
   static List<AdminSupplier> supplierPage({int limit = 20, int offset = 0}) =>
-      _TestModeDemoData_supplierPage_resplit2AstPart(
+      _testModeDemoDataSupplierPage(
           limit: limit, offset: offset);
 
   static List<CustomerDirectoryEntry> customerPage({
     int limit = 20,
     int offset = 0,
   }) =>
-      _TestModeDemoData_customerPage_resplit2AstPart(
+      _testModeDemoDataCustomerPage(
           limit: limit, offset: offset);
 
   static AdminUserListPage userListPage({
@@ -99,20 +99,20 @@ class TestModeDemoData {
     int limit = 20,
     int offset = 0,
   }) =>
-      _TestModeDemoData_userListPage_resplit2AstPart(
+      _testModeDemoDataUserListPage(
           query: query, limit: limit, offset: offset);
 
   static AdminSupplierDetail supplierDetail(String ref) =>
-      _TestModeDemoData_supplierDetail_resplit2AstPart(ref);
+      _testModeDemoDataSupplierDetail(ref);
 
   static AdminCustomerDetail customerDetail(String ref) =>
-      _TestModeDemoData_customerDetail_resplit2AstPart(ref);
+      _testModeDemoDataCustomerDetail(ref);
 
   static List<T> _page<T>(
     List<T> source, {
     required int limit,
     required int offset,
   }) =>
-      _TestModeDemoData__page_resplit2AstPart<T>(source,
+      _testModeDemoDataPage<T>(source,
           limit: limit, offset: offset);
 }

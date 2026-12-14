@@ -3,28 +3,28 @@ part of 'app_router.dart';
 
 class AppRouter {
   static const Set<String> staticDockRoutes =
-      _app_router_AppRouter_resplit_class_AppRouter_staticDockRoutes_resplit2Value;
+      _appRouterStaticDockRoutes;
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) =>
-      _AppRouter_onGenerateRoute_resplit2AstPart(settings);
+      _appRouterOnGenerateRoute(settings);
 
   static bool canOpenRoute(String? routeName) => RouteAccess.canOpen(routeName);
 
   static PageRoute<dynamic> _buildRoute(RouteSettings settings, Widget child) =>
-      _AppRouter__buildRoute_resplit2AstPart(settings, child);
+      _appRouterBuildRoute(settings, child);
 
   static PageRoute<dynamic> _buildProfileRoute(
     RouteSettings settings,
     Widget child,
   ) =>
-      _AppRouter__buildProfileRoute_resplit2AstPart(settings, child);
+      _appRouterBuildProfileRoute(settings, child);
 
   static PageRoute<dynamic> _buildAdminSettingsRoute(
     RouteSettings settings,
     Widget child,
   ) =>
-      _AppRouter__buildAdminSettingsRoute_resplit2AstPart(settings, child);
+      _appRouterBuildAdminSettingsRoute(settings, child);
 
   static bool _usesAdminPageTransition(String? routeName) =>
-      _AppRouter__usesAdminPageTransition_resplit2AstPart(routeName);
+      _appRouterUsesAdminPageTransition(routeName);
 }

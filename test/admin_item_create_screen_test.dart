@@ -64,9 +64,9 @@ void main() {
   });
 
   _registerSalesManagerItemCreateTests();
-  _registeradmin_item_create_screen_testCases01();
+  _registerAdminItemCreateScreenCases01();
 
-  _registeradmin_item_create_screen_testCases02();
+  _registerAdminItemCreateScreenCases02();
   _registerAdminItemGroupFilterTests();
   _registerAdminItemSelectionTests();
   _registerAdminItemAutoCodeTests();

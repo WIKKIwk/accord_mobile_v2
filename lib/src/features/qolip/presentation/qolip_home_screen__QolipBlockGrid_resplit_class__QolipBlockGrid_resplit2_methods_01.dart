@@ -2,7 +2,7 @@
 part of 'qolip_home_screen.dart';
 
 extension __QolipBlockGridAstPart01 on _QolipBlockGrid {
-  Widget __QolipBlockGrid_resplit2BuildAstPart(BuildContext context) {
+  Widget _buildQolipBlockGrid(BuildContext context) {
     final l10n = context.l10n;
     return FutureBuilder<List<QolipLocationEntry>>(
       future: future,

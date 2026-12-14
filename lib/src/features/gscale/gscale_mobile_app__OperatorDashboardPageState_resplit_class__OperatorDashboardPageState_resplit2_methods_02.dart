@@ -7,7 +7,7 @@ String _formatMm(double value) =>
 const _linkedOrderWidthUndersizeToleranceMm = 10.0;
 const _linkedOrderWidthMaximumAllowanceMm = 40.0;
 
-extension __OperatorDashboardPageStateAstPartResplit2_02
+extension _OperatorDashboardPageStatePart02
     on _OperatorDashboardPageState {
   Widget _buildControlSection(
     BuildContext context,

@@ -2,4 +2,4 @@
 part of 'app_theme.dart';
 
 const double
-    _app_theme_AppTheme_resplit_class_AppTheme_appBarHeight_resplit2Value = 60;
+    _appThemeAppBarHeight = 60;

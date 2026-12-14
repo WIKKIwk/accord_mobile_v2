@@ -76,7 +76,7 @@ void main() {
     await TestModeController.instance.setEnabled(false);
   });
 
-  _registeradmin_worker_settings_screen_testCases01();
+  _registerAdminWorkerSettingsScreenCases01();
 
-  _registeradmin_worker_settings_screen_testCases02();
+  _registerAdminWorkerSettingsScreenCases02();
 }

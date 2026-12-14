@@ -25,13 +25,13 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  _registergscale_material_receipt_print_testCases01();
+  _registerGscaleMaterialReceiptPrintCases01();
 
-  _registergscale_material_receipt_print_testCases02();
+  _registerGscaleMaterialReceiptPrintCases02();
 
-  _registergscale_material_receipt_print_testCases03();
+  _registerGscaleMaterialReceiptPrintCases03();
 
-  _registergscale_material_receipt_print_testCases04();
+  _registerGscaleMaterialReceiptPrintCases04();
 
-  _registergscale_material_receipt_print_testCases05();
+  _registerGscaleMaterialReceiptPrintCases05();
 }

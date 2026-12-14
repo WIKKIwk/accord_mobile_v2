@@ -42,9 +42,9 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  _registeradmin_raw_material_rules_screen_testCases01();
+  _registerAdminRawMaterialRulesScreenCases01();
 
-  _registeradmin_raw_material_rules_screen_testCases02();
+  _registerAdminRawMaterialRulesScreenCases02();
 }
 
 const _apparatusId = 'apparatus:default:asset-005';

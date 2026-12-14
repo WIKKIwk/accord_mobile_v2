@@ -46,7 +46,7 @@ void main() {
     setMobileApiTestModeForceCalculateTemplateSaveFailure(false);
   });
 
-  _registeradmin_production_map_p0_stress_testCases01();
+  _registerAdminProductionMapP0StressCases01();
 
-  _registeradmin_production_map_p0_stress_testCases02();
+  _registerAdminProductionMapP0StressCases02();
 }

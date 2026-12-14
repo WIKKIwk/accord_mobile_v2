@@ -38,11 +38,11 @@ class AppTheme {
   }
 
   static const double appBarHeight =
-      _app_theme_AppTheme_resplit_class_AppTheme_appBarHeight_resplit2Value;
+      _appThemeAppBarHeight;
   static const double headerActionSize =
-      _app_theme_AppTheme_resplit_class_AppTheme_headerActionSize_resplit2Value;
+      _appThemeHeaderActionSize;
   static const double headerActionIconSize =
-      _app_theme_AppTheme_resplit_class_AppTheme_headerActionIconSize_resplit2Value;
+      _appThemeHeaderActionIconSize;
 
   /// Shared title style for screens using the native top bar.
   static TextStyle? nativeAppBarTitleStyle(BuildContext context) =>
@@ -52,46 +52,46 @@ class AppTheme {
           );
 
   static ThemeData dark([AppThemeVariant variant = AppThemeVariant.classic]) =>
-      _AppTheme_dark_resplit2AstPart(variant);
+      _appThemeDark(variant);
 
   static ThemeData light([AppThemeVariant variant = AppThemeVariant.classic]) =>
-      _AppTheme_light_resplit2AstPart(variant);
+      _appThemeLight(variant);
 
   static ColorScheme _kalmarDarkScheme() =>
-      _AppTheme__kalmarDarkScheme_resplit2AstPart();
+      _appThemeKalmarDarkScheme();
 
   static ColorScheme _kalmarLightScheme() =>
-      _AppTheme__kalmarLightScheme_resplit2AstPart();
+      _appThemeKalmarLightScheme();
 
   static ColorScheme _classicDarkScheme() =>
-      _AppTheme__classicDarkScheme_resplit2AstPart();
+      _appThemeClassicDarkScheme();
 
   static ColorScheme _classicLightScheme() =>
-      _AppTheme__classicLightScheme_resplit2AstPart();
+      _appThemeClassicLightScheme();
 
   static ColorScheme _mossDarkScheme() =>
-      _AppTheme__mossDarkScheme_resplit2AstPart();
+      _appThemeMossDarkScheme();
 
   static ColorScheme _mossLightScheme() =>
-      _AppTheme__mossLightScheme_resplit2AstPart();
+      _appThemeMossLightScheme();
 
   static ColorScheme _lavenderDarkScheme() =>
-      _AppTheme__lavenderDarkScheme_resplit2AstPart();
+      _appThemeLavenderDarkScheme();
 
   static ColorScheme _lavenderLightScheme() =>
-      _AppTheme__lavenderLightScheme_resplit2AstPart();
+      _appThemeLavenderLightScheme();
 
   static ColorScheme _blissDarkScheme() =>
-      _AppTheme__blissDarkScheme_resplit2AstPart();
+      _appThemeBlissDarkScheme();
 
   static ColorScheme _blissLightScheme() =>
-      _AppTheme__blissLightScheme_resplit2AstPart();
+      _appThemeBlissLightScheme();
 
   static ColorScheme _whiteDarkScheme() =>
-      _AppTheme__whiteDarkScheme_resplit2AstPart();
+      _appThemeWhiteDarkScheme();
 
   static ColorScheme _whiteLightScheme() =>
-      _AppTheme__whiteLightScheme_resplit2AstPart();
+      _appThemeWhiteLightScheme();
 
   static ThemeData _buildTheme({
     required Brightness brightness,
@@ -100,7 +100,7 @@ class AppTheme {
     required Color inputFillColor,
     required bool isWhiteTheme,
   }) =>
-      _AppTheme__buildTheme_resplit2AstPart(
+      _appThemeBuildTheme(
           brightness: brightness,
           colorScheme: colorScheme,
           textTheme: textTheme,
@@ -112,7 +112,7 @@ class AppTheme {
     required Color ink,
     required Color muted,
   }) =>
-      _AppTheme__textTheme_resplit2AstPart(base: base, ink: ink, muted: muted);
+      _appThemeTextTheme(base: base, ink: ink, muted: muted);
 
   static InputDecorationTheme _inputDecorationTheme({
     required Color fillColor,
@@ -121,7 +121,7 @@ class AppTheme {
     required Color enabledBorderColor,
     required Color textColor,
   }) =>
-      _AppTheme__inputDecorationTheme_resplit2AstPart(
+      _appThemeInputDecorationTheme(
           fillColor: fillColor,
           hintColor: hintColor,
           focusColor: focusColor,
@@ -129,29 +129,29 @@ class AppTheme {
           textColor: textColor);
 
   static bool isDark(BuildContext context) =>
-      _AppTheme_isDark_resplit2AstPart(context);
+      _appThemeIsDark(context);
 
   static Color shellStart(BuildContext context) =>
-      _AppTheme_shellStart_resplit2AstPart(context);
+      _appThemeShellStart(context);
 
   static Color shellEnd(BuildContext context) =>
-      _AppTheme_shellEnd_resplit2AstPart(context);
+      _appThemeShellEnd(context);
 
   static Color cardBackground(BuildContext context) =>
-      _AppTheme_cardBackground_resplit2AstPart(context);
+      _appThemeCardBackground(context);
 
   static Color cardBorder(BuildContext context) =>
-      _AppTheme_cardBorder_resplit2AstPart(context);
+      _appThemeCardBorder(context);
 
   static Color actionSurface(BuildContext context) =>
-      _AppTheme_actionSurface_resplit2AstPart(context);
+      _appThemeActionSurface(context);
 
   static TextStyle pageTitleStyle(BuildContext context) =>
-      _AppTheme_pageTitleStyle_resplit2AstPart(context);
+      _appThemePageTitleStyle(context);
 
   static TextStyle archiveSelectionValueStyle(BuildContext context) =>
-      _AppTheme_archiveSelectionValueStyle_resplit2AstPart(context);
+      _appThemeArchiveSelectionValueStyle(context);
 
   static PageTransitionsTheme _pageTransitionsTheme() =>
-      _AppTheme__pageTransitionsTheme_resplit2AstPart();
+      _appThemePageTransitionsTheme();
 }

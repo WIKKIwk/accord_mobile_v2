@@ -46,19 +46,19 @@ class _QolipBlockGrid extends StatelessWidget {
   final Future<void> Function(QolipLocationEntry item) onTake;
 
   static const List<String> _letters =
-      _qolip_home_screen__QolipBlockGrid_resplit_class__QolipBlockGrid__letters_resplit2Value;
+      _qolipBlockGridLetters;
   static const int _gridRowCount =
-      _qolip_home_screen__QolipBlockGrid_resplit_class__QolipBlockGrid__gridRowCount_resplit2Value;
+      _qolipBlockGridGridRowCount;
 
   @override
   Widget build(BuildContext context) =>
-      __QolipBlockGrid_resplit2BuildAstPart(context);
+      _buildQolipBlockGrid(context);
 
   static String? _cellRowLetter(String cellLabel) =>
-      __QolipBlockGrid__cellRowLetter_resplit2AstPart(cellLabel);
+      _qolipBlockGridCellRowLetter(cellLabel);
 
   static int? _cellColumnNumber(String cellLabel) =>
-      __QolipBlockGrid__cellColumnNumber_resplit2AstPart(cellLabel);
+      _qolipBlockGridCellColumnNumber(cellLabel);
 
   static Future<void> _openCellDetail(
     BuildContext context,
@@ -71,7 +71,7 @@ class _QolipBlockGrid extends StatelessWidget {
     required Future<bool> Function(QolipLocationEntry item) onMoveToCell,
     required Future<void> Function() onAdd,
   }) =>
-      __QolipBlockGrid__openCellDetail_resplit2AstPart(
+      _qolipBlockGridOpenCellDetail(
           context, block, cellLabel,
           onTake: onTake,
           onMoveOut: onMoveOut,
@@ -85,6 +85,6 @@ class _QolipBlockGrid extends StatelessWidget {
     required String title,
     required bool Function(QolipLocationEntry item) matches,
   }) =>
-      __QolipBlockGrid__pickQolipLocation_resplit2AstPart(context,
+      _qolipBlockGridPickQolipLocation(context,
           block: block, title: title, matches: matches);
 }

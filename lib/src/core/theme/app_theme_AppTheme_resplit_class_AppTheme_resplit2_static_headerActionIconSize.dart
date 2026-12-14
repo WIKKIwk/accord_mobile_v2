@@ -2,5 +2,5 @@
 part of 'app_theme.dart';
 
 const double
-    _app_theme_AppTheme_resplit_class_AppTheme_headerActionIconSize_resplit2Value =
+    _appThemeHeaderActionIconSize =
     22;
