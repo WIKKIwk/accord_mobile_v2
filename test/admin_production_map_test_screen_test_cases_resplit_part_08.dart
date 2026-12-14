@@ -262,7 +262,11 @@ void _registeradmin_production_map_test_screen_testCases08() {
     );
     await tester.pumpAndSettle();
 
-    await tester.longPress(find.textContaining('Inline qolip order'));
+    final order = find.byKey(
+      const ValueKey('sequence-static-$apparatus-$orderId'),
+    );
+    expect(find.textContaining('Inline qolip order'), findsOneWidget);
+    await tester.longPress(order);
     await tester.pumpAndSettle();
     expect(
       find.text('Bu tayyor mahsulotga hali qolip biriktirilmagan.'),
