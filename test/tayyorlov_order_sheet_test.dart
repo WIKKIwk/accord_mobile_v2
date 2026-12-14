@@ -14,6 +14,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/order_detail_queue_fixture.dart';
+
 const _godexId = 'apparatus:test:godex-demo';
 const _tayyorlovProfile = SessionProfile(
   role: UserRole.tayyorlovMasteri,
@@ -265,7 +267,9 @@ void main() {
     'qolipchi sheet still shows full order sections',
     (tester) async {
       await TestModeController.instance.setEnabled(true);
-      await MobileApi.instance.adminSaveProductionMap(_tayyorlovOrderMap());
+      final order = _tayyorlovOrderMap();
+      await MobileApi.instance.adminSaveProductionMap(order);
+      setOrderDetailQueueFixture(_godexId, order.id);
       await MobileApi.instance.qolipSaveProductSpec(
         product: const QolipProduct(
           code: 'SUPPLY-TAYYORLOV',

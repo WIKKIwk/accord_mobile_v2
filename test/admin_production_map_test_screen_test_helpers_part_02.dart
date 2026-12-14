@@ -116,27 +116,7 @@ class _TestMobileScannerPlatform extends MobileScannerPlatform {
   Future<void> dispose() async {}
 }
 
-AdminApparatusQueueOrderActionControl _freshStartQueueControl({
-  bool materialScanRequired = false,
-  AdminQueueQolipMode qolipMode = AdminQueueQolipMode.notRequired,
-}) {
-  return AdminApparatusQueueOrderActionControl(
-    state: 'pending',
-    allowedActions: const {'start'},
-    hasOnlyKnownActions: true,
-    interaction: AdminQueueWorkerInteraction(
-      mode: AdminQueueInteractionMode.freshStart,
-      startMaterialsMode: materialScanRequired
-          ? AdminQueueStartMaterialsMode.scanRequired
-          : AdminQueueStartMaterialsMode.hidden,
-      materialScanRequired: materialScanRequired,
-      assignedMaterialsDisplayOnly: true,
-      materialIntakeAllowed: false,
-      previousWipMode: AdminQueuePreviousWipMode.notRequired,
-      qolipMode: qolipMode,
-    ),
-  );
-}
+const _freshStartQueueControl = freshStartQueueControl;
 
 AdminApparatusQueueOrderActionControl _inProgressQueueControl({
   bool materialIntakeAllowed = false,

@@ -63,6 +63,7 @@ Future<void> _openExpectedOrderSummary(
       standardPrintSide: standardPrintSide,
     ),
   );
+  setOrderDetailQueueFixture(_godexId, 'zakaz-summary');
   await _usePhoneViewport(tester);
   await tester.pumpWidget(MaterialApp(
     theme: ThemeData(useMaterial3: true),
@@ -244,6 +245,7 @@ void _registerOrderSummaryTests() {
         ).copyWith(standardPrintSide: standard),
       );
       final apparatus = await MobileApi.instance.adminApparatus(limit: 200);
+      final control = setOrderDetailQueueFixture(_print7Id, orderId);
       final snapshot = AdminApparatusQueueSnapshot(
         maps: [saved],
         sequences: const {_print7Id: [orderId]},
@@ -253,7 +255,7 @@ void _registerOrderSummaryTests() {
         },
         queuePolicies: const {},
         queueActionControls: {
-          _print7Id: {orderId: _freshStartQueueControl()},
+          _print7Id: {orderId: control},
         },
         orderControls: const {},
         revision: 1,

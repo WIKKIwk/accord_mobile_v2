@@ -17,6 +17,7 @@ void _registerStageParticipantsTests() {
       ));
       await MobileApi.instance.adminSaveProductionMapSequence(
           apparatus: _print8Id, orderIds: const [orderId]);
+      setOrderDetailQueueFixture(_print8Id, orderId);
       final catalog = (await MobileApi.instance.adminApparatus(limit: 200))
           .where((apparatus) => apparatus.id == _print8Id)
           .toList();

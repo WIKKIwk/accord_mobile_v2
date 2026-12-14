@@ -55,6 +55,7 @@ void _registerWorkerMapWipTests() {
         grossQty: 9,
         uom: 'm',
       );
+      setOrderDetailQueueFixture(_print7Id, orderId, paused: true);
       await _usePhoneViewport(tester);
       await tester.pumpWidget(MaterialApp(
         locale: const Locale('uz'),

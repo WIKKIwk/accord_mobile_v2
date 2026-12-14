@@ -214,6 +214,7 @@ void _registerOrderImageZoomTests() {
                 product: 'Zoom product')
             .copyWith(imageId: 'full-quality-image'));
     final apparatus = await MobileApi.instance.adminApparatus(limit: 200);
+    final control = setOrderDetailQueueFixture(_print7Id, orderId);
     final snapshot = AdminApparatusQueueSnapshot(maps: [
       saved
     ], sequences: const {
@@ -223,7 +224,7 @@ void _registerOrderImageZoomTests() {
     }, queueStates: const {
       _print7Id: {orderId: 'pending'}
     }, queuePolicies: const {}, queueActionControls: {
-      _print7Id: {orderId: _freshStartQueueControl()}
+      _print7Id: {orderId: control}
     }, orderControls: const {}, revision: 1, epoch: 'image-test');
     await _usePhoneViewport(tester);
     final requests = <http.Request>[];
