@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Drag indicator for bottom sheets. Pass [centered] false inside a
 /// parent that already centers its children.

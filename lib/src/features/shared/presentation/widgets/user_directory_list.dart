@@ -1,7 +1,7 @@
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../models/app_models.dart';
 import '../../../../core/widgets/lists/catalog_list_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
 class UserDirectoryList extends StatelessWidget {

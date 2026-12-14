@@ -11,7 +11,7 @@ import '../../../core/navigation/drawer_navigation.dart';
 import '../../management/presentation/widgets/management_navigation_drawer.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'admin_queue_policy_screen_widgets_part_01.dart';
 part 'admin_queue_policy_screen_declarations_part_02.dart';

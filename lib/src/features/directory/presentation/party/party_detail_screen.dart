@@ -24,7 +24,7 @@ import '../widgets/apparatus_assignment_card.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../shared/presentation/widgets/profile_header.dart';
 import '../widgets/warehouse_assignment_editor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 part 'party_actions.dart';

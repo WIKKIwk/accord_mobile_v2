@@ -1,6 +1,6 @@
 import '../../../../core/widgets/forms/pin_pad.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
 class PinEntryScaffold extends StatelessWidget {

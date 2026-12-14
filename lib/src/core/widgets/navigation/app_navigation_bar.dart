@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dock_gesture_overlay.dart';
 import 'dock_system_bottom_inset.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Only the header handles taps. Controls below it keep their own gestures.
 class ExpandableSectionHeader extends StatelessWidget {

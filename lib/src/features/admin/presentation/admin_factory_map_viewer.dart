@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 import '../../../core/localization/app_localizations.dart';

@@ -77,6 +77,8 @@ void main() {
             target.startsWith('src/core/widgets/') ||
             target == 'src/app/app_router.dart' ||
             const {
+              'package:material_ui/material_ui.dart',
+              'package:cupertino_ui/cupertino_ui.dart',
               'package:flutter/material.dart',
               'package:flutter/cupertino.dart',
               'package:flutter/widgets.dart',

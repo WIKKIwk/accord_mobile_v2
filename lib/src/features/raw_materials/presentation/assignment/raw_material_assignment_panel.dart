@@ -27,7 +27,7 @@ import '../../../../core/widgets/forms/order_picker_field.dart';
 import '../../../../core/widgets/cards/summary_card.dart';
 import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'assignment_loading_and_scanning.dart';
 part 'assignment_actions_and_qr_tab.dart';

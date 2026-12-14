@@ -1,5 +1,5 @@
 import '../../../shared/models/app_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 

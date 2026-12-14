@@ -6,7 +6,7 @@ import 'package:accord_mobile_v2/src/core/widgets/navigation/fab_action_menu.dar
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_formula_variants_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_order_formula_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

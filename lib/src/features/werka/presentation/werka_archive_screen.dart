@@ -7,7 +7,7 @@ import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/werka_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WerkaArchiveScreen extends StatelessWidget {
   const WerkaArchiveScreen({super.key});

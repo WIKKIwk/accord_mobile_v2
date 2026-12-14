@@ -19,7 +19,7 @@ import '../state/supplier_store.dart';
 import 'widgets/supplier_dock.dart';
 import 'widgets/supplier_navigation_drawer.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'supplier_notifications_screen_widgets_part_01.dart';
 part 'supplier_notifications_screen_widgets_part_02.dart';

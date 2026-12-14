@@ -2,7 +2,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import 'pin_setup_purpose.dart';
 import 'widgets/pin_entry_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PinSetupEntryScreen extends StatefulWidget {
   const PinSetupEntryScreen({

@@ -14,7 +14,7 @@ import '../../../core/widgets/display/motion_widgets.dart';
 import '../../../core/widgets/feedback/spring_pressable.dart';
 import '../../shared/models/app_models.dart';
 import 'welcome_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:async';

@@ -17,7 +17,7 @@ import '../widgets/apparatus_scope_picker.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 part 'user_role_form.dart';

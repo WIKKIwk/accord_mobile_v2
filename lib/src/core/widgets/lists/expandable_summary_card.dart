@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_segment_surface_card.dart';
 import 'expandable_section_header.dart';

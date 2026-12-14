@@ -20,7 +20,7 @@ import 'widgets/content_panel.dart';
 import 'widgets/customer_dock.dart';
 import 'widgets/customer_navigation_drawer.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'customer_notifications_screen_widgets_part_01.dart';
 part 'customer_notifications_screen_widgets_part_02.dart';

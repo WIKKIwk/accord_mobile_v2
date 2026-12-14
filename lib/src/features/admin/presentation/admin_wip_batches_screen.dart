@@ -17,7 +17,7 @@ import '../../production/logic/canonical_apparatus_display.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../management/presentation/widgets/management_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'admin_wip_batches_screen__WipBatchStatusX_methods_01.dart';
 part 'admin_wip_batches_screen_declarations_part_01.dart';

@@ -1,7 +1,7 @@
 import 'package:accord_mobile_v2/src/core/widgets/display/app_status_chip.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/wip_batch_status.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/wip_status_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/localized_test_app.dart';

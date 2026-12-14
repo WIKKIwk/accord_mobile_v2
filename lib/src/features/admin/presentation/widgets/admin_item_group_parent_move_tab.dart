@@ -2,7 +2,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../shared/models/app_models.dart';
 import 'admin_item_group_parent_move_panel.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
 class AdminItemGroupParentMoveTab extends StatelessWidget {

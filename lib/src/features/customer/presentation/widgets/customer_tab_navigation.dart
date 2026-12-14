@@ -2,7 +2,7 @@ import '../../../../core/theme/app_motion.dart';
 import '../customer_home_screen.dart';
 import '../customer_notifications_screen.dart';
 import 'customer_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum CustomerTabTransitionDirection { forward, backward }
 

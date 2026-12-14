@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App-wide durations, curves, and M3 Expressive spring tokens (see Material blog).
 class AppMotion {

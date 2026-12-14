@@ -8,7 +8,7 @@ import '../state/supplier_store.dart';
 import 'supplier_submitted_category_detail_screen.dart';
 import 'supplier_status_detail_screen.dart';
 import 'widgets/supplier_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class SupplierStatusBreakdownScreen extends StatefulWidget {

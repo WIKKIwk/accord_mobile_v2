@@ -1,7 +1,7 @@
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/shared_header_title.dart';
 import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

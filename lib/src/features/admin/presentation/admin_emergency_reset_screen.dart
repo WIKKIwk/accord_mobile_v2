@@ -6,7 +6,7 @@ import '../../../core/widgets/display/app_status_chip.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../management/presentation/widgets/management_shell.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AdminEmergencyResetScreen extends StatefulWidget {
   const AdminEmergencyResetScreen({super.key});

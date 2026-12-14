@@ -1,5 +1,5 @@
 import 'dart:ui' show ImageFilter;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../localization/urdu_aware_text.dart';
 import '../display/marquee_text.dart';
 import '../lists/m3_segmented_list.dart';

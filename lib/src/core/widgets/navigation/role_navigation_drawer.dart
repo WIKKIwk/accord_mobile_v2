@@ -2,7 +2,7 @@ import '../../localization/app_localizations.dart';
 import '../buttons/app_action_button_styles.dart';
 import '../feedback/logout_prompt.dart';
 import '../feedback/spring_pressable.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RoleNavigationDrawerDestination {
   const RoleNavigationDrawerDestination({

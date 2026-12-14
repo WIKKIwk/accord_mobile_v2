@@ -7,7 +7,7 @@ import '../../../core/widgets/display/common_widgets.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shared/models/app_models.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AdminInactiveSuppliersScreen extends StatefulWidget {
   const AdminInactiveSuppliersScreen({super.key});

@@ -16,7 +16,7 @@ import '../../../shared/models/app_models.dart';
 import '../../../supplier/presentation/widgets/supplier_dock.dart';
 import '../../../werka/presentation/widgets/werka_dock.dart';
 import '../../../../core/widgets/navigation/app_navigation_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double chatComposerMaxHeight = 172;
 const Duration chatKeyboardInsetAnimationDuration = Duration(milliseconds: 220);

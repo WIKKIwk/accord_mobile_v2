@@ -15,7 +15,7 @@ import '../../management/presentation/widgets/management_dock.dart';
 import '../../management/presentation/widgets/management_shell.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 part 'admin_roles_screen_widgets_part_01.dart';

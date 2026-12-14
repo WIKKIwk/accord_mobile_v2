@@ -1,7 +1,7 @@
 import 'connection_settings_form.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../models/telegram_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TelegramBotSettingsInput {
   const TelegramBotSettingsInput({

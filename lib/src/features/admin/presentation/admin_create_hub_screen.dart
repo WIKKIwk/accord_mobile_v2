@@ -8,7 +8,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/display/common_widgets.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AdminCreateHubScreen extends StatelessWidget {
   const AdminCreateHubScreen({super.key});

@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/features/directory/presentation/widgets/par
 import 'package:accord_mobile_v2/src/features/directory/state/user_directory_cache.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

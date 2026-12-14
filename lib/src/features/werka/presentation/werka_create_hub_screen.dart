@@ -6,7 +6,7 @@ import '../../../core/widgets/lists/row_text.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import 'widgets/werka_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WerkaCreateHubScreen extends StatelessWidget {
   const WerkaCreateHubScreen({super.key});

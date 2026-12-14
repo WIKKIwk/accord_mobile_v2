@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Keep the progress indicator and error as direct list or column children.
 List<Widget> scanFeedback(

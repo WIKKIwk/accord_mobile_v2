@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProfileInfoChip extends StatelessWidget {
   const ProfileInfoChip({super.key, required this.icon, required this.label});

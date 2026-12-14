@@ -4,7 +4,7 @@ import 'package:accord_mobile_v2/src/features/catalog/models/item_group_tree_ent
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_item_group_items_tab.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/admin_item_group_tree_tab.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/localized_test_app.dart';

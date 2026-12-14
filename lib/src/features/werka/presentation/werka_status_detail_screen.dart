@@ -7,7 +7,7 @@ import '../../shared/models/app_models.dart';
 import '../state/werka_store.dart';
 import 'werka_status_breakdown_screen.dart';
 import 'widgets/werka_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class WerkaStatusDetailScreen extends StatefulWidget {

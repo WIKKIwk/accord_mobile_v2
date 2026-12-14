@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/display/image_fade.dart';
 import 'profile_avatar_preview.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../state/chat_audio_playback_controller.dart';
 import '../../../../core/widgets/display/audio_progress_bar.dart';

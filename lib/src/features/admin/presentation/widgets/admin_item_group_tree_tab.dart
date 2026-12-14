@@ -4,7 +4,7 @@ import '../../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
 import '../../../catalog/models/item_group_tree_entry.dart';
 import 'admin_item_group_tree_panel.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AdminItemGroupTreeTab extends StatelessWidget {
   const AdminItemGroupTreeTab({

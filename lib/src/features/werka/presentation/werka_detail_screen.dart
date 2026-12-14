@@ -9,7 +9,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/werka_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 

@@ -2,7 +2,7 @@ import '../../../../app/access/route_access.dart';
 import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/navigation/role_navigation_drawer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MaterialTaminotchiNavigationDrawer extends StatelessWidget {
   const MaterialTaminotchiNavigationDrawer({

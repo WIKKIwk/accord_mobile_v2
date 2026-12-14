@@ -1,6 +1,6 @@
 import 'package:accord_mobile_v2/src/core/scanner/reliable_scanner_session.dart';
 import 'package:accord_mobile_v2/src/core/widgets/scanner/reliable_mobile_scanner.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

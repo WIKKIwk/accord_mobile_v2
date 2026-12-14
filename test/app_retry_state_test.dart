@@ -1,5 +1,5 @@
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/localized_test_app.dart';

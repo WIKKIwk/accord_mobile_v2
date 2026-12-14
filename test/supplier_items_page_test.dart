@@ -7,7 +7,7 @@ import 'package:accord_mobile_v2/src/features/admin/presentation/admin_supplier_
 import 'package:accord_mobile_v2/src/features/admin/presentation/admin_supplier_items_view_screen.dart';
 import 'package:accord_mobile_v2/src/features/admin/presentation/widgets/supplier_items_table.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

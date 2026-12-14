@@ -18,7 +18,7 @@ import '../../management/presentation/widgets/management_dock.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import '../../directory/presentation/create/user_create_screen.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'widgets/item_catalog_list.dart';
 import 'widgets/item_creation_form.dart';

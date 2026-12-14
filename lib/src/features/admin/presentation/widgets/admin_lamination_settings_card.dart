@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/cards/switch_settings_card.dart';
 import '../../../../core/api/mobile_api.dart';

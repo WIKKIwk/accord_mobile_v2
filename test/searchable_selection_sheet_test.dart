@@ -1,6 +1,6 @@
 import 'package:accord_mobile_v2/src/core/widgets/feedback/dialog_title_row.dart';
 import 'package:accord_mobile_v2/src/features/directory/presentation/widgets/warehouse_picker_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/localized_test_app.dart';

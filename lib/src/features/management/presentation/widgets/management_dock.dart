@@ -8,7 +8,7 @@ import '../../../../core/widgets/navigation/role_dock.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import 'management_create_menu.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum ManagementDockTab { home, user, suppliers, settings, activity }
 

@@ -1,7 +1,7 @@
 import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // The same FAB animation, style and open state used by the other roles.
 final ValueNotifier<bool> werkaCreateHubMenuOpen = dockActionMenuOpen;

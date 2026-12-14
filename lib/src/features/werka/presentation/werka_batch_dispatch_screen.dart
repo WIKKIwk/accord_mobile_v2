@@ -21,7 +21,7 @@ import 'widgets/werka_dock.dart';
 import 'package:full_screen_back_gesture/cupertino.dart'
     as fullscreen_cupertino;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 part 'werka_batch_dispatch_screen__WerkaBatchDispatchScreenState_methods_01.dart';

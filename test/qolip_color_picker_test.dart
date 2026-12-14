@@ -1,5 +1,5 @@
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_color_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/localized_test_app.dart';

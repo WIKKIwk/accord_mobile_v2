@@ -8,7 +8,7 @@ import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../shared/models/app_models.dart';
 import 'werka_archive_list_screen.dart';
 import 'widgets/werka_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WerkaArchivePeriodScreen extends StatelessWidget {
   const WerkaArchivePeriodScreen({super.key, required this.kind});

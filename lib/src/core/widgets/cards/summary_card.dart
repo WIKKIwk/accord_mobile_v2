@@ -1,5 +1,5 @@
 import '../lists/m3_segmented_list.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SummaryCard extends StatelessWidget {
   const SummaryCard({

@@ -3,7 +3,7 @@ import '../../localization/app_localizations.dart';
 import '../../localization/locale_controller.dart';
 import '../../widgets/forms/pin_pad.dart';
 import '../state/security_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../localization/urdu_aware_text.dart';
 
 class AppLockGate extends StatefulWidget {

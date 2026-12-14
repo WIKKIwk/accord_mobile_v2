@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Non-interactive contrast layer between a live camera and its controls.
 class ScannerShade extends StatelessWidget {

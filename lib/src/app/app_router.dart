@@ -132,7 +132,7 @@ import '../core/api/mobile_api.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/session/state/app_session.dart';
 import '../core/theme/app_motion.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'access/route_access.dart';
 import 'app_routes.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MediaLoadError extends StatelessWidget {
   const MediaLoadError({super.key, required this.icon, required this.label})

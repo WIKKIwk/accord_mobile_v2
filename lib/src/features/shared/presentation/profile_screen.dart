@@ -50,7 +50,7 @@ import '../../werka/presentation/widgets/werka_navigation_drawer.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 part 'profile_screen__ProfileScreenState_methods_01.dart';

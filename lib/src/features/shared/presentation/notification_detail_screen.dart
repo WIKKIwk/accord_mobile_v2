@@ -12,7 +12,7 @@ import '../../supplier/presentation/widgets/supplier_dock.dart';
 import '../../supplier/state/supplier_store.dart';
 import '../../werka/presentation/widgets/werka_dock.dart';
 import '../models/app_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'dart:ui';
 import '../../../core/localization/urdu_aware_text.dart';
 

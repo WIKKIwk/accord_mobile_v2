@@ -9,7 +9,7 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import 'widgets/customer_dock.dart';
 import '../../shared/models/app_models.dart';
 import '../state/customer_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'dart:ui';
 
 part 'customer_delivery_detail_screen__CustomerDeliveryDetailScreenState_methods_01.dart';

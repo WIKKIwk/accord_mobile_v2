@@ -9,8 +9,10 @@ import 'package:accord_mobile_v2/src/features/production/presentation/map_editor
 import 'package:accord_mobile_v2/src/core/widgets/navigation/fab_action_menu.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/top_notice.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

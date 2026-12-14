@@ -1,5 +1,5 @@
 import '../../app/app_routes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProfileRouteOverlayNotifier extends ChangeNotifier {
   ProfileRouteOverlayNotifier._();

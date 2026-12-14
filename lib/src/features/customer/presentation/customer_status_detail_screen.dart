@@ -9,7 +9,7 @@ import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../shared/models/app_models.dart';
 import '../state/customer_store.dart';
 import 'widgets/customer_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class CustomerStatusDetailScreen extends StatefulWidget {

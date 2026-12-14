@@ -1,7 +1,7 @@
 import '../../waste/presentation/waste_operator_screen.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';

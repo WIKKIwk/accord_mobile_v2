@@ -7,7 +7,7 @@ import 'app_navigation_bar.dart';
 import 'dock_gesture_overlay.dart';
 import 'dock_system_bottom_inset.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'fab/menu_action.dart';
 
 export 'fab/menu_action.dart';

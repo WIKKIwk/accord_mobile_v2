@@ -12,7 +12,7 @@ import '../../../core/widgets/feedback/spring_bottom_sheet.dart';
 import '../../../core/widgets/feedback/spring_pressable.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import 'package:material_3p/material_shapes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' hide MaterialShapes;
 import 'package:flutter/scheduler.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 

@@ -40,7 +40,7 @@ import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 part 'admin_warehouses_screen__AdminWarehousesScreenState_methods_01.dart';

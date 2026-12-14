@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A playback timeline. [value], [max] and [onChanged] use the same time unit.
 class AudioProgressBar extends StatefulWidget {

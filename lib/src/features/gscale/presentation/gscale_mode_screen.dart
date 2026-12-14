@@ -17,7 +17,7 @@ import '../../preparation/presentation/preparation_navigation.dart';
 import '../../preparation/models/preparation_models.dart';
 import '../../preparation/presentation/widgets/preparation_kirim_order_section.dart';
 import '../../shared/models/app_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GScaleModeArgs {
   const GScaleModeArgs({

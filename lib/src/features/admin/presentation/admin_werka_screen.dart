@@ -19,7 +19,7 @@ import '../../management/presentation/widgets/management_dock.dart';
 import '../../shared/presentation/widgets/profile_header.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 part 'admin_werka_screen_widgets_part_01.dart';

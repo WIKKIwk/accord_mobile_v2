@@ -10,7 +10,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import 'account_switcher_sheet.dart';
 import 'login_screen.dart';
 import 'welcome_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppEntryScreen extends StatefulWidget {
   const AppEntryScreen({

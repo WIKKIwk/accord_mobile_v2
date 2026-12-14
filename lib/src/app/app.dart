@@ -19,9 +19,11 @@ import '../core/theme/theme_controller.dart';
 import '../core/update/app_update_runtime.dart';
 import 'app_router.dart';
 import 'package:device_preview/device_preview.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 
 class ErpnextStockMobileApp extends StatelessWidget {
   const ErpnextStockMobileApp({super.key});

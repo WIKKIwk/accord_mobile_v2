@@ -6,8 +6,10 @@ import 'package:accord_mobile_v2/src/core/widgets/display/image_fade.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/order_image_viewer.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/profile_avatar_preview.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'order_image_test_data.dart';

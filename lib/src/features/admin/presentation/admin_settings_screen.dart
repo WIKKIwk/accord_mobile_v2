@@ -9,7 +9,7 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/display/motion_widgets.dart';
 import '../../shared/models/app_models.dart';
 import '../../management/presentation/widgets/management_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AdminSettingsScreen extends StatefulWidget {
   const AdminSettingsScreen({super.key});

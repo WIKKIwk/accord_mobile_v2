@@ -6,7 +6,7 @@ import '../../../../core/native_dock_bridge.dart';
 import '../../../../core/notifications/store/notification_unread_store.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/navigation/role_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum SupplierDockTab { home, notifications, recent }
 

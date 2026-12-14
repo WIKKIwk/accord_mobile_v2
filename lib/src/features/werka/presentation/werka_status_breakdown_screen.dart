@@ -5,7 +5,7 @@ import '../../shared/presentation/status_list_page.dart';
 import '../../shared/models/app_models.dart';
 import '../state/werka_store.dart';
 import 'widgets/werka_dock.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WerkaStatusBreakdownScreen extends StatefulWidget {
   const WerkaStatusBreakdownScreen({super.key, required this.kind});

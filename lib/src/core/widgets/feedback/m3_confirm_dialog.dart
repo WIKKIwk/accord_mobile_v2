@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const m3DialogInsetPadding = EdgeInsets.symmetric(horizontal: 24, vertical: 24);
 const double m3DialogMaxWidth = 420;

@@ -18,7 +18,7 @@ import '../state/werka_store.dart';
 import 'widgets/werka_dock.dart';
 import 'widgets/werka_navigation_drawer.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WerkaHomeScreen extends StatefulWidget {
   const WerkaHomeScreen({super.key});

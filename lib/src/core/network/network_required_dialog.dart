@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../localization/urdu_aware_text.dart';
 
 Future<void> showNetworkRequiredDialog(

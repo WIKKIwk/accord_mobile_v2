@@ -8,7 +8,7 @@ import '../../../core/navigation/drawer_navigation.dart';
 import '../../shared/models/app_models.dart';
 import 'widgets/aparatchi_dock.dart';
 import 'widgets/aparatchi_navigation_drawer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class AparatchiWorkInstructionsScreen extends StatefulWidget {

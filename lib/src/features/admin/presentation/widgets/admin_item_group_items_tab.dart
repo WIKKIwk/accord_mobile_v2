@@ -5,7 +5,7 @@ import '../../../../core/widgets/shell/app_shell.dart' show AppRefreshIndicator;
 import '../../../shared/models/app_models.dart';
 import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import 'admin_item_group_selected_items.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef ItemGroupItemsLoader = Future<List<SupplierItem>> Function(
     String group, int limit, int offset);

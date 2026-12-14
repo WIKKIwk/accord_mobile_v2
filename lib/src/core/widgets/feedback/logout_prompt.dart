@@ -1,7 +1,7 @@
 import '../../localization/app_localizations.dart';
 import '../../session/accounts/account_switch_runtime.dart';
 import 'm3_confirm_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<void> showLogoutPrompt(BuildContext context) async {
   final l10n = context.l10n;

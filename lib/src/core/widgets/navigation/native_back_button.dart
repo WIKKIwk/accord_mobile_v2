@@ -1,7 +1,7 @@
 import '../../native_back_button_bridge.dart';
 import '../../theme/app_theme.dart';
 import '../display/shared_header_title.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 bool useNativeBackButton(BuildContext context) {
   return NativeBackButtonBridge.shouldUseNativeBackButton(context);

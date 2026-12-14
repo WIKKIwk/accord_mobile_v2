@@ -21,7 +21,7 @@ import '../../../management/presentation/widgets/management_navigation_drawer.da
 import '../../../../core/navigation/drawer_navigation.dart';
 import '../../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'settings_actions.dart';
 part 'rule_editor.dart';

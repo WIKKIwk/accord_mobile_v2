@@ -14,7 +14,7 @@ import '../../notifications/store/notification_unread_store.dart';
 import '../../notifications/store/supplier_runtime_store.dart';
 import '../../notifications/store/werka_runtime_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../cache/order_image_cache.dart';
 import '../../api/mobile_api.dart';
 import '../../cache/production_snapshot_store.dart';

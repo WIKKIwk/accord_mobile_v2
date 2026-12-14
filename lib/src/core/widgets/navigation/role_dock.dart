@@ -3,7 +3,7 @@ import '../../navigation/app_root_navigation.dart';
 import '../../native_dock_bridge.dart';
 import '../../../features/chat/state/chat_store.dart';
 import 'app_navigation_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RoleDockDestination {
   const RoleDockDestination({

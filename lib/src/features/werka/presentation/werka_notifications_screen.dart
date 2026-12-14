@@ -22,7 +22,7 @@ import '../../shared/models/app_models.dart';
 import '../state/werka_notification_store.dart';
 import 'widgets/werka_dock.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'werka_notifications_screen_widgets_part_01.dart';
 part 'werka_notifications_screen_models_part_02.dart';

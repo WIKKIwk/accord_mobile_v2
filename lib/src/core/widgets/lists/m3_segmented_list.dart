@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Vertikal **segmentlangan ro‘yxat** guruhi uchun pozitsiya: tepa / o‘rta / past.
 ///

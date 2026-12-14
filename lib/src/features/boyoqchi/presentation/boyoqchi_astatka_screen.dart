@@ -7,7 +7,7 @@ import '../state/returned_paint_draft_store.dart';
 import 'widgets/paint_request_list_page.dart';
 import 'widgets/boyoqchi_dock.dart';
 import 'widgets/returned_paint_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 typedef BoyoqchiAstatkaLoader = Future<ReturnedPaintRequestPage> Function();

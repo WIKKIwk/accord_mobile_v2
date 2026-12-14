@@ -7,10 +7,12 @@ import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/progress_qr/progress_qr_history_view.dart';
 import 'package:accord_mobile_v2/src/features/production/logic/progress_qr/progress_qr_passport.dart';
 import 'package:accord_mobile_v2/src/features/production/reports/progress_qr/progress_qr_pdf.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 
 const _names = {

@@ -7,7 +7,7 @@ import '../../../../core/widgets/navigation/role_dock.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../shared/models/app_models.dart';
 import '../qolip_home_navigation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum QolipDockTab { home, products, tasks }
 

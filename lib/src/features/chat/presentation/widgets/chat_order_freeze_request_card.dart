@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/display/app_status_chip.dart';
 import '../../../../core/widgets/display/detail_info_row.dart';

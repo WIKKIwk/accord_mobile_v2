@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/session/session_read_scope.dart';
 import '../../../../core/session/state/app_session.dart';

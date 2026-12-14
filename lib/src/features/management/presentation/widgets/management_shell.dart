@@ -8,7 +8,7 @@ import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../../core/navigation/drawer_navigation.dart';
 import 'management_navigation_drawer.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ManagementShell extends StatelessWidget {
   const ManagementShell({

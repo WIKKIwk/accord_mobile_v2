@@ -24,7 +24,7 @@ import '../../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../../core/widgets/feedback/app_sheet_handle.dart';
 import '../../../../core/widgets/feedback/top_notice.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/urdu_aware_text.dart';
 
 import '../../logic/production_map_eligibility.dart';

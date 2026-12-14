@@ -6,7 +6,7 @@ import '../../../core/widgets/feedback/spring_bottom_sheet.dart';
 import '../../../core/widgets/forms/pin_pad.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../shared/models/app_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef ProfilePinPresence = bool Function(SessionProfile profile);
 typedef ProfilePinVerifier = Future<bool> Function(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../logic/paint_request_labels.dart';

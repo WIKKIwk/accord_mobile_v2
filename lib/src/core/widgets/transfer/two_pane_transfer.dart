@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared layout of the production order, roll and mold transfer pages.
 class TwoPaneTransfer extends StatefulWidget {

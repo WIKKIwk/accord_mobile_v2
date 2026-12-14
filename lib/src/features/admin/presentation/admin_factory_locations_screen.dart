@@ -9,7 +9,7 @@ import '../../shared/models/app_models.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../management/presentation/widgets/management_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'admin_factory_locations_screen_widgets_part_01.dart';
 part 'admin_factory_locations_screen_widgets_part_02.dart';

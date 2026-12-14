@@ -4,7 +4,7 @@ import '../../logic/role_assignments.dart';
 import 'apparatus_scope_picker.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 

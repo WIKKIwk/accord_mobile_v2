@@ -3,7 +3,7 @@ import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/dispatch_record_list.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/dispatch_record_summary.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/widgets/pending_dispatch_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/localized_test_app.dart';

@@ -1,6 +1,6 @@
 import 'package:accord_mobile_v2/src/features/chat/models/chat_media_models.dart';
 import 'package:accord_mobile_v2/src/features/chat/presentation/widgets/chat_pending_media_bubble.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

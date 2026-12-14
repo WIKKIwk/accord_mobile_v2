@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Root tab/dock navigatsiyasi — bir frame ichidagi qo'sh navigatsiyani oldini oladi.
 abstract final class AppRootNavigation {

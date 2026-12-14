@@ -14,7 +14,7 @@ import '../../shared/models/app_models.dart';
 import '../state/management_overview_store.dart';
 import 'widgets/management_dock.dart';
 import '../../../core/widgets/cards/summary_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DispatchActivityScreen extends StatefulWidget {
   const DispatchActivityScreen({super.key});

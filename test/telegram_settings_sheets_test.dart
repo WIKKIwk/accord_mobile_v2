@@ -2,7 +2,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/admin/telegram/models/telegram_models.dart';
 import 'package:accord_mobile_v2/src/features/admin/telegram/presentation/telegram_bot_settings_sheet.dart';
 import 'package:accord_mobile_v2/src/features/admin/telegram/presentation/telegram_userbot_settings_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/localized_test_app.dart';
