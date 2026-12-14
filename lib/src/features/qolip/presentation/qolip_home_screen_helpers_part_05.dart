@@ -9,12 +9,11 @@ List<QolipProduct> qolipProductsAvailableForCellPlacement(
       .map((code) => code.trim().toLowerCase())
       .where((code) => code.isNotEmpty)
       .toSet();
-  final seen = <String>{};
+  // Keep every linked product searchable until the picker matches a query.
   return _qolipProductsWithSavedCodeOnly(products)
       .where(
         (product) =>
             product.availabilityError.isEmpty &&
-            seen.add(product.qolipCode.trim().toLowerCase()) &&
             !normalizedPlacedCodes.contains(
               product.qolipCode.trim().toLowerCase(),
             ),

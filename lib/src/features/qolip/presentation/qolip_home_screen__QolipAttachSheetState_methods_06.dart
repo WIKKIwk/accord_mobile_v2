@@ -70,9 +70,6 @@ extension __QolipAttachSheetStateAstPart06 on _QolipAttachSheetState {
     final warehouse = _block?.warehouse.trim();
     if (warehouse == null || warehouse.isEmpty) return const [];
     final result = await MobileApi.instance.qolipPlacementProducts(warehouse);
-    if (result.filtered) {
-      return qolipProductsAvailableForCellPlacement(result.products, const {});
-    }
     final warehouseKey = warehouse.toLowerCase();
     final ownedProducts = result.products.where((product) {
       final owner = product.warehouse.trim().toLowerCase();
@@ -80,7 +77,7 @@ extension __QolipAttachSheetStateAstPart06 on _QolipAttachSheetState {
     }).toList(growable: false);
     return qolipProductsAvailableForCellPlacement(
       ownedProducts,
-      await _loadPlacedQolipCodes(),
+      result.filtered ? const <String>{} : await _loadPlacedQolipCodes(),
     );
   }
 
@@ -97,6 +94,7 @@ extension __QolipAttachSheetStateAstPart06 on _QolipAttachSheetState {
     Future<List<QolipProduct>>? availableFuture;
     String? availabilityRevision;
     final searchPages = <String, Future<List<QolipProduct>?>>{};
+    String moldKey(QolipProduct item) => item.qolipCode.trim().toLowerCase();
     var pickerOpen = true;
     final picked = await showModalBottomSheet<_QolipProductSelection>(
       context: context,
@@ -159,6 +157,7 @@ extension __QolipAttachSheetStateAstPart06 on _QolipAttachSheetState {
                 query,
                 () => filterQolipSearch(
                     available, query, qolipProductSearchDocument,
+                    distinctBy: moldKey,
                     isCurrent: () => mounted &&
                         pickerOpen &&
                         identical(availableFuture, pending)));
@@ -201,7 +200,7 @@ extension __QolipAttachSheetStateAstPart06 on _QolipAttachSheetState {
                     ),
                   )
               : null,
-          itemKey: (item) => item.qolipCode.trim().toLowerCase(),
+          itemKey: moldKey,
           selectedCountLabel: (count) => l10n.qolipText(
             'products.mold_count',
             values: {'count': count},

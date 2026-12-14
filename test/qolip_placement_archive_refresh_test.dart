@@ -104,6 +104,105 @@ void main() {
     });
   }
 
+  for (final robiFirst in [false, true]) {
+    testWidgets(
+        'shared molds match both products once (Robi first: $robiFirst)',
+        (tester) async {
+      _setUpQolipSession(tester, 'shared-placement-$robiFirst');
+      const robi = 'Robi pechene qulupnayli 90 gr yashil';
+      const mego = 'Mego Chatt Patta';
+      final names = robiFirst ? [robi, mego] : [mego, robi];
+      final watch = Completer<http.Response>();
+      var reads = 0;
+      Map<String, Object?> mold(String name, int index) => {
+            'qolip_set_id': '950100000668',
+            'code': name == robi ? 'ITEM-A' : 'ITEM-B',
+            'name': name,
+            'item_group': 'Tayyor mahsulot',
+            'qolip_code': '7274-$index',
+            'size': 40,
+            'warehouse': 'Molds A',
+            'has_qolip_spec': true,
+          };
+
+      await http.runWithClient(() async {
+        await _pumpQolipHome(tester);
+        await tester.tap(find.byKey(const ValueKey('qolip-grid-cell-A1')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Search by mold code or product name'));
+        await tester.pumpAndSettle();
+
+        final results = find.ancestor(
+          of: find.textContaining('7274-1 •'),
+          matching: find.byType(ListView),
+        );
+        Finder productTitles(String name) =>
+            find.descendant(of: results, matching: find.text(name));
+
+        Future<void> search(String query) async {
+          await tester.enterText(find.byType(EditableText).last, query);
+          await tester.pump(const Duration(milliseconds: 250));
+          await tester.pumpAndSettle();
+          expect(find.textContaining(' • 40 • '), findsNWidgets(6));
+          for (var i = 1; i <= 6; i++) {
+            expect(find.textContaining('7274-$i •'), findsOneWidget);
+          }
+        }
+
+        await search('robi');
+        expect(productTitles(robi), findsNWidgets(6));
+        await tester.longPress(find.textContaining('7274-1 •'));
+        await tester.pumpAndSettle();
+        await search(mego);
+        expect(productTitles(mego), findsNWidgets(6));
+        expect(
+            tester
+                .widgetList<Checkbox>(find.byType(Checkbox))
+                .where((box) => box.value == true),
+            hasLength(1));
+        await tester.tap(find.textContaining('7274-1 •'));
+        await tester.pumpAndSettle();
+        expect(find.byType(Checkbox), findsNothing);
+        await search('7274');
+        await search('');
+        expect(reads, 1);
+        await tester.pumpWidget(const SizedBox.shrink());
+        watch.complete(_json({'storage_revision': 'closed'}));
+        await tester.pumpAndSettle();
+      },
+          () => MockClient((request) async {
+                switch (request.url.path) {
+                  case '/v1/mobile/qolip/blocks':
+                    return _blocks('shared.0');
+                  case '/v1/mobile/qolip/storage/revision':
+                    return watch.future;
+                  case '/v1/mobile/qolip/locations':
+                    return _json({
+                      'locations': [_location('7274-9', robi, 2)]
+                    });
+                  case '/v1/mobile/qolip/products':
+                    expect(request.url.queryParameters['placement_warehouse'],
+                        'Molds A');
+                    reads++;
+                    return _json({
+                      'placement_filtered': robiFirst,
+                      'storage_revision': 'shared.0',
+                      'products': [
+                        for (final name in names) ...[
+                          for (var i = 1; i <= 6; i++) mold(name, i),
+                          {...mold(name, 7), 'is_in_use': true},
+                          {...mold(name, 8), 'warehouse': 'Molds B'},
+                          if (!robiFirst) mold(name, 9),
+                        ],
+                      ],
+                    });
+                  default:
+                    return _json({'ok': true, 'items': [], 'entries': []});
+                }
+              }));
+    });
+  }
+
   testWidgets('open placement search drops a remotely archived mold',
       (tester) async {
     _setUpQolipSession(tester, 'placement-archive-test');

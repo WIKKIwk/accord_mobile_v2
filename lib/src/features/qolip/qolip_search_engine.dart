@@ -107,14 +107,16 @@ Future<List<T>?> filterQolipSearch<T>(
   String query,
   QolipSearchDocument Function(T) documentFor, {
   bool Function()? isCurrent,
+  String Function(T)? distinctBy,
 }) async {
   final prepared = QolipSearchQuery(query);
   final result = <T>[];
+  final seen = <String>{};
   final slice = Stopwatch()..start();
   for (final item in items) {
     if (isCurrent != null && !isCurrent()) return null;
     if (prepared.isEmpty || prepared.matches(documentFor(item))) {
-      result.add(item);
+      if (distinctBy == null || seen.add(distinctBy(item))) result.add(item);
     }
     if (slice.elapsedMicroseconds >= 2000) {
       await Future<void>.delayed(Duration.zero);
