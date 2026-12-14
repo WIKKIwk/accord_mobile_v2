@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
  TestWidgetsFlutterBinding.ensureInitialized();
  test('render captured native pallet TSPL and verify unchanged geometry', () async {
-  final dir=Directory('/Users/wikki/Desktop/Accord_project/accord_mobile_v2/.codex/paddon-bluetooth-label');
+  final dir = Directory('.codex/paddon-bluetooth-label');
+  final output = Directory('build/paddon-bluetooth-label')..createSync(recursive: true);
   final font=FontLoader('PreviewMono')..addFont(File('/System/Library/Fonts/Menlo.ttc').readAsBytes().then((b)=>ByteData.sublistView(b)));
   await font.load();
   final textPattern=RegExp(r'^TEXT (\d+),(\d+),"([^"]+)",0,1,1,"([^"]*)"');
@@ -61,7 +62,7 @@ void main() {
   for(final scenario in ['before-known','after-known','after-unknown','after-empty']) {
    final image=await render('android-$scenario.tspl');
    final png=await image.toByteData(format:ui.ImageByteFormat.png);
-   File('${dir.path}/$scenario.png').writeAsBytesSync(png!.buffer.asUint8List());
+   File('${output.path}/$scenario.png').writeAsBytesSync(png!.buffer.asUint8List());
    image.dispose();
   }
   final recorder=ui.PictureRecorder();
@@ -75,6 +76,6 @@ void main() {
   }
   final comparison=await recorder.endRecording().toImage(1416,536);
   final png=await comparison.toByteData(format:ui.ImageByteFormat.png);
-  File('${dir.path}/comparison.png').writeAsBytesSync(png!.buffer.asUint8List());
+  File('${output.path}/comparison.png').writeAsBytesSync(png!.buffer.asUint8List());
  });
 }
