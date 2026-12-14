@@ -359,6 +359,7 @@ void _registerWorkerSyncOptimizationTests() {
       final dynamic content = tester.widget(find.byWidgetPredicate(
           (w) => w.runtimeType.toString() == '_ReadOnlyOrderDetailContent'));
       expect(content.queueStates[scanOrder], 'frozen');
+      expect(content.materialsError, isEmpty);
       expect(content.uiState.contractSynchronized, isTrue);
       expect(content.showQuickScanner, isFalse);
       expect(find.widgetWithText(FilledButton, 'Boshlash'), findsNothing);
@@ -366,9 +367,14 @@ void _registerWorkerSyncOptimizationTests() {
       await tester.pump(const Duration(seconds: 12));
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((request) =>
-            request.url.path.endsWith('/order-scan-bootstrap')
-                ? pending.future
-                : Future.value(http.Response('{}', 200))));
+        () => MockClient((request) async {
+          if (request.url.path.endsWith('/order-scan-bootstrap')) {
+            return pending.future;
+          }
+          if (request.url.path.endsWith('/raw-material-assignments')) {
+            return http.Response('[]', 200);
+          }
+          return http.Response('{}', 200);
+        }));
   });
 }

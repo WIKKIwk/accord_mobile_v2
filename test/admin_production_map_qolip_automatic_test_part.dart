@@ -1,5 +1,12 @@
 part of 'admin_production_map_test_screen_test.dart';
 
+void _expectAutomaticQolipMaterialsLoaded(WidgetTester tester) {
+  final dynamic detail = tester.widget(find.byWidgetPredicate(
+      (widget) => widget.runtimeType.toString() == '_ReadOnlyOrderDetailContent'));
+  expect(detail.materialsLoading, isFalse);
+  expect(detail.materialsError, isEmpty);
+}
+
 Map<String, dynamic> _autoQolipControl(
     {bool automatic = true,
     bool resume = false,
@@ -236,6 +243,7 @@ void _registerAutomaticQolipTests() {
         await _openAutomaticQolipFixture(tester, fixture,
             materialScan: material);
         await tester.pumpAndSettle();
+        _expectAutomaticQolipMaterialsLoaded(tester);
         final button =
             find.byKey(const ValueKey('production-order-start-action'));
         final canStart = outcome == 'single';
@@ -348,6 +356,9 @@ void _registerAutomaticQolipTests() {
       },
           () => MockClient((request) async {
                 requests.add(request);
+                if (request.url.path.endsWith('/raw-material-assignments')) {
+                  return http.Response('[]', 200);
+                }
                 if (request.url.path.endsWith('/order-scan-bootstrap')) {
                   return http.Response(
                       jsonEncode(_autoBootstrap(
@@ -408,6 +419,7 @@ void _registerAutomaticQolipLiveTests() {
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('production-qolip-auto-status')),
             findsNothing);
+        _expectAutomaticQolipMaterialsLoaded(tester);
         final start =
             find.byKey(const ValueKey('production-order-start-action'));
         expect(tester.widget<FilledButton>(start).onPressed, isNull);
@@ -430,6 +442,9 @@ void _registerAutomaticQolipLiveTests() {
         expect(tester.takeException(), isNull);
       },
           () => MockClient((request) async {
+                if (request.url.path.endsWith('/raw-material-assignments')) {
+                  return http.Response('[]', 200);
+                }
                 if (request.url.path.endsWith('/order-scan-bootstrap')) {
                   final body = _autoBootstrap(
                       automatic: automatic,
