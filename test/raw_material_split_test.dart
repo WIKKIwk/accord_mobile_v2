@@ -1029,6 +1029,128 @@ void main() {
                   : _json({'ok': true, 'status': 'done', 'barcode': 'child1'});
             }));
   });
+  testWidgets(
+      'legacy daily response uses the assigned small machine on the selected day',
+      (tester) async {
+    AppSession.instance.profile = _preparationWorker;
+    final day = DateTime(2026, 12, 11);
+    final roll = {
+      ..._source,
+      'kg': '44',
+      'width_mm': '1105',
+      'micron': '30',
+      'length_m': '100',
+    };
+    Map<String, dynamic> split(String id, String stage, String time) => {
+          'id': id,
+          'apparatus': 'preparation:rezka:$stage',
+          'created_at': time,
+          'source': roll,
+          'source_kg': '44',
+          'output_kg': '42.000000',
+          'waste_kg': '2.000000',
+          'outputs': [
+            for (var i = 1; i <= 2; i++)
+              {
+                ...roll,
+                'stock_id': '$id-$i',
+                'barcode': '$id-$i',
+                'kg': '21.000000',
+                'gross_kg': '22.000000',
+                'bobina_kg': '1.000000',
+                'width_mm': '550',
+              },
+          ],
+        };
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: WorkerDailyWorkScreen(initialDate: day),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Kichik Rezka'), findsOneWidget);
+      expect(find.text('Bo‘lingan rulonlar: 1'), findsOneWidget);
+      expect(find.text('Chiqqan rulonlar: 2'), findsOneWidget);
+      expect(find.text('Metraj: 200 m'), findsOneWidget);
+      expect(find.text('Jami netto: 42 kg'), findsOneWidget);
+      expect(find.text('Jami chiqindi: 2 kg'), findsOneWidget);
+      expect(find.byKey(const ValueKey('daily-split-match')), findsOneWidget);
+    },
+        () => MockClient((request) async {
+              expect(request.method, 'GET');
+              switch (request.url.path) {
+                case '/v1/mobile/preparation/cutting/daily':
+                  expect(request.url.queryParameters['date'], '2026-12-11');
+                  return _json({'date': '2026-12-11', 'jobs': []});
+                case '/v1/mobile/preparation/worker-apparatus':
+                  return _json({'apparatus': 'small'});
+                case '/v1/mobile/raw-material-split/snapshot':
+                  return _json({
+                    'warehouses': ['Raw W'],
+                    'history': [
+                      split('next', 'small', '2026-12-11T19:00:00Z'),
+                      split('other', 'large', '2026-12-11T11:00:00+05:00'),
+                      split(
+                          'match', 'small', '2026-12-11T10:56:17.747357+05:00'),
+                      split('prior', 'small', '2026-12-10T18:59:59.999Z'),
+                    ],
+                  });
+                default:
+                  throw StateError(request.url.path);
+              }
+            }));
+  });
+
+  test('legacy daily response never reports a truncated day as complete',
+      () async {
+    AppSession.instance.profile = _preparationWorker;
+    await http.runWithClient(() async {
+      await expectLater(
+        MobileApi.instance.preparationCuttingDaily(date: '2026-12-11'),
+        throwsA(isA<MobileApiException>().having(
+            (error) => error.code, 'code', 'daily_split_history_incomplete')),
+      );
+      final complete =
+          await MobileApi.instance.preparationCuttingDaily(date: '2026-12-12');
+      expect(complete.splits.single.id, 'newest');
+    },
+        () => MockClient((request) async {
+              switch (request.url.path) {
+                case '/v1/mobile/preparation/cutting/daily':
+                  return _json({
+                    'date': request.url.queryParameters['date'],
+                    'jobs': []
+                  });
+                case '/v1/mobile/preparation/worker-apparatus':
+                  return _json({'apparatus': 'large'});
+                case '/v1/mobile/raw-material-split/snapshot':
+                  return _json({
+                    'warehouses': ['Raw W'],
+                    'history': [
+                      for (var i = 0; i < 100; i++)
+                        {
+                          ..._result,
+                          'id': i == 0 ? 'newest' : 'older-$i',
+                          'apparatus': 'preparation:rezka:large',
+                          'created_at': i == 0
+                              ? '2026-12-11T19:00:00Z'
+                              : '2026-12-11T18:00:00Z',
+                        },
+                    ],
+                  });
+                default:
+                  throw StateError(request.url.path);
+              }
+            }));
+  });
+
   test('daily totals keep exact kg and do not report partial metres', () {
     final result = RawSplitResult.fromJson(_result);
     final missingLength = RawSplitResult.fromJson({

@@ -318,6 +318,12 @@ const _productionTranslationsPart08 = {
     'en': 'WIP updated and note saved',
     'ru': 'WIP изменен, примечание сохранено',
   },
+  'worker.daily.incomplete_history': {
+    'uz': 'Server faqat oxirgi 100 ta ishni qaytardi. Bu kunning to‘liq hisoboti uchun ERP yangilanishi kerak.',
+    'en': 'The server returned only the last 100 operations. Update ERP to see the full report for this day.',
+    'ru': 'Сервер вернул только последние 100 операций. Для полного отчёта за этот день обновите ERP.',
+    'ur': 'سرور نے صرف آخری 100 کام واپس کیے ہیں۔ اس دن کی مکمل رپورٹ کے لیے ERP اپ ڈیٹ کریں۔',
+  },
   'worker.daily.load_failed': {
     'uz': 'Kunlik ish ma’lumoti yuklanmadi',
     'en': 'Daily work data could not be loaded',

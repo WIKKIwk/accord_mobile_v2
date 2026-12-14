@@ -200,11 +200,34 @@ extension MobileApiPreparationCutting on MobileApi {
   }
 
   Future<PreparationDailyWork> preparationCuttingDaily({String? date}) async {
+    final scope = currentSessionReadScope();
     final query = date == null ? '' : '?date=${Uri.encodeQueryComponent(date)}';
     final response =
         await _preparationSettingsRequest('cutting/daily$query', worker: true);
+    final day = response['date'] as String;
+    // Earlier servers only return cutting jobs, even for assigned split workers.
+    if (!response.containsKey('splits') && !response.containsKey('apparatus')) {
+      final workspace = await preparationWorkerApparatus();
+      if (scope != currentSessionReadScope()) {
+        throw StateError('Akkaunt o‘zgargan');
+      }
+      if (workspace != null &&
+          workspace != PreparationWorkerApparatus.preparation) {
+        final snapshot = await rawSplitSnapshot();
+        if (scope != currentSessionReadScope()) {
+          throw StateError('Akkaunt o‘zgargan');
+        }
+        return (
+          date: day,
+          apparatus: workspace,
+          jobs: const <PreparationCuttingJob>[],
+          splits: _dailySplitHistory(
+              snapshot.history, workspace, DateTime.parse(day)),
+        );
+      }
+    }
     return (
-      date: response['date'] as String,
+      date: day,
       apparatus: PreparationWorkerApparatus.fromJson(response['apparatus']),
       jobs: _preparationCuttingJobs(response),
       splits: [
@@ -243,6 +266,27 @@ PreparationWorkMap _preparationWorkMap(Map<String, dynamic> response) => (
 
 PreparationCuttingJob _preparationCuttingJob(Map<String, dynamic> response) =>
     PreparationCuttingJob.fromJson(response['job'] as Map<String, dynamic>);
+
+List<RawSplitResult> _dailySplitHistory(List<RawSplitResult> history,
+    PreparationWorkerApparatus workspace, DateTime day) {
+  final range = productionDayRange(day);
+  final machine = 'preparation:rezka:${workspace.name}';
+  int timestamp(RawSplitResult split) =>
+      DateTime.parse(split.createdAt ?? '').millisecondsSinceEpoch ~/ 1000;
+  // The snapshot has at most the 100 newest results across both machines.
+  // Never report a day that might extend beyond that window as complete.
+  if (history.length >= 100 && timestamp(history.last) >= range.from) {
+    throw const MobileApiException(
+      code: 'daily_split_history_incomplete',
+      message: 'Kunlik hisob uchun serverdagi tarix yetarli emas.',
+    );
+  }
+  return history.where((split) {
+    if (split.apparatus != machine) return false;
+    final time = timestamp(split);
+    return time >= range.from && time < range.until;
+  }).toList(growable: false);
+}
 
 typedef PreparationDailyWork = ({
   String date,

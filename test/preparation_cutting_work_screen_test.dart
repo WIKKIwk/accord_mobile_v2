@@ -763,6 +763,8 @@ void main() {
                 final body = jsonDecode(request.body) as Map<String, dynamic>;
                 labelRequests.add(body);
                 data = preparedLabel(body['barcode'] as String);
+              } else if (path.endsWith('/worker-apparatus')) {
+                data = {'apparatus': 'preparation'};
               } else if (path.endsWith('/cutting/daily')) {
                 data = {
                   'date': '2026-12-07',

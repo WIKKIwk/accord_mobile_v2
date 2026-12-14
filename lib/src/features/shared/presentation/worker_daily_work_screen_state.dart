@@ -474,9 +474,15 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
       return const Center(child: AppLoadingIndicator());
     }
     if (snapshot.hasError) {
+      final error = snapshot.error;
       return AppRetryState(
         onRetry: _retry,
-        message: l10n.productionText('worker.daily.load_failed'),
+        message: l10n.productionText(
+          error is MobileApiException &&
+                  error.code == 'daily_split_history_incomplete'
+              ? 'worker.daily.incomplete_history'
+              : 'worker.daily.load_failed',
+        ),
       );
     }
     final report = snapshot.requireData;

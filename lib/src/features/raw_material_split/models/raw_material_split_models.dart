@@ -164,6 +164,7 @@ class RawSplitResult {
         issueId = json['issue_id'] as String?,
         issueNote = json['issue_note'] as String?,
         differenceKg = json['difference_kg'] as String? ?? '0.000000',
+        apparatus = json['apparatus'] as String?,
         createdAt = json['created_at'] as String?,
         outputs = (json['outputs'] as List)
             .map((e) =>
@@ -206,7 +207,7 @@ class RawSplitResult {
         : '${difference.isNegative ? 'Izohli ortiqcha' : 'Izohli kamomad'}: $kg kg';
   }
 
-  final String? createdAt;
+  final String? apparatus, createdAt;
   final RawSplitRoll source;
   final List<RawSplitRoll> outputs;
 }
