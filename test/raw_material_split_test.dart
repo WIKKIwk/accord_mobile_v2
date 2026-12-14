@@ -1081,6 +1081,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Kichik Rezka'), findsOneWidget);
       expect(find.text('Kunlik ish'), findsOneWidget);
+      final content = tester.getRect(find.byKey(ValueKey(day)));
+      final summary = tester.getRect(
+        find.widgetWithIcon(Card, Icons.calendar_month_rounded),
+      );
+      expect(summary.top - tester.getBottomLeft(find.byType(AppBar)).dy, 4);
+      expect(summary.left - content.left, 4);
+      expect(content.right - summary.right, 4);
       final rows = find.byType(GroupedInfoRow);
       expect(
         tester.widgetList<GroupedInfoRow>(rows).map((r) => (r.label, r.value)),

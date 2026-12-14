@@ -535,9 +535,9 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
         key: ValueKey(_selectedDate),
         physics: const TopRefreshScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          12,
-          8,
-          12,
+          4,
+          4,
+          4,
           MediaQuery.viewPaddingOf(context).bottom + 120,
         ),
         itemCount: count == 0 ? 2 : count + 1,
