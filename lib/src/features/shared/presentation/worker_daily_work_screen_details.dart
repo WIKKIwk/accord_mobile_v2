@@ -95,7 +95,9 @@ class _DailyWorkStatusChip extends StatelessWidget {
 }
 
 class _DailyWorkEmpty extends StatelessWidget {
-  const _DailyWorkEmpty();
+  const _DailyWorkEmpty({this.messageKey = 'worker.daily.empty'});
+
+  final String messageKey;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +106,7 @@ class _DailyWorkEmpty extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Center(
         child: Text(
-          context.l10n.productionText('worker.daily.empty'),
+          context.l10n.productionText(messageKey),
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,

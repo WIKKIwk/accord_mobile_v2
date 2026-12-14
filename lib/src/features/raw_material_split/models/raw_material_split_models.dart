@@ -38,8 +38,11 @@ BigInt rawSplitDifference(String raw) {
 }
 
 String rawSplitDisplay(String value) =>
-    rawSplitDecimal(rawSplitQuantity(value, allowZero: true))
-        .replaceFirst(RegExp(r'\.?0+$'), '');
+    rawSplitDisplayUnits(rawSplitQuantity(value, allowZero: true));
+
+String rawSplitDisplayUnits(BigInt units) =>
+    rawSplitDecimal(units).replaceFirst(RegExp(r'\.?0+$'), '');
+
 String newRawSplitRequestId() {
   final random = Random.secure();
   return 'split-${DateTime.now().microsecondsSinceEpoch}-${List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join()}';

@@ -1,6 +1,7 @@
 import '../../../core/api/mobile_api.dart' show AdminProgressBatch;
 import '../../../core/production/production_day.dart';
 import '../../preparation/models/preparation_cutting_work.dart';
+import '../../raw_material_split/models/raw_material_split_models.dart';
 
 List<AdminProgressBatch> dailyWorkBatches(
   Iterable<AdminProgressBatch> batches,
@@ -169,4 +170,27 @@ String dailyWorkStatus(AdminProgressBatch batch) {
     remainder += job.reportedRemainder + completion.remainder;
   }
   return (rolls: rolls, metres: metres, remainder: remainder);
+}
+
+({int rolls, BigInt? metres, BigInt netKg, BigInt wasteKg}) splitDailyTotals(
+  Iterable<RawSplitResult> splits,
+) {
+  var rolls = 0;
+  BigInt? metres = BigInt.zero;
+  var netKg = BigInt.zero;
+  var wasteKg = BigInt.zero;
+  for (final split in splits) {
+    netKg += rawSplitQuantity(split.outputKg);
+    wasteKg += rawSplitQuantity(split.wasteKg, allowZero: true);
+    rolls += split.outputs.length;
+    for (final output in split.outputs) {
+      final length = output.lengthM;
+      if (length == null || length.trim().isEmpty) {
+        metres = null;
+      } else if (metres != null) {
+        metres += rawSplitQuantity(length);
+      }
+    }
+  }
+  return (rolls: rolls, metres: metres, netKg: netKg, wasteKg: wasteKg);
 }

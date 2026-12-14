@@ -199,14 +199,18 @@ extension MobileApiPreparationCutting on MobileApi {
     );
   }
 
-  Future<({String date, List<PreparationCuttingJob> jobs})>
-      preparationCuttingDaily({String? date}) async {
+  Future<PreparationDailyWork> preparationCuttingDaily({String? date}) async {
     final query = date == null ? '' : '?date=${Uri.encodeQueryComponent(date)}';
     final response =
         await _preparationSettingsRequest('cutting/daily$query', worker: true);
     return (
       date: response['date'] as String,
-      jobs: _preparationCuttingJobs(response)
+      apparatus: PreparationWorkerApparatus.fromJson(response['apparatus']),
+      jobs: _preparationCuttingJobs(response),
+      splits: [
+        for (final item in response['splits'] as List? ?? const [])
+          RawSplitResult.fromJson(item as Map<String, dynamic>),
+      ],
     );
   }
 
@@ -239,6 +243,13 @@ PreparationWorkMap _preparationWorkMap(Map<String, dynamic> response) => (
 
 PreparationCuttingJob _preparationCuttingJob(Map<String, dynamic> response) =>
     PreparationCuttingJob.fromJson(response['job'] as Map<String, dynamic>);
+
+typedef PreparationDailyWork = ({
+  String date,
+  PreparationWorkerApparatus? apparatus,
+  List<PreparationCuttingJob> jobs,
+  List<RawSplitResult> splits,
+});
 
 List<PreparationCuttingJob> _preparationCuttingJobs(
         Map<String, dynamic> response) =>

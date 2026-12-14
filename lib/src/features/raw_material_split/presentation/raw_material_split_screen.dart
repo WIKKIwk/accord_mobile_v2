@@ -595,6 +595,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         contentPadding: EdgeInsets.zero,
         appBarBottomLoading: _busy,
+        preferDrawerLeading: widget.apparatusLabel != null,
         drawer: const RawMaterialSplitDrawer(),
         bottom: const RawMaterialSplitDock(),
         actions: [

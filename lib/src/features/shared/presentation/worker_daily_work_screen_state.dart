@@ -2,7 +2,7 @@ part of 'worker_daily_work_screen.dart';
 
 typedef _DailyReport = ({
   List<AdminProgressBatch> batches,
-  List<PreparationCuttingJob> jobs,
+  PreparationDailyWork? preparation,
 });
 
 class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
@@ -124,12 +124,12 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
       final report = await MobileApi.instance.preparationCuttingDaily(
         date: date.toIso8601String().split('T').first,
       );
-      return (jobs: report.jobs, batches: const <AdminProgressBatch>[]);
+      return (preparation: report, batches: const <AdminProgressBatch>[]);
     }
     final batches = await (widget.historyLoader?.call() ??
         MobileApi.instance.adminProgressQrHistory(productionDay: date));
     return (
-      jobs: const <PreparationCuttingJob>[],
+      preparation: null,
       batches: dailyWorkBatches(batches, date)
     );
   }
@@ -399,11 +399,19 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: AppSession.instance.revision,
-        builder: (context, _) =>
-            _current ? _buildPage(context) : const SizedBox.shrink(),
+        builder: (context, _) => _current
+            ? FutureBuilder<_DailyReport>(
+                future: _future,
+                builder: _buildPage,
+              )
+            : const SizedBox.shrink(),
       );
 
-  Widget _buildPage(BuildContext context) {
+  Widget _buildPage(
+      BuildContext context, AsyncSnapshot<_DailyReport> snapshot) {
+    final workspace = snapshot.data?.preparation?.apparatus;
+    final splitting =
+        workspace != null && workspace != PreparationWorkerApparatus.preparation;
     final profile = AppSession.instance.profile;
     final apparatusLabel = _dailyWorkApparatusLabel(
       profile?.assignedApparatus ?? const <String>[],
@@ -427,52 +435,70 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
             ),
       nativeTopBar: true,
       preferDrawerLeading: _preparation,
-      drawer: _preparation
-          ? const PreparationWorkerDrawer(tab: PreparationWorkerTab.daily)
-          : AparatchiNavigationDrawer(
-              selectedIndex: 1,
-              selectedRouteName: AppRoutes.apparatusDailyWork,
-              onNavigate: (routeName) =>
-                  DrawerNavigation.openRoute(context, routeName),
-            ),
-      bottom: _preparation
-          ? const PreparationWorkerDock(tab: PreparationWorkerTab.daily)
-          : const AparatchiDock(activeTab: null),
+      drawer: splitting
+          ? const RawMaterialSplitDrawer(daily: true)
+          : _preparation
+              ? const PreparationWorkerDrawer(tab: PreparationWorkerTab.daily)
+              : AparatchiNavigationDrawer(
+                  selectedIndex: 1,
+                  selectedRouteName: AppRoutes.apparatusDailyWork,
+                  onNavigate: (routeName) =>
+                      DrawerNavigation.openRoute(context, routeName),
+                ),
+      bottom: splitting
+          ? const RawMaterialSplitDock(daily: true)
+          : _preparation
+              ? const PreparationWorkerDock(tab: PreparationWorkerTab.daily)
+              : const AparatchiDock(activeTab: null),
       contentPadding: EdgeInsets.zero,
       child: ColoredBox(
         color: AppTheme.shellStart(context),
-        child: _buildBody(context, workerName),
+        child: _buildBody(
+          context,
+          snapshot,
+          splitting ? '$workerName • ${workspace.label}' : workerName,
+          splitting,
+        ),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, String workerName) {
+  Widget _buildBody(
+    BuildContext context,
+    AsyncSnapshot<_DailyReport> snapshot,
+    String workerName,
+    bool splitting,
+  ) {
     final l10n = context.l10n;
-    return FutureBuilder<_DailyReport>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: AppLoadingIndicator());
-        }
-        if (snapshot.hasError) {
-          return AppRetryState(
-            onRetry: _retry,
-            message: l10n.productionText('worker.daily.load_failed'),
-          );
-        }
-        final report = snapshot.requireData;
-        final batches = report.batches.map((batch) {
-          final edited = _correctedBatches[batch.batchId.trim()];
-          return edited != null && edited.revision > batch.revision
-              ? edited
-              : batch;
-        }).toList(growable: false);
-        final groups = dailyWorkOrderGroups(batches);
-        final jobs = report.jobs;
-        final count = _preparation ? jobs.length : groups.length;
-        final totals = preparationDailyTotals(jobs);
-        final n = preparationCuttingNumber;
-        final metrics = _preparation
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const Center(child: AppLoadingIndicator());
+    }
+    if (snapshot.hasError) {
+      return AppRetryState(
+        onRetry: _retry,
+        message: l10n.productionText('worker.daily.load_failed'),
+      );
+    }
+    final report = snapshot.requireData;
+    final batches = report.batches.map((batch) {
+      final edited = _correctedBatches[batch.batchId.trim()];
+      return edited != null && edited.revision > batch.revision
+          ? edited
+          : batch;
+    }).toList(growable: false);
+    final groups = dailyWorkOrderGroups(batches);
+    final jobs = report.preparation?.jobs ?? const <PreparationCuttingJob>[];
+    final splits = report.preparation?.splits ?? const <RawSplitResult>[];
+    final count = splitting
+        ? splits.length
+        : _preparation
+            ? jobs.length
+            : groups.length;
+    final totals = preparationDailyTotals(jobs);
+    final n = preparationCuttingNumber;
+    final metrics = splitting
+        ? _splitMetrics(l10n, splits)
+        : _preparation
             ? [
                 (l10n.productionText('worker.daily.cuts'), '${jobs.length}'),
                 (l10n.productionText('worker.daily.rolls'), '${totals.rolls}'),
@@ -496,78 +522,134 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
                   '${batches.where((batch) => dailyWorkStatus(batch) == 'Ishlatilgan').length}'
                 ),
               ];
-        return AppRefreshIndicator(
-          onRefresh: _retry,
-          allowRefreshOnShortContent: true,
-          child: ListView.builder(
-            key: ValueKey(_selectedDate),
-            physics: const TopRefreshScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              4,
-              4,
-              4,
-              MediaQuery.viewPaddingOf(context).bottom + 120,
-            ),
-            itemCount: count == 0 ? 2 : count + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _DailyWorkSummary(
-                      date: _selectedDate,
-                      workerName: workerName,
-                      metrics: metrics,
-                      onChooseDate: _chooseDate,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.productionText(_preparation
+    return AppRefreshIndicator(
+      onRefresh: _retry,
+      allowRefreshOnShortContent: true,
+      child: ListView.builder(
+        key: ValueKey(_selectedDate),
+        physics: const TopRefreshScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          4,
+          4,
+          4,
+          MediaQuery.viewPaddingOf(context).bottom + 120,
+        ),
+        itemCount: count == 0 ? 2 : count + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _DailyWorkSummary(
+                  date: _selectedDate,
+                  workerName: workerName,
+                  metrics: metrics,
+                  onChooseDate: _chooseDate,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.productionText(splitting
+                      ? 'worker.daily.completed_splits'
+                      : _preparation
                           ? 'worker.daily.completed_cuts'
                           : 'worker.daily.produced_wips'),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                );
-              }
-              if (count == 0) return const _DailyWorkEmpty();
-              final row = index - 1;
-              if (_preparation) {
-                final job = jobs[row];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: SummaryCard(
-                    key: ValueKey('preparation-cut-job-${job.id}'),
-                    slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                        row, count),
-                    cornerRadius: 18,
-                    title: cuttingJobTitle(job),
-                    subtitle: cuttingJobSubtitle(job),
-                    value: '#${job.id}',
-                    onTap: () => unawaited(_showJob(job)),
-                  ),
-                );
-              }
-              final group = groups[row];
-              return Padding(
-                key: ValueKey(group.key),
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _DailyWorkOrderGroupCard(
-                  key: ValueKey('daily-work-order-group-${group.key}'),
-                  group: group,
-                  onLongPress: _showWip,
-                  onEdit: _editWip,
-                  isCorrecting: _isCorrecting,
-                  apparatusLabel: _apparatusOrLocationName,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                 ),
-              );
-            },
-          ),
-        );
-      },
+                const SizedBox(height: 8),
+              ],
+            );
+          }
+          if (count == 0) {
+            return splitting
+                ? const _DailyWorkEmpty(messageKey: 'worker.daily.no_splits')
+                : const _DailyWorkEmpty();
+          }
+          final row = index - 1;
+          if (splitting) {
+            return _splitRow(splits[row], row, count);
+          }
+          if (_preparation) {
+            final job = jobs[row];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: SummaryCard(
+                key: ValueKey('preparation-cut-job-${job.id}'),
+                slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                    row, count),
+                cornerRadius: 18,
+                title: cuttingJobTitle(job),
+                subtitle: cuttingJobSubtitle(job),
+                value: '#${job.id}',
+                onTap: () => unawaited(_showJob(job)),
+              ),
+            );
+          }
+          final group = groups[row];
+          return Padding(
+            key: ValueKey(group.key),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _DailyWorkOrderGroupCard(
+              key: ValueKey('daily-work-order-group-${group.key}'),
+              group: group,
+              onLongPress: _showWip,
+              onEdit: _editWip,
+              isCorrecting: _isCorrecting,
+              apparatusLabel: _apparatusOrLocationName,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  List<(String, String)> _splitMetrics(
+      AppLocalizations l10n, List<RawSplitResult> splits) {
+    final (:rolls, :metres, :netKg, :wasteKg) = splitDailyTotals(splits);
+    return [
+      (l10n.productionText('worker.daily.splits'), '${splits.length}'),
+      (l10n.productionText('worker.daily.split_outputs'), '$rolls'),
+      (
+        l10n.productionText('worker.daily.field.length'),
+        metres == null ? '—' : '${rawSplitDisplayUnits(metres)} m'
+      ),
+      (
+        l10n.productionText('worker.paddon.total_net'),
+        '${rawSplitDisplayUnits(netKg)} kg'
+      ),
+      (
+        l10n.productionText('worker.daily.field.total_waste'),
+        '${rawSplitDisplayUnits(wasteKg)} kg'
+      ),
+    ];
+  }
+
+  Widget _splitRow(RawSplitResult split, int row, int count) {
+    final instant = DateTime.tryParse(split.createdAt ?? '');
+    final time = instant == null
+        ? ''
+        : productionDateTimeLabel(instant.millisecondsSinceEpoch ~/ 1000);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: SummaryCard(
+        key: ValueKey('daily-split-${split.id}'),
+        slot: M3SegmentedListGeometry.standaloneListSlotForIndex(row, count),
+        cornerRadius: 18,
+        title: split.source.labelName,
+        subtitle:
+            [if (time.isNotEmpty) time, rawSplitSubtitle(split)].join(' • '),
+        subtitleMaxLines: 3,
+        value: rawSplitTitle(split),
+        valueMaxLines: 2,
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => RawSplitDetailsSheet.readOnly(result: split),
+        ),
+      ),
     );
   }
 }

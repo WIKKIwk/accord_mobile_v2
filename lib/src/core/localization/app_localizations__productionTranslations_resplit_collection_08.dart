@@ -328,6 +328,30 @@ const _productionTranslationsPart08 = {
     'en': 'Cutting jobs',
     'ru': 'Раскрои',
   },
+  'worker.daily.splits': {
+    'uz': 'Bo‘lingan rulonlar',
+    'en': 'Rolls split',
+    'ru': 'Разрезано рулонов',
+    'ur': 'تقسیم کیے گئے رول',
+  },
+  'worker.daily.split_outputs': {
+    'uz': 'Chiqqan rulonlar',
+    'en': 'Output rolls',
+    'ru': 'Выходные рулоны',
+    'ur': 'تیار شدہ رول',
+  },
+  'worker.daily.completed_splits': {
+    'uz': 'Bajarilgan ishlar',
+    'en': 'Completed work',
+    'ru': 'Выполненные работы',
+    'ur': 'مکمل شدہ کام',
+  },
+  'worker.daily.no_splits': {
+    'uz': 'Tanlangan kunda rulon bo‘linmagan.',
+    'en': 'No rolls were split on the selected date.',
+    'ru': 'За выбранный день рулоны не разрезались.',
+    'ur': 'منتخب دن کوئی رول تقسیم نہیں کیا گیا۔',
+  },
   'worker.daily.completed_cuts': {
     'uz': 'Tugallangan bichimlar',
     'en': 'Completed cutting jobs',

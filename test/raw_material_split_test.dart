@@ -5,7 +5,10 @@ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/native_bluetooth_printer.dart';
 import 'package:accord_mobile_v2/src/core/zebra_rps_renderer.dart';
+import 'package:accord_mobile_v2/src/core/production/production_day.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
+import 'package:accord_mobile_v2/src/features/shared/logic/worker_daily_work.dart';
+import 'package:accord_mobile_v2/src/features/shared/presentation/worker_daily_work_screen.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
@@ -1026,10 +1029,150 @@ void main() {
                   : _json({'ok': true, 'status': 'done', 'barcode': 'child1'});
             }));
   });
+  test('daily totals keep exact kg and do not report partial metres', () {
+    final result = RawSplitResult.fromJson(_result);
+    final missingLength = RawSplitResult.fromJson({
+      ..._result,
+      'id': 'another',
+      'outputs': [
+        for (final roll in _result['outputs'] as List)
+          {...roll as Map, 'length_m': null},
+      ],
+    });
+    final totals = splitDailyTotals([result, missingLength]);
+    expect(totals.rolls, 4);
+    expect(totals.metres, isNull);
+    expect(rawSplitDisplayUnits(totals.netKg), '196');
+    expect(rawSplitDisplayUnits(totals.wasteKg), '4');
+  });
+
+  testWidgets('standalone cutter keeps their existing drawer', (tester) async {
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RawMaterialSplitScreen(),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      expect(find.text('Rezka tarixi'), findsOneWidget);
+      expect(find.text('Kunlik ish'), findsNothing);
+    },
+        () => MockClient((request) async => _json({
+              'warehouses': ['Raw W'],
+              'history': []
+            })));
+  });
+
   for (final (stage, label) in [
     ('large', 'Katta Rezka'),
     ('small', 'Kichik Rezka'),
   ]) {
+    testWidgets('$label opens daily work in the assigned workspace',
+        (tester) async {
+      AppSession.instance.profile = _preparationWorker;
+      final today = productionToday();
+      final previous = DateTime(today.year, today.month, today.day - 1);
+      String day(DateTime value) => value.toIso8601String().split('T').first;
+      final dates = <String>[];
+      await http.runWithClient(() async {
+        await tester.pumpWidget(const MaterialApp(
+          locale: Locale('uz'),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          onGenerateRoute: AppRouter.onGenerateRoute,
+          home: PreparationWorkerWorkspace(),
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text(label), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.menu));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Kunlik ish'));
+        await tester.pumpAndSettle();
+        expect(find.byType(WorkerDailyWorkScreen), findsOneWidget);
+        expect(dates, [day(today)]);
+        expect(find.textContaining(label), findsWidgets);
+        expect(find.text('Bo‘lingan rulonlar: 1'), findsOneWidget);
+        expect(find.text('Chiqqan rulonlar: 2'), findsOneWidget);
+        expect(find.text('Metraj: 2500 m'), findsOneWidget);
+        expect(find.text('Jami netto: 98 kg'), findsOneWidget);
+        expect(find.text('Jami chiqindi: 2 kg'), findsOneWidget);
+        final row = find.byKey(const ValueKey('daily-split-split-result'));
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(find.text('Manba QR'), findsOneWidget);
+        expect(find.text('Barchasini qayta chop etish'), findsNothing);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        final calendar = find.byIcon(Icons.calendar_month_rounded);
+        await tester.ensureVisible(calendar);
+        await tester.tap(calendar);
+        await tester.pumpAndSettle();
+        tester
+            .widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
+            .onDateChanged(previous);
+        await tester.pumpAndSettle();
+        final select = tester
+            .element(find.byType(Dialog))
+            .l10n
+            .productionText('worker.action.select');
+        await tester.tap(find.descendant(
+            of: find.byType(Dialog), matching: find.text(select)));
+        await tester.pumpAndSettle();
+        expect(dates, [day(today), day(previous)]);
+        expect(row, findsNothing);
+        expect(find.text('Chiqqan rulonlar: 0'), findsOneWidget);
+        expect(find.text('Tanlangan kunda rulon bo‘linmagan.'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.menu));
+        await tester.pumpAndSettle();
+        expect(find.text('Rezka tarixi'), findsOneWidget);
+        await tester.tap(find.descendant(
+            of: find.byType(NavigationDrawer), matching: find.text('Profil')));
+        await tester.pumpAndSettle();
+        expect(find.byType(WorkerDailyWorkScreen), findsNothing);
+      },
+          () => MockClient((request) async {
+                expect(request.method, 'GET');
+                switch (request.url.path) {
+                  case '/v1/mobile/preparation/worker-apparatus':
+                    return _json({'apparatus': stage});
+                  case '/v1/mobile/raw-material-split/snapshot':
+                    return _json({
+                      'warehouses': ['Raw W'],
+                      'history': []
+                    });
+                  case '/v1/mobile/preparation/cutting/daily':
+                    final date = request.url.queryParameters['date']!;
+                    dates.add(date);
+                    return _json({
+                      'date': date,
+                      'apparatus': stage,
+                      'jobs': [],
+                      'splits': [
+                        if (date == day(today))
+                          {..._result, 'created_at': '${date}T09:30:00+05:00'},
+                      ],
+                    });
+                  default:
+                    throw StateError('Unexpected request: ${request.url.path}');
+                }
+              }));
+    });
+
     testWidgets('$label retries a rejected warehouse load', (tester) async {
       AppSession.instance.profile = _preparationWorker;
       var warehouseRequests = 0;

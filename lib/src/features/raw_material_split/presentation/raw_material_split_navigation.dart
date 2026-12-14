@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/navigation/app_root_navigation.dart';
 import '../../../core/session/session.dart';
 import '../../../core/widgets/navigation/role_dock.dart';
@@ -12,13 +14,15 @@ String get rawMaterialSplitHomeRoute =>
         : AppRoutes.rawMaterialSplit;
 
 class RawMaterialSplitDock extends StatelessWidget {
-  const RawMaterialSplitDock({super.key, this.profile = false});
+  const RawMaterialSplitDock(
+      {super.key, this.profile = false, this.daily = false});
+  final bool daily;
   final bool profile;
   @override
   Widget build(BuildContext context) => RoleDock(
           compact: true,
           tightToEdges: true,
-          selectionVisible: true,
+          selectionVisible: !daily,
           selectedIndex: profile ? 1 : 0,
           destinations: [
             RoleDockDestination(
@@ -47,16 +51,21 @@ class RawMaterialSplitDrawer extends StatelessWidget {
     super.key,
     this.profile = false,
     this.history = false,
+    this.daily = false,
   });
   final bool profile;
   final bool history;
+  final bool daily;
   @override
   Widget build(BuildContext context) => RoleNavigationDrawer(
-          selectedIndex: profile
-              ? 2
+          selectedIndex: 0,
+          selectedRouteName: profile
+              ? AppRoutes.profile
               : history
-                  ? 1
-                  : 0,
+                  ? AppRoutes.rawMaterialSplitHistory
+                  : daily
+                      ? AppRoutes.preparationWorkerDaily
+                      : rawMaterialSplitHomeRoute,
           headerLabel: 'Rezka',
           onNavigate: (route) =>
               AppRootNavigation.replaceRootRoute(context, route),
@@ -71,6 +80,12 @@ class RawMaterialSplitDrawer extends StatelessWidget {
                 icon: Icons.history_outlined,
                 selectedIcon: Icons.history_rounded,
                 routeName: AppRoutes.rawMaterialSplitHistory),
+            if (RouteAccess.canOpen(AppRoutes.preparationWorkerDaily))
+              RoleNavigationDrawerDestination(
+                  label: context.l10n.productionText('worker.daily'),
+                  icon: Icons.today_outlined,
+                  selectedIcon: Icons.today,
+                  routeName: AppRoutes.preparationWorkerDaily),
             const RoleNavigationDrawerDestination(
                 label: 'Profil',
                 icon: Icons.person_outline,

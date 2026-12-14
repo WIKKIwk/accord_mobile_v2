@@ -25,14 +25,23 @@ class RawSplitDetailsSheet extends StatefulWidget {
     super.key,
   });
 
+  const RawSplitDetailsSheet.readOnly({super.key, required this.result})
+      : printerLabel = null,
+        showWifiSelector = false,
+        wifiPrinter = '',
+        onReprint = null,
+        onReprintAll = null,
+        onSelectPrinter = null,
+        onWifiChanged = null;
+
   final RawSplitResult result;
   final String? printerLabel;
   final bool showWifiSelector;
   final String wifiPrinter;
-  final ValueChanged<RawSplitRoll> onReprint;
-  final VoidCallback onReprintAll;
-  final VoidCallback onSelectPrinter;
-  final ValueChanged<String> onWifiChanged;
+  final ValueChanged<RawSplitRoll>? onReprint;
+  final VoidCallback? onReprintAll;
+  final VoidCallback? onSelectPrinter;
+  final ValueChanged<String>? onWifiChanged;
 
   @override
   State<RawSplitDetailsSheet> createState() => _RawSplitDetailsSheetState();
@@ -112,51 +121,51 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
                         UrduAwareText(
                             'Brutto: ${rawSplitDisplay(output.grossKg!)} kg · '
                             'Babina: ${rawSplitDisplay(output.bobinaKg!)} kg'),
-                      if (output.lengthM != null &&
-                          output.lengthM!.isNotEmpty)
+                      if (output.lengthM != null && output.lengthM!.isNotEmpty)
                         UrduAwareText(
                             'Metri: ${rawSplitDisplay(output.lengthM!)} m'),
                       SelectableText(output.barcode),
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Shu rulonni qayta chop etish',
-                  onPressed: _printing
-                      ? null
-                      : () => _run(() async => widget.onReprint(output)),
-                  icon: const Icon(Icons.print_outlined),
-                ),
+                if (widget.onReprint case final reprint?)
+                  IconButton(
+                    tooltip: 'Shu rulonni qayta chop etish',
+                    onPressed: _printing
+                        ? null
+                        : () => _run(() async => reprint(output)),
+                    icon: const Icon(Icons.print_outlined),
+                  ),
               ],
             ),
           ),
-        const SizedBox(height: 4),
-        if (widget.printerLabel == null)
-          OutlinedButton.icon(
-            onPressed: _printing ? null : widget.onSelectPrinter,
+        if (widget.onReprintAll case final reprintAll?) ...[
+          const SizedBox(height: 4),
+          if (widget.printerLabel == null)
+            OutlinedButton.icon(
+              onPressed: _printing ? null : widget.onSelectPrinter,
+              icon: const Icon(Icons.print_outlined),
+              label: const UrduAwareText('Printer tanlash'),
+            )
+          else
+            PrinterSelectionRow(
+              label: widget.printerLabel!,
+              showWifiSelector: widget.showWifiSelector,
+              wifiPrinter: _wifi,
+              onWifiChanged: _printing
+                  ? null
+                  : (value) {
+                      setState(() => _wifi = value);
+                      widget.onWifiChanged?.call(value);
+                    },
+            ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _printing ? null : () => _run(() async => reprintAll()),
             icon: const Icon(Icons.print_outlined),
-            label: const UrduAwareText('Printer tanlash'),
-          )
-        else
-          PrinterSelectionRow(
-            label: widget.printerLabel!,
-            showWifiSelector: widget.showWifiSelector,
-            wifiPrinter: _wifi,
-            onWifiChanged: _printing
-                ? null
-                : (value) {
-                    setState(() => _wifi = value);
-                    widget.onWifiChanged(value);
-                  },
+            label: const UrduAwareText('Barchasini qayta chop etish'),
           ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: _printing
-              ? null
-              : () => _run(() async => widget.onReprintAll()),
-          icon: const Icon(Icons.print_outlined),
-          label: const UrduAwareText('Barchasini qayta chop etish'),
-        ),
+        ],
       ],
     );
   }
