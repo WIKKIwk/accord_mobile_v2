@@ -286,8 +286,19 @@ void _registerMaterialDeliveryTests() {
             find.byKey(const ValueKey('production-order-start-action'));
         expect(tester.widget<FilledButton>(startButton).onPressed, isNotNull);
         await tester.ensureVisible(startButton);
+        // The next snapshot is read immediately after the start action.
+        setMobileApiTestModeQueueActionControlFixture(
+          apparatus: _godexId,
+          orderId: orderId,
+          control: _inProgressQueueControl(materialIntakeAllowed: true),
+        );
         await tester.tap(startButton);
         await tester.pumpAndSettle();
+        final started = await MobileApi.instance.adminProductionMapQueueSnapshot(
+          apparatus: _godexId,
+          orderId: orderId,
+        );
+        expect(started.queueStates[_godexId]?[orderId], 'in_progress');
         final startedMaterials = await MobileApi.instance
             .adminRawMaterialAssignments(orderId: orderId, apparatus: _godexId);
         expect(startedMaterials.single.stockStatus, 'in_use');

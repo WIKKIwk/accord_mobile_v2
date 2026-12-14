@@ -148,10 +148,7 @@ void _registeradmin_production_map_test_screen_testCases17() {
       find.widgetWithText(TextFormField, 'Muammo izohi'),
       'Val nosozligi sabab mahsulot chiqmadi',
     );
-    await tester.tap(find.text('Tasdiqlash'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Order muammo bilan muzlatildi'), findsOneWidget);
+    // Supply the frozen control before the first post-confirmation read.
     setMobileApiTestModeQueueActionControlFixture(
       apparatus: apparatus,
       orderId: orderId,
@@ -171,6 +168,10 @@ void _registeradmin_production_map_test_screen_testCases17() {
         ),
       ),
     );
+    await tester.tap(find.text('Tasdiqlash'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order muammo bilan muzlatildi'), findsOneWidget);
     final snapshot = await MobileApi.instance.adminProductionMapQueueSnapshot();
     expect(snapshot.orderControls[orderId], AdminOrderControlState.frozen);
     expect(snapshot.sequences[apparatus], isNot(contains(orderId)));

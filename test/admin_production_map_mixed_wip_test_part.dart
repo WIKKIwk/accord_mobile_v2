@@ -133,6 +133,11 @@ void _registerMixedWipTests() {
       expect(tester.widget<FilledButton>(start).onPressed, isNotNull);
       if (!useOpening) {
         await tester.ensureVisible(start);
+        setMobileApiTestModeQueueActionControlFixture(
+          apparatus: _rezkaId,
+          orderId: order,
+          control: _inProgressQueueControl(),
+        );
         await tester.tap(start);
         await tester.pumpAndSettle();
         final records = await MobileApi.instance
