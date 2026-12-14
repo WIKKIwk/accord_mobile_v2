@@ -167,6 +167,7 @@ extension __OperatorDashboardPageStateAstPart03 on _OperatorDashboardPageState {
 
   Future<void> _openDefaultWarehousePicker() async {
     await _refreshTayyorlovMaterialWarehouses();
+    if (!mounted) return;
     final warehouse = await showModalBottomSheet<MobileWarehouse>(
       context: context,
       isDismissible: true,

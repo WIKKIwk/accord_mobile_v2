@@ -55,7 +55,7 @@ extension _WorkerMaterialDelivery on _ReadOnlyOrderDetailSheetState {
           code: 'raw_material_lookup_invalid_response', message: '');
     }
     await _showNotesForMaterialScan(material.barcode);
-    if (!current()) return true;
+    if (!mounted || !current()) return true;
     _wipScanHandled = true;
     final assignment = material.assignment;
     final name =
@@ -95,7 +95,7 @@ extension _WorkerMaterialDelivery on _ReadOnlyOrderDetailSheetState {
       return true;
     }
     final control = await _loadCurrentQueueActionControl();
-    if (!current()) return true;
+    if (!mounted || !current()) return true;
     if (control == null || !_queueActionContractSynchronized) {
       throw const MobileApiException(
           code: 'order_scan_bootstrap_stale', message: '');
@@ -108,7 +108,7 @@ extension _WorkerMaterialDelivery on _ReadOnlyOrderDetailSheetState {
     }
     final loaded = await _loadMaterialAssignments(
         showLoading: false, readIsCurrent: current);
-    if (!current()) return true;
+    if (!mounted || !current()) return true;
     if (!loaded) {
       await _showWipScanGuidance(_materialsError.isEmpty
           ? context.l10n.productionText('worker.error.sync')

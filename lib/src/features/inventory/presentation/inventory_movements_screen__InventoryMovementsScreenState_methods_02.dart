@@ -152,6 +152,7 @@ extension __InventoryMovementsScreenStateAstPart02
     if (!canOpen()) return;
     await _runBusy('paddon:$code', () async {
       final paddon = await MobileApi.instance.materialPaddonByCode(code);
+      if (!mounted) return;
       if (!canOpen() || ModalRoute.isCurrentOf(context) == false) return;
       if (paddon == null) {
         _showMessage('Paddon topilmadi yoki sizga biriktirilmagan');

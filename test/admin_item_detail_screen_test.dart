@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/formatters/date_time_formatters.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
@@ -385,8 +387,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('asks for confirmation and deletes an unused item',
-      (tester) async {
+  Future<Finder> openDeletableItem(
+    WidgetTester tester,
+    AdminItemDeleter deleteItem,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(390, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     const item = AdminItemDetail(
@@ -398,8 +402,6 @@ void main() {
       createdAtUnix: 1720000000,
       updatedAtUnix: 1720000000,
     );
-    var deleteCalls = 0;
-    String? deletedCode;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -418,10 +420,7 @@ void main() {
           '/detail': (_) => AdminItemDetailScreen(
                 itemCode: item.code,
                 loadDetail: (_) async => item,
-                deleteItem: (code) async {
-                  deleteCalls += 1;
-                  deletedCode = code;
-                },
+                deleteItem: deleteItem,
               ),
         },
       ),
@@ -434,6 +433,17 @@ void main() {
       alignment: 0.5,
     );
     await tester.pumpAndSettle();
+    return deleteButton;
+  }
+
+  testWidgets('asks for confirmation and deletes an unused item',
+      (tester) async {
+    var deleteCalls = 0;
+    String? deletedCode;
+    final deleteButton = await openDeletableItem(tester, (code) async {
+      deleteCalls += 1;
+      deletedCode = code;
+    });
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();
 
@@ -452,6 +462,27 @@ void main() {
     expect(deletedCode, 'ITEM-DELETE');
     expect(find.text('Itemlar ro‘yxati'), findsOneWidget);
     expect(find.text('Item o‘chirildi'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ignores a delete failure after item detail is disposed',
+      (tester) async {
+    final deletion = Completer<void>();
+    var started = false;
+    final button = await openDeletableItem(tester, (code) {
+      started = true;
+      return deletion.future;
+    });
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('admin-item-delete-confirm')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(started, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    deletion.completeError(StateError('Delete rejected'));
+    await tester.pump();
     expect(tester.takeException(), isNull);
   });
 

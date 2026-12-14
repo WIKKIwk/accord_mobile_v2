@@ -197,6 +197,7 @@ extension _MoldPickerProducts on _MoldPickerState {
           offset: offset,
         );
         if (!await _continueAfterDiscard() ||
+            !mounted ||
             !_current ||
             generation != _generation) {
           return null;
@@ -244,6 +245,7 @@ extension _MoldPickerProducts on _MoldPickerState {
       return _inlineScanner ? _productMolds[group.key] : molds;
     } catch (error) {
       if (await _continueAfterDiscard() &&
+          mounted &&
           _current &&
           generation == _generation) {
         _productErrors[group.key] = error;
@@ -287,7 +289,9 @@ extension _MoldPickerProducts on _MoldPickerState {
     final molds = _productErrors.containsKey(group.key)
         ? await _loadProduct(group)
         : _productMolds[group.key] ?? await _loadProduct(group);
-    if (!await _continueAfterDiscard() || !_current || molds == null) return;
+    if (!await _continueAfterDiscard() || !mounted || !_current || molds == null) {
+      return;
+    }
     final eligible = molds.where(_eligible).toList();
     if (!deselect && eligible.isEmpty) {
       _message(context, _s(context, 'changed'));

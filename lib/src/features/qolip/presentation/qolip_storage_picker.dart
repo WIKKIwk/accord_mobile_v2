@@ -371,7 +371,7 @@ class _MoldPickerState extends State<_MoldPicker>
   }
 
   Future<void> _navigateFromPicker(String route) async {
-    if (!await _confirmDiscard() || !_current) return;
+    if (!await _confirmDiscard() || !mounted || !_current) return;
     final navigator = Navigator.of(context);
     setState(() {
       _leaving = true;

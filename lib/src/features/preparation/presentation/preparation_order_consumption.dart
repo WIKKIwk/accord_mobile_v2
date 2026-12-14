@@ -181,7 +181,7 @@ class _PreparationOrderConsumptionState
         if (yes != true || !_current) return;
       }
       await MobileApi.instance.preparationSubmit('consumptions', payload);
-      if (!_current) return;
+      if (!mounted || !_current) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: UrduAwareText('Sarf yozildi')));
       Navigator.of(context).pop();

@@ -222,7 +222,7 @@ class _MaterialPaddonReceiptDialogState
                 : [for (final line in _lines) line.payload],
           };
       final code = await _api.receiveMaterialPaddon(payload);
-      if (_current) {
+      if (mounted && _current) {
         final empty = (payload['contents'] as List).isEmpty;
         Navigator.of(context).pop((
           code: code,

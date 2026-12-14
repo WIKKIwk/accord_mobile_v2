@@ -121,7 +121,7 @@ extension _CalculationActions on _OrderCalculatorScreenState {
           excludeId: _templateId,
         );
       } catch (_) {
-        if (selectionIsCurrent()) {
+        if (mounted && selectionIsCurrent()) {
           showTopNotice(
             context,
             context.l10n.adminText('calculate.reuse_load_failed'),

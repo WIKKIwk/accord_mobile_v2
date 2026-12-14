@@ -65,14 +65,14 @@ extension _QolipStoragePaddonActions on _QolipStorageScreenState {
         if (!_paddonSessionIsCurrent) return;
         if (error is MobileApiException && error.statusCode == 404) {
           await _removeMissingPaddon(paddon.code);
-        } else if (_paddonPageIsCurrent) {
+        } else if (mounted && _paddonPageIsCurrent) {
           _error(context, error);
         }
         return;
       } finally {
         if (mounted) _applyStateChange(() => _saving = false);
       }
-      if (!_paddonPageIsCurrent) return;
+      if (!mounted || !_paddonPageIsCurrent) return;
       if (current.paddon.itemCount != 0 || current.items.isNotEmpty) {
         _message(context, _s(context, 'paddon_not_empty'));
         if (current.paddon.revision != paddon.revision ||
@@ -116,7 +116,7 @@ extension _QolipStoragePaddonActions on _QolipStorageScreenState {
       _pendingPaddonDeletes.remove(paddon.code);
       if (!_paddonSessionIsCurrent) return;
       _applyStateChange(() => _paddons.removeWhere((item) => item.code == paddon.code));
-      if (_paddonPageIsCurrent) _message(context, _s(context, 'paddon_deleted'));
+      if (mounted && _paddonPageIsCurrent) _message(context, _s(context, 'paddon_deleted'));
       await _load();
     } catch (error) {
       if (!_paddonSessionIsCurrent) return;
@@ -127,7 +127,7 @@ extension _QolipStoragePaddonActions on _QolipStorageScreenState {
       if (error is MobileApiException && error.statusCode == 409) {
         _pendingPaddonDeletes.remove(paddon.code);
       }
-      if (_paddonPageIsCurrent) _error(context, error);
+      if (mounted && _paddonPageIsCurrent) _error(context, error);
       if (error is MobileApiException && error.statusCode == 409) {
         await _load();
       }

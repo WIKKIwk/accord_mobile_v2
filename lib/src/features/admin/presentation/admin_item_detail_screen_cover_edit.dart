@@ -39,7 +39,7 @@ extension _AdminItemCoverEdit on _AdminItemDetailScreenState {
         return;
       }
       final bytes = await image.readAsBytes();
-      if (!isCurrent()) return;
+      if (!mounted || !isCurrent()) return;
       if (bytes.isEmpty || bytes.length > _maxItemCoverBytes) {
         showMessage('detail.item_cover_size');
         return;

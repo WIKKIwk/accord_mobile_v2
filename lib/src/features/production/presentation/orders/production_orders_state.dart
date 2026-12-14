@@ -1622,7 +1622,7 @@ class _ProductionOrdersScreenState
       final providedSnapshot = widget.queueSnapshotLoader == null
           ? null
           : await widget.queueSnapshotLoader!();
-      if (!isCurrent()) return;
+      if (!mounted || !isCurrent()) return;
       final targetMaps = _orders.where(
         (order) => order.map.id.trim() == targetOrderId,
       );
@@ -1701,6 +1701,7 @@ class _ProductionOrdersScreenState
           message: '',
         );
       }
+      if (!mounted) return;
       final station = _workerSelectedApparatus;
       if (station == null || station.id.trim() != apparatusId) return;
       if (!candidates.contains(apparatusId)) {
@@ -1780,7 +1781,7 @@ class _ProductionOrdersScreenState
           qrPayload: qrPayload,
         );
       }
-      if (!isCurrent()) return;
+      if (!mounted || !isCurrent()) return;
       final targetControl =
           targetSnapshot.queueActionControls[station.id.trim()]?[targetOrderId];
       final targetOrderControl = targetSnapshot.orderControlFor(targetOrderId);
@@ -1898,6 +1899,7 @@ class _ProductionOrdersScreenState
               ?[currentOrder?.map.id.trim()] ??
           (currentOrder == null ? null : _queueActionControlForApparatus(
               apparatus: station, orderId: currentOrder.map.id));
+      if (!mounted) return;
       final canStopCurrent = currentOrder != null &&
           currentOrder.map.id.trim() != targetOrderId &&
           (currentControl?.allows('complete') == true ||
@@ -1969,7 +1971,7 @@ class _ProductionOrdersScreenState
         );
         if (notesShown) return;
       }
-      if (!isCurrent()) return;
+      if (!mounted || !isCurrent()) return;
       if (error is MobileApiException && error.code == 'order_frozen' &&
           error.orderTitle.trim().isEmpty && orderTitle.isEmpty) {
         // Older servers reject the QR without its title. This history read
@@ -1985,7 +1987,7 @@ class _ProductionOrdersScreenState
                 .first.trim();
           }
         } catch (_) {}
-        if (!isCurrent()) return;
+        if (!mounted || !isCurrent()) return;
       }
       await _showWorkerQrGuidance(
         context,
@@ -2583,7 +2585,7 @@ class _ProductionOrdersScreenState
       if (!isCurrent()) return;
       final current =
           loaded ?? await MobileApi.instance.adminOrderDocumentNumber(orderId);
-      if (!isCurrent()) return;
+      if (!mounted || !isCurrent()) return;
       final number = await showOrderDocumentNumberDialog(
         context,
         opening: false,
@@ -2595,13 +2597,13 @@ class _ProductionOrdersScreenState
         number: number,
         expectedRevision: current.revision,
       );
-      if (isCurrent()) {
+      if (mounted && isCurrent()) {
         showTopNotice(context,
             context.l10n.adminText('production.document_number_saved'),
             tone: TopNoticeTone.success);
       }
     } catch (error) {
-      if (isCurrent()) {
+      if (mounted && isCurrent()) {
         final key = error is MobileApiException && error.statusCode == 409
             ? 'production.document_number_conflict'
             : 'production.document_number_failed';

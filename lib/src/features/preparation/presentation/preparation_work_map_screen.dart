@@ -325,7 +325,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     setState(() => _openingEdit = true);
     try {
       final snapshot = await MobileApi.instance.preparationSnapshot();
-      if (!_current) return;
+      if (!mounted || !_current) return;
       final warehouse = await pickPreparationCuttingWarehouse(
           context, snapshot.assignedWarehouses);
       if (!_current || warehouse == null) return;
@@ -333,7 +333,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
           .preparationSetLegacyCuttingWarehouse(job, warehouse);
       if (!_current) return;
       await _readQueue();
-      if (_current) {
+      if (mounted && _current) {
         showTopNotice(context, 'Ombor biriktirildi',
             tone: TopNoticeTone.success);
       }

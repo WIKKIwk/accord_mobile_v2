@@ -191,11 +191,11 @@ class _PreparationScreenState extends State<PreparationScreen> {
     setState(() => _saving = true);
     try {
       await MobileApi.instance.preparationSubmit(kind, payload);
-      if (!_current) return;
+      if (!mounted || !_current) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: UrduAwareText('Saqlandi')));
     } catch (e) {
-      if (_current) {
+      if (mounted && _current) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(e.toString())));
       }

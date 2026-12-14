@@ -26,7 +26,7 @@ class PreparationHistoryOperationCard extends StatelessWidget {
 
   Future<void> _showReceiptActions(BuildContext context) async {
     final scope = currentSessionReadScope();
-    bool isCurrent() => context.mounted && scope == currentSessionReadScope();
+    bool sameSession() => scope == currentSessionReadScope();
 
     final canReverse = operation['can_reverse'] == true;
     final kg = preparationDisplay(operation['kg']?.toString() ?? '0');
@@ -54,7 +54,9 @@ class PreparationHistoryOperationCard extends StatelessWidget {
         ],
       ),
     );
-    if (action != 'reverse' || !canReverse || !isCurrent()) return;
+    if (action != 'reverse' || !canReverse || !context.mounted || !sameSession()) {
+      return;
+    }
 
     final reason = await showDialog<String>(
       context: context,
@@ -65,7 +67,7 @@ class PreparationHistoryOperationCard extends StatelessWidget {
         maxLength: 500,
       ),
     );
-    if (reason == null || !isCurrent()) return;
+    if (reason == null || !context.mounted || !sameSession()) return;
     final confirmed = await showM3ConfirmDialog(
       context: context,
       title: 'Kirimni bekor qilish',
@@ -74,21 +76,21 @@ class PreparationHistoryOperationCard extends StatelessWidget {
       confirmLabel: 'Bekor qilish',
       destructive: true,
     );
-    if (confirmed != true || !isCurrent()) return;
+    if (confirmed != true || !context.mounted || !sameSession()) return;
     try {
       await MobileApi.instance.preparationReverseReceipt(
         receiptId: operation['id'] as String,
         reason: reason,
       );
     } catch (error) {
-      if (isCurrent()) {
+      if (context.mounted && sameSession()) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(error.toString())),
         );
       }
       return;
     }
-    if (!isCurrent()) return;
+    if (!context.mounted || !sameSession()) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: UrduAwareText('Kirim bekor qilindi')),
     );

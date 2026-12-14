@@ -65,7 +65,7 @@ class _PreparationMaterialsScreenState
     setState(() => _saving = true);
     try {
       final snapshot = await MobileApi.instance.preparationSnapshot();
-      if (!_current) return;
+      if (!mounted || !_current) return;
       final warehouses = snapshot.assignedWarehouses;
       if (warehouses.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -103,11 +103,11 @@ class _PreparationMaterialsScreenState
         'materials',
         {'name': name, 'warehouse': warehouse},
       );
-      if (!_current) return;
+      if (!mounted || !_current) return;
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: UrduAwareText('Saqlandi')));
     } catch (error) {
-      if (_current) {
+      if (mounted && _current) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(_message(error))));
       }

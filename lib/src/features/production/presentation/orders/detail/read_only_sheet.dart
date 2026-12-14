@@ -1679,7 +1679,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       }
       return response.hold;
     } catch (error) {
-      if (!_materialContextIsCurrent(orderId, apparatus) ||
+      if (!mounted || !_materialContextIsCurrent(orderId, apparatus) ||
           _detailReadScope != currentSessionReadScope()) {
         return null;
       }
@@ -1815,7 +1815,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
             ),
           )
           .timeout(_queueActionUiTimeout);
-      if (!_materialContextIsCurrent(actionOrderId, actionApparatus) ||
+      if (!mounted || !_materialContextIsCurrent(actionOrderId, actionApparatus) ||
           _detailReadScope != currentSessionReadScope()) {
         return false;
       }
@@ -2363,6 +2363,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         return;
       }
 
+      if (!mounted) return;
       Object? scanError;
       if (!_automaticQolipMode && _queueActionControl?.interaction?.qolipMode ==
           AdminQueueQolipMode.scanRequired) {

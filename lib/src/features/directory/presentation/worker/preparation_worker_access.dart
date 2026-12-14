@@ -79,7 +79,7 @@ extension _PreparationWorkerProfile on _WorkerDetailScreenState {
       });
       return true;
     } catch (error) {
-      if (_current) {
+      if (mounted && _current) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(

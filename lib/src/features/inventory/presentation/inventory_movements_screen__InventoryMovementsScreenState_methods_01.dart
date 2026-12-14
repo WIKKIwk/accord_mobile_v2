@@ -98,7 +98,7 @@ extension __InventoryMovementsScreenStateAstPart01
           message: 'Bu QR bo‘yicha mahsulot topilmadi',
         );
       }
-      if (!isCurrent()) return;
+      if (!mounted || !isCurrent()) return;
       _updateInventory(() {
         _rememberAssetAssignments(matches);
         final next = List<InventoryAsset>.of(_qrScannedAssets);

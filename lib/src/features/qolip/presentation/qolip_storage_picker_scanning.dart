@@ -100,7 +100,9 @@ extension _MoldPickerScanning on _MoldPickerState {
           return;
         }
         final page = await MobileApi.instance.qolipStorageMolds(code: code);
-        if (!mounted || !await _continueAfterDiscard() ||
+        if (!mounted) return;
+        if (!await _continueAfterDiscard() ||
+            !mounted ||
             !_currentScan(generation)) {
           return;
         }

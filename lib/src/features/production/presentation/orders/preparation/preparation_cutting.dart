@@ -641,7 +641,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
       final cut = _activeCut;
       if (cut == null || _cutSubmission(cut)['request_id'] != id) return;
       final snapshot = await MobileApi.instance.preparationSnapshot();
-      if (!_current) return;
+      if (!mounted || !_current) return;
       final warehouse = await pickPreparationCuttingWarehouse(
           context, snapshot.assignedWarehouses);
       if (warehouse == null || !_current) return;
@@ -657,12 +657,12 @@ extension _PreparationCutting on _PreparationOrdersListState {
         'formula_variant_id': formula.id,
         'warehouse': warehouse,
       });
-      if (!_current) return;
+      if (!mounted || !_current) return;
       _updateCut(() => _submittedCutIds.add(id));
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Bichim ishchilar navbatiga topshirildi.')));
     } catch (error) {
-      if (!_current) return;
+      if (!mounted || !_current) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
           error is MobileApiException ? error.message : 'Bichimni topshirib bo‘lmadi.')));
     } finally {

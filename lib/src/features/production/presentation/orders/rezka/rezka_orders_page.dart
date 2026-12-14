@@ -123,7 +123,7 @@ class _RezkaMasterOrdersPageState extends State<_RezkaMasterOrdersPage>
         window.error = null;
         return;
       } catch (error) {
-        if (!_current || !identical(_window, window)) return;
+        if (!mounted || !_current || !identical(_window, window)) return;
         if (attempt == 0 &&
             error is MobileApiException &&
             error.code == 'order_page_changed') {
@@ -161,7 +161,7 @@ class _RezkaMasterOrdersPageState extends State<_RezkaMasterOrdersPage>
         settings.canEditWorkOptions,
       );
     } catch (error) {
-      if (!_current || !widget.active) return;
+      if (!mounted || !_current || !widget.active) return;
       final message = error is MobileApiException &&
               error.code != 'map_not_found'
           ? error.message

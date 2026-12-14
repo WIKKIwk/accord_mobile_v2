@@ -140,7 +140,7 @@ class _PreparationCuttingWorkScreenState
     setState(() => _choosingWarehouse = true);
     try {
       await _read();
-      if (!_current || _error != null) return;
+      if (!mounted || !_current || _error != null) return;
       final warehouses = _warehouses;
       if (warehouses.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -178,7 +178,7 @@ class _PreparationCuttingWorkScreenState
       }
       if (_current) setState(() => _preferredWarehouseId = warehouse.id);
     } catch (_) {
-      if (_current) {
+      if (mounted && _current) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Ombor tanlovi saqlanmadi. Qayta urinib ko‘ring.'),
         ));
@@ -363,7 +363,8 @@ class _PreparationCuttingWorkScreenState
         initialAction = await _pickAction(job);
         if (!_current || initialAction == null) return;
         await _read();
-        if (!_current ||
+        if (!mounted ||
+            !_current ||
             ModalRoute.isCurrentOf(context) != true ||
             _error != null) {
           return;

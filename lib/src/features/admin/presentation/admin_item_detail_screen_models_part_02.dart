@@ -183,9 +183,8 @@ class _AdminItemDetailScreenState extends State<AdminItemDetailScreen> {
       final deleter = widget.deleteItem ?? MobileApi.instance.adminDeleteItem;
       await deleter(detail.code);
     } catch (error) {
-      if (mounted) {
-        setState(() => _deleting = false);
-      }
+      if (!mounted) return;
+      setState(() => _deleting = false);
       _showError(
         context.l10n.adminText('detail.item_delete_failed'),
         error,

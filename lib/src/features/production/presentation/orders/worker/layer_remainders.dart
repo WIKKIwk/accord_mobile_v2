@@ -37,7 +37,7 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
         orderId: orderId,
         requestId: request?['request_id']?.toString() ?? '',
       );
-      if (!contextCurrent()) return _ProgressActionOutcome.cancelled;
+      if (!mounted || !contextCurrent()) return _ProgressActionOutcome.cancelled;
       AdminLaminationAstatkaResult? result = snapshot.requestResult;
       if (result != null) {
         committed = true;
@@ -186,7 +186,7 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
         committed = true;
         await preferences.remove(pendingKey);
       }
-      if (!contextCurrent()) return _ProgressActionOutcome.completed;
+      if (!mounted || !contextCurrent()) return _ProgressActionOutcome.completed;
       final hasOutput = result.progressBatches.isNotEmpty;
       _applyStateChange(() {
         _actionInFlight = false;

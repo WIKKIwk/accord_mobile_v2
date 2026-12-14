@@ -333,6 +333,11 @@ extension _ReadOnlyWorkerWipScan on _ReadOnlyOrderDetailSheetState {
         }
         return null;
       }
+      if (!mounted ||
+          scope != currentSessionReadScope() ||
+          !_materialContextIsCurrent(openedId, openedStation)) {
+        return null;
+      }
       if (purpose == _WorkerWipScanPurpose.merge ||
           purpose == _WorkerWipScanPurpose.context) {
         await _showWipScanGuidance(

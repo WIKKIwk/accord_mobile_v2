@@ -99,7 +99,7 @@ extension _WarehouseRollActions on _PreparationWarehouseScreenState {
         });
       }
     }
-    if (current() && receiptName == null && !transferable) {
+    if (mounted && current() && receiptName == null && !transferable) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: UrduAwareText(errorMessage ??
             'Bu rulon sizning ishlab chiqarish jurnalingizda topilmadi.'),

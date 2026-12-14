@@ -122,24 +122,25 @@ class _RawMaterialStockQrSheet extends StatefulWidget {
 
 class _RawMaterialStockQrSheetState extends State<_RawMaterialStockQrSheet> {
   Future<String?> _reprint() async {
+    final sourceReceiptId = widget.stock.sourceReceiptId.trim();
+    final expectedBarcode = widget.stock.barcode.trim().toUpperCase();
+    final l10n = context.l10n;
     final prepared = await MobileApi.instance.adminPrepareRawMaterialStockReprint(
       barcode: widget.stock.barcode,
       orderId: widget.orderId,
     );
-    final expectedBarcode = widget.stock.barcode.trim().toUpperCase();
     if (prepared.reprintId.trim().isEmpty ||
         prepared.stock.barcode.trim().toUpperCase() != expectedBarcode ||
-        prepared.stock.sourceReceiptId.trim() !=
-            widget.stock.sourceReceiptId.trim() ||
+        prepared.stock.sourceReceiptId.trim() != sourceReceiptId ||
         prepared.printRequest.epc.trim().toUpperCase() != expectedBarcode) {
       throw MobileApiException(
         code: 'raw_material_stock_reprint_identity_mismatch',
-        message: context.l10n.adminText('warehouse.qr_identity_mismatch'),
+        message: l10n.adminText('warehouse.qr_identity_mismatch'),
       );
     }
     final result = await PrintService.printRps(prepared.printRequest);
     if (!result.ok) {
-      throw StateError(context.l10n.adminText('warehouse.qr_printer_failed'));
+      throw StateError(l10n.adminText('warehouse.qr_printer_failed'));
     }
     try {
       await MobileApi.instance.adminConfirmRawMaterialStockReprint(
@@ -148,7 +149,7 @@ class _RawMaterialStockQrSheetState extends State<_RawMaterialStockQrSheet> {
       );
       return null;
     } catch (_) {
-      return context.l10n.adminText('warehouse.qr_confirmation_failed');
+      return l10n.adminText('warehouse.qr_confirmation_failed');
     }
   }
 
