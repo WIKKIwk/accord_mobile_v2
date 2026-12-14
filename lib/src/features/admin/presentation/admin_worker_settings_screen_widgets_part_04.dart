@@ -139,7 +139,7 @@ class _WorkerGroupExpandedControls extends StatelessWidget {
           const SizedBox(height: 12),
           if (workers.isEmpty)
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Center(
                 child: Text(context.l10n.adminText('worker.worker_empty')),
               ),
@@ -157,7 +157,7 @@ class _WorkerGroupExpandedControls extends StatelessWidget {
             ),
             if (visibleWorkers.isEmpty)
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Center(
                   child: Text(
                     context.l10n.adminText('worker.assigned_all'),

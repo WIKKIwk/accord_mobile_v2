@@ -23,12 +23,15 @@ class AdminReactivationRecloseControl {
       return null;
     }
     for (final key in ['session_id', 'stage_node_id', 'token', 'worker_ref']) {
-      if (raw[key] is! String || (raw[key] as String).trim().isEmpty)
+      if (raw[key] is! String || (raw[key] as String).trim().isEmpty) {
         return null;
+      }
     }
     if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(raw['token'] as String) ||
         (raw['session_id'] as String).length > 4096 ||
-        (raw['stage_node_id'] as String).length > 512) return null;
+        (raw['stage_node_id'] as String).length > 512) {
+      return null;
+    }
     return AdminReactivationRecloseControl._(
         sessionId: raw['session_id'] as String,
         stageNodeId: raw['stage_node_id'] as String,

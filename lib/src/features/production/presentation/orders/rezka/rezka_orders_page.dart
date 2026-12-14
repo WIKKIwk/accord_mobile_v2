@@ -55,7 +55,9 @@ class _RezkaMasterOrdersPageState extends State<_RezkaMasterOrdersPage>
   void didUpdateWidget(covariant _RezkaMasterOrdersPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.searchQuery == oldWidget.searchQuery &&
-        widget.active == oldWidget.active) return;
+        widget.active == oldWidget.active) {
+      return;
+    }
     _searchDebounce?.cancel();
     if (!widget.active) return;
     final search = _search;
@@ -78,8 +80,9 @@ class _RezkaMasterOrdersPageState extends State<_RezkaMasterOrdersPage>
 
   Future<void> _load({bool append = false}) async {
     final window = _window;
-    if (!_current || !widget.active || (append && window.cursor == null))
+    if (!_current || !widget.active || (append && window.cursor == null)) {
       return;
+    }
     if (window.inFlight case final pending?) return pending;
     final read = _read(window, append: append);
     setState(() {

@@ -49,11 +49,11 @@ void _registeradmin_production_map_test_screen_testCases17() {
     setMobileApiTestModeQueueActionControlFixture(
       apparatus: apparatus,
       orderId: orderId,
-      control: AdminApparatusQueueOrderActionControl(
+      control: const AdminApparatusQueueOrderActionControl(
         state: 'in_progress',
-        allowedActions: const {'pause'},
+        allowedActions: {'pause'},
         hasOnlyKnownActions: true,
-        interaction: const AdminQueueWorkerInteraction(
+        interaction: AdminQueueWorkerInteraction(
           mode: AdminQueueInteractionMode.freezeRequested,
           startMaterialsMode: AdminQueueStartMaterialsMode.hidden,
           materialScanRequired: false,

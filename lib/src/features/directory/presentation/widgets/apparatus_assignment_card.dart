@@ -184,7 +184,7 @@ class _ApparatusAssignmentCardState
       return _MaterialApparatusField(
         title: l10n.adminText('scope.material_supplier_title'),
         subtitle: l10n.adminText('action.loading'),
-        trailing: Icon(Icons.hourglass_top_rounded),
+        trailing: const Icon(Icons.hourglass_top_rounded),
       );
     }
     if (_error != null) {

@@ -62,9 +62,9 @@ void main() {
     var paddonOptionCalls = 0;
     Completer<void>? rollLookupGate;
     await http.runWithClient(() async {
-      await tester.pumpWidget(MaterialApp(
-        locale: const Locale('uz'),
-        localizationsDelegates: const [
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
@@ -528,9 +528,9 @@ void main() {
   testWidgets('home Seriyo receipt continues from the selected warehouse to its materials', (tester) async {
     final writes = <Map<String, dynamic>>[];
     await http.runWithClient(() async {
-      await tester.pumpWidget(MaterialApp(
-        locale: const Locale('uz'),
-        localizationsDelegates: const [
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
           AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
         ],
@@ -596,9 +596,9 @@ void main() {
       ],
     };
     await http.runWithClient(() async {
-      await tester.pumpWidget(MaterialApp(
-        locale: const Locale('uz'),
-        localizationsDelegates: const [
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,

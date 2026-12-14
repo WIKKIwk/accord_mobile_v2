@@ -72,9 +72,9 @@ void _registerOrderAlertTests() {
       ),
     );
     await _usePhoneViewport(tester);
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('uz'),
-      localizationsDelegates: const [
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('uz'),
+      localizationsDelegates: [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

@@ -486,12 +486,13 @@ class QolipProductContainerCard extends StatelessWidget {
                                                 await Clipboard.setData(
                                                     ClipboardData(
                                                         text: entry.key));
-                                                if (context.mounted)
+                                                if (context.mounted) {
                                                   ScaffoldMessenger.of(context)
                                                       .showSnackBar(SnackBar(
                                                           content: Text(l10n
                                                               .qolipSharedSetText(
                                                                   'copied'))));
+                                                }
                                               },
                                             ),
                                           ]),

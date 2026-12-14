@@ -101,8 +101,9 @@ void _registerStageFreezeScopeTests() {
             findsOneWidget);
         expect(find.text('Butun buyurtmani muzlatish'), findsNothing);
         expect(find.text('Mapni o‘zgartirish'), findsOneWidget);
-        if (!localFrozen)
+        if (!localFrozen) {
           expect(find.text('Butun buyurtmani o‘chirish'), findsOneWidget);
+        }
         Navigator.of(tester.element(find.text('Mapni o‘zgartirish'))).pop();
         await tester.pumpAndSettle();
         await tester.tap(find.text('Buyurtmalar'));

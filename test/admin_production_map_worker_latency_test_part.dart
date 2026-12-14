@@ -727,7 +727,9 @@ void _registerWorkerColourSectionTransitionTests() {
               for (var tick = 0; tick < 30; tick++) {
                 content = tester.widget(detail());
                 if ((content.materialsError as String).isEmpty &&
-                    content.uiState.materialRequiredCount == 1) break;
+                    content.uiState.materialRequiredCount == 1) {
+                  break;
+                }
                 await tester.pump(const Duration(milliseconds: 100));
               }
               content = tester.widget(detail());

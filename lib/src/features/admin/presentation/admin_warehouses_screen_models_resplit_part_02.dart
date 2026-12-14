@@ -109,7 +109,7 @@ class _WarehouseDetailsTabState extends State<_WarehouseDetailsTab> {
 
     if (widget.summaries.isEmpty) {
       return buildScaffold([
-        SizedBox(height: 24),
+        const SizedBox(height: 24),
         Center(child: Text(context.l10n.adminText('warehouse.empty'))),
       ]);
     }
@@ -124,7 +124,7 @@ class _WarehouseDetailsTabState extends State<_WarehouseDetailsTab> {
         widget.warehouse!.trim().isEmpty ||
         future == null) {
       return buildScaffold([
-        SizedBox(height: 24),
+        const SizedBox(height: 24),
         Center(child: Text(context.l10n.adminText('warehouse.no_selection'))),
       ]);
     }
@@ -184,7 +184,7 @@ class _WarehouseDetailsTabState extends State<_WarehouseDetailsTab> {
             )
           else if (isQolipWarehouse)
             Padding(
-              padding: EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: 16),
               child: Center(
                 child: Text(
                   context.l10n.adminText('warehouse.no_mold_products'),
@@ -193,7 +193,7 @@ class _WarehouseDetailsTabState extends State<_WarehouseDetailsTab> {
             )
           else if (availableRawStock.isEmpty)
             Padding(
-              padding: EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: 16),
               child: Center(
                 child: Text(context.l10n.adminText('warehouse.no_products')),
               ),
@@ -303,7 +303,7 @@ class _WarehouseDetailsTabState extends State<_WarehouseDetailsTab> {
                     const SizedBox(height: 8),
                     if (visibleChildren.isEmpty)
                       Padding(
-                        padding: EdgeInsets.only(top: 16),
+                        padding: const EdgeInsets.only(top: 16),
                         child: Center(
                           child: Text(
                             context.l10n.adminText('warehouse.no_products'),

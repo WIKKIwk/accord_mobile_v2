@@ -196,12 +196,13 @@ void _registerWorkerActivityTests() {
             expect(actual.stops, [0.0, 0.52, 1.0]);
             expect(actual.begin, Alignment.topLeft);
             expect(actual.end, Alignment.bottomRight);
-            if (workerMode)
+            if (workerMode) {
               expect(
                 reads,
                 1,
                 reason: 'the existing stream alone updates the card',
               );
+            }
             events.add(snapshot('pending', 1));
             await tester.pumpAndSettle();
             expect(

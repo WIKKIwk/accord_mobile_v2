@@ -101,7 +101,9 @@ class _AdminCalculateMaterialsScreenState
     if (oldIndex < 0 ||
         oldIndex >= active.length ||
         newIndex < 0 ||
-        newIndex >= active.length) return;
+        newIndex >= active.length) {
+      return;
+    }
     final previous = _materials;
     active.insert(newIndex, active.removeAt(oldIndex));
     setState(() {

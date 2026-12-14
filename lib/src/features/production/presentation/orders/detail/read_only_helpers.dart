@@ -383,8 +383,9 @@ String? _materialStartUnavailableReason({
         materialRequirements.normalizedAssignedBarcodes
             .contains(assignment.barcode.trim().toUpperCase()) &&
         assignment.executionStatus == 'needs_cutting');
-    if (pendingCut)
+    if (pendingCut) {
       return 'Homashyo biriktirilgan, lekin apparatingizga katta. Rezka kutilmoqda';
+    }
     // The endpoint includes the whole order's assignments. Only explain
     // width failures for materials committed to this apparatus start.
     for (final assignment in materialRequirements.assignments) {

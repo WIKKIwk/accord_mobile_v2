@@ -35,8 +35,6 @@ import 'preparation_navigation.dart';
 import 'widgets/preparation_input_dialog.dart';
 import 'widgets/preparation_item_picker.dart';
 import 'preparation_production_paddon_picker.dart';
-import '../../../core/models/preparation_output_note.dart'
-    show preparationNoteSelectionLimit;
 import 'preparation_order_formula_screen.dart';
 import 'preparation_formula_variants_screen.dart'
     show showPreparationFormulaCreateDialog, showPreparationFormulaRenameDialog;

@@ -42,8 +42,9 @@ extension _WorkerQueueWindowState on _ProductionOrdersScreenState {
     if (limit != null && !WorkerQueueLimitStore.choices.contains(limit)) return;
     final nextLimit = limit ?? _workerQueueLimit;
     final nextSearch = search ?? _workerServerSearch;
-    if (nextLimit == _workerQueueLimit && nextSearch == _workerServerSearch)
+    if (nextLimit == _workerQueueLimit && nextSearch == _workerServerSearch) {
       return;
+    }
     final pendingInitial = _initialRefresh;
     final generation = ++_workerQueueWindowGeneration;
     _stopWorkerLiveStream();
@@ -71,7 +72,9 @@ extension _WorkerQueueWindowState on _ProductionOrdersScreenState {
     await pendingInitial;
     if (!mounted ||
         !_workerForeground ||
-        generation != _workerQueueWindowGeneration) return;
+        generation != _workerQueueWindowGeneration) {
+      return;
+    }
     await _startWorkerLive();
   }
 }

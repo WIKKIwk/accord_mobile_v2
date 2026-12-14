@@ -40,7 +40,9 @@ extension __InventoryMovementsScreenStateAstPart02
     if (!_inventoryFabOpen || !currentAccount() || _selectionActionBusy) return;
     if (!_pendingPaddonAttachment &&
         _tabs.index != _assetsTabIndex &&
-        !_qrLookupOpen) return;
+        !_qrLookupOpen) {
+      return;
+    }
     final assets = _selectedAssets;
     final warehouseId = _qrLookupOpen
         ? assets.firstOrNull?.custodyWarehouseId
@@ -97,7 +99,9 @@ extension __InventoryMovementsScreenStateAstPart02
     final assets = _selectedAssets;
     if (!currentAccount() ||
         assets.isEmpty ||
-        !assets.every(_canEditWarehouseRoll)) return;
+        !assets.every(_canEditWarehouseRoll)) {
+      return;
+    }
     if (assets.length > preparationNoteSelectionLimit) {
       _showMessage('1–100 ta QR kodli tayyor rulonni tanlang');
       return;
@@ -223,7 +227,9 @@ extension __InventoryMovementsScreenStateAstPart02
       return;
     }
     if (!assets.every((asset) =>
-        _canBulkRelocate(asset, fromQrLookup: _qrLookupOpen))) return;
+        _canBulkRelocate(asset, fromQrLookup: _qrLookupOpen))) {
+      return;
+    }
     final selected = await showInventoryLocationPicker(
       context,
       title: 'Qaysi State’ga ko‘chirasiz?',

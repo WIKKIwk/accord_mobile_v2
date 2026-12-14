@@ -336,7 +336,7 @@ class _ProductionQuickScannerPanelState
                 opacity: animation,
                 child: SizeTransition(
                   sizeFactor: animation,
-                  axisAlignment: -1,
+                  alignment: AlignmentDirectional.topStart,
                   child: child,
                 ),
               ),
@@ -361,7 +361,7 @@ class _ProductionQuickScannerPanelState
                                     'worker.scanner.manual.label',
                                   ),
                                   isDense: true,
-                                  border: OutlineInputBorder(),
+                                  border: const OutlineInputBorder(),
                                 ),
                                 textInputAction: TextInputAction.done,
                                 onSubmitted: (_) => _submitManualValue(),
@@ -481,11 +481,11 @@ class _QuickScannerUnavailableView extends StatelessWidget {
       color: Colors.black,
       child: Center(
         child: Padding(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           child: Text(
             context.l10n.productionText('worker.scanner.unavailable'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white),
+            style: const TextStyle(color: Colors.white),
           ),
         ),
       ),

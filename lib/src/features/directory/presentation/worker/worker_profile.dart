@@ -76,15 +76,15 @@ class _WorkerAssignmentSummaryCard extends StatelessWidget {
     final l10n = context.l10n;
     if (loading && detail == null) {
       return AppSegmentSurfaceCard(
-        key: ValueKey('admin-worker-detail-activity-summary'),
+        key: const ValueKey('admin-worker-detail-activity-summary'),
         child: Row(
           children: [
-            SizedBox(
+            const SizedBox(
               height: 18,
               width: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Text(l10n.adminText('detail.activity_loading')),
           ],
         ),

@@ -258,9 +258,10 @@ extension MobileApiAdminQolipOrders on MobileApi {
           apparatus: normalizedApparatus, orderId: orderId);
       final matches = requirements.requiredQolips.where((mold) =>
           mold.qolipCode.toLowerCase() == qolipCode.trim().toLowerCase());
-      if (matches.isEmpty)
+      if (matches.isEmpty) {
         throw const MobileApiException(
             code: 'qolip_code_mismatch', message: 'qolip_code_mismatch');
+      }
       final selected = matches.first;
       return AdminProductionMapQolipValidation(
           qolipCode: selected.qolipCode,

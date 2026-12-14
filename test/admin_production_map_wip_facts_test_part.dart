@@ -29,15 +29,15 @@ void _registerAdminMapWipFactsTests() {
           productCode: 'KREKO',
           baseLength: 1000,
           nodes: [
-            ProductionMapNode(id: 'start', kind: 'start', title: 'Start'),
-            ProductionMapNode(
+            const ProductionMapNode(id: 'start', kind: 'start', title: 'Start'),
+            const ProductionMapNode(
                 id: 'product', kind: 'task', title: 'Kreko kuritsa 50 gr'),
-            ProductionMapNode(
+            const ProductionMapNode(
                 id: 'print',
                 kind: 'apparatus',
                 title: 'Bosma',
                 apparatusId: _print9Id),
-            ProductionMapNode(
+            const ProductionMapNode(
                 id: 'lam',
                 kind: 'apparatus',
                 title: 'Laminatsiya 1',
@@ -55,14 +55,14 @@ void _registerAdminMapWipFactsTests() {
                   title: 'Rezka 5',
                   apparatusId: cut5,
                   alternativeGroupId: 'cut-group'),
-            ProductionMapNode(id: 'end', kind: 'end', title: 'Yakun'),
+            const ProductionMapNode(id: 'end', kind: 'end', title: 'Yakun'),
           ],
           edges: [
-            ProductionMapEdge(from: 'start', to: 'product'),
-            ProductionMapEdge(from: 'product', to: 'print'),
-            ProductionMapEdge(from: 'print', to: 'lam'),
-            ProductionMapEdge(from: 'lam', to: 'cut'),
-            ProductionMapEdge(from: 'cut', to: 'end'),
+            const ProductionMapEdge(from: 'start', to: 'product'),
+            const ProductionMapEdge(from: 'product', to: 'print'),
+            const ProductionMapEdge(from: 'print', to: 'lam'),
+            const ProductionMapEdge(from: 'lam', to: 'cut'),
+            const ProductionMapEdge(from: 'cut', to: 'end'),
             if (alternative) const ProductionMapEdge(from: 'lam', to: 'cut5'),
             if (alternative) const ProductionMapEdge(from: 'cut5', to: 'end'),
           ],
@@ -204,8 +204,9 @@ void _registerAdminMapWipFactsTests() {
           () => MockClient((request) async {
                 requests.add(request);
                 if (request.url.path.endsWith('/wip-batches')) {
-                  if (++wipLoads == 1 && scenario == 'retry')
+                  if (++wipLoads == 1 && scenario == 'retry') {
                     return http.Response('{}', 503);
+                  }
                   return http.Response(
                       jsonEncode({
                         'batches': [
@@ -236,8 +237,9 @@ void _registerAdminMapWipFactsTests() {
                       }),
                       200);
                 }
-                if (request.url.path.endsWith('/opening-wip'))
+                if (request.url.path.endsWith('/opening-wip')) {
                   return http.Response('{"records":[]}', 200);
+                }
                 return http.Response('{}', 404);
               }));
     });

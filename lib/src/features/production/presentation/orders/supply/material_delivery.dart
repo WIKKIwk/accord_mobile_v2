@@ -47,8 +47,9 @@ extension _WorkerMaterialDelivery on _ReadOnlyOrderDetailSheetState {
     }
     if (!current()) return true;
     // Test-mode lookup may return an empty result for a non-material QR.
-    if (material.itemCode.trim().isEmpty && material.assignment == null)
+    if (material.itemCode.trim().isEmpty && material.assignment == null) {
       return false;
+    }
     if (_materialBarcodeKey(material.barcode) != _materialBarcodeKey(barcode)) {
       throw const MobileApiException(
           code: 'raw_material_lookup_invalid_response', message: '');
@@ -141,7 +142,7 @@ extension _WorkerMaterialDelivery on _ReadOnlyOrderDetailSheetState {
         });
       }
       final received = await _receiveAdditionalMaterialFromQuickScan(barcode);
-      if (current())
+      if (current()) {
         _showQuickScanFeedback(
           received
               ? ProductionQuickScanFeedback.accepted
@@ -150,6 +151,7 @@ extension _WorkerMaterialDelivery on _ReadOnlyOrderDetailSheetState {
               ? ProductionQuickScanHighlight.materials
               : ProductionQuickScanHighlight.none,
         );
+      }
       return true;
     } else if (freshAssignment.executionStatus == 'awaiting_delivery') {
       lines.add(

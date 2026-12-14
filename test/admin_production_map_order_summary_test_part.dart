@@ -134,8 +134,8 @@ void _registerOrderSummaryTests() {
             queueSnapshotLoader: () async => AdminApparatusQueueSnapshot(
               maps: [ProductionMapSaved(
                 map: map.copyWith(standardPrintSide: standard),
-                program: ProductionMapProgram(
-                  mapId: id, productCode: 'SIDE', operations: const [],
+                program: const ProductionMapProgram(
+                  mapId: id, productCode: 'SIDE', operations: [],
                 ),
               )],
               sequences: const {_rezkaId: [id]},

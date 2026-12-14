@@ -336,13 +336,12 @@ class _LayerInputs extends StatelessWidget {
 
 class _LayerControllers {
   _LayerControllers({
-    String materialId = '',
+    this.materialId = '',
     String material = '',
     String micron = '',
     List<CalculateLayerAlternative> alternatives = const [],
     this.plannedAlternative,
-  })  : materialId = materialId,
-        material = TextEditingController(text: material),
+  })  : material = TextEditingController(text: material),
         micron = TextEditingController(text: micron),
         alternatives = List.of(alternatives);
 

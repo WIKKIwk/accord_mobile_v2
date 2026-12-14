@@ -293,8 +293,9 @@ void _registerWorkerSyncOptimizationTests() {
       },
           () => MockClient((request) {
                 requests.add(request);
-                if (request.url.path.endsWith('/queue-action'))
+                if (request.url.path.endsWith('/queue-action')) {
                   return post.future;
+                }
                 if (request.url.path.endsWith('/order-scan-bootstrap')) {
                   return Future.value(http.Response(
                       jsonEncode(_syncBootstrap(revision, state, epoch: epoch)),
@@ -331,11 +332,12 @@ void _registerWorkerSyncOptimizationTests() {
           () => MockClient((request) {
                 if (request.url.path.endsWith('/order-scan-bootstrap')) {
                   reads++;
-                  if (reads == 1)
+                  if (reads == 1) {
                     return failure == 'timeout'
                         ? pending.future
                         : Future.value(
                             http.Response('{"error":"store_failed"}', 503));
+                  }
                   return Future.value(
                       http.Response(jsonEncode(scanBootstrap()), 200));
                 }

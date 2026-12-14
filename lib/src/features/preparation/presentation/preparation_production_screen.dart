@@ -81,8 +81,8 @@ class PreparationProductionBatchScreen extends StatefulWidget {
       _ProductionBatchState();
 }
 
-class _JournalPage<T> {
-  const _JournalPage(this.page, this.items);
+class PreparationJournalPage<T> {
+  const PreparationJournalPage(this.page, this.items);
   final PreparationProductionPage page;
   final List<T> items;
 }
@@ -162,7 +162,7 @@ abstract class _JournalState<W extends StatefulWidget, T> extends State<W>
     }
   }
 
-  Future<_JournalPage<T>> request(int offset);
+  Future<PreparationJournalPage<T>> request(int offset);
   String identity(T item);
   void received(PreparationProductionPage page) {}
   void clearSummary() {}
@@ -244,7 +244,7 @@ abstract class _JournalState<W extends StatefulWidget, T> extends State<W>
       final refreshed = <T>[];
       var readOffset = offset;
       var readPages = 0;
-      late _JournalPage<T> result;
+      late PreparationJournalPage<T> result;
       while (readPages < refreshPages) {
         result = await request(readOffset);
         if (!mounted || !currentAccount || epoch != _epoch) return;
@@ -410,25 +410,25 @@ class PreparationProductionScreenState
   }
 
   @override
-  Future<_JournalPage<PreparationProductionRow>> request(int offset) async {
+  Future<PreparationJournalPage<PreparationProductionRow>> request(int offset) async {
     final api = MobileApi.instance;
     switch (_view) {
       case _ProductionView.orders:
         final page = await api.preparationProductionOrders(
             query: _query, status: _status, offset: offset);
-        return _JournalPage(page, page.orders);
+        return PreparationJournalPage(page, page.orders);
       case _ProductionView.batches:
         final page = await api.preparationProductionBatches(
             query: _query, status: _status, offset: offset);
-        return _JournalPage(page, page.batches);
+        return PreparationJournalPage(page, page.batches);
       case _ProductionView.rolls:
         final page = await api.preparationProductionRolls(
             query: _query, status: _status, offset: offset);
-        return _JournalPage(page, page.rolls);
+        return PreparationJournalPage(page, page.rolls);
       case _ProductionView.paddons:
         final page = await api.materialPaddons(
             query: _query, status: _paddonStatus, offset: offset);
-        return _JournalPage(page, page.paddons);
+        return PreparationJournalPage(page, page.paddons);
     }
   }
 
@@ -889,10 +889,10 @@ class _ProductionOrderState extends _JournalState<
     PreparationProductionOrderScreen, PreparationProductionBatch> {
   PreparationProductionOrder? _order;
   @override
-  Future<_JournalPage<PreparationProductionBatch>> request(int offset) async {
+  Future<PreparationJournalPage<PreparationProductionBatch>> request(int offset) async {
     final page = await MobileApi.instance
         .preparationProductionOrder(widget.orderId, offset: offset);
-    return _JournalPage(page, page.batches);
+    return PreparationJournalPage(page, page.batches);
   }
 
   @override
@@ -972,10 +972,10 @@ class _ProductionBatchState extends _JournalState<
       _latestNote(_batch?.note, _savedBatchNote);
 
   @override
-  Future<_JournalPage<PreparationProductionRoll>> request(int offset) async {
+  Future<PreparationJournalPage<PreparationProductionRoll>> request(int offset) async {
     final page = await MobileApi.instance
         .preparationProductionBatch(widget.batchId, offset: offset);
-    return _JournalPage(page, page.rolls);
+    return PreparationJournalPage(page, page.rolls);
   }
 
   @override

@@ -328,8 +328,8 @@ class _WorkerGroupsTabState extends State<_WorkerGroupsTab>
               AppSegmentSurfaceCard(
                 child: Row(
                   children: [
-                    AppLoadingIndicator(size: 28, glyphSize: 20),
-                    SizedBox(width: 12),
+                    const AppLoadingIndicator(size: 28, glyphSize: 20),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         context.l10n.adminText('worker.load_groups'),

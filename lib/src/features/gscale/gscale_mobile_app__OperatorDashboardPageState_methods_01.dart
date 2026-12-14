@@ -246,7 +246,9 @@ extension __OperatorDashboardPageStateAstPart01 on _OperatorDashboardPageState {
     if (!_isMaterialReceipt ||
         _selectedWarehouse != null ||
         _authoritativeRsBatch?.active == true ||
-        AppSession.instance.profile?.ref.isNotEmpty != true) return;
+        AppSession.instance.profile?.ref.isNotEmpty != true) {
+      return;
+    }
     final userKey = _materialWarehouseUserKey;
     try {
       final warehouses = await _fetchAllWarehouses();
@@ -256,7 +258,9 @@ extension __OperatorDashboardPageStateAstPart01 on _OperatorDashboardPageState {
           preferred == null ||
           _selectedWarehouse != null ||
           _authoritativeRsBatch?.active == true ||
-          userKey != _materialWarehouseUserKey) return;
+          userKey != _materialWarehouseUserKey) {
+        return;
+      }
       _applyStateChange(() => _selectedWarehouse =
           warehouses.firstWhere((item) => item.warehouse == preferred));
       _scheduleSaveControlPrefs();

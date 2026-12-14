@@ -20,15 +20,15 @@ void _registerSalesManagerItemCreateTests() {
     final client = _AdminItemCreateHttpClient(<String>[], autoCodeOnPost: true);
     await HttpOverrides.runZoned(() async {
       await tester.pumpWidget(const MaterialApp(
-        locale: const Locale('uz'),
-        localizationsDelegates: const [
+        locale: Locale('uz'),
+        localizationsDelegates: [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const ItemCatalogScreen(
+        home: ItemCatalogScreen(
             initialItemGroup: 'Homashyo', openCreateDialog: true),
       ));
       await tester.pumpAndSettle();

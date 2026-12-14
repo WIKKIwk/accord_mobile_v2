@@ -124,7 +124,7 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
                 decoration: InputDecoration(
                   hintText: localizeUrduUiText('Izoh yozing (ixtiyoriy)'),
                   counterText: '',
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ),

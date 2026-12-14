@@ -444,7 +444,7 @@ extension __InventoryMovementsScreenStateAstPart01
     if (view == null) {
       view = InventoryViewStore.instance.transfers(direction: direction);
       _transferViews[direction] = view;
-      final listener = () => _handleTransferViewChanged(direction);
+      void listener() => _handleTransferViewChanged(direction);
       _transferViewListeners[direction] = listener;
       view.addListener(listener);
     }
@@ -558,7 +558,9 @@ extension __InventoryMovementsScreenStateAstPart01
 
   Future<void> _applyAssetMutations(List<InventoryAsset> mutations) async {
     if (_inventoryReadScope != currentSessionReadScope() ||
-        _locationView?.rows == null) return;
+        _locationView?.rows == null) {
+      return;
+    }
     _assetMutationDepth++;
     final stateTab = _materialStateLocationsKey.currentState;
     final unique = <String, InventoryAsset>{
@@ -599,7 +601,9 @@ extension __InventoryMovementsScreenStateAstPart01
 
   Future<void> _reloadOrderAssignments() async {
     if (_inventoryReadScope != currentSessionReadScope() ||
-        _locationView?.rows == null) return;
+        _locationView?.rows == null) {
+      return;
+    }
     // Refresh only mounted lists. Expensive execution details stay in the item
     // sheet; no all-orders/assignments/production snapshot bootstrap is needed.
     try {
@@ -613,7 +617,9 @@ extension __InventoryMovementsScreenStateAstPart01
       ]).then<void>((refreshed) {
         if (!mounted ||
             _inventoryReadScope != currentSessionReadScope() ||
-            _locationView?.rows == null) return;
+            _locationView?.rows == null) {
+          return;
+        }
         _updateInventory(() {
           for (final assets in refreshed) {
             _rememberAssetAssignments(assets);
@@ -642,7 +648,9 @@ extension __InventoryMovementsScreenStateAstPart01
 
   void _upsertTransfer(InventoryTransfer transfer) {
     if (_inventoryReadScope != currentSessionReadScope() ||
-        _locationView?.rows == null) return;
+        _locationView?.rows == null) {
+      return;
+    }
     final assignedWarehouses = _assignedWarehouseNames;
     final wasKnown = _allIncoming.any((item) => item.id == transfer.id) ||
         _allOutgoing.any((item) => item.id == transfer.id);

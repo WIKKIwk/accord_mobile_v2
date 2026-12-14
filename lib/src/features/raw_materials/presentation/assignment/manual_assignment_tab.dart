@@ -103,7 +103,7 @@ extension _ManualAssignmentTab
           )
         else if (_manualCandidates.isEmpty)
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
             child: Text(
               context.l10n.adminText('raw_material.candidates_empty'),
               textAlign: TextAlign.center,
@@ -131,7 +131,7 @@ extension _ManualAssignmentTab
         ),
         if (linked.isEmpty)
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
             child: Text(
               context.l10n.adminText('raw_material.order_empty'),
               textAlign: TextAlign.center,

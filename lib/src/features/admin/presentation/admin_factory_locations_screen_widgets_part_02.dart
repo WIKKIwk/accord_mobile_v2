@@ -289,7 +289,7 @@ class _FactoryLocationEditorDialogState
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: context.l10n.adminText('factory.state_name'),
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             if (widget.location != null) ...[

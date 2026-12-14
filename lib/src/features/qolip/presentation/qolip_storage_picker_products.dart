@@ -198,7 +198,9 @@ extension _MoldPickerProducts on _MoldPickerState {
         );
         if (!await _continueAfterDiscard() ||
             !_current ||
-            generation != _generation) return null;
+            generation != _generation) {
+          return null;
+        }
         for (final mold in page.items.where(group.contains)) {
           found[_pickerMoldKey(mold)] = mold;
         }

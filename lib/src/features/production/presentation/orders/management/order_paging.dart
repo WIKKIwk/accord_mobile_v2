@@ -272,7 +272,9 @@ extension _AdminOrdersPaging on _ProductionOrdersScreenState {
                 : null,
           ));
           if (!mounted || window.account != _adminPageAccount ||
-              readScope != currentSessionReadScope()) return;
+              readScope != currentSessionReadScope()) {
+            return;
+          }
           if (page == null) {
             if (window.invalidation != invalidation) {
               throw const MobileApiException(
@@ -396,7 +398,9 @@ extension _AdminOrdersPaging on _ProductionOrdersScreenState {
         return;
       } catch (error) {
         if (!mounted || window.account != _adminPageAccount ||
-            readScope != currentSessionReadScope()) return;
+            readScope != currentSessionReadScope()) {
+          return;
+        }
         if (error is MobileApiException &&
             (error.statusCode == 401 || error.statusCode == 403)) {
           ProductionOrderPageCache.instance.invalidate(_adminCacheVisit);

@@ -286,9 +286,9 @@ void main() {
     }
 
     await http.runWithClient(() async {
-      final app = MaterialApp(
-        locale: const Locale('uz'),
-        localizationsDelegates: const [
+      final app = const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
@@ -296,7 +296,7 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateRoute: AppRouter.onGenerateRoute,
-        home: const PreparationCuttingWorkScreen(),
+        home: PreparationCuttingWorkScreen(),
       );
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();

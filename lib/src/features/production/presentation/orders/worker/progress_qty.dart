@@ -1223,7 +1223,7 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
   ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final requiredError = (String label) => context.l10n.productionText(
+    String requiredError(String label) => context.l10n.productionText(
           'worker.daily.required_field',
           values: {'label': label},
         );
@@ -2166,7 +2166,7 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
                                     ),
                                   ),
                                 ),
-                                Icon(Icons.arrow_forward_rounded),
+                                const Icon(Icons.arrow_forward_rounded),
                               ],
                             ),
                           ),

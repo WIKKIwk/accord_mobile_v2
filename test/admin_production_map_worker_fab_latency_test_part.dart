@@ -503,8 +503,9 @@ void _registerWorkerFabLatencyTests() {
         expect(find.widgetWithText(FilledButton, 'Boshlash'), findsNothing);
         expect(fixture.mutations, isEmpty);
       } finally {
-        if (!fixture.aggregateGate!.isCompleted)
+        if (!fixture.aggregateGate!.isCompleted) {
           fixture.aggregateGate!.complete();
+        }
         dismissTopNotice();
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();

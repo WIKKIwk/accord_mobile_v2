@@ -44,7 +44,7 @@ class _DailyWorkCorrectionReasonDialogState
                   'worker.daily.correction.hint',
                 ),
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               validator: (value) => value?.trim().isEmpty ?? true
                   ? context.l10n.productionText(

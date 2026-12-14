@@ -51,7 +51,9 @@ extension _AdminOrdersPageCache on _ProductionOrdersScreenState {
       final request = cached.request;
       if (request.search.isNotEmpty ||
           (request.view == 'orders' &&
-              cached.pages.any((page) => !page.isOrdersList))) continue;
+              cached.pages.any((page) => !page.isOrdersList))) {
+        continue;
+      }
       final window = _adminWindow(request.view,
           apparatus: request.apparatus, target: request.target);
       window.pages = List.of(cached.pages);

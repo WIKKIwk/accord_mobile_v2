@@ -313,7 +313,9 @@ class ItemCatalogListState extends State<ItemCatalogList>
       if (confirmed != true ||
           !mounted ||
           sessionRevision != AppSession.instance.revision.value ||
-          !_canSelect) return;
+          !_canSelect) {
+        return;
+      }
       setState(() => _submittingMove = true);
       widget.onSelectionChanged?.call();
       final result = await MobileApi.instance.adminMoveItemsToGroup(
@@ -322,8 +324,9 @@ class ItemCatalogListState extends State<ItemCatalogList>
       );
       // Invalidate cached group labels even if the user left during the request.
       ItemCatalogCache.instance.clear();
-      if (!mounted || sessionRevision != AppSession.instance.revision.value)
+      if (!mounted || sessionRevision != AppSession.instance.revision.value) {
         return;
+      }
       setState(() {
         if (result.failedCount == 0) {
           _selectedCodes.clear();
@@ -343,8 +346,9 @@ class ItemCatalogListState extends State<ItemCatalogList>
           .showSnackBar(SnackBar(content: Text(message)));
       await _loadFirstPage(forceRefresh: true);
     } catch (error) {
-      if (!mounted || sessionRevision != AppSession.instance.revision.value)
+      if (!mounted || sessionRevision != AppSession.instance.revision.value) {
         return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(context.l10n
             .adminText('bulk_move.failed', values: {'error': error})),

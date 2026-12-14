@@ -122,8 +122,9 @@ void main() {
                 exactReads++;
                 return exactResponse.future;
               }
-              if (request.url.path.endsWith('/products/page'))
+              if (request.url.path.endsWith('/products/page')) {
                 return _namesResponse();
+              }
               expect(request.url.path, '/v1/mobile/qolip/products/detail');
               return _productsResponse([_mold('MOLD-001'), _mold('MOLD-002')]);
             }));
@@ -156,8 +157,9 @@ void main() {
                 exactReads++;
                 return http.Response('{"error":"qolip_store_failed"}', 500);
               }
-              if (request.url.path.endsWith('/products/page'))
+              if (request.url.path.endsWith('/products/page')) {
                 return _namesResponse();
+              }
               return _productsResponse([_mold('MOLD-001')]);
             }));
   });

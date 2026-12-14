@@ -757,7 +757,7 @@ void _registerWorkerCompletedWipTests() {
       (tester) async {
     await http.runWithClient(() async {
       await openCompletedTab(tester);
-      await tester.tap(find.byKey(ValueKey((
+      await tester.tap(find.byKey(const ValueKey((
         'worker-completed-order',
         orderId,
         _lamination1Id,

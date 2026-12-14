@@ -20,15 +20,15 @@ void _registeradmin_apparatus_master_data_testCases01() {
     await TestModeController.instance.setEnabled(true);
     await tester.pumpWidget(
       const MaterialApp(
-        locale: const Locale('uz'),
-        localizationsDelegates: const [
+        locale: Locale('uz'),
+        localizationsDelegates: [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminApparatusSettingsScreen(
+        home: AdminApparatusSettingsScreen(
           initialTab: AdminApparatusSettingsTab.groups,
         ),
       ),

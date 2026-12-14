@@ -85,7 +85,9 @@ extension MaterialStateLocationsTabStateAstPart01
   Future<void> applyAssetMutations(List<InventoryAsset> mutations) async {
     if (_assetView?.trusted == true ||
         _inventoryReadScope != currentSessionReadScope() ||
-        _assetView?.rows == null) return;
+        _assetView?.rows == null) {
+      return;
+    }
     _applyingMutations++;
     try {
       await _applyLocalAssetMutations(mutations);

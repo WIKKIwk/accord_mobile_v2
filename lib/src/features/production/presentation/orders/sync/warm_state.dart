@@ -11,7 +11,9 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
             (AppSession.instance.isTestModeSession ||
                 widget.orderPageLoader != null ||
                 widget.apparatusLoader != null ||
-                widget.liveEventsLoader != null))) return;
+                widget.liveEventsLoader != null))) {
+      return;
+    }
     final scope = currentProductionSequenceWarmScope();
     _adminWarmReadScope = currentSessionReadScope();
     _adminWarmScope = scope;
@@ -49,7 +51,9 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
       for (final window in _adminModuleWindows(module)) {
         final scope = _adminPageWarmScope(window);
         if (scope == null || window.loaded || window.dirty ||
-            window.inFlight != null) continue;
+            window.inFlight != null) {
+          continue;
+        }
         final page = _sequenceWarmStore.peekPage(scope, window.request);
         if (page != null) _adoptAdminWarmPage(window, page);
       }
@@ -114,7 +118,9 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
         (!_adminWarmAdopted &&
             _adminEarlyTabEpoch != null &&
             _adminEarlyTabEpoch != ready.page.epoch) ||
-        _retiredSnapshotEpochs.contains(ready.page.epoch)) return false;
+        _retiredSnapshotEpochs.contains(ready.page.epoch)) {
+      return false;
+    }
     final selected = ready.apparatus
         .where((item) => item.id == ready.selectedApparatusId)
         .firstOrNull;
@@ -140,7 +146,9 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
     final current = window.pages.firstOrNull;
     if (current != null &&
         current.epoch == page.epoch &&
-        (current.revision ?? -1) > (page.revision ?? -1)) return false;
+        (current.revision ?? -1) > (page.revision ?? -1)) {
+      return false;
+    }
     _apparatus = ready.apparatus;
     _selectedApparatus = selected;
     _workerCatalogReady = true;
@@ -169,7 +177,9 @@ extension _AdminOrdersWarmState on _ProductionOrdersScreenState {
     final ready = await lease.ready;
     if (!mounted ||
         ready == null ||
-        _adminWarmScope != currentProductionSequenceWarmScope()) return;
+        _adminWarmScope != currentProductionSequenceWarmScope()) {
+      return;
+    }
     _updateScreenState(() => _adoptAdminWarmSequence(ready));
     _adoptPreparedAdminPages();
   }

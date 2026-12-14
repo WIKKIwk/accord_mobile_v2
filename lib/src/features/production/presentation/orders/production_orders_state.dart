@@ -2816,7 +2816,9 @@ class _ProductionOrdersScreenState
       return;
     }
     if (_salesManager && action != _OrderLongPressAction.editMap &&
-        action != _OrderLongPressAction.editOrder) return;
+        action != _OrderLongPressAction.editOrder) {
+      return;
+    }
     if (action == _OrderLongPressAction.reopenPrintPreflight) {
       if (reopenApparatus != null) {
         await _confirmPrintPreflightReopen(reopenApparatus, order);
@@ -2827,7 +2829,9 @@ class _ProductionOrdersScreenState
       final comment = await showProductionMapEarlyCloseDialog(context);
       if (!mounted ||
           comment == null ||
-          !_orderControlActionsInFlight.add(orderId)) return;
+          !_orderControlActionsInFlight.add(orderId)) {
+        return;
+      }
       setState(() {});
       try {
         final AdminOrderControlState next;
@@ -2835,13 +2839,14 @@ class _ProductionOrdersScreenState
           next = await MobileApi.instance.adminEarlyCloseProductionOrder(
               orderId: orderId, comment: comment);
         } catch (error) {
-          if (mounted)
+          if (mounted) {
             showTopNotice(
                 context,
                 error is MobileApiException
                     ? error.message
                     : 'Buyurtma yopilmadi',
                 icon: Icons.warning_amber_rounded, tone: TopNoticeTone.error);
+          }
           return;
         }
         if (!mounted) return;

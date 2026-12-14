@@ -3,7 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import '../../lib/src/core/network/preview_api_routes.dart';
+import 'package:accord_mobile_v2/src/core/network/preview_api_routes.dart';
 
 const devApiProxyPort = 39120;
 const devApiProxyService = 'accord-dev-api-proxy-v2';

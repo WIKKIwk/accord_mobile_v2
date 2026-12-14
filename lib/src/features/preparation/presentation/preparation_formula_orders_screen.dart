@@ -195,7 +195,9 @@ class _PreparationFormulaOrdersScreenState
         !_sameScope ||
         name == null ||
         name == formulaSet.name ||
-        _busy) return;
+        _busy) {
+      return;
+    }
     setState(() => _busy = true);
     try {
       final savedName = await MobileApi.instance.preparationRenameFormulaSet(

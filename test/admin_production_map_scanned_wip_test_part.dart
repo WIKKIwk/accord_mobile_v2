@@ -57,8 +57,9 @@ class _ScannedWipFixture extends _TemporaryPauseFixture {
       writes++;
       returnRequest = request;
       returned = true;
-      if (loseReturnResponse)
+      if (loseReturnResponse) {
         throw http.ClientException('Response lost after commit');
+      }
       return http.Response('{"ok":true}', 200);
     }
     return super.respond(request);

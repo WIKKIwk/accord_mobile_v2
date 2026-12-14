@@ -240,10 +240,7 @@ extension MobileApiAdminUsersWorkersAstPart02 on MobileApi {
       final key = normalized.apparatusId.trim();
       final code = normalized.groupCode.trim().toUpperCase();
       final previousKey = previousApparatusId?.trim();
-      final previousCode = previousGroupCode == null
-          ? null
-          : previousGroupCode
-              .trim()
+      final previousCode = previousGroupCode?.trim()
               .split(RegExp(r'\s+'))
               .join(' ')
               .toUpperCase();
@@ -263,14 +260,14 @@ extension MobileApiAdminUsersWorkersAstPart02 on MobileApi {
           message: 'Guruh topilmadi',
         );
       }
-      final isPreviousGroup = (AdminWorkerGroup item) {
+      bool isPreviousGroup(AdminWorkerGroup item) {
         if (hasPreviousIdentity) {
           return item.apparatusId.trim() == previousKey &&
               item.groupCode.trim().toUpperCase() == previousCode;
         }
         return item.apparatusId.trim() == key &&
             item.groupCode.trim().toUpperCase() == code;
-      };
+      }
       final duplicateName = _testModeWorkerGroups.any(
         (item) =>
             item.apparatusId.trim() == key &&

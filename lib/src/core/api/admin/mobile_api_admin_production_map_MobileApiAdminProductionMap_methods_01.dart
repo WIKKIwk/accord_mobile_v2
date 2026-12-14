@@ -271,8 +271,9 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
                 }
             ],
           });
-          if (!_isSheetOrderMap(map) && !map.id.startsWith('zakaz-draft-'))
+          if (!_isSheetOrderMap(map) && !map.id.startsWith('zakaz-draft-')) {
             map = forkMap;
+          }
           template = template.copyWith(
               sourceMapId: forkMap.id, variantId: template.id);
         }
@@ -325,9 +326,10 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
           if (previousIndex < 0) {
             orderMap = _orderMapWithTemplateRezkaKadrCount(orderMap, template,
                 templateFork: templateAction == 'fork');
-            if (forkMap != null)
+            if (forkMap != null) {
               forkMap = _orderMapWithTemplateRezkaKadrCount(forkMap, template,
                   templateFork: true);
+            }
           }
           final orderNumberWasGenerated =
               previousIndex < 0 && orderMap.id.trim() != map.id.trim();
@@ -364,8 +366,9 @@ extension MobileApiAdminProductionMapAstPart01 on MobileApi {
             _testModeOrderDocumentNumbers[savedMap.map.id] =
                 OrderDocumentNumber(number: number, revision: 1);
           }
-          if (requestKey.isNotEmpty)
+          if (requestKey.isNotEmpty) {
             _testModeOrderCreationReplies[requestKey] = (fingerprint, result);
+          }
           return result;
         } catch (error) {
           _testModeProductionMaps

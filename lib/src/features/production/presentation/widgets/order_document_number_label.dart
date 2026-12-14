@@ -37,6 +37,7 @@ class OrderDocumentNumberLine extends StatelessWidget {
 
 class OrderDocumentNumberLabel extends StatelessWidget {
   const OrderDocumentNumberLabel({
+    super.key,
     required this.number,
     this.showFullNumber = false,
   });

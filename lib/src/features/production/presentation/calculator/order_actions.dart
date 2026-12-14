@@ -36,7 +36,9 @@ extension _OrderActions on _OrderCalculatorScreenState {
           await confirmProductionMapOrderWithDocumentNumber(context);
       if (!mounted ||
           documentOrderNumber == null ||
-          !templateStore.isCurrentScope(templateScope)) return;
+          !templateStore.isCurrentScope(templateScope)) {
+        return;
+      }
       final source = await MobileApi.instance.adminProductionMap(sourceMapId);
       if (!mounted || !templateStore.isCurrentScope(templateScope)) return;
       final sourceMap = _reusableSourceMap(source.map);

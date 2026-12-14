@@ -61,7 +61,7 @@ class _ApparatusPickerBottomSheetState
                     setState(() => _query = value.trim().toLowerCase()),
                 decoration: InputDecoration(
                   hintText: context.l10n.adminText('factory.state_search'),
-                  prefixIcon: Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
               ),
             ),

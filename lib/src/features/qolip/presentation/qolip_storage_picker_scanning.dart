@@ -19,7 +19,9 @@ extension _MoldPickerScanning on _MoldPickerState {
 
   void _changeMode(bool scan) {
     if (!_current || _reviewOpen ||
-        _loadingProductKey != null || scan == _scanMode) return;
+        _loadingProductKey != null || scan == _scanMode) {
+      return;
+    }
     if (scan) _searchFocus?.unfocus();
     if (_inlineScanner) {
       _updatePicker(() {
@@ -94,10 +96,14 @@ extension _MoldPickerScanning on _MoldPickerState {
     final operation = _scanQueue.then((_) async {
       try {
         if (!mounted || !await _continueAfterDiscard() ||
-            !_currentScan(generation)) return;
+            !_currentScan(generation)) {
+          return;
+        }
         final page = await MobileApi.instance.qolipStorageMolds(code: code);
         if (!mounted || !await _continueAfterDiscard() ||
-            !_currentScan(generation)) return;
+            !_currentScan(generation)) {
+          return;
+        }
         final mold = page.items.singleOrNull;
         if (mold == null ||
             _pickerMoldKey(mold) != key ||

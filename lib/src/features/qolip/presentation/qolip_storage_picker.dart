@@ -86,7 +86,9 @@ class _MoldPickerState extends State<_MoldPicker>
         _next == null ||
         scroll == null ||
         !scroll.hasClients ||
-        !scroll.position.hasContentDimensions) return;
+        !scroll.position.hasContentDimensions) {
+      return;
+    }
     if (_groupProducts().isEmpty || scroll.position.extentAfter < 240) {
       unawaited(_load(more: true));
     }
@@ -228,7 +230,9 @@ class _MoldPickerState extends State<_MoldPicker>
           .qolipStorageMolds(query: _search.text.trim(), offset: offset);
       if ((more && !await _continueAfterDiscard()) ||
           !_current ||
-          generation != _generation) return;
+          generation != _generation) {
+        return;
+      }
       if (page.nextOffset != null &&
           (page.nextOffset! <= offset || page.items.isEmpty)) {
         throw const MobileApiException(
@@ -278,7 +282,9 @@ class _MoldPickerState extends State<_MoldPicker>
     if (!_current ||
         _loadingProductKey != null ||
         (!_inlineScanner && !_scanMode && _listPending) ||
-        !_eligible(mold)) return;
+        !_eligible(mold)) {
+      return;
+    }
     final key = _pickerMoldKey(mold);
     if (selected && !_selected.containsKey(key) && _selected.length >= 1000) {
       _message(context, _s(context, 'capacity_error'));
@@ -316,7 +322,9 @@ class _MoldPickerState extends State<_MoldPicker>
         _busy ||
         _loading ||
         _searchPending == true ||
-        _selected.isEmpty) return;
+        _selected.isEmpty) {
+      return;
+    }
     final result = _selected.values.toList();
     setState(() {
       _leaving = true;

@@ -62,8 +62,9 @@ class _WorkerDailyWasteScreenState extends State<WorkerDailyWasteScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: AppSession.instance.revision,
         builder: (context, _) {
-          if (_scope != currentSessionReadScope())
+          if (_scope != currentSessionReadScope()) {
             return const SizedBox.shrink();
+          }
           final preparation =
               AppSession.instance.profile?.role == UserRole.tayyorlovIshchisi;
           return AppShell(

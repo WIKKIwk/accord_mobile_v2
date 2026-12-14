@@ -32,17 +32,25 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
         incoming.revision < 0 || incoming.epoch.isEmpty ||
         _retiredDetailEpochs.contains(incoming.epoch) ||
         !incoming.control.isConsistentWith(incoming.orderControl,
-            queueState: incoming.queueState)) return false;
+            queueState: incoming.queueState)) {
+      return false;
+    }
     final accepted = _acceptedDetailControl;
     if (accepted != null && accepted.epoch == incoming.epoch &&
         incoming.revision < accepted.revision &&
-        !_sameDetailControl(incoming)) return false;
+        !_sameDetailControl(incoming)) {
+      return false;
+    }
     final live = widget.currentQueueSnapshot?.call();
     if (accepted != null && accepted.epoch != incoming.epoch &&
-        live?.epoch != incoming.epoch) return false;
+        live?.epoch != incoming.epoch) {
+      return false;
+    }
     if (_pendingDetailRevision != null &&
         (incoming.epoch != _pendingDetailEpoch ||
-            incoming.revision < _pendingDetailRevision!)) return false;
+            incoming.revision < _pendingDetailRevision!)) {
+      return false;
+    }
     if (live == null || live.epoch.isEmpty) return true;
     if (live.epoch != incoming.epoch) return false;
     if ((live.revision ?? -1) <= incoming.revision) return true;
@@ -68,17 +76,22 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
         snapshot.epoch.isEmpty ||
         (_pendingDetailRevision != null &&
             (snapshot.epoch != _pendingDetailEpoch ||
-                snapshot.revision! < _pendingDetailRevision!))) return null;
+                snapshot.revision! < _pendingDetailRevision!))) {
+      return null;
+    }
     final accepted = _acceptedDetailControl;
     if (accepted != null && accepted.epoch == snapshot.epoch &&
-        snapshot.revision! < accepted.revision) return null;
+        snapshot.revision! < accepted.revision) {
+      return null;
+    }
     final control = snapshot.queueActionControls[apparatus]?[orderId];
     final queueState = snapshot.queueStates[apparatus]?[orderId];
     final orderControl = snapshot.orderControlFor(orderId);
     if (control == null ||
         queueState == null ||
-        !control.isConsistentWith(orderControl, queueState: queueState))
+        !control.isConsistentWith(orderControl, queueState: queueState)) {
       return null;
+    }
     return AdminPrintPreflightControlState(
       apparatus: apparatus,
       orderId: orderId,
@@ -160,7 +173,9 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
     if (!mounted ||
         (!widget.workerMode && !hydratedAdmin) ||
         (_isTrainingOrder && !hydratedAdmin) ||
-        _detailReadScope != currentSessionReadScope()) return;
+        _detailReadScope != currentSessionReadScope()) {
+      return;
+    }
     final snapshot = widget.queueSnapshotListenable?.value;
     final accepted = _acceptedDetailControl;
     if (snapshot != null && accepted != null &&
@@ -244,7 +259,9 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
     if (!mounted ||
         !widget.workerMode ||
         widget.apparatus == null ||
-        _detailReadScope != currentSessionReadScope()) return;
+        _detailReadScope != currentSessionReadScope()) {
+      return;
+    }
     if (error is MobileApiException &&
         (error.statusCode == 401 ||
             error.statusCode == 403 ||
@@ -282,7 +299,9 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
         !widget.workerMode || widget.currentQueueSnapshot == null ||
         _workerPresentationDenied || _queueActionBusy ||
         _actionControlLoads > 0 || _detailRefreshInFlight ||
-        _detailReadScope != currentSessionReadScope()) return;
+        _detailReadScope != currentSessionReadScope()) {
+      return;
+    }
     final index = _detailRecoveryAttempts < _detailRecoveryRetryDelays.length
         ? _detailRecoveryAttempts : _detailRecoveryRetryDelays.length - 1;
     _detailRecoveryTimer = Timer(_detailRecoveryRetryDelays[index], () {
@@ -290,7 +309,9 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
       if (!mounted || !_detailForeground || !_needsDetailRecovery ||
           _workerPresentationDenied || _queueActionBusy ||
           _actionControlLoads > 0 || _detailRefreshInFlight ||
-          _detailReadScope != currentSessionReadScope()) return;
+          _detailReadScope != currentSessionReadScope()) {
+        return;
+      }
       _detailRecoveryAttempts++;
       if (_pendingDetailRevision != null) {
         unawaited(_refreshQueueActionControlAfterWrite());
@@ -304,7 +325,9 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
     final snapshot = widget.queueSnapshotListenable?.value ??
         widget.currentQueueSnapshot?.call();
     if (snapshot == null || snapshot.epoch.isEmpty ||
-        snapshot.revision == null) return null;
+        snapshot.revision == null) {
+      return null;
+    }
     return (snapshot.epoch, snapshot.revision);
   }
 
@@ -319,7 +342,9 @@ extension _OrderDetailSync on _ReadOnlyOrderDetailSheetState {
     if (!mounted || !_detailForeground || _queueActionBusy ||
         _detailReadScope != currentSessionReadScope() ||
         _actionControlLoads > 0 || _detailRefreshInFlight ||
-        _detailRecoveryEventCursor == null) return;
+        _detailRecoveryEventCursor == null) {
+      return;
+    }
     final cursor = _detailRecoveryEventCursor;
     _detailRecoveryEventCursor = null;
     if (cursor == _detailRecoveryCursor) return;

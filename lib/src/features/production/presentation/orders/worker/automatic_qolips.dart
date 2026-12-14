@@ -27,7 +27,9 @@ extension _AutomaticOrderQolips on _ReadOnlyOrderDetailSheetState {
         validation.blockingReasonCode.isNotEmpty ||
         selected == null ||
         !selected.ready ||
-        selected.blockingReasonCode.isNotEmpty) return false;
+        selected.blockingReasonCode.isNotEmpty) {
+      return false;
+    }
     final members = validation.requiredQolips
         .where((mold) => mold.isExtension || mold.setId == selected.setId)
         .toList();
@@ -136,7 +138,9 @@ extension _AutomaticOrderQolips on _ReadOnlyOrderDetailSheetState {
           if (!_automaticQolipMode ||
               !_queueActionContractSynchronized ||
               _queueActionBusy ||
-              _qolipRequirementsLoading) return;
+              _qolipRequirementsLoading) {
+            return;
+          }
           _applyStateChange(() => _automaticQolipSetId = setId);
         },
       );
@@ -217,7 +221,7 @@ class _AutomaticQolipReadiness extends StatelessWidget {
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final entry in sets)
             ChoiceChip(
-              key: ValueKey('production-qolip-set-select-' + entry.setId),
+              key: ValueKey('production-qolip-set-select-${entry.setId}'),
               label: Text(entry.setId),
               selected: selectedSetId == entry.setId,
               onSelected: enabled ? (_) => onSelect(entry.setId) : null,
@@ -235,7 +239,7 @@ class _AutomaticQolipReadiness extends StatelessWidget {
       if (expanded)
         for (final (index, mold) in molds.indexed)
           Padding(
-            key: ValueKey('production-qolip-auto-' + mold.qolipCode),
+            key: ValueKey('production-qolip-auto-${mold.qolipCode}'),
             padding: EdgeInsets.only(top: index == 0 ? 12 : 8),
             child: _ScannedQolipTile(
               qolip: mold,

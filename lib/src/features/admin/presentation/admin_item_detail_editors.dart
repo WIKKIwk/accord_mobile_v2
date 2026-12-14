@@ -95,8 +95,8 @@ class _ItemGroupPickerSheetState extends State<_ItemGroupPickerSheet> {
               onChanged: (value) => setState(() => _query = value),
               decoration: InputDecoration(
                 labelText: l10n.adminText('detail.item_group_search'),
-                prefixIcon: Icon(Icons.search_rounded),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search_rounded),
+                border: const OutlineInputBorder(),
               ),
             ),
           ),
@@ -455,7 +455,7 @@ class _AdminItemEditDialogState extends State<_AdminItemEditDialog> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: l10n.adminText('detail.item_code'),
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 14),
@@ -466,7 +466,7 @@ class _AdminItemEditDialogState extends State<_AdminItemEditDialog> {
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
                 labelText: l10n.adminText('detail.item_name'),
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             if (_validationMessage != null) ...[

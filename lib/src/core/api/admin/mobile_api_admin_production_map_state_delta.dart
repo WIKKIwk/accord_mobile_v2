@@ -48,8 +48,9 @@ Map<String, T> _applyProductionMapFieldPatch<T>(
   }
   final result = Map<String, T>.from(before);
   for (final key in raw['remove'] as List) {
-    if (key is! String || key.isEmpty)
+    if (key is! String || key.isEmpty) {
       throw _productionMapQueueContractException('invalid removed key');
+    }
     result.remove(key);
   }
   for (final entry in (raw['upsert'] as Map).entries) {
@@ -72,8 +73,9 @@ Map<String, Map<String, T>> _applyProductionMapNestedPatch<T>(
   }
   final result = Map<String, Map<String, T>>.from(before);
   for (final key in raw['remove'] as List) {
-    if (key is! String || key.isEmpty)
+    if (key is! String || key.isEmpty) {
       throw _productionMapQueueContractException('invalid removed scope');
+    }
     result.remove(key);
   }
   for (final entry in (raw['scopes'] as Map).entries) {
@@ -88,14 +90,16 @@ Map<String, Map<String, T>> _applyProductionMapNestedPatch<T>(
 }
 
 Map<String, dynamic> _productionMapPatchObject(Object? raw) {
-  if (raw is! Map)
+  if (raw is! Map) {
     throw _productionMapQueueContractException('state object required');
+  }
   return raw.cast<String, dynamic>();
 }
 
 String _productionMapPatchString(Object? raw) {
-  if (raw is! String)
+  if (raw is! String) {
     throw _productionMapQueueContractException('state string required');
+  }
   return raw;
 }
 
@@ -348,9 +352,10 @@ class AdminProductionMapLiveStateDelta
       frozenOrdersByApparatus: _applyProductionMapFieldPatch(
           before.frozenOrdersByApparatus, patch['frozen_orders_by_apparatus'],
           (raw) {
-        if (raw is! List)
+        if (raw is! List) {
           throw _productionMapQueueContractException(
               'frozen order list required');
+        }
         return raw
             .map((item) =>
                 AdminFrozenQueueOrder.fromJson(_productionMapPatchObject(item)))

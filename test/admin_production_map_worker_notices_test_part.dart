@@ -31,13 +31,13 @@ void _registerWorkerNoticeTests() {
         ),
       );
       await _usePhoneViewport(tester);
-      await tester.pumpWidget(MaterialApp(
-        locale: const Locale('uz'),
-        localizationsDelegates: const [AppLocalizations.delegate,
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const ProductionOrdersScreen(readOnly: true, workerMode: true),
+        home: ProductionOrdersScreen(readOnly: true, workerMode: true),
       ));
       await tester.pumpAndSettle();
       final title = l10n.productionText('worker.stage.astatka.title');
@@ -364,7 +364,7 @@ void _registerWorkerNoticeTests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('7 ta rangli bosma aparat'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey('worker-order-$waitingOrderId')));
+    await tester.tap(find.byKey(const ValueKey('worker-order-$waitingOrderId')));
     await tester.pumpAndSettle();
 
     final card = find.byWidgetPredicate(

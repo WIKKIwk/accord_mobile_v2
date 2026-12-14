@@ -230,10 +230,12 @@ class _InlineWipFixture {
     requests.add(request);
     final path = request.url.path;
     if (path.endsWith('/order-scan-bootstrap')) return http.Response('', 404);
-    if (path.endsWith('/sequence'))
+    if (path.endsWith('/sequence')) {
       return http.Response(jsonEncode(sequence()), 200);
-    if (path.endsWith('/raw-material-assignments'))
+    }
+    if (path.endsWith('/raw-material-assignments')) {
       return http.Response('[]', 200);
+    }
     if (path.endsWith('/raw-material-intake-candidates')) {
       return http.Response(
           jsonEncode([
@@ -252,18 +254,21 @@ class _InlineWipFixture {
           ]),
           200);
     }
-    if (path.endsWith('/qolip-validate'))
+    if (path.endsWith('/qolip-validate')) {
       return http.Response(jsonEncode(scanQolips()), 200);
-    if (path.endsWith('/wip-batches'))
+    }
+    if (path.endsWith('/wip-batches')) {
       return http.Response('{"batches":[]}', 200);
+    }
     if (path.endsWith('/opening-wip/qr/report')) {
-      if (!useOpening)
+      if (!useOpening) {
         return http.Response('{"error":"opening_wip_qr_not_found"}', 404);
+      }
       return http.Response(jsonEncode({'record': openingRecord()}), 200);
     }
     if (path.endsWith('/opening-wip/lookup')) {
       final payload = jsonDecode(request.body) as Map;
-      if (payload['qr_payload'] == '')
+      if (payload['qr_payload'] == '') {
         return http.Response(
             jsonEncode({
               'batches': [
@@ -274,8 +279,10 @@ class _InlineWipFixture {
               ]
             }),
             200);
-      if (openingStageRejected)
+      }
+      if (openingStageRejected) {
         return http.Response('{"error":"opening_wip_qr_mismatch"}', 409);
+      }
       return http.Response(jsonEncode({'batch': openingBatch()}), 200);
     }
     if (path.endsWith('/raw-material-assignments/lookup')) {
@@ -375,10 +382,12 @@ class _InlineWipFixture {
     if (consumeInitialQr) await TestModeController.instance.setEnabled(false);
     await _usePhoneViewport(tester);
     addTearDown(() async {
-      if (lookupGate != null && !lookupGate!.isCompleted)
+      if (lookupGate != null && !lookupGate!.isCompleted) {
         lookupGate!.complete();
-      if (mutationGate != null && !mutationGate!.isCompleted)
+      }
+      if (mutationGate != null && !mutationGate!.isCompleted) {
         mutationGate!.complete();
+      }
       dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

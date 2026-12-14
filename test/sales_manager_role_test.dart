@@ -126,9 +126,9 @@ void main() {
   testWidgets('sales home reuses the admin home with sales navigation',
       (tester) async {
     final l10n = AppLocalizations(const Locale('uz'));
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('uz'),
-      localizationsDelegates: const [
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('uz'),
+      localizationsDelegates: [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -227,16 +227,16 @@ void main() {
   testWidgets('sales creation hub shows only authorized creation actions',
       (tester) async {
     final l10n = AppLocalizations(const Locale('uz'));
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('uz'),
-      localizationsDelegates: const [
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('uz'),
+      localizationsDelegates: [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const AdminCreateHubScreen(),
+      home: AdminCreateHubScreen(),
     ));
     await tester.pumpAndSettle();
     expect(find.text(l10n.adminCreateUserTitle), findsOneWidget);

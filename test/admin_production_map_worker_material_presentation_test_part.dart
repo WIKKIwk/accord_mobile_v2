@@ -378,8 +378,9 @@ void _registerWorkerMaterialPresentationTests() {
         expect(
             find.text('Ish boshlash uchun homashyo topilmadi'), findsNothing);
         expect(find.text('0/0'), findsNothing);
-        if (scenario.detail.isNotEmpty)
+        if (scenario.detail.isNotEmpty) {
           expect(find.text(scenario.detail), findsOneWidget);
+        }
         if (scenario.required > 0) {
           expect(find.text('${scenario.matched}/${scenario.required}'),
               findsOneWidget);

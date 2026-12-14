@@ -41,8 +41,9 @@ class QolipProductInformation {
   bool get hasContent => details.isNotEmpty || attachmentName != null;
 
   static QolipProductInformation _decode(Object? json) {
-    if (json is! Map)
+    if (json is! Map) {
       throw const FormatException('Missing product information');
+    }
     final revision = json['revision'];
     final details = json['details'];
     final name = json['attachment_name'];

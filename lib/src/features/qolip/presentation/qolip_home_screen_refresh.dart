@@ -182,13 +182,17 @@ bool _sameHomeBlocks(QolipBlocksResult? a, QolipBlocksResult b) {
   if (a == null ||
       a.supportsCrossBlockMove != b.supportsCrossBlockMove ||
       a.warehouses.length != b.warehouses.length ||
-      a.blocks.length != b.blocks.length) return false;
+      a.blocks.length != b.blocks.length) {
+    return false;
+  }
   for (var i = 0; i < a.warehouses.length; i++) {
     if (a.warehouses[i] != b.warehouses[i]) return false;
   }
   for (var i = 0; i < a.blocks.length; i++) {
     if (a.blocks[i].name != b.blocks[i].name ||
-        a.blocks[i].warehouse != b.blocks[i].warehouse) return false;
+        a.blocks[i].warehouse != b.blocks[i].warehouse) {
+      return false;
+    }
   }
   return true;
 }

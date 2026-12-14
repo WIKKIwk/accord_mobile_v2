@@ -105,8 +105,9 @@ class _StageParticipantsSheetState extends State<_StageParticipantsSheet> {
                       }
                       final people =
                           snapshot.data ?? const <AdminStageParticipant>[];
-                      if (people.isEmpty)
+                      if (people.isEmpty) {
                         return Text(l10n.stageParticipantsText('empty'));
+                      }
                       return ListView.builder(
                         shrinkWrap: true,
                         itemCount: people.length,

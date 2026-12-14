@@ -73,16 +73,16 @@ void _registerQolipAlternativeSetTests() {
           assignedApparatus: [_godexId],
         ));
     await _usePhoneViewport(tester);
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('uz'),
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('uz'),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
+      localizationsDelegates: [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate
       ],
-      home: const ProductionOrdersScreen(
+      home: ProductionOrdersScreen(
           readOnly: true, workerMode: true),
     ));
     await tester.pumpAndSettle();

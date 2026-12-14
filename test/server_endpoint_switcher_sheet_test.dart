@@ -201,7 +201,8 @@ void main() {
     final input = find.byKey(
       const ValueKey<String>('server-endpoint-add-input'),
     );
-    final keyboardTop = tester.binding.renderView.size.height - 260;
+    final view = tester.view;
+    final keyboardTop = view.physicalSize.height / view.devicePixelRatio - 260;
     expect(tester.getRect(input).bottom, lessThanOrEqualTo(keyboardTop));
   });
 }

@@ -113,7 +113,9 @@ extension _AdminProductionMapOrdersLiveState
         ? await _restoreWorkerWarmQueue()
         : await _restoreCanonicalQueueCache();
     if (!mounted || !_workerForeground || generation != _liveStreamGeneration ||
-        windowGeneration != _workerQueueWindowGeneration) return;
+        windowGeneration != _workerQueueWindowGeneration) {
+      return;
+    }
     if (restored) {
       // Publish disk rows first; the stream proves their cursor or requests
       // the existing bounded HTTP reconciliation on a replay gap.
@@ -422,7 +424,9 @@ extension _AdminProductionMapOrdersLiveState
               unawaited(_adminWindowEvents.then<void>((_) {
                 if (!mounted || completer.isCompleted ||
                     generation != _liveStreamGeneration ||
-                    readScope != currentSessionReadScope()) return;
+                    readScope != currentSessionReadScope()) {
+                  return;
+                }
                 final active = _adminModuleWindows(_module);
                 if (validatingWindows.every((window) =>
                     active.contains(window) && window.account == _adminPageAccount &&
@@ -598,13 +602,17 @@ extension _AdminProductionMapOrdersLiveState
   void _applyCanonicalStateDelta(AdminProductionMapLiveStateDelta delta) {
     if (_retiredSnapshotEpochs.contains(delta.epoch)) return;
     if (delta.epoch == _lastAppliedSnapshotEpoch &&
-        delta.revision < (_lastAppliedSnapshotRevision ?? -1)) return;
+        delta.revision < (_lastAppliedSnapshotRevision ?? -1)) {
+      return;
+    }
     final before = _canonicalQueueSnapshot;
     if (before == null || before.epoch != delta.epoch || before.scope != delta.scope ||
         before.revision != delta.baseRevision) {
       // A delayed event covered by a newer REST snapshot is already applied.
       if (delta.epoch == _lastAppliedSnapshotEpoch &&
-          delta.revision <= (_lastAppliedSnapshotRevision ?? -1)) return;
+          delta.revision <= (_lastAppliedSnapshotRevision ?? -1)) {
+        return;
+      }
       _requestStateReconcile();
       return;
     }
@@ -1033,7 +1041,9 @@ extension _AdminProductionMapOrdersLiveState
     final positions = _canonicalQueueSnapshot?.sequencePositionsByApparatus ?? const <String, Map<String, int>>{};
     if (positions.length != snapshot.sequencePositionsByApparatus.length ||
         snapshot.sequencePositionsByApparatus.entries.any(
-            (entry) => !mapEquals(positions[entry.key], entry.value))) return true;
+            (entry) => !mapEquals(positions[entry.key], entry.value))) {
+      return true;
+    }
     if (jsonEncode([for (final control in _stageOrderControls) control.payload]) !=
         jsonEncode([for (final control in snapshot.stageOrderControls) control.payload])) {
       return true;
@@ -1153,35 +1163,52 @@ extension _AdminProductionMapOrdersLiveState
           closedLifecycles(_orderStatusesByOrderId),
           closedLifecycles(snapshot.orderStatuses),
         );
-    if (changed('sequences')) _sequenceByApparatus
+    if (changed('sequences')) {
+      _sequenceByApparatus
       ..clear()
       ..addAll(snapshot.sequences);
-    if (changed('sequence_versions')) _sequenceVersions
+    }
+    if (changed('sequence_versions')) {
+      _sequenceVersions
       ..clear()
       ..addAll(snapshot.sequenceVersions);
-    if (changed('sequence_revisions')) _sequenceRevisions
+    }
+    if (changed('sequence_revisions')) {
+      _sequenceRevisions
       ..clear()
       ..addAll(snapshot.sequenceRevisions);
+    }
     if (changed('sequences') || changed('sequence_versions') || changed('sequence_revisions')) {
       _sequenceNeedsSnapshot.clear();
       _resumeSequenceMoves();
     }
-    if (changed('visible_order_ids')) _visibleOrderIdsByApparatus
+    if (changed('visible_order_ids')) {
+      _visibleOrderIdsByApparatus
       ..clear()
       ..addAll(snapshot.visibleOrderIds);
-    if (changed('queue_states')) _queueStatesByApparatus
+    }
+    if (changed('queue_states')) {
+      _queueStatesByApparatus
       ..clear()
       ..addAll(snapshot.queueStates);
-    if (changed('stage_states')) _stageStatesByOrderId
+    }
+    if (changed('stage_states')) {
+      _stageStatesByOrderId
       ..clear()
       ..addAll(snapshot.stageStates);
-    if (changed('queue_policies')) _queuePoliciesByApparatus
+    }
+    if (changed('queue_policies')) {
+      _queuePoliciesByApparatus
       ..clear()
       ..addAll(snapshot.queuePolicies);
-    if (changed('queue_action_controls')) _queueActionControlsByApparatus
+    }
+    if (changed('queue_action_controls')) {
+      _queueActionControlsByApparatus
       ..clear()
       ..addAll(snapshot.queueActionControls);
-    if (changed('queue_action_controls')) _workActivityByApparatus
+    }
+    if (changed('queue_action_controls')) {
+      _workActivityByApparatus
       ..clear()
       ..addAll({
         for (final apparatus in snapshot.queueActionControls.entries)
@@ -1191,24 +1218,33 @@ extension _AdminProductionMapOrdersLiveState
                 order.key: order.value.workActivity!,
           },
       });
-    if (changed('frozen_orders_by_apparatus')) _frozenOrdersByApparatus
+    }
+    if (changed('frozen_orders_by_apparatus')) {
+      _frozenOrdersByApparatus
       ..clear()
       ..addAll(snapshot.frozenOrdersByApparatus);
+    }
     if (changed('stage_order_controls')) {
       _stageOrderControls
         ..clear()
         ..addAll(snapshot.stageOrderControls);
     }
-    if (changed('order_controls')) _orderControlsByOrderId
+    if (changed('order_controls')) {
+      _orderControlsByOrderId
       ..clear()
       ..addAll(snapshot.orderControls);
-    if (changed('order_controls')) _earlyClosingOrderIds
+    }
+    if (changed('order_controls')) {
+      _earlyClosingOrderIds
       ..clear()
       ..addAll(snapshot.earlyClosingOrderIds);
+    }
     if (changed('order_customers')) _customerByMapId = {...snapshot.orderCustomers};
-    if (changed('order_statuses')) _orderStatusesByOrderId
+    if (changed('order_statuses')) {
+      _orderStatusesByOrderId
       ..clear()
       ..addAll(snapshot.orderStatuses);
+    }
     if (refreshClosed) unawaited(_refreshClosedOrders());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_showPendingStageAstatkaPrompt());
@@ -1217,19 +1253,25 @@ extension _AdminProductionMapOrdersLiveState
 
   Future<void> _showPendingStageAstatkaPrompt() async {
     if (!widget.workerMode || !_workerForeground || _stageAstatkaPromptOpen ||
-        ModalRoute.of(context)?.isCurrent != true) return;
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
     if (_canonicalQueueSnapshot?.isWorkerList == true) {
       await _showCompactStageAstatkaPrompt();
       return;
     }
     for (final apparatus in _apparatus) {
       if (!isAssignedWatchApparatus(apparatus, assignedApparatus:
-          AppSession.instance.profile?.assignedApparatus ?? const <String>[])) continue;
+          AppSession.instance.profile?.assignedApparatus ?? const <String>[])) {
+        continue;
+      }
       for (final order in _orders) {
         final id = order.map.id.trim();
         final work = _queueActionControlsByApparatus[apparatus.id]?[id]?.stageWork;
         if (work == null || !work.needsReportPrompt ||
-            _isWorkerOrderFrozen(id)) continue;
+            _isWorkerOrderFrozen(id)) {
+          continue;
+        }
         final key = '$id:${apparatus.id}:${work.reportSessionId}';
         if (!_shownStageAstatkaSessions.add(key)) continue;
         _stageAstatkaPromptOpen = true;
@@ -1526,7 +1568,9 @@ extension _AdminProductionMapOrdersLiveState
       final results = await (widget.workerMode
           ? pending.timeout(const Duration(seconds: 10)) : pending);
       if (!mounted || readScope != currentSessionReadScope() ||
-          windowGeneration != _workerQueueWindowGeneration) return;
+          windowGeneration != _workerQueueWindowGeneration) {
+        return;
+      }
       final queueSnapshot = results[0] as AdminApparatusQueueSnapshot;
       final apparatus = results[1] as List<AdminApparatus>;
       List<ProductionMapSaved> orders;

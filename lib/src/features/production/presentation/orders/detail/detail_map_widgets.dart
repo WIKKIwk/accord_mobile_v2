@@ -203,7 +203,9 @@ class _OrderMapProgressCardState extends State<_OrderMapProgressCard> {
     } catch (_) {
       if (!mounted ||
           generation != _generation ||
-          scope != currentSessionReadScope()) return;
+          scope != currentSessionReadScope()) {
+        return;
+      }
       setState(() {
         _loading = false;
         _loadError = true;
@@ -425,7 +427,9 @@ ApparatusQueueOrderState? _orderMapNodeStatus(
         'paused',
         'frozen',
         'completed'
-      }.contains(raw.trim().toLowerCase())) return null;
+      }.contains(raw.trim().toLowerCase())) {
+    return null;
+  }
   return productionMapNodeQueueState(
     node: node,
     orderId: orderId,

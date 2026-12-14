@@ -598,9 +598,7 @@ class _SplitPlan {
       final libraryFile = partOf == null
           ? _canonicalFile(file.path)
           : _canonicalFile(
-              file.parent.path +
-                  '/' +
-                  _normalPath(partOf.uri?.stringValue ?? ''),
+              '${file.parent.path}/${_normalPath(partOf.uri?.stringValue ?? '')}',
             );
       if (!libraryFile.existsSync()) {
         skipped.add('$relativePath (missing parent library)');
@@ -723,7 +721,7 @@ bool _libraryHasGeneratedParts(File libraryFile) {
     final uri = directive.uri.stringValue;
     if (uri == null) continue;
     final part =
-        _canonicalFile(libraryFile.parent.path + '/' + _normalPath(uri));
+        _canonicalFile('${libraryFile.parent.path}/${_normalPath(uri)}');
     if (part.existsSync() && part.readAsStringSync().contains(_marker)) {
       return true;
     }
@@ -788,12 +786,12 @@ _CollectionSplitPlan? _buildCollectionSplit({
   for (var index = 0; index < chunks.length; index++) {
     final partNumber = (index + 1).toString().padLeft(2, '0');
     final symbol = _safeIdentifier(
-      '_${namePrefix}_${slug}${splitSuffix}Part$partNumber',
+      '_${namePrefix}_$slug${splitSuffix}Part$partNumber',
     );
     symbols.add(symbol);
     final file = File(
       '${sourceFile.parent.path}/${_withoutExtension(sourceFile.path)}_'
-      '${slug}${splitSuffix}_collection_$partNumber.dart',
+      '$slug${splitSuffix}_collection_$partNumber.dart',
     );
     final opening = isList ? '[' : '{';
     final closing = isList ? ']' : '}';
@@ -975,7 +973,7 @@ _CollectionSplitPlan? _buildStaticFieldHoist({
   );
   final file = File(
     '${sourceFile.parent.path}/${_withoutExtension(sourceFile.path)}_'
-    '${classSlug}${splitSuffix}_static_${_safeIdentifier(variable.name.lexeme)}.dart',
+    '$classSlug${splitSuffix}_static_${_safeIdentifier(variable.name.lexeme)}.dart',
   );
   final typedPrefix = typeSource == null ? '' : '$typeSource ';
   final body = 'const $typedPrefix$symbol = $initializerSource;';
@@ -1064,7 +1062,7 @@ _MethodExtractionPlan? _buildBuildMethodExtraction({
   if (arguments == null) return null;
   final methodStart = method.offset;
   final helperName = _safeIdentifier(
-    '_${classSlug}${splitSuffix}BuildAstPart',
+    '_$classSlug${splitSuffix}BuildAstPart',
   );
   var helperSource = source.substring(methodStart, method.end);
   helperSource = _applyEdits(helperSource, [
@@ -1077,8 +1075,7 @@ _MethodExtractionPlan? _buildBuildMethodExtraction({
   helperSource = _qualifyStaticReferences(helperSource, declaration);
   final methodPrefix =
       source.substring(methodStart, method.body.offset).trimRight();
-  final replacement = source.substring(_annotatedStart(method), methodStart) +
-      '$methodPrefix => $helperName($arguments);';
+  final replacement = '${source.substring(_annotatedStart(method), methodStart)}$methodPrefix => $helperName($arguments);';
   return _MethodExtractionPlan(
     edit: _Edit(_annotatedStart(method), method.end, replacement),
     source: helperSource,
@@ -1658,7 +1655,7 @@ void _auditGeneratedCheckout(
         throw StateError('Generated file has no part-of URI: ${file.path}');
       }
       final parent = _canonicalFile(
-        file.parent.path + '/' + _normalPath(partOfUri),
+        '${file.parent.path}/${_normalPath(partOfUri)}',
       );
       if (!parent.existsSync()) {
         throw StateError('Generated file parent is missing: ${file.path}');
@@ -1723,7 +1720,7 @@ void _repairGeneratedDirectives(
       if (partOfUri == null) {
         throw StateError('Generated file has no part-of URI: ${file.path}');
       }
-      final parent = _canonicalFile(file.parent.path + '/' + partOfUri);
+      final parent = _canonicalFile('${file.parent.path}/$partOfUri');
       if (!parent.existsSync()) {
         throw StateError('Generated file parent is missing: ${file.path}');
       }
@@ -1866,7 +1863,7 @@ void _repairTestEntrypoints(Directory root) {
       final uri = directive.uri.stringValue;
       if (uri == null) continue;
       final partFile = _canonicalFile(
-        libraryFile.parent.path + '/' + _normalPath(uri),
+        '${libraryFile.parent.path}/${_normalPath(uri)}',
       );
       if (!partFile.existsSync()) continue;
       var partSource = partFile.readAsStringSync();

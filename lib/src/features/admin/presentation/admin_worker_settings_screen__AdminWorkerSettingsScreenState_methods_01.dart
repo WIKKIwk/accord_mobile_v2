@@ -335,8 +335,9 @@ extension __AdminWorkerSettingsScreenStateAstPart01
             worker: worker,
             onSaveName: (name) async {
               if (widget.preparation) {
-                if (!_currentPreparationSession)
+                if (!_currentPreparationSession) {
                   throw StateError('Akkaunt o‘zgargan');
+                }
                 await MobileApi.instance
                     .preparationUpdateWorker(worker.id, name: name);
               } else {
@@ -420,8 +421,9 @@ extension __AdminWorkerSettingsScreenStateAstPart01
                 : adminWorkerLevels,
             onCreate: (name, level) async {
               if (requestId != null) {
-                if (!_currentPreparationSession)
+                if (!_currentPreparationSession) {
                   throw StateError('Akkaunt o‘zgargan');
+                }
                 await MobileApi.instance.preparationCreateWorker(
                   requestId: requestId,
                   name: name,

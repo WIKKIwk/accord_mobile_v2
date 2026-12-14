@@ -85,7 +85,9 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         _window != null ||
         _read == null ||
         _error != null ||
-        cached == null) return;
+        cached == null) {
+      return;
+    }
     _applyWindow(cached, persist: false, keepLoading: _read != null);
   }
 
@@ -456,11 +458,15 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     if (before == null) return;
     if (event['epoch'] == before.epoch &&
         event['rev'] is int &&
-        (event['rev'] as int) < before.revision) return;
+        (event['rev'] as int) < before.revision) {
+      return;
+    }
     if (event['type'] == 'list_delta' &&
         event['epoch'] == before.epoch &&
         event['scope'] == before.scope &&
-        event['version'] == before.version) return;
+        event['version'] == before.version) {
+      return;
+    }
     try {
       switch (event['type']) {
         case 'ready':

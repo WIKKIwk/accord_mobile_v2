@@ -54,7 +54,9 @@ class _AdminItemDetailScreenState extends State<AdminItemDetailScreen> {
       ),
     );
     if (!mounted || scope != currentSessionReadScope() ||
-        _itemCode != detail.code) return;
+        _itemCode != detail.code) {
+      return;
+    }
     switch (action) {
       case _ItemDetailAction.rename:
         await _edit(detail);

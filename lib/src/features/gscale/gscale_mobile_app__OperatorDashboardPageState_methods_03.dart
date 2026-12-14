@@ -646,8 +646,9 @@ extension __OperatorDashboardPageStateAstPart03 on _OperatorDashboardPageState {
     final options = matches.isEmpty
         ? <String, String>{}
         : matches.first.orderApparatusOptions;
-    if (options.isEmpty)
+    if (options.isEmpty) {
       throw StateError('Bu homashyo uchun orderda mos apparat yo‘q');
+    }
     if (options.length == 1) return options.keys.single;
     if (!mounted) throw StateError('Ekran yopildi');
     final selected = await showModalBottomSheet<String>(

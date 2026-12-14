@@ -71,8 +71,9 @@ class _ResumeWipFixture extends _InlineWipFixture {
       if (invalidControl == 'unknown action') {
         result['allowed_actions'] = ['resume', 'unknown'];
       }
-      if (invalidControl == 'malformed resume flag')
+      if (invalidControl == 'malformed resume flag') {
         interaction['resume_input_required'] = 'false';
+      }
     }
     return result;
   }

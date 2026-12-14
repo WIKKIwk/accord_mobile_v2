@@ -194,7 +194,9 @@ extension _OrderDetailScanBootstrap on _ReadOnlyOrderDetailSheetState {
           // spinning, or clear flags now owned by a newer section/bootstrap.
           if (generation != _scanBootstrapGeneration ||
               !_materialContextIsCurrent(orderId, apparatus) ||
-              scope != currentSessionReadScope() || contextCurrent()) return;
+              scope != currentSessionReadScope() || contextCurrent()) {
+            return;
+          }
           if (materialGeneration == _materialLoadGeneration &&
               _materialsLoading) {
             _materialsLoading = false;

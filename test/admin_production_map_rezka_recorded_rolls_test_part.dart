@@ -156,7 +156,7 @@ void _registerRezkaRecordedRollTests() {
           GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: ProductionOrdersScreen(readOnly: true, workerMode: true),
+        home: const ProductionOrdersScreen(readOnly: true, workerMode: true),
       ));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rezka'));
@@ -468,7 +468,7 @@ void _registerRezkaRecordedRollTests() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rezka'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey('worker-order-$order')));
+    await tester.tap(find.byKey(const ValueKey('worker-order-$order')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rulonni yechish'));
     await tester.pumpAndSettle();

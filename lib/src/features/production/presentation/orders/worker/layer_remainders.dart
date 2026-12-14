@@ -7,8 +7,9 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
     bool fullCompletionReportRequired = false,
   }) async {
     if (_queueActionBusy) return _ProgressActionOutcome.failed;
-    if (widget.beginPrintPreflight?.call() == false)
+    if (widget.beginPrintPreflight?.call() == false) {
       return _ProgressActionOutcome.failed;
+    }
     _ownsPrintPreflight = true;
     final station = widget.apparatus?.id.trim() ?? '';
     final orderId = widget.order.map.id.trim();
@@ -69,8 +70,9 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
             ],
           ),
         );
-        if (!contextCurrent() || retry != true)
+        if (!contextCurrent() || retry != true) {
           return _ProgressActionOutcome.cancelled;
+        }
       } else if ((completeStage || snapshot.sessionStatus == 'active') &&
           snapshot.sources.isEmpty &&
           !snapshot.allowEmptySources) {
@@ -100,8 +102,9 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
           laminationAstatka: snapshot,
           progressDriverUrlPicker: widget.progressDriverUrlPicker,
         );
-        if (!contextCurrent() || input == null)
+        if (!contextCurrent() || input == null) {
           return _ProgressActionOutcome.cancelled;
+        }
         if (completeStage && input.isIssue) {
           // Keep the established Complete -> issue/freeze flow. It creates no
           // output or layer return when the worker reports a problem.
@@ -164,10 +167,11 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
             await preferences.setString(pendingKey, jsonEncode(request));
         if (!persisted) throw StateError('astatka_pending_not_saved');
       }
-      if (!contextCurrent())
+      if (!contextCurrent()) {
         return committed
             ? _ProgressActionOutcome.completed
             : _ProgressActionOutcome.cancelled;
+      }
       if (result == null) {
         // Replay keeps the exact saved business request. The response's labels
         // are reprinted explicitly when the original local printer is unknown.
@@ -240,8 +244,9 @@ extension _IntegratedLaminationAstatka on _ReadOnlyOrderDetailSheetState {
                   printMode: printer.printMode,
                   printTransport: printer.transport,
                 );
-                if (!prepared.printOk || prepared.remainder.qrPayload != qr)
+                if (!prepared.printOk || prepared.remainder.qrPayload != qr) {
                   throw StateError('print_failed');
+                }
               } else if (batches[qr] case final batch?) {
                 final prepared =
                     await MobileApi.instance.adminProgressQrReprint(

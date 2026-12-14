@@ -231,8 +231,9 @@ class _WorkerTabQrFixture extends _TemporaryPauseFixture {
         });
     await _usePhoneViewport(tester);
     addTearDown(() async {
-      if (lookupGate != null && !lookupGate!.isCompleted)
+      if (lookupGate != null && !lookupGate!.isCompleted) {
         lookupGate!.complete();
+      }
       dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

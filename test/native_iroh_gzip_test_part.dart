@@ -78,8 +78,9 @@ void _registerNativeGzipTests(String cached) {
             {'iroh_endpoint_v2:https://test.invalid': cached});
         final compressed = gzip.encode(utf8.encode('{"ok":true,"rev":17}'));
         final wire = List<int>.from(compressed);
-        if (failure == 'truncated')
+        if (failure == 'truncated') {
           wire.removeRange(wire.length - 8, wire.length);
+        }
         if (failure == 'checksum') wire[wire.length - 8] ^= 1;
         var requests = 0, httpReads = 0;
         messenger.setMockMethodCallHandler(channel, (call) async {

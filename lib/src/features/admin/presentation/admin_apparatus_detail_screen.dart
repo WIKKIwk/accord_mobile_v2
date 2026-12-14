@@ -93,8 +93,9 @@ class _AdminApparatusDetailScreenState
         _apparatus,
         selection.objectId,
       );
-      if (mounted)
+      if (mounted) {
         setState(() => _apparatus = saved ?? widget.currentApparatus());
+      }
     } finally {
       if (mounted) setState(() => _savingPlacement = false);
     }
@@ -109,8 +110,9 @@ class _AdminApparatusDetailScreenState
         return;
       }
       final saved = await widget.onPlacementChanged(_apparatus, '');
-      if (mounted)
+      if (mounted) {
         setState(() => _apparatus = saved ?? widget.currentApparatus());
+      }
     } finally {
       if (mounted) setState(() => _savingPlacement = false);
     }

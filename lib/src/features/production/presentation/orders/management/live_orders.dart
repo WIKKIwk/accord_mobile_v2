@@ -158,7 +158,9 @@ extension _AdminOrdersPagedLive on _ProductionOrdersScreenState {
       } catch (error) {
         if (!active()) return;
         if (error is MobileApiException && (error.statusCode == 401 || error.statusCode == 403 ||
-            const {'forbidden', 'unauthorized', 'permission_denied'}.contains(error.code))) return;
+            const {'forbidden', 'unauthorized', 'permission_denied'}.contains(error.code))) {
+          return;
+        }
       } finally {
         first.cancel();
         unawaited(subscription?.cancel());
@@ -181,7 +183,9 @@ extension _AdminOrdersPagedLive on _ProductionOrdersScreenState {
     final generation = _liveStreamGeneration;
     _adminSubscriptionFingerprint = _adminWindowFingerprint();
     if (await TestModeController.instance.isEnabled() &&
-        (widget.liveEventsLoader == null || _adminLiveDescriptors().isEmpty)) return;
+        (widget.liveEventsLoader == null || _adminLiveDescriptors().isEmpty)) {
+      return;
+    }
     if (!mounted || !_adminForeground || generation != _liveStreamGeneration) {
       return;
     }
@@ -204,8 +208,9 @@ extension _AdminOrdersPagedLive on _ProductionOrdersScreenState {
     final windows = _adminModuleWindows(_module);
     if (windows.isEmpty ||
         windows
-            .any((w) => !w.loaded || w.pages.any((p) => p.wireValue == null)))
+            .any((w) => !w.loaded || w.pages.any((p) => p.wireValue == null))) {
       return const [];
+    }
     return [
       for (final window in windows)
         {
@@ -265,7 +270,9 @@ extension _AdminOrdersPagedLive on _ProductionOrdersScreenState {
       final publishedBefore = window.pages;
       final before = window.sequencePendingPages ?? publishedBefore;
       if (message.epoch == before.first.epoch &&
-          message.revision < (before.first.revision ?? -1)) return;
+          message.revision < (before.first.revision ?? -1)) {
+        return;
+      }
       try {
         final checkpointCursors = message.value['next_cursors'];
         final confirmsPublishedCheckpoint =
@@ -301,7 +308,9 @@ extension _AdminOrdersPagedLive on _ProductionOrdersScreenState {
         if (message.type == 'page_window_resync') throw StateError('page history unavailable');
         // Duplicate frames are harmless; applying a second patch would not be.
         if (message.version == before.first.version &&
-            message.epoch == before.first.epoch && message.revision == before.first.revision) return;
+            message.epoch == before.first.epoch && message.revision == before.first.revision) {
+          return;
+        }
         final next = await applyAdminOrderPageWindow(before, message);
         if (!mounted || generation != _liveStreamGeneration || account != _adminPageAccount) return;
         if (!identical(window.sequencePendingPages ?? window.pages, before)) {

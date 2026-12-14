@@ -53,7 +53,7 @@ class _ItemGroupParentMoveDialogCard extends StatelessWidget {
                 future: itemGroupsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return Padding(
+                    return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 24),
                       child: Center(child: AppLoadingIndicator()),
                     );
@@ -61,7 +61,7 @@ class _ItemGroupParentMoveDialogCard extends StatelessWidget {
                   if (snapshot.hasError ||
                       (snapshot.data ?? const []).isEmpty) {
                     return Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
+                      padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: Text(l10n.adminText('item_group.load_failed')),
                       ),

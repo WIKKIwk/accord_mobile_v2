@@ -1229,7 +1229,7 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData.dark(useMaterial3: true),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.8)),
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.8)),
         child: child!,
       ),
       home: Scaffold(body: RawSplitCutPlanCard(cut: cut)),

@@ -6,7 +6,7 @@ import '../../models/preparation_models.dart';
 
 class PreparationInputDialog extends StatefulWidget {
   const PreparationInputDialog(
-      {required this.title,
+      {super.key, required this.title,
       required this.label,
       this.quantity = false,
       this.emptyError = 'Nom kiriting',

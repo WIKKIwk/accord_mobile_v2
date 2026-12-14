@@ -20,11 +20,13 @@ extension _QolipProductTransferActions on _QolipProductTransferScreenState {
         _selected.removeWhere((code) => !available.contains(code));
       });
     } catch (error) {
-      if (mounted && generation == _loadGeneration)
+      if (mounted && generation == _loadGeneration) {
         _applyStateChange(() => _loadError = error);
+      }
     } finally {
-      if (mounted && generation == _loadGeneration)
+      if (mounted && generation == _loadGeneration) {
         _applyStateChange(() => _loading = false);
+      }
     }
   }
 

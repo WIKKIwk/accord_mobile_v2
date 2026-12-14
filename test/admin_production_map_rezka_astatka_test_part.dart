@@ -86,7 +86,7 @@ void _registerRezkaIntermediateAstatkaTests() {
                     rezkaTotalWasteOnly: intermediate,
                     allowedActions: {'resume'},
                     hasOnlyKnownActions: true,
-                    interaction: AdminQueueWorkerInteraction(
+                    interaction: const AdminQueueWorkerInteraction(
                       mode: AdminQueueInteractionMode.paused,
                       startMaterialsMode: AdminQueueStartMaterialsMode.hidden,
                       materialScanRequired: false,

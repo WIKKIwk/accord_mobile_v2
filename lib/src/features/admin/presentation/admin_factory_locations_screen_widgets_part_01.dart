@@ -132,7 +132,7 @@ class _AdminFactoryLocationsScreenState
           autofocus: true,
           decoration: InputDecoration(
             labelText: context.l10n.adminText('factory.state_name'),
-            border: OutlineInputBorder(),
+            border: const OutlineInputBorder(),
           ),
         ),
         actions: [

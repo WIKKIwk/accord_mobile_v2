@@ -45,8 +45,8 @@ Map<String, dynamic> _autoQolipData(
         'required_qolip_codes': [
           if (!missing)
             for (var i = 1; i <= sets; i++) ...[
-              'AUTO-A-' + i.toString(),
-              'AUTO-B-' + i.toString()
+              'AUTO-A-$i',
+              'AUTO-B-$i'
             ]
         ],
         'required_qolips': [
@@ -54,9 +54,9 @@ Map<String, dynamic> _autoQolipData(
             for (var i = 1; i <= sets; i++)
               for (final member in ['A', 'B'])
                 {
-                  'qolip_code': 'AUTO-' + member + '-' + i.toString(),
+                  'qolip_code': 'AUTO-$member-$i',
                   'color': member == 'A' ? 'BLACK' : 'CYAN',
-                  'qolip_set_id': '95010000000' + i.toString(),
+                  'qolip_set_id': '95010000000$i',
                   'is_extension': false,
                   'ready': !(rework && member == 'B'),
                   'blocking_reason_code':
@@ -67,7 +67,7 @@ Map<String, dynamic> _autoQolipData(
           if (!missing)
             for (var i = 1; i <= sets; i++)
               {
-                'set_id': '95010000000' + i.toString(),
+                'set_id': '95010000000$i',
                 'fingerprint': i.toString().padLeft(64, '0'),
                 'ready': !rework,
                 'blocking_reason_code': rework ? 'qolip_in_rework' : '',
@@ -235,7 +235,7 @@ void _registerAutomaticQolipTests() {
     'missing',
     'material'
   ]) {
-    testWidgets('automatic mold start: ' + outcome, (tester) async {
+    testWidgets('automatic mold start: $outcome', (tester) async {
       final fixture = await _prepareScanBootstrapFixture(tester);
       final material = outcome == 'material';
       final requests = <http.Request>[];
@@ -387,7 +387,7 @@ void _registerAutomaticQolipTests() {
 
 void _registerAutomaticQolipLiveTests() {
   for (final change in ['policy off', 'rework', 'late response']) {
-    testWidgets('automatic mold start refreshes after ' + change,
+    testWidgets('automatic mold start refreshes after $change',
         (tester) async {
       final fixture = await _prepareScanBootstrapFixture(tester);
       var automatic = true;
@@ -458,8 +458,9 @@ void _registerAutomaticQolipLiveTests() {
                 }
                 if (request.url.path.endsWith('/qolip-validate')) {
                   requirementsReads++;
-                  if (change == 'late response' && automatic)
+                  if (change == 'late response' && automatic) {
                     return pending.future;
+                  }
                   return http.Response(
                       jsonEncode(automatic
                           ? _autoQolipData(rework: rework)

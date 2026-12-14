@@ -157,7 +157,7 @@ extension MobileApiCalculate on MobileApi {
       if (materialIds.length != active.length ||
           materialIds.toSet().length != materialIds.length ||
           materialIds.any((id) => !active.containsKey(id))) {
-        throw MobileApiException(
+        throw const MobileApiException(
           code: 'calculate_material_sequence',
           message: "Xomashyo ro'yxati o'zgargan. Qayta urinib ko'ring.",
           statusCode: 400,

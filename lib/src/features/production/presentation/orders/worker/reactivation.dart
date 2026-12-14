@@ -51,7 +51,9 @@ extension _AdminProductionMapOrdersReactivation
         apparatus?.operation.trim() != 'print' ||
         entry.isFrozen ||
         entry.hasFreezeIssue ||
-        _isWorkerOrderFrozen(entry.order.map.id)) return;
+        _isWorkerOrderFrozen(entry.order.map.id)) {
+      return;
+    }
     final key = '${apparatus!.id}|${entry.order.map.id}';
     if (!_beginQueueAction(key)) return;
     try {
@@ -236,7 +238,9 @@ Future<bool> _showWorkerWorkReactivation({
   );
   if (confirmed != true ||
       !context.mounted ||
-      scope != currentSessionReadScope()) return false;
+      scope != currentSessionReadScope()) {
+    return false;
+  }
   var succeeded = false;
   String failureReason = '';
   try {

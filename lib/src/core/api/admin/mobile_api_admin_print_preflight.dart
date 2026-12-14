@@ -65,8 +65,9 @@ class AdminPrintPreflightControlState {
       final queueState = raw['queue_state'];
       final orderControl = AdminOrderControlState.fromRaw(raw['order_control']);
       if (queueState is! String ||
-          !control.isConsistentWith(orderControl, queueState: queueState))
+          !control.isConsistentWith(orderControl, queueState: queueState)) {
         return null;
+      }
       final stageStates = _parseProductionMapStageStates(
           {raw['order_id']: raw['stage_states']});
       return AdminPrintPreflightControlState(

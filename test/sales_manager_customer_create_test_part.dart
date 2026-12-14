@@ -15,15 +15,15 @@ void _registerSalesManagerCustomerCreateTests() {
     final requests = <String>[];
     await HttpOverrides.runZoned(() async {
       await tester.pumpWidget(const MaterialApp(
-        locale: const Locale('uz'),
-        localizationsDelegates: const [
+        locale: Locale('uz'),
+        localizationsDelegates: [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const UserCreateScreen(),
+        home: UserCreateScreen(),
       ));
       await _pumpUi(tester);
       expect(find.text('Haridor'), findsOneWidget);

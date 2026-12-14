@@ -312,11 +312,11 @@ class _FactoryMapPlaceholder extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.factory_outlined, color: Colors.white70, size: 34),
-              SizedBox(height: 12),
+              const Icon(Icons.factory_outlined, color: Colors.white70, size: 34),
+              const SizedBox(height: 12),
               Text(
                 l10n.adminText('factory_map.placeholder'),
-                style: TextStyle(color: Colors.white70),
+                style: const TextStyle(color: Colors.white70),
               ),
             ],
           ),

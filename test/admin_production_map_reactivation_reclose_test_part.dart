@@ -33,8 +33,9 @@ class _RecloseFixture extends _RePauseFixture {
 
   @override
   Future<http.Response> respond(http.Request request) async {
-    if (!request.url.path.endsWith('/reactivation/reclose'))
+    if (!request.url.path.endsWith('/reactivation/reclose')) {
       return super.respond(request);
+    }
     requests.add(request);
     mutations.add(request);
     if (mutationGate != null) await mutationGate!.future;

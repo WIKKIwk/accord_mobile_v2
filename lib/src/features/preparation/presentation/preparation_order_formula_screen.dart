@@ -20,8 +20,9 @@ import '../../../core/localization/urdu_aware_text.dart';
 
 String preparationFormulaErrorMessage(Object error) {
   if (error is MobileApiException) {
-    if (error.statusCode == 403)
+    if (error.statusCode == 403) {
       return 'Bu formulani boshqarish huquqingiz yo‘q';
+    }
     if (error.statusCode == 401) return 'Sessiya tugagan. Qayta kiring';
     if (error.statusCode == 400 ||
         error.statusCode == 409 ||

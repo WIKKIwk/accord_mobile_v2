@@ -119,8 +119,9 @@ class _RePauseFixture extends _InlineWipFixture {
     snapshot().validateContract();
     await _usePhoneViewport(tester);
     addTearDown(() async {
-      if (mutationGate != null && !mutationGate!.isCompleted)
+      if (mutationGate != null && !mutationGate!.isCompleted) {
         mutationGate!.complete();
+      }
       dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

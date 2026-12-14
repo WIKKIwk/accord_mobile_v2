@@ -135,15 +135,17 @@ extension MobileApiAdminUsersWorkersAstPart01 on MobileApi {
     final uri = Uri.parse(
         '${MobileApi.baseUrl}/v1/mobile/admin/preparation-teams$path');
     final response = await _sendAuthorized(() {
-      if (scope != currentSessionReadScope())
+      if (scope != currentSessionReadScope()) {
         throw StateError('Akkaunt o‘zgargan');
+      }
       final headers = _headers(requireToken());
       if (body == null) return _get(uri, headers: headers);
       headers['Content-Type'] = 'application/json';
       return _put(uri, headers: headers, body: jsonEncode(body));
     });
-    if (scope != currentSessionReadScope())
+    if (scope != currentSessionReadScope()) {
       throw StateError('Akkaunt o‘zgargan');
+    }
     return _preparationResponse(response);
   }
 

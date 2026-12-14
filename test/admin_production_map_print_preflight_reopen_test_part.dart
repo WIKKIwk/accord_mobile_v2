@@ -121,8 +121,9 @@ class _ColourReopenFixture {
         return http.Response('{"error":"print_preflight_not_ready"}', 409);
       }
       changeStatus('running');
-      if (loseResponse)
+      if (loseResponse) {
         throw http.ClientException('Response lost after commit');
+      }
       return http.Response(
           jsonEncode({
             'ok': true,
@@ -174,8 +175,9 @@ class _ColourReopenFixture {
     snapshot().validateContract();
     await _usePhoneViewport(tester);
     addTearDown(() async {
-      if (mutationGate != null && !mutationGate!.isCompleted)
+      if (mutationGate != null && !mutationGate!.isCompleted) {
         mutationGate!.complete();
+      }
       dismissTopNotice();
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

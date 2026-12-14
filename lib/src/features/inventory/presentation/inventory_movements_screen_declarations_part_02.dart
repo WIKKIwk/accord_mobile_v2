@@ -41,7 +41,7 @@ class _TransferList extends StatelessWidget {
             ? const EdgeInsets.only(bottom: 116)
             : const EdgeInsets.fromLTRB(4, 4, 4, 116),
         itemCount: rowCount + (footer == null ? 1 : 2),
-        findChildIndexCallback: (key) => transferIndices[key],
+        findItemIndexCallback: (key) => transferIndices[key],
         separatorBuilder: (_, __) => SizedBox(height: transfers.isEmpty ? 0 : 8),
         itemBuilder: (context, index) {
           if (index == 0) return header;

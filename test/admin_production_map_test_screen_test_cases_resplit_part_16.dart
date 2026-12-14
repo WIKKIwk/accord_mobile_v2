@@ -450,7 +450,7 @@ void _registeradmin_production_map_test_screen_testCases16() {
 
         expect(find.text(physicalApparatus), findsWidgets);
         if (coldGlue) expect(find.text('Laminatsiya'), findsNothing);
-        final orderFinder = find.byKey(ValueKey('worker-order-$orderId'));
+        final orderFinder = find.byKey(const ValueKey('worker-order-$orderId'));
         expect(orderFinder, findsOneWidget);
         await tester.longPress(orderFinder);
         await tester.pumpAndSettle();

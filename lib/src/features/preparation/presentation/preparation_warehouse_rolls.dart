@@ -40,7 +40,9 @@ extension _WarehouseRollActions on _PreparationWarehouseScreenState {
     if (!_canManageWarehouseRolls ||
         _resolvingRoll ||
         _transferringRolls ||
-        !_canSelectWarehouseRoll(roll)) return;
+        !_canSelectWarehouseRoll(roll)) {
+      return;
+    }
     if (_selectedRolls.containsKey(roll.assetRef)) {
       _updateWarehouse(() => _selectedRolls.remove(roll.assetRef));
       return;
@@ -109,7 +111,9 @@ extension _WarehouseRollActions on _PreparationWarehouseScreenState {
     if (!_canManageWarehouseRolls ||
         !_canPackSelectedRolls ||
         _resolvingRoll ||
-        _transferringRolls) return;
+        _transferringRolls) {
+      return;
+    }
     final generation = _selectionGeneration;
     bool current() =>
         _canManageWarehouseRolls && _selectionGeneration == generation;
@@ -137,7 +141,9 @@ extension _WarehouseRollActions on _PreparationWarehouseScreenState {
     if (!_canManageWarehouseRolls ||
         !_canTransferSelectedRolls ||
         _resolvingRoll ||
-        _transferringRolls) return;
+        _transferringRolls) {
+      return;
+    }
     final generation = _selectionGeneration;
     bool current() =>
         _canManageWarehouseRolls && _selectionGeneration == generation;
@@ -244,8 +250,9 @@ class _PreparationWarehouseRollsState
   @override
   void didUpdateWidget(covariant _PreparationWarehouseRolls oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.refreshRevision != widget.refreshRevision)
+    if (oldWidget.refreshRevision != widget.refreshRevision) {
       unawaited(_view.refresh());
+    }
     if (oldWidget.query == widget.query) return;
     _searchDebounce?.cancel();
     _searchDebounce =

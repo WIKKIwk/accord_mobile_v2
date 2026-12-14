@@ -1159,7 +1159,7 @@ class _OrderHomashyoPickerSheetState extends State<_OrderHomashyoPickerSheet> {
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(
                   hintText: localizeUrduUiText('Qidirish'),
-                  prefixIcon: Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
               ),
             ),

@@ -32,7 +32,7 @@ void main() {
       await tester.binding.setSurfaceSize(null);
     });
 
-    var settings = <String, Object?>{'mouth_width_mm': 1250, 'width_rules': []};
+    final settings = <String, Object?>{'mouth_width_mm': 1250, 'width_rules': []};
     var saves = 0;
     const app = MaterialApp(
       locale: Locale('uz'),

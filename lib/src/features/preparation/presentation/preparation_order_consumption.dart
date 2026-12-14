@@ -138,14 +138,18 @@ class _PreparationOrderConsumptionState
     if (replay) {
       if (pending == null ||
           pending.kind != 'consumptions' ||
-          pending.payload['order_id'] != widget.orderId) return;
+          pending.payload['order_id'] != widget.orderId) {
+        return;
+      }
       payload = pending.payload;
     } else {
       if (!_canEdit ||
           order == null ||
           lines.isEmpty ||
           lines.length > 100 ||
-          lines.any((m) => _lineError(m) != null)) return;
+          lines.any((m) => _lineError(m) != null)) {
+        return;
+      }
       payload = {
         'order_id': order.id,
         'expected_order_kg': order.kg,

@@ -942,8 +942,9 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
               suffixText: 'mm'),
           validator: (value) {
             final width = _decimal(value);
-            if (_destination != null && width != _destination!.width)
+            if (_destination != null && width != _destination!.width) {
               return 'Eni buyurtmaga mos kelmadi';
+            }
             return width != null && width.isFinite && width > 0
                 ? null
                 : 'Musbat en kiriting';

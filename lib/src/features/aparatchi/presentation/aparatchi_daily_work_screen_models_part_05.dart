@@ -331,7 +331,7 @@ class _DailyWorkWipEditDialogState extends State<_DailyWorkWipEditDialog> {
                               'worker.daily.field.note',
                             ),
                             alignLabelWithHint: true,
-                            border: OutlineInputBorder(),
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                       ],

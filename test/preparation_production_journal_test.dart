@@ -2284,7 +2284,7 @@ void main() {
     final attachRequests = <Object?>[];
     var packed = false;
     var released = false;
-    final paddon = () => {
+    Map<String, Object> paddon() => {
       'paddon_id': 'p1',
       'paddon_code': code,
       'name': 'PE zaxirasi',

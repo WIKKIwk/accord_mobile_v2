@@ -375,11 +375,14 @@ extension __QolipAttachSheetStateAstPart06 on _QolipAttachSheetState {
       } on MobileApiException catch (error) {
         // Another clerk may have created the set after our initial lookup.
         if (error.code == 'qolip_code_conflict' &&
-            await _reuseExistingSet(product, identifier)) return;
+            await _reuseExistingSet(product, identifier)) {
+          return;
+        }
         rethrow;
       }
-      if (saved.length != items.length)
+      if (saved.length != items.length) {
         throw StateError(l10n.qolipText('home.batch_response'));
+      }
       if (mounted) _finishSpecSave(product, saved, draft.input);
     } catch (error) {
       if (mounted) {

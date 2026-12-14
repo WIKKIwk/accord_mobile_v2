@@ -228,7 +228,9 @@ extension _LayerActions on _OrderCalculatorScreenState {
       confirmLabel: l10n.adminText('action.confirm'),
     );
     if (!mounted || confirmed != true || scope != currentSessionReadScope() ||
-        !identical(response, _result) || !_hasFreshCalculation) return;
+        !identical(response, _result) || !_hasFreshCalculation) {
+      return;
+    }
     final overrides = next.resolvedLayerOverrides(_layerInputs);
     _applyStateChange(() {
       for (var index = 0; index < _layers.length; index++) {

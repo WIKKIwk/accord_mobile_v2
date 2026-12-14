@@ -10,9 +10,10 @@ extension __QolipProductsScreenStateAstPart02 on _QolipProductsScreenState {
     try {
       sharedSet = await MobileApi.instance.qolipResolveSet(product.setId);
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(qolipErrorMessage(error, l10n: context.l10n))));
+      }
       return;
     }
     if (!mounted) return;

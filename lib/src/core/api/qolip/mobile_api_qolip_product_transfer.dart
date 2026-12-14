@@ -46,9 +46,10 @@ extension MobileApiQolipProductTransfer on MobileApi {
       final products = await qolipProducts(query: toItemCode, limit: 20000);
       final target = products.where((p) =>
           p.code.trim().toLowerCase() == toItemCode.trim().toLowerCase());
-      if (target.isEmpty)
+      if (target.isEmpty) {
         throw const MobileApiException(
             code: 'item_required', message: 'item_required');
+      }
       final saved = <QolipProduct>[];
       final physical = _sharedPhysicalMolds();
       for (final code in codes) {
@@ -56,9 +57,10 @@ extension MobileApiQolipProductTransfer on MobileApi {
             mold.qolipCode.trim().toLowerCase() == code &&
             mold.code.trim().toLowerCase() ==
                 fromItemCode.trim().toLowerCase());
-        if (matches.isEmpty)
+        if (matches.isEmpty) {
           throw const MobileApiException(
               code: 'qolip_product_transfer_conflict', message: 'conflict');
+        }
         final mold = matches.first;
         if (mold.isInUse ||
             _testModeQolipCheckouts.any((checkout) =>

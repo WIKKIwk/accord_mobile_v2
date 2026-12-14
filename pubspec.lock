@@ -18,7 +18,7 @@ packages:
     source: hosted
     version: "6.1.0"
   androidx_graphics_shapes:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: androidx_graphics_shapes
       sha256: "62c978b1abad55a4218bd11c3f23aebc2f82a363e2e1f4a749dbd5111c438856"
@@ -550,7 +550,7 @@ packages:
     source: hosted
     version: "0.2.2"
   intl:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: intl
       sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
@@ -733,7 +733,7 @@ packages:
     source: hosted
     version: "0.12.20"
   material_3p:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: material_3p
       sha256: "1171e268fee2ab41f6f202ea976f2673201b65e6eaad50e69f9de4cf46e2ae89"

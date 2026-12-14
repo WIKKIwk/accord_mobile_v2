@@ -7,8 +7,6 @@ import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/inventory/inventory_view_store.dart';
-import '../../../core/models/preparation_output_note.dart'
-    show preparationNoteSelectionLimit;
 import '../../../core/native_usb_printer.dart';
 import '../../../core/printing/session_bluetooth_printer.dart';
 import '../../../core/print_service.dart';

@@ -1040,7 +1040,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         // result must not withdraw the replacement control.
         if (!mounted || generation != _scanBootstrapGeneration ||
             controlGeneration != _actionControlGeneration ||
-            _detailReadScope != currentSessionReadScope()) return;
+            _detailReadScope != currentSessionReadScope()) {
+          return;
+        }
         if (refreshed?.isConsistentWith(
               _orderControlState,
               queueState: _queueStates[widget.order.map.id.trim()],
@@ -1064,7 +1066,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       } catch (error) {
         if (!mounted || generation != _scanBootstrapGeneration ||
             controlGeneration != _actionControlGeneration ||
-            _detailReadScope != currentSessionReadScope()) return;
+            _detailReadScope != currentSessionReadScope()) {
+          return;
+        }
         debugPrint('Production interaction contract refresh failed: $error');
         setState(() => _queueActionControl = null);
         if (!widget.workerMode) {
@@ -1478,7 +1482,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         apparatus: apparatus, orderId: orderId, includeSections: false,
       ).timeout(_queueActionControlRefreshTimeout);
       if (!mounted || generation != _actionControlGeneration ||
-          _detailReadScope != currentSessionReadScope()) return null;
+          _detailReadScope != currentSessionReadScope()) {
+        return null;
+      }
       if (bootstrap != null) {
         if (!_liveAllowsDetailControl(bootstrap.controlState)) {
           throw const MobileApiException(
@@ -1654,7 +1660,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           )
           .timeout(_queueActionUiTimeout);
       if (!_materialContextIsCurrent(orderId, apparatus) ||
-          _detailReadScope != currentSessionReadScope()) return null;
+          _detailReadScope != currentSessionReadScope()) {
+        return null;
+      }
       final controlState = response.controlState;
       setState(() {
         _actionControlGeneration++;
@@ -1672,7 +1680,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       return response.hold;
     } catch (error) {
       if (!_materialContextIsCurrent(orderId, apparatus) ||
-          _detailReadScope != currentSessionReadScope()) return null;
+          _detailReadScope != currentSessionReadScope()) {
+        return null;
+      }
       setState(() {
         _actionControlGeneration++;
         _actionInFlight = false;
@@ -1915,7 +1925,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       return states != null;
     } catch (error) {
       if (!_materialContextIsCurrent(actionOrderId, actionApparatus) ||
-          _detailReadScope != currentSessionReadScope()) return false;
+          _detailReadScope != currentSessionReadScope()) {
+        return false;
+      }
       if (surfaceRezkaBobinaConflict &&
           error is MobileApiException &&
           error.code == 'rezka_bobina_mode_changed') {
@@ -2028,7 +2040,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       final control = await _loadCurrentQueueActionControl();
       if (!mounted || generation != _actionControlGeneration ||
           scanGeneration != _scanBootstrapGeneration ||
-          _detailReadScope != currentSessionReadScope()) return;
+          _detailReadScope != currentSessionReadScope()) {
+        return;
+      }
       setState(() => _queueActionControl = control);
       if (!_queueActionContractSynchronized) {
         _markDetailRecoveryNeeded();
@@ -2041,7 +2055,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     } catch (error) {
       if (!mounted || generation != _actionControlGeneration ||
           scanGeneration != _scanBootstrapGeneration ||
-          _detailReadScope != currentSessionReadScope()) return;
+          _detailReadScope != currentSessionReadScope()) {
+        return;
+      }
       if (!_queueActionContractSynchronized) {
         _markDetailRecoveryNeeded(error: error);
       }
@@ -2123,7 +2139,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     // A camera callback can arrive after the scan task has ended.
     final scanTasks = _quickScanTasks(_detailUiState);
     if (_wipGuidanceOpen || _mergeConfirmationPending ||
-        (!scanTasks.visible && _ignoreClosedQuickScanCallbacks)) return;
+        (!scanTasks.visible && _ignoreClosedQuickScanCallbacks)) {
+      return;
+    }
     if (_quickScanInFlight || _queueActionBusy || _materialDeliveryPending) return;
     final normalized = rawMaterialBarcodeFromQr(rawValue).trim();
     final scanKey = normalized.toUpperCase();
@@ -2781,8 +2799,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
 
   Future<void> _runInitialBosmaFinishFlow() async {
     final outcome = await _runProgressAction('complete');
-    if (mounted)
+    if (mounted) {
       Navigator.of(context).pop(outcome == _ProgressActionOutcome.completed);
+    }
   }
 
   Future<_ProgressActionOutcome> _runAstatkaReport() async {
@@ -3085,11 +3104,12 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       if (control?.interaction?.resumeInputRequired == true ||
           control?.interaction?.materialScanRequired == true) {
         await _loadInteractionContractAndSections();
-        if (mounted)
+        if (mounted) {
           _showSheetNotice(
               context.l10n
                   .productionText('worker.lamination_astatka.resume_scan'),
               tone: TopNoticeTone.success);
+        }
         return;
       }
       final completed = await _handleResumeAction();
@@ -3169,8 +3189,9 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           return _ProgressActionOutcome.failed;
         }
       } catch (_) {
-        if (mounted)
+        if (mounted) {
           _showSheetNotice(context.l10n.productionText('worker.error.sync'));
+        }
         return _ProgressActionOutcome.failed;
       }
     }

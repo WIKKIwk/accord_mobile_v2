@@ -417,7 +417,7 @@ extension __OperatorDashboardPageStateAstPartResplit2_02
               ),
           ] else if (selectedProduct == null &&
               !_warehouseIndependentOfItem) ...[
-            _PickerField(
+            const _PickerField(
               icon: Icons.warehouse_outlined,
               label: 'Ombor tanlang',
               value: null,
