@@ -48,16 +48,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final submitButton = find.text('Ha, jo‘natishni saqlash');
+    final submitButton = find.widgetWithText(FilledButton, 'Ha, jo‘natishni saqlash');
     expect(submitButton, findsOneWidget);
 
+    final tapPosition = tester.getCenter(submitButton);
     await tester.tap(submitButton);
     await tester.pump();
 
     expect(submitCalls, 1);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    await tester.tap(find.byType(FilledButton));
+    final busyButton = find.byType(FilledButton);
+    expect(tester.widget<FilledButton>(busyButton).onPressed, isNull);
+    expect(tester.getRect(busyButton).contains(tapPosition), isTrue);
+    // The busy button is behind an AbsorbPointer. Repeat the physical tap.
+    await tester.tapAt(tapPosition);
     await tester.pump();
 
     expect(submitCalls, 1);
