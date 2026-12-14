@@ -4,6 +4,37 @@ Faol repo `/Volumes/Samsung990P/Accord_project/accord_mobile_v2`. Tahrir, test v
 
 Ish papkasi va Git qoidalari [Accord loyihasining AGENTS.md faylida](../AGENTS.md) yozilgan.
 
+## V2’da kod yozishdan oldin
+
+1. `pwd -P` va `git status --short --branch` bilan repo, joriy branch va avvalgi o‘zgarishlarni tekshir. Faqat so‘ralgan vazifani bajar.
+2. UI, sahifa yoki biznes qoidasi kerak bo‘lsa, [komponentlar, sahifalar va logika katalogi](docs/reusable_components.md)dan vazifa bo‘yicha qidir. Rol nomi bilan cheklanma. Mavjud kodda konstruktorni, chaqiruvlarni va tegishli testni ko‘r. Masalan, `rg -n 'AppSearchField|PartyCreateScreen|compareSupplierItemsByName' lib/src test` bilan qidiruv maydoni, yaratish sahifasi va saralash qoidasini topasan.
+3. Vazifa bir xil bo‘lsa, mavjud komponent yoki sahifani ishlat. Masalan, qidiruv uchun `AppSearchField`ga `onChanged` va `onClear` uzat. Mijoz va ta’minotchi uchun `PartyCreateScreen.customer` va `.supplier` bor. Farq faqat matn, ma’lumot yoki amalda bo‘lsa, uni parametr yoki callback bilan ber.
+4. O‘xshash nusxalar uchrasa, ishlash tartibi, ruxsatlar, yuklanish, bo‘sh va xato holatlari hamda testlarini solishtir. Birlashtirish vazifaga kirsa, eng to‘liq va sinovdan o‘tgan variantni tanla. Chaqiruvchilarni ko‘chir, eski nomga murojaat qolmaganini tekshir, keyin nusxani olib tashla. Faqat ko‘rinishi o‘xshash oqimlarni majburan birlashtirma.
+
+### Nomlash va joylashtirish
+
+| Mas’uliyat | `lib/src/` ichidagi joyi |
+| --- | --- |
+| Domen qoidalariga bog‘lanmagan UI | `core/widgets/` ichida vazifasiga mos papka, masalan `forms/` yoki `pickers/` |
+| Bir nechta modulga kerak bo‘lgan biznes UI | `features/shared/presentation/` va uning `widgets/` papkasi |
+| Bir modulga tegishli sahifa va komponentlar | `features/<modul>/presentation/` va `presentation/widgets/` |
+| Hisoblash, saralash va tekshiruv | Modulning `logic/` papkasi. Faqat rolga xos farq uchun `logic/<rol>/`, masalan `management/logic/sales_manager/home_actions.dart` |
+| So‘rovlar, holat va modellar | Modulning `data/`, `state/`, `models/` papkalari. Mavjud repozitoriy va keshni qayta ishlat |
+
+Umumiy nom vazifani ifodalasin. Dart fayllari uchun `snake_case`, sinflar uchun `UpperCamelCase`, funksiya va maydonlar uchun `lowerCamelCase` ishlat. Yangi umumiy komponent yoki sahifa qo‘shilsa, katalogga vazifasi va fayl havolasini kirit.
+
+Biznes qoidalariga `BuildContext` yoki ekran importini kiritma. Navigatsiyada `AppRoutes` va `RouteAccess.canOpen`ni ishlat. `await`dan so‘ng UI’ga murojaatdan oldin `State` uchun `mounted`, parametr orqali kelgan kontekst uchun `context.mounted`ni tekshir. Sessiya, faol sahifa va amal ruxsati tekshiruvlarini saqla.
+
+Material va Cupertino uchun `package:material_ui/material_ui.dart` va `package:cupertino_ui/cupertino_ui.dart`ni ishlat. Tarjima delegatlarini [app.dart](lib/src/app/app.dart)dagi namunaga mosla. `part of` fayliga kerakli importni asosiy kutubxonaga qo‘sh.
+
+### O‘zgarishni tekshirish va saqlash
+
+- Avval o‘zgargan xatti-harakatga mos testni bajar. Masalan, `accord-ssd v2 flutter test --no-pub test/party_create_screen_test.dart`. Xatoni tuzatganda uni takrorlaydigan test qo‘sh. Umumiy komponent o‘zgarsa, unga bog‘liq sahifalarni ham tekshir.
+- UI o‘zgarsa, `accord-ssd v2 make check-ui-reuse UI_REUSE_FLAGS=--show-inline` va `accord-ssd v2 flutter test --no-pub test/reusable_components_architecture_test.dart`ni bajar. Skaner turlicha yozilgan bir xil vazifani o‘tkazib yuborishi mumkin. Rol yoki marshrut o‘zgarsa, `test/route_access_test.dart` va `test/app_route_capability_test.dart`ni ham sinovdan o‘tkaz.
+- Kod uchun `accord-ssd v2 flutter analyze --no-pub --fatal-infos --fatal-warnings`ni bajar. Maqsad — 0 error, 0 warning, 0 info. Muammoni manbasida tuzat. Qoidani o‘chirish, `ignore` qo‘shish yoki faylni tahlildan chiqarish bilan natijani yashirma.
+- Keng ta’sirli o‘zgarishda `accord-ssd v2 make test` asosiy to‘plam va production manzili testlarini bajaradi. Brauzer testlari alohida ishlaydi. PostgreSQL E2E uchun ajratilgan vaqtinchalik muhit kerak. O‘tkazib yuborilgan sinovlarni hisobotda alohida ko‘rsat.
+- Har bir tugallangan va tekshirilgan o‘zgarishni joriy branchda alohida commit qil. Faqat o‘zing o‘zgartirgan qismlarni tanla. `git diff --cached --check` va `git diff --cached` bilan tarkibni ko‘r. Foydalanuvchi o‘zgarishlarini saqla. Yangi branch yoki worktree uchun aniq ruxsat kerak.
+
 ## Mac’dagi sessiyalar uchun ruxsat
 
 Mac’dagi sessiyani, jumladan fon sessiyasini, ochish, qayta ishga tushirish yoki to‘xtatishdan oldin foydalanuvchidan aynan shu amalga aniq ruxsat ol. Bu `make run`, `flutter run`, `screen` va lokal xizmatlarga ham tegishli. Kodni o‘zgartirish, test qilish yoki serverni tekshirish so‘rovi bunday ruxsat bermaydi. Brauzer tabini ochish yoki yangilash uchun ham aniq ruxsat ol.
