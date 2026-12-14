@@ -40,8 +40,7 @@ import '../../material_taminotchi/presentation/widgets/material_taminotchi_navig
 import '../../material_taminotchi/presentation/widgets/raw_material_list_assignment.dart';
 import '../../material_taminotchi/presentation/widgets/raw_material_order_assignment_section.dart';
 import '../../preparation/models/preparation_history.dart';
-import '../../preparation/models/preparation_models.dart'
-    show PreparationPackedRoll, preparationDisplay;
+import '../../preparation/models/preparation_models.dart' show preparationDisplay;
 import '../../preparation/presentation/material_paddon_details_sheet.dart';
 import '../../preparation/presentation/preparation_navigation.dart';
 import '../../preparation/presentation/widgets/preparation_history_operation_card.dart';

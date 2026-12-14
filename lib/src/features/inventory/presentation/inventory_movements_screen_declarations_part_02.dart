@@ -11,7 +11,6 @@ class _TransferList extends StatelessWidget {
     this.busyKeys = const {},
     this.enteringTransferIds = const {},
     this.footer,
-    this.rowGap = 8,
     this.pendingDescription,
   });
 
@@ -19,7 +18,6 @@ class _TransferList extends StatelessWidget {
   final String emptyMessage;
   final Widget header;
   final Widget? footer;
-  final double rowGap;
   final String Function(InventoryTransfer)? pendingDescription;
   final Set<String> busyKeys;
   final Set<String> enteringTransferIds;
@@ -44,9 +42,7 @@ class _TransferList extends StatelessWidget {
             : const EdgeInsets.fromLTRB(4, 4, 4, 116),
         itemCount: rowCount + (footer == null ? 1 : 2),
         findChildIndexCallback: (key) => transferIndices[key],
-        separatorBuilder: (_, index) => SizedBox(
-          height: transfers.isEmpty ? 0 : index == 0 ? 8 : rowGap,
-        ),
+        separatorBuilder: (_, __) => SizedBox(height: transfers.isEmpty ? 0 : 8),
         itemBuilder: (context, index) {
           if (index == 0) return header;
           if (index > rowCount) return footer!;
