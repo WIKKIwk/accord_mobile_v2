@@ -234,6 +234,7 @@ void main() {
   _registerRePauseTests();
   _registerCrossRoleResumeTests();
   _registerCrossRoleStartTests();
+  _registerCrossRoleTemporaryTests();
   _registerTemporaryPauseTests();
   _registerCancelStartTests();
   _registerScannedWipTests();

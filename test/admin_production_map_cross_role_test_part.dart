@@ -165,3 +165,124 @@ void _registerCrossRoleStartTests() {
     }, () => MockClient(f.respond));
   });
 }
+
+class _CutStop extends _TemporaryPauseFixture {
+  _CutStop(UserRole by, this.producerRole, this.producer)
+      : super(station: _rezkaId, role: by);
+  final String producerRole;
+  final String producer;
+  @override
+  Map<String, dynamic> control({bool other = false}) {
+    final row = super.control(other: other);
+    if (!other && (phase == 'active' || phase == 'paused')) {
+      row['work_activity'] = {
+        'worker_role': producerRole,
+        'worker_ref': producer,
+        'state': phase == 'active' ? 'in_progress' : 'paused'
+      };
+    }
+    return row;
+  }
+}
+
+void _registerCrossRoleTemporaryTests() {
+  const self = 'inline-new-shift';
+  for (final (id, viewer, original, employee) in [
+    ('CR-TEMP-003', UserRole.aparatchi, 'aparatchi', 'first-worker'),
+    ('CR-TEMP-004', UserRole.rezkaMaster, 'rezka_master', self),
+    ('CR-TEMP-005', UserRole.aparatchi, 'rezka_master', 'first-master'),
+    ('CR-TEMP-006', UserRole.rezkaMaster, 'rezka_master', 'first-master'),
+    ('CR-TEMP-007', UserRole.rezkaMaster, 'aparatchi', 'first-worker'),
+  ]) {
+    testWidgets(
+        '$id Cut stopper sends the session grant and retains producer history',
+        (tester) async {
+      final f = _CutStop(viewer, original, employee)..wipStatus = 'in_use';
+      await http.runWithClient(() async {
+        await f.open(tester);
+        final before =
+            f.lastSnapshot!.queueActionControls[_rezkaId]![_inlineOrderId]!;
+        expect(before.workActivity!.workerRole, original);
+        expect(before.workActivity!.workerRef, employee);
+        expect(
+            before.workActivity!
+                .belongsTo(role: userRoleToJson(viewer), ref: self),
+            employee == self);
+        expect(AppSession.instance.profile!.role, viewer);
+        final key = find.byKey(const ValueKey('worker-temporary-pause'));
+        expect(key, findsOneWidget, reason: '$id assigned operator stop');
+        expect(find.byKey(const ValueKey('worker-re-pause')), findsNothing);
+        await tester.tap(key);
+        await _pumpTemporaryPauseUi(tester);
+        expect(f.phase, 'paused');
+        expect(f.wipStatus, 'in_use');
+        expect(f.mutations, hasLength(1));
+        final write = f.mutations.single;
+        expect(
+            write.url.path, '/v1/mobile/admin/production-maps/temporary-pause');
+        expect(jsonDecode(write.body), {
+          'order_id': _inlineOrderId,
+          'apparatus': _rezkaId,
+          'session_id': 'same-unfinished-roll',
+          'token': f.pauseToken
+        });
+        expect(f.requests.where((r) => r.url.path.endsWith('/queue-action')),
+            isEmpty);
+        expect(before.state, 'in_progress');
+        final after =
+            f.lastSnapshot!.queueActionControls[_rezkaId]![_inlineOrderId]!;
+        expect(after.temporarilyPaused, isTrue);
+        expect(after.workActivity!.workerRef, employee);
+        expect(after.workActivity!.workerRole, original);
+        expect(after.workActivity!.state, 'paused');
+        expect(after.temporaryPause, isNull);
+        expect(after.rePause, isNull);
+        dismissTopNotice();
+        await _pumpTemporaryPauseUi(tester);
+        await tester
+            .tap(find.byKey(const ValueKey('worker-order-$_inlineOrderId')));
+        await _pumpTemporaryPauseUi(tester);
+        expect(find.byKey(const ValueKey('worker-temporarily-paused-status')),
+            findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }, () => MockClient(f.respond));
+    });
+  }
+  for (final (id, viewer, original) in [
+    ('CR-TEMP-012', UserRole.rezkaMaster, 'aparatchi'),
+    ('CR-TEMP-013', UserRole.aparatchi, 'rezka_master'),
+  ]) {
+    testWidgets(
+        '$id stale Cut stop does not retry or switch to measured output',
+        (tester) async {
+      final f = _CutStop(viewer, original, 'original')
+        ..reject = true
+        ..wipStatus = 'in_use';
+      await http.runWithClient(() async {
+        await f.open(tester);
+        final key = find.byKey(const ValueKey('worker-temporary-pause'));
+        await tester.tap(key);
+        await _pumpTemporaryPauseUi(tester);
+        expect(f.mutations, hasLength(1));
+        expect(f.mutations.single.url.path, endsWith('/temporary-pause'));
+        expect(f.phase, 'active');
+        expect(f.wipStatus, 'in_use');
+        expect(find.textContaining('Vaqtincha yechish tasdiqlanmadi'),
+            findsOneWidget);
+        final card =
+            f.lastSnapshot!.queueActionControls[_rezkaId]![_inlineOrderId]!;
+        expect(card.workActivity!.workerRef, 'original');
+        expect(card.state, 'in_progress');
+        expect(card.temporaryPause, isNull);
+        dismissTopNotice();
+        await _pumpTemporaryPauseUi(tester);
+        await tester.longPress(
+            find.byKey(const ValueKey('worker-order-$_inlineOrderId')));
+        await _pumpTemporaryPauseUi(tester);
+        expect(key, findsNothing);
+        expect(f.mutations, hasLength(1));
+        expect(tester.takeException(), isNull);
+      }, () => MockClient(f.respond));
+    });
+  }
+}
