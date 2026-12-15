@@ -9,7 +9,12 @@ Future<void> _pumpCompletedWorkFrames(WidgetTester tester) async {
 }
 
 class _ReactivationFixture {
-  _ReactivationFixture(this.station, {this.denial});
+  _ReactivationFixture(this.station,
+      {this.denial,
+      this.producerRole = UserRole.aparatchi,
+      this.viewerRole = UserRole.aparatchi});
+  final UserRole producerRole;
+  final UserRole viewerRole;
   final String station;
   final String? denial;
   final requests = <http.Request>[];
@@ -65,7 +70,7 @@ class _ReactivationFixture {
           .progressBatch;
     }
     AppSession.instance.profile = SessionProfile(
-        role: UserRole.aparatchi,
+        role: producerRole,
         displayName: 'Worker',
         legalName: '',
         ref: workerRef,
@@ -92,6 +97,7 @@ class _ReactivationFixture {
         totalWaste: 1,
         uom: 'm');
     AppSession.instance.profile = AppSession.instance.profile!.copyWith(
+      role: viewerRole,
       ref: actingWorkerRef,
     );
     await _usePhoneViewport(tester);
@@ -173,7 +179,7 @@ class _ReactivationFixture {
                 'order_id': orderId,
                 'apparatus': station,
                 'current_apparatus': station,
-                'worker_role': 'aparatchi',
+                'worker_role': userRoleToJson(producerRole),
                 'worker_ref': workerRef,
                 'action': 'complete',
                 'status': 'completed',

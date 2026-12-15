@@ -1,11 +1,13 @@
 part of 'admin_production_map_test_screen_test.dart';
 
 class _RecloseFixture extends _RePauseFixture {
-  _RecloseFixture({super.station}) {
+  _RecloseFixture(
+      {super.station, super.role, this.ownerRole = UserRole.aparatchi}) {
     phase = 'paused';
     astatka = true;
   }
   final token = List.filled(64, 'a').join();
+  final UserRole ownerRole;
   bool recloseEnabled = true;
 
   @override
@@ -16,7 +18,7 @@ class _RecloseFixture extends _RePauseFixture {
         'session_id': 'unstarted-continuation',
         'stage_node_id': result['stage_node_id'],
         'token': token,
-        'worker_role': 'aparatchi',
+        'worker_role': userRoleToJson(ownerRole),
         'worker_ref': owner
       };
     }
@@ -81,7 +83,7 @@ class _RecloseFixture extends _RePauseFixture {
   Future<void> open(WidgetTester tester) async {
     await TestModeController.instance.setEnabled(true);
     AppSession.instance.profile = SessionProfile(
-        role: UserRole.aparatchi,
+        role: role,
         displayName: 'Worker',
         legalName: '',
         ref: 'inline-new-shift',

@@ -286,3 +286,92 @@ void _registerCrossRoleTemporaryTests() {
     });
   }
 }
+
+void _registerCrossRoleFinishTests() {
+  for (final (id, viewer) in [
+    ('CR-REOPEN-005', UserRole.aparatchi),
+    ('CR-REOPEN-006', UserRole.rezkaMaster)
+  ]) {
+    testWidgets(
+        '$id Cut reopens the original master frame for the incoming shift',
+        (tester) async {
+      final f = _ReactivationFixture(_rezkaId,
+          producerRole: UserRole.rezkaMaster, viewerRole: viewer);
+      await http.runWithClient(() async {
+        await f.open(tester, actingWorkerRef: 'next-shift');
+        expect(AppSession.instance.profile!.role, viewer);
+        expect(AppSession.instance.profile!.ref, 'next-shift');
+        await f.longPressTarget(tester);
+        final history =
+            f.requests.singleWhere((r) => r.url.path.endsWith('/wip-batches'));
+        expect(history.url.queryParameters['producer_apparatus'], _rezkaId);
+        expect(history.url.queryParameters.containsKey('own_worker'), isFalse);
+        await tester.tap(
+            find.byKey(const ValueKey('worker-reactivate-completed-work')));
+        await _pumpCompletedWorkFrames(tester);
+        final preview = f.requests
+            .singleWhere((r) => r.url.path.endsWith('/reactivation/preview'));
+        final selector = {
+          'order_id': _ReactivationFixture.orderId,
+          'apparatus': _rezkaId,
+          'batch_id': _ReactivationFixture.batchId,
+        };
+        expect(jsonDecode(preview.body), selector);
+        expect(f.writes, isEmpty);
+        await tester
+            .tap(find.byKey(const ValueKey('worker-reactivate-confirm')));
+        await _pumpCompletedWorkFrames(tester);
+        expect(jsonDecode(f.writes.single.body), {
+          ...selector,
+          'session_id': 'finished-session',
+          'stage_node_id': f.stage,
+          'token': 'fingerprint'
+        });
+        expect(f.requests.where((r) => r.url.path.endsWith('/queue-action')),
+            isEmpty);
+        expect(tester.takeException(), isNull);
+      }, () => MockClient(f.respond));
+    });
+  }
+  for (final (id, owner, viewer) in [
+    ('CR-RECLOSE-004', UserRole.rezkaMaster, UserRole.aparatchi),
+    ('CR-RECLOSE-005', UserRole.aparatchi, UserRole.rezkaMaster),
+    ('CR-RECLOSE-006', UserRole.rezkaMaster, UserRole.rezkaMaster)
+  ]) {
+    testWidgets('$id Cut offers Resume and hides a foreign Reclose',
+        (tester) async {
+      final f =
+          _RecloseFixture(station: _rezkaId, role: viewer, ownerRole: owner)
+            ..owner = 'original'
+            ..wipStatus = 'in_use';
+      await f.run(tester, () async {
+        // With no applicable management actions a long press already
+        // opens the worker detail. A master gets a settings menu first.
+        if (viewer == UserRole.aparatchi) {
+          await f.open(tester);
+        } else {
+          await f.openDetail(tester);
+        }
+        final control =
+            f.lastSnapshot!.queueActionControls[_rezkaId]![_inlineOrderId]!;
+        expect(control.state, 'paused');
+        expect(control.reclose!.workerRole, userRoleToJson(owner));
+        expect(control.reclose!.workerRef, 'original');
+        expect(AppSession.instance.profile!.role, viewer);
+        expect(find.widgetWithText(FilledButton, 'Tugatish'), findsNothing);
+        expect(_resumeWipButton(), findsOneWidget);
+        expect(f.mutations, isEmpty);
+        expect(f.wipStatus, 'in_use');
+        expect(tester.takeException(), isNull);
+        final close =
+            find.byKey(const ValueKey('production-order-detail-close'));
+        expect(close, findsOneWidget);
+        await tester.tap(close);
+        await _pumpRecloseTransition(tester);
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(f.mutations, isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
+}
