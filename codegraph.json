@@ -1,0 +1,10 @@
+{
+  "exclude": [
+    "/third_party/",
+    "/.codex/",
+    "/linux/flutter/generated_plugin_registrant.*",
+    "/windows/flutter/generated_plugin_registrant.*",
+    "/web/sqflite_sw.js",
+    "/test/sqflite_sw.js"
+  ]
+}
