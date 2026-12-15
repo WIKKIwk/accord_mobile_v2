@@ -473,6 +473,7 @@ extension _CalculationActions on _OrderCalculatorScreenState {
   }
 
   List<Widget> _fullEditChildren(AppLocalizations l10n) {
+    final editingCombo = _openedOrderSource?.template.combo != null;
     return [
       if (_orderEditLayerStructureLocked)
         Padding(
@@ -486,14 +487,20 @@ extension _CalculationActions on _OrderCalculatorScreenState {
         contentPadding: EdgeInsets.zero,
         title: Text(l10n.adminText('calculate.multiple_products')),
         value: _multipleProducts,
-        onChanged: _orderEditDimensionsLocked || _calculating || _openingAutomaticOrder || _openingSavedOrder || _savingOpenedOrder
-            ? null : _setMultipleProducts,
+        onChanged: editingCombo ||
+                _orderEditDimensionsLocked ||
+                _calculating ||
+                _openingAutomaticOrder ||
+                _openingSavedOrder ||
+                _savingOpenedOrder
+            ? null
+            : _setMultipleProducts,
       )),
       if (_multipleProducts && _combo != null) _comboIdentityCard(),
       _SectionHeader(title: l10n.adminText('calculate.order_section')),
       _PickerInput(
         label: l10n.adminText('label.customer'),
-        enabled: !(_multipleProducts && _orderEditDimensionsLocked),
+        enabled: !editingCombo && !(_multipleProducts && _orderEditDimensionsLocked),
         value: _customer.text,
         dense: true,
         height: _calculateFieldHeight,

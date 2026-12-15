@@ -1,6 +1,98 @@
 part of 'admin_calculate_screen_test.dart';
 
 void _registerOpenedOrderEditTests() {
+  testWidgets('opened combo saves a changed layout against the original order',
+      (tester) async {
+    await TestModeController.instance.setEnabled(false);
+    const combo = ProductionComboReference(
+      id: 'combo-a',
+      name: 'Lider',
+      itemCode: 'COMBO-R1',
+      revision: 1,
+      layoutFingerprint: 'layout-1',
+    );
+    final template = _mixedTemplate().copyWith(
+      combo: combo,
+      product: combo.name,
+      name: combo.name,
+      itemCode: combo.itemCode,
+      kg: 500,
+      status: 'Rulon',
+      customer: 'Lider customer',
+      orderNumber: '0725',
+      sourceMapId: 'zakaz-0725',
+    );
+    final source = OpenedOrderEditSource.fromJson({
+      'map': {'id': 'zakaz-0725', 'combo': combo.toJson()},
+      'revision': 7,
+      'template': template.toJson(),
+    });
+    final revised = {
+      ...combo.toJson(),
+      'revision': 2,
+      'item_code': 'COMBO-R2',
+      'layout_fingerprint': 'layout-2',
+    };
+    final writes = <http.Request>[];
+    await http.runWithClient(() async {
+      await _pumpCalculateScreen(tester, openedOrder: source);
+      tester.view.physicalSize = const Size(430, 5000);
+      await tester.pumpAndSettle();
+      final toggle = find.byKey(const ValueKey('calculate-multiple-products'));
+      expect(tester.widget<SwitchListTile>(toggle).onChanged, isNull);
+      final customer = find.widgetWithText(InkWell, template.customer);
+      expect(tester.widget<InkWell>(customer).onTap, isNull);
+      await tester.tap(find.byTooltip('Qolipda o‘ngroqqa').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Mahsulotni olib tashlash').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.widgetWithText(TextFormField, '1 ta kadrning eni').first, '120');
+      await tester.tap(find.text('Hisoblash'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kombo · v2'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('O‘zgarishlarni saqlash'));
+      await tester.pumpAndSettle();
+    }, () => MockClient((request) async {
+      switch (request.url.path) {
+        case '/v1/mobile/calculate':
+          return http.Response(jsonEncode({
+            'ok': true,
+            'kg': 500,
+            'width_mm': 410,
+            'results': [{'rounded_length': 500}],
+          }), 200);
+        case '/v1/mobile/admin/combos':
+          writes.add(request);
+          return http.Response(jsonEncode({'combo': revised}), 200);
+        case '/v1/mobile/admin/production-maps/order-edit':
+          writes.add(request);
+          return http.Response(jsonEncode({
+            ...source.original,
+            'revision': 8,
+            'template': jsonDecode(request.body)['template'],
+          }), 200);
+        default:
+          return http.Response('{"templates":[]}', 200);
+      }
+    }));
+    expect(writes.map((request) => request.method), ['POST', 'PUT']);
+    expect(jsonDecode(writes.first.body)['combo_id'], combo.id);
+    expect(writes.last.url.queryParameters['id'], source.orderId);
+    final body = jsonDecode(writes.last.body) as Map;
+    expect(body['original'], source.original);
+    final saved = body['template'] as Map;
+    expect(saved['combo'], revised);
+    expect(saved['item_code'], 'COMBO-R2');
+    expect(saved['order_number'], '0725');
+    expect(saved['frame_count'], 4);
+    expect(saved['width_mm'], 410);
+    expect((saved['products'] as List).map((row) => row['item_code']),
+        ['SKU-2', 'SKU-1', 'SKU-3']);
+  });
+
   testWidgets('opened Temir order keeps Flexo lak in the map editor', (tester) async {
     final template = _template(itemCode: 'ITEM-1').copyWith(
       status: 'Rulon',
