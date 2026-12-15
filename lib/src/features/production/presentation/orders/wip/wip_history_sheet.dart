@@ -192,6 +192,7 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
             orderId: orderId,
             apparatusId: apparatusId),
         const <AdminProgressBatch>[],
+        oldestFirst: true,
       );
     }
     if (sourceApparatusId.isNotEmpty) {
@@ -583,8 +584,9 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
 
 List<AdminProgressBatch> _mergeWorkerWipBatches(
   Iterable<AdminProgressBatch> progressBatches,
-  Iterable<AdminProgressBatch> openingWipBatches,
-) {
+  Iterable<AdminProgressBatch> openingWipBatches, {
+  bool oldestFirst = false,
+}) {
   final byBatchId = <String, AdminProgressBatch>{};
   for (final batch in progressBatches) {
     byBatchId[batch.batchId.trim()] = batch;
@@ -601,7 +603,9 @@ List<AdminProgressBatch> _mergeWorkerWipBatches(
         ? right.completedAtUnix
         : right.startedAtUnix;
     final byTime = rightAt.compareTo(leftAt);
-    return byTime != 0 ? byTime : right.batchId.compareTo(left.batchId);
+    final comparison =
+        byTime != 0 ? byTime : right.batchId.compareTo(left.batchId);
+    return oldestFirst ? -comparison : comparison;
   });
   return merged;
 }

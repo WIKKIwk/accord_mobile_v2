@@ -7,11 +7,14 @@ void _registerWorkerCompletedWipTests() {
 
   for (final station in [_print8Id, _lamination1Id, _rezkaId]) {
     testWidgets(
-        'completed history retains downstream WIP and only reprints on $station',
+        'completed history numbers outputs oldest first and retains downstream WIP on $station',
         (tester) async {
       final fixture = _ReactivationFixture(station);
       final requests = <http.Request>[];
       Map<String, dynamic>? output;
+      int finishedAt(int hour, int minute) =>
+          DateTime.utc(2026, 12, 15, hour - 5, minute).millisecondsSinceEpoch ~/
+          1000;
       await http.runWithClient(() async {
         await fixture.open(tester,
             progressDriverUrlPicker: (_) async => 'http://printer.test');
@@ -24,25 +27,20 @@ void _registerWorkerCompletedWipTests() {
         await _pumpCompletedWorkFrames(tester);
 
         expect(find.text('3 ta WIP yaratilgan'), findsOneWidget);
-        expect(find.text('5 m'), findsOneWidget);
-        expect(
-            find.descendant(
-                of: find.byKey(const ValueKey('worker-wip-item-0')),
-                matching: find.text('5 m')),
-            findsOneWidget);
         final historyScrollable = find.descendant(
           of: find.byKey(const ValueKey('worker-wip-history-sheet')),
           matching: find.byType(Scrollable),
         );
-        await tester.scrollUntilVisible(find.text('121 m'), 150,
-            scrollable: historyScrollable);
-        expect(find.text('121 m'), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('999 m'), 150,
-            scrollable: historyScrollable);
-        expect(find.text('999 m'), findsOneWidget);
-        await tester.scrollUntilVisible(
-            find.byKey(const ValueKey('worker-wip-item-0')), -150,
-            scrollable: historyScrollable);
+        const quantities = ['121 m', '999 m', '5 m'];
+        for (var index = 0; index < quantities.length; index++) {
+          final quantity = find.text(quantities[index]);
+          final card = find.byKey(ValueKey('worker-wip-item-$index'));
+          await tester.scrollUntilVisible(card, 150,
+              scrollable: historyScrollable);
+          expect(find.descendant(of: card, matching: quantity), findsOneWidget);
+          expect(find.descendant(of: card, matching: find.text('${index + 1}')),
+              findsOneWidget);
+        }
         expect(find.text('Rulonni yechish'), findsNothing);
         expect(find.text('Tugatish'), findsNothing);
         expect(find.text('Boshlash'), findsNothing);
@@ -54,7 +52,7 @@ void _registerWorkerCompletedWipTests() {
         expect(requests.every((request) => request.method == 'GET'), isTrue);
 
         // A short tap keeps details/reprint separate from reactivation actions.
-        await tester.tap(find.byKey(const ValueKey('worker-wip-item-0')));
+        await tester.tap(find.byKey(const ValueKey('worker-wip-item-2')));
         await _pumpCompletedWorkFrames(tester);
         expect(find.text('Qayta chop etish'), findsOneWidget);
         expect(find.byKey(const ValueKey('worker-reactivate-completed-work')),
@@ -100,20 +98,25 @@ void _registerWorkerCompletedWipTests() {
                 output!['current_apparatus'] = _lamination2Id;
                 output!['wip_status'] = 'processed';
                 output!['produced_qty'] = 5;
+                output!['started_at_unix'] = finishedAt(12, 23);
+                output!['completed_at_unix'] = finishedAt(13, 24);
                 final batches = <Map<String, dynamic>>[
-                  {
-                    ...output!,
-                    'batch_id': 'earlier-output',
-                    'produced_qty': 121,
-                    'completed_at_unix': 90,
-                    'qr_payload': '400000000000000000000002',
-                  },
                   output!,
                   {
                     ...output!,
                     'batch_id': 'other-worker',
                     'worker_ref': 'another-worker',
                     'produced_qty': 999,
+                    'started_at_unix': finishedAt(11, 17),
+                    'completed_at_unix': finishedAt(12, 23),
+                  },
+                  {
+                    ...output!,
+                    'batch_id': 'earlier-output',
+                    'produced_qty': 121,
+                    'started_at_unix': finishedAt(10, 21),
+                    'completed_at_unix': finishedAt(11, 17),
+                    'qr_payload': '400000000000000000000002',
                   },
                   {
                     ...output!,
@@ -377,7 +380,7 @@ void _registerWorkerCompletedWipTests() {
             await scan('https://accord.test/wip?qr=40000000000000000000000a');
             expect(find.text('34 m'), findsOneWidget);
             expect(find.text('12 m'), findsNothing);
-            expect(find.byKey(const ValueKey('worker-wip-item-1')),
+            expect(find.byKey(const ValueKey('worker-wip-item-0')),
                 findsOneWidget);
             await tester.tap(find.byKey(const ValueKey('worker-wip-show-all')));
             await _pumpCompletedWorkFrames(tester);
@@ -405,7 +408,9 @@ void _registerWorkerCompletedWipTests() {
             expect(
                 tester.widget<FilledButton>(searchButton).onPressed, isNotNull);
           }
-          await tester.tap(find.byKey(const ValueKey('worker-wip-item-0')));
+          final outputQuantity = find.text('12 m');
+          await tester.ensureVisible(outputQuantity);
+          await tester.tap(outputQuantity);
           await _pumpCompletedWorkFrames(tester);
           expect(
               find.byKey(
@@ -686,7 +691,7 @@ void _registerWorkerCompletedWipTests() {
       expect(find.text('Jami brutto: 31 kg'), findsOneWidget);
       expect(find.text('Jami netto: 29 kg'), findsOneWidget);
       expect(find.text('Jami metraj: 18 m'), findsOneWidget);
-      await tester.longPress(find.byKey(const ValueKey('worker-wip-item-1')));
+      await tester.longPress(find.byKey(const ValueKey('worker-wip-item-0')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
