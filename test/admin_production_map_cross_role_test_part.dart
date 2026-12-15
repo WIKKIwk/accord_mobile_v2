@@ -93,3 +93,75 @@ void _registerCrossRoleResumeTests() {
     });
   }
 }
+
+void _registerCrossRoleStartTests() {
+  for (final (id, viewer, owner) in [
+    ('CR-CANCEL-003', UserRole.rezkaMaster, 'original-aparatchi'),
+    ('CR-CANCEL-004', UserRole.aparatchi, 'original-master'),
+    ('CR-CANCEL-005', UserRole.rezkaMaster, 'another-master'),
+  ]) {
+    testWidgets('$id Cut hides foreign Start but keeps the active order menu',
+        (tester) async {
+      final f = _CancelStartFixture(station: _rezkaId, role: viewer)
+        ..cancelOwner = owner
+        ..wipStatus = 'in_use';
+      await http.runWithClient(() async {
+        await f.open(tester);
+        final row =
+            f.lastSnapshot!.queueActionControls[_rezkaId]![_inlineOrderId]!;
+        expect(row.contractValid, isTrue);
+        expect(row.state, 'in_progress');
+        expect(row.allowedActions, isNot(contains('start')));
+        expect(row.cancelStart!.workerRef, owner);
+        expect(AppSession.instance.profile!.role, viewer);
+        expect(AppSession.instance.profile!.ref, isNot(owner));
+        expect(find.byKey(const ValueKey('worker-temporary-pause')),
+            findsOneWidget);
+        expect(find.byKey(const ValueKey('worker-cancel-start')), findsNothing,
+            reason: '$id must not grant another employee a rollback');
+        expect(f.mutations, isEmpty);
+        expect(f.phase, 'active');
+        expect(f.wipStatus, 'in_use');
+        expect(tester.takeException(), isNull);
+      }, () => MockClient(f.respond));
+    });
+  }
+
+  testWidgets(
+      'CR-CANCEL-011 rejected checkpoint cannot reset the active Cut order',
+      (tester) async {
+    final f = _CancelStartFixture(station: _rezkaId)
+      ..reject = true
+      ..wipStatus = 'in_use';
+    await http.runWithClient(() async {
+      await f.open(tester);
+      final first = f.lastSnapshot!
+          .queueActionControls[_rezkaId]![_inlineOrderId]!.cancelStart!;
+      final undo = find.byKey(const ValueKey('worker-cancel-start'));
+      await tester.tap(undo);
+      await tester.pumpAndSettle();
+      expect(f.mutations, isEmpty);
+      await tester
+          .tap(find.byKey(const ValueKey('worker-cancel-start-confirm')));
+      await _pumpTemporaryPauseUi(tester);
+      expect(f.mutations, hasLength(1));
+      expect(jsonDecode(f.mutations.single.body), {
+        'order_id': _inlineOrderId,
+        'apparatus': _rezkaId,
+        'session_id': first.sessionId,
+        'token': first.token
+      });
+      final current =
+          f.lastSnapshot!.queueActionControls[_rezkaId]![_inlineOrderId]!;
+      expect(current.state, 'in_progress');
+      expect(current.cancelStart, isNull);
+      expect(f.wipStatus, 'in_use');
+      await tester.longPress(
+          find.byKey(const ValueKey('worker-order-$_inlineOrderId')));
+      await _pumpTemporaryPauseUi(tester);
+      expect(undo, findsNothing);
+      expect(f.mutations, hasLength(1));
+      expect(tester.takeException(), isNull);
+    }, () => MockClient(f.respond));
+  });
+}

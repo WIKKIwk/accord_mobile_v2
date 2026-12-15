@@ -1,7 +1,7 @@
 part of 'admin_production_map_test_screen_test.dart';
 
 class _CancelStartFixture extends _TemporaryPauseFixture {
-  _CancelStartFixture({super.station});
+  _CancelStartFixture({super.station, super.role});
   bool canCancel = true;
   String cancelOwner = 'inline-new-shift';
   @override

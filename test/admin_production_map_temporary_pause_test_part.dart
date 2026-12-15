@@ -1,7 +1,7 @@
 part of 'admin_production_map_test_screen_test.dart';
 
 class _TemporaryPauseFixture extends _RePauseFixture {
-  _TemporaryPauseFixture({super.station});
+  _TemporaryPauseFixture({super.station, super.role});
   final pauseToken = List.filled(64, 'b').join();
   bool available = true;
   bool temporarilyPaused = false;
