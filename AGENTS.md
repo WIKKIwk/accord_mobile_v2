@@ -2,7 +2,7 @@
 
 Faol repo `/Volumes/Samsung990P/Accord_project/accord_mobile_v2`. Tahrir, test va commitni shu yerda bajar. Ilovani SSD’dagi Flutter muhiti bilan ishga tushirish uchun `accord-ssd v2 make run` buyrug‘idan foydalan.
 
-Ish papkasi va Git qoidalari [Accord loyihasining AGENTS.md faylida](../AGENTS.md) yozilgan.
+Ish boshida [Accord umumiy yo‘riqnomasini](../AGENTS.md) hali o‘qimagan bo‘lsang, o‘qi. Unda MES amalini tekshirish tartibi, Git va ishlayotgan xizmatlar qoidalari bor.
 
 ## V2’da kod yozishdan oldin
 
@@ -10,6 +10,22 @@ Ish papkasi va Git qoidalari [Accord loyihasining AGENTS.md faylida](../AGENTS.m
 2. UI, sahifa yoki biznes qoidasi kerak bo‘lsa, [komponentlar, sahifalar va logika katalogi](docs/reusable_components.md)dan vazifa bo‘yicha qidir. Rol nomi bilan cheklanma. Mavjud kodda konstruktorni, chaqiruvlarni va tegishli testni ko‘r. Masalan, `rg -n 'AppSearchField|PartyCreateScreen|compareSupplierItemsByName' lib/src test` bilan qidiruv maydoni, yaratish sahifasi va saralash qoidasini topasan.
 3. Vazifa bir xil bo‘lsa, mavjud komponent yoki sahifani ishlat. Masalan, qidiruv uchun `AppSearchField`ga `onChanged` va `onClear` uzat. Mijoz va ta’minotchi uchun `PartyCreateScreen.customer` va `.supplier` bor. Farq faqat matn, ma’lumot yoki amalda bo‘lsa, uni parametr yoki callback bilan ber.
 4. O‘xshash nusxalar uchrasa, ishlash tartibi, ruxsatlar, yuklanish, bo‘sh va xato holatlari hamda testlarini solishtir. Birlashtirish vazifaga kirsa, eng to‘liq va sinovdan o‘tgan variantni tanla. Chaqiruvchilarni ko‘chir, eski nomga murojaat qolmaganini tekshir, keyin nusxani olib tashla. Faqat ko‘rinishi o‘xshash oqimlarni majburan birlashtirma.
+
+### Rol yoki biznes amali o‘zgarganda
+
+- O‘zgarishdan oldin foydalanuvchi, amal, holat va kutilgan natijani aniqlab ol. Ruxsat bor, kerakli huquq olib tashlangan va keshda eski huquq qolgan profillarni solishtir. Bitta umumiy sahifadan foydalanadigan boshqa rolning ishlashi ham saqlansin.
+- Menyu, ichki sahifadan o‘tish va manzilni to‘g‘ridan to‘g‘ri ochishni alohida tekshir. Bosh sahifadan tugmani olib tashlash boshqa yo‘ldan ochiladigan sahifani avtomatik yopmasin. [Rol yo‘llari](lib/src/app/access/role_routes.dart), [sahifa huquqlari](lib/src/app/access/route_capabilities.dart) va [RouteAccess.allows](lib/src/app/access/route_access.dart) qarorini birga ko‘r. Chaqiruvchilarni CodeGraph bilan topgan bo‘lsang, `rg` va kod bilan tasdiqla.
+- API yoki ruxsat o‘zgarsa, [ERP yo‘riqnomasini](../mini_rs_erp/AGENTS.md) hisobga olib, ikki tomondagi HTTP usuli, manzil, so‘rov va javobni solishtir. Mobil navigatsiya testi server ruxsatini tasdiqlamaydi. Asinxron yozuvda akkaunt yoki server almashishi, javob yo‘qolishi va takroriy yuborish oqibatini tekshir.
+- Avval tegishli testni top, yetishmagan muhim holatni qo‘sh. Xato bo‘lsa, uni testda takrorla. Sababini tuzatib, shu testni va unga bog‘liq testlarni qayta bajar. Kutilgan natijani faqat yangi talab o‘zgartirgan joyda yangila.
+
+| O‘zgargan amal | Tegishli Flutter testlari |
+|---|---|
+| Savdo menejeri menyusi va ichki sahifalar | [Savdo roli](test/sales_manager_role_test.dart), [rol chegaralari](test/route_access_test.dart), [sahifa huquqlari](test/app_route_capability_test.dart) |
+| Start, qayta pauza yoki vaqtinchalik pauza | [Start](test/cancel_start_api_test.dart), [qayta pauza](test/resume_re_pause_api_test.dart), [vaqtinchalik pauza](test/temporary_pause_api_test.dart) |
+| Tugallangan ishni qayta ochish yoki yopish | [Qayta ochish](test/work_reactivation_api_test.dart), [qayta yopish](test/work_reactivation_reclose_api_test.dart) |
+| Tayyorlov jurnali | [Jurnal](test/preparation_production_journal_test.dart) |
+
+Savdo navigatsiyasi uchun `accord-ssd v2 flutter test --no-pub test/sales_manager_role_test.dart test/route_access_test.dart test/app_route_capability_test.dart` buyrug‘idan foydalan. Boshqa rolda savdo testini o‘sha rolning testiga almashtir. Umumiy qoida o‘zgarsa, unga bog‘liq rollarda ham oldingi va yangi qarorlarni solishtir. Faqat so‘ralgan farqlar qolganini tekshir.
 
 ### Nomlash va joylashtirish
 
