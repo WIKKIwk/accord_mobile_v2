@@ -15,20 +15,21 @@ Dart’da metod nomi takrorlansa, ta’rif fayli va tegishli sinf yoki `extensio
 
 ### Rol yoki biznes amali o‘zgarganda
 
-- [MES qidiruv yo‘riqnomasi](../mini_rs_erp/docs/mes-lookup.md) orqali [BR indeksidan](../mini_rs_erp/docs/business-rules/INDEX.md) amalni top. Ekran va HTTP yo‘lini bir xil rol uchun solishtir. CR ssenariysi bo‘lsa, masalan, `python3 -B ../mini_rs_erp/docs/cross-role-regression/scripts/selection.py CR-REPAUSE-004 --repo V2` ko‘rsatgan tegishli Flutter testini bajar.
-- O‘zgarishdan oldin foydalanuvchi, amal, holat va kutilgan natijani aniqlab ol. Ruxsat bor, kerakli huquq olib tashlangan va keshda eski huquq qolgan profillarni solishtir. Bitta umumiy sahifadan foydalanadigan boshqa rolning ishlashi ham saqlansin.
-- Menyu, ichki sahifadan o‘tish va manzilni to‘g‘ridan to‘g‘ri ochishni alohida tekshir. Bosh sahifadan tugmani olib tashlash boshqa yo‘ldan ochiladigan sahifani avtomatik yopmasin. [Rol yo‘llari](lib/src/app/access/role_routes.dart), [sahifa huquqlari](lib/src/app/access/route_capabilities.dart) va [RouteAccess.allows](lib/src/app/access/route_access.dart) qarorini birga ko‘r.
+- [MES qidiruv yo‘riqnomasi](../mini_rs_erp/docs/mes-lookup.md) orqali [BR indeksidan](../mini_rs_erp/docs/business-rules/INDEX.md) amalni top. Xodim yoki rol almashsa, mos CR ssenariysini tanla. Masalan, `python3 -B ../mini_rs_erp/docs/cross-role-regression/scripts/selection.py CR-REPAUSE-004 --repo V2` ko‘rsatgan Flutter testini bajar.
+- Bir xil rol va amal uchun ekrandagi imkoniyatni ERP qarori bilan solishtir. Ruxsat o‘zgarsa, huquqi bor, huquqi olib tashlangan va keshda eski huquqi qolgan profillarni solishtir. Xodim almashsa, oldingi xodimning amali yangi akkauntdan yuborilmasligini tekshir. Umumiy sahifadan foydalanuvchi boshqa rolning ishlashi saqlansin.
+- Navigatsiya o‘zgarsa, menyu, ichki sahifadan o‘tish va manzilni to‘g‘ridan to‘g‘ri ochishni alohida tekshir. Bosh sahifadan tugmani olib tashlash boshqa yo‘ldan ochiladigan sahifani avtomatik yopmasin. [Rol yo‘llari](lib/src/app/access/role_routes.dart), [sahifa huquqlari](lib/src/app/access/route_capabilities.dart) va [RouteAccess.allows](lib/src/app/access/route_access.dart) qarorini birga ko‘r.
 - API yoki ruxsat o‘zgarsa, [ERP yo‘riqnomasini](../mini_rs_erp/AGENTS.md) hisobga olib, ikki tomondagi HTTP usuli, manzil, so‘rov va javobni solishtir. Mobil navigatsiya testi server ruxsatini tasdiqlamaydi. Asinxron yozuvda akkaunt yoki server almashishi, javob yo‘qolishi va takroriy yuborish oqibatini tekshir.
 - Avval tegishli testni top, yetishmagan muhim holatni qo‘sh. Xato bo‘lsa, uni testda takrorla. Sababini tuzatib, shu testni va unga bog‘liq testlarni qayta bajar. Kutilgan natijani faqat yangi talab o‘zgartirgan joyda yangila.
 
 | O‘zgargan amal | Tegishli Flutter testlari |
 |---|---|
-| Savdo menejeri menyusi va ichki sahifalar | [Savdo roli](test/sales_manager_role_test.dart), [rol chegaralari](test/route_access_test.dart), [sahifa huquqlari](test/app_route_capability_test.dart) |
-| Start, qayta pauza yoki vaqtinchalik pauza | [Start](test/cancel_start_api_test.dart), [qayta pauza](test/resume_re_pause_api_test.dart), [vaqtinchalik pauza](test/temporary_pause_api_test.dart) |
-| Tugallangan ishni qayta ochish yoki yopish | [Qayta ochish](test/work_reactivation_api_test.dart), [qayta yopish](test/work_reactivation_reclose_api_test.dart) |
+| Rol va sahifaga kirish | [Rezka master](test/rezka_master_role_test.dart), [rol chegaralari](test/route_access_test.dart), [sahifa huquqlari](test/app_route_capability_test.dart), [savdo menejeri](test/sales_manager_role_test.dart) |
+| Startni bekor qilish va pauza | [Ijrochi almashuvi](test/cross_role/start_pause_test.dart), [Cancel Start](test/cancel_start_api_test.dart), [vaqtinchalik pauza](test/temporary_pause_api_test.dart) |
+| Resume va qayta pauza | [Joriy ijrochi va sessiya](test/cross_role/resume_test.dart), [API](test/resume_re_pause_api_test.dart) |
+| Ishni qayta ochish yoki yopish | [Ijrochi va qarorlar](test/cross_role/completion_test.dart), [qayta ochish](test/work_reactivation_api_test.dart), [qayta yopish](test/work_reactivation_reclose_api_test.dart) |
 | Tayyorlov jurnali | [Jurnal](test/preparation_production_journal_test.dart) |
 
-Savdo navigatsiyasi uchun `accord-ssd v2 flutter test --no-pub test/sales_manager_role_test.dart test/route_access_test.dart test/app_route_capability_test.dart` buyrug‘idan foydalan. Boshqa rolda savdo testini o‘sha rolning testiga almashtir. Umumiy qoida o‘zgarsa, unga bog‘liq rollarda ham oldingi va yangi qarorlarni solishtir. Faqat so‘ralgan farqlar qolganini tekshir.
+Faqat tegishli testlarni tanla. Masalan, Rezka master navigatsiyasi uchun `accord-ssd v2 flutter test --no-pub test/rezka_master_role_test.dart test/route_access_test.dart test/app_route_capability_test.dart`. Umumiy qoida o‘zgarsa, unga bog‘liq rollarda ham faqat so‘ralgan farqlar qolganini tekshir.
 
 ### Nomlash va joylashtirish
 
