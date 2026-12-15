@@ -15,6 +15,7 @@ Dart’da metod nomi takrorlansa, ta’rif fayli va tegishli sinf yoki `extensio
 
 ### Rol yoki biznes amali o‘zgarganda
 
+- [MES qidiruv yo‘riqnomasi](../mini_rs_erp/docs/mes-lookup.md) orqali [BR indeksidan](../mini_rs_erp/docs/business-rules/INDEX.md) amalni top. Ekran va HTTP yo‘lini bir xil rol uchun solishtir. CR ssenariysi bo‘lsa, masalan, `python3 -B ../mini_rs_erp/docs/cross-role-regression/scripts/selection.py CR-REPAUSE-004 --repo V2` ko‘rsatgan tegishli Flutter testini bajar.
 - O‘zgarishdan oldin foydalanuvchi, amal, holat va kutilgan natijani aniqlab ol. Ruxsat bor, kerakli huquq olib tashlangan va keshda eski huquq qolgan profillarni solishtir. Bitta umumiy sahifadan foydalanadigan boshqa rolning ishlashi ham saqlansin.
 - Menyu, ichki sahifadan o‘tish va manzilni to‘g‘ridan to‘g‘ri ochishni alohida tekshir. Bosh sahifadan tugmani olib tashlash boshqa yo‘ldan ochiladigan sahifani avtomatik yopmasin. [Rol yo‘llari](lib/src/app/access/role_routes.dart), [sahifa huquqlari](lib/src/app/access/route_capabilities.dart) va [RouteAccess.allows](lib/src/app/access/route_access.dart) qarorini birga ko‘r.
 - API yoki ruxsat o‘zgarsa, [ERP yo‘riqnomasini](../mini_rs_erp/AGENTS.md) hisobga olib, ikki tomondagi HTTP usuli, manzil, so‘rov va javobni solishtir. Mobil navigatsiya testi server ruxsatini tasdiqlamaydi. Asinxron yozuvda akkaunt yoki server almashishi, javob yo‘qolishi va takroriy yuborish oqibatini tekshir.
