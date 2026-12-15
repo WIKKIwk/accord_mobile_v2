@@ -137,6 +137,7 @@ part 'admin_production_map_lamination_astatka_scope_test_part.dart';
 part 'admin_production_map_qolip_alternative_sets_test_part.dart';
 part 'admin_production_map_resume_wip_test_part.dart';
 part 'admin_production_map_re_pause_test_part.dart';
+part 'admin_production_map_cross_role_test_part.dart';
 part 'admin_production_map_cancel_start_test_part.dart';
 part 'admin_production_map_scanned_wip_test_part.dart';
 part 'admin_production_map_temporary_pause_test_part.dart';
@@ -231,6 +232,7 @@ void main() {
   _registerQolipAlternativeSetTests();
   _registerResumeWipTests();
   _registerRePauseTests();
+  _registerCrossRoleResumeTests();
   _registerTemporaryPauseTests();
   _registerCancelStartTests();
   _registerScannedWipTests();
