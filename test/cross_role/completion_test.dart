@@ -198,9 +198,10 @@ void main() {
       },
           () => MockClient((req) async {
                 calls.add(req);
-                if (calls.length == 2)
+                if (calls.length == 2) {
                   return http.Response(
                       '{"error":"queue_action_not_allowed"}', 400);
+                }
                 return http.Response(
                     jsonEncode({
                       'decision': {
