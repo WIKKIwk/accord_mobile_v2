@@ -2,7 +2,9 @@
 
 Faol repo `/Volumes/Samsung990P/Accord_project/accord_mobile_v2`. Tahrir, test va commitni shu yerda bajar. Ilovani SSD’dagi Flutter muhiti bilan ishga tushirish uchun `accord-ssd v2 make run` buyrug‘idan foydalan.
 
-Ish boshida [Accord umumiy yo‘riqnomasini](../AGENTS.md) hali o‘qimagan bo‘lsang, o‘qi. Unda MES amalini tekshirish tartibi, Git va ishlayotgan xizmatlar qoidalari bor.
+Ish boshida [Accord umumiy yo‘riqnomasini](/Volumes/Samsung990P/Accord_project/AGENTS.md) hali o‘qimagan bo‘lsang, o‘qi. Undagi MES, CodeGraph (`refresh`), Git va ishlayotgan xizmatlar qoidalariga amal qil.
+
+Dart’da metod nomi takrorlansa, ta’rif fayli va tegishli sinf yoki `extension`ni tekshir. CodeGraph’da faylni `codegraph node -f <fayl> <metod>` bilan tanlash mumkin.
 
 ## V2’da kod yozishdan oldin
 
@@ -14,7 +16,7 @@ Ish boshida [Accord umumiy yo‘riqnomasini](../AGENTS.md) hali o‘qimagan bo�
 ### Rol yoki biznes amali o‘zgarganda
 
 - O‘zgarishdan oldin foydalanuvchi, amal, holat va kutilgan natijani aniqlab ol. Ruxsat bor, kerakli huquq olib tashlangan va keshda eski huquq qolgan profillarni solishtir. Bitta umumiy sahifadan foydalanadigan boshqa rolning ishlashi ham saqlansin.
-- Menyu, ichki sahifadan o‘tish va manzilni to‘g‘ridan to‘g‘ri ochishni alohida tekshir. Bosh sahifadan tugmani olib tashlash boshqa yo‘ldan ochiladigan sahifani avtomatik yopmasin. [Rol yo‘llari](lib/src/app/access/role_routes.dart), [sahifa huquqlari](lib/src/app/access/route_capabilities.dart) va [RouteAccess.allows](lib/src/app/access/route_access.dart) qarorini birga ko‘r. Chaqiruvchilarni CodeGraph bilan topgan bo‘lsang, `rg` va kod bilan tasdiqla.
+- Menyu, ichki sahifadan o‘tish va manzilni to‘g‘ridan to‘g‘ri ochishni alohida tekshir. Bosh sahifadan tugmani olib tashlash boshqa yo‘ldan ochiladigan sahifani avtomatik yopmasin. [Rol yo‘llari](lib/src/app/access/role_routes.dart), [sahifa huquqlari](lib/src/app/access/route_capabilities.dart) va [RouteAccess.allows](lib/src/app/access/route_access.dart) qarorini birga ko‘r.
 - API yoki ruxsat o‘zgarsa, [ERP yo‘riqnomasini](../mini_rs_erp/AGENTS.md) hisobga olib, ikki tomondagi HTTP usuli, manzil, so‘rov va javobni solishtir. Mobil navigatsiya testi server ruxsatini tasdiqlamaydi. Asinxron yozuvda akkaunt yoki server almashishi, javob yo‘qolishi va takroriy yuborish oqibatini tekshir.
 - Avval tegishli testni top, yetishmagan muhim holatni qo‘sh. Xato bo‘lsa, uni testda takrorla. Sababini tuzatib, shu testni va unga bog‘liq testlarni qayta bajar. Kutilgan natijani faqat yangi talab o‘zgartirgan joyda yangila.
 
