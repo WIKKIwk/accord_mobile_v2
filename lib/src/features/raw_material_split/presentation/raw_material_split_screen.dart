@@ -14,6 +14,7 @@ import '../../shared/presentation/scanned_preparation_roll_notes.dart';
 import '../models/raw_material_split_models.dart';
 import '../models/raw_material_split_width_plan.dart';
 import '../../preparation/presentation/widgets/preparation_cutting_order_picker.dart';
+import '../../preparation/presentation/widgets/preparation_cutting_warehouse_picker.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import 'raw_split_cut_plan_card.dart';
 import 'raw_split_worker_queue.dart';
@@ -76,6 +77,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   final _outputs = <_OutputDraft>[];
   RawSplitRoll? _source;
   RawSplitSnapshot? _snapshot;
+  String? _selectedWarehouse;
   RawSplitResult? _saved;
   Map<String, dynamic>? _pending;
   PrintDeviceSelection? _printer;
@@ -125,7 +127,12 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       setState(() => _pendingIssue = pendingIssue);
       final snapshot = await MobileApi.instance.rawSplitSnapshot();
       _checkScope();
-      setState(() => _snapshot = snapshot);
+      setState(() {
+        _snapshot = snapshot;
+        if (!snapshot.warehouses.contains(_selectedWarehouse)) {
+          _selectedWarehouse = null;
+        }
+      });
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -598,6 +605,19 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     );
   }
 
+  Future<void> _chooseWarehouse() async {
+    final snapshot = _snapshot;
+    if (_locked || snapshot == null) return;
+    final warehouse = await pickPreparationWorkerWarehouse(
+      context,
+      warehouses: snapshot.warehouses,
+      selected: _selectedWarehouse,
+      nameOf: (name) => name,
+    );
+    if (!mounted || warehouse == null || snapshot != _snapshot) return;
+    setState(() => _selectedWarehouse = warehouse);
+  }
+
   void _backToQueue() {
     if (_locked) return;
     setState(() {
@@ -617,6 +637,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       return RawSplitWorkerQueue(
         apparatusLabel: label,
         snapshot: _snapshot,
+        selectedWarehouse: _selectedWarehouse,
+        onChooseWarehouse: _chooseWarehouse,
         busy: _busy,
         error: _loadError ?? _error,
         onRefresh: () {
@@ -710,7 +732,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                     child: const UrduAwareText('Qayta urinish'),
                   ),
                 ),
-              ] else
+              ] else if (widget.apparatusLabel == null)
                 UrduAwareText(
                     _snapshot == null
                         ? 'Omborlar yuklanmoqda'

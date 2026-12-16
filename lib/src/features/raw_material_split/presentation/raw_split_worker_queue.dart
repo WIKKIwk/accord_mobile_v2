@@ -26,6 +26,8 @@ class RawSplitWorkerQueue extends StatefulWidget {
     super.key,
     required this.apparatusLabel,
     required this.snapshot,
+    required this.selectedWarehouse,
+    required this.onChooseWarehouse,
     required this.busy,
     required this.error,
     required this.onRefresh,
@@ -35,6 +37,8 @@ class RawSplitWorkerQueue extends StatefulWidget {
 
   final String apparatusLabel;
   final RawSplitSnapshot? snapshot;
+  final String? selectedWarehouse;
+  final VoidCallback onChooseWarehouse;
   final bool busy;
   final String? error;
   final Future<void> Function() onRefresh;
@@ -78,7 +82,6 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final snapshot = widget.snapshot;
-    final warehouses = snapshot?.warehouses ?? const <String>[];
     final queue = snapshot?.queue;
     final history = snapshot?.history ?? const <RawSplitResult>[];
     return ProductionQueuePage(
@@ -97,6 +100,12 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
             title: l10n.productionText('worker.action.scan'),
             icon: Icons.qr_code_scanner_rounded,
             onTap: _scan,
+          ),
+          FabMenuAction(
+            title: 'Ombor tanlash',
+            icon: Icons.warehouse_outlined,
+            enabled: !widget.busy && snapshot != null,
+            onTap: widget.onChooseWarehouse,
           ),
           FabMenuAction(
             title: l10n.productionText('worker.daily'),
@@ -143,11 +152,7 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
                       (roll, null)
                   ],
                   completed: false,
-                  heading: snapshot == null
-                      ? null
-                      : warehouses.isEmpty
-                          ? 'Ombor biriktirilmagan'
-                          : 'Ombor: ${warehouses.join(', ')}',
+                  heading: l10n.productionText('worker.queue.your.apparatus'),
                   empty: queue == null
                       ? 'Navbat olinmadi. QR kodni skanerlang.'
                       : 'Navbatda rulon yo‘q.',
@@ -171,7 +176,11 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
     required String empty,
     String? heading,
   }) {
-    final matches = rows.indexed.where((entry) {
+    final warehouse = widget.selectedWarehouse?.toLowerCase();
+    final scoped = warehouse == null
+        ? rows
+        : rows.where((row) => row.$1.warehouse.toLowerCase() == warehouse);
+    final matches = scoped.indexed.where((entry) {
       final (roll, result) = entry.$2;
       return searchMatches(_search.text, [
         roll.barcode,
@@ -210,9 +219,9 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
             slot: slot,
             index: index,
             cover: OrderCoverImage(
-                displayName: roll.itemName,
-                heroTag: id,
-                placeholder: const Icon(Icons.content_cut)),
+              displayName: roll.itemName,
+              heroTag: 'production-order-cover-$id',
+            ),
             title: TransferItemTitle(
               code: '',
               title: roll.labelName,

@@ -32,3 +32,38 @@ Future<String?> pickPreparationCuttingWarehouse(
     ),
   );
 }
+
+Future<T?> pickPreparationWorkerWarehouse<T extends Object>(
+  BuildContext context, {
+  required List<T> warehouses,
+  required T? selected,
+  required String Function(T) nameOf,
+}) async {
+  if (warehouses.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('Tayyorlov masteriga ombor biriktirilmagan.'),
+    ));
+    return null;
+  }
+  return showModalBottomSheet<T>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (sheetContext) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          const ListTile(title: Text('Tayyor rulonlar ombori')),
+          for (final row in warehouses)
+            ListTile(
+              leading: const Icon(Icons.warehouse_outlined),
+              title: Text(nameOf(row)),
+              selected: row == selected,
+              trailing: row == selected ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.of(sheetContext).pop(row),
+            ),
+        ],
+      ),
+    ),
+  );
+}

@@ -29,6 +29,7 @@ import 'preparation_cutting_history_sheet.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_cutting_live.dart';
 import 'preparation_navigation.dart';
+import 'widgets/preparation_cutting_warehouse_picker.dart';
 
 class PreparationCuttingWorkScreen extends StatefulWidget {
   const PreparationCuttingWorkScreen({super.key});
@@ -134,34 +135,11 @@ class _PreparationCuttingWorkScreenState
     try {
       await _read();
       if (!mounted || !_current || _error != null) return;
-      final warehouses = _warehouses;
-      if (warehouses.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Tayyorlov masteriga ombor biriktirilmagan.'),
-        ));
-        return;
-      }
-      final selected = _activeWarehouse?.id;
-      final warehouse = await showModalBottomSheet<PreparationCuttingWarehouse>(
-        context: context,
-        showDragHandle: true,
-        useSafeArea: true,
-        builder: (sheetContext) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              const ListTile(title: Text('Tayyor rulonlar ombori')),
-              for (final row in warehouses)
-                ListTile(
-                  leading: const Icon(Icons.warehouse_outlined),
-                  title: Text(row.name),
-                  selected: row.id == selected,
-                  trailing: row.id == selected ? const Icon(Icons.check) : null,
-                  onTap: () => Navigator.of(sheetContext).pop(row),
-                ),
-            ],
-          ),
-        ),
+      final warehouse = await pickPreparationWorkerWarehouse(
+        context,
+        warehouses: _warehouses,
+        selected: _activeWarehouse,
+        nameOf: (row) => row.name,
       );
       if (!_current || warehouse == null) return;
       final prefs = await SharedPreferences.getInstance();

@@ -1248,6 +1248,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(ProductionSequenceRow), findsNWidgets(2));
         expect(scanned, isEmpty);
+        expect(find.byIcon(Icons.content_cut), findsNothing);
+        expect(find.byIcon(Icons.calculate_outlined), findsNWidgets(2));
+        expect(find.textContaining('Ombor:'), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ombor tanlash'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tayyor rulonlar ombori'), findsOneWidget);
+        await tester.tap(find.text('Raw W'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProductionSequenceRow), findsOneWidget);
+        expect(find.textContaining('Ombor:'), findsNothing);
         await tester.enterText(find.byType(EditableText), 'parent');
         await tester.pumpAndSettle();
         expect(find.byType(ProductionSequenceRow), findsOneWidget);
@@ -1287,8 +1299,11 @@ void main() {
             return _json({'apparatus': stage});
           case '/v1/mobile/raw-material-split/snapshot':
             return _json({
-              'warehouses': ['Raw W'],
-              'queue': [_source, {..._source, 'stock_id': 'second', 'barcode': 'second'}],
+              'warehouses': ['Raw W', 'Other W'],
+              'queue': [
+                _source,
+                {..._source, 'stock_id': 'second', 'barcode': 'second', 'warehouse': 'Other W'},
+              ],
               'history': [_result],
             });
           case '/v1/mobile/raw-material-split/source':
@@ -1445,8 +1460,14 @@ void main() {
         await tester.tap(find.text('Qayta urinish'));
         await tester.pumpAndSettle();
         expect(warehouseRequests, 2);
-        expect(find.text('Ombor: Raw W'), findsOneWidget);
+        expect(find.text('Ombor: Raw W'), findsNothing);
         expect(find.text('Qayta urinish'), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ombor tanlash'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tayyor rulonlar ombori'), findsOneWidget);
+        expect(find.text('Raw W'), findsOneWidget);
       }, () => MockClient((request) async {
         if (request.url.path == '/v1/mobile/preparation/worker-apparatus') {
           return _json({'apparatus': stage});
