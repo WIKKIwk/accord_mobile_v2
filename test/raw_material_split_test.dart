@@ -12,6 +12,7 @@ import 'package:accord_mobile_v2/src/features/shared/presentation/worker_daily_w
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/grouped_info_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/features/gscale/gscale_mobile_app.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_worker_workspace.dart';
@@ -1229,10 +1230,19 @@ void main() {
     ('large', 'Katta Rezka'),
     ('small', 'Kichik Rezka'),
   ]) {
-    testWidgets('$label shows roll queue and opens scanner from worker FAB',
+    testWidgets('$label shows roll queue details and scans from sheet or FAB',
         (tester) async {
       AppSession.instance.profile = _preparationWorker;
-      final scanned = <String>[];
+      final lookups = <String>[];
+      var blocked = true;
+      final large = stage == 'large';
+      const lane = {'code': '0126', 'width_mm': '400'};
+      final roll = {
+        ..._source,
+        'width_mm': large ? '2000' : '1200',
+        'length_m': '4750.000000',
+        'lanes': List.filled(large ? 5 : 3, lane),
+      };
       await http.runWithClient(() async {
         await tester.pumpWidget(const MaterialApp(
           locale: Locale('uz'),
@@ -1247,7 +1257,7 @@ void main() {
         ));
         await tester.pumpAndSettle();
         expect(find.byType(ProductionSequenceRow), findsNWidgets(2));
-        expect(scanned, isEmpty);
+        expect(lookups, isEmpty);
         expect(find.byIcon(Icons.content_cut), findsNothing);
         expect(find.byIcon(Icons.calculate_outlined), findsNWidgets(2));
         expect(find.textContaining('Ombor:'), findsNothing);
@@ -1260,10 +1270,39 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(ProductionSequenceRow), findsOneWidget);
         expect(find.textContaining('Ombor:'), findsNothing);
+        await tester.tap(find.byType(ProductionSequenceRow));
+        await tester.pumpAndSettle();
+        expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
+        expect(find.byType(RawSplitCutPlanCard), findsNothing);
+        expect(find.text('QR scan qilish'), findsNothing);
+        await tester.tap(find.byType(WorkerOrderDetailCloseButton));
+        await tester.pumpAndSettle();
+        expect(lookups, ['parent']);
+        blocked = false;
+        lookups.clear();
         await tester.enterText(find.byType(EditableText), 'parent');
         await tester.pumpAndSettle();
         expect(find.byType(ProductionSequenceRow), findsOneWidget);
         await tester.tap(find.byType(ProductionSequenceRow));
+        await tester.pumpAndSettle();
+        expect(find.byType(RawMaterialScanDialog), findsNothing);
+        expect(find.byType(WorkerOrderDetailViewport), findsOneWidget);
+        expect(find.descendant(
+          of: find.byType(WorkerOrderDetailHeader),
+          matching: find.text('parent'),
+        ), findsOneWidget);
+        expect(find.text('100 kg · 4750 m'), findsOneWidget);
+        expect(find.text(large ? '5 ta kadr · 2 ta rulon' : '3 ta kadr · 3 ta rulon'),
+            findsOneWidget);
+        expect(find.byType(RawSplitCutPlanCard), findsOneWidget);
+        expect(find.text(large ? '0126 · 2 × 400 mm' : '0126 · 400 mm'),
+            findsNWidgets(large ? 1 : 3));
+        expect(lookups, ['parent']);
+        final scan = find.text('QR scan qilish');
+        await tester.ensureVisible(scan);
+        await tester.pumpAndSettle();
+        expect(scan.hitTestable(), findsOneWidget);
+        await tester.tap(scan);
         await tester.pumpAndSettle();
         expect(find.byType(RawMaterialScanDialog), findsOneWidget);
         final manual = find.descendant(
@@ -1272,7 +1311,7 @@ void main() {
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
         expect(find.text('QR kod tanlangan rulonga mos emas.'), findsOneWidget);
-        expect(scanned, isEmpty);
+        expect(lookups, ['parent']);
         expect(find.byType(AparatchiDock), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
         await tester.pumpAndSettle();
@@ -1281,7 +1320,7 @@ void main() {
         await tester.enterText(manual, 'second');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
-        expect(scanned, ['second']);
+        expect(lookups, ['parent', 'second']);
         expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
         expect(find.byType(RawSplitCutPlanCard), findsNothing);
         await tester.tap(find.byTooltip('Navbatga qaytish'));
@@ -1291,7 +1330,7 @@ void main() {
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
         expect(find.text('Manba QR'), findsOneWidget);
-        expect(scanned, ['second']);
+        expect(lookups, ['parent', 'second']);
       }, () => MockClient((request) async {
         expect(request.method, 'GET');
         switch (request.url.path) {
@@ -1301,14 +1340,38 @@ void main() {
             return _json({
               'warehouses': ['Raw W', 'Other W'],
               'queue': [
-                _source,
+                roll,
                 {..._source, 'stock_id': 'second', 'barcode': 'second', 'warehouse': 'Other W'},
               ],
               'history': [_result],
             });
           case '/v1/mobile/raw-material-split/source':
-            scanned.add(request.url.queryParameters['barcode']!);
-            return _json({..._source, 'barcode': 'second', 'guidance': {
+            lookups.add(request.url.queryParameters['barcode']!);
+            if (lookups.last == 'parent' && !blocked) {
+              return _json({
+                ...roll,
+                'guidance': {
+                  'status': 'ready',
+                  'cut': {
+                    'apparatus_id': stage,
+                    'stage': stage,
+                    'trim_mm': '0',
+                    'cut_positions_mm': large ? ['800'] : ['400', '800'],
+                    'outputs': large
+                        ? [
+                            {'width_mm': '800', 'lanes': [lane, lane]},
+                            {'width_mm': '1200', 'lanes': [lane, lane, lane]},
+                          ]
+                        : List.filled(3, {
+                            'width_mm': '400',
+                            'order_id': '0126',
+                            'lanes': [lane],
+                          }),
+                  },
+                },
+              });
+            }
+            return _json({...roll, 'barcode': lookups.last, 'guidance': {
               'status': 'blocked', 'message': 'Apparat biriktirilmagan',
             }});
           case '/v1/mobile/preparation/production/notes/scan':

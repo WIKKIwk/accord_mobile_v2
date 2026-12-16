@@ -352,7 +352,7 @@ class _PreparationCuttingJobSheetState
           if (!_current) {
             return widget.readOnly
                 ? const SizedBox.shrink()
-                : const _CuttingWorkerSheetHeader(title: '');
+                : const WorkerOrderDetailHeader(title: '');
           }
           final plan = _job.plan;
           final theme = Theme.of(context);
@@ -484,7 +484,7 @@ class _PreparationCuttingJobSheetState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _CuttingWorkerSheetHeader(
+                  WorkerOrderDetailHeader(
                     title: 'Rulon #${_job.id}',
                     subtitle: preparationCuttingStatus(_job),
                   ),
@@ -501,44 +501,6 @@ class _PreparationCuttingJobSheetState
           );
         },
       );
-}
-
-class _CuttingWorkerSheetHeader extends StatelessWidget {
-  const _CuttingWorkerSheetHeader({required this.title, this.subtitle});
-
-  final String title;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 14, bottom: 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (subtitle != null)
-                  Text(subtitle!,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w500,
-                      )),
-                Text(title,
-                    style: theme.textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w600)),
-              ],
-            ),
-          ),
-          WorkerOrderDetailCloseButton(
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _CuttingDetailCard extends StatelessWidget {
@@ -1041,7 +1003,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
       child: WorkerOrderDetailList(
         respectKeyboard: true,
         children: [
-          _CuttingWorkerSheetHeader(title: widget.report.title),
+          WorkerOrderDetailHeader(title: widget.report.title),
           WorkerOrderDetailCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

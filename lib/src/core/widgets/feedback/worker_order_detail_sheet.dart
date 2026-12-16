@@ -110,6 +110,44 @@ class WorkerOrderDetailCard extends StatelessWidget {
   }
 }
 
+class WorkerOrderDetailHeader extends StatelessWidget {
+  const WorkerOrderDetailHeader({super.key, required this.title, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 14, bottom: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (subtitle != null)
+                  Text(subtitle!,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      )),
+                Text(title,
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+          WorkerOrderDetailCloseButton(
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class WorkerOrderDetailCloseButton extends StatelessWidget {
   const WorkerOrderDetailCloseButton({super.key, required this.onPressed});
 

@@ -5,6 +5,9 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/production/worker_queue_limit_store.dart';
 import '../../../core/search/search_normalizer.dart';
+import '../../../core/widgets/display/app_info_row.dart';
+import '../../../core/widgets/feedback/worker_action_sheet.dart';
+import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -76,6 +79,90 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
   Future<void> _scan([RawSplitRoll? roll]) async {
     _focus.unfocus();
     await widget.onScan(roll);
+  }
+
+  Future<void> _showRoll(RawSplitRoll roll) async {
+    _focus.unfocus();
+    late final source = MobileApi.instance.rawSplitSource(roll.barcode);
+    final scan = await showWorkerOrderDetailSheet<bool>(
+      context: context,
+      builder: (context) => FutureBuilder<RawSplitRoll>(
+        future: source,
+        builder: (context, snapshot) {
+          final loaded = snapshot.data;
+          final changed = loaded != null &&
+              (loaded.stockId != roll.stockId ||
+                  loaded.barcode.toLowerCase() != roll.barcode.toLowerCase());
+          final current = changed ? roll : loaded ?? roll;
+          final guide = loaded?.guide;
+          final cut = guide?.ready == true ? guide?.cut : null;
+          final length = current.lengthM?.trim() ?? '';
+          return WorkerOrderDetailList(
+            children: [
+              WorkerOrderDetailHeader(
+                title: current.labelName,
+                subtitle: current.barcode,
+              ),
+              WorkerOrderDetailCard(
+                child: Column(
+                  children: [
+                    AppInfoRow(label: 'Ombor', value: current.warehouse),
+                    AppInfoRow(
+                      label: 'Rulon',
+                      value: [
+                        '${rawSplitDisplay(current.kg)} kg',
+                        if (length.isNotEmpty) '${rawSplitDisplay(length)} m',
+                      ].join(' · '),
+                    ),
+                    if (!changed && cut != null)
+                      AppInfoRow(
+                        label: 'Kesim',
+                        value: '${cut.outputs.expand((o) => o.lanes).length} ta kadr · '
+                            '${cut.outputs.length} ta rulon',
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (snapshot.connectionState != ConnectionState.done)
+                const LinearProgressIndicator()
+              else if (changed)
+                const Text('Rulon o‘zgargan. Navbatni yangilang.')
+              else if (snapshot.error case MobileApiException(:final message))
+                Text(message)
+              else if (cut == null)
+                Text(guide?.message ?? 'Kesim rejasi olinmadi. Qayta urinib ko‘ring.')
+              else ...[
+                RawSplitCutPlanCard(cut: cut, apparatusName: guide?.apparatusName),
+                const SizedBox(height: 8),
+                WorkerOrderDetailCard(
+                  child: Column(
+                    children: [
+                      for (final (i, output) in cut.outputs.indexed)
+                        AppInfoRow(
+                          label: '${i + 1}-rulon · ${rawSplitDisplay(output.width)} mm',
+                          value: rawSplitLaneSummary(output.lanes),
+                        ),
+                      const SizedBox(height: 8),
+                      WorkerOrderActionRow(
+                        first: WorkerSheetActionButton(
+                          label: context.l10n.productionText('worker.action.scan'),
+                          icon: Icons.qr_code_scanner_rounded,
+                          primary: true,
+                          style: workerOrderActionStyle,
+                          onPressed: () => Navigator.of(context).pop(true),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+    if (mounted && scan == true) await _scan(roll);
   }
 
   @override
@@ -238,7 +325,7 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
               if (roll.lanes.isNotEmpty) rawSplitLaneSummary(roll.lanes),
             ].join(' · '),
             onTap: result == null
-                ? () => _scan(roll)
+                ? () => _showRoll(roll)
                 : () => showModalBottomSheet<void>(
                       context: context,
                       useSafeArea: true,
