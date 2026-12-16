@@ -18,6 +18,7 @@ import 'package:accord_mobile_v2/src/features/gscale/gscale_mobile_app.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_worker_workspace.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/widgets/aparatchi_dock.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/production_sequence_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/production_quick_scanner_panel.dart';
 import 'package:accord_mobile_v2/src/core/widgets/scanner/raw_material_scan_dialog.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_models.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_width_plan.dart';
@@ -1274,7 +1275,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
         expect(find.byType(RawSplitCutPlanCard), findsNothing);
-        expect(find.text('QR scan qilish'), findsNothing);
+        expect(find.byType(ProductionQuickScannerPanel), findsNothing);
         await tester.tap(find.byType(WorkerOrderDetailCloseButton));
         await tester.pumpAndSettle();
         expect(lookups, ['parent']);
@@ -1291,36 +1292,61 @@ void main() {
           of: find.byType(WorkerOrderDetailHeader),
           matching: find.text('parent'),
         ), findsOneWidget);
+        final scanner = find.byType(ProductionQuickScannerPanel);
+        expect(scanner.hitTestable(), findsOneWidget);
+        final scannerToggle = find.byKey(
+          const ValueKey('production-quick-scanner-manual-toggle'),
+        );
+        final inlineManual = find.byKey(
+          const ValueKey('production-quick-scanner-manual'),
+        );
+        final sheetScroll = find.descendant(
+          of: find.byType(WorkerOrderDetailList),
+          matching: find.byType(Scrollable),
+        ).first;
+        await tester.scrollUntilVisible(
+          find.text(large ? '1-rulon · 800 mm' : '1-rulon · 400 mm'),
+          100,
+          scrollable: sheetScroll,
+        );
         expect(find.text('100 kg · 4750 m'), findsOneWidget);
         expect(find.text(large ? '5 ta kadr · 2 ta rulon' : '3 ta kadr · 3 ta rulon'),
             findsOneWidget);
         expect(find.byType(RawSplitCutPlanCard), findsOneWidget);
         expect(find.text(large ? '0126 · 2 × 400 mm' : '0126 · 400 mm'),
             findsNWidgets(large ? 1 : 3));
+        await tester.scrollUntilVisible(scannerToggle, -100, scrollable: sheetScroll);
         expect(lookups, ['parent']);
-        final scan = find.text('QR scan qilish');
-        await tester.ensureVisible(scan);
+        await tester.tap(scannerToggle);
         await tester.pumpAndSettle();
-        expect(scan.hitTestable(), findsOneWidget);
-        await tester.tap(scan);
-        await tester.pumpAndSettle();
-        expect(find.byType(RawMaterialScanDialog), findsOneWidget);
-        final manual = find.descendant(
-            of: find.byType(RawMaterialScanDialog), matching: find.byType(TextField));
-        await tester.enterText(manual, 'second');
+        await tester.ensureVisible(inlineManual);
+        await tester.enterText(inlineManual, 'second');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
         expect(find.text('QR kod tanlangan rulonga mos emas.'), findsOneWidget);
+        expect(scanner, findsOneWidget);
         expect(lookups, ['parent']);
+        await tester.enterText(inlineManual, 'https://example.test/qr?barcode=PARENT');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(scanner, findsNothing);
+        expect(find.byType(RawSplitCutPlanCard), findsOneWidget);
+        expect(lookups, ['parent', 'parent']);
+        await tester.tap(find.byTooltip('Navbatga qaytish'));
+        await tester.pumpAndSettle();
         expect(find.byType(AparatchiDock), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
         await tester.pumpAndSettle();
         await tester.tap(find.text('QR scan qilish'));
         await tester.pumpAndSettle();
+        final manual = find.descendant(
+          of: find.byType(RawMaterialScanDialog),
+          matching: find.byType(TextField),
+        );
         await tester.enterText(manual, 'second');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
-        expect(lookups, ['parent', 'second']);
+        expect(lookups, ['parent', 'parent', 'second']);
         expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
         expect(find.byType(RawSplitCutPlanCard), findsNothing);
         await tester.tap(find.byTooltip('Navbatga qaytish'));
@@ -1330,7 +1356,7 @@ void main() {
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
         expect(find.text('Manba QR'), findsOneWidget);
-        expect(lookups, ['parent', 'second']);
+        expect(lookups, ['parent', 'parent', 'second']);
       }, () => MockClient((request) async {
         expect(request.method, 'GET');
         switch (request.url.path) {

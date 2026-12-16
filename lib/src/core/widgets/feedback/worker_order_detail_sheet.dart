@@ -68,8 +68,9 @@ class WorkerOrderDetailList extends StatelessWidget {
   Widget build(BuildContext context) {
     final padding = WorkerOrderDetailViewport.listPadding;
     return WorkerOrderDetailViewport(
-      builder: (context, controller) => ListView(
-        controller: controller,
+      builder: (context, _) => ListView(
+        // The viewport has a fixed height. Let the list handle vertical drags.
+        primary: false,
         keyboardDismissBehavior: respectKeyboard
             ? ScrollViewKeyboardDismissBehavior.onDrag
             : ScrollViewKeyboardDismissBehavior.manual,

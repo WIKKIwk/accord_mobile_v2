@@ -147,19 +147,16 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     }
   }
 
-  Future<void> _sourceLookup({bool scan = false, RawSplitRoll? expected}) async {
+  Future<void> _sourceLookup({bool scan = false, RawSplitRoll? scannedRoll}) async {
     if (_locked) return;
     if (scan) {
       final barcode = await showRawMaterialScanDialog(context);
       if (!mounted || barcode == null || _locked) return;
-      if (expected != null &&
-          rawMaterialBarcodeFromQr(barcode).toLowerCase() != expected.barcode.toLowerCase()) {
-        setState(() => _error = 'QR kod tanlangan rulonga mos emas.');
-        return;
-      }
       _barcode.text = barcode;
+    } else if (scannedRoll != null) {
+      _barcode.text = scannedRoll.barcode;
     }
-    final barcode = rawMaterialBarcodeFromQr(_barcode.text);
+    final barcode = scannedRoll?.barcode ?? rawMaterialBarcodeFromQr(_barcode.text);
     if (barcode.isEmpty) return;
     setState(() {
       _busy = true;
@@ -172,7 +169,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       _checkScope();
       final source = await MobileApi.instance.rawSplitSource(barcode);
       _checkScope();
-      if (expected != null && source.stockId != expected.stockId) {
+      if (scannedRoll != null && source.stockId != scannedRoll.stockId) {
         throw const FormatException('Rulon o‘zgargan. Navbatni yangilang.');
       }
       final guide = source.guide;
@@ -645,7 +642,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
           setState(() => _error = null);
           return _reload();
         },
-        onScan: (roll) => _sourceLookup(scan: true, expected: roll),
+        onScan: () => _sourceLookup(scan: true),
+        onRollScanned: (roll) => _sourceLookup(scannedRoll: roll),
         printerAction: _printerAction(),
       );
     }

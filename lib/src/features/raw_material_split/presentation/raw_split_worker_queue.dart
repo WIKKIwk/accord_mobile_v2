@@ -4,11 +4,12 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/production/worker_queue_limit_store.dart';
+import '../../../core/scanner/raw_material_barcode.dart';
 import '../../../core/search/search_normalizer.dart';
 import '../../../core/widgets/display/app_info_row.dart';
-import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
+import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
@@ -35,6 +36,7 @@ class RawSplitWorkerQueue extends StatefulWidget {
     required this.error,
     required this.onRefresh,
     required this.onScan,
+    required this.onRollScanned,
     required this.printerAction,
   });
 
@@ -45,7 +47,8 @@ class RawSplitWorkerQueue extends StatefulWidget {
   final bool busy;
   final String? error;
   final Future<void> Function() onRefresh;
-  final Future<void> Function(RawSplitRoll?) onScan;
+  final Future<void> Function() onScan;
+  final Future<void> Function(RawSplitRoll) onRollScanned;
   final Widget printerAction;
 
   @override
@@ -76,14 +79,16 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
     super.dispose();
   }
 
-  Future<void> _scan([RawSplitRoll? roll]) async {
+  Future<void> _scan() async {
     _focus.unfocus();
-    await widget.onScan(roll);
+    await widget.onScan();
   }
 
   Future<void> _showRoll(RawSplitRoll roll) async {
     _focus.unfocus();
     late final source = MobileApi.instance.rawSplitSource(roll.barcode);
+    var rejected = false;
+    var scanned = false;
     final scan = await showWorkerOrderDetailSheet<bool>(
       context: context,
       builder: (context) => FutureBuilder<RawSplitRoll>(
@@ -98,11 +103,36 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
           final cut = guide?.ready == true ? guide?.cut : null;
           final length = current.lengthM?.trim() ?? '';
           return WorkerOrderDetailList(
+            respectKeyboard: true,
             children: [
               WorkerOrderDetailHeader(
                 title: current.labelName,
                 subtitle: current.barcode,
               ),
+              if (!changed && cut != null) ...[
+                StatefulBuilder(
+                  builder: (context, setScannerState) => ProductionQuickScannerPanel(
+                    statusText: rejected
+                        ? 'QR kod tanlangan rulonga mos emas.'
+                        : context.l10n.productionText('worker.material.scanner.title'),
+                    feedback: rejected ? ProductionQuickScanFeedback.rejected : null,
+                    onCodeDetected: (rawValue) async {
+                      if (scanned || !context.mounted ||
+                          ModalRoute.of(context)?.isCurrent != true) {
+                        return;
+                      }
+                      final barcode = rawMaterialBarcodeFromQr(rawValue);
+                      if (barcode.toLowerCase() != roll.barcode.toLowerCase()) {
+                        setScannerState(() => rejected = true);
+                        return;
+                      }
+                      scanned = true;
+                      Navigator.of(context).pop(true);
+                    },
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               WorkerOrderDetailCard(
                 child: Column(
                   children: [
@@ -143,16 +173,6 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
                           label: '${i + 1}-rulon · ${rawSplitDisplay(output.width)} mm',
                           value: rawSplitLaneSummary(output.lanes),
                         ),
-                      const SizedBox(height: 8),
-                      WorkerOrderActionRow(
-                        first: WorkerSheetActionButton(
-                          label: context.l10n.productionText('worker.action.scan'),
-                          icon: Icons.qr_code_scanner_rounded,
-                          primary: true,
-                          style: workerOrderActionStyle,
-                          onPressed: () => Navigator.of(context).pop(true),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -162,7 +182,7 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
         },
       ),
     );
-    if (mounted && scan == true) await _scan(roll);
+    if (mounted && scan == true) await widget.onRollScanned(roll);
   }
 
   @override
