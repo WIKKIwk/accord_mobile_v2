@@ -59,6 +59,10 @@ String _required(Map<String, dynamic> json, String key) {
 class RawSplitRoll {
   RawSplitRoll.fromJson(Map<String, dynamic> json)
       : stockId = _required(json, 'stock_id'),
+        lanes = [
+          for (final lane in json['lanes'] as List? ?? const [])
+            (code: lane['code'] as String, width: lane['width_mm'] as String),
+        ],
         guide = switch (json['guidance']) {
           final Map<String, dynamic> value => RawSplitGuide.fromJson(value),
           _ => null,
@@ -93,6 +97,7 @@ class RawSplitRoll {
     }
   }
   final List<PreparationCuttingOrder> cuttingOrders;
+  final List<({String code, String width})> lanes;
   final RawSplitGuide? guide;
   final String? revision;
   final String? grossKg, bobinaKg, lengthM;
@@ -215,6 +220,9 @@ class RawSplitResult {
 class RawSplitSnapshot {
   RawSplitSnapshot.fromJson(Map<String, dynamic> json)
       : warehouses = (json['warehouses'] as List).cast<String>(),
+        queue = (json['queue'] as List?)
+            ?.map((row) => RawSplitRoll.fromJson(row as Map<String, dynamic>))
+            .toList(growable: false),
         history = (json['history'] as List)
             .map((e) =>
                 RawSplitResult.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -223,6 +231,7 @@ class RawSplitSnapshot {
             .map((e) =>
                 RawSplitIssue.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList(growable: false);
+  final List<RawSplitRoll>? queue;
   final List<String> warehouses;
   final List<RawSplitResult> history;
   final List<RawSplitIssue> issues;

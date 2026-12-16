@@ -483,7 +483,7 @@ class _ProductionOrdersScreenState
       UserRole.tayyorlovMasteri => const PreparationDock(),
       _ => null,
     };
-    return AppShell(
+    return ProductionQueuePage(
       drawer: widget.supplyViewerMode
           ? supplyDrawer
           : widget.workerMode
@@ -504,8 +504,6 @@ class _ProductionOrdersScreenState
                   onNavigate: _openDrawerRoute,
                 ),
       title: isTayyorlovMasteri && widget.supplyViewerMode ? 'Buyurtmalar' : '',
-      subtitle: '',
-      nativeTopBar: true,
       actions: [
         if (wasteApparatus != null && !widget.supplyViewerMode)
           WasteOperatorAction(
@@ -524,14 +522,11 @@ class _ProductionOrdersScreenState
           ),
         ],
       ],
-      automaticallyImplyNativeLeading: false,
-      nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      profileActionListenable: _searchFocusNode,
-      showProfileActionResolver: () => !_searchFocusNode.hasFocus,
-      titleWidget: AppSearchField(
-        controller: _searchController,
-        focusNode: _searchFocusNode,
-        hintText: isTayyorlovMasteri && widget.supplyViewerMode
+      searchController: _searchController,
+      searchFocus: _searchFocusNode,
+      onSearch: _onOrdersSearchChanged,
+      showMenu: widget.workerMode || widget.supplyViewerMode,
+      hintText: isTayyorlovMasteri && widget.supplyViewerMode
             ? 'Buyurtmalar navbatidan qidirish'
             : widget.materialTasksMode
             ? 'Material vazifalari'
@@ -541,34 +536,6 @@ class _ProductionOrdersScreenState
                     ? context.l10n
                         .productionText('worker.queue.search.sequence')
                     : context.l10n.productionText('worker.queue.search.open'),
-        onChanged: _onOrdersSearchChanged,
-        onClear: () {
-          _searchController.clear();
-          _onOrdersSearchChanged('');
-        },
-        onBack: widget.workerMode || widget.supplyViewerMode
-            ? null
-            : () {
-                final nav = Navigator.of(context);
-                if (nav.canPop()) {
-                  nav.pop();
-                  return;
-                }
-                nav.pushNamedAndRemoveUntil(
-                  AppSession.instance.homeRoute,
-                  (route) => false,
-                );
-              },
-        onBackWithContext: widget.workerMode || widget.supplyViewerMode
-            ? (context) => AppShellDrawerScope.maybeOf(context)?.openDrawer()
-            : null,
-        leadingIcon: widget.workerMode || widget.supplyViewerMode
-            ? Icons.menu_rounded
-            : Icons.arrow_back_rounded,
-        leadingTooltip: widget.workerMode || widget.supplyViewerMode
-            ? MaterialLocalizations.of(context).openAppDrawerTooltip
-            : null,
-      ),
       bottom: widget.supplyViewerMode
           ? supplyDock
           : widget.workerMode
@@ -581,8 +548,6 @@ class _ProductionOrdersScreenState
                   showPrimaryFab: _module != _OpenedOrderModule.sequence &&
                       _module != _OpenedOrderModule.move,
                 ),
-      bottomDockFadeStrength: null,
-      contentPadding: EdgeInsets.zero,
       child: !_hasRezkaOrdersTab &&
               ((_loading && !_adminPaging) ||
               (_loadError != null &&

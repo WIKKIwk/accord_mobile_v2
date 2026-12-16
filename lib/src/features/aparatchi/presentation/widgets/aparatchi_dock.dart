@@ -20,8 +20,10 @@ class AparatchiDock extends StatelessWidget {
     this.showPrimaryFab = true,
     this.onQrScanRequested,
     this.primaryActions,
+    this.homeRoute = AppRoutes.apparatusQueue,
   });
 
+  final String homeRoute;
   final AparatchiDockTab? activeTab;
   final ValueChanged<AparatchiDockTab>? onTabSelected;
   final bool compact;
@@ -53,7 +55,7 @@ class AparatchiDock extends StatelessWidget {
             } else {
               AppRootNavigation.replaceRootRoute(
                 context,
-                AppRoutes.apparatusQueue,
+                homeRoute,
               );
             }
             return;
@@ -126,7 +128,7 @@ class AparatchiDock extends StatelessWidget {
                   selectedIcon: Icons.home_filled,
                   active: activeTab == AparatchiDockTab.home,
                   routeName:
-                      onTabSelected == null ? AppRoutes.apparatusQueue : null,
+                      onTabSelected == null ? homeRoute : null,
                   replaceStack: onTabSelected == null,
                   onTap: () => handleSelection(0),
                 ),

@@ -860,86 +860,67 @@ class _WorkerWatchBody extends StatelessWidget {
       assignedApparatus: assignedApparatus,
       includeOrders: ordersPage != null,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return WorkerQueueTabs(
+      controller: tabController,
+      labels: [for (final tab in tabs) _tabLabel(context, tab)],
       children: [
-        Material(
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          child: TabBar(
-            controller: tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 16),
-            tabs: [
-              for (final tab in tabs)
-                Tab(height: 38, text: _tabLabel(context, tab)),
-            ],
+        if (ordersPage != null) ordersPage!,
+        for (final tab in tabs.where((tab) => !tab.isOrders))
+          Builder(
+            builder: (context) => tab.isCompleted
+                ? _AparatchiCompletedOrdersPage(
+                    orders: _limitOrders(workerCompletedOrders(
+                      orders: orders,
+                      completedOrders: completedOrders,
+                      apparatus: apparatus,
+                      assignedApparatus: assignedApparatus,
+                      orderControlsByOrderId: orderControlsByOrderId,
+                      orderStatusesByOrderId: orderStatusesByOrderId,
+                      query: searchQuery,
+                    )),
+                    bottomPadding: bottomPadding,
+                    onTapOrder: onTapCompletedOrder,
+                    onLongPressOrder: onLongPressCompletedOrder,
+                  )
+                : _AparatchiWatchSequencePage(
+                    displayStates: displayStatesByApparatus[tab.apparatus!.id] ?? const {},
+                    sequencePositions: _sequencePositionsForApparatus(tab.apparatus!),
+                    queueActionControls:
+                        queueActionControlsByApparatus[tab.apparatus!.id
+                            .trim()] ??
+                        const {},
+                    workActivity:
+                        workActivityByApparatus[tab.apparatus!.id
+                            .trim()] ??
+                        const {},
+                    workerRole: workerRole,
+                    workerRef: workerRef,
+                    apparatus: tab.apparatus!,
+                    orders: _ordersForApparatus(tab.apparatus!),
+                    bottomPadding: bottomPadding,
+                    isAssigned: isAssignedWatchApparatus(
+                      tab.apparatus!,
+                      assignedApparatus: assignedApparatus,
+                    ),
+                    queueStates: _queueStatesForApparatus(
+                      tab.apparatus!,
+                      queueStatesByApparatus: queueStatesByApparatus,
+                    ),
+                    orderStatusesByOrderId: orderStatusesByOrderId,
+                    orderControlsByOrderId: orderControlsByOrderId,
+                    stageStatesByOrderId: stageStatesByOrderId,
+                    onTapOrder: (order) => onTapWatchOrder(
+                      apparatus: tab.apparatus!,
+                      order: order,
+                    ),
+                    onLongPressOrder: (order) => unawaited(
+                      onLongPressWatchOrder(
+                        apparatus: tab.apparatus!,
+                        order: order,
+                      ),
+                    ),
+                  ),
           ),
-        ),
-        Expanded(
-          child: TabBarView(
-            controller: tabController,
-            children: [
-              if (ordersPage != null) ordersPage!,
-              for (final tab in tabs.where((tab) => !tab.isOrders))
-                Builder(
-                  builder: (context) => tab.isCompleted
-                      ? _AparatchiCompletedOrdersPage(
-                          orders: _limitOrders(workerCompletedOrders(
-                            orders: orders,
-                            completedOrders: completedOrders,
-                            apparatus: apparatus,
-                            assignedApparatus: assignedApparatus,
-                            orderControlsByOrderId: orderControlsByOrderId,
-                            orderStatusesByOrderId: orderStatusesByOrderId,
-                            query: searchQuery,
-                          )),
-                          bottomPadding: bottomPadding,
-                          onTapOrder: onTapCompletedOrder,
-                          onLongPressOrder: onLongPressCompletedOrder,
-                        )
-                      : _AparatchiWatchSequencePage(
-                          displayStates: displayStatesByApparatus[tab.apparatus!.id] ?? const {},
-                          sequencePositions: _sequencePositionsForApparatus(tab.apparatus!),
-                          queueActionControls:
-                              queueActionControlsByApparatus[tab.apparatus!.id
-                                  .trim()] ??
-                              const {},
-                          workActivity:
-                              workActivityByApparatus[tab.apparatus!.id
-                                  .trim()] ??
-                              const {},
-                          workerRole: workerRole,
-                          workerRef: workerRef,
-                          apparatus: tab.apparatus!,
-                          orders: _ordersForApparatus(tab.apparatus!),
-                          bottomPadding: bottomPadding,
-                          isAssigned: isAssignedWatchApparatus(
-                            tab.apparatus!,
-                            assignedApparatus: assignedApparatus,
-                          ),
-                          queueStates: _queueStatesForApparatus(
-                            tab.apparatus!,
-                            queueStatesByApparatus: queueStatesByApparatus,
-                          ),
-                          orderStatusesByOrderId: orderStatusesByOrderId,
-                          orderControlsByOrderId: orderControlsByOrderId,
-                          stageStatesByOrderId: stageStatesByOrderId,
-                          onTapOrder: (order) => onTapWatchOrder(
-                            apparatus: tab.apparatus!,
-                            order: order,
-                          ),
-                          onLongPressOrder: (order) => unawaited(
-                            onLongPressWatchOrder(
-                              apparatus: tab.apparatus!,
-                              order: order,
-                            ),
-                          ),
-                        ),
-                ),
-            ],
-          ),
-        ),
       ],
     );
   }

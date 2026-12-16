@@ -16,6 +16,7 @@ import '../models/raw_material_split_width_plan.dart';
 import '../../preparation/presentation/widgets/preparation_cutting_order_picker.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import 'raw_split_cut_plan_card.dart';
+import 'raw_split_worker_queue.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_print.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -128,6 +129,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
+          _snapshot = null;
           _loadError = e is MobileApiException && e.statusCode == 403
               ? 'Rezka omborlarini ko‘rishga ruxsat yo‘q.'
               : 'Omborlarni yuklab bo‘lmadi.';
@@ -138,11 +140,16 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     }
   }
 
-  Future<void> _sourceLookup({bool scan = false}) async {
+  Future<void> _sourceLookup({bool scan = false, RawSplitRoll? expected}) async {
     if (_locked) return;
     if (scan) {
       final barcode = await showRawMaterialScanDialog(context);
-      if (!mounted || barcode == null) return;
+      if (!mounted || barcode == null || _locked) return;
+      if (expected != null &&
+          rawMaterialBarcodeFromQr(barcode).toLowerCase() != expected.barcode.toLowerCase()) {
+        setState(() => _error = 'QR kod tanlangan rulonga mos emas.');
+        return;
+      }
       _barcode.text = barcode;
     }
     final barcode = rawMaterialBarcodeFromQr(_barcode.text);
@@ -155,8 +162,12 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     });
     RawSplitRoll? loadedSource;
     try {
+      _checkScope();
       final source = await MobileApi.instance.rawSplitSource(barcode);
       _checkScope();
+      if (expected != null && source.stockId != expected.stockId) {
+        throw const FormatException('Rulon o‘zgargan. Navbatni yangilang.');
+      }
       final guide = source.guide;
       setState(() {
         _source = source;
@@ -587,9 +598,59 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     );
   }
 
+  void _backToQueue() {
+    if (_locked) return;
+    setState(() {
+      _source = null;
+      _saved = null;
+      _barcode.clear();
+      _error = null;
+    });
+    _reload();
+  }
+
   @override
-  Widget build(BuildContext context) => AppShell(
+  Widget build(BuildContext context) {
+    final label = widget.apparatusLabel;
+    if (label == null) return _form();
+    if (_source == null && _saved == null && _pending == null && _pendingIssue == null) {
+      return RawSplitWorkerQueue(
+        apparatusLabel: label,
+        snapshot: _snapshot,
+        busy: _busy,
+        error: _loadError ?? _error,
+        onRefresh: () {
+          setState(() => _error = null);
+          return _reload();
+        },
+        onScan: (roll) => _sourceLookup(scan: true, expected: roll),
+        printerAction: _printerAction(),
+      );
+    }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _backToQueue();
+      },
+      child: _form(),
+    );
+  }
+
+  Widget _printerAction() => IconButton(
+        tooltip: 'Printer tanlash',
+        onPressed: _busy ? null : _selectPrinter,
+        icon: DevicePickerIcon(attention: _printer == null),
+      );
+
+  Widget _form() => AppShell(
         title: widget.apparatusLabel ?? 'Rezka',
+        leading: widget.apparatusLabel == null || _pending != null || _pendingIssue != null
+            ? null
+            : IconButton(
+                tooltip: 'Navbatga qaytish',
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: _busy ? null : _backToQueue,
+              ),
         subtitle: '',
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
@@ -607,10 +668,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                   : () => Navigator.of(context)
                       .pushNamed(AppRoutes.rawMaterialSplitHistory),
               icon: const Icon(Icons.history_rounded)),
-          IconButton(
-              tooltip: 'Printer tanlash',
-              onPressed: _busy ? null : _selectPrinter,
-              icon: DevicePickerIcon(attention: _printer == null))
+          _printerAction(),
         ],
         child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),

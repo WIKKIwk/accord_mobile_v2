@@ -15,6 +15,9 @@ import 'package:accord_mobile_v2/src/core/widgets/display/grouped_info_row.dart'
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/features/gscale/gscale_mobile_app.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_worker_workspace.dart';
+import 'package:accord_mobile_v2/src/features/aparatchi/presentation/widgets/aparatchi_dock.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/widgets/production_sequence_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/scanner/raw_material_scan_dialog.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_models.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_width_plan.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_screen.dart';
@@ -1226,6 +1229,81 @@ void main() {
     ('large', 'Katta Rezka'),
     ('small', 'Kichik Rezka'),
   ]) {
+    testWidgets('$label shows roll queue and opens scanner from worker FAB',
+        (tester) async {
+      AppSession.instance.profile = _preparationWorker;
+      final scanned = <String>[];
+      await http.runWithClient(() async {
+        await tester.pumpWidget(const MaterialApp(
+          locale: Locale('uz'),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: PreparationWorkerWorkspace(),
+        ));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProductionSequenceRow), findsNWidgets(2));
+        expect(scanned, isEmpty);
+        await tester.enterText(find.byType(EditableText), 'parent');
+        await tester.pumpAndSettle();
+        expect(find.byType(ProductionSequenceRow), findsOneWidget);
+        await tester.tap(find.byType(ProductionSequenceRow));
+        await tester.pumpAndSettle();
+        expect(find.byType(RawMaterialScanDialog), findsOneWidget);
+        final manual = find.descendant(
+            of: find.byType(RawMaterialScanDialog), matching: find.byType(TextField));
+        await tester.enterText(manual, 'second');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(find.text('QR kod tanlangan rulonga mos emas.'), findsOneWidget);
+        expect(scanned, isEmpty);
+        expect(find.byType(AparatchiDock), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('QR scan qilish'));
+        await tester.pumpAndSettle();
+        await tester.enterText(manual, 'second');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(scanned, ['second']);
+        expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
+        expect(find.byType(RawSplitCutPlanCard), findsNothing);
+        await tester.tap(find.byTooltip('Navbatga qaytish'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tugallangan'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(ProductionSequenceRow));
+        await tester.pumpAndSettle();
+        expect(find.text('Manba QR'), findsOneWidget);
+        expect(scanned, ['second']);
+      }, () => MockClient((request) async {
+        expect(request.method, 'GET');
+        switch (request.url.path) {
+          case '/v1/mobile/preparation/worker-apparatus':
+            return _json({'apparatus': stage});
+          case '/v1/mobile/raw-material-split/snapshot':
+            return _json({
+              'warehouses': ['Raw W'],
+              'queue': [_source, {..._source, 'stock_id': 'second', 'barcode': 'second'}],
+              'history': [_result],
+            });
+          case '/v1/mobile/raw-material-split/source':
+            scanned.add(request.url.queryParameters['barcode']!);
+            return _json({..._source, 'barcode': 'second', 'guidance': {
+              'status': 'blocked', 'message': 'Apparat biriktirilmagan',
+            }});
+          case '/v1/mobile/preparation/production/notes/scan':
+            return _json({'notes': []});
+          default:
+            throw StateError(request.url.toString());
+        }
+      }));
+    });
+
     testWidgets('$label opens daily work in the assigned workspace',
         (tester) async {
       AppSession.instance.profile = _preparationWorker;
@@ -1248,7 +1326,7 @@ void main() {
         ));
         await tester.pumpAndSettle();
         expect(find.text(label), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.menu));
+        await tester.tap(find.byIcon(Icons.menu_rounded));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Kunlik ish'));
         await tester.pumpAndSettle();

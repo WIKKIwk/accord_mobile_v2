@@ -28,6 +28,7 @@ import '../../../../core/widgets/navigation/app_navigation_bar.dart'
 import '../widgets/work_status_actions.dart';
 import '../widgets/worker_queue_limit_filter.dart';
 import '../widgets/worker_queue_list.dart';
+import '../widgets/production_queue_page.dart';
 import '../../../../core/formatters/date_time_formatters.dart';
 import '../../../../core/formatters/quantity_formatters.dart';
 import '../../../../core/localization/app_localizations.dart';
