@@ -12,6 +12,7 @@ class ExpandableSectionHeader extends StatelessWidget {
     this.titleStyle,
     this.subtitleStyle,
     this.subtitleMaxLines = 2,
+    this.padding,
   });
 
   final String title;
@@ -22,6 +23,7 @@ class ExpandableSectionHeader extends StatelessWidget {
   final TextStyle? titleStyle;
   final TextStyle? subtitleStyle;
   final int subtitleMaxLines;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -32,9 +34,10 @@ class ExpandableSectionHeader extends StatelessWidget {
       onTap: onTap,
       borderRadius: hasIcon ? null : BorderRadius.circular(18),
       child: Padding(
-        padding: hasIcon
-            ? const EdgeInsetsDirectional.fromSTEB(14, 8, 4, 8)
-            : const EdgeInsetsDirectional.fromSTEB(14, 14, 10, 14),
+        padding: padding ??
+            (hasIcon
+                ? const EdgeInsetsDirectional.fromSTEB(14, 8, 4, 8)
+                : const EdgeInsetsDirectional.fromSTEB(14, 14, 10, 14)),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: hasIcon && !expanded ? 45 : 0),
           child: Row(

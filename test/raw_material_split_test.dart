@@ -2002,6 +2002,8 @@ void main() {
     const firstOrder = '0126 · 2 × 505 mm';
     const otherOrders = '0183 · Oq plyonka · 700 mm + 0199 · 800 mm';
     final disclosure = find.text('Buyurtmalar tafsiloti');
+    expect(tester.getTopLeft(disclosure).dx,
+        tester.getTopLeft(find.text('Kesim sxemasi')).dx);
     expect(find.text('0126'), findsNothing);
     expect(find.text('0183'), findsNothing);
     expect(find.text('0199'), findsNothing);

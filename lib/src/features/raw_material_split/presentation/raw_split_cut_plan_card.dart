@@ -118,6 +118,7 @@ class _CutOrderDetailsState extends State<_CutOrderDetails> {
       children: [
         ExpandableSectionHeader(
           title: localizeUrduUiText('Buyurtmalar tafsiloti'),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           titleStyle: text.titleSmall,
           expanded: _expanded,
           onTap: () => setState(() => _expanded = !_expanded),
