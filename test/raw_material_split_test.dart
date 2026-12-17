@@ -1328,10 +1328,13 @@ void main() {
           of: find.byType(WorkerOrderDetailList),
           matching: find.byType(Scrollable),
         ).first;
+        final cutPlan = find.byType(RawSplitCutPlan);
+        Finder inCutPlan(String label) =>
+            find.descendant(of: cutPlan, matching: find.text(label));
+        final firstLane = inCutPlan(
+            large && !planned ? '0126 · 2 × 400 mm' : '0126 · 400 mm');
         await tester.scrollUntilVisible(
-          find.text(large && !planned ? '1-rulon · 800 mm' : '1-rulon · 400 mm'),
-          100,
-          scrollable: sheetScroll,
+          firstLane.first, 100, scrollable: sheetScroll,
         );
         final rollSize = find.text('100 kg · 4750 m');
         final outputCount = find.text(planned
@@ -1343,8 +1346,10 @@ void main() {
         expect(outputCount, findsOneWidget);
         expect(tester.getTopLeft(rollSize).dy, tester.getTopLeft(outputCount).dy);
         expect(find.byType(RawSplitCutPlan), findsOneWidget);
-        expect(find.text(large && !planned ? '0126 · 2 × 400 mm' : '0126 · 400 mm'),
+        expect(firstLane, findsNWidgets(planned ? 5 : large ? 1 : 3));
+        expect(inCutPlan(large && !planned ? '2 ta kadr' : '1 ta kadr'),
             findsNWidgets(planned ? 5 : large ? 1 : 3));
+        if (large && !planned) expect(inCutPlan('3 ta kadr'), findsOneWidget);
         await tester.scrollUntilVisible(find.byType(WorkerOrderDetailHeader), -100,
             scrollable: sheetScroll);
         await tester.pumpAndSettle();
@@ -1406,24 +1411,30 @@ void main() {
           matching: find.byType(WorkerOrderDetailCard),
         );
         expect(detailsCard, findsOneWidget);
+        expect(find.byType(WorkerOrderDetailCard), findsOneWidget);
         expect(
           find.descendant(of: detailsCard, matching: find.text('Ombor')),
           findsOneWidget,
         );
         final detach = find.text('Rulonni yechish');
         final complete = find.text('Tugatish');
+        await tester.scrollUntilVisible(detach, 100, scrollable: sheetScroll);
+        await tester.pumpAndSettle();
         for (final action in [detach, complete]) {
           expect(tester.getTopLeft(action).dy,
               greaterThan(tester.getBottomLeft(detailsCard).dy));
         }
         expect(find.text('Boshlash'), findsNothing);
         expect(find.text('Saqlash va chop etish'), findsNothing);
+        await tester.scrollUntilVisible(find.byType(WorkerOrderDetailHeader), -100,
+            scrollable: sheetScroll);
+        await tester.pumpAndSettle();
         await tester.tap(find.byType(WorkerOrderDetailCloseButton));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
         expect(scanner, findsNothing);
-        await tester.ensureVisible(detach);
+        await tester.scrollUntilVisible(detach, 100, scrollable: sheetScroll);
         await tester.pumpAndSettle();
         await tester.tap(detach);
         await tester.pumpAndSettle();
@@ -1483,7 +1494,7 @@ void main() {
         await tester.tap(find.text('Davom ettirish'));
         await tester.pumpAndSettle();
         expect(starts, 2);
-        await tester.ensureVisible(complete);
+        await tester.scrollUntilVisible(complete, 100, scrollable: sheetScroll);
         await tester.pumpAndSettle();
         await tester.tap(complete);
         await tester.pumpAndSettle();
@@ -1950,7 +1961,11 @@ void main() {
       'trim_mm': '0',
       'cut_positions_mm': ['400', '950'],
       'outputs': [
-        for (final width in ['400', '550', '550']) {'width_mm': width, 'lanes': []},
+        for (final (i, width) in ['400', '550', '550'].indexed)
+          {
+            'width_mm': width,
+            'lanes': [{'code': '012${i + 6}', 'width_mm': width}],
+          },
       ],
     });
     await tester.pumpWidget(MaterialApp(
@@ -1967,12 +1982,20 @@ void main() {
         data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.8)),
         child: child!,
       ),
-      home: Scaffold(body: RawSplitCutPlanCard(cut: cut)),
+      home: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(14),
+          child: RawSplitCutPlan(cut: cut, showLaneDetails: true),
+        ),
+      ),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Kesim nuqtalari'), findsOneWidget);
-    expect(find.text('400 mm'), findsOneWidget);
+    expect(find.text('400 mm'), findsNWidgets(2));
     expect(find.text('950 mm'), findsOneWidget);
+    expect(find.text('1 ta kadr'), findsNWidgets(3));
+    expect(find.text('0126 · 400 mm'), findsOneWidget);
+    expect(find.text('0128 · 550 mm'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

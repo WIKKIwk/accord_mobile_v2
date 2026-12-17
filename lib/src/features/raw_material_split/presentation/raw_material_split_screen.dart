@@ -6,7 +6,6 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/print_service.dart';
 import '../../../core/production/rezka_print_queue.dart';
-import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
@@ -947,7 +946,11 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                   ),
                   if (cut != null) ...[
                     const Divider(height: 16),
-                    RawSplitCutPlan(cut: cut, apparatusName: guide?.apparatusName),
+                    RawSplitCutPlan(
+                      cut: cut,
+                      apparatusName: guide?.apparatusName,
+                      showLaneDetails: !_finishing,
+                    ),
                   ],
                 ],
               ),
@@ -956,27 +959,19 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
             const SizedBox(height: 10),
             _workerAction(),
           ],
-          const SizedBox(height: 8),
-          if (cut != null) ...[
+          if (cut != null && _finishing && _pending == null) ...[
+            const SizedBox(height: 8),
             WorkerOrderDetailCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (!_finishing)
-                    for (final (i, output) in cut.outputs.indexed)
-                      AppInfoRow(
-                        label: '${i + 1}-rulon · ${rawSplitDisplay(output.width)} mm',
-                        value: rawSplitLaneSummary(output.lanes),
-                      )
-                  else if (_pending == null) ...[
-                    ..._printerFields(),
-                    ..._measurementFields(),
-                    if (error != null) error,
-                  ],
+                  ..._printerFields(),
+                  ..._measurementFields(),
+                  if (error != null) error,
                 ],
               ),
             ),
-          ] else if (!_busy && error == null && _saved == null)
+          ] else if (cut == null && !_busy && error == null && _saved == null)
             Text(guide?.message ?? 'Kesim rejasi olinmadi. Qayta urinib ko‘ring.'),
         ],
       ),

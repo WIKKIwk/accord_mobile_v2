@@ -29,10 +29,16 @@ class RawSplitCutPlanCard extends StatelessWidget {
 }
 
 class RawSplitCutPlan extends StatelessWidget {
-  const RawSplitCutPlan({super.key, required this.cut, this.apparatusName});
+  const RawSplitCutPlan({
+    super.key,
+    required this.cut,
+    this.apparatusName,
+    this.showLaneDetails = false,
+  });
 
   final RawSplitGuidedCut cut;
   final String? apparatusName;
+  final bool showLaneDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +78,7 @@ class RawSplitCutPlan extends StatelessWidget {
           style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
-        _CutStrip(widths: [for (final output in cut.outputs) output.width]),
+        _CutStrip(cut: cut, showLaneDetails: showLaneDetails),
         if (!cut.allowsZeroWaste) ...[
           const SizedBox(height: 10),
           UrduAwareText(
@@ -86,71 +92,147 @@ class RawSplitCutPlan extends StatelessWidget {
 }
 
 class _CutStrip extends StatelessWidget {
-  const _CutStrip({required this.widths});
+  const _CutStrip({required this.cut, required this.showLaneDetails});
 
-  final List<String> widths;
+  final RawSplitGuidedCut cut;
+  final bool showLaneDetails;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final scaler = MediaQuery.textScalerOf(context);
-    return SizedBox(
-      height: math.max(48.0, scaler.scale(32) + 12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Row(
-          // The first section is physically on the left, including in Urdu.
-          textDirection: TextDirection.ltr,
+    final labelStyle = theme.textTheme.labelMedium!;
+    final widths =
+        cut.outputs.map((o) => rawSplitQuantity(o.width).toInt()).toList();
+    final totalWidth = widths.fold(0, (sum, width) => sum + width);
+    final labels = [
+      for (final (i, output) in cut.outputs.indexed)
+        (
+          title: '${i + 1}-rulon',
+          width: '${rawSplitDisplay(output.width)} mm',
+          count: '${output.lanes.length} ta kadr',
+          lanes: showLaneDetails ? rawSplitLaneSummary(output.lanes) : '',
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var showInside = showLaneDetails;
+        var height = math.max(48.0, scaler.scale(32) + 12);
+        if (showInside) {
+          for (final (i, label) in labels.indexed) {
+            final available =
+                constraints.maxWidth * widths[i] / totalWidth - 12;
+            final painter = TextPainter(
+              text: TextSpan(
+                text: [label.title, label.width, label.count, label.lanes]
+                    .join('\n'),
+                style: labelStyle,
+              ),
+              textDirection: TextDirection.ltr,
+              textScaler: scaler,
+            )..layout();
+            showInside = showInside && painter.width <= available;
+            height = math.max(height, painter.height + 12);
+            painter.dispose();
+            if (!showInside) break;
+          }
+          if (!showInside) height = math.max(48.0, scaler.scale(32) + 12);
+        }
+        return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < widths.length; i++)
-              Expanded(
-                flex: rawSplitQuantity(widths[i]).toInt(),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: i.isEven
-                        ? colors.primaryContainer
-                        : colors.secondaryContainer,
-                    border: i == 0
-                        ? null
-                        : Border(
-                            left: BorderSide(color: colors.primary, width: 2),
+            SizedBox(
+              height: height,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Row(
+                  // The first section is physically on the left, including in Urdu.
+                  textDirection: TextDirection.ltr,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, label) in labels.indexed)
+                      Expanded(
+                        flex: widths[i],
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: i.isEven
+                                ? colors.primaryContainer
+                                : colors.secondaryContainer,
+                            border: i == 0
+                                ? null
+                                : Border(
+                                    left: BorderSide(
+                                        color: colors.primary, width: 2),
+                                  ),
                           ),
-                  ),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      if (constraints.maxWidth < scaler.scale(68)) {
-                        return const SizedBox.shrink();
-                      }
-                      final style = theme.textTheme.labelMedium?.copyWith(
-                        color: i.isEven
-                            ? colors.onPrimaryContainer
-                            : colors.onSecondaryContainer,
-                      );
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                UrduAwareText('${i + 1}-rulon', style: style),
-                                Text('${rawSplitDisplay(widths[i])} mm',
-                                    style: style),
-                              ],
-                            ),
+                          child: LayoutBuilder(
+                            builder: (context, box) {
+                              final style = labelStyle.copyWith(
+                                color: i.isEven
+                                    ? colors.onPrimaryContainer
+                                    : colors.onSecondaryContainer,
+                              );
+                              if (showLaneDetails && !showInside) {
+                                return box.maxWidth < scaler.scale(24)
+                                    ? const SizedBox.shrink()
+                                    : Center(
+                                        child: Text('${i + 1}', style: style));
+                              }
+                              if (!showInside &&
+                                  box.maxWidth < scaler.scale(68)) {
+                                return const SizedBox.shrink();
+                              }
+                              final content = Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  UrduAwareText(label.title, style: style),
+                                  Text(label.width, style: style),
+                                  if (showInside) ...[
+                                    Text(label.count, style: style),
+                                    if (label.lanes.isNotEmpty)
+                                      Text(label.lanes, style: style),
+                                  ],
+                                ],
+                              );
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(6),
+                                  child: showInside
+                                      ? content
+                                      : FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: content),
+                                ),
+                              );
+                            },
                           ),
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                  ],
                 ),
               ),
+            ),
+            if (showLaneDetails && !showInside)
+              for (final label in labels)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Wrap(
+                    spacing: 6,
+                    children: [
+                      Text(label.title,
+                          style:
+                              labelStyle.copyWith(fontWeight: FontWeight.w600)),
+                      Text(label.width, style: labelStyle),
+                      Text(label.count, style: labelStyle),
+                      if (label.lanes.isNotEmpty)
+                        Text(label.lanes, style: labelStyle),
+                    ],
+                  ),
+                ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
