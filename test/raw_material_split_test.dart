@@ -1333,9 +1333,15 @@ void main() {
           100,
           scrollable: sheetScroll,
         );
-        expect(find.text('100 kg · 4750 m'), findsOneWidget);
-        expect(find.text(planned ? '5 ta kadr · 5 ta rulon' : large ? '5 ta kadr · 2 ta rulon' : '3 ta kadr · 3 ta rulon'),
-            findsOneWidget);
+        final rollSize = find.text('100 kg · 4750 m');
+        final outputCount = find.text(planned
+            ? '5 ta kadr · 5 ta rulon'
+            : large
+                ? '5 ta kadr · 2 ta rulon'
+                : '3 ta kadr · 3 ta rulon');
+        expect(rollSize, findsOneWidget);
+        expect(outputCount, findsOneWidget);
+        expect(tester.getTopLeft(rollSize).dy, tester.getTopLeft(outputCount).dy);
         expect(find.byType(RawSplitCutPlan), findsOneWidget);
         expect(find.text(large && !planned ? '0126 · 2 × 400 mm' : '0126 · 400 mm'),
             findsNWidgets(planned ? 5 : large ? 1 : 3));

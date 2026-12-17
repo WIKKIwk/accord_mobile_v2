@@ -7,6 +7,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/print_service.dart';
 import '../../../core/production/rezka_print_queue.dart';
 import '../../../core/widgets/display/app_info_row.dart';
+import '../../../core/widgets/display/detail_info_row.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/forms/worker_rezka_fields.dart';
@@ -907,25 +908,45 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
           if (roll != null)
             WorkerOrderDetailCard(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppInfoRow(label: 'Ombor', value: roll.warehouse),
-                  AppInfoRow(
-                    label: _paused ? 'Qoldiq' : 'Rulon',
-                    value: [
-                      '${rawSplitDisplay(roll.kg)} kg',
-                      if (length.isNotEmpty) '${rawSplitDisplay(length)} m',
-                    ].join(' · '),
+                  DetailInfoRow(
+                    label: 'Ombor',
+                    labelWidth: 56,
+                    padding: const EdgeInsets.only(bottom: 4),
+                    value: roll.warehouse,
                   ),
                   if (guide?.masterPlanned == true && cut?.mode != null)
-                    AppInfoRow(label: 'Master tanlovi', value: rezkaModeLabel(cut!.mode!)),
-                  if (cut != null)
-                    AppInfoRow(
-                      label: 'Kesim',
-                      value: '${cut.outputs.expand((o) => o.lanes).length} ta kadr · '
-                          '${cut.outputs.length} ta rulon',
+                    DetailInfoRow(
+                      label: 'Master tanlovi',
+                      padding: const EdgeInsets.only(bottom: 4),
+                      value: rezkaModeLabel(cut!.mode!),
                     ),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 2,
+                    children: [
+                      Text(
+                        [
+                          if (_paused) 'Qoldiq',
+                          '${rawSplitDisplay(roll.kg)} kg',
+                          if (length.isNotEmpty) '${rawSplitDisplay(length)} m',
+                        ].join(' · '),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      if (cut != null)
+                        Text(
+                          '${cut.outputs.expand((o) => o.lanes).length} ta kadr · '
+                          '${cut.outputs.length} ta rulon',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
                   if (cut != null) ...[
-                    const Divider(height: 24),
+                    const Divider(height: 16),
                     RawSplitCutPlan(cut: cut, apparatusName: guide?.apparatusName),
                   ],
                 ],
