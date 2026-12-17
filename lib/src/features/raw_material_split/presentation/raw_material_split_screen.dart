@@ -1128,6 +1128,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     final cut = _cut;
     final showAction = _pending == null && cut != null && !_finishing;
     final showRollActions = _startedAt != null && !_paused;
+    final planned = guide?.masterPlanned == true;
+    final showMode = showAction && _scanned && _startedAt == null &&
+        cut.mode != null && (planned || guide?.alternative != null);
     final length = roll?.lengthM?.trim() ?? '';
     final error = _error == null
         ? null
@@ -1155,22 +1158,41 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
               icon: const Icon(Icons.print_outlined),
               label: const Text('Chop etishni davom ettirish'),
             ),
-          if (_pending == null && cut != null && _startedAt == null &&
-              _scanned && guide?.masterPlanned == false && guide?.alternative != null) ...[
-            IgnorePointer(
-              ignoring: _locked,
-              child: RezkaModeOptions(
-                modes: [guide!.cut!.mode!, guide.alternative!.mode!],
-                selected: cut.mode,
-                outputCounts: {
-                  for (final option in [guide.cut!, guide.alternative!])
-                    option.mode!: option.outputs.length,
-                },
-                onSelected: (mode) {
-                  if (_locked || mode == cut.mode) return;
-                  setState(() => _setCut(_source!,
-                      mode == guide.cut!.mode ? guide.cut : guide.alternative));
-                },
+          if (showMode) ...[
+            WorkerOrderDetailCard(
+              padding: EdgeInsets.zero,
+              child: SwitchListTile(
+                key: const ValueKey('rezka-direct-switch'),
+                title: Text(rezkaModeLabel('direct')),
+                value: cut.mode == 'direct' || cut.mode == 'small',
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (cut.mode == 'halves')
+                      Text(rezkaModeLabel('halves'))
+                    else if (!planned)
+                      Text('${cut.outputs.length} ta rulon'),
+                    if (planned)
+                      const Row(
+                        children: [
+                          Icon(Icons.lock_outline_rounded, size: 15),
+                          SizedBox(width: 4),
+                          Flexible(child: Text('Master tomonidan belgilangan')),
+                        ],
+                      ),
+                  ],
+                ),
+                onChanged: planned || _locked
+                    ? null
+                    : (direct) {
+                        final mode = direct ? 'direct' : 'halves';
+                        final next = guide!.cut?.mode == mode
+                            ? guide.cut
+                            : guide.alternative;
+                        if (_locked || next?.mode != mode) return;
+                        setState(() => _setCut(_source!, next));
+                      },
               ),
             ),
             const SizedBox(height: 10),
@@ -1190,7 +1212,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
                     padding: const EdgeInsets.only(bottom: 4),
                     value: roll.warehouse,
                   ),
-                  if (guide?.masterPlanned == true && cut?.mode != null)
+                  if (planned && !showMode && cut?.mode != null)
                     DetailInfoRow(
                       label: 'Master tanlovi',
                       padding: const EdgeInsets.only(bottom: 4),

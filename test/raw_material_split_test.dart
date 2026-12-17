@@ -1231,6 +1231,8 @@ void main() {
     ('large', 'Katta Rezka', false, false),
     ('large', 'Katta Rezka', true, false),
     ('large', 'Katta Rezka', true, true),
+    ('large', 'Katta Rezka', false, true),
+    ('small', 'Kichik Rezka', false, true),
     ('small', 'Kichik Rezka', false, false),
   ]) {
     testWidgets('$label shows roll queue details and scans from sheet or FAB (direct=$direct, planned=$planned)',
@@ -1336,7 +1338,7 @@ void main() {
           firstRoll, 100, scrollable: sheetScroll,
         );
         final rollSize = find.text('100 kg · 4750 m');
-        final outputCount = find.text(planned
+        final outputCount = find.text(planned && direct
             ? '5 ta kadr · 5 ta rulon'
             : large
                 ? '5 ta kadr · 2 ta rulon'
@@ -1385,23 +1387,40 @@ void main() {
           expect(scanner, findsNothing);
           expect(starts, 0);
         }
+        final modeSwitch = find.byKey(const ValueKey('rezka-direct-switch'));
+        SwitchListTile toggle() => tester.widget<SwitchListTile>(modeSwitch);
         if (planned) {
-          expect(find.text('Master tanlovi'), findsOneWidget);
-          expect(find.text('Ikkiga bo‘lish'), findsNothing);
-          expect(find.text('5 ta kadr · 5 ta rulon'), findsOneWidget);
+          expect(find.text('Master tomonidan belgilangan'), findsOneWidget);
+          expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+          expect(toggle().onChanged, isNull);
+          expect(toggle().value, direct || !large);
+          await tester.tap(modeSwitch, warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(toggle().value, direct || !large);
+          expect(outputCount, findsOneWidget);
         } else if (large) {
+          expect(toggle().onChanged, isNotNull);
+          expect(toggle().value, isFalse);
+          expect(find.text('Master tomonidan belgilangan'), findsNothing);
           expect(find.text('Ikkiga bo‘lish'), findsOneWidget);
-          if (direct) {
-            await tester.tap(find.text('Birdan kadrlarga bo‘lish'));
+          await tester.tap(find.text('Birdan kadrlarga bo‘lish'));
+          await tester.pumpAndSettle();
+          expect(toggle().value, isTrue);
+          expect(find.text('5 ta kadr · 5 ta rulon'), findsOneWidget);
+          if (!direct) {
+            await tester.tap(modeSwitch);
             await tester.pumpAndSettle();
-            expect(find.text('5 ta kadr · 5 ta rulon'), findsOneWidget);
+            expect(toggle().value, isFalse);
+            expect(outputCount, findsOneWidget);
           }
         } else {
+          expect(modeSwitch, findsNothing);
           expect(find.text('Ikkiga bo‘lish'), findsNothing);
         }
         await tester.tap(find.text('Boshlash'));
         await tester.pumpAndSettle();
         expect(starts, 1);
+        expect(modeSwitch, findsNothing);
         final detailsCard = find.ancestor(
           of: find.byType(RawSplitCutPlan),
           matching: find.byType(WorkerOrderDetailCard),
