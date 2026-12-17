@@ -1236,6 +1236,19 @@ void main() {
       AppSession.instance.profile = _preparationWorker;
       final lookups = <String>[];
       var blocked = true;
+      Map<String, dynamic>? completed;
+      var starts = 0;
+      var saves = 0;
+      const startedAt = '2026-12-16T05:00:00Z';
+      const printer = MethodChannel('accord/bluetooth_printer');
+      var printed = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(printer,
+          (call) async {
+        if (call.method == 'printLabel') printed++;
+        return {'ok': true, 'status': 'done'};
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(printer, null));
       final large = stage == 'large';
       const lane = {'code': '0126', 'width_mm': '400'};
       final roll = {
@@ -1294,6 +1307,8 @@ void main() {
         ), findsOneWidget);
         final scanner = find.byType(ProductionQuickScannerPanel);
         expect(scanner.hitTestable(), findsOneWidget);
+        expect(find.text('Boshlash'), findsNothing);
+        expect(find.text('Tugatish'), findsNothing);
         final scannerToggle = find.byKey(
           const ValueKey('production-quick-scanner-manual-toggle'),
         );
@@ -1330,10 +1345,71 @@ void main() {
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
         expect(scanner, findsNothing);
-        expect(find.byType(RawSplitCutPlanCard), findsOneWidget);
-        expect(lookups, ['parent', 'parent']);
-        await tester.tap(find.byTooltip('Navbatga qaytish'));
+        expect(find.byType(WorkerOrderDetailViewport), findsOneWidget);
+        expect(find.text('Tugatish'), findsNothing);
+        expect(find.text('Saqlash va chop etish'), findsNothing);
+        expect(starts, 0);
+        expect(find.text('Boshlash').hitTestable(), findsOneWidget);
+        if (!large) {
+          await tester.tap(find.byType(WorkerOrderDetailCloseButton));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('QR scan qilish'));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.descendant(
+            of: find.byType(RawMaterialScanDialog),
+            matching: find.byType(TextField),
+          ), 'parent');
+          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await tester.pumpAndSettle();
+          expect(scanner, findsNothing);
+          expect(starts, 0);
+        }
+        await tester.tap(find.text('Boshlash'));
         await tester.pumpAndSettle();
+        expect(starts, 1);
+        expect(find.text('Tugatish'), findsOneWidget);
+        expect(find.text('Boshlash'), findsNothing);
+        expect(find.text('Saqlash va chop etish'), findsNothing);
+        await tester.tap(find.byType(WorkerOrderDetailCloseButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(ProductionSequenceRow));
+        await tester.pumpAndSettle();
+        expect(scanner, findsNothing);
+        await tester.tap(find.text('Tugatish'));
+        await tester.pumpAndSettle();
+        expect(starts, 1);
+        expect(saves, 0);
+        final save = find.text('Saqlash va chop etish');
+        final count = large ? 2 : 3;
+        expect(find.widgetWithText(TextField, 'Eni (mm)'), findsNWidgets(count));
+        for (var i = 0; i < count; i++) {
+          final metres = find.widgetWithText(TextField, 'Metraj (m)').at(i);
+          expect(tester.widget<TextField>(metres).controller!.text, '4750');
+          await tester.enterText(find.widgetWithText(TextField, 'Babina (kg)').at(i), '1');
+          await tester.enterText(find.widgetWithText(TextField, 'Og‘irlik (kg)').at(i),
+              large ? '50.5' : '34');
+        }
+        await tester.enterText(find.widgetWithText(TextField, 'Atxot (kg) *'), '1');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Hisob teng ✓'), findsOneWidget);
+        await tester.ensureVisible(find.byType(CheckboxListTile));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(CheckboxListTile));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(save);
+        await tester.pumpAndSettle();
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        tester.widget<ServerPickerPage>(find.byType(ServerPickerPage))
+            .onSelectBluetooth(const BluetoothPrinterProfile(
+                name: 'XP-P323B', address: '00:11:22:33:44:55'));
+        await tester.pumpAndSettle();
+        expect(saves, 1);
+        expect(printed, count);
+        expect(find.byType(WorkerOrderDetailViewport), findsNothing);
+        lookups.clear();
         expect(find.byType(AparatchiDock), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
         await tester.pumpAndSettle();
@@ -1346,18 +1422,48 @@ void main() {
         await tester.enterText(manual, 'second');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
-        expect(lookups, ['parent', 'parent', 'second']);
+        expect(lookups, ['second']);
         expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
         expect(find.byType(RawSplitCutPlanCard), findsNothing);
-        await tester.tap(find.byTooltip('Navbatga qaytish'));
+        await tester.tap(find.byType(WorkerOrderDetailCloseButton));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Tugallangan'));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
         expect(find.text('Manba QR'), findsOneWidget);
-        expect(lookups, ['parent', 'parent', 'second']);
+        expect(find.text('0:03:05'), findsOneWidget);
+        expect(lookups, ['second']);
       }, () => MockClient((request) async {
+        if (request.method == 'POST') {
+          final body = jsonDecode(request.body) as Map;
+          expect(body['source_barcode'], 'parent');
+          expect(body['expected_revision'], '1.000000');
+          expect(body['guided_apparatus_id'], stage);
+          if (request.url.path.endsWith('/start')) {
+            starts++;
+            expect(body['stock_id'], 'parent');
+            return _json({'stock_id': 'parent', 'started_at': startedAt});
+          }
+          expect(request.url.path, '/v1/mobile/raw-material-split/split');
+          saves++;
+          final outputs = body['outputs'] as List;
+          expect(outputs, hasLength(large ? 2 : 3));
+          expect(body['waste_kg'], '1.000000');
+          completed = {
+            ..._result,
+            'duration_seconds': 185,
+            'source': roll,
+            'waste_kg': '1',
+            'output_kg': '99',
+            'outputs': [
+              for (final (i, output) in outputs.indexed)
+                {..._source, ...output as Map, 'stock_id': 'child$i',
+                  'barcode': '30000000000000000000000$i'},
+            ],
+          };
+          return _json(completed!);
+        }
         expect(request.method, 'GET');
         switch (request.url.path) {
           case '/v1/mobile/preparation/worker-apparatus':
@@ -1366,16 +1472,17 @@ void main() {
             return _json({
               'warehouses': ['Raw W', 'Other W'],
               'queue': [
-                roll,
+                if (saves == 0) {...roll, if (starts > 0) 'started_at': startedAt},
                 {..._source, 'stock_id': 'second', 'barcode': 'second', 'warehouse': 'Other W'},
               ],
-              'history': [_result],
+              'history': [if (completed != null) completed],
             });
           case '/v1/mobile/raw-material-split/source':
             lookups.add(request.url.queryParameters['barcode']!);
             if (lookups.last == 'parent' && !blocked) {
               return _json({
                 ...roll,
+                if (starts > 0) 'started_at': startedAt,
                 'guidance': {
                   'status': 'ready',
                   'cut': {

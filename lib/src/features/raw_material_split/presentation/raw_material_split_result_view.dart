@@ -85,6 +85,11 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
             label: 'Vaqti',
             value: result.createdAt!,
           ),
+        if (result.durationSeconds case final seconds?)
+          DetailInfoRow(
+            label: 'Ish vaqti',
+            value: Duration(seconds: seconds).toString().split('.').first,
+          ),
         if (result.issueId != null) ...[
           DetailInfoRow(
             label: 'Farq',

@@ -71,6 +71,7 @@ class RawSplitRoll {
           for (final order in json['cutting_orders'] as List? ?? const [])
             PreparationCuttingOrder.fromJson(order as Map<String, dynamic>),
         ],
+        startedAt = DateTime.tryParse(json['started_at'] as String? ?? ''),
         revision = json['revision'] as String?,
         barcode = _required(json, 'barcode'),
         warehouse = _required(json, 'warehouse'),
@@ -99,6 +100,7 @@ class RawSplitRoll {
   final List<PreparationCuttingOrder> cuttingOrders;
   final List<({String code, String width})> lanes;
   final RawSplitGuide? guide;
+  final DateTime? startedAt;
   final String? revision;
   final String? grossKg, bobinaKg, lengthM;
   String get labelName {
@@ -170,6 +172,7 @@ class RawSplitResult {
         issueNote = json['issue_note'] as String?,
         differenceKg = json['difference_kg'] as String? ?? '0.000000',
         apparatus = json['apparatus'] as String?,
+        durationSeconds = json['duration_seconds'] as int?,
         createdAt = json['created_at'] as String?,
         outputs = (json['outputs'] as List)
             .map((e) =>
@@ -212,6 +215,7 @@ class RawSplitResult {
         : '${difference.isNegative ? 'Izohli ortiqcha' : 'Izohli kamomad'}: $kg kg';
   }
 
+  final int? durationSeconds;
   final String? apparatus, createdAt;
   final RawSplitRoll source;
   final List<RawSplitRoll> outputs;

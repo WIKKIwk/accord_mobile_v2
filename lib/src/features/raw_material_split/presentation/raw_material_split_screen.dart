@@ -3,7 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/print_service.dart';
+import '../../../core/widgets/display/app_info_row.dart';
+import '../../../core/widgets/feedback/worker_action_sheet.dart';
+import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
+import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/printing/printer_selection_row.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -23,7 +28,17 @@ import 'raw_material_split_print.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class RawMaterialSplitScreen extends StatefulWidget {
-  const RawMaterialSplitScreen({super.key, this.apparatusLabel});
+  const RawMaterialSplitScreen({super.key, this.apparatusLabel}) : _work = null;
+
+  const RawMaterialSplitScreen._worker(this._work) : apparatusLabel = null;
+
+  final ({
+    String barcode,
+    RawSplitRoll? expected,
+    PrintDeviceSelection? printer,
+    String wifi,
+    void Function(PrintDeviceSelection, String) rememberPrinter,
+  })? _work;
 
   final String? apparatusLabel;
   @override
@@ -86,13 +101,26 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   String? _error;
   bool _busy = false;
   bool _confirmedGuidedCut = false;
+  bool _scanned = false;
+  bool _rejected = false;
+  bool _finishing = false;
+  DateTime? _startedAt;
   late final String _scope;
   bool get _locked => _busy || _pending != null || _pendingIssue != null;
   @override
   void initState() {
     super.initState();
     _scope = MobileApi.instance.rawSplitScope();
-    _reload();
+    final work = widget._work;
+    if (work == null) {
+      _reload();
+    } else {
+      _printer = work.printer;
+      _wifiPrinter = work.wifi;
+      _barcode.text = work.barcode;
+      _scanned = work.expected == null;
+      _sourceLookup();
+    }
   }
 
   @override
@@ -147,16 +175,15 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     }
   }
 
-  Future<void> _sourceLookup({bool scan = false, RawSplitRoll? scannedRoll}) async {
+  Future<void> _sourceLookup({bool scan = false}) async {
+    final work = widget._work;
     if (_locked) return;
     if (scan) {
       final barcode = await showRawMaterialScanDialog(context);
       if (!mounted || barcode == null || _locked) return;
       _barcode.text = barcode;
-    } else if (scannedRoll != null) {
-      _barcode.text = scannedRoll.barcode;
     }
-    final barcode = scannedRoll?.barcode ?? rawMaterialBarcodeFromQr(_barcode.text);
+    final barcode = work?.barcode ?? rawMaterialBarcodeFromQr(_barcode.text);
     if (barcode.isEmpty) return;
     setState(() {
       _busy = true;
@@ -169,12 +196,15 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       _checkScope();
       final source = await MobileApi.instance.rawSplitSource(barcode);
       _checkScope();
-      if (scannedRoll != null && source.stockId != scannedRoll.stockId) {
+      final expected = work?.expected;
+      if ((expected != null && source.stockId != expected.stockId) ||
+          (work != null && source.barcode.toLowerCase() != barcode.toLowerCase())) {
         throw const FormatException('Rulon o‘zgargan. Navbatni yangilang.');
       }
       final guide = source.guide;
       setState(() {
         _source = source;
+        _startedAt = source.startedAt;
         for (final o in _outputs) {
           o.dispose();
         }
@@ -206,7 +236,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       if (mounted) setState(() => _busy = false);
     }
     final source = loadedSource;
-    if (mounted && source != null) {
+    if (mounted && source != null && (work == null || _scanned)) {
       await showScannedPreparationRollNotes(
         context,
         source.barcode,
@@ -288,6 +318,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     final selection = await showPrintDevicePicker(context);
     if (!mounted || selection == null) return false;
     setState(() => _printer = selection);
+    widget._work?.rememberPrinter(selection, _wifiPrinter);
     return true;
   }
 
@@ -311,6 +342,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         _barcode.clear();
       });
       await _print(result);
+      if (mounted && widget._work != null) Navigator.of(context).pop();
     } on _WasteInputError {
       if (mounted) {
         setState(() => _showIssue = true);
@@ -329,8 +361,22 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       }
     } finally {
       if (mounted) {
-        setState(() => _busy = false);
-        await _reload();
+        if (widget._work == null) {
+          setState(() => _busy = false);
+          await _reload();
+        } else if (_saved != null) {
+          setState(() => _busy = false);
+        } else {
+          try {
+            final pending = await MobileApi.instance.rawSplitPending();
+            _checkScope();
+            setState(() => _pending = pending);
+          } catch (error) {
+            if (mounted) setState(() => _error = error.toString());
+          } finally {
+            if (mounted) setState(() => _busy = false);
+          }
+        }
       }
     }
   }
@@ -615,22 +661,180 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     setState(() => _selectedWarehouse = warehouse);
   }
 
-  void _backToQueue() {
+  Future<void> _openWorkerRoll(RawSplitRoll? expected) async {
     if (_locked) return;
+    final barcode = expected?.barcode ?? await showRawMaterialScanDialog(context);
+    if (!mounted || _locked || barcode == null || barcode.isEmpty) return;
+    if (MobileApi.instance.rawSplitScope() != _scope) return;
+    await showWorkerOrderDetailSheet<void>(
+      context: context,
+      builder: (_) => RawMaterialSplitScreen._worker((
+        barcode: barcode,
+        expected: expected,
+        printer: _printer,
+        wifi: _wifiPrinter,
+        rememberPrinter: (printer, wifi) {
+          if (!mounted) return;
+          setState(() {
+            _printer = printer;
+            _wifiPrinter = wifi;
+          });
+        },
+      )),
+    );
+    if (mounted) await _reload();
+  }
+
+  Future<void> _scanWorkerRoll(String rawValue) async {
+    if (_locked || _scanned || !mounted || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final barcode = rawMaterialBarcodeFromQr(rawValue);
+    if (barcode.toLowerCase() != widget._work!.barcode.toLowerCase()) {
+      setState(() => _rejected = true);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    _scanned = true;
+    await _sourceLookup();
+  }
+
+  Future<void> _startWorkerRoll() async {
+    final roll = _source;
+    if (_locked || !_scanned || _startedAt != null || roll == null ||
+        roll.guide?.ready != true) {
+      return;
+    }
     setState(() {
-      _source = null;
-      _saved = null;
-      _barcode.clear();
+      _busy = true;
       _error = null;
     });
-    _reload();
+    try {
+      _checkScope();
+      final started = await MobileApi.instance.rawSplitStart(roll);
+      _checkScope();
+      setState(() => _startedAt = started);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _workerAction() {
+    final started = _startedAt != null;
+    if (!started && !_scanned) {
+      return ProductionQuickScannerPanel(
+        statusText: _rejected
+            ? 'QR kod tanlangan rulonga mos emas.'
+            : context.l10n.productionText('worker.material.scanner.title'),
+        feedback: _rejected ? ProductionQuickScanFeedback.rejected : null,
+        onCodeDetected: _scanWorkerRoll,
+      );
+    }
+    return WorkerOrderActionRow(
+      first: WorkerSheetActionButton(
+        label: context.l10n.productionText(
+          started ? 'worker.action.complete' : 'worker.action.start',
+        ),
+        icon: started ? Icons.logout_rounded : Icons.play_arrow_rounded,
+        primary: true,
+        style: workerOrderActionStyle,
+        onPressed: _locked
+            ? null
+            : started
+                ? () => setState(() => _finishing = true)
+                : _startWorkerRoll,
+      ),
+    );
+  }
+
+  Widget _workerSheet() {
+    final work = widget._work!;
+    final roll = _source ?? work.expected;
+    final guide = _source?.guide;
+    final cut = guide?.ready == true ? guide?.cut : null;
+    final length = roll?.lengthM?.trim() ?? '';
+    final error = _error == null
+        ? null
+        : Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error));
+    return PopScope(
+      canPop: !_busy,
+      child: WorkerOrderDetailList(
+        key: ValueKey(_scanned),
+        respectKeyboard: true,
+        children: [
+          IgnorePointer(
+            ignoring: _busy,
+            child: WorkerOrderDetailHeader(
+              title: roll?.labelName ?? work.barcode,
+              subtitle: roll?.barcode,
+            ),
+          ),
+          if (_busy) const LinearProgressIndicator(),
+          if (error != null && (!_finishing || cut == null || _pending != null))
+            error,
+          ..._retryFields(),
+          if (_pending == null && cut != null && !_finishing) ...[
+            _workerAction(),
+            const SizedBox(height: 10),
+          ],
+          if (roll != null)
+            WorkerOrderDetailCard(
+              child: Column(
+                children: [
+                  AppInfoRow(label: 'Ombor', value: roll.warehouse),
+                  AppInfoRow(
+                    label: 'Rulon',
+                    value: [
+                      '${rawSplitDisplay(roll.kg)} kg',
+                      if (length.isNotEmpty) '${rawSplitDisplay(length)} m',
+                    ].join(' · '),
+                  ),
+                  if (cut != null)
+                    AppInfoRow(
+                      label: 'Kesim',
+                      value: '${cut.outputs.expand((o) => o.lanes).length} ta kadr · '
+                          '${cut.outputs.length} ta rulon',
+                    ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+          if (cut != null) ...[
+            RawSplitCutPlanCard(cut: cut, apparatusName: guide?.apparatusName),
+            const SizedBox(height: 8),
+            WorkerOrderDetailCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!_finishing)
+                    for (final (i, output) in cut.outputs.indexed)
+                      AppInfoRow(
+                        label: '${i + 1}-rulon · ${rawSplitDisplay(output.width)} mm',
+                        value: rawSplitLaneSummary(output.lanes),
+                      )
+                  else if (_pending == null) ...[
+                    ..._printerFields(),
+                    ..._measurementFields(),
+                    if (error != null) error,
+                  ],
+                ],
+              ),
+            ),
+          ] else if (!_busy && error == null && _saved == null)
+            Text(guide?.message ?? 'Kesim rejasi olinmadi. Qayta urinib ko‘ring.'),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget._work != null) return _workerSheet();
     final label = widget.apparatusLabel;
     if (label == null) return _form();
-    if (_source == null && _saved == null && _pending == null && _pendingIssue == null) {
+    if (_pending == null && _pendingIssue == null) {
       return RawSplitWorkerQueue(
         apparatusLabel: label,
         snapshot: _snapshot,
@@ -642,18 +846,11 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
           setState(() => _error = null);
           return _reload();
         },
-        onScan: () => _sourceLookup(scan: true),
-        onRollScanned: (roll) => _sourceLookup(scannedRoll: roll),
+        onOpenRoll: _openWorkerRoll,
         printerAction: _printerAction(),
       );
     }
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _backToQueue();
-      },
-      child: _form(),
-    );
+    return _form();
   }
 
   Widget _printerAction() => IconButton(
@@ -664,13 +861,6 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
 
   Widget _form() => AppShell(
         title: widget.apparatusLabel ?? 'Rezka',
-        leading: widget.apparatusLabel == null || _pending != null || _pendingIssue != null
-            ? null
-            : IconButton(
-                tooltip: 'Navbatga qaytish',
-                icon: const Icon(Icons.arrow_back_rounded),
-                onPressed: _busy ? null : _backToQueue,
-              ),
         subtitle: '',
         nativeTopBar: true,
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
@@ -699,14 +889,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                         TextStyle(color: Theme.of(context).colorScheme.error)),
                 const SizedBox(height: 16),
               ],
-              if (_pending != null) ...[
-                const UrduAwareText('Oldingi saqlash natijasini tekshiring.'),
-                const SizedBox(height: 12),
-                FilledButton(
-                    onPressed: _busy ? null : () => _save(retry: true),
-                    child: const UrduAwareText('Tekshirish va chop etish')),
-                const SizedBox(height: 24),
-              ],
+              ..._retryFields(),
               if (_pendingIssue != null) ...[
                 const UrduAwareText(
                     'Oldingi muammo qaydi natijasini tekshiring.'),
@@ -738,6 +921,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                             ? 'Ombor biriktirilmagan'
                             : 'Ombor: ${_snapshot!.warehouses.join(', ')}',
                     style: Theme.of(context).textTheme.bodySmall),
+              if (widget.apparatusLabel == null) ...[
               const SizedBox(height: 16),
               TextField(
                   controller: _barcode,
@@ -755,17 +939,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                   onPressed: _locked ? null : () => _sourceLookup(scan: true),
                   icon: const Icon(Icons.qr_code_scanner),
                   label: const UrduAwareText('Skanerlash')),
-              if (_printer != null) ...[
-                const SizedBox(height: 16),
-                PrinterSelectionRow(
-                  label: _printer!.transport.apiValue,
-                  showWifiSelector: !_printer!.transport.isLocal,
-                  wifiPrinter: _wifiPrinter,
-                  onWifiChanged: _busy
-                      ? null
-                      : (value) => setState(() => _wifiPrinter = value),
-                ),
               ],
+              ..._printerFields(),
               if (_source case final source?) ...[
                 const Divider(height: 32),
                 Text(
@@ -791,130 +966,162 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                 else
                   _widthSummary(),
               ],
-              if (_source != null && (_source!.guide?.ready ?? true)) ...[
-                SizedBox(height: _source!.guide == null ? 8 : 16),
-                for (var i = 0; i < _outputs.length; i++) ...[
-                  Row(children: [
-                    Expanded(
-                        child: UrduAwareText('${i + 1}-rulon',
-                            style: Theme.of(context).textTheme.titleSmall)),
-                    if (_source!.guide == null) IconButton(
-                        tooltip: 'Rulonni olib tashlash',
-                        onPressed: _locked || _outputs.length <= 1
-                            ? null
-                            : () {
-                                setState(() {
-                                  _outputs.removeAt(i).dispose();
-                                  _issueSaved = false;
-                                });
-                              },
-                        icon: const Icon(Icons.close))
-                  ]),
-                  if (_source!.guide?.cut case final cut?)
-                    Text(rawSplitLaneSummary(cut.outputs[i].lanes),
-                        style: Theme.of(context).textTheme.bodySmall),
-                  const SizedBox(height: 8),
-                  if (_source!.guide == null && _source!.cuttingOrders.isNotEmpty) ...[
-                    PreparationCuttingOrderPicker(
-                      key: ObjectKey(_outputs[i]),
-                      orders: _source!.cuttingOrders,
-                      value: _outputs[i].orderId,
-                      unassignedLabel: 'Ombor uchun',
-                      onChanged: _locked ? null : (id) => setState(() {
-                        _outputs[i].orderId = id;
-                        final order = _source!.cuttingOrders.where((o) => o.id == id).firstOrNull;
-                        if (order != null) _outputs[i].width.text = formatRawQuantity(order.width);
-                        _issueSaved = false;
-                      }),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  Row(children: [
-                    Expanded(
-                        child: _number(_outputs[i].width, 'Eni (mm)',
-                            readOnly: _source!.guide != null,
-                            onDone: _source!.guide == null ? _confirmWidth : null,
-                            error: _source!.guide == null ? _widthPlan.errors[i] : null)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _source!.guide == null
-                          ? _number(_outputs[i].gross, 'Og‘irlik (kg)')
-                          : _number(_outputs[i].length, 'Metraj (m)'),
-                    ),
-                  ]),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    Expanded(child: _number(_outputs[i].bobina, 'Babina (kg)')),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _source!.guide == null
-                          ? _number(_outputs[i].length, 'Metraj (m)')
-                          : _number(_outputs[i].gross, 'Og‘irlik (kg)'),
-                    ),
-                  ]),
-                  const SizedBox(height: 12),
-                  IntrinsicHeight(
-                    child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                              child: Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: Text(_outputs[i].netLabel,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall))),
-                          const SizedBox(width: 12),
-                          Expanded(
-                              child:
-                                  _source!.guide == null &&
-                                          i == _outputs.length - 1 && _widthPlan.canAdd
-                                      ? _addRollButton()
-                                      : const SizedBox.shrink()),
-                        ]),
-                  ),
-                  const SizedBox(height: 20),
-                ],
-                const Divider(height: 32),
-                _number(_waste, 'Atxot (kg) *'),
-                const SizedBox(height: 16),
-                if (_source!.guide == null) _issueForm(),
-                if (_source!.guide == null)
-                for (var i = 0; i < _outputs.length; i++)
-                  if (_widthPlan.errors[i] != null) ...[
-                    UrduAwareText('${i + 1}-rulon: ${_widthPlan.errors[i]}',
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.error)),
-                    const SizedBox(height: 8),
-                  ],
-                Text(_balance),
-                const SizedBox(height: 20),
-                if (_source!.guide == null && _wasteWidthLabel != null) ...[
-                  Align(
-                      alignment: Alignment.center,
-                      child: Text(_wasteWidthLabel!,
-                          style: Theme.of(context).textTheme.bodySmall)),
-                  const SizedBox(height: 8),
-                ],
-                if (_source!.guide != null)
-                  Material(
-                    type: MaterialType.transparency,
-                    child: CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Apparat va kadrlar mos. Kesim va o‘lchovlarni tasdiqlayman.'),
-                      value: _confirmedGuidedCut,
-                      onChanged: _locked ? null : (value) {
-                        setState(() => _confirmedGuidedCut = value == true);
-                      },
-                    ),
-                  ),
-                FilledButton.icon(
-                    onPressed: _locked || (_source!.guide != null && !_confirmedGuidedCut) ? null : () => _save(),
-                    icon: const Icon(Icons.print_outlined),
-                    label: const UrduAwareText('Saqlash va chop etish')),
-              ],
+              ..._measurementFields(),
             ]),
       );
+
+  List<Widget> _retryFields() => [
+    if (_pending != null) ...[
+      const UrduAwareText('Oldingi saqlash natijasini tekshiring.'),
+      const SizedBox(height: 12),
+      FilledButton(
+          onPressed: _busy ? null : () => _save(retry: true),
+          child: const UrduAwareText('Tekshirish va chop etish')),
+      const SizedBox(height: 24),
+    ],
+  ];
+
+  List<Widget> _printerFields() => [
+    if (_printer != null) ...[
+      const SizedBox(height: 16),
+      PrinterSelectionRow(
+        label: _printer!.transport.apiValue,
+        showWifiSelector: !_printer!.transport.isLocal,
+        wifiPrinter: _wifiPrinter,
+        onWifiChanged: _busy
+            ? null
+            : (value) {
+              setState(() => _wifiPrinter = value);
+              widget._work?.rememberPrinter(_printer!, value);
+            },
+      ),
+    ],
+  ];
+
+  List<Widget> _measurementFields() => [
+    if (_source != null && (_source!.guide?.ready ?? true)) ...[
+      SizedBox(height: _source!.guide == null ? 8 : 16),
+      for (var i = 0; i < _outputs.length; i++) ...[
+        Row(children: [
+          Expanded(
+              child: UrduAwareText('${i + 1}-rulon',
+                  style: Theme.of(context).textTheme.titleSmall)),
+          if (_source!.guide == null) IconButton(
+              tooltip: 'Rulonni olib tashlash',
+              onPressed: _locked || _outputs.length <= 1
+                  ? null
+                  : () {
+                      setState(() {
+                        _outputs.removeAt(i).dispose();
+                        _issueSaved = false;
+                      });
+                    },
+              icon: const Icon(Icons.close))
+        ]),
+        if (_source!.guide?.cut case final cut?)
+          Text(rawSplitLaneSummary(cut.outputs[i].lanes),
+              style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 8),
+        if (_source!.guide == null && _source!.cuttingOrders.isNotEmpty) ...[
+          PreparationCuttingOrderPicker(
+            key: ObjectKey(_outputs[i]),
+            orders: _source!.cuttingOrders,
+            value: _outputs[i].orderId,
+            unassignedLabel: 'Ombor uchun',
+            onChanged: _locked ? null : (id) => setState(() {
+              _outputs[i].orderId = id;
+              final order = _source!.cuttingOrders.where((o) => o.id == id).firstOrNull;
+              if (order != null) _outputs[i].width.text = formatRawQuantity(order.width);
+              _issueSaved = false;
+            }),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Row(children: [
+          Expanded(
+              child: _number(_outputs[i].width, 'Eni (mm)',
+                  readOnly: _source!.guide != null,
+                  onDone: _source!.guide == null ? _confirmWidth : null,
+                  error: _source!.guide == null ? _widthPlan.errors[i] : null)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _source!.guide == null
+                ? _number(_outputs[i].gross, 'Og‘irlik (kg)')
+                : _number(_outputs[i].length, 'Metraj (m)'),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: _number(_outputs[i].bobina, 'Babina (kg)')),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _source!.guide == null
+                ? _number(_outputs[i].length, 'Metraj (m)')
+                : _number(_outputs[i].gross, 'Og‘irlik (kg)'),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                    child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(_outputs[i].netLabel,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall))),
+                const SizedBox(width: 12),
+                Expanded(
+                    child:
+                        _source!.guide == null &&
+                                i == _outputs.length - 1 && _widthPlan.canAdd
+                            ? _addRollButton()
+                            : const SizedBox.shrink()),
+              ]),
+        ),
+        const SizedBox(height: 20),
+      ],
+      const Divider(height: 32),
+      _number(_waste, 'Atxot (kg) *'),
+      const SizedBox(height: 16),
+      if (_source!.guide == null) _issueForm(),
+      if (_source!.guide == null)
+      for (var i = 0; i < _outputs.length; i++)
+        if (_widthPlan.errors[i] != null) ...[
+          UrduAwareText('${i + 1}-rulon: ${_widthPlan.errors[i]}',
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.error)),
+          const SizedBox(height: 8),
+        ],
+      Text(_balance),
+      const SizedBox(height: 20),
+      if (_source!.guide == null && _wasteWidthLabel != null) ...[
+        Align(
+            alignment: Alignment.center,
+            child: Text(_wasteWidthLabel!,
+                style: Theme.of(context).textTheme.bodySmall)),
+        const SizedBox(height: 8),
+      ],
+      if (_source!.guide != null)
+        Material(
+          type: MaterialType.transparency,
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Apparat va kadrlar mos. Kesim va o‘lchovlarni tasdiqlayman.'),
+            value: _confirmedGuidedCut,
+            onChanged: _locked ? null : (value) {
+              setState(() => _confirmedGuidedCut = value == true);
+            },
+          ),
+        ),
+      FilledButton.icon(
+          onPressed: _locked || (_source!.guide != null && !_confirmedGuidedCut) ? null : () => _save(),
+          icon: const Icon(Icons.print_outlined),
+          label: const UrduAwareText('Saqlash va chop etish')),
+    ],
+  ];
 }
 
 class _WasteInputError implements Exception {}

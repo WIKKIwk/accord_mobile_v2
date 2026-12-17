@@ -125,6 +125,39 @@ extension MobileApiRawMaterialSplit on MobileApi {
     return roll;
   }
 
+  Future<DateTime> rawSplitStart(RawSplitRoll roll) async {
+    final scope = rawSplitScope();
+    if (await TestModeController.instance.isEnabled()) {
+      throw StateError('Haqiqiy akkaunt kerak');
+    }
+    void checkScope() {
+      if (rawSplitScope() != scope ||
+          AppSession.instance.profile?.role != UserRole.tayyorlovIshchisi) {
+        throw StateError('Akkaunt o‘zgargan');
+      }
+    }
+
+    final response = await _sendAuthorized(() {
+      checkScope();
+      return _post(
+        Uri.parse('${MobileApi.baseUrl}/v1/mobile/raw-material-split/start'),
+        headers: _headers(requireToken())..['Content-Type'] = 'application/json',
+        body: jsonEncode({
+          'stock_id': roll.stockId,
+          'source_barcode': roll.barcode,
+          'expected_revision': roll.revision,
+          'guided_apparatus_id': roll.guide!.cut!.apparatusId,
+        }),
+      );
+    });
+    checkScope();
+    final data = _rawSplitResponse(response);
+    if (data['stock_id'] != roll.stockId || data['started_at'] is! String) {
+      throw const FormatException('Ish boshlangani tasdiqlanmadi');
+    }
+    return DateTime.parse(data['started_at'] as String);
+  }
+
   /// The persisted payload, including its request ID, is the only retry source.
   /// An uncertain response cannot be replaced by a new command.
   Future<RawSplitResult> rawSplitSave(Map<String, dynamic> payload) async {
