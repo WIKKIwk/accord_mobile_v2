@@ -82,6 +82,19 @@ extension RawSplitLive on MobileApi {
           baseline.revision,
           (snapshot, event) => snapshot.applyLiveEvent(event));
 
+  Stream<RawSplitSnapshot> preparationRezkaSequenceLive(
+      String machine, RawSplitSnapshot baseline) =>
+      _workerListLive(
+          '/v1/mobile/preparation/cutting/live',
+          baseline,
+          {'apparatus_id': machine},
+          baseline.supportsDelta,
+          baseline.epoch,
+          baseline.scope,
+          baseline.revision,
+          (snapshot, event) => snapshot.applyLiveEvent(event),
+          role: UserRole.tayyorlovMasteri);
+
   Stream<CuttingWorkerSnapshot> cuttingWorkerLive(
           CuttingWorkerSnapshot baseline, Map<String, String> window) =>
       _workerListLive(
@@ -102,10 +115,11 @@ extension RawSplitLive on MobileApi {
       String epoch,
       String scope,
       int revision,
-      T Function(T, Map<String, dynamic>) apply) {
+      T Function(T, Map<String, dynamic>) apply,
+      {UserRole role = UserRole.tayyorlovIshchisi}) {
     var current = baseline;
     return _productionMapDecodedLive(() {
-      if (AppSession.instance.profile?.role != UserRole.tayyorlovIshchisi ||
+      if (AppSession.instance.profile?.role != role ||
           !supportsDelta) {
         throw const MobileApiException(
             code: 'forbidden', message: 'Rezka navbati yopiq', statusCode: 403);

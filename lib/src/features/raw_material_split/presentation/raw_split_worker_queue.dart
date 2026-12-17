@@ -8,6 +8,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/production/worker_queue_limit_store.dart';
 import '../../../core/search/search_normalizer.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
+import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/transfer/transfer_list.dart';
@@ -216,33 +217,11 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
                 : 'Qidiruvga mos rulon topilmadi.',
         rowBuilder: (context, entry, _, slot) {
           final (index, (roll, result)) = entry;
-          final theme = Theme.of(context);
-          final id = 'split-${roll.stockId}';
-          return ProductionSequenceRow(
-            identity: id,
+          return RawSplitSequenceRow(
             slot: slot,
             index: index,
-            cover: OrderCoverImage(
-              displayName: roll.itemName,
-              heroTag: 'production-order-cover-$id',
-            ),
-            title: TransferItemTitle(
-              code: '',
-              title: roll.labelName,
-              identity: id,
-              theme: theme,
-              scheme: theme.colorScheme,
-            ),
-            subtitle: [
-              if (result == null && roll.startedAt != null)
-                roll.paused ? 'Rulon yechilgan' : 'Ishda',
-              roll.barcode,
-              if (result == null)
-                '${rawSplitDisplay(roll.kg)} kg'
-              else
-                rawSplitSubtitle(result),
-              if (roll.lanes.isNotEmpty) rawSplitLaneSummary(roll.lanes),
-            ].join(' · '),
+            roll: roll,
+            result: result,
             onTap: result == null
                 ? () => _openRoll(roll)
                 : () => showModalBottomSheet<void>(
@@ -256,6 +235,60 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
           );
         },
       ),
+    );
+  }
+}
+
+class RawSplitSequenceRow extends StatelessWidget {
+  const RawSplitSequenceRow({
+    super.key,
+    required this.slot,
+    required this.index,
+    required this.roll,
+    this.result,
+    this.onTap,
+    this.dragHandle,
+  });
+
+  final M3SegmentVerticalSlot slot;
+  final int index;
+  final RawSplitRoll roll;
+  final RawSplitResult? result;
+  final VoidCallback? onTap;
+  final Widget? dragHandle;
+
+  @override
+  Widget build(BuildContext context) {
+    final result = this.result;
+    final theme = Theme.of(context);
+    final id = 'split-${roll.stockId}';
+    return ProductionSequenceRow(
+      dragHandle: dragHandle,
+      identity: id,
+      slot: slot,
+      index: index,
+      cover: OrderCoverImage(
+        displayName: roll.itemName,
+        heroTag: 'production-order-cover-$id',
+      ),
+      title: TransferItemTitle(
+        code: '',
+        title: roll.labelName,
+        identity: id,
+        theme: theme,
+        scheme: theme.colorScheme,
+      ),
+      subtitle: [
+        if (result == null && roll.startedAt != null)
+          roll.paused ? 'Rulon yechilgan' : 'Ishda',
+        roll.barcode,
+        if (result == null)
+          '${rawSplitDisplay(roll.kg)} kg'
+        else
+          rawSplitSubtitle(result),
+        if (roll.lanes.isNotEmpty) rawSplitLaneSummary(roll.lanes),
+      ].join(' · '),
+      onTap: onTap,
     );
   }
 }

@@ -4,6 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
+import '../../../core/realtime/worker_live_connection.dart';
+import '../../../core/search/search_normalizer.dart';
+import '../../production/presentation/widgets/sequence_apparatus_filter.dart';
+import '../../production/state/sequence_apparatus_store.dart';
+import '../../raw_material_split/models/raw_material_split_models.dart';
+import '../../raw_material_split/presentation/raw_split_worker_queue.dart';
+import '../../shared/models/app_models.dart' show AdminApparatus;
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
@@ -33,6 +40,8 @@ import '../models/preparation_models.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 import 'widgets/preparation_cutting_warehouse_picker.dart';
 
+part 'preparation_rezka_sequence.dart';
+
 enum _WorkMapTab {
   sequence('Ketma-ketlik'),
   rolls('Rulonlar'),
@@ -55,7 +64,13 @@ enum _RollAction {
 }
 
 class PreparationWorkMapScreen extends StatefulWidget {
-  const PreparationWorkMapScreen({super.key, this.liveSource});
+  const PreparationWorkMapScreen({
+    super.key,
+    this.liveSource,
+    this.rezkaLiveSource,
+  });
+
+  final Stream<RawSplitSnapshot> Function(RawSplitSnapshot)? rezkaLiveSource;
 
   final Stream<PreparationWorkMap> Function()? liveSource;
 
@@ -72,6 +87,45 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
   late final TabController _tabs;
   _WorkMapTab _tab = _WorkMapTab.sequence;
   PreparationWorkMap? _workMap;
+  static final _main = AdminApparatus(
+    id: PreparationWorkerApparatus.preparation.name,
+    name: PreparationWorkerApparatus.preparation.label,
+  );
+  final _selection = SequenceApparatusStore.scoped();
+  String get _selectionScope => 'preparation:$_scope';
+  List<AdminApparatus> _machines = [_main];
+  String _machine = _main.id;
+  bool _expanded = false;
+  bool _catalogError = false;
+  int _catalogRequest = 0;
+
+  Future<void> _loadMachines({bool restore = false}) async {
+    final request = ++_catalogRequest;
+    try {
+      final settings = await MobileApi.instance.preparationApparatusSettings();
+      final machines = [
+        _main,
+        if (settings?['rezka_apparatus_enabled'] == true)
+          for (final m in PreparationRezkaMachine.parse(settings?['rezka_machines']))
+            if (m.active) AdminApparatus(id: m.id, name: m.name),
+      ];
+      final saved = restore
+          ? await _selection.loadSavedApparatusId(profileRef: _selectionScope)
+          : null;
+      if (!_current || request != _catalogRequest) return;
+      final id = saved ?? _machine;
+      setState(() {
+        _catalogError = false;
+        _machines = machines;
+        _machine = machines.any((m) => m.id == id) ? id : _main.id;
+      });
+    } catch (_) {
+      if (_current && request == _catalogRequest) {
+        setState(() => _catalogError = true);
+      }
+    }
+  }
+
   List<PreparationCuttingJob>? _closed;
   int? _beforeId;
   String? _queueError, _closedError;
@@ -101,6 +155,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     _tabs = TabController(length: _WorkMapTab.values.length, vsync: this)
       ..addListener(_tabChanged);
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_loadMachines(restore: true));
     unawaited(_readQueue());
     _live.start();
   }
@@ -110,6 +165,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     _foreground = state == AppLifecycleState.resumed;
     if (_foreground && _current) {
       _live.start();
+      unawaited(_loadMachines());
       unawaited(_refresh());
     } else {
       _live.stop();
@@ -132,6 +188,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     if (!_current || _tab == tab) return;
     setState(() {
       _tab = tab;
+      _expanded = false;
       _dragging = false;
     });
     if (tab == _WorkMapTab.closed) unawaited(_readClosed());
@@ -607,6 +664,59 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
   }
 
   Widget _sequence() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.32,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: SequenceApparatusFilter(
+              apparatus: _machines,
+              selectedId: _machine,
+              editableProfileRef: _selectionScope,
+              expanded: _expanded,
+              onToggle: () {
+                setState(() => _expanded = !_expanded);
+                if (_expanded) unawaited(_loadMachines());
+              },
+              onSelect: (apparatus) {
+                setState(() {
+                  _expanded = false;
+                  _machine = apparatus.id;
+                });
+                unawaited(_selection.saveApparatus(
+                  apparatus,
+                  profileRef: _selectionScope,
+                ));
+              },
+            ),
+          ),
+        ),
+        if (_catalogError)
+          TextButton(
+            onPressed: _loadMachines,
+            child: const Text('Apparatlarni qayta yuklash'),
+          ),
+        Expanded(
+          child: _machine == _main.id
+              ? _cuttingSequence()
+              : _RezkaSequence(
+                  key: ValueKey(_machine),
+                  machine: _machine,
+                  active: _tab == _WorkMapTab.sequence,
+                  query: _query,
+                  liveSource: widget.rezkaLiveSource,
+                  padding: _listPadding(),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _cuttingSequence() {
     final version = _workMap?.version;
     final movable = _pendingSequence ?? _movable;
     if (_query.isNotEmpty || version == null || movable.length < 2) {

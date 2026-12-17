@@ -158,6 +158,43 @@ extension MobileApiPreparationCutting on MobileApi {
     );
   }
 
+  Future<RawSplitSnapshot> preparationRezkaSequence(String machine) async {
+    final data = await _preparationSettingsRequest('rezka-sequence',
+        query: {'apparatus_id': machine});
+    final snapshot = RawSplitSnapshot.fromJson(data);
+    if (data['apparatus_id'] != machine || !snapshot.supportsDelta) {
+      throw const FormatException('Rezka navbati o‘zgardi');
+    }
+    return snapshot;
+  }
+
+  Future<void> preparationMoveRezkaSequence({
+    required String machine,
+    required List<RawSplitRoll> baseline,
+    required String stockId,
+    required String? beforeId,
+  }) async {
+    final version = sha256.convert(utf8.encode(jsonEncode([
+      machine,
+      [
+        for (final row in baseline)
+          [row.stockId, row.revision, row.startedAt != null, row.paused],
+      ],
+    ])));
+    final result = await _preparationSettingsRequest('rezka-sequence',
+        method: 'POST',
+        settings: {
+          'apparatus_id': machine,
+          'expected_version': version.toString(),
+          'stock_id': stockId,
+          'before_id': beforeId,
+          'request_id': newPreparationRequestId(),
+        });
+    if (result['ok'] != true) {
+      throw const FormatException('Rezka navbatini saqlab bo‘lmadi');
+    }
+  }
+
   Future<PreparationWorkMap> preparationMoveCuttingSequence({
     required String version,
     required int jobId,

@@ -4,7 +4,10 @@ import '../../../core/session/state/app_session.dart';
 import '../../shared/models/app_models.dart';
 
 class SequenceApparatusStore {
-  SequenceApparatusStore._();
+  SequenceApparatusStore._() : _shareDefault = true;
+  SequenceApparatusStore.scoped() : _shareDefault = false;
+
+  final bool _shareDefault;
 
   static final SequenceApparatusStore instance =
       SequenceApparatusStore._();
@@ -38,7 +41,7 @@ class SequenceApparatusStore {
       // If user profile was specified but has no saved key yet, check 'default'.
       final currentRef =
           (profileRef ?? AppSession.instance.profile?.ref)?.trim() ?? '';
-      if ((id == null || id.isEmpty) && currentRef.isNotEmpty) {
+      if (_shareDefault && (id == null || id.isEmpty) && currentRef.isNotEmpty) {
         id = prefs.getString(preferenceKey(profileRef: 'default'))?.trim();
         name = prefs
             .getString(preferenceNameKey(profileRef: 'default'))
@@ -70,17 +73,18 @@ class SequenceApparatusStore {
       final prefs = preferences ?? await SharedPreferences.getInstance();
       if (id.isNotEmpty) {
         await prefs.setString(preferenceKey(profileRef: profileRef), id);
-        await prefs.setString(preferenceKey(profileRef: 'default'), id);
+        if (_shareDefault) {
+          await prefs.setString(preferenceKey(profileRef: 'default'), id);
+        }
       }
       if (name.isNotEmpty) {
         await prefs.setString(
           preferenceNameKey(profileRef: profileRef),
           name,
         );
-        await prefs.setString(
-          preferenceNameKey(profileRef: 'default'),
-          name,
-        );
+        if (_shareDefault) {
+          await prefs.setString(preferenceNameKey(profileRef: 'default'), name);
+        }
       }
     } catch (_) {}
   }

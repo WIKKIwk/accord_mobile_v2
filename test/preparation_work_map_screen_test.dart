@@ -15,6 +15,8 @@ import 'package:accord_mobile_v2/src/core/widgets/transfer/work_map_transfer_pag
 import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cutting_work.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_work_map_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_models.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/widgets/sequence_apparatus_filter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
@@ -198,6 +200,165 @@ void main() {
     expect(updates[2].jobs.map((job) => job.id), [2, 1]);
     expect(updates[2].jobs.last.controlState, 'frozen');
     expect(updates[2].version, 'three');
+  });
+
+  testWidgets(
+      'master drags one rezka queue and receives the order delta without a second read',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(480, 980));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    SharedPreferences.setMockInitialValues({});
+    await TestModeController.instance.setEnabled(false);
+    final session = AppSession.instance
+      ..token = 'master-token'
+      ..profile = const SessionProfile(
+        role: UserRole.tayyorlovMasteri,
+        ref: 'master',
+        displayName: 'Master',
+        legalName: 'Master',
+        phone: '',
+        avatarUrl: '',
+        capabilities: ['preparation.access'],
+      );
+    addTearDown(() {
+      session.token = null;
+      session.profile = null;
+    });
+    final mainLive = StreamController<PreparationWorkMap>();
+    addTearDown(mainLive.close);
+    final socket = StreamController<RawSplitSnapshot>.broadcast();
+    addTearDown(socket.close);
+    late RawSplitSnapshot baseline;
+    final reads = <String>[];
+    final moves = <Map>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PreparationWorkMapScreen(
+          liveSource: () => mainLive.stream,
+          rezkaLiveSource: (snapshot) {
+            baseline = snapshot;
+            return socket.stream;
+          },
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(SequenceApparatusFilter), findsOneWidget);
+      Future<void> select(String id) async {
+        await tester.tap(find.byType(FilterChip).first);
+        await tester.pumpAndSettle();
+        expect(find.text('Rezka 3'), findsNothing);
+        await tester.tap(find.text('Rezka $id').last);
+        await tester.pumpAndSettle();
+      }
+
+      await select('2');
+      final handles = find.byType(M3SequenceDragHandle);
+      expect(handles, findsNWidgets(2));
+      final target = tester.getCenter(handles.first);
+      final drag = await tester.startGesture(tester.getCenter(handles.last));
+      await drag.moveBy(const Offset(0, -20));
+      await tester.pump();
+      await drag.moveTo(target + const Offset(0, 10));
+      await tester.pump(const Duration(milliseconds: 200));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(moves.single['apparatus_id'], '2');
+      expect(moves.single['stock_id'], 'b');
+      expect(moves.single['before_id'], 'a');
+      expect(moves.single['expected_version'],
+          'cafc493e22788c338d344f1062e0e8c1aa904c9b226ebfd36c164a13c7ecedc1');
+      socket.add(baseline.applyLiveEvent({
+        'type': 'state_delta',
+        'protocol': 'state_delta_v2',
+        'scope': '2',
+        'epoch': 'e',
+        'base_rev': 1,
+        'rev': 2,
+        'patch': {
+          'sequences': {
+            'remove': [],
+            'upsert': {
+              'queue': ['busy', 'b', 'a']
+            }
+          }
+        }
+      }));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
+      Finder row(String id) => find.byKey(ValueKey('rezka-sequence-$id'));
+      expect(tester.getTopLeft(row('b')).dy,
+          lessThan(tester.getTopLeft(row('a')).dy));
+      expect(reads, ['2']);
+      await select('1');
+      expect(reads, ['2', '1']);
+      expect(tester.getTopLeft(row('a')).dy,
+          lessThan(tester.getTopLeft(row('b')).dy));
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+        () => MockClient((request) async {
+              if (request.url.path.endsWith('/apparatus-settings')) {
+                return _json({
+                  'settings': {
+                    'rezka_apparatus_enabled': true,
+                    'rezka_machines': [
+                      for (final id in ['1', '2', '3'])
+                        {
+                          'apparatus_id': id,
+                          'stage': 'small',
+                          'name': 'Rezka $id',
+                          'max_width_mm': 1400,
+                          'active': id != '3',
+                          'diameter_enabled': false
+                        },
+                    ]
+                  }
+                });
+              }
+              if (request.url.path.endsWith('/rezka-sequence')) {
+                if (request.method == 'POST') {
+                  moves.add(jsonDecode(request.body) as Map);
+                  return _json({'ok': true});
+                }
+                final id = request.url.queryParameters['apparatus_id']!;
+                reads.add(id);
+                return _json({
+                  'apparatus_id': id,
+                  'apparatus': 'small',
+                  'scope': id,
+                  'epoch': 'e',
+                  'rev': 1,
+                  'warehouses': ['W'],
+                  'history': [],
+                  'queue': [
+                    for (final stock in ['busy', 'a', 'b'])
+                      {
+                        'stock_id': stock,
+                        'barcode': 'QR-$stock',
+                        'warehouse': 'W',
+                        'revision': '1',
+                        'item_code': 'PE',
+                        'item_name': 'PE',
+                        'kg': '5',
+                        'width_mm': '1200',
+                        'micron': '60',
+                        if (stock == 'busy') ...{
+                          'started_at': '2026-12-15T01:00:00Z',
+                          'paused': true
+                        },
+                      }
+                  ]
+                });
+              }
+              return _json({'jobs': [], 'sequence_version': 'v'});
+            }));
   });
 
   testWidgets(

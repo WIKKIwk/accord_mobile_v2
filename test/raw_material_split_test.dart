@@ -1741,14 +1741,28 @@ void main() {
         sockets.single.add(next);
         await tester.pumpAndSettle();
         expect(find.byType(ProductionSequenceRow), findsNWidgets(2));
+        final reordered = next.applyLiveEvent({
+          ...event, 'base_rev': 2, 'rev': 3,
+          'patch': {
+            'sequences': {
+              'remove': [],
+              'upsert': {'queue': ['child1','child2']},
+            },
+          },
+        });
+        expect(reordered.queue!.first, same(next.queue!.last));
+        sockets.single.add(reordered);
+        await tester.pumpAndSettle();
+        expect(tester.widget<ProductionSequenceRow>(find.byType(ProductionSequenceRow).first).identity,
+            'split-child1');
         expect(paths.length, 1);
         await sockets.single.close();
         await tester.pump(const Duration(seconds: 2));
         await tester.pumpAndSettle();
-        expect(cursors, [1, 2]);
+        expect(cursors, [1, 3]);
         expect(current.applyLiveEvent({
           'type': 'state_ready', 'protocol': 'state_delta_v2',
-          'epoch': 'test', 'scope': stage, 'recovered': true, 'rev': 2,
+          'epoch': 'test', 'scope': stage, 'recovered': true, 'rev': 3,
         }), same(current));
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
@@ -1759,13 +1773,13 @@ void main() {
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
         await tester.pumpAndSettle();
-        expect(cursors, [1, 2, 2]);
+        expect(cursors, [1, 3, 3]);
         expect(paths.length, 1);
         sockets.last.addError(const RawSplitResync());
         await tester.pump();
         await tester.pumpAndSettle();
         expect(paths, List.filled(2, '/v1/mobile/raw-material-split/snapshot'));
-        expect(cursors, [1, 2, 2, 3]);
+        expect(cursors, [1, 3, 3, 3]);
         expect(limits, ['10', '10']);
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
