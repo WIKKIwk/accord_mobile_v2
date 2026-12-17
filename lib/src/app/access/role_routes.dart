@@ -65,6 +65,7 @@ const preparationManagementRoutes = {
   AppRoutes.preparationProduction,
   AppRoutes.preparationWorkMap,
   AppRoutes.preparationApparatusWorkers,
+  AppRoutes.preparationAdditionalSettings,
   AppRoutes.preparationWorkers,
   AppRoutes.preparationWarehouse,
   AppRoutes.preparationTransfers,

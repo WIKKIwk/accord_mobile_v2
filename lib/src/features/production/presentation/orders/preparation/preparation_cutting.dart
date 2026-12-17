@@ -567,7 +567,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
     if (_error != null) return _error!;
     if (!_cutDataReady || _cutComputing) return 'Bichish hisoblanmoqda…';
     if (limits == null) {
-      return '«Apparat va ishchilar»da apparatning eng kichik va eng katta enini kiriting.';
+      return '«Apparat sozlamalari»da apparatning eng kichik va eng katta enini kiriting.';
     }
     if (microns.isEmpty || _rows.isEmpty) {
       return 'Bichish uchun mos buyurtma topilmadi.';

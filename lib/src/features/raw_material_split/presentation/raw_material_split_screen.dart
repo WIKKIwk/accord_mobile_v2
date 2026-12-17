@@ -1261,7 +1261,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   Widget build(BuildContext context) {
     if (widget._work != null) return _workerSheet();
     final label = widget.apparatusLabel == null ? null :
-        PreparationWorkerApparatus.fromJson(_snapshot?.apparatus)?.label ?? widget.apparatusLabel;
+        _snapshot?.apparatusName ?? PreparationWorkerApparatus.fromJson(_snapshot?.apparatus)?.label ?? widget.apparatusLabel;
     if (label == null) return _form();
     if (_pending == null && _pendingIssue == null) {
       return RawSplitWorkerQueue(

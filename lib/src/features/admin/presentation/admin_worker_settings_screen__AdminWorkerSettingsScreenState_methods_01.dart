@@ -49,7 +49,7 @@ extension __AdminWorkerSettingsScreenStateAstPart01
         renameableWorkerIds: team.renameableWorkerIds,
         loginWorkerIds: team.loginWorkerIds,
         preparationApparatusByWorker: team.apparatusByWorker,
-        rezkaConfigured: team.rezkaConfigured,
+        machineOptions: team.machineOptions,
       );
     }
     if (_rezkaMaster) {
@@ -86,18 +86,15 @@ extension __AdminWorkerSettingsScreenStateAstPart01
 
   Future<void> _pickPreparationWorkerApparatus(
     String workerId,
-    PreparationWorkerApparatus? assigned,
-    bool rezkaConfigured,
+    PreparationMachineChoice? assigned,
+    List<PreparationMachineChoice> options,
   ) async {
-    final options = rezkaConfigured
-        ? PreparationWorkerApparatus.values
-        : const [PreparationWorkerApparatus.preparation];
-    final chosen = await showModalBottomSheet<PreparationWorkerApparatus>(
+    final chosen = await showModalBottomSheet<PreparationMachineChoice>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => M3PickerSheet<PreparationWorkerApparatus>(
+      builder: (context) => M3PickerSheet<PreparationMachineChoice>(
         title: 'Apparatni tanlash',
         hintText: 'Apparatni qidirish',
         items: options,
@@ -115,7 +112,8 @@ extension __AdminWorkerSettingsScreenStateAstPart01
     }
     _applyStateChange(() => _savingApparatusWorkerIds.add(workerId));
     try {
-      await MobileApi.instance.preparationAssignWorkerApparatus(workerId, chosen);
+      await MobileApi.instance.preparationAssignWorkerApparatus(
+        workerId, chosen.stage, apparatusId: chosen.id);
       if (!mounted || !_currentPreparationSession) return;
       _applyStateChange(() => _future = _load());
       showTopNotice(context, context.l10n.adminText('scope.saved'),

@@ -116,11 +116,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Asosiy tayyorlov apparati'), findsOneWidget);
-      expect(find.text('Katta Rezka'), findsOneWidget);
-      await tester.tap(find.text('Kichik Rezka'));
+      expect(find.text('Katta rezka №1'), findsOneWidget);
+      await tester.enterText(find.byType(SearchBar).last, 'Kichik');
+      await tester.pumpAndSettle();
+      expect(find.text('Kichik rezka №1'), findsOneWidget);
+      await tester.ensureVisible(find.text('Kichik rezka №2'));
+      await tester.tap(find.text('Kichik rezka №2'));
       await tester.pumpAndSettle();
       expect(apparatus, 'small');
-      expect(find.text('Kichik Rezka'), findsOneWidget);
+      expect(find.text('Kichik rezka №2'), findsOneWidget);
       dismissTopNotice();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Profilni ochish'));
@@ -189,7 +193,7 @@ void main() {
               } else if (path.endsWith('/workers/new-worker/apparatus')) {
                 expect(request.method, 'PATCH');
                 final patch = jsonDecode(request.body) as Map;
-                expect(patch.keys, ['apparatus']);
+                expect(patch['apparatus_id'], 'small-2');
                 apparatus = patch['apparatus'] as String;
                 data = {'apparatus': apparatus};
               } else if (path ==
@@ -239,6 +243,22 @@ void main() {
                       if (submitted != null) 'new-worker': apparatus
                     },
                     'rezka_configured': true,
+                    'machine_by_worker': {
+                      if (apparatus != null) 'new-worker': 'small-2'
+                    },
+                    'rezka_machines': [
+                      for (final stage in ['large', 'small'])
+                        for (var n = 1; n <= 2; n++)
+                          {
+                            'apparatus_id': '$stage-$n',
+                            'stage': stage,
+                            'name':
+                                '${stage == 'large' ? 'Katta' : 'Kichik'} rezka №$n',
+                            'max_width_mm': stage == 'large' ? 2500 : 1400,
+                            'active': true,
+                            'diameter_enabled': false
+                          },
+                    ],
                   };
                 }
               }

@@ -114,7 +114,33 @@ mixin _ProductionRollNotes<W extends StatefulWidget, T> on _JournalState<W, T> {
         ]),
       );
       if (mode == null || !mounted || !current()) return;
-      await MobileApi.instance.savePreparationRezkaPlan(plan.revisions, mode);
+      String? apparatusId;
+      final machines = plan.machines.where((m) => m.modes.contains(mode));
+      if (machines.isNotEmpty) {
+        final selected = await showWorkerActionSheet<String>(
+          context: context,
+          builder: (sheet) => WorkerActionSheetBody(children: [
+            Text('Apparatni tanlash', style: Theme.of(sheet).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            for (final item in [
+              (id: '', name: 'Umumiy navbat'),
+              for (final machine in machines) (id: machine.id, name: machine.name),
+            ])
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(item.name),
+                trailing: item.id == (plan.apparatusId ?? '') && mode == plan.mode
+                    ? const Icon(Icons.check_rounded) : null,
+                onTap: () => Navigator.of(sheet).pop(item.id),
+              ),
+          ]),
+        );
+        if (selected == null || !mounted || !current()) return;
+        if (selected.isNotEmpty) apparatusId = selected;
+      }
+      await MobileApi.instance.savePreparationRezkaPlan(
+        plan.revisions, mode, apparatusId: apparatusId,
+      );
       if (!mounted || !current()) return;
       setState(_selectedRolls.clear);
       showTopNotice(context, 'Rezka usuli saqlandi', tone: TopNoticeTone.success);

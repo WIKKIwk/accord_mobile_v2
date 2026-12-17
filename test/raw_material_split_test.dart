@@ -1956,6 +1956,7 @@ void main() {
         await tester.tap(find.text('Qayta urinish'));
         await tester.pumpAndSettle();
         expect(warehouseRequests, 2);
+        expect(find.text('$label №2'), findsOneWidget);
         expect(find.text('Ombor: Raw W'), findsNothing);
         expect(find.text('Qayta urinish'), findsNothing);
         await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
@@ -1972,7 +1973,7 @@ void main() {
         warehouseRequests++;
         return warehouseRequests == 1
             ? _json({'error': 'forbidden'}, 403)
-            : _json({'warehouses': ['Raw W'], 'history': []});
+            : _json({'warehouses': ['Raw W'], 'history': [], 'apparatus_name': '$label №2'});
       }));
     });
   }

@@ -5,7 +5,8 @@ import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_apparatus_workers_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +15,8 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('configures the dedicated Rezka widths without an apparatus list',
+  testWidgets(
+      'separates global switches and maintains individual rezka machines',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 900));
     SharedPreferences.setMockInitialValues({});
@@ -34,7 +36,10 @@ void main() {
       await tester.binding.setSurfaceSize(null);
     });
 
-    final settings = <String, Object?>{'mouth_width_mm': 1250, 'width_rules': []};
+    final settings = <String, Object?>{
+      'mouth_width_mm': 1250,
+      'width_rules': []
+    };
     var saves = 0;
     const app = MaterialApp(
       locale: Locale('uz'),
@@ -106,7 +111,23 @@ void main() {
       expect(settings['mouth_width_min_m'], 2.2);
       expect(settings['mouth_width_max_m'], 2.5);
 
-      final rezka = find.widgetWithText(SwitchListTile, 'Rezka aparat');
+      Future<void> openSettings({bool additional = false}) async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(MaterialApp(
+          locale: app.locale,
+          localizationsDelegates: app.localizationsDelegates,
+          supportedLocales: app.supportedLocales,
+          home: PreparationApparatusWorkersScreen(additional: additional),
+        ));
+        await tester.pumpAndSettle();
+      }
+
+      final rezka =
+          find.widgetWithText(SwitchListTile, 'Rezka apparatlari mavjud');
+      expect(rezka, findsNothing);
+      await openSettings(additional: true);
+      expect(find.text('Ishchi talab qilinadi'), findsOneWidget);
+      expect(min, findsNothing);
       final largeWidth = find.widgetWithText(TextFormField, 'Katta Rezka');
       final smallWidth = find.widgetWithText(TextFormField, 'Kichik Rezka');
       expect(tester.widget<SwitchListTile>(rezka).value, isFalse);
@@ -116,12 +137,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(rezka).value, isTrue);
       expect(settings['rezka_apparatus_enabled'], isTrue);
-      final diameter = find.widgetWithText(SwitchListTile, 'Rulon diametri (mm)');
-      expect(tester.widget<SwitchListTile>(diameter).value, isFalse);
-      await tester.ensureVisible(diameter);
-      await tester.tap(diameter);
-      await tester.pumpAndSettle();
-      expect(settings['rezka_diameter_enabled'], isTrue);
+      await openSettings();
+      expect(find.text('Ishchi talab qilinadi'), findsNothing);
       expect(saves, 2);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
@@ -149,17 +166,29 @@ void main() {
         'small': {'max_width_mm': 1550},
       });
 
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(app);
+      expect(find.text('Kichik rezka №1'), findsOneWidget);
+      await tester.tap(find.text('Apparat qo‘shish'));
       await tester.pumpAndSettle();
-      expect(tester.widget<SwitchListTile>(rezka).value, isTrue);
-      expect(tester.widget<SwitchListTile>(diameter).value, isTrue);
-      await tester.ensureVisible(diameter);
+      final diameter =
+          find.widgetWithText(SwitchListTile, 'Rulon diametri (mm)');
+      expect(tester.widget<SwitchListTile>(diameter).value, isFalse);
       await tester.tap(diameter);
       await tester.pumpAndSettle();
-      expect(settings['rezka_diameter_enabled'], isFalse);
-      expect(tester.widget<TextFormField>(largeWidth).initialValue, '2500');
-      expect(tester.widget<TextFormField>(smallWidth).initialValue, '1550');
+      await tester.enterText(
+          find.widgetWithText(TextFormField, 'Maksimal kirish eni'), '1200');
+      await tester.tap(save.last);
+      await tester.pumpAndSettle();
+      expect(find.text('Kichik rezka №2'), findsOneWidget);
+      await tester.tap(find.text('Kichik rezka №2'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(diameter).value, isTrue);
+      await tester.tap(find.text('Faol'));
+      await tester.pumpAndSettle();
+      await tester.tap(save.last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Nofaol'), findsOneWidget);
+      expect(find.text('Kichik rezka №1'), findsOneWidget);
+      await openSettings(additional: true);
       await tester.ensureVisible(rezka);
       await tester.tap(rezka);
       await tester.pumpAndSettle();
@@ -168,15 +197,14 @@ void main() {
       expect(largeWidth, findsNothing);
       expect(smallWidth, findsNothing);
 
-      final cpp = find.widgetWithText(SwitchListTile, 'CPP apparat');
+      final cpp = find.widgetWithText(SwitchListTile, 'CPP apparati mavjud');
       expect(tester.widget<SwitchListTile>(cpp).value, isFalse);
       await tester.ensureVisible(cpp);
       await tester.tap(cpp);
       await tester.pumpAndSettle();
       expect(settings['cpp_apparatus_enabled'], isTrue);
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(app);
-      await tester.pumpAndSettle();
+      await openSettings(additional: true);
       expect(tester.widget<SwitchListTile>(cpp).value, isTrue);
       await tester.ensureVisible(cpp);
       await tester.tap(cpp);
@@ -194,10 +222,43 @@ void main() {
                       .cast<String, Object?>());
               } else if (request.method == 'PATCH') {
                 final patch = jsonDecode(request.body) as Map<String, dynamic>;
-                expect(patch.keys.single,
-                    isIn(['rezka_apparatus_enabled', 'rezka_setup', 'rezka_diameter_enabled',
-                      'cpp_apparatus_enabled']));
-                settings.addAll(patch);
+                expect(
+                    patch.keys.single,
+                    isIn([
+                      'rezka_apparatus_enabled',
+                      'rezka_setup',
+                      'rezka_machine',
+                      'cpp_apparatus_enabled'
+                    ]));
+                if (patch['rezka_setup'] case final Map setup) {
+                  settings['rezka_machines'] = [
+                    for (final stage in ['large', 'small'])
+                      <String, dynamic>{
+                        'stage': stage,
+                        'apparatus_id': stage,
+                        'name': stage == 'large'
+                            ? 'Katta rezka №1'
+                            : 'Kichik rezka №1',
+                        'max_width_mm': setup[stage]['max_width_mm'],
+                        'active': true,
+                        'diameter_enabled': false,
+                      },
+                  ];
+                }
+                if (patch['rezka_machine']
+                    case final Map<String, dynamic> machine) {
+                  final rows = settings['rezka_machines'] as List;
+                  if (machine.containsKey('apparatus_id')) {
+                    expect(machine['apparatus_id'], 'second');
+                    rows.last = machine;
+                  } else {
+                    expect(machine['stage'], 'small');
+                    expect(machine['max_width_mm'], 1200);
+                    rows.add({...machine, 'apparatus_id': 'second'});
+                  }
+                } else {
+                  settings.addAll(patch);
+                }
               }
               final data = request.method != 'GET'
                   ? {'ok': true}

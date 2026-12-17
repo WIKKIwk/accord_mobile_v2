@@ -136,6 +136,7 @@ extension RawSplitDelta on RawSplitSnapshot {
         'rev': revision,
         'warehouses': warehouses,
         'apparatus': apparatus,
+        'apparatus_name': apparatusName,
         'queue': [for (final row in queue!) row.wire],
         'history': [for (final row in history) row.wire],
       };

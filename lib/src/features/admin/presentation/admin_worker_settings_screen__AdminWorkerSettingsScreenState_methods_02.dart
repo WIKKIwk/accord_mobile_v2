@@ -119,7 +119,7 @@ extension __AdminWorkerSettingsScreenStateAstPart02
       trailing: const Icon(Icons.expand_more_rounded),
       enabled: !_savingApparatusWorkerIds.contains(workerId),
       onTap: () => unawaited(
-        _pickPreparationWorkerApparatus(workerId, assigned, data.rezkaConfigured),
+        _pickPreparationWorkerApparatus(workerId, assigned, data.machineOptions),
       ),
     );
   }

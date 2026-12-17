@@ -2104,6 +2104,11 @@ void main() {
       expect(writes, 0);
       await tester.tap(find.text('Birdan kadrlarga bo‘lish'));
       await tester.pumpAndSettle();
+      expect(writes, 0);
+      expect(find.text('Umumiy navbat'), findsOneWidget);
+      expect(find.text('Katta rezka №1'), findsNothing);
+      await tester.tap(find.text('Katta rezka №2'));
+      await tester.pumpAndSettle();
       expect(writes, 1);
     }, (request) {
       if (request.url.path.endsWith('/production/rolls')) {
@@ -2117,8 +2122,13 @@ void main() {
         final body = jsonDecode(request.body) as Map;
         expect(body['receipt_names'], revisions.keys.toList());
         if (body['mode'] == null) {
-          return _json({'options': ['halves', 'direct'], 'mode': 'auto', 'revisions': revisions});
+          return _json({'options': ['halves', 'direct'], 'mode': 'auto', 'revisions': revisions,
+            'machines': [
+              {'apparatus_id': 'one', 'name': 'Katta rezka №1', 'modes': ['halves']},
+              {'apparatus_id': 'two', 'name': 'Katta rezka №2', 'modes': ['direct']},
+            ]});
         }
+        expect(body['apparatus_id'], 'two');
         expect(body['mode'], 'direct');
         expect(body['revisions'], revisions);
         writes++;

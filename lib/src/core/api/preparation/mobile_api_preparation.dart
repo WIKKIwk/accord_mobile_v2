@@ -58,8 +58,14 @@ extension MobileApiPreparation on MobileApi {
     }
   }
 
-  Future<({List<String> options, String? mode, Map<String, String> revisions})>
-      preparationRezkaPlan(List<String> receipts) async {
+  Future<
+      ({
+        List<String> options,
+        String? mode,
+        Map<String, String> revisions,
+        String? apparatusId,
+        List<({String id, String name, List<String> modes})> machines
+      })> preparationRezkaPlan(List<String> receipts) async {
     final data = await _preparationSettingsRequest(
       'rezka-plan',
       method: 'POST',
@@ -70,15 +76,30 @@ extension MobileApiPreparation on MobileApi {
     if (revisions.length != receipts.length ||
         !receipts.every(revisions.containsKey) ||
         !options.every(const {'halves', 'direct', 'small'}.contains)) {
-      throw const FormatException('Rezka usullari tanlangan rulonlarga mos emas');
+      throw const FormatException(
+          'Rezka usullari tanlangan rulonlarga mos emas');
     }
-    return (options: options, mode: data['mode'] as String?, revisions: revisions);
+    return (
+      apparatusId: data['apparatus_id'] as String?,
+      machines: [
+        for (final item in (data['machines'] as List? ?? const []).cast<Map>())
+          (
+            id: item['apparatus_id'] as String,
+            name: item['name'] as String,
+            modes: (item['modes'] as List).cast<String>()
+          ),
+      ],
+      options: options,
+      mode: data['mode'] as String?,
+      revisions: revisions
+    );
   }
 
   Future<void> savePreparationRezkaPlan(
     Map<String, String> revisions,
-    String mode,
-  ) async {
+    String mode, {
+    String? apparatusId,
+  }) async {
     final data = await _preparationSettingsRequest(
       'rezka-plan',
       method: 'POST',
@@ -86,9 +107,12 @@ extension MobileApiPreparation on MobileApi {
         'receipt_names': revisions.keys.toList(),
         'revisions': revisions,
         'mode': mode,
+        if (apparatusId != null) 'apparatus_id': apparatusId,
       },
     );
-    if (data['ok'] != true) throw const FormatException('Rezka usuli saqlanmadi');
+    if (data['ok'] != true) {
+      throw const FormatException('Rezka usuli saqlanmadi');
+    }
   }
 
   Future<void> savePreparationWorkerRequirement(bool workerRequired) =>
@@ -97,8 +121,8 @@ extension MobileApiPreparation on MobileApi {
   Future<void> savePreparationRezkaApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled});
 
-  Future<void> savePreparationRezkaDiameter(bool enabled) =>
-      _patchPreparationApparatusSettings({'rezka_diameter_enabled': enabled});
+  Future<void> savePreparationRezkaMachine(Map<String, Object?> machine) =>
+      _patchPreparationApparatusSettings({'rezka_machine': machine});
 
   Future<void> savePreparationCppApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'cpp_apparatus_enabled': enabled});
@@ -124,11 +148,26 @@ extension MobileApiPreparation on MobileApi {
         Set<String> editableWorkerIds,
         Set<String> renameableWorkerIds,
         Set<String> loginWorkerIds,
-        Map<String, PreparationWorkerApparatus?> apparatusByWorker,
-        bool rezkaConfigured,
+        Map<String, PreparationMachineChoice?> apparatusByWorker,
+        List<PreparationMachineChoice> machineOptions,
       })> preparationWorkers() async {
     final data = await _preparationSettingsRequest('workers');
     final assignments = data['apparatus_by_worker'] as Map<String, dynamic>?;
+    final bindings = data['machine_by_worker'] as Map?;
+    final machines = PreparationRezkaMachine.parse(data['rezka_machines']);
+    PreparationMachineChoice generic(PreparationWorkerApparatus stage) =>
+        (id: null, stage: stage, label: stage.label);
+    PreparationMachineChoice? assigned(String workerId, Object? value) {
+      final stage = PreparationWorkerApparatus.fromJson(value);
+      if (stage == null) return null;
+      for (final machine in machines) {
+        if (machine.id == bindings?[workerId] && machine.stage == stage) {
+          return machine.choice;
+        }
+      }
+      return generic(stage);
+    }
+
     return (
       workers: (data['workers'] as List)
           .map((row) => AdminWorker.fromJson(row as Map<String, dynamic>))
@@ -144,20 +183,33 @@ extension MobileApiPreparation on MobileApi {
           .toSet(),
       apparatusByWorker: {
         for (final entry in (assignments ?? const <String, dynamic>{}).entries)
-          entry.key: PreparationWorkerApparatus.fromJson(entry.value),
+          entry.key: assigned(entry.key, entry.value),
       },
-      rezkaConfigured: data['rezka_configured'] == true,
+      machineOptions: [
+        generic(PreparationWorkerApparatus.preparation),
+        if (data['rezka_configured'] == true)
+          if (data['rezka_machines'] == null) ...[
+            generic(PreparationWorkerApparatus.large),
+            generic(PreparationWorkerApparatus.small),
+          ] else
+            for (final machine in machines)
+              if (machine.active) machine.choice,
+      ],
     );
   }
 
   Future<void> preparationAssignWorkerApparatus(
     String workerId,
-    PreparationWorkerApparatus apparatus,
-  ) async {
+    PreparationWorkerApparatus apparatus, {
+    String? apparatusId,
+  }) async {
     final response = await _preparationSettingsRequest(
       'workers/${Uri.encodeComponent(workerId)}/apparatus',
       method: 'PATCH',
-      settings: {'apparatus': apparatus.name},
+      settings: {
+        'apparatus': apparatus.name,
+        if (apparatusId != null) 'apparatus_id': apparatusId
+      },
     );
     if (response['apparatus'] != apparatus.name) {
       throw const FormatException('Apparat biriktirilgani tasdiqlanmadi');

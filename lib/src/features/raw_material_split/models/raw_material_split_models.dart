@@ -257,6 +257,7 @@ class RawSplitSnapshot {
       {required this.queue, required this.history, required this.revision})
       : epoch = previous.epoch,
         scope = previous.scope,
+        apparatusName = previous.apparatusName,
         apparatus = previous.apparatus,
         warehouses = previous.warehouses,
         issues = previous.issues;
@@ -265,6 +266,7 @@ class RawSplitSnapshot {
       : epoch = json['epoch'] as String? ?? '',
         scope = json['scope'] as String? ?? '',
         revision = json['rev'] as int? ?? -1,
+        apparatusName = json['apparatus_name'] as String?,
         apparatus = json['apparatus'] as String?,
         warehouses = (json['warehouses'] as List).cast<String>(),
         queue = (json['queue'] as List?)
@@ -280,7 +282,7 @@ class RawSplitSnapshot {
             .toList(growable: false);
   final String epoch, scope;
   final int revision;
-  final String? apparatus;
+  final String? apparatus, apparatusName;
   bool get supportsDelta => queue != null && epoch.isNotEmpty &&
       scope.isNotEmpty && revision >= 0;
   final List<RawSplitRoll>? queue;

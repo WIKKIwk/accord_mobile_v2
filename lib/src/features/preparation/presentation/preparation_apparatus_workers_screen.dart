@@ -5,14 +5,18 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
+import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
+import '../models/preparation_models.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../logic/preparation_cutting.dart'
     show preparationApparatusWidthsMm, preparationVariantLimit;
 import 'preparation_navigation.dart';
 
 class PreparationApparatusWorkersScreen extends StatefulWidget {
-  const PreparationApparatusWorkersScreen({super.key});
+  const PreparationApparatusWorkersScreen({super.key, this.additional = false});
+
+  final bool additional;
 
   @override
   State<PreparationApparatusWorkersScreen> createState() =>
@@ -30,7 +34,7 @@ class _PreparationApparatusWorkersScreenState
   String? _variantLimit;
   List<_WidthRule> _rules = [_WidthRule()];
   bool _workerRequired = false;
-  bool _rezkaDiameterEnabled = false;
+  List<PreparationRezkaMachine> _machines = const [];
   bool _rezkaApparatusEnabled = false;
   bool _cppApparatusEnabled = false;
   bool _saving = false;
@@ -57,7 +61,7 @@ class _PreparationApparatusWorkersScreenState
     final rules = settings['width_rules'] as List?;
     setState(() {
       _workerRequired = settings['worker_required'] == true;
-      _rezkaDiameterEnabled = settings['rezka_diameter_enabled'] == true;
+      _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
       _rezkaApparatusEnabled = settings['rezka_apparatus_enabled'] == true;
       _cppApparatusEnabled = settings['cpp_apparatus_enabled'] == true;
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
@@ -103,6 +107,7 @@ class _PreparationApparatusWorkersScreenState
       }
     }
     final rezka = _rezkaApparatusEnabled &&
+            _machines.isEmpty &&
             (_largeRezka.differsFrom(_rezkaSetup?['large'] as Map?) ||
                 _smallRezka.differsFrom(_rezkaSetup?['small'] as Map?))
         ? {'large': _largeRezka.toJson(), 'small': _smallRezka.toJson()}
@@ -128,7 +133,7 @@ class _PreparationApparatusWorkersScreenState
       if (rezka != null) {
         await MobileApi.instance.savePreparationRezkaSetup(rezka);
         if (!mounted || !_current) return;
-        setState(() => _rezkaSetup = rezka);
+        await _reloadMachines();
       }
       _notify('Sozlamalar serverda saqlandi');
     } catch (error) {
@@ -162,17 +167,12 @@ class _PreparationApparatusWorkersScreenState
     }
   }
 
-  Future<void> _setRezkaApparatus(bool enabled, {bool diameter = false}) async {
+  Future<void> _setRezkaApparatus(bool enabled) async {
     if (!_current || _saving || _savingRezkaApparatus) return;
     setState(() => _savingRezkaApparatus = true);
     try {
-      if (diameter) {
-        await MobileApi.instance.savePreparationRezkaDiameter(enabled);
-        if (mounted && _current) setState(() => _rezkaDiameterEnabled = enabled);
-      } else {
-        await MobileApi.instance.savePreparationRezkaApparatus(enabled);
-        if (mounted && _current) setState(() => _rezkaApparatusEnabled = enabled);
-      }
+      await MobileApi.instance.savePreparationRezkaApparatus(enabled);
+      if (mounted && _current) setState(() => _rezkaApparatusEnabled = enabled);
     } catch (error) {
       if (mounted && _current) {
         _notify(error is MobileApiException
@@ -248,7 +248,8 @@ class _PreparationApparatusWorkersScreenState
     return Divider(
       height: height,
       thickness: 1,
-      color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+      color:
+          Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
     );
   }
 
@@ -318,6 +319,157 @@ class _PreparationApparatusWorkersScreenState
         return validate?.call(number);
       },
     );
+  }
+
+  Future<void> _reloadMachines() async {
+    final settings = await MobileApi.instance.preparationApparatusSettings();
+    if (!mounted || !_current || settings == null) return;
+    setState(() {
+      _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
+      _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
+      _largeRezka.load(_rezkaSetup?['large'] as Map?);
+      _smallRezka.load(_rezkaSetup?['small'] as Map?);
+    });
+  }
+
+  Future<void> _editMachine(PreparationRezkaMachine? machine) async {
+    if (!_current || _saving) return;
+    final form = GlobalKey<FormState>();
+    var stage = machine?.stage ?? PreparationWorkerApparatus.small;
+    String suggestedName() {
+      final prefix =
+          stage == PreparationWorkerApparatus.small ? 'Kichik' : 'Katta';
+      var number = _machines.where((m) => m.stage == stage).length + 1;
+      while (_machines.any((m) => m.name == '$prefix rezka №$number')) {
+        number++;
+      }
+      return '$prefix rezka №$number';
+    }
+
+    var name = machine?.name ?? suggestedName();
+    var width = machine?.width.toString() ?? '';
+    var diameter = machine?.diameter ?? false;
+    var active = machine?.active ?? true;
+    var busy = false;
+    String? errorText;
+    final saved = await showWorkerActionSheet<bool>(
+      context: context,
+      builder: (sheet) => StatefulBuilder(builder: (context, update) {
+        Future<void> save() async {
+          if (busy || !_current || !form.currentState!.validate()) return;
+          update(() => busy = true);
+          try {
+            await MobileApi.instance.savePreparationRezkaMachine({
+              if (machine != null) 'apparatus_id': machine.id,
+              'stage': stage.name,
+              'name': name.trim(),
+              'max_width_mm': int.parse(width.trim()),
+              'diameter_enabled': diameter,
+              'active': active,
+            });
+            if (sheet.mounted) Navigator.of(sheet).pop(true);
+          } catch (error) {
+            if (!context.mounted) return;
+            update(() {
+              busy = false;
+              errorText = error is MobileApiException
+                  ? error.message
+                  : 'Apparatni saqlab bo‘lmadi';
+            });
+          }
+        }
+
+        return PopScope(
+          canPop: !busy,
+          child: Form(
+            key: form,
+            child: WorkerActionSheetBody(children: [
+              Text(machine == null ? 'Apparat qo‘shish' : stage.label,
+                  style: Theme.of(sheet).textTheme.titleLarge),
+              const SizedBox(height: 16),
+              if (machine == null) ...[
+                SegmentedButton<PreparationWorkerApparatus>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final type in [
+                      PreparationWorkerApparatus.large,
+                      PreparationWorkerApparatus.small
+                    ])
+                      ButtonSegment(value: type, label: Text(type.label)),
+                  ],
+                  selected: {stage},
+                  onSelectionChanged: busy
+                      ? null
+                      : (value) => update(() {
+                            final suggested = name == suggestedName();
+                            stage = value.single;
+                            if (suggested) name = suggestedName();
+                          }),
+                ),
+                const SizedBox(height: 16),
+              ],
+              TextFormField(
+                key: ValueKey(stage),
+                initialValue: name,
+                enabled: !busy,
+                decoration:
+                    _fieldDecoration(sheet, label: 'Apparat nomi', unit: ''),
+                onChanged: (value) => name = value,
+                validator: (value) =>
+                    (value ?? '').trim().isEmpty ? 'Nom kiriting' : null,
+              ),
+              const SizedBox(height: 12),
+              _numberField(
+                label: 'Maksimal kirish eni',
+                unit: 'mm',
+                value: width,
+                onChanged: (value) => width = value,
+                validate: (value) {
+                  if (int.tryParse(width.trim()) == null ||
+                      value > 4294967295) {
+                    return 'Musbat butun en kiriting';
+                  }
+                  if (stage == PreparationWorkerApparatus.small &&
+                      value > 1600) {
+                    return 'Kichik Rezka limiti 1600 mm';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 8),
+              _switchTile(
+                title: 'Rulon diametri (mm)',
+                value: diameter,
+                onChanged:
+                    busy ? null : (value) => update(() => diameter = value),
+              ),
+              _switchTile(
+                title: 'Faol',
+                value: active,
+                onChanged:
+                    busy ? null : (value) => update(() => active = value),
+              ),
+              if (errorText != null)
+                Text(errorText!,
+                    style: TextStyle(color: Theme.of(sheet).colorScheme.error)),
+              const SizedBox(height: 12),
+              WorkerSheetActionButton(
+                  label: 'Saqlash',
+                  primary: true,
+                  onPressed: busy ? null : save),
+            ]),
+          ),
+        );
+      }),
+    );
+    if (saved != true || !mounted || !_current) return;
+    try {
+      await _reloadMachines();
+    } catch (_) {
+      if (mounted && _current) {
+        _notify('Apparat saqlandi. Ro‘yxatni qayta yuklang');
+      }
+    }
   }
 
   Widget _buildRezkaFields() {
@@ -427,9 +579,8 @@ class _PreparationApparatusWorkersScreenState
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 32, minHeight: 36),
               color: scheme.error,
-              onPressed: _saving
-                  ? null
-                  : () => setState(() => _rules.remove(rule)),
+              onPressed:
+                  _saving ? null : () => setState(() => _rules.remove(rule)),
               icon: const Icon(Icons.delete_outline_rounded, size: 20),
             ),
           ),
@@ -441,12 +592,15 @@ class _PreparationApparatusWorkersScreenState
   @override
   Widget build(BuildContext context) {
     return AppShell(
-      title: 'Apparat va ishchilar',
+      title:
+          widget.additional ? 'Qo‘shimcha sozlamalar' : 'Apparat sozlamalari',
       subtitle: '',
       nativeTopBar: true,
       contentPadding: EdgeInsets.zero,
       drawer: PreparationDrawer(
-        selectedRouteName: AppRoutes.preparationApparatusWorkers,
+        selectedRouteName: widget.additional
+            ? AppRoutes.preparationAdditionalSettings
+            : AppRoutes.preparationApparatusWorkers,
         workersEnabled: _workerRequired,
       ),
       bottom: const PreparationDock(),
@@ -494,138 +648,171 @@ class _PreparationApparatusWorkersScreenState
             key: _form,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _sectionHeader(context, 'Apparat og‘zi eni'),
-                const SizedBox(height: 10),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _numberField(
-                        label: 'Eng kichik en',
-                        unit: 'mm',
-                        value: _mouthWidthMin,
-                        onChanged: (value) => _mouthWidthMin = value,
+              children: widget.additional
+                  ? [
+                      _switchTile(
+                        title: 'Ishchi talab qilinadi',
+                        value: _workerRequired,
+                        onChanged: _savingWorkerRequirement
+                            ? null
+                            : _setWorkerRequirement,
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _numberField(
-                        label: 'Eng katta en',
-                        unit: 'mm',
-                        value: _mouthWidthMax,
-                        onChanged: (value) => _mouthWidthMax = value,
-                        validate: (value) =>
-                            value < (_number(_mouthWidthMin) ?? 0)
-                                ? 'Eng kichik endan kam'
-                                : null,
+                      _sectionDivider(context),
+                      _switchTile(
+                        title: 'Rezka apparatlari mavjud',
+                        value: _rezkaApparatusEnabled,
+                        onChanged:
+                            _savingRezkaApparatus ? null : _setRezkaApparatus,
                       ),
-                    ),
-                  ],
-                ),
-                _sectionDivider(context),
-                _switchTile(
-                  title: 'Rezka aparat',
-                  value: _rezkaApparatusEnabled,
-                  onChanged: _saving || _savingRezkaApparatus
-                      ? null
-                      : _setRezkaApparatus,
-                ),
-                if (_rezkaApparatusEnabled) ...[
-                  _buildRezkaFields(),
-                  const SizedBox(height: 4),
-                  _switchTile(
-                    title: 'Rulon diametri (mm)',
-                    subtitle:
-                        'Katta va Kichik Rezkada har bir rulon uchun so‘raladi',
-                    value: _rezkaDiameterEnabled,
-                    onChanged: _saving || _savingRezkaApparatus
-                        ? null
-                        : (value) => _setRezkaApparatus(value, diameter: true),
-                  ),
-                ],
-                _sectionDivider(context),
-                _switchTile(
-                  title: 'CPP apparat',
-                  subtitle: 'Barchasi tabida birga bichish',
-                  value: _cppApparatusEnabled,
-                  onChanged: _savingCppApparatus ? null : _setCppApparatus,
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
+                      _sectionDivider(context),
+                      _switchTile(
+                        title: 'CPP apparati mavjud',
+                        subtitle: 'Barchasi tabida birga bichish',
+                        value: _cppApparatusEnabled,
+                        onChanged:
+                            _savingCppApparatus ? null : _setCppApparatus,
+                      ),
+                    ]
+                  : [
+                      _sectionHeader(context, 'Apparat og‘zi eni'),
+                      const SizedBox(height: 10),
+                      Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Variant uchun maksimal metraj',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w500),
+                          Expanded(
+                            child: _numberField(
+                              label: 'Eng kichik en',
+                              unit: 'mm',
+                              value: _mouthWidthMin,
+                              onChanged: (value) => _mouthWidthMin = value,
+                            ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Bitta reja uchun. 0 m da variant o‘chiq.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _numberField(
+                              label: 'Eng katta en',
+                              unit: 'mm',
+                              value: _mouthWidthMax,
+                              onChanged: (value) => _mouthWidthMax = value,
+                              validate: (value) =>
+                                  value < (_number(_mouthWidthMin) ?? 0)
+                                      ? 'Eng kichik endan kam'
+                                      : null,
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 124,
-                      child: _numberField(
-                        key: const ValueKey('preparation-variant-limit-field'),
-                        unit: 'm',
-                        value: _variantLimit ?? '0',
-                        allowZero: true,
-                        onChanged: (value) => _variantLimit = value,
+                      _sectionDivider(context),
+                      if (_rezkaApparatusEnabled) ...[
+                        _sectionHeader(context, 'Rezka apparatlari'),
+                        if (_machines.isEmpty)
+                          _buildRezkaFields()
+                        else ...[
+                          for (final stage in [
+                            PreparationWorkerApparatus.large,
+                            PreparationWorkerApparatus.small
+                          ])
+                            for (final machine
+                                in _machines.where((m) => m.stage == stage))
+                              Material(
+                                  type: MaterialType.transparency,
+                                  child: ListTile(
+                                    key: ValueKey(machine.id),
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(machine.name),
+                                    subtitle: Text([
+                                      machine.stage.label,
+                                      '${machine.width} mm',
+                                      if (machine.diameter) 'Diametr',
+                                      if (!machine.active) 'Nofaol',
+                                    ].join(' · ')),
+                                    trailing:
+                                        const Icon(Icons.chevron_right_rounded),
+                                    enabled: !_saving,
+                                    onTap: () => _editMachine(machine),
+                                  )),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              onPressed:
+                                  _saving ? null : () => _editMachine(null),
+                              icon: const Icon(Icons.add_rounded),
+                              label: const Text('Apparat qo‘shish'),
+                            ),
+                          ),
+                        ],
+                        _sectionDivider(context),
+                      ],
+                      const SizedBox(height: 10),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Variant uchun maksimal metraj',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w500),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Bitta reja uchun. 0 m da variant o‘chiq.',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          SizedBox(
+                            width: 124,
+                            child: _numberField(
+                              key: const ValueKey(
+                                  'preparation-variant-limit-field'),
+                              unit: 'm',
+                              value: _variantLimit ?? '0',
+                              allowZero: true,
+                              onChanged: (value) => _variantLimit = value,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-                _sectionDivider(context),
-                _sectionHeader(context, 'Mikron bo‘yicha qo‘shimcha en'),
-                for (final rule in _rules) _ruleFields(rule),
-                const SizedBox(height: 4),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                    ),
-                    onPressed: _saving
-                        ? null
-                        : () => setState(() => _rules.add(_WidthRule())),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Oraliq qo‘shish'),
-                  ),
-                ),
-                _sectionDivider(context, height: 18),
-                _switchTile(
-                  title: 'Ishchi talab qilinadi',
-                  value: _workerRequired,
-                  onChanged:
-                      _savingWorkerRequirement ? null : _setWorkerRequirement,
-                ),
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed:
-                      _saving || _savingRezkaApparatus ? null : _saveSettings,
-                  child: const Text('Saqlash'),
-                ),
-              ],
+                      _sectionDivider(context),
+                      _sectionHeader(context, 'Mikron bo‘yicha qo‘shimcha en'),
+                      for (final rule in _rules) _ruleFields(rule),
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                          ),
+                          onPressed: _saving
+                              ? null
+                              : () => setState(() => _rules.add(_WidthRule())),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Oraliq qo‘shish'),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton(
+                        onPressed: _saving || _savingRezkaApparatus
+                            ? null
+                            : _saveSettings,
+                        child: const Text('Saqlash'),
+                      ),
+                    ],
             ),
           ),
         ),

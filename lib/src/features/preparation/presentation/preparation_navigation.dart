@@ -383,10 +383,17 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
         ),
         if (RouteAccess.canOpen(AppRoutes.preparationApparatusWorkers))
           RoleNavigationDrawerDestination(
-            label: l10n.uiText('Apparat va ishchilar'),
-            icon: Icons.groups_outlined,
-            selectedIcon: Icons.groups_rounded,
+            label: l10n.uiText('Apparat sozlamalari'),
+            icon: Icons.precision_manufacturing_outlined,
+            selectedIcon: Icons.precision_manufacturing_rounded,
             routeName: AppRoutes.preparationApparatusWorkers,
+          ),
+        if (RouteAccess.canOpen(AppRoutes.preparationAdditionalSettings))
+          RoleNavigationDrawerDestination(
+            label: l10n.uiText('Qo‘shimcha sozlamalar'),
+            icon: Icons.tune_outlined,
+            selectedIcon: Icons.tune_rounded,
+            routeName: AppRoutes.preparationAdditionalSettings,
           ),
         if (workersEnabled &&
             RouteAccess.canOpen(AppRoutes.preparationWorkers))

@@ -13,6 +13,43 @@ enum PreparationWorkerApparatus {
       value == null ? null : values.byName(value as String);
 }
 
+typedef PreparationMachineChoice = ({
+  PreparationWorkerApparatus stage,
+  String? id,
+  String label,
+});
+
+class PreparationRezkaMachine {
+  const PreparationRezkaMachine({
+    required this.id,
+    required this.name,
+    required this.stage,
+    required this.width,
+    required this.diameter,
+    required this.active,
+  });
+
+  final String id, name;
+  final PreparationWorkerApparatus stage;
+  final int width;
+  final bool diameter, active;
+
+  static List<PreparationRezkaMachine> parse(Object? rows) => [
+        for (final row in (rows as List? ?? const []).cast<Map>())
+          PreparationRezkaMachine(
+            id: row['apparatus_id'] as String,
+            name: row['name'] as String,
+            stage: PreparationWorkerApparatus.fromJson(row['stage'])!,
+            width: row['max_width_mm'] as int,
+            diameter: row['diameter_enabled'] == true,
+            active: row['active'] == true,
+          ),
+      ];
+
+  PreparationMachineChoice get choice =>
+      (stage: stage, id: id, label: active ? name : '$name · Nofaol');
+}
+
 BigInt preparationDecimal(String raw, {bool allowZero = false}) {
   final text = raw.trim().replaceAll(',', '.');
   if (!RegExp(r'^\d+(\.\d{1,6})?$').hasMatch(text)) {
