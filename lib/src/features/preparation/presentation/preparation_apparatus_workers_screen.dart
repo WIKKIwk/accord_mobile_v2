@@ -332,6 +332,32 @@ class _PreparationApparatusWorkersScreenState
     });
   }
 
+  Widget _sheetSwitchTile(
+    BuildContext context, {
+    required String title,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+  }) {
+    final theme = Theme.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+        visualDensity: const VisualDensity(vertical: -1),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text(
+          title,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        value: value,
+        onChanged: onChanged,
+      ),
+    );
+  }
+
   Future<void> _editMachine(PreparationRezkaMachine? machine) async {
     if (!_current || _saving) return;
     final form = GlobalKey<FormState>();
@@ -352,9 +378,13 @@ class _PreparationApparatusWorkersScreenState
     var active = machine?.active ?? true;
     var busy = false;
     String? errorText;
+    const sheetFieldPadding =
+        EdgeInsets.symmetric(horizontal: 12, vertical: 13);
     final saved = await showWorkerActionSheet<bool>(
       context: context,
       builder: (sheet) => StatefulBuilder(builder: (context, update) {
+        final theme = Theme.of(sheet);
+        final scheme = theme.colorScheme;
         Future<void> save() async {
           if (busy || !_current || !form.currentState!.validate()) return;
           update(() => busy = true);
@@ -379,85 +409,212 @@ class _PreparationApparatusWorkersScreenState
           }
         }
 
-        return PopScope(
-          canPop: !busy,
-          child: Form(
-            key: form,
-            child: WorkerActionSheetBody(children: [
-              Text(machine == null ? 'Apparat qo‘shish' : stage.label,
-                  style: Theme.of(sheet).textTheme.titleLarge),
-              const SizedBox(height: 16),
-              if (machine == null) ...[
-                SegmentedButton<PreparationWorkerApparatus>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final type in [
-                      PreparationWorkerApparatus.large,
-                      PreparationWorkerApparatus.small
-                    ])
-                      ButtonSegment(value: type, label: Text(type.label)),
-                  ],
-                  selected: {stage},
-                  onSelectionChanged: busy
-                      ? null
-                      : (value) => update(() {
-                            final suggested = name == suggestedName();
-                            stage = value.single;
-                            if (suggested) name = suggestedName();
-                          }),
-                ),
-                const SizedBox(height: 16),
-              ],
-              TextFormField(
-                key: ValueKey(stage),
-                initialValue: name,
-                enabled: !busy,
-                decoration:
-                    _fieldDecoration(sheet, label: 'Apparat nomi', unit: ''),
-                onChanged: (value) => name = value,
-                validator: (value) =>
-                    (value ?? '').trim().isEmpty ? 'Nom kiriting' : null,
+        Widget buildNameField() => TextFormField(
+              key: ValueKey(stage),
+              initialValue: name,
+              enabled: !busy,
+              textInputAction: TextInputAction.next,
+              decoration: _fieldDecoration(
+                sheet,
+                label: 'Apparat nomi',
+                unit: '',
+                contentPadding: sheetFieldPadding,
               ),
-              const SizedBox(height: 12),
-              _numberField(
+              onChanged: (value) => name = value,
+              validator: (value) =>
+                  (value ?? '').trim().isEmpty ? 'Nom kiriting' : null,
+            );
+
+        Widget buildWidthField() => TextFormField(
+              initialValue: width,
+              enabled: !busy,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => save(),
+              decoration: _fieldDecoration(
+                sheet,
                 label: 'Maksimal kirish eni',
                 unit: 'mm',
-                value: width,
-                onChanged: (value) => width = value,
-                validate: (value) {
-                  if (int.tryParse(width.trim()) == null ||
-                      value > 4294967295) {
-                    return 'Musbat butun en kiriting';
-                  }
-                  if (stage == PreparationWorkerApparatus.small &&
-                      value > 1600) {
-                    return 'Kichik Rezka limiti 1600 mm';
-                  }
-                  return null;
-                },
+                contentPadding: sheetFieldPadding,
               ),
-              const SizedBox(height: 8),
-              _switchTile(
-                title: 'Rulon diametri (mm)',
-                value: diameter,
-                onChanged:
-                    busy ? null : (value) => update(() => diameter = value),
+              onChanged: (value) => width = value,
+              validator: (value) {
+                final parsed = _number(value ?? '');
+                if (parsed == null ||
+                    parsed <= 0 ||
+                    int.tryParse((value ?? '').trim()) == null ||
+                    parsed > 4294967295) {
+                  return 'Musbat butun en kiriting';
+                }
+                if (stage == PreparationWorkerApparatus.small &&
+                    parsed > 1600) {
+                  return 'Kichik Rezka limiti 1600 mm';
+                }
+                return null;
+              },
+            );
+
+        return PopScope(
+          canPop: !busy,
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                0,
+                16,
+                16 + MediaQuery.viewInsetsOf(sheet).bottom,
               ),
-              _switchTile(
-                title: 'Faol',
-                value: active,
-                onChanged:
-                    busy ? null : (value) => update(() => active = value),
+              child: Form(
+                key: form,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                machine == null
+                                    ? 'Apparat qo‘shish'
+                                    : 'Apparatni tahrirlash',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (machine != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    stage.label,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Yopish',
+                          visualDensity: VisualDensity.compact,
+                          color: scheme.onSurfaceVariant,
+                          onPressed:
+                              busy ? null : () => Navigator.of(sheet).pop(),
+                          icon: const Icon(Icons.close_rounded, size: 22),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (machine == null) ...[
+                      SegmentedButton<PreparationWorkerApparatus>(
+                        showSelectedIcon: false,
+                        style: ButtonStyle(
+                          minimumSize: const WidgetStatePropertyAll(
+                            Size.fromHeight(44),
+                          ),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          side: WidgetStatePropertyAll(
+                            BorderSide(color: scheme.outlineVariant),
+                          ),
+                          shape: WidgetStatePropertyAll(
+                            RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          textStyle: WidgetStatePropertyAll(
+                            theme.textTheme.labelLarge?.copyWith(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        segments: [
+                          for (final type in [
+                            PreparationWorkerApparatus.large,
+                            PreparationWorkerApparatus.small,
+                          ])
+                            ButtonSegment(value: type, label: Text(type.label)),
+                        ],
+                        selected: {stage},
+                        onSelectionChanged: busy
+                            ? null
+                            : (value) => update(() {
+                                  final suggested = name == suggestedName();
+                                  stage = value.single;
+                                  if (suggested) name = suggestedName();
+                                }),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth < 310) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              buildNameField(),
+                              const SizedBox(height: 10),
+                              buildWidthField(),
+                            ],
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 6, child: buildNameField()),
+                            const SizedBox(width: 10),
+                            Expanded(flex: 5, child: buildWidthField()),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    _sheetSwitchTile(
+                      sheet,
+                      title: 'Rulon diametri (mm)',
+                      value: diameter,
+                      onChanged: busy
+                          ? null
+                          : (value) => update(() => diameter = value),
+                    ),
+                    _sectionDivider(sheet, height: 4),
+                    _sheetSwitchTile(
+                      sheet,
+                      title: 'Faol',
+                      value: active,
+                      onChanged:
+                          busy ? null : (value) => update(() => active = value),
+                    ),
+                    if (errorText != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        errorText!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.error,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    WorkerSheetActionButton(
+                      label: 'Saqlash',
+                      primary: true,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: busy ? null : save,
+                    ),
+                  ],
+                ),
               ),
-              if (errorText != null)
-                Text(errorText!,
-                    style: TextStyle(color: Theme.of(sheet).colorScheme.error)),
-              const SizedBox(height: 12),
-              WorkerSheetActionButton(
-                  label: 'Saqlash',
-                  primary: true,
-                  onPressed: busy ? null : save),
-            ]),
+            ),
           ),
         );
       }),
@@ -715,28 +872,50 @@ class _PreparationApparatusWorkersScreenState
                             for (final machine
                                 in _machines.where((m) => m.stage == stage))
                               Material(
-                                  type: MaterialType.transparency,
-                                  child: ListTile(
-                                    key: ValueKey(machine.id),
-                                    contentPadding: EdgeInsets.zero,
-                                    title: Text(machine.name),
-                                    subtitle: Text([
-                                      machine.stage.label,
-                                      '${machine.width} mm',
-                                      if (machine.diameter) 'Diametr',
-                                      if (!machine.active) 'Nofaol',
-                                    ].join(' · ')),
-                                    trailing:
-                                        const Icon(Icons.chevron_right_rounded),
-                                    enabled: !_saving,
-                                    onTap: () => _editMachine(machine),
-                                  )),
+                                type: MaterialType.transparency,
+                                child: ListTile(
+                                  key: ValueKey(machine.id),
+                                  dense: true,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                  ),
+                                  title: Text(
+                                    machine.name,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w500),
+                                  ),
+                                  subtitle: Text([
+                                    machine.stage.label,
+                                    '${machine.width} mm',
+                                    if (machine.diameter) 'Diametr',
+                                    if (!machine.active) 'Nofaol',
+                                  ].join(' · ')),
+                                  trailing: Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                                  enabled: !_saving,
+                                  onTap: () => _editMachine(machine),
+                                ),
+                              ),
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: TextButton.icon(
+                              style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 6),
+                              ),
                               onPressed:
                                   _saving ? null : () => _editMachine(null),
-                              icon: const Icon(Icons.add_rounded),
+                              icon: const Icon(Icons.add_rounded, size: 18),
                               label: const Text('Apparat qo‘shish'),
                             ),
                           ),
