@@ -729,7 +729,9 @@ class _WorkerWipHistoryList extends StatelessWidget {
               : null,
         ),
         const SizedBox(height: 12),
-        for (var index = 0; index < batches.length; index++)
+        for (final index in showOutputTotals
+            ? List.generate(batches.length, (i) => batches.length - 1 - i)
+            : List.generate(batches.length, (i) => i))
           if (searchBatchId.isEmpty || batches[index].batchId == searchBatchId)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

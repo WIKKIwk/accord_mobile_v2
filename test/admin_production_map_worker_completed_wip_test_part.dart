@@ -7,7 +7,7 @@ void _registerWorkerCompletedWipTests() {
 
   for (final station in [_print8Id, _lamination1Id, _rezkaId]) {
     testWidgets(
-        'completed history numbers outputs oldest first and retains downstream WIP on $station',
+        'completed history shows newest first with chronological numbers on $station',
         (tester) async {
       final fixture = _ReactivationFixture(station);
       final requests = <http.Request>[];
@@ -32,6 +32,7 @@ void _registerWorkerCompletedWipTests() {
           matching: find.byType(Scrollable),
         );
         const quantities = ['121 m', '999 m', '5 m'];
+        final cardPositions = <double>[];
         for (var index = 0; index < quantities.length; index++) {
           final quantity = find.text(quantities[index]);
           final card = find.byKey(ValueKey('worker-wip-item-$index'));
@@ -41,6 +42,15 @@ void _registerWorkerCompletedWipTests() {
           expect(find.descendant(of: card, matching: find.text('${index + 1}')),
               findsOneWidget);
         }
+        for (var index = 2; index >= 0; index--) {
+          final card = find.byKey(ValueKey('worker-wip-item-$index'));
+          await tester.scrollUntilVisible(card, index == 2 ? -150 : 150,
+              scrollable: historyScrollable);
+          final scrollable = tester.state<ScrollableState>(historyScrollable);
+          cardPositions.add(tester.getTopLeft(card).dy + scrollable.position.pixels);
+        }
+        expect(cardPositions[0], lessThan(cardPositions[1]));
+        expect(cardPositions[1], lessThan(cardPositions[2]));
         expect(find.text('Rulonni yechish'), findsNothing);
         expect(find.text('Tugatish'), findsNothing);
         expect(find.text('Boshlash'), findsNothing);
