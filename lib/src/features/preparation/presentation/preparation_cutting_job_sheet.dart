@@ -823,16 +823,14 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   late final _roll =
       _CuttingRollInput(widget.job.plan.width, widget.job.plan.parentMetres);
   PreparationCuttingOrder? _destination;
-  bool _includeFinalRoll = false;
   String? _error;
 
   bool get _isComplete => widget.report == _CuttingReport.complete;
   bool get _isDetach => widget.report == _CuttingReport.detachRoll;
-  bool get _canReportRoll =>
+  bool get _showRoll =>
       (_isComplete || _isDetach) &&
       widget.job.plan.formula != null &&
       widget.job.rollDetached != true;
-  bool get _showRoll => _canReportRoll && (_isDetach || _includeFinalRoll);
 
   @override
   void dispose() {
@@ -851,9 +849,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
         !_showRoll &&
         widget.job.detachedRolls.isEmpty &&
         _note.text.trim().isEmpty) {
-      setState(() => _error = _canReportRoll
-          ? 'Yakuniy rulonni kiriting yoki rulon chiqmaganini izohlang.'
-          : 'Ishni yopish sababini yozing.');
+      setState(() => _error = 'Ishni yopish sababini yozing.');
       return;
     }
     Navigator.of(context).pop(<String, Object?>{
@@ -874,16 +870,6 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   @override
   Widget build(BuildContext context) {
     final fields = <Widget>[
-      if (_isComplete && _canReportRoll)
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Yakuniy rulon bor'),
-          value: _includeFinalRoll,
-          onChanged: (value) => setState(() {
-            _includeFinalRoll = value;
-            _error = null;
-          }),
-        ),
       if (_showRoll) ...[
         const SizedBox(height: 12),
         Text('${widget.job.plan.material} · ${widget.job.plan.micron} µm'),

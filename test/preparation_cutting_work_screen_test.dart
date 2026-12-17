@@ -591,6 +591,11 @@ void main() {
       await press('Tugatish');
       expect(find.text('Avval yechilgan rulonlar'), findsNothing);
       expect(find.text('Yakuniy rulon bor'), findsNothing);
+      expect(rollWidth, findsNothing);
+      expect(rollMetres, findsNothing);
+      expect(rollKg, findsNothing);
+      expect(find.widgetWithText(TextFormField, 'Yakuniy astatka'),
+          findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await press('Davom ettirish');
@@ -603,8 +608,10 @@ void main() {
       Future<void> confirmFinalRoll() async {
         await press('Tugatish');
         expect(find.text('Avval yechilgan rulonlar'), findsNothing);
-        expect(rollWidth, findsNothing);
-        await press('Yakuniy rulon bor');
+        expect(find.text('Yakuniy rulon bor'), findsNothing);
+        expect(rollWidth, findsOneWidget);
+        expect(rollMetres, findsOneWidget);
+        expect(rollKg, findsOneWidget);
         await press('Keng rulon');
         await press('056 · Ikkinchi buyurtma · 490 mm');
         expect(tester.widget<TextFormField>(
