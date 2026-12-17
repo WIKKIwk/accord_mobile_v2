@@ -18,13 +18,13 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../production/presentation/orders/production_orders_screen.dart'
     show showProductionMapEarlyCloseDialog;
 import '../../../core/widgets/forms/app_search_field.dart';
-import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import '../../production/presentation/widgets/production_sequence_row.dart';
 import 'preparation_cutting_edit_screen.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_cutting_live.dart';
+import 'widgets/preparation_cutting_job_row.dart';
 import 'widgets/preparation_item_picker.dart';
 import 'preparation_navigation.dart';
 import 'preparation_roll_move_view.dart';
@@ -741,19 +741,9 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
     Widget? dragHandle,
   }) {
     final identity = 'master-cutting-roll-${job.id}';
-    final accent = switch (job.controlState) {
-      'frozen' => productionSequenceFrozenAccent,
-      'freeze_requested' ||
-      'early_close_requested' =>
-        productionSequencePausedAccent,
-      _ => switch (job.status) {
-          'in_progress' => productionSequenceInProgressAccent,
-          'paused' => productionSequencePausedAccent,
-          _ => null,
-        },
-    };
-    return ProductionSequenceRow(
+    return PreparationCuttingJobRow(
       key: ValueKey(identity),
+      job: job,
       slot: total == 1 || index == 0
           ? M3SegmentVerticalSlot.top
           : index == total - 1
@@ -761,15 +751,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
               : M3SegmentVerticalSlot.middle,
       identity: identity,
       index: index,
-      cover: OrderCoverImage(
-          displayName: job.plan.material, heroTag: identity),
-      title: Text('Rulon #${job.id}',
-          maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle:
-          '${cuttingJobTitle(job)} · ${preparationCuttingNumber(job.plan.parentMetres)} m',
+      subtitle: preparationCuttingWorkMapSubtitle(job),
       statusLabel: preparationCuttingStatus(job),
-      backgroundColor:
-          accent == null ? null : productionSequenceTint(context, accent),
       dragHandle: dragHandle,
       onTap: () => unawaited(_open(job)),
       onLongPress: _tab == _WorkMapTab.sequence && job.status != 'completed'

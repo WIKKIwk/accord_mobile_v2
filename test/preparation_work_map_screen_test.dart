@@ -205,6 +205,9 @@ void main() {
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(480, 980));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     SharedPreferences.setMockInitialValues({});
     await TestModeController.instance.setEnabled(false);
     final session = AppSession.instance
@@ -259,8 +262,11 @@ void main() {
       ));
       navigator.currentState!.pushNamed(AppRoutes.preparationWorkMap);
       await tester.pumpAndSettle();
+      Finder rollRow(int id) => find.byKey(ValueKey('master-cutting-roll-$id'));
       expect(find.byType(PreparationWorkMapScreen), findsOneWidget);
-      expect(find.text('Rulon #1'), findsOneWidget);
+      expect(rollRow(1), findsOneWidget);
+      expect(find.text('Rulon #1'), findsNothing);
+      expect(find.text('PE · 60 µm · 2\u202f100 mm'), findsWidgets);
       expect(find.byType(M3SequenceDragHandle), findsNWidgets(2));
 
       final handles = find.byType(M3SequenceDragHandle);
@@ -275,12 +281,12 @@ void main() {
       expect(writes, [
         {'job_id': 3, 'before_id': 2, 'sequence_version': 'initial'},
       ]);
-      expect(tester.getTopLeft(find.text('Rulon #1')).dy,
-          lessThan(tester.getTopLeft(find.text('Rulon #3')).dy));
-      expect(tester.getTopLeft(find.text('Rulon #3')).dy,
-          lessThan(tester.getTopLeft(find.text('Rulon #2')).dy));
+      expect(tester.getTopLeft(rollRow(1)).dy,
+          lessThan(tester.getTopLeft(rollRow(3)).dy));
+      expect(tester.getTopLeft(rollRow(3)).dy,
+          lessThan(tester.getTopLeft(rollRow(2)).dy));
 
-      await tester.tap(find.text('Rulon #3'));
+      await tester.tap(rollRow(3));
       await tester.pumpAndSettle();
       expect(find.text('Buyurtmalar'), findsOneWidget);
       expect(find.textContaining('Vitamin qadoq'), findsOneWidget);
@@ -288,7 +294,7 @@ void main() {
       Navigator.of(tester.element(find.text('Buyurtmalar'))).pop();
       await tester.pumpAndSettle();
 
-      await tester.longPress(find.text('Rulon #3'));
+      await tester.longPress(rollRow(3));
       await tester.pumpAndSettle();
       expect(find.text('Seriyoni o‘zgartirish'), findsOneWidget);
       expect(find.text('Kadrlarni tahrirlash'), findsOneWidget);
@@ -316,8 +322,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(writes.last,
           {'job_id': 1, 'before_id': null, 'sequence_version': 'paused'});
-      expect(tester.getTopLeft(find.text('Rulon #2')).dy,
-          lessThan(tester.getTopLeft(find.text('Rulon #1')).dy));
+      expect(tester.getTopLeft(rollRow(2)).dy,
+          lessThan(tester.getTopLeft(rollRow(1)).dy));
 
       final tabs = find.byType(TabBar);
       tester.widget<TabBar>(tabs).controller!.animateTo(2);
@@ -344,8 +350,9 @@ void main() {
       tester.widget<TabBar>(tabs).controller!.animateTo(3);
       await tester.pumpAndSettle();
       expect(historyReads, [null]);
-      expect(find.text('Rulon #5'), findsOneWidget);
-      await tester.tap(find.text('Rulon #5'));
+      expect(rollRow(5), findsOneWidget);
+      expect(find.text('Rulon #5'), findsNothing);
+      await tester.tap(rollRow(5));
       await tester.pumpAndSettle();
       expect(find.text('Amalda ishlab chiqarilgan rulonlar'), findsOneWidget);
       expect(find.text('Jami astatka: 50 m'), findsOneWidget);

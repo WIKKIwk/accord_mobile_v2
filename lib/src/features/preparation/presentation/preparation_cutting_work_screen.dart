@@ -17,11 +17,8 @@ import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
-import '../../../core/widgets/transfer/transfer_list.dart';
-import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../production/presentation/widgets/production_orders_tab_bar.dart';
-import '../../production/presentation/widgets/production_sequence_row.dart';
 import '../../production/presentation/widgets/worker_queue_limit_filter.dart';
 import '../../production/presentation/widgets/worker_queue_list.dart';
 import '../models/preparation_cutting_work.dart';
@@ -29,6 +26,7 @@ import 'preparation_cutting_history_sheet.dart';
 import 'preparation_cutting_job_sheet.dart';
 import '../../../core/realtime/worker_live_connection.dart';
 import 'preparation_navigation.dart';
+import 'widgets/preparation_cutting_job_row.dart';
 import 'widgets/preparation_cutting_warehouse_picker.dart';
 
 class PreparationCuttingWorkScreen extends StatefulWidget {
@@ -600,40 +598,19 @@ class _PreparationCuttingWorkScreenState
   Widget _queueRow(BuildContext context, PreparationCuttingJob job, int index,
       M3SegmentVerticalSlot slot,
       {required bool history}) {
-    final theme = Theme.of(context);
     final completed = job.status == 'completed';
     final identity = history
         ? 'preparation-history-job-${job.id}'
         : 'preparation-cut-job-${job.id}';
-    final accent = history
-        ? completed
-            ? productionSequenceInProgressAccent
-            : productionSequencePausedAccent
-        : switch (job.status) {
-            'in_progress' => productionSequenceInProgressAccent,
-            'paused' => productionSequencePausedAccent,
-            _ => null,
-          };
-    return ProductionSequenceRow(
+    return PreparationCuttingJobRow(
+      job: job,
       slot: slot,
       identity: identity,
       index: index,
-      cover: OrderCoverImage(
-        displayName: job.plan.material,
-        heroTag: identity,
-      ),
-      title: TransferItemTitle(
-        code: '',
-        title: cuttingJobTitle(job),
-        identity: identity,
-        theme: theme,
-        scheme: theme.colorScheme,
-      ),
+      history: history,
       subtitle: history
           ? '${(job.completion?.rolls ?? job.detachedRolls).length} ta rulon · ${completed ? 'Tugallangan' : 'Tugallanmoqda'}'
           : cuttingJobSubtitle(job),
-      backgroundColor:
-          accent == null ? null : productionSequenceTint(context, accent),
       onTap: history
           ? () => unawaited(showPreparationCuttingHistory(context, job))
           : () => unawaited(_open(job, head: _isQueueHead(job))),

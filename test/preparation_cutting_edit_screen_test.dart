@@ -54,13 +54,13 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Rulon #1'));
+      await tester.tap(find.byKey(const ValueKey('master-cutting-roll-1')));
       await tester.pumpAndSettle();
       expect(find.text('Tahrirlash'), findsNothing);
       Navigator.of(tester.element(find.text('Buyurtmalar'))).pop();
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Rulon #2'));
+      await tester.tap(find.byKey(const ValueKey('master-cutting-roll-2')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tahrirlash'));
       await tester.pumpAndSettle();
@@ -88,7 +88,9 @@ void main() {
         {'order_id': 'zakaz-1', 'width_mm': 1050, 'lanes': 2, 'metres': 1700},
       ]);
       expect(find.byType(PreparationCuttingEditScreen), findsNothing);
-      expect(find.text('Rulon #2'), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('master-cutting-roll-2')), findsOneWidget);
+      expect(find.text('Rulon #2'), findsNothing);
       expect(find.textContaining('850 m'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },

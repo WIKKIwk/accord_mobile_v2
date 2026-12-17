@@ -5,7 +5,7 @@ import '../../../core/widgets/transfer/work_map_apparatus_picker.dart';
 import '../../../core/widgets/transfer/work_map_transfer_page.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_job_sheet.dart';
-import 'widgets/preparation_cutting_order_summary.dart';
+import 'widgets/preparation_cutting_job_row.dart';
 
 enum _PreparationMoveQueue { team }
 
@@ -65,13 +65,12 @@ class PreparationRollMoveView extends StatelessWidget {
             slot: slot,
             title: TransferItemTitle(
               code: '',
-              title: 'Rulon #${item.id}',
+              title: cuttingJobTitle(item),
               identity: identity,
               theme: theme,
               scheme: theme.colorScheme,
             ),
-            subtitle:
-                '${cuttingJobTitle(item)} · ${preparationCuttingNumber(item.plan.parentMetres)} m',
+            subtitle: preparationCuttingWorkMapSubtitle(item),
             identity: identity,
             leading: TransferIndexBadge(index: index, selected: selected),
             trailing: onToggleSelect != null && trailing != null
