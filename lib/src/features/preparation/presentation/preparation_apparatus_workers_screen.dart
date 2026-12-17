@@ -214,9 +214,11 @@ class _PreparationApparatusWorkersScreenState
 
   InputDecoration _fieldDecoration(
     BuildContext context, {
-    required String label,
+    String? label,
     required String unit,
     String? helperText,
+    EdgeInsetsGeometry contentPadding =
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
   }) {
     final scheme = Theme.of(context).colorScheme;
     return InputDecoration(
@@ -226,7 +228,7 @@ class _PreparationApparatusWorkersScreenState
       filled: true,
       fillColor: scheme.surfaceContainerLowest,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: contentPadding,
       errorMaxLines: 2,
     );
   }
@@ -284,15 +286,19 @@ class _PreparationApparatusWorkersScreenState
   }
 
   Widget _numberField({
-    required String label,
+    Key? key,
+    String? label,
     required String unit,
     required String value,
     required ValueChanged<String> onChanged,
     bool allowZero = false,
     String? helperText,
+    EdgeInsetsGeometry contentPadding =
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
     String? Function(double)? validate,
   }) {
     return TextFormField(
+      key: key,
       initialValue: value,
       enabled: !_saving,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -301,6 +307,7 @@ class _PreparationApparatusWorkersScreenState
         label: label,
         unit: unit,
         helperText: helperText,
+        contentPadding: contentPadding,
       ),
       onChanged: onChanged,
       validator: (value) {
@@ -314,110 +321,120 @@ class _PreparationApparatusWorkersScreenState
   }
 
   Widget _buildRezkaFields() {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      padding: const EdgeInsets.only(top: 6, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, input) in [_largeRezka, _smallRezka].indexed) ...[
-            if (index > 0) const SizedBox(height: 10),
-            TextFormField(
-              initialValue: input.width,
-              enabled: !_saving,
-              keyboardType: TextInputType.number,
-              decoration: _fieldDecoration(
-                context,
-                label: '${input.label} maksimal kirish eni',
-                unit: 'mm',
-              ),
-              onChanged: (value) => input.width = value,
-              validator: (value) {
-                final width = int.tryParse(value?.trim() ?? '');
-                if (width == null || width < 1 || width > 4294967295) {
-                  return 'Musbat butun en kiriting';
-                }
-                if (input == _smallRezka && width > 1600) {
-                  return 'Kichik Rezka limiti 1600 mm';
-                }
-                if (input == _largeRezka &&
-                    width <= (int.tryParse(_smallRezka.width.trim()) ?? 0)) {
-                  return 'Kichik Rezka enidan katta bo‘lsin';
-                }
-                return null;
-              },
+          Text(
+            'Maksimal kirish eni',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-          ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (index, input)
+                  in [_largeRezka, _smallRezka].indexed) ...[
+                if (index > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: TextFormField(
+                    initialValue: input.width,
+                    enabled: !_saving,
+                    keyboardType: TextInputType.number,
+                    decoration: _fieldDecoration(
+                      context,
+                      label: input.label,
+                      unit: 'mm',
+                    ),
+                    onChanged: (value) => input.width = value,
+                    validator: (value) {
+                      final width = int.tryParse(value?.trim() ?? '');
+                      if (width == null || width < 1 || width > 4294967295) {
+                        return 'Musbat butun en kiriting';
+                      }
+                      if (input == _smallRezka && width > 1600) {
+                        return 'Kichik Rezka limiti 1600 mm';
+                      }
+                      if (input == _largeRezka &&
+                          width <=
+                              (int.tryParse(_smallRezka.width.trim()) ?? 0)) {
+                        return 'Kichik Rezka enidan katta bo‘lsin';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _ruleFields(_WidthRule rule, int index) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Column(
+  Widget _ruleFields(_WidthRule rule) {
+    final scheme = Theme.of(context).colorScheme;
+    const compactPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 11);
+    return Padding(
       key: ObjectKey(rule),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (index > 0) _sectionDivider(context, height: 20),
-        Row(
-          children: [
-            Text(
-              '${index + 1}-oraliq',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _numberField(
+              label: 'Dan',
+              unit: 'µm',
+              value: rule.from,
+              contentPadding: compactPadding,
+              onChanged: (value) => rule.from = value,
             ),
-            const Spacer(),
-            IconButton(
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: _numberField(
+              label: 'Gacha',
+              unit: 'µm',
+              value: rule.to,
+              contentPadding: compactPadding,
+              onChanged: (value) => rule.to = value,
+              validate: (value) => value < (_number(rule.from) ?? 0)
+                  ? 'Boshlanishidan kichik'
+                  : null,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: _numberField(
+              label: '+En',
+              unit: 'mm',
+              value: rule.extra,
+              allowZero: true,
+              contentPadding: compactPadding,
+              onChanged: (value) => rule.extra = value,
+            ),
+          ),
+          const SizedBox(width: 2),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: IconButton(
               tooltip: 'Oraliqni olib tashlash',
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 36),
               color: scheme.error,
               onPressed: _saving
                   ? null
                   : () => setState(() => _rules.remove(rule)),
               icon: const Icon(Icons.delete_outline_rounded, size: 20),
             ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _numberField(
-                label: 'Dan',
-                unit: 'µm',
-                value: rule.from,
-                onChanged: (value) => rule.from = value,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _numberField(
-                label: 'Gacha',
-                unit: 'µm',
-                value: rule.to,
-                onChanged: (value) => rule.to = value,
-                validate: (value) => value < (_number(rule.from) ?? 0)
-                    ? 'Boshlanishidan kichik'
-                    : null,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _numberField(
-          label: 'Qo‘shimcha en',
-          unit: 'mm',
-          value: rule.extra,
-          allowZero: true,
-          onChanged: (value) => rule.extra = value,
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -535,19 +552,51 @@ class _PreparationApparatusWorkersScreenState
                   onChanged: _savingCppApparatus ? null : _setCppApparatus,
                 ),
                 const SizedBox(height: 10),
-                _numberField(
-                  label: 'Variant uchun maksimal metraj',
-                  unit: 'm',
-                  value: _variantLimit ?? '0',
-                  allowZero: true,
-                  helperText: 'Bitta reja uchun. 0 m da variant o‘chiq.',
-                  onChanged: (value) => _variantLimit = value,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Variant uchun maksimal metraj',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w500),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Bitta reja uchun. 0 m da variant o‘chiq.',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 124,
+                      child: _numberField(
+                        key: const ValueKey('preparation-variant-limit-field'),
+                        unit: 'm',
+                        value: _variantLimit ?? '0',
+                        allowZero: true,
+                        onChanged: (value) => _variantLimit = value,
+                      ),
+                    ),
+                  ],
                 ),
                 _sectionDivider(context),
                 _sectionHeader(context, 'Mikron bo‘yicha qo‘shimcha en'),
-                if (_rules.isNotEmpty) const SizedBox(height: 6),
-                for (final (index, rule) in _rules.indexed)
-                  _ruleFields(rule, index),
+                for (final rule in _rules) _ruleFields(rule),
                 const SizedBox(height: 4),
                 Align(
                   alignment: AlignmentDirectional.centerStart,

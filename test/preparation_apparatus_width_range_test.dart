@@ -54,7 +54,7 @@ void main() {
       final min = find.widgetWithText(TextFormField, 'Eng kichik en');
       final max = find.widgetWithText(TextFormField, 'Eng katta en');
       final limit =
-          find.widgetWithText(TextFormField, 'Variant uchun maksimal metraj');
+          find.byKey(const ValueKey('preparation-variant-limit-field'));
       final save = find.widgetWithText(FilledButton, 'Saqlash');
       for (final field in [min, max]) {
         final input =
@@ -107,10 +107,8 @@ void main() {
       expect(settings['mouth_width_max_m'], 2.5);
 
       final rezka = find.widgetWithText(SwitchListTile, 'Rezka aparat');
-      final largeWidth =
-          find.widgetWithText(TextFormField, 'Katta Rezka maksimal kirish eni');
-      final smallWidth = find.widgetWithText(
-          TextFormField, 'Kichik Rezka maksimal kirish eni');
+      final largeWidth = find.widgetWithText(TextFormField, 'Katta Rezka');
+      final smallWidth = find.widgetWithText(TextFormField, 'Kichik Rezka');
       expect(tester.widget<SwitchListTile>(rezka).value, isFalse);
       expect(largeWidth, findsNothing);
       await tester.ensureVisible(rezka);
