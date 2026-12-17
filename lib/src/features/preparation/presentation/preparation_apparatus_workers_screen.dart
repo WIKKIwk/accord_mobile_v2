@@ -554,8 +554,9 @@ class _PreparationApparatusWorkersScreenState
                                     ? 'Apparat qo‘shish'
                                     : 'Apparatni tahrirlash',
                                 style: theme.textTheme.titleLarge?.copyWith(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: -0.2,
                                 ),
                               ),
                               if (machine != null)
