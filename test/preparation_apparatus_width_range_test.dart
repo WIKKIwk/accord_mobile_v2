@@ -118,6 +118,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(rezka).value, isTrue);
       expect(settings['rezka_apparatus_enabled'], isTrue);
+      final diameter = find.widgetWithText(SwitchListTile, 'Rulon diametri (mm)');
+      expect(tester.widget<SwitchListTile>(diameter).value, isFalse);
+      await tester.ensureVisible(diameter);
+      await tester.tap(diameter);
+      await tester.pumpAndSettle();
+      expect(settings['rezka_diameter_enabled'], isTrue);
       expect(saves, 2);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
@@ -149,6 +155,11 @@ void main() {
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(rezka).value, isTrue);
+      expect(tester.widget<SwitchListTile>(diameter).value, isTrue);
+      await tester.ensureVisible(diameter);
+      await tester.tap(diameter);
+      await tester.pumpAndSettle();
+      expect(settings['rezka_diameter_enabled'], isFalse);
       expect(tester.widget<TextFormField>(largeWidth).initialValue, '2500');
       expect(tester.widget<TextFormField>(smallWidth).initialValue, '1550');
       await tester.ensureVisible(rezka);
@@ -186,7 +197,7 @@ void main() {
               } else if (request.method == 'PATCH') {
                 final patch = jsonDecode(request.body) as Map<String, dynamic>;
                 expect(patch.keys.single,
-                    isIn(['rezka_apparatus_enabled', 'rezka_setup',
+                    isIn(['rezka_apparatus_enabled', 'rezka_setup', 'rezka_diameter_enabled',
                       'cpp_apparatus_enabled']));
                 settings.addAll(patch);
               }

@@ -28,29 +28,7 @@ class _RezkaFrameInput {
       };
 }
 
-class _RezkaFrameControllers {
-  final meter = TextEditingController();
-  final meterFocusNode = FocusNode();
-  final kg = TextEditingController();
-  final kgFocusNode = FocusNode();
-  final bobina = TextEditingController();
-  final bobinaFocusNode = FocusNode();
-  final diameter = TextEditingController();
-  final diameterFocusNode = FocusNode();
-  final issueNote = TextEditingController();
-
-  void dispose() {
-    issueNote.dispose();
-    meter.dispose();
-    meterFocusNode.dispose();
-    kg.dispose();
-    kgFocusNode.dispose();
-    bobina.dispose();
-    bobinaFocusNode.dispose();
-    diameter.dispose();
-    diameterFocusNode.dispose();
-  }
-}
+typedef _RezkaFrameControllers = WorkerRezkaFrameControllers;
 
 class _RezkaPrintRequest {
   const _RezkaPrintRequest({required this.index, this.input});
@@ -527,49 +505,16 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
     ValueChanged<String>? onChanged,
     String? Function(String?)? additionalValidator,
   }) {
-    return TextFormField(
-      key: key,
-      enabled: enabled,
-      focusNode: focusNode,
-      controller: controller,
-      onChanged: onChanged,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: <TextInputFormatter>[
-        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-      ],
-      decoration: appSurfaceInputDecoration(
-        context,
-        labelText: label,
-        suffixText: suffix.isEmpty ? null : suffix,
-      ).copyWith(
-        helperMaxLines: 3,
-        helperText: identical(controller, _wasteController) &&
+    final mandatory = !_isComplete || !_requiresFullCompletionReport;
+    return workerQuantityField(context,
+      key: key, controller: controller, label: label, error: error, suffix: suffix,
+      enabled: enabled, focusNode: focusNode, onChanged: onChanged,
+      requiredField: requiredField ?? mandatory, positive: positive || mandatory,
+      allowZero: allowZero, additionalValidator: additionalValidator,
+      helper: identical(controller, _wasteController) &&
                 (_isComplete || _isAstatkaReport || _isBosmaClosingReport || _isWorkerHandoff)
             ? 'Shu hisobotga tegishli, buyurtma uchun qo‘lda qayd etilgan chiqindini ham jami kg ga kiriting.'
             : null,
-      ),
-      validator: (value) {
-        final trimmed = (value ?? '').trim();
-        final fieldMustBeFilled =
-            requiredField ?? (!_isComplete || !_requiresFullCompletionReport);
-        if (trimmed.isEmpty) {
-          return fieldMustBeFilled ? error : null;
-        }
-        final qty = _parseQty(trimmed);
-        if (qty == null || !qty.isFinite || qty < 0) {
-          return context.l10n.productionText(
-            'worker.progress.qty.invalid_number',
-          );
-        }
-        if (!allowZero &&
-            (positive || !_isComplete || !_requiresFullCompletionReport) &&
-            qty == 0) {
-          return context.l10n.productionText(
-            'worker.progress.qty.positive_number',
-          );
-        }
-        return additionalValidator?.call(value);
-      },
     );
   }
 
@@ -1223,10 +1168,6 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
   ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    String requiredError(String label) => context.l10n.productionText(
-          'worker.daily.required_field',
-          values: {'label': label},
-        );
     final record = _rezkaReport?.frameAt(index);
     final saved = record != null;
     final savedIssue = record?.isIssue == true;
@@ -1353,79 +1294,18 @@ class _ProgressQtyDialogState extends State<_ProgressQtyDialog> {
                     theme.textTheme.bodySmall?.copyWith(color: scheme.error)),
           ],
           const SizedBox(height: 10),
-          _qtyField(
-            key: ValueKey<String>('rezka-frame-$index-meter'),
-            enabled: fieldsEnabled,
-            controller: frame.meter,
-            focusNode: frame.meterFocusNode,
-            label: context.l10n.productionText(
-              'worker.daily.field.length',
-            ),
-            error: requiredError(
-              context.l10n.productionText('worker.daily.field.length'),
-            ),
-            suffix: context.l10n.productionText(
-              'worker.progress.qty.unit.meter',
-            ),
+          ...workerRezkaFrameFields(
+            context,
+            index: index,
+            frame: frame,
+            fieldsEnabled: fieldsEnabled,
             requiredField: !issueAllowed && !savedIssue,
-            positive: true,
-          ),
-          const SizedBox(height: 10),
-          _qtyField(
-            key: ValueKey<String>('rezka-frame-$index-kg'),
-            enabled: fieldsEnabled,
-            controller: frame.kg,
-            focusNode: frame.kgFocusNode,
-            onChanged: (value) => _updateRezkaMeterFromWeight(index, value),
-            label: context.l10n.productionText(_rezkaNetIncludesBobina
-                ? 'worker.daily.field.total_roll_weight'
-                : 'worker.daily.field.weight'),
-            error: requiredError(
-              context.l10n.productionText(_rezkaNetIncludesBobina
-                  ? 'worker.daily.field.total_roll_weight'
-                  : 'worker.daily.field.weight'),
-            ),
-            suffix: context.l10n.productionText('worker.progress.qty.unit.kg'),
-            requiredField: !issueAllowed && !savedIssue,
-            positive: true,
-          ),
-          if (record == null
-              ? !_rezkaNetIncludesBobina
-              : record.input['bobina_kg'] != null) ...[
-            const SizedBox(height: 10),
-            _qtyField(
-              key: ValueKey<String>('rezka-frame-$index-bobina'),
-              enabled: fieldsEnabled,
-              controller: frame.bobina,
-              focusNode: frame.bobinaFocusNode,
-              additionalValidator: (value) => _rezkaBobinaGrossError(
-                value,
-                frame.kg.text,
-              ),
-              label: context.l10n.productionText('worker.daily.field.roll'),
-              error: context.l10n.productionText(
-                'worker.progress.qty.roll_required',
-              ),
-              suffix: context.l10n.productionText('worker.progress.qty.unit.kg'),
-              requiredField: !issueAllowed && !savedIssue,
-              positive: true,
-            ),
-          ],
-          const SizedBox(height: 10),
-          _qtyField(
-            key: ValueKey<String>('rezka-frame-$index-diameter'),
-            enabled: fieldsEnabled,
-            controller: frame.diameter,
-            focusNode: frame.diameterFocusNode,
-            label: context.l10n.productionText(
-              'worker.daily.field.diameter',
-            ),
-            error: requiredError(
-              context.l10n.productionText('worker.daily.field.diameter'),
-            ),
-            suffix: context.l10n.productionText('worker.progress.qty.unit.mm'),
-            requiredField: !issueAllowed && !savedIssue,
-            positive: true,
+            showBobina: record == null
+                ? !_rezkaNetIncludesBobina
+                : record.input['bobina_kg'] != null,
+            netIncludesBobina: _rezkaNetIncludesBobina,
+            onWeightChanged: (value) => _updateRezkaMeterFromWeight(index, value),
+            validateBobina: (value) => _rezkaBobinaGrossError(value, frame.kg.text),
           ),
           if (issueAllowed) ...[
             const SizedBox(height: 10),

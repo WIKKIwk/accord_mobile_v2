@@ -64,6 +64,9 @@ extension MobileApiPreparation on MobileApi {
   Future<void> savePreparationRezkaApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled});
 
+  Future<void> savePreparationRezkaDiameter(bool enabled) =>
+      _patchPreparationApparatusSettings({'rezka_diameter_enabled': enabled});
+
   Future<void> savePreparationCppApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'cpp_apparatus_enabled': enabled});
 

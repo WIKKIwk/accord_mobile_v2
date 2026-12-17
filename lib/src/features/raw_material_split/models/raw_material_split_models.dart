@@ -71,6 +71,9 @@ class RawSplitRoll {
           for (final order in json['cutting_orders'] as List? ?? const [])
             PreparationCuttingOrder.fromJson(order as Map<String, dynamic>),
         ],
+        paused = json['paused'] == true,
+        diameterEnabled = json['diameter_enabled'] == true,
+        diameterMm = json['diameter_mm'] as String?,
         startedAt = DateTime.tryParse(json['started_at'] as String? ?? ''),
         revision = json['revision'] as String?,
         barcode = _required(json, 'barcode'),
@@ -84,6 +87,7 @@ class RawSplitRoll {
         widthMm = _required(json, 'width_mm'),
         micron = _required(json, 'micron') {
     rawSplitQuantity(kg);
+    if (diameterMm != null) rawSplitQuantity(diameterMm!);
     rawSplitQuantity(widthMm);
     rawSplitQuantity(micron);
     if (lengthM != null && lengthM!.trim().isNotEmpty) {
@@ -101,7 +105,8 @@ class RawSplitRoll {
   final List<({String code, String width})> lanes;
   final RawSplitGuide? guide;
   final DateTime? startedAt;
-  final String? revision;
+  final String? revision, diameterMm;
+  final bool paused, diameterEnabled;
   final String? grossKg, bobinaKg, lengthM;
   String get labelName {
     final base = itemName.trim().replaceFirst(
@@ -160,11 +165,17 @@ class RawSplitGuidedCut {
   bool get allowsZeroWaste => rawSplitQuantity(trim, allowZero: true) == BigInt.zero;
 }
 
+// Parallel frames use the same strip of the source roll.
+BigInt rawSplitFeed(Iterable<String> lengths) =>
+    lengths.map(rawSplitQuantity).reduce((a, b) => a > b ? a : b);
+
 class RawSplitResult {
   RawSplitResult.fromJson(Map<String, dynamic> json)
       : id = _required(json, 'id'),
         source = RawSplitRoll.fromJson(
             Map<String, dynamic>.from(json['source'] as Map)),
+        remainingKg = json['remaining_kg'] as String?,
+        remainingLength = json['remaining_length_m'] as String?,
         sourceKg = _required(json, 'source_kg'),
         outputKg = _required(json, 'output_kg'),
         wasteKg = _required(json, 'waste_kg'),
@@ -183,7 +194,13 @@ class RawSplitResult {
         outputs.length > 100 ||
         outputs.map((o) => o.barcode).toSet().length != outputs.length ||
         outputs.map((o) => o.stockId).toSet().length != outputs.length ||
-        rawSplitQuantity(source.kg) != rawSplitQuantity(sourceKg) ||
+        partial != (remainingLength != null) ||
+        rawSplitQuantity(source.kg) != rawSplitQuantity(sourceKg) +
+            (partial ? rawSplitQuantity(remainingKg!) : BigInt.zero) ||
+        (partial &&
+            (rawSplitQuantity(wasteKg, allowZero: true) != BigInt.zero ||
+             rawSplitQuantity(source.lengthM ?? '') != rawSplitQuantity(remainingLength!) +
+                 rawSplitFeed(outputs.map((o) => o.lengthM ?? '')))) ||
         sum != rawSplitQuantity(outputKg) ||
         sum +
                 rawSplitQuantity(wasteKg, allowZero: true) +
@@ -204,6 +221,8 @@ class RawSplitResult {
       throw const FormatException('Bo‘lish natijasining hisobi noto‘g‘ri');
     }
   }
+  final String? remainingKg, remainingLength;
+  bool get partial => remainingKg != null;
   final String id, sourceKg, outputKg, wasteKg, differenceKg;
   final String? issueId, issueNote;
   String get differenceLabel {

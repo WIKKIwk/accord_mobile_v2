@@ -498,26 +498,23 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
     _rezkaPrintQueueProcessing = true;
     _updateRezkaPrint(() => _rezkaPrintBusy = true);
     try {
-      while (
-          mounted && _rezkaPrintQueue.isNotEmpty && !_rezkaPrintQueuePaused) {
-        final request = _rezkaPrintQueue.first;
-        _updateRezkaPrint(
-            () => _rezkaPrintStatus[request.index] = _rezkaText('printing'));
-        try {
-          await _performRezkaFramePrint(request);
-        } catch (_) {
-          if (!mounted) return;
+      await drainRezkaPrintQueue(
+        _rezkaPrintQueue,
+        canContinue: () => mounted && !_rezkaPrintQueuePaused,
+        printLabel: (request) async {
           _updateRezkaPrint(
-            () => _rezkaPrintQueuePaused = _rezkaPrintQueue.isNotEmpty,
-          );
-          break;
-        }
-        if (!mounted) return;
-        _updateRezkaPrint(() {
-          _rezkaPrintQueue.removeAt(0);
+              () => _rezkaPrintStatus[request.index] = _rezkaText('printing'));
+          await _performRezkaFramePrint(request);
+        },
+        onPrinted: (request) => _updateRezkaPrint(() {
           _rezkaQueuedFrameIndexes.remove(request.index);
-        });
-      }
+        }),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      _updateRezkaPrint(
+        () => _rezkaPrintQueuePaused = _rezkaPrintQueue.isNotEmpty,
+      );
     } finally {
       _rezkaPrintQueueProcessing = false;
       if (mounted) _updateRezkaPrint(() => _rezkaPrintBusy = false);

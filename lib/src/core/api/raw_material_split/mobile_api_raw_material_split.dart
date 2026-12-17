@@ -143,6 +143,7 @@ extension MobileApiRawMaterialSplit on MobileApi {
         Uri.parse('${MobileApi.baseUrl}/v1/mobile/raw-material-split/start'),
         headers: _headers(requireToken())..['Content-Type'] = 'application/json',
         body: jsonEncode({
+          if (roll.paused) 'resume': true,
           'stock_id': roll.stockId,
           'source_barcode': roll.barcode,
           'expected_revision': roll.revision,
@@ -200,6 +201,9 @@ extension MobileApiRawMaterialSplit on MobileApi {
       }
       // Validate the complete stock result before discarding the durable key.
       final result = RawSplitResult.fromJson(_rawSplitResponse(response));
+      if (result.partial != (pending['detach'] == true)) {
+        throw const FormatException('Rulon qoldig‘i tasdiqlanmadi');
+      }
       if (result.issueId != pending['issue_id']) {
         throw const FormatException('Muammo qaydi bilan saqlash tasdiqlanmadi');
       }

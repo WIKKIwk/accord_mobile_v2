@@ -80,6 +80,11 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
           label: 'Ombor',
           value: result.source.warehouse,
         ),
+        if (result.partial)
+          DetailInfoRow(
+            label: 'Qoldiq',
+            value: '${rawSplitDisplay(result.remainingLength!)} m · ${rawSplitDisplay(result.remainingKg!)} kg',
+          ),
         if (result.createdAt != null)
           DetailInfoRow(
             label: 'Vaqti',
@@ -122,6 +127,8 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
                       ),
                       const SizedBox(height: 2),
                       Text(output.labelName),
+                      if (output.diameterMm case final mm?)
+                        Text('Diametr: ${rawSplitDisplay(mm)} mm'),
                       if (output.grossKg != null)
                         UrduAwareText(
                             'Brutto: ${rawSplitDisplay(output.grossKg!)} kg · '

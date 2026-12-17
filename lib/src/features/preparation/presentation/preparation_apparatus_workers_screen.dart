@@ -30,6 +30,7 @@ class _PreparationApparatusWorkersScreenState
   String? _variantLimit;
   List<_WidthRule> _rules = [_WidthRule()];
   bool _workerRequired = false;
+  bool _rezkaDiameterEnabled = false;
   bool _rezkaApparatusEnabled = false;
   bool _cppApparatusEnabled = false;
   bool _saving = false;
@@ -56,6 +57,7 @@ class _PreparationApparatusWorkersScreenState
     final rules = settings['width_rules'] as List?;
     setState(() {
       _workerRequired = settings['worker_required'] == true;
+      _rezkaDiameterEnabled = settings['rezka_diameter_enabled'] == true;
       _rezkaApparatusEnabled = settings['rezka_apparatus_enabled'] == true;
       _cppApparatusEnabled = settings['cpp_apparatus_enabled'] == true;
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
@@ -160,13 +162,16 @@ class _PreparationApparatusWorkersScreenState
     }
   }
 
-  Future<void> _setRezkaApparatus(bool enabled) async {
+  Future<void> _setRezkaApparatus(bool enabled, {bool diameter = false}) async {
     if (!_current || _saving || _savingRezkaApparatus) return;
     setState(() => _savingRezkaApparatus = true);
     try {
-      await MobileApi.instance.savePreparationRezkaApparatus(enabled);
-      if (mounted && _current) {
-        setState(() => _rezkaApparatusEnabled = enabled);
+      if (diameter) {
+        await MobileApi.instance.savePreparationRezkaDiameter(enabled);
+        if (mounted && _current) setState(() => _rezkaDiameterEnabled = enabled);
+      } else {
+        await MobileApi.instance.savePreparationRezkaApparatus(enabled);
+        if (mounted && _current) setState(() => _rezkaApparatusEnabled = enabled);
       }
     } catch (error) {
       if (mounted && _current) {
@@ -433,7 +438,21 @@ class _PreparationApparatusWorkersScreenState
                         : _setRezkaApparatus,
                   ),
                 ),
-                if (_rezkaApparatusEnabled) _buildRezkaFields(),
+                if (_rezkaApparatusEnabled) ...[
+                  _buildRezkaFields(),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Rulon diametri (mm)'),
+                      subtitle: const Text('Katta va Kichik Rezkada har bir rulon uchun so‘raladi'),
+                      value: _rezkaDiameterEnabled,
+                      onChanged: _saving || _savingRezkaApparatus
+                          ? null
+                          : (value) => _setRezkaApparatus(value, diameter: true),
+                    ),
+                  ),
+                ],
                 Material(
                   type: MaterialType.transparency,
                   child: SwitchListTile(

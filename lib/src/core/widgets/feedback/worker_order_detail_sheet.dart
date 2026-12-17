@@ -112,7 +112,8 @@ class WorkerOrderDetailCard extends StatelessWidget {
 }
 
 class WorkerOrderDetailHeader extends StatelessWidget {
-  const WorkerOrderDetailHeader({super.key, required this.title, this.subtitle});
+  const WorkerOrderDetailHeader(
+      {super.key, required this.title, this.subtitle});
 
   final String title;
   final String? subtitle;
@@ -190,3 +191,62 @@ class WorkerOrderActionRow extends StatelessWidget {
     );
   }
 }
+
+Widget workerRollActions(
+  BuildContext context, {
+  bool workerMode = true,
+  bool showPause = true,
+  bool showComplete = true,
+  String? pauseLabel,
+  required VoidCallback? onPause,
+  required VoidCallback? onComplete,
+}) =>
+    WorkerOrderActionRow(
+      first: showPause
+          ? OutlinedButton(
+              onPressed: onPause,
+              style: workerMode
+                  ? workerOrderActionStyle
+                  : OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+              child: Text(pauseLabel ??
+                  context.l10n.productionText('worker.action.detach_roll')),
+            )
+          : null,
+      second: showComplete
+          ? FilledButton(
+              onPressed: onComplete,
+              style: workerMode
+                  ? workerOrderActionStyle
+                  : FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+              child: Text(context.l10n.productionText(
+                'worker.action.complete',
+              )),
+            )
+          : null,
+    );
+
+Widget workerResumeAction(BuildContext context,
+        {required VoidCallback? onResume}) =>
+    FilledButton.icon(
+      onPressed: onResume,
+      icon: const Icon(Icons.play_arrow_rounded),
+      label: Text(
+        context.l10n.productionText('worker.action.resume'),
+      ),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+      ),
+    );

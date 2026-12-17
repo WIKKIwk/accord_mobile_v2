@@ -1099,37 +1099,14 @@ class _OrderStartUnifiedCard extends StatelessWidget {
                       ),
                       children: [
                         const SizedBox(height: 10),
-                        WorkerOrderActionRow(
-                          first: uiState.showPause
-                              ? OutlinedButton(
-                                  onPressed: actionInFlight ? null : onPause,
-                                  style: workerMode
-                                      ? workerOrderActionStyle
-                                      : OutlinedButton.styleFrom(
-                                          minimumSize: const Size.fromHeight(48),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(14),
-                                          ),
-                                        ),
-                                  child: Text(pauseLabel),
-                                )
-                              : null,
-                          second: uiState.showComplete
-                              ? FilledButton(
-                                  onPressed: actionInFlight ? null : onComplete,
-                                  style: workerMode
-                                      ? workerOrderActionStyle
-                                      : FilledButton.styleFrom(
-                                          minimumSize: const Size.fromHeight(48),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(14),
-                                          ),
-                                        ),
-                                  child: Text(context.l10n.productionText(
-                                    'worker.action.complete',
-                                  )),
-                                )
-                              : null,
+                        workerRollActions(
+                          context,
+                          workerMode: workerMode,
+                          showPause: uiState.showPause,
+                          showComplete: uiState.showComplete,
+                          pauseLabel: pauseLabel,
+                          onPause: actionInFlight ? null : onPause,
+                          onComplete: actionInFlight ? null : onComplete,
                         ),
                       ],
                     )
@@ -1181,8 +1158,8 @@ class _OrderStartUnifiedCard extends StatelessWidget {
                       key: const ValueKey('production-order-resume-visible'),
                       children: [
                         const SizedBox(height: 10),
-                        FilledButton.icon(
-                          onPressed: actionInFlight ||
+                        workerResumeAction(context,
+                          onResume: actionInFlight ||
                                   !materialStartReady ||
                                   !uiState.resumeWipReady ||
                                   (requiresQolipScan &&
@@ -1190,16 +1167,6 @@ class _OrderStartUnifiedCard extends StatelessWidget {
                                           !qolipRequirementsLoaded))
                               ? null
                               : onResume,
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: Text(
-                            context.l10n.productionText('worker.action.resume'),
-                          ),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size.fromHeight(52),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
                         ),
                       ],
                     )

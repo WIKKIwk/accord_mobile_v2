@@ -158,7 +158,7 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
                       : 'Navbatda rulon yo‘q.',
                 ),
                 _list(
-                  [for (final result in history) (result.source, result)],
+                  [for (final result in history) if (!result.partial) (result.source, result)],
                   completed: true,
                   empty: 'Hali bo‘lish tarixi yo‘q.',
                 ),
@@ -230,7 +230,8 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
               scheme: theme.colorScheme,
             ),
             subtitle: [
-              if (result == null && roll.startedAt != null) 'Ishda',
+              if (result == null && roll.startedAt != null)
+                roll.paused ? 'Rulon yechilgan' : 'Ishda',
               roll.barcode,
               if (result == null)
                 '${rawSplitDisplay(roll.kg)} kg'

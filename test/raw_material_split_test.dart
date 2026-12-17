@@ -1242,9 +1242,16 @@ void main() {
       const startedAt = '2026-12-16T05:00:00Z';
       const printer = MethodChannel('accord/bluetooth_printer');
       var printed = 0;
+      var failSecondLabel = stage == 'small';
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(printer,
           (call) async {
-        if (call.method == 'printLabel') printed++;
+        if (call.method == 'printLabel') {
+          if (failSecondLabel && printed == 1) {
+            failSecondLabel = false;
+            return {'ok': false, 'status': 'failed'};
+          }
+          printed++;
+        }
         return {'ok': true, 'status': 'done'};
       });
       addTearDown(() => tester.binding.defaultBinaryMessenger
@@ -1377,23 +1384,35 @@ void main() {
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
         expect(scanner, findsNothing);
-        await tester.tap(find.text('Tugatish'));
+        await tester.tap(find.text('Rulonni yechish'));
         await tester.pumpAndSettle();
         expect(starts, 1);
         expect(saves, 0);
         final save = find.text('Saqlash va chop etish');
         final count = large ? 2 : 3;
         expect(find.widgetWithText(TextField, 'Eni (mm)'), findsNWidgets(count));
-        for (var i = 0; i < count; i++) {
-          final metres = find.widgetWithText(TextField, 'Metraj (m)').at(i);
-          expect(tester.widget<TextField>(metres).controller!.text, '4750');
-          await tester.enterText(find.widgetWithText(TextField, 'Babina (kg)').at(i), '1');
-          await tester.enterText(find.widgetWithText(TextField, 'Og‘irlik (kg)').at(i),
-              large ? '50.5' : '34');
+        Finder metric(int i, String name) => find.byKey(ValueKey('rezka-frame-$i-$name'));
+        Future<void> measure({required bool partial}) async {
+          for (var i = 0; i < count; i++) {
+            if (partial) {
+              await tester.enterText(metric(i, 'meter'), '1000');
+            } else {
+              expect(tester.widget<TextFormField>(metric(i, 'meter')).controller!.text, '3750');
+            }
+            await tester.enterText(metric(i, 'bobina'), '1');
+            await tester.enterText(metric(i, 'kg'),
+                partial ? (large ? '16' : '11') : (large ? '35.5' : '24'));
+            if (large) {
+              await tester.enterText(metric(i, 'diameter'), '225');
+            } else {
+              expect(metric(i, 'diameter'), findsNothing);
+            }
+          }
+          await tester.pumpAndSettle();
         }
-        await tester.enterText(find.widgetWithText(TextField, 'Atxot (kg) *'), '1');
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Hisob teng ✓'), findsOneWidget);
+        await measure(partial: true);
+        expect(find.widgetWithText(TextField, 'Atxot (kg) *'), findsNothing);
+        expect(find.textContaining('Qoldiq: 3750 m · 70 kg'), findsOneWidget);
         await tester.ensureVisible(find.byType(CheckboxListTile));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(CheckboxListTile));
@@ -1406,8 +1425,39 @@ void main() {
             .onSelectBluetooth(const BluetoothPrinterProfile(
                 name: 'XP-P323B', address: '00:11:22:33:44:55'));
         await tester.pumpAndSettle();
+        if (!large) {
+          expect(saves, 1);
+          expect(printed, 1);
+          await tester.tap(find.text('Chop etishni davom ettirish'));
+          await tester.pumpAndSettle();
+        }
         expect(saves, 1);
         expect(printed, count);
+        expect(find.text('Davom ettirish'), findsOneWidget);
+        expect(scanner, findsNothing);
+        await tester.tap(find.byType(WorkerOrderDetailCloseButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(ProductionSequenceRow));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Davom ettirish'));
+        await tester.pumpAndSettle();
+        expect(starts, 2);
+        await tester.tap(find.text('Tugatish'));
+        await tester.pumpAndSettle();
+        await measure(partial: false);
+        await tester.enterText(find.widgetWithText(TextField, 'Atxot (kg) *'), '1');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Hisob teng ✓'), findsOneWidget);
+        await tester.ensureVisible(find.byType(CheckboxListTile));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(CheckboxListTile));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(save);
+        await tester.pumpAndSettle();
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(saves, 2);
+        expect(printed, count * 2);
         expect(find.byType(WorkerOrderDetailViewport), findsNothing);
         lookups.clear();
         expect(find.byType(AparatchiDock), findsOneWidget);
@@ -1438,9 +1488,10 @@ void main() {
         if (request.method == 'POST') {
           final body = jsonDecode(request.body) as Map;
           expect(body['source_barcode'], 'parent');
-          expect(body['expected_revision'], '1.000000');
+          expect(body['expected_revision'], roll['revision']);
           expect(body['guided_apparatus_id'], stage);
           if (request.url.path.endsWith('/start')) {
+            expect(body['resume'] == true, starts > 0);
             starts++;
             expect(body['stock_id'], 'parent');
             return _json({'stock_id': 'parent', 'started_at': startedAt});
@@ -1449,19 +1500,31 @@ void main() {
           saves++;
           final outputs = body['outputs'] as List;
           expect(outputs, hasLength(large ? 2 : 3));
-          expect(body['waste_kg'], '1.000000');
+          final partial = saves == 1;
+          expect(body['detach'] == true, partial);
+          expect(body['expected_kg'], roll['kg']);
+          for (final output in outputs) {
+            expect(output['diameter_mm'], large ? '225.000000' : null);
+          }
+          expect(body['waste_kg'], partial ? '0.000000' : '1.000000');
           completed = {
             ..._result,
             'duration_seconds': 185,
-            'source': roll,
-            'waste_kg': '1',
-            'output_kg': '99',
+            'source': {...roll},
+            'source_kg': partial ? '30' : '70',
+            if (partial) 'remaining_kg': '70',
+            if (partial) 'remaining_length_m': '3750',
+            'waste_kg': partial ? '0' : '1',
+            'output_kg': partial ? '30' : '69',
             'outputs': [
               for (final (i, output) in outputs.indexed)
                 {..._source, ...output as Map, 'stock_id': 'child$i',
                   'barcode': '30000000000000000000000$i'},
             ],
           };
+          if (partial) {
+            roll.addAll({'kg': '70', 'length_m': '3750', 'revision': '2.000000'});
+          }
           return _json(completed!);
         }
         expect(request.method, 'GET');
@@ -1472,7 +1535,7 @@ void main() {
             return _json({
               'warehouses': ['Raw W', 'Other W'],
               'queue': [
-                if (saves == 0) {...roll, if (starts > 0) 'started_at': startedAt},
+                if (saves < 2) {...roll, 'paused': saves == 1 && starts == 1, if (starts > 0) 'started_at': startedAt},
                 {..._source, 'stock_id': 'second', 'barcode': 'second', 'warehouse': 'Other W'},
               ],
               'history': [if (completed != null) completed],
@@ -1482,6 +1545,8 @@ void main() {
             if (lookups.last == 'parent' && !blocked) {
               return _json({
                 ...roll,
+                'paused': saves == 1 && starts == 1,
+                'diameter_enabled': large,
                 if (starts > 0) 'started_at': startedAt,
                 'guidance': {
                   'status': 'ready',

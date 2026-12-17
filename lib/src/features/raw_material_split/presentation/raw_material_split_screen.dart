@@ -5,9 +5,11 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/print_service.dart';
+import '../../../core/production/rezka_print_queue.dart';
 import '../../../core/widgets/display/app_info_row.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
+import '../../../core/widgets/forms/worker_rezka_fields.dart';
 import '../../../core/widgets/scanner/production_quick_scanner_panel.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/printing/printer_selection_row.dart';
@@ -45,12 +47,11 @@ class RawMaterialSplitScreen extends StatefulWidget {
   State<RawMaterialSplitScreen> createState() => _RawMaterialSplitScreenState();
 }
 
-class _OutputDraft {
+class _OutputDraft extends WorkerRezkaFrameControllers {
   String? orderId;
-  final gross = TextEditingController();
-  final bobina = TextEditingController();
+  TextEditingController get gross => kg;
   final width = TextEditingController();
-  final length = TextEditingController();
+  TextEditingController get length => meter;
   bool get isEmpty =>
       orderId == null && [width, gross, bobina, length].every((c) => c.text.trim().isEmpty);
   BigInt get net {
@@ -71,11 +72,10 @@ class _OutputDraft {
     }
   }
 
+  @override
   void dispose() {
-    gross.dispose();
-    bobina.dispose();
     width.dispose();
-    length.dispose();
+    super.dispose();
   }
 }
 
@@ -94,6 +94,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   RawSplitSnapshot? _snapshot;
   String? _selectedWarehouse;
   RawSplitResult? _saved;
+  final _printQueue = <RawSplitRoll>[];
   Map<String, dynamic>? _pending;
   PrintDeviceSelection? _printer;
   String _wifiPrinter = 'godex';
@@ -104,6 +105,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   bool _scanned = false;
   bool _rejected = false;
   bool _finishing = false;
+  bool _detach = false;
+  bool _paused = false;
   DateTime? _startedAt;
   late final String _scope;
   bool get _locked => _busy || _pending != null || _pendingIssue != null;
@@ -205,6 +208,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       setState(() {
         _source = source;
         _startedAt = source.startedAt;
+        _paused = source.paused;
+        _detach = false;
+        _finishing = false;
         for (final o in _outputs) {
           o.dispose();
         }
@@ -236,7 +242,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       if (mounted) setState(() => _busy = false);
     }
     final source = loadedSource;
-    if (mounted && source != null && (work == null || _scanned)) {
+    if (mounted && source != null && !source.paused && (work == null || _scanned)) {
       await showScannedPreparationRollNotes(
         context,
         source.barcode,
@@ -263,6 +269,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       if (o.length.text.trim().isEmpty) {
         throw const FormatException('Har bir rulonning metrajini kiriting');
       }
+      if (source.diameterEnabled && o.diameter.text.trim().isEmpty) {
+        throw const FormatException('Har bir rulon diametrini mm da kiriting');
+      }
       final kg = o.net;
       final width = rawSplitQuantity(o.width.text);
       final length = rawSplitQuantity(o.length.text);
@@ -281,13 +290,26 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         'bobina_kg':
             rawSplitDecimal(rawSplitQuantity(o.bobina.text, allowZero: true)),
         'length_m': rawSplitDecimal(length),
+        if (source.diameterEnabled)
+          'diameter_mm': rawSplitDecimal(rawSplitQuantity(o.diameter.text)),
       });
     }
+    if (widget._work != null) {
+      final remaining = _remainingLength;
+      if (_detach && (remaining <= BigInt.zero || sum >= rawSplitQuantity(source.kg))) {
+        throw const FormatException('Yechishda metraj va vazn qolishi kerak');
+      }
+      if (!_detach && remaining != BigInt.zero) {
+        throw FormatException(remaining.isNegative
+            ? 'Metraj asl rulondan katta'
+            : 'Metraj qolgan. Rulonni yeching yoki metrajni tekshiring');
+      }
+    }
     final check = RawSplitWasteCheck(
-      rawSplitQuantity(source.kg),
+      _detach ? sum : rawSplitQuantity(source.kg),
       sum,
-      _waste.text,
-      allowZeroWaste: guide?.cut?.allowsZeroWaste ?? false,
+      _detach ? '0' : _waste.text,
+      allowZeroWaste: _detach || (guide?.cut?.allowsZeroWaste ?? false),
     );
     if (guide != null && check.kind != null) {
       throw FormatException(check.message);
@@ -302,6 +324,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     }
     return {
       'request_id': newRawSplitRequestId(),
+      if (_detach) 'detach': true,
       if (useIssue) 'issue_id': _savedIssueId,
       if (guide != null) 'guided_apparatus_id': guide.cut!.apparatusId,
       'source_barcode': source.barcode,
@@ -341,8 +364,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         _pending = null;
         _barcode.clear();
       });
+      _printQueue
+        ..clear()
+        ..addAll(result.outputs);
       await _print(result);
-      if (mounted && widget._work != null) Navigator.of(context).pop();
     } on _WasteInputError {
       if (mounted) {
         setState(() => _showIssue = true);
@@ -469,35 +494,78 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         ]);
   }
 
+  Future<void> _retryWorkerPrint() async {
+    final result = _saved;
+    if (_busy || result == null || _printQueue.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await _print(result);
+    } catch (error) {
+      if (mounted) setState(() => _error = 'Omborga saqlandi. Chop etish: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _print(RawSplitResult result) async {
     final printer = _printer!;
-    for (final output in result.outputs) {
-      _checkScope();
-      if (printer.transport.isLocal) {
-        final response = await PrintService.printRps(
-            rawMaterialSplitPrintRequest(output),
-            printerProfile: printer.offlinePrinter,
-            bluetoothPrinter: printer.bluetoothPrinter,
-            transport: printer.transport);
-        if (!response.ok || response.status != 'done') {
-          throw StateError('Printer natijani tasdiqlamadi');
+    await drainRezkaPrintQueue(
+      _printQueue,
+      canContinue: () => mounted,
+      printLabel: (output) async {
+        _checkScope();
+        if (printer.transport.isLocal) {
+          final response = await PrintService.printRps(
+              rawMaterialSplitPrintRequest(output),
+              printerProfile: printer.offlinePrinter,
+              bluetoothPrinter: printer.bluetoothPrinter,
+              transport: printer.transport);
+          if (!response.ok || response.status != 'done') {
+            throw StateError('Printer natijani tasdiqlamadi');
+          }
+        } else {
+          await MobileApi.instance.rawSplitPrint(
+              splitId: result.id,
+              barcode: output.barcode,
+              driverUrl: driverUrlForRs(printer.server!),
+              printer: _wifiPrinter,
+              printMode: 'label');
         }
-      } else {
-        await MobileApi.instance.rawSplitPrint(
-            splitId: result.id,
-            barcode: output.barcode,
-            driverUrl: driverUrlForRs(printer.server!),
-            printer: _wifiPrinter,
-            printMode: 'label');
-      }
-    }
+      },
+    );
     if (mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: UrduAwareText('Chop etildi')));
     }
+    if (mounted && widget._work != null) {
+      if (result.partial) {
+        setState(() => _busy = false);
+        await _sourceLookup();
+      } else {
+        Navigator.of(context).pop();
+      }
+    }
   }
 
+  BigInt get _remainingLength => rawSplitQuantity(_source!.lengthM ?? '') -
+      rawSplitFeed(_outputs.map((o) => o.length.text));
+
   String get _balance {
+    if (_detach) {
+      try {
+        final metres = _remainingLength;
+        final kg = _outputs.fold(rawSplitQuantity(_source!.kg), (left, o) => left - o.net);
+        if (kg <= BigInt.zero || metres <= BigInt.zero) {
+          return 'Yechishda metraj va vazn qolishi kerak';
+        }
+        return 'Qoldiq: ${rawSplitDisplayUnits(metres)} m · ${rawSplitDisplayUnits(kg)} kg';
+      } on FormatException {
+        return 'Qoldiqni hisoblash uchun metraj, og‘irlik va babinani kiriting.';
+      }
+    }
     final allowsZeroWaste = _source?.guide?.cut?.allowsZeroWaste ?? false;
     try {
       final sum = _outputs.fold(BigInt.zero, (a, o) => a + o.net);
@@ -701,7 +769,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
 
   Future<void> _startWorkerRoll() async {
     final roll = _source;
-    if (_locked || !_scanned || _startedAt != null || roll == null ||
+    if (_locked || (!_paused && (!_scanned || _startedAt != null)) || roll == null ||
         roll.guide?.ready != true) {
       return;
     }
@@ -713,12 +781,28 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       _checkScope();
       final started = await MobileApi.instance.rawSplitStart(roll);
       _checkScope();
-      setState(() => _startedAt = started);
+      setState(() {
+        _startedAt = started;
+        _paused = false;
+      });
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _measureRoll({required bool detach}) {
+    setState(() {
+      _finishing = true;
+      _detach = detach;
+      _error = null;
+      if (detach) {
+        for (final output in _outputs) {
+          output.length.clear();
+        }
+      }
+    });
   }
 
   Widget _workerAction() {
@@ -732,19 +816,23 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         onCodeDetected: _scanWorkerRoll,
       );
     }
+    if (_paused) {
+      return workerResumeAction(context, onResume: _locked ? null : _startWorkerRoll);
+    }
+    if (started) {
+      return workerRollActions(
+        context,
+        onPause: _locked ? null : () => _measureRoll(detach: true),
+        onComplete: _locked ? null : () => _measureRoll(detach: false),
+      );
+    }
     return WorkerOrderActionRow(
       first: WorkerSheetActionButton(
-        label: context.l10n.productionText(
-          started ? 'worker.action.complete' : 'worker.action.start',
-        ),
-        icon: started ? Icons.logout_rounded : Icons.play_arrow_rounded,
+        label: context.l10n.productionText('worker.action.start'),
+        icon: Icons.play_arrow_rounded,
         primary: true,
         style: workerOrderActionStyle,
-        onPressed: _locked
-            ? null
-            : started
-                ? () => setState(() => _finishing = true)
-                : _startWorkerRoll,
+        onPressed: _locked ? null : _startWorkerRoll,
       ),
     );
   }
@@ -761,7 +849,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     return PopScope(
       canPop: !_busy,
       child: WorkerOrderDetailList(
-        key: ValueKey(_scanned),
+        key: ValueKey((_scanned, _paused, _finishing)),
         respectKeyboard: true,
         children: [
           IgnorePointer(
@@ -775,6 +863,12 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
           if (error != null && (!_finishing || cut == null || _pending != null))
             error,
           ..._retryFields(),
+          if (_saved != null && _printQueue.isNotEmpty && !_busy)
+            FilledButton.icon(
+              onPressed: _retryWorkerPrint,
+              icon: const Icon(Icons.print_outlined),
+              label: const Text('Chop etishni davom ettirish'),
+            ),
           if (_pending == null && cut != null && !_finishing) ...[
             _workerAction(),
             const SizedBox(height: 10),
@@ -785,7 +879,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                 children: [
                   AppInfoRow(label: 'Ombor', value: roll.warehouse),
                   AppInfoRow(
-                    label: 'Rulon',
+                    label: _paused ? 'Qoldiq' : 'Rulon',
                     value: [
                       '${rawSplitDisplay(roll.kg)} kg',
                       if (length.isNotEmpty) '${rawSplitDisplay(length)} m',
@@ -1037,29 +1131,46 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
           ),
           const SizedBox(height: 8),
         ],
-        Row(children: [
-          Expanded(
-              child: _number(_outputs[i].width, 'Eni (mm)',
-                  readOnly: _source!.guide != null,
-                  onDone: _source!.guide == null ? _confirmWidth : null,
-                  error: _source!.guide == null ? _widthPlan.errors[i] : null)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _source!.guide == null
-                ? _number(_outputs[i].gross, 'Og‘irlik (kg)')
-                : _number(_outputs[i].length, 'Metraj (m)'),
+        if (widget._work != null) ...[
+          _number(_outputs[i].width, 'Eni (mm)', readOnly: true),
+          const SizedBox(height: 10),
+          ...workerRezkaFrameFields(
+            context,
+            index: i,
+            frame: _outputs[i],
+            fieldsEnabled: !_locked,
+            requiredField: true,
+            showBobina: true,
+            allowZeroBobina: true,
+            netIncludesBobina: false,
+            showDiameter: _source!.diameterEnabled,
+            onChanged: (_) => setState(() => _error = null),
           ),
-        ]),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: _number(_outputs[i].bobina, 'Babina (kg)')),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _source!.guide == null
-                ? _number(_outputs[i].length, 'Metraj (m)')
-                : _number(_outputs[i].gross, 'Og‘irlik (kg)'),
-          ),
-        ]),
+        ] else ...[
+          Row(children: [
+            Expanded(
+                child: _number(_outputs[i].width, 'Eni (mm)',
+                    readOnly: _source!.guide != null,
+                    onDone: _source!.guide == null ? _confirmWidth : null,
+                    error: _source!.guide == null ? _widthPlan.errors[i] : null)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _source!.guide == null
+                  ? _number(_outputs[i].gross, 'Og‘irlik (kg)')
+                  : _number(_outputs[i].length, 'Metraj (m)'),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: _number(_outputs[i].bobina, 'Babina (kg)')),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _source!.guide == null
+                  ? _number(_outputs[i].length, 'Metraj (m)')
+                  : _number(_outputs[i].gross, 'Og‘irlik (kg)'),
+            ),
+          ]),
+        ],
         const SizedBox(height: 12),
         IntrinsicHeight(
           child: Row(
@@ -1084,7 +1195,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         const SizedBox(height: 20),
       ],
       const Divider(height: 32),
-      _number(_waste, 'Atxot (kg) *'),
+      if (!_detach) _number(_waste, 'Atxot (kg) *'),
       const SizedBox(height: 16),
       if (_source!.guide == null) _issueForm(),
       if (_source!.guide == null)
