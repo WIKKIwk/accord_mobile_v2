@@ -69,6 +69,7 @@ class PreparationRollMoveView extends StatelessWidget {
               identity: identity,
               theme: theme,
               scheme: theme.colorScheme,
+              titleFontWeight: FontWeight.w500,
             ),
             subtitle: preparationCuttingWorkMapSubtitle(item),
             identity: identity,

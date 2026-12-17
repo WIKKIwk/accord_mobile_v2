@@ -108,6 +108,7 @@ class TransferItemTitle extends StatelessWidget {
     required this.scheme,
     this.titleColor,
     this.secondaryColor,
+    this.titleFontWeight = FontWeight.w700,
   });
   final String code;
   final String title;
@@ -116,12 +117,13 @@ class TransferItemTitle extends StatelessWidget {
   final ColorScheme scheme;
   final Color? titleColor;
   final Color? secondaryColor;
+  final FontWeight titleFontWeight;
 
   @override
   Widget build(BuildContext context) {
     final resolvedTitleStyle = theme.textTheme.titleMedium?.copyWith(
       color: titleColor,
-      fontWeight: FontWeight.w700,
+      fontWeight: titleFontWeight,
     );
     final resolvedCodeStyle = theme.textTheme.labelMedium?.copyWith(
       color: secondaryColor ?? scheme.onSurfaceVariant,
