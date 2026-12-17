@@ -178,8 +178,7 @@ extension _ProductionOrdersSnapshotCache
           generation != _canonicalCacheRestoreGeneration) {
         return false;
       }
-      final value =
-          await ProductionSnapshotStore.instance.read(scope: scope, key: key);
+      final value = await WorkerWindowCache(key).read();
       if (value == null ||
           !mounted ||
           owner != _canonicalCacheRuntimeScope ||
@@ -279,8 +278,7 @@ extension _ProductionOrdersSnapshotCache
         _canonicalCacheIdentity == _canonicalCacheLastSavedIdentity) {
       return;
     }
-    _canonicalCacheSaveTimer?.cancel();
-    _canonicalCacheSaveTimer = Timer(const Duration(milliseconds: 400), () {
+    _canonicalCacheSaveTimer = WorkerWindowCache.scheduleSave(_canonicalCacheSaveTimer, () {
       _canonicalCacheSaveTimer = null;
       _flushCanonicalCache();
     });

@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../../../core/realtime/worker_live_connection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
@@ -33,6 +35,8 @@ class RawSplitWorkerQueue extends StatefulWidget {
     required this.onRefresh,
     required this.onOpenRoll,
     required this.printerAction,
+    required this.onWindow,
+    required this.limit,
   });
 
   final String apparatusLabel;
@@ -44,6 +48,8 @@ class RawSplitWorkerQueue extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final Future<void> Function(RawSplitRoll?) onOpenRoll;
   final Widget printerAction;
+  final int limit;
+  final void Function(int, String) onWindow;
 
   @override
   State<RawSplitWorkerQueue> createState() => _RawSplitWorkerQueueState();
@@ -55,18 +61,12 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
   final _search = TextEditingController();
   final _focus = FocusNode();
   final _account = MobileApi.instance.rawSplitScope();
-  int _limit = WorkerQueueLimitStore.defaultLimit;
-
-  @override
-  void initState() {
-    super.initState();
-    WorkerQueueLimitStore.load(_account).then((limit) {
-      if (mounted) setState(() => _limit = limit);
-    });
-  }
+  int get _limit => widget.limit;
+  Timer? _debounce;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _tabs.dispose();
     _search.dispose();
     _focus.dispose();
@@ -87,7 +87,11 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
     return ProductionQueuePage(
       searchController: _search,
       searchFocus: _focus,
-      onSearch: (_) => setState(() {}),
+      onSearch: (value) {
+        setState(() {});
+        _debounce?.cancel();
+        _debounce = workerQueueSearch(value, (text) => widget.onWindow(_limit, text));
+      },
       hintText: 'Rulon yoki buyurtma qidirish',
       drawer: const RawMaterialSplitDrawer(),
       loading: widget.busy,
@@ -134,7 +138,7 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
           WorkerQueueLimitFilter(
             limit: _limit,
             onChanged: (value) {
-              setState(() => _limit = value);
+              widget.onWindow(value, _search.text);
               WorkerQueueLimitStore.save(_account, value);
             },
           ),

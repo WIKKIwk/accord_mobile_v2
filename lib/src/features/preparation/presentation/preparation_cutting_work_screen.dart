@@ -27,7 +27,7 @@ import '../../production/presentation/widgets/worker_queue_list.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_history_sheet.dart';
 import 'preparation_cutting_job_sheet.dart';
-import 'preparation_cutting_live.dart';
+import '../../../core/realtime/worker_live_connection.dart';
 import 'preparation_navigation.dart';
 import 'widgets/preparation_cutting_warehouse_picker.dart';
 
@@ -65,12 +65,13 @@ class _PreparationCuttingWorkScreenState
   late final TabController _tabs;
   bool _showHistory = false;
   final _activeQueue = ValueNotifier<List<PreparationCuttingJob>>(const []);
-  late final _live = PreparationCuttingLive(
-    active: () => _current && _foreground,
-    onMap: _applyLiveQueue,
-    onDenied: () => unawaited(_read()),
-  );
-  int _liveUpdates = 0;
+  final _live = WorkerListSync<CuttingWorkerSnapshot>();
+  CuttingWorkerSnapshot? _snapshot;
+  bool _validating = false;
+  Map<String, String> get _window =>
+      workerWindowQuery(_queueLimit, _search.text);
+  WorkerWindowCache get _cache =>
+      WorkerWindowCache(jsonEncode(['cutting-v2', _window]));
   Timer? _searchDebounce;
   bool _foreground = true;
   bool _loading = true;
@@ -89,15 +90,15 @@ class _PreparationCuttingWorkScreenState
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _tabs = TabController(length: 2, vsync: this)..addListener(_tabChanged);
-    unawaited(_loadLimit());
+    unawaited(_loadLimit().then((_) => _read(restore: true)));
     unawaited(_loadWarehouse());
-    _live.start();
-    unawaited(_read());
+    AppSession.instance.revision.addListener(_sessionChanged);
   }
 
   @override
   void dispose() {
-    _live.stop();
+    AppSession.instance.revision.removeListener(_sessionChanged);
+    _live.clear();
     _activeQueue.dispose();
     _searchDebounce?.cancel();
     _tabs.dispose();
@@ -112,7 +113,6 @@ class _PreparationCuttingWorkScreenState
       final saved = await WorkerQueueLimitStore.load(_accountKey);
       if (!_current || _queueLimit == saved) return;
       setState(() => _queueLimit = saved);
-      if (_showHistory) unawaited(_readHistory());
     } catch (_) {
       // Keep the standard default when device preferences are unavailable.
     }
@@ -177,7 +177,7 @@ class _PreparationCuttingWorkScreenState
 
   void _changeLimit(int value) {
     setState(() => _queueLimit = value);
-    if (_showHistory) unawaited(_readHistory());
+    unawaited(_refresh());
     unawaited(WorkerQueueLimitStore.save(_accountKey, value)
         .catchError((Object _) {}));
   }
@@ -187,7 +187,9 @@ class _PreparationCuttingWorkScreenState
     if (!_current || _showHistory == showHistory) return;
     _searchDebounce?.cancel();
     _showHistory = showHistory;
-    unawaited(_refresh());
+    if (_snapshot?.supportsDelta != true || _historyJobs == null) {
+      unawaited(_refresh());
+    }
   }
 
   void _searchChanged() {
@@ -198,7 +200,10 @@ class _PreparationCuttingWorkScreenState
       _historyJobs = null;
       _historyError = null;
     });
-    if (_showHistory) {
+    if (_snapshot?.supportsDelta == true) {
+      _searchDebounce =
+          workerQueueSearch(_search.text, (_) => unawaited(_read()));
+    } else if (_showHistory) {
       _searchDebounce = Timer(const Duration(milliseconds: 250), _readHistory);
     }
   }
@@ -207,15 +212,26 @@ class _PreparationCuttingWorkScreenState
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
     if (_foreground && _current) {
-      _live.start();
-      unawaited(_refresh());
+      final current = _snapshot;
+      if (current != null &&
+          current.supportsDelta &&
+          !_validating &&
+          _readsInFlight == 0 &&
+          _lastWindow == jsonEncode(_window)) {
+        _follow(current);
+      } else {
+        unawaited(_refresh());
+      }
     } else {
       _live.stop();
+      _generation++;
     }
   }
 
   Future<void> _refresh({bool quiet = false}) =>
-      _showHistory ? _readHistory(quiet: quiet) : _read(quiet: quiet);
+      _showHistory && _snapshot?.supportsDelta != true
+          ? _readHistory(quiet: quiet)
+          : _read(quiet: quiet);
 
   Future<void> _readHistory({bool quiet = false}) async {
     if (!_current || (quiet && _readingHistory)) return;
@@ -247,50 +263,124 @@ class _PreparationCuttingWorkScreenState
   bool _isQueueHead(PreparationCuttingJob job) =>
       preparationCuttingQueueHead(_jobs)?.id == job.id;
 
-  void _applyLiveQueue(PreparationWorkMap map) {
-    _liveUpdates++;
-    _activeQueue.value = map.jobs;
-    setState(() {
-      _jobs = map.jobs;
-      _loading = false;
-      _error = null;
-    });
-    if (_showHistory) unawaited(_readHistory());
+  String? _lastWindow;
+
+  void _sessionChanged() {
+    if (!_current) _denied();
   }
 
-  Future<void> _read({bool quiet = false}) async {
-    if (!_current || (quiet && _readsInFlight > 0)) return;
+  void _denied() {
+    _live.clear();
+    _generation++;
+    _historyRequest++;
+    if (!mounted) return;
+    _activeQueue.value = const [];
+    setState(() {
+      _snapshot = null;
+      _jobs = const [];
+      _warehouses = const [];
+      _historyJobs = null;
+      _historyError = _error = 'Tayyorlov jamoasi navbati mavjud emas.';
+      _loading = false;
+    });
+  }
+
+  void _applyQueue(CuttingWorkerSnapshot value, {bool restored = false}) {
+    _snapshot = value;
+    _validating = restored;
+    if (!restored) _activeQueue.value = value.jobs;
+    setState(() {
+      _jobs = value.jobs;
+      _warehouses = value.warehouses;
+      if (value.supportsDelta) {
+        _historyJobs = value.history;
+        _historyError = null;
+      }
+      _error = null;
+      _loading = false;
+    });
+  }
+
+  void _follow(CuttingWorkerSnapshot value, {bool restored = false}) {
+    final window = _window;
+    _lastWindow = jsonEncode(window);
+    _live.follow(
+        initial: value,
+        cache: _cache,
+        restored: restored,
+        active: () => _foreground && _current,
+        source: (snapshot) =>
+            MobileApi.instance.cuttingWorkerLive(snapshot, window),
+        apply: _applyQueue,
+        encode: (value) => value.toCache(),
+        reload: () => _read(),
+        denied: _denied);
+  }
+
+  void _committed(PreparationCuttingJob job) {
+    if (!_current) return;
+    if (_snapshot?.supportsDelta != true) {
+      unawaited(_read());
+      return;
+    }
+    _live.actions.expect(
+        confirmed: () =>
+            !_current ||
+            _jobs.any(
+                (row) => row.id == job.id && row.revision >= job.revision) ||
+            (job.status == 'completed' &&
+                !_jobs.any((row) => row.id == job.id)),
+        reload: () => unawaited(_read()));
+  }
+
+  Future<void> _read({bool quiet = false, bool restore = false}) async {
+    if (!_current || !_foreground || (quiet && _readsInFlight > 0)) return;
+    _live.stop();
     _readsInFlight++;
     final generation = ++_generation;
-    final updates = _liveUpdates;
+    final window = _window;
+    final cache = _cache;
+    bool active() => _current && generation == _generation && _foreground;
     try {
-      final queue = await MobileApi.instance.preparationCuttingQueue();
-      if (!_current || generation != _generation) return;
-      setState(() {
-        if (updates == _liveUpdates) _jobs = queue.jobs;
-        _warehouses = queue.warehouses;
-        _error = null;
-        _loading = false;
-      });
-      if (updates == _liveUpdates) {
-        _activeQueue.value = queue.jobs;
+      if (restore) {
+        var restoring = true;
+        await cache.restore((data) {
+          if (!active() || !restoring) return;
+          final saved = CuttingWorkerSnapshot.fromJson(data);
+          if (!saved.supportsDelta) return;
+          _applyQueue(saved, restored: true);
+          _follow(saved, restored: true);
+        }).timeout(const Duration(milliseconds: 500), onTimeout: () {});
+        restoring = false;
+        if (!active() || _validating) return;
+      }
+      final queue =
+          await MobileApi.instance.preparationCuttingQueue(window: window);
+      if (!active()) return;
+      _applyQueue(queue);
+      if (queue.supportsDelta) {
+        cache.save(queue.toCache());
+        _follow(queue);
       }
     } catch (error) {
-      if (!_current || generation != _generation || updates != _liveUpdates) {
+      if (!active()) return;
+      if (error is MobileApiException &&
+          (error.statusCode == 401 || error.statusCode == 403)) {
+        cache.discard();
+        _denied();
         return;
       }
-      final forbidden = error is MobileApiException && error.statusCode == 403;
-      if (quiet && !forbidden && _jobs.isNotEmpty && !_loading) return;
-      setState(() {
-        if (forbidden) {
-          _jobs = const [];
-          _warehouses = const [];
-        }
-        _error = forbidden
-            ? 'Tayyorlov jamoasi navbati mavjud emas.'
-            : cuttingWorkError(error);
-        _loading = false;
-      });
+      if (!quiet || _jobs.isEmpty) {
+        setState(() {
+          _error = cuttingWorkError(error);
+          _loading = false;
+        });
+      }
+      if (isWorkerConnectionError(error)) {
+        unawaited(_live.connection.retry().then((_) {
+          if (active()) unawaited(_read());
+        }));
+      }
     } finally {
       _readsInFlight--;
     }
@@ -301,7 +391,7 @@ class _PreparationCuttingWorkScreenState
     required bool head,
     bool showActions = false,
   }) async {
-    if (!_current || _openingSheet) return;
+    if (!_current || _openingSheet || _validating) return;
     _openingSheet = true;
     _searchFocus.unfocus();
     try {
@@ -336,11 +426,14 @@ class _PreparationCuttingWorkScreenState
           canStart: head,
           queue: _activeQueue,
           onChanged: _read,
+          onCommitted: _committed,
           initialAction: initialAction,
           warehouse: _activeWarehouse,
         ),
       );
-      if (_current) await _read(quiet: true);
+      if (_current && _snapshot?.supportsDelta != true) {
+        await _read(quiet: true);
+      }
     } finally {
       _openingSheet = false;
     }
@@ -426,7 +519,8 @@ class _PreparationCuttingWorkScreenState
       );
 
   Widget _queueBody(BuildContext context, {required bool history}) {
-    final refresh = history ? _readHistory : _read;
+    final refresh =
+        history && _snapshot?.supportsDelta != true ? _readHistory : _read;
     if ((history ? _historyError : _error) case final error?) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [

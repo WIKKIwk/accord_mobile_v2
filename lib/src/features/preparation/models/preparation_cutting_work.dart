@@ -23,8 +23,10 @@ class PreparationCuttingWarehouse {
 }
 
 class PreparationCuttingJob {
+  final Map<String, dynamic> wire;
   PreparationCuttingJob.fromJson(Map<String, dynamic> json)
-      : id = json['id'] as int,
+      : wire = json,
+        id = json['id'] as int,
         revision = json['revision'] as int,
         status = json['status'] as String,
         controlState = json['control_state'] as String? ?? 'active',

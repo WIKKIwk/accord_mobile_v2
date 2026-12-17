@@ -57,8 +57,10 @@ String _required(Map<String, dynamic> json, String key) {
 }
 
 class RawSplitRoll {
+  final Map<String, dynamic> wire;
   RawSplitRoll.fromJson(Map<String, dynamic> json)
-      : stockId = _required(json, 'stock_id'),
+      : wire = json,
+        stockId = _required(json, 'stock_id'),
         lanes = [
           for (final lane in json['lanes'] as List? ?? const [])
             (code: lane['code'] as String, width: lane['width_mm'] as String),
@@ -178,8 +180,10 @@ BigInt rawSplitFeed(Iterable<String> lengths) =>
     lengths.map(rawSplitQuantity).reduce((a, b) => a > b ? a : b);
 
 class RawSplitResult {
+  final Map<String, dynamic> wire;
   RawSplitResult.fromJson(Map<String, dynamic> json)
-      : id = _required(json, 'id'),
+      : wire = json,
+        id = _required(json, 'id'),
         source = RawSplitRoll.fromJson(
             Map<String, dynamic>.from(json['source'] as Map)),
         remainingKg = json['remaining_kg'] as String?,

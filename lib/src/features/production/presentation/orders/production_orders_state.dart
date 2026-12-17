@@ -103,7 +103,7 @@ class _ProductionOrdersScreenState
   List<AdminCompletionRequestDecisionNotification> _canonicalCompletionDecisions = const [];
   final _sheetQueueSnapshot =
       ValueNotifier<AdminApparatusQueueSnapshot?>(null);
-  Timer? _queueActionReconcileTimer;
+  final _actionReconcile = WorkerActionReconcile();
   int? _pendingQueueActionRevision;
   String _pendingQueueActionEpoch = '';
   final Set<String> _retiredSnapshotEpochs = {};
@@ -314,7 +314,7 @@ class _ProductionOrdersScreenState
     _adminSubscriptionTimer?.cancel();
     _stopAdminNotifications();
     _workerQueueSearchDebounce?.cancel();
-    _queueActionReconcileTimer?.cancel();
+    _actionReconcile.cancel();
     _sheetQueueSnapshot.dispose();
     _sheetQueueActionsInFlight.dispose();
     for (final timer in _sequenceRetryTimers.values) {
@@ -372,8 +372,7 @@ class _ProductionOrdersScreenState
             state == AppLifecycleState.hidden ||
             state == AppLifecycleState.detached)) {
       _workerForeground = false;
-      _queueActionReconcileTimer?.cancel();
-      _queueActionReconcileTimer = null;
+      _actionReconcile.cancel();
       _workerRecoveryTimer?.cancel();
       _workerRecoveryTimer = null;
       _stopWorkerLiveStream();
@@ -860,8 +859,7 @@ class _ProductionOrdersScreenState
         (_retiredSnapshotEpochs.contains(_pendingQueueActionEpoch) ||
             _snapshotCoversAction(_pendingQueueActionRevision!,
                 _pendingQueueActionEpoch))) {
-      _queueActionReconcileTimer?.cancel();
-      _queueActionReconcileTimer = null;
+      _actionReconcile.cancel();
       _pendingQueueActionRevision = null;
     }
     _sheetQueueSnapshot.value =
@@ -885,9 +883,9 @@ class _ProductionOrdersScreenState
       _pendingQueueActionRevision = result.revision;
       _pendingQueueActionEpoch = result.epoch;
     }
-    _queueActionReconcileTimer ??= Timer(const Duration(seconds: 2), () {
-      _queueActionReconcileTimer = null;
-      if (!mounted || _pendingQueueActionRevision == null) return;
+    _actionReconcile.expect(
+      confirmed: () => !mounted || _pendingQueueActionRevision == null,
+      reload: () {
       _queueSnapshotNeedsReconcile = true;
       _sheetQueueSnapshot.value = null;
       unawaited(_refreshQueueSnapshot());

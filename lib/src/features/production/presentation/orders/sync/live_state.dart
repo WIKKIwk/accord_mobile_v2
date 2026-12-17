@@ -225,82 +225,79 @@ extension _AdminProductionMapOrdersLiveState
   }
 
   Future<void> _runWorkerLiveStream(int generation) async {
-    while (mounted && generation == _liveStreamGeneration &&
-        (widget.workerMode ? _workerForeground : _adminForeground) &&
-        (!widget.workerMode || _workerRetryAllowed)) {
-      Object? streamError;
-      try {
-        await _connectWorkerLiveStreamOnce(generation);
-      } catch (error) {
-        streamError = error;
-        if (!mounted || generation != _liveStreamGeneration) {
-          return;
-        }
-        _discardCanonicalCacheOnError(error);
-        if (!widget.workerMode && error is MobileApiException &&
-            (error.statusCode == 401 || error.statusCode == 403 ||
-                const {'forbidden', 'unauthorized', 'permission_denied'}.contains(error.code))) {
-          _workerLiveHealthy = false;
-          _invalidateQueueSnapshotContract(error.message, retryRead: false);
-          return;
-        }
-        if (_adminPaging && (error is TimeoutException ||
-            (error is MobileApiException && const {'order_page_changed', 'production_map_snapshot_contract_invalid'}.contains(error.code)))) {
-          _updateScreenState(() {
-            for (final window in _adminModuleWindows(_module)) {
-              window.invalidation = ++_adminPageInvalidation;
-            }
-            _queueSnapshotNeedsReconcile = true;
-          });
-          await _ensureAdminModule(_module);
-        }
-      }
-      if (!mounted || generation != _liveStreamGeneration) {
-        return;
-      }
-      if (_adminPaging) {
-        // A closed/failed socket must not strand restored rows behind their
-        // validation guard. Reconcile once; confirmed pages skip this on retry.
-        if (_adminModuleWindows(_module).any((window) => window.cacheNeedsValidation)) {
-          await _ensureAdminModule(_module, refresh: true);
-          if (!mounted || generation != _liveStreamGeneration) return;
-        }
-        if (streamError is MobileApiException &&
-            const {'page_live_window_too_large', 'paged_live_required'}.contains(streamError.code)) {
-          _adminWindowLiveFallback = true;
-          for (final window in _adminWindows.values) {
-            window.awaitingLive = false;
+    await _workerConnection.run(
+      active: () => mounted && generation == _liveStreamGeneration &&
+          (widget.workerMode ? _workerForeground : _adminForeground) &&
+          (!widget.workerMode || _workerRetryAllowed),
+      connectOnce: () => _connectWorkerLiveStreamOnce(generation),
+      onDisconnect: (streamError) async {
+        if (streamError case final error?) {
+          _discardCanonicalCacheOnError(error);
+          if (!widget.workerMode && error is MobileApiException &&
+              (error.statusCode == 401 || error.statusCode == 403 ||
+                  const {'forbidden', 'unauthorized', 'permission_denied'}.contains(error.code))) {
+            _workerLiveHealthy = false;
+            _invalidateQueueSnapshotContract(error.message, retryRead: false);
+            return false;
           }
-          unawaited(_ensureAdminModule(_module));
+          if (_adminPaging && (error is TimeoutException ||
+              (error is MobileApiException && const {'order_page_changed', 'production_map_snapshot_contract_invalid'}.contains(error.code)))) {
+            _updateScreenState(() {
+              for (final window in _adminModuleWindows(_module)) {
+                window.invalidation = ++_adminPageInvalidation;
+              }
+              _queueSnapshotNeedsReconcile = true;
+            });
+            await _ensureAdminModule(_module);
+          }
+        }
+        if (!mounted || generation != _liveStreamGeneration) {
+          return false;
+        }
+        if (_adminPaging) {
+          // A closed/failed socket must not strand restored rows behind their
+          // validation guard. Reconcile once; confirmed pages skip this on retry.
+          if (_adminModuleWindows(_module).any((window) => window.cacheNeedsValidation)) {
+            await _ensureAdminModule(_module, refresh: true);
+            if (!mounted || generation != _liveStreamGeneration) return false;
+          }
+          if (streamError is MobileApiException &&
+              const {'page_live_window_too_large', 'paged_live_required'}.contains(streamError.code)) {
+            _adminWindowLiveFallback = true;
+            for (final window in _adminWindows.values) {
+              window.awaitingLive = false;
+            }
+            unawaited(_ensureAdminModule(_module));
+          }
+          _workerLiveHealthy = false;
+          _updateScreenState(() => _queueSnapshotNeedsReconcile = true);
+          for (final apparatus in _adminSequenceAcks.keys.toList()) {
+            _settleAdminSequenceWrite(apparatus);
+          }
         }
         _workerLiveHealthy = false;
-        _updateScreenState(() => _queueSnapshotNeedsReconcile = true);
-        for (final apparatus in _adminSequenceAcks.keys.toList()) {
-          _settleAdminSequenceWrite(apparatus);
+        if (!_adminPaging && !widget.workerMode) {
+          _updateScreenState(() => _queueSnapshotNeedsReconcile = true);
         }
-      }
-      _workerLiveHealthy = false;
-      if (!_adminPaging && !widget.workerMode) {
-        _updateScreenState(() => _queueSnapshotNeedsReconcile = true);
-      }
-      if (widget.workerMode) {
-        _workerLiveHealthy = false;
-        final error = streamError ?? const MobileApiException(
-          code: 'live_closed', message: 'Live connection closed');
-        if (error is MobileApiException &&
-            (error.statusCode == 403 || error.code == 'forbidden') &&
-            await _refreshWorkerAssignments()) {
-          if (mounted && _workerForeground) unawaited(_startWorkerLive());
-          return;
+        if (widget.workerMode) {
+          _workerLiveHealthy = false;
+          final error = streamError ?? const MobileApiException(
+            code: 'live_closed', message: 'Live connection closed');
+          if (error is MobileApiException &&
+              (error.statusCode == 403 || error.code == 'forbidden') &&
+              await _refreshWorkerAssignments()) {
+            if (mounted && _workerForeground) unawaited(_startWorkerLive());
+            return false;
+          }
+          if (!mounted || generation != _liveStreamGeneration) return false;
+          _workerRetryAllowed = _canRetryWorkerRead(error);
+          _invalidateQueueSnapshotContract(_workerReadErrorText(error),
+            retryRead: false, reconnecting: _workerRetryAllowed);
+          if (!_workerRetryAllowed) return false;
         }
-        if (!mounted || generation != _liveStreamGeneration) return;
-        _workerRetryAllowed = _canRetryWorkerRead(error);
-        _invalidateQueueSnapshotContract(_workerReadErrorText(error),
-          retryRead: false, reconnecting: _workerRetryAllowed);
-        if (!_workerRetryAllowed) return;
-      }
-      await _workerConnection.retry();
-    }
+        return true;
+      },
+    );
   }
 
   Future<void> _connectWorkerLiveStreamOnce(int generation) async {

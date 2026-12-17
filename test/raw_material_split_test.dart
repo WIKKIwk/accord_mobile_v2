@@ -1681,6 +1681,8 @@ void main() {
         (tester) async {
       AppSession.instance.profile = _preparationWorker;
       final paths = <String>[];
+      var details = 0;
+      final limits = <String?>[];
       final cursors = <int>[];
       final sockets = <StreamController<RawSplitSnapshot>>[];
       late RawSplitSnapshot current;
@@ -1764,6 +1766,30 @@ void main() {
         await tester.pumpAndSettle();
         expect(paths, List.filled(2, '/v1/mobile/raw-material-split/snapshot'));
         expect(cursors, [1, 2, 2, 3]);
+        expect(limits, ['10', '10']);
+        await tester.tap(find.byType(ProductionSequenceRow));
+        await tester.pumpAndSettle();
+        expect(details, 1);
+        expect(find.byType(WorkerOrderDetailViewport), findsOneWidget);
+        sockets.last.add(current.applyLiveEvent({
+          'type': 'state_delta', 'protocol': 'state_delta_v2',
+          'epoch': 'test', 'scope': stage, 'base_rev': 3, 'rev': 4,
+          'patch': {
+            'queue': {
+              'remove': [],
+              'upsert': {
+                'parent': {..._source, 'revision': '2', 'kg': '84'}
+              },
+            },
+          },
+        }));
+        await tester.pumpAndSettle();
+        expect(details, 2);
+        expect(find.text('84 kg'), findsWidgets);
+        expect(paths.length, 2);
+        await tester.tap(find.byType(WorkerOrderDetailCloseButton));
+        await tester.pumpAndSettle();
+        expect(paths.length, 2);
         await tester.pumpWidget(const SizedBox.shrink());
         expect(sockets.last.hasListener, isFalse);
         for (final socket in sockets) {
@@ -1771,6 +1797,15 @@ void main() {
         }
         await tester.pump();
       }, () => MockClient((request) async {
+        if (request.url.path.endsWith('/source')) {
+          details++;
+          return _json({
+            ..._source,
+            if (details == 2) ...{'revision': '2', 'kg': '84'},
+            'guidance': {'status': 'blocked', 'message': 'Tekshiruv'},
+          });
+        }
+        limits.add(request.url.queryParameters['queue_limit']);
         paths.add(request.url.path);
         return _json({
           'epoch': 'test', 'scope': stage, 'rev': paths.length == 1 ? 1 : 3,

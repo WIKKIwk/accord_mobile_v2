@@ -29,9 +29,8 @@ extension _WorkerQueueWindowState on _ProductionOrdersScreenState {
   void _scheduleWorkerQueueSearch(String value) {
     _workerQueueSearchDebounce?.cancel();
     if (_showingRezkaOrders) return;
-    _workerQueueSearchDebounce = Timer(const Duration(milliseconds: 350), () {
+    _workerQueueSearchDebounce = workerQueueSearch(value, (query) {
       if (!mounted) return;
-      final query = String.fromCharCodes(value.trim().runes.take(120));
       if (query == _workerServerSearch) return;
       unawaited(_changeWorkerQueueWindow(search: query));
     });

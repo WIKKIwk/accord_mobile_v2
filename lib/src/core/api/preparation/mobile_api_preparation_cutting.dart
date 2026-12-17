@@ -11,21 +11,9 @@ extension MobileApiPreparationCutting on MobileApi {
     return _preparationCuttingJob(response);
   }
 
-  Future<
-      ({
-        List<PreparationCuttingJob> jobs,
-        List<PreparationCuttingWarehouse> warehouses
-      })> preparationCuttingQueue() async {
-    final response =
-        await _preparationSettingsRequest('cutting/queue', worker: true);
-    return (
-      jobs: _preparationCuttingJobs(response),
-      warehouses: [
-        for (final row in response['warehouses'] as List? ?? const [])
-          PreparationCuttingWarehouse.fromJson(row as Map<String, dynamic>),
-      ],
-    );
-  }
+  Future<CuttingWorkerSnapshot> preparationCuttingQueue({Map<String,String> window=const {}}) async =>
+    CuttingWorkerSnapshot.fromJson(await _preparationSettingsRequest(
+        'cutting/queue', worker:true, query:window));
 
   Future<List<PreparationCuttingJob>> preparationCuttingHistory({
     required int limit,

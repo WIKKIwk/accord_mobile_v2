@@ -133,6 +133,7 @@ class PreparationCuttingJobSheet extends StatefulWidget {
     required this.job,
     required this.canStart,
     required this.onChanged,
+    this.onCommitted,
     this.readOnly = false,
     this.onEdit,
     this.editLabel = 'Tahrirlash',
@@ -145,6 +146,7 @@ class PreparationCuttingJobSheet extends StatefulWidget {
   final bool canStart;
   final ValueListenable<List<PreparationCuttingJob>>? queue;
   final Future<void> Function() onChanged;
+  final void Function(PreparationCuttingJob)? onCommitted;
   final bool readOnly;
   final VoidCallback? onEdit;
   final String editLabel;
@@ -276,7 +278,11 @@ class _PreparationCuttingJobSheetState
         _pending = null;
         _job = result.job;
       });
-      unawaited(widget.onChanged());
+      if (widget.onCommitted case final committed?) {
+        committed(result.job);
+      } else {
+        unawaited(widget.onChanged());
+      }
       if (printer != null) {
         await _printRoll(printer: printer, label: result.label);
       }

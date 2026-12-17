@@ -114,8 +114,8 @@ extension MobileApiRawMaterialSplit on MobileApi {
     return _rawSplitResponse(response);
   }
 
-  Future<RawSplitSnapshot> rawSplitSnapshot() async =>
-      RawSplitSnapshot.fromJson(await _rawSplitRead('snapshot'));
+  Future<RawSplitSnapshot> rawSplitSnapshot({Map<String,String>? window}) async =>
+      RawSplitSnapshot.fromJson(await _rawSplitRead('snapshot',window));
   Future<RawSplitRoll> rawSplitSource(String barcode) async {
     final roll = RawSplitRoll.fromJson(
         await _rawSplitRead('source', {'barcode': barcode.trim()}));

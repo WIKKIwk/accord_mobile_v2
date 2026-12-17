@@ -6,6 +6,7 @@ import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
 import 'package:accord_mobile_v2/src/core/realtime/sequence_delta.dart';
+import 'package:accord_mobile_v2/src/core/realtime/worker_live_connection.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
@@ -15,7 +16,8 @@ import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cut
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_work_map_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +29,106 @@ import 'support/live_ticket_server.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('action only reconciles if the expected delta is missing',
+      (tester) async {
+    final action = WorkerActionReconcile();
+    var confirmed = false;
+    var reads = 0;
+    void expectChange() =>
+        action.expect(confirmed: () => confirmed, reload: () => reads++);
+    expectChange();
+    await tester.pump(const Duration(milliseconds: 1900));
+    expect(reads, 0);
+    confirmed = true;
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(reads, 0);
+    confirmed = false;
+    expectChange();
+    await tester.pump(const Duration(seconds: 2));
+    expect(reads, 1);
+    expectChange();
+    action.cancel();
+    await tester.pump(const Duration(seconds: 3));
+    expect(reads, 1);
+  });
+
+  test('preparation worker resumes the scoped worker queue and rejects gaps',
+      () async {
+    HttpOverrides.global = null;
+    SharedPreferences.setMockInitialValues({});
+    await TestModeController.instance.setEnabled(false);
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final endpoint = ServerEndpointStore.instance;
+    final session = AppSession.instance;
+    await endpoint.setBaseUrl('http://127.0.0.1:${server.port}');
+    session.token = 'worker-test';
+    session.profile = const SessionProfile(
+        role: UserRole.tayyorlovIshchisi,
+        ref: 'worker',
+        displayName: 'Worker',
+        legalName: '',
+        phone: '',
+        avatarUrl: '');
+    addTearDown(() async {
+      await server.close(force: true);
+      await endpoint.clearOverride();
+      session.token = null;
+      session.profile = null;
+    });
+    final window = workerWindowQuery(5, 'PE');
+    const cursor = {'epoch': 'boot', 'scope': 'team'};
+    const frame = {...cursor, 'protocol': 'state_delta_v2', 'rev': 8};
+    final baseline = CuttingWorkerSnapshot.fromJson({
+      ...cursor,
+      'rev': 7,
+      'queue': [_roll(1, 'pending'), _roll(2, 'pending')],
+      'history': [],
+      'warehouses': [],
+    });
+    liveUpgrades(server, '/v1/mobile/preparation/cutting/live', session.token!)
+        .listen((request) async {
+      expect(request.uri.queryParameters, containsPair('queue_limit', '5'));
+      expect(request.uri.queryParameters, containsPair('queue_search', 'PE'));
+      expect(request.uri.queryParameters, containsPair('rev', '7'));
+      final socket = await WebSocketTransformer.upgrade(request);
+      addTearDown(() => unawaited(socket.close()));
+      socket.listen((_) {});
+      socket.add(jsonEncode({
+        ...frame,
+        'type': 'state_delta',
+        'base_rev': 7,
+        'patch': {
+          'queue': {
+            'remove': [],
+            'upsert': {
+              '1': {..._roll(1, 'in_progress'), 'revision': 1}
+            }
+          }
+        }
+      }));
+      socket.add(
+          jsonEncode({...frame, 'type': 'state_ready', 'recovered': true}));
+      socket.add(jsonEncode({
+        ...frame,
+        'type': 'state_delta',
+        'base_rev': 9,
+        'rev': 10,
+        'patch': {}
+      }));
+    });
+    final stream =
+        StreamIterator(MobileApi.instance.cuttingWorkerLive(baseline, window));
+    addTearDown(stream.cancel);
+    expect(await stream.moveNext(), isTrue);
+    final updated = stream.current;
+    expect(updated.jobs.first.status, 'in_progress');
+    expect(updated.jobs.last, same(baseline.jobs.last));
+    expect(CuttingWorkerSnapshot.fromJson(updated.toCache()).revision, 8);
+    expect(await stream.moveNext(), isTrue);
+    expect(stream.current, same(updated));
+    await expectLater(stream.moveNext(), throwsA(isA<RawSplitResync>()));
+  });
 
   test('cutting socket applies the shared Admin sequence edit and row deltas',
       () async {
