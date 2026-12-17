@@ -6,6 +6,7 @@ import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
+import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../models/preparation_models.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -332,19 +333,137 @@ class _PreparationApparatusWorkersScreenState
     });
   }
 
-  Widget _sheetSwitchTile(
+  InputDecoration _sheetFieldDecoration(
     BuildContext context, {
+    required String label,
+    String? hint,
+    String? unit,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      suffixText: unit,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      filled: false,
+      isDense: true,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      errorBorder: InputBorder.none,
+      focusedErrorBorder: InputBorder.none,
+      disabledBorder: InputBorder.none,
+      labelStyle: theme.textTheme.labelMedium?.copyWith(
+        color: scheme.onSurfaceVariant,
+        fontWeight: FontWeight.w500,
+      ),
+      floatingLabelStyle: theme.textTheme.labelMedium?.copyWith(
+        color: scheme.primary,
+        fontWeight: FontWeight.w600,
+      ),
+      hintStyle: theme.textTheme.bodyLarge?.copyWith(
+        color: scheme.onSurfaceVariant.withValues(alpha: 0.45),
+      ),
+      suffixStyle: theme.textTheme.bodyMedium?.copyWith(
+        color: scheme.onSurfaceVariant,
+        fontWeight: FontWeight.w500,
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      errorMaxLines: 2,
+    );
+  }
+
+  Widget _sheetStageSelector(
+    BuildContext context, {
+    required PreparationWorkerApparatus selected,
+    required bool enabled,
+    required ValueChanged<PreparationWorkerApparatus> onSelected,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (final type in [
+              PreparationWorkerApparatus.large,
+              PreparationWorkerApparatus.small,
+            ])
+              Expanded(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: !enabled || type == selected
+                        ? null
+                        : () => onSelected(type),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: type == selected
+                            ? scheme.surfaceContainerLowest
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (type == selected) ...[
+                            Icon(
+                              Icons.check_rounded,
+                              size: 16,
+                              color: scheme.primary,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(
+                            type.label,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontSize: 14,
+                              fontWeight: type == selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: type == selected
+                                  ? scheme.onSurface
+                                  : scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sheetSwitchSegment(
+    BuildContext context, {
+    required M3SegmentVerticalSlot slot,
     required String title,
     required bool value,
     required ValueChanged<bool>? onChanged,
   }) {
     final theme = Theme.of(context);
-    return Material(
-      type: MaterialType.transparency,
+    final scheme = theme.colorScheme;
+    return M3SegmentFilledSurface(
+      slot: slot,
+      cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
+      backgroundColor: scheme.surfaceContainerLowest,
       child: SwitchListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-        visualDensity: const VisualDensity(vertical: -1),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         title: Text(
           title,
           style: theme.textTheme.bodyLarge?.copyWith(
@@ -378,8 +497,6 @@ class _PreparationApparatusWorkersScreenState
     var active = machine?.active ?? true;
     var busy = false;
     String? errorText;
-    const sheetFieldPadding =
-        EdgeInsets.symmetric(horizontal: 12, vertical: 13);
     final saved = await showWorkerActionSheet<bool>(
       context: context,
       builder: (sheet) => StatefulBuilder(builder: (context, update) {
@@ -409,51 +526,6 @@ class _PreparationApparatusWorkersScreenState
           }
         }
 
-        Widget buildNameField() => TextFormField(
-              key: ValueKey(stage),
-              initialValue: name,
-              enabled: !busy,
-              textInputAction: TextInputAction.next,
-              decoration: _fieldDecoration(
-                sheet,
-                label: 'Apparat nomi',
-                unit: '',
-                contentPadding: sheetFieldPadding,
-              ),
-              onChanged: (value) => name = value,
-              validator: (value) =>
-                  (value ?? '').trim().isEmpty ? 'Nom kiriting' : null,
-            );
-
-        Widget buildWidthField() => TextFormField(
-              initialValue: width,
-              enabled: !busy,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => save(),
-              decoration: _fieldDecoration(
-                sheet,
-                label: 'Maksimal kirish eni',
-                unit: 'mm',
-                contentPadding: sheetFieldPadding,
-              ),
-              onChanged: (value) => width = value,
-              validator: (value) {
-                final parsed = _number(value ?? '');
-                if (parsed == null ||
-                    parsed <= 0 ||
-                    int.tryParse((value ?? '').trim()) == null ||
-                    parsed > 4294967295) {
-                  return 'Musbat butun en kiriting';
-                }
-                if (stage == PreparationWorkerApparatus.small &&
-                    parsed > 1600) {
-                  return 'Kichik Rezka limiti 1600 mm';
-                }
-                return null;
-              },
-            );
-
         return PopScope(
           canPop: !busy,
           child: SafeArea(
@@ -482,7 +554,7 @@ class _PreparationApparatusWorkersScreenState
                                     ? 'Apparat qo‘shish'
                                     : 'Apparatni tahrirlash',
                                 style: theme.textTheme.titleLarge?.copyWith(
-                                  fontSize: 18,
+                                  fontSize: 20,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -499,99 +571,123 @@ class _PreparationApparatusWorkersScreenState
                             ],
                           ),
                         ),
-                        IconButton(
-                          tooltip: 'Yopish',
-                          visualDensity: VisualDensity.compact,
-                          color: scheme.onSurfaceVariant,
-                          onPressed:
-                              busy ? null : () => Navigator.of(sheet).pop(),
-                          icon: const Icon(Icons.close_rounded, size: 22),
+                        Material(
+                          color: scheme.surfaceContainerHigh,
+                          shape: const CircleBorder(),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap:
+                                busy ? null : () => Navigator.of(sheet).pop(),
+                            child: SizedBox.square(
+                              dimension: 36,
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 20,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     if (machine == null) ...[
-                      SegmentedButton<PreparationWorkerApparatus>(
-                        showSelectedIcon: false,
-                        style: ButtonStyle(
-                          minimumSize: const WidgetStatePropertyAll(
-                            Size.fromHeight(44),
-                          ),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          side: WidgetStatePropertyAll(
-                            BorderSide(color: scheme.outlineVariant),
-                          ),
-                          shape: WidgetStatePropertyAll(
-                            RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          textStyle: WidgetStatePropertyAll(
-                            theme.textTheme.labelLarge?.copyWith(
-                              fontSize: 14,
+                      _sheetStageSelector(
+                        sheet,
+                        selected: stage,
+                        enabled: !busy,
+                        onSelected: (next) => update(() {
+                          final suggested = name == suggestedName();
+                          stage = next;
+                          if (suggested) name = suggestedName();
+                        }),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    M3SegmentSpacedColumn(
+                      children: [
+                        M3SegmentFilledSurface(
+                          slot: M3SegmentVerticalSlot.top,
+                          cornerRadius: M3SegmentedListGeometry.cornerLarge,
+                          backgroundColor: scheme.surfaceContainerLowest,
+                          child: TextFormField(
+                            key: ValueKey(stage),
+                            initialValue: name,
+                            enabled: !busy,
+                            textInputAction: TextInputAction.next,
+                            style: theme.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.w500,
                             ),
+                            decoration: _sheetFieldDecoration(
+                              sheet,
+                              label: 'Apparat nomi',
+                            ),
+                            onChanged: (value) => name = value,
+                            validator: (value) => (value ?? '').trim().isEmpty
+                                ? 'Nom kiriting'
+                                : null,
                           ),
                         ),
-                        segments: [
-                          for (final type in [
-                            PreparationWorkerApparatus.large,
-                            PreparationWorkerApparatus.small,
-                          ])
-                            ButtonSegment(value: type, label: Text(type.label)),
-                        ],
-                        selected: {stage},
-                        onSelectionChanged: busy
-                            ? null
-                            : (value) => update(() {
-                                  final suggested = name == suggestedName();
-                                  stage = value.single;
-                                  if (suggested) name = suggestedName();
-                                }),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        if (constraints.maxWidth < 310) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              buildNameField(),
-                              const SizedBox(height: 10),
-                              buildWidthField(),
-                            ],
-                          );
-                        }
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(flex: 6, child: buildNameField()),
-                            const SizedBox(width: 10),
-                            Expanded(flex: 5, child: buildWidthField()),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    _sheetSwitchTile(
-                      sheet,
-                      title: 'Rulon diametri (mm)',
-                      value: diameter,
-                      onChanged: busy
-                          ? null
-                          : (value) => update(() => diameter = value),
-                    ),
-                    _sectionDivider(sheet, height: 4),
-                    _sheetSwitchTile(
-                      sheet,
-                      title: 'Faol',
-                      value: active,
-                      onChanged:
-                          busy ? null : (value) => update(() => active = value),
+                        M3SegmentFilledSurface(
+                          slot: M3SegmentVerticalSlot.middle,
+                          cornerRadius: M3SegmentedListGeometry.cornerMiddle,
+                          backgroundColor: scheme.surfaceContainerLowest,
+                          child: TextFormField(
+                            initialValue: width,
+                            enabled: !busy,
+                            keyboardType: TextInputType.number,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => save(),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                            decoration: _sheetFieldDecoration(
+                              sheet,
+                              label: 'Maksimal kirish eni',
+                              hint: stage == PreparationWorkerApparatus.small
+                                  ? '1600'
+                                  : '2500',
+                              unit: 'mm',
+                            ),
+                            onChanged: (value) => width = value,
+                            validator: (value) {
+                              final parsed = _number(value ?? '');
+                              if (parsed == null ||
+                                  parsed <= 0 ||
+                                  int.tryParse((value ?? '').trim()) == null ||
+                                  parsed > 4294967295) {
+                                return 'Musbat butun en kiriting';
+                              }
+                              if (stage == PreparationWorkerApparatus.small &&
+                                  parsed > 1600) {
+                                return 'Kichik Rezka limiti 1600 mm';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        _sheetSwitchSegment(
+                          sheet,
+                          slot: M3SegmentVerticalSlot.middle,
+                          title: 'Rulon diametri (mm)',
+                          value: diameter,
+                          onChanged: busy
+                              ? null
+                              : (value) => update(() => diameter = value),
+                        ),
+                        _sheetSwitchSegment(
+                          sheet,
+                          slot: M3SegmentVerticalSlot.bottom,
+                          title: 'Faol',
+                          value: active,
+                          onChanged: busy
+                              ? null
+                              : (value) => update(() => active = value),
+                        ),
+                      ],
                     ),
                     if (errorText != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 10),
                       Text(
                         errorText!,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -599,17 +695,14 @@ class _PreparationApparatusWorkersScreenState
                         ),
                       ),
                     ],
-                    const SizedBox(height: 10),
-                    WorkerSheetActionButton(
-                      label: 'Saqlash',
-                      primary: true,
+                    const SizedBox(height: 16),
+                    FilledButton(
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
+                        minimumSize: const Size.fromHeight(50),
+                        shape: const StadiumBorder(),
                       ),
                       onPressed: busy ? null : save,
+                      child: const Text('Saqlash'),
                     ),
                   ],
                 ),
