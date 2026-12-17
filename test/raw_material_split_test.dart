@@ -1227,11 +1227,13 @@ void main() {
             })));
   });
 
-  for (final (stage, label) in [
-    ('large', 'Katta Rezka'),
-    ('small', 'Kichik Rezka'),
+  for (final (stage, label, direct, planned) in [
+    ('large', 'Katta Rezka', false, false),
+    ('large', 'Katta Rezka', true, false),
+    ('large', 'Katta Rezka', true, true),
+    ('small', 'Kichik Rezka', false, false),
   ]) {
-    testWidgets('$label shows roll queue details and scans from sheet or FAB',
+    testWidgets('$label shows roll queue details and scans from sheet or FAB (direct=$direct, planned=$planned)',
         (tester) async {
       AppSession.instance.profile = _preparationWorker;
       final lookups = <String>[];
@@ -1327,17 +1329,20 @@ void main() {
           matching: find.byType(Scrollable),
         ).first;
         await tester.scrollUntilVisible(
-          find.text(large ? '1-rulon · 800 mm' : '1-rulon · 400 mm'),
+          find.text(large && !planned ? '1-rulon · 800 mm' : '1-rulon · 400 mm'),
           100,
           scrollable: sheetScroll,
         );
         expect(find.text('100 kg · 4750 m'), findsOneWidget);
-        expect(find.text(large ? '5 ta kadr · 2 ta rulon' : '3 ta kadr · 3 ta rulon'),
+        expect(find.text(planned ? '5 ta kadr · 5 ta rulon' : large ? '5 ta kadr · 2 ta rulon' : '3 ta kadr · 3 ta rulon'),
             findsOneWidget);
         expect(find.byType(RawSplitCutPlanCard), findsOneWidget);
-        expect(find.text(large ? '0126 · 2 × 400 mm' : '0126 · 400 mm'),
-            findsNWidgets(large ? 1 : 3));
-        await tester.scrollUntilVisible(scannerToggle, -100, scrollable: sheetScroll);
+        expect(find.text(large && !planned ? '0126 · 2 × 400 mm' : '0126 · 400 mm'),
+            findsNWidgets(planned ? 5 : large ? 1 : 3));
+        await tester.scrollUntilVisible(find.byType(WorkerOrderDetailHeader), -100,
+            scrollable: sheetScroll);
+        await tester.pumpAndSettle();
+        expect(scannerToggle.hitTestable(), findsOneWidget);
         expect(lookups, ['parent']);
         await tester.tap(scannerToggle);
         await tester.pumpAndSettle();
@@ -1373,6 +1378,20 @@ void main() {
           expect(scanner, findsNothing);
           expect(starts, 0);
         }
+        if (planned) {
+          expect(find.text('Master tanlovi'), findsOneWidget);
+          expect(find.text('Ikkiga bo‘lish'), findsNothing);
+          expect(find.text('5 ta kadr · 5 ta rulon'), findsOneWidget);
+        } else if (large) {
+          expect(find.text('Ikkiga bo‘lish'), findsOneWidget);
+          if (direct) {
+            await tester.tap(find.text('Birdan kadrlarga bo‘lish'));
+            await tester.pumpAndSettle();
+            expect(find.text('5 ta kadr · 5 ta rulon'), findsOneWidget);
+          }
+        } else {
+          expect(find.text('Ikkiga bo‘lish'), findsNothing);
+        }
         await tester.tap(find.text('Boshlash'));
         await tester.pumpAndSettle();
         expect(starts, 1);
@@ -1389,7 +1408,7 @@ void main() {
         expect(starts, 1);
         expect(saves, 0);
         final save = find.text('Saqlash va chop etish');
-        final count = large ? 2 : 3;
+        final count = direct ? 5 : large ? 2 : 3;
         expect(find.widgetWithText(TextField, 'Eni (mm)'), findsNWidgets(count));
         Finder metric(int i, String name) => find.byKey(ValueKey('rezka-frame-$i-$name'));
         Future<void> measure({required bool partial}) async {
@@ -1401,7 +1420,7 @@ void main() {
             }
             await tester.enterText(metric(i, 'bobina'), '1');
             await tester.enterText(metric(i, 'kg'),
-                partial ? (large ? '16' : '11') : (large ? '35.5' : '24'));
+                partial ? (direct ? '7' : large ? '16' : '11') : (direct ? '14.8' : large ? '35.5' : '24'));
             if (large) {
               await tester.enterText(metric(i, 'diameter'), '225');
             } else {
@@ -1492,6 +1511,7 @@ void main() {
           expect(body['guided_apparatus_id'], stage);
           if (request.url.path.endsWith('/start')) {
             expect(body['resume'] == true, starts > 0);
+            expect(body['cut_mode'], direct ? 'direct' : large ? 'halves' : 'small');
             starts++;
             expect(body['stock_id'], 'parent');
             return _json({'stock_id': 'parent', 'started_at': startedAt});
@@ -1499,7 +1519,10 @@ void main() {
           expect(request.url.path, '/v1/mobile/raw-material-split/split');
           saves++;
           final outputs = body['outputs'] as List;
-          expect(outputs, hasLength(large ? 2 : 3));
+          expect(outputs, hasLength(direct ? 5 : large ? 2 : 3));
+          if (direct) {
+            expect(outputs.every((o) => o['order_id'] == '0126' && o['width_mm'] == '400.000000'), isTrue);
+          }
           final partial = saves == 1;
           expect(body['detach'] == true, partial);
           expect(body['expected_kg'], roll['kg']);
@@ -1543,6 +1566,11 @@ void main() {
           case '/v1/mobile/raw-material-split/source':
             lookups.add(request.url.queryParameters['barcode']!);
             if (lookups.last == 'parent' && !blocked) {
+              final directCut = {
+                'apparatus_id': stage, 'stage': stage, 'mode': 'direct',
+                'trim_mm': '0', 'cut_positions_mm': ['400', '800', '1200', '1600'],
+                'outputs': List.filled(5, {'width_mm': '400', 'order_id': '0126', 'lanes': [lane]}),
+              };
               return _json({
                 ...roll,
                 'paused': saves == 1 && starts == 1,
@@ -1550,7 +1578,10 @@ void main() {
                 if (starts > 0) 'started_at': startedAt,
                 'guidance': {
                   'status': 'ready',
-                  'cut': {
+                  'master_planned': planned,
+                  if (large && !planned && starts == 0) 'alternative_cut': directCut,
+                  'cut': direct && (planned || starts > 0) ? directCut : {
+                    'mode': large ? 'halves' : 'small',
                     'apparatus_id': stage,
                     'stage': stage,
                     'trim_mm': '0',
@@ -1579,7 +1610,12 @@ void main() {
         }
       }));
     });
+  }
 
+  for (final (stage, label) in [
+    ('large', 'Katta Rezka'),
+    ('small', 'Kichik Rezka'),
+  ]) {
     testWidgets('$label opens daily work in the assigned workspace',
         (tester) async {
       AppSession.instance.profile = _preparationWorker;

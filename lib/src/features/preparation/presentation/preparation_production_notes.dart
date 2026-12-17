@@ -89,11 +89,55 @@ mixin _ProductionRollNotes<W extends StatefulWidget, T> on _JournalState<W, T> {
     unawaited(load(silent: true));
   }
 
+  bool _editingRezkaPlan = false;
+
+  Future<void> _chooseRezkaPlan() async {
+    if (_editingRezkaPlan || !mounted || !currentAccount || _selectedRolls.isEmpty) return;
+    final receipts = _selectedRolls.keys.toList(growable: false);
+    bool current() => currentAccount &&
+        receipts.length == _selectedRolls.length && receipts.every(_selectedRolls.containsKey);
+    _editingRezkaPlan = true;
+    try {
+      final plan = await MobileApi.instance.preparationRezkaPlan(receipts);
+      if (!mounted || !current()) return;
+      final mode = await showWorkerActionSheet<String>(
+        context: context,
+        builder: (sheet) => WorkerActionSheetBody(children: [
+          Text('Rezka usuli · ${receipts.length} ta rulon',
+              style: Theme.of(sheet).textTheme.titleLarge),
+          const SizedBox(height: 16),
+          RezkaModeOptions(
+            modes: ['auto', ...plan.options],
+            selected: plan.mode,
+            onSelected: (mode) => Navigator.of(sheet).pop(mode),
+          ),
+        ]),
+      );
+      if (mode == null || !mounted || !current()) return;
+      await MobileApi.instance.savePreparationRezkaPlan(plan.revisions, mode);
+      if (!mounted || !current()) return;
+      setState(_selectedRolls.clear);
+      showTopNotice(context, 'Rezka usuli saqlandi', tone: TopNoticeTone.success);
+    } catch (error) {
+      if (mounted && current()) {
+        showTopNotice(context, error is MobileApiException ? error.message : error.toString(),
+            tone: TopNoticeTone.error);
+      }
+    } finally {
+      _editingRezkaPlan = false;
+    }
+  }
+
   List<FabMenuAction> get _rollFabActions => [
     FabMenuAction(
       title: 'Eslatma qo‘shish',
       icon: Icons.edit_note_rounded,
       onTap: _editRollNotes,
+    ),
+    FabMenuAction(
+      title: 'Rezka usulini tanlash',
+      icon: Icons.content_cut_rounded,
+      onTap: _chooseRezkaPlan,
     ),
     FabMenuAction(
       title: 'Paddonga biriktirish',

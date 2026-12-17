@@ -58,6 +58,39 @@ extension MobileApiPreparation on MobileApi {
     }
   }
 
+  Future<({List<String> options, String? mode, Map<String, String> revisions})>
+      preparationRezkaPlan(List<String> receipts) async {
+    final data = await _preparationSettingsRequest(
+      'rezka-plan',
+      method: 'POST',
+      settings: {'receipt_names': receipts},
+    );
+    final revisions = Map<String, String>.from(data['revisions'] as Map);
+    final options = (data['options'] as List).cast<String>();
+    if (revisions.length != receipts.length ||
+        !receipts.every(revisions.containsKey) ||
+        !options.every(const {'halves', 'direct', 'small'}.contains)) {
+      throw const FormatException('Rezka usullari tanlangan rulonlarga mos emas');
+    }
+    return (options: options, mode: data['mode'] as String?, revisions: revisions);
+  }
+
+  Future<void> savePreparationRezkaPlan(
+    Map<String, String> revisions,
+    String mode,
+  ) async {
+    final data = await _preparationSettingsRequest(
+      'rezka-plan',
+      method: 'POST',
+      settings: {
+        'receipt_names': revisions.keys.toList(),
+        'revisions': revisions,
+        'mode': mode,
+      },
+    );
+    if (data['ok'] != true) throw const FormatException('Rezka usuli saqlanmadi');
+  }
+
   Future<void> savePreparationWorkerRequirement(bool workerRequired) =>
       _patchPreparationApparatusSettings({'worker_required': workerRequired});
 

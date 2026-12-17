@@ -2081,6 +2081,53 @@ void main() {
     );
   }
 
+  testWidgets('master assigns a common Rezka plan to the selected rolls', (tester) async {
+    const second = '303132333435363738394143';
+    const revisions = {'MAT-TRACE-1': '17', 'MAT-TRACE-2': '18'};
+    var writes = 0;
+    await _withApp(tester, () async {
+      await tester.pumpWidget(_app(const PreparationProductionScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('production-view-rolls')));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.byKey(const ValueKey('production-roll:$_epc')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('production-roll:$second')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rezka usulini tanlash'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ishchi tanlaydi'), findsOneWidget);
+      expect(find.text('Ikkiga bo‘lish'), findsOneWidget);
+      expect(find.text('Kichik Rezka'), findsNothing);
+      expect(writes, 0);
+      await tester.tap(find.text('Birdan kadrlarga bo‘lish'));
+      await tester.pumpAndSettle();
+      expect(writes, 1);
+    }, (request) {
+      if (request.url.path.endsWith('/production/rolls')) {
+        return _json({'rolls': [
+          _roll(),
+          {..._roll(), 'epc': second, 'receipt_name': 'MAT-TRACE-2'},
+        ], 'has_more': false, 'next_offset': null});
+      }
+      if (request.url.path.endsWith('/preparation/rezka-plan')) {
+        expect(request.method, 'POST');
+        final body = jsonDecode(request.body) as Map;
+        expect(body['receipt_names'], revisions.keys.toList());
+        if (body['mode'] == null) {
+          return _json({'options': ['halves', 'direct'], 'mode': 'auto', 'revisions': revisions});
+        }
+        expect(body['mode'], 'direct');
+        expect(body['revisions'], revisions);
+        writes++;
+        return _json({'ok': true});
+      }
+      return _route(request);
+    });
+  });
+
   testWidgets('notes and audience apply only to the selected rolls', (tester) async {
     const secondEpc = '303132333435363738394143';
     const thirdEpc = '303132333435363738394144';

@@ -23,6 +23,7 @@ import '../models/raw_material_split_width_plan.dart';
 import '../../preparation/presentation/widgets/preparation_cutting_order_picker.dart';
 import '../../preparation/presentation/widgets/preparation_cutting_warehouse_picker.dart';
 import '../../../core/formatters/quantity_formatters.dart';
+import '../../preparation/presentation/widgets/rezka_mode_options.dart';
 import 'raw_split_cut_plan_card.dart';
 import 'raw_split_worker_queue.dart';
 import 'raw_material_split_navigation.dart';
@@ -91,6 +92,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   Map<String, dynamic>? _pendingIssue;
   final _outputs = <_OutputDraft>[];
   RawSplitRoll? _source;
+  RawSplitGuidedCut? _cut;
   RawSplitSnapshot? _snapshot;
   String? _selectedWarehouse;
   RawSplitResult? _saved;
@@ -178,6 +180,27 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     }
   }
 
+  void _setCut(RawSplitRoll source, RawSplitGuidedCut? cut) {
+    _cut = cut;
+    _confirmedGuidedCut = false;
+    for (final output in _outputs) {
+      output.dispose();
+    }
+    _outputs.clear();
+    if (source.guide == null) {
+      _outputs.add(_OutputDraft());
+    } else if (cut != null) {
+      final length = source.lengthM?.trim() ?? '';
+      final initialLength = length.isEmpty ? '' : rawSplitDisplay(length);
+      for (final output in cut.outputs) {
+        _outputs.add(_OutputDraft()
+          ..orderId = output.orderId
+          ..width.text = rawSplitDisplay(output.width)
+          ..length.text = initialLength);
+      }
+    }
+  }
+
   Future<void> _sourceLookup({bool scan = false}) async {
     final work = widget._work;
     if (_locked) return;
@@ -192,6 +215,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       _busy = true;
       _error = null;
       _source = null;
+      _cut = null;
       _saved = null;
     });
     RawSplitRoll? loadedSource;
@@ -211,23 +235,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         _paused = source.paused;
         _detach = false;
         _finishing = false;
-        for (final o in _outputs) {
-          o.dispose();
-        }
-        _outputs.clear();
-        if (guide == null) {
-          _outputs.add(_OutputDraft());
-        } else if (guide.ready) {
-          final length = source.lengthM?.trim() ?? '';
-          final initialLength = length.isEmpty ? '' : rawSplitDisplay(length);
-          for (final output in guide.cut!.outputs) {
-            _outputs.add(_OutputDraft()
-              ..orderId = output.orderId
-              ..width.text = rawSplitDisplay(output.width)
-              ..length.text = initialLength);
-          }
-        }
-        _confirmedGuidedCut = false;
+        _setCut(source, guide?.ready == true ? guide?.cut : null);
         _waste.clear();
         _issueNote.clear();
         _showIssue = false;
@@ -309,7 +317,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       _detach ? sum : rawSplitQuantity(source.kg),
       sum,
       _detach ? '0' : _waste.text,
-      allowZeroWaste: _detach || (guide?.cut?.allowsZeroWaste ?? false),
+      allowZeroWaste: _detach || (_cut?.allowsZeroWaste ?? false),
     );
     if (guide != null && check.kind != null) {
       throw FormatException(check.message);
@@ -326,7 +334,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       'request_id': newRawSplitRequestId(),
       if (_detach) 'detach': true,
       if (useIssue) 'issue_id': _savedIssueId,
-      if (guide != null) 'guided_apparatus_id': guide.cut!.apparatusId,
+      if (guide != null) 'guided_apparatus_id': _cut!.apparatusId,
       'source_barcode': source.barcode,
       'expected_revision': source.revision!,
       'expected_kg': source.kg,
@@ -361,6 +369,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       setState(() {
         _saved = result;
         _source = null;
+        _cut = null;
         _pending = null;
         _barcode.clear();
       });
@@ -566,7 +575,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         return 'Qoldiqni hisoblash uchun metraj, og‘irlik va babinani kiriting.';
       }
     }
-    final allowsZeroWaste = _source?.guide?.cut?.allowsZeroWaste ?? false;
+    final allowsZeroWaste = _cut?.allowsZeroWaste ?? false;
     try {
       final sum = _outputs.fold(BigInt.zero, (a, o) => a + o.net);
       final waste = rawSplitQuantity(_waste.text, allowZero: allowsZeroWaste);
@@ -779,7 +788,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     });
     try {
       _checkScope();
-      final started = await MobileApi.instance.rawSplitStart(roll);
+      final started = await MobileApi.instance.rawSplitStart(roll, _cut!);
       _checkScope();
       setState(() {
         _startedAt = started;
@@ -841,7 +850,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     final work = widget._work!;
     final roll = _source ?? work.expected;
     final guide = _source?.guide;
-    final cut = guide?.ready == true ? guide?.cut : null;
+    final cut = _cut;
     final length = roll?.lengthM?.trim() ?? '';
     final error = _error == null
         ? null
@@ -869,6 +878,26 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
               icon: const Icon(Icons.print_outlined),
               label: const Text('Chop etishni davom ettirish'),
             ),
+          if (_pending == null && cut != null && _startedAt == null &&
+              _scanned && guide?.masterPlanned == false && guide?.alternative != null) ...[
+            IgnorePointer(
+              ignoring: _locked,
+              child: RezkaModeOptions(
+                modes: [guide!.cut!.mode!, guide.alternative!.mode!],
+                selected: cut.mode,
+                outputCounts: {
+                  for (final option in [guide.cut!, guide.alternative!])
+                    option.mode!: option.outputs.length,
+                },
+                onSelected: (mode) {
+                  if (_locked || mode == cut.mode) return;
+                  setState(() => _setCut(_source!,
+                      mode == guide.cut!.mode ? guide.cut : guide.alternative));
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           if (_pending == null && cut != null && !_finishing) ...[
             _workerAction(),
             const SizedBox(height: 10),
@@ -885,6 +914,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                       if (length.isNotEmpty) '${rawSplitDisplay(length)} m',
                     ].join(' · '),
                   ),
+                  if (guide?.masterPlanned == true && cut?.mode != null)
+                    AppInfoRow(label: 'Master tanlovi', value: rezkaModeLabel(cut!.mode!)),
                   if (cut != null)
                     AppInfoRow(
                       label: 'Kesim',
@@ -1112,7 +1143,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                     },
               icon: const Icon(Icons.close))
         ]),
-        if (_source!.guide?.cut case final cut?)
+        if (_cut case final cut?)
           Text(rawSplitLaneSummary(cut.outputs[i].lanes),
               style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 8),

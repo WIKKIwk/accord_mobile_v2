@@ -130,6 +130,11 @@ class RawSplitGuide {
       : status = _required(json, 'status'),
         apparatusName = json['apparatus_name'] as String?,
         message = json['message'] as String?,
+        masterPlanned = json['master_planned'] == true,
+        alternative = switch (json['alternative_cut']) {
+          final Map<String, dynamic> value => RawSplitGuidedCut.fromJson(value),
+          _ => null,
+        },
         cut = switch (json['cut']) {
           final Map<String, dynamic> value => RawSplitGuidedCut.fromJson(value),
           _ => null,
@@ -137,13 +142,15 @@ class RawSplitGuide {
 
   final String status;
   final String? apparatusName, message;
-  final RawSplitGuidedCut? cut;
+  final bool masterPlanned;
+  final RawSplitGuidedCut? cut, alternative;
   bool get ready => status == 'ready' && cut != null;
 }
 
 class RawSplitGuidedCut {
   RawSplitGuidedCut.fromJson(Map<String, dynamic> json)
-      : apparatusId = _required(json, 'apparatus_id'),
+      : mode = json['mode'] as String?,
+        apparatusId = _required(json, 'apparatus_id'),
         stage = _required(json, 'stage'),
         trim = _required(json, 'trim_mm'),
         cutPositions = (json['cut_positions_mm'] as List).cast<String>(),
@@ -159,6 +166,7 @@ class RawSplitGuidedCut {
             ),
         ];
 
+  final String? mode;
   final String apparatusId, stage, trim;
   final List<String> cutPositions;
   final List<({String width, String? orderId, List<({String code, String width})> lanes})> outputs;
