@@ -1331,10 +1331,9 @@ void main() {
         final cutPlan = find.byType(RawSplitCutPlan);
         Finder inCutPlan(String label) =>
             find.descendant(of: cutPlan, matching: find.text(label));
-        final firstLane = inCutPlan(
-            large && !planned ? '0126 · 2 × 400 mm' : '0126 · 400 mm');
+        final firstRoll = inCutPlan('1-rulon');
         await tester.scrollUntilVisible(
-          firstLane.first, 100, scrollable: sheetScroll,
+          firstRoll, 100, scrollable: sheetScroll,
         );
         final rollSize = find.text('100 kg · 4750 m');
         final outputCount = find.text(planned
@@ -1346,10 +1345,7 @@ void main() {
         expect(outputCount, findsOneWidget);
         expect(tester.getTopLeft(rollSize).dy, tester.getTopLeft(outputCount).dy);
         expect(find.byType(RawSplitCutPlan), findsOneWidget);
-        expect(firstLane, findsNWidgets(planned ? 5 : large ? 1 : 3));
-        expect(inCutPlan(large && !planned ? '2 ta kadr' : '1 ta kadr'),
-            findsNWidgets(planned ? 5 : large ? 1 : 3));
-        if (large && !planned) expect(inCutPlan('3 ta kadr'), findsOneWidget);
+        expect(firstRoll, findsOneWidget);
         await tester.scrollUntilVisible(find.byType(WorkerOrderDetailHeader), -100,
             scrollable: sheetScroll);
         await tester.pumpAndSettle();
@@ -1949,6 +1945,62 @@ void main() {
               },
       });
     }));
+  });
+
+  testWidgets('cut diagram shows each lane inside its output roll', (tester) async {
+    final cut = RawSplitGuidedCut.fromJson({
+      'apparatus_id': 'large',
+      'stage': 'large',
+      'trim_mm': '10',
+      'cut_positions_mm': ['1010'],
+      'outputs': [
+        {
+          'width_mm': '1010',
+          'lanes': List.filled(2, {'code': '0126', 'width_mm': '505'}),
+        },
+        {
+          'width_mm': '1500',
+          'lanes': [
+            {'code': '0183', 'width_mm': '700'},
+            {'code': '0199', 'width_mm': '800'},
+          ],
+        },
+      ],
+    });
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('uz'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 520,
+            child: RawSplitCutPlan(cut: cut, showLaneDetails: true),
+          ),
+        ),
+      ),
+    ));
+
+    final first = find.text('505 mm');
+    final second = find.text('700 mm');
+    final third = find.text('800 mm');
+    expect(first, findsNWidgets(2));
+    expect(tester.getCenter(first.first).dx, lessThan(tester.getCenter(first.last).dx));
+    expect(tester.getCenter(first.last).dx, lessThan(tester.getCenter(second).dx));
+    expect(tester.getCenter(second).dx, lessThan(tester.getCenter(third).dx));
+    expect(tester.getCenter(second).dy, tester.getCenter(third).dy);
+    expect(find.text('1010 mm'), findsOneWidget);
+    expect(find.text('0126'), findsOneWidget);
+    expect(find.text('0183'), findsOneWidget);
+    expect(find.text('0199'), findsOneWidget);
+    expect(find.text('2 ta kadr'), findsNothing);
+    expect(find.text('0126 · 2 × 505 mm'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('multiple cut positions fit with large text on a narrow screen',

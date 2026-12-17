@@ -112,32 +112,72 @@ class _CutStrip extends StatelessWidget {
           title: '${i + 1}-rulon',
           width: '${rawSplitDisplay(output.width)} mm',
           count: '${output.lanes.length} ta kadr',
-          lanes: showLaneDetails ? rawSplitLaneSummary(output.lanes) : '',
+          sharedCode: output.lanes.map((lane) => lane.code).toSet().length == 1
+              ? output.lanes.first.code
+              : '',
+          lanes: [
+            for (final lane in output.lanes)
+              (
+                flex: rawSplitQuantity(lane.width).toInt(),
+                width: '${rawSplitDisplay(lane.width)} mm',
+                code: lane.code,
+              ),
+          ],
+          summary: showLaneDetails ? rawSplitLaneSummary(output.lanes) : '',
         ),
     ];
+    Size measure(String value) {
+      if (value.isEmpty) return Size.zero;
+      final painter = TextPainter(
+        text: TextSpan(text: value, style: labelStyle),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
+      final size = painter.size;
+      painter.dispose();
+      return size;
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         var showInside = showLaneDetails;
         var height = math.max(48.0, scaler.scale(32) + 12);
         if (showInside) {
+          var headerHeight = 0.0;
+          var laneHeight = 0.0;
           for (final (i, label) in labels.indexed) {
-            final available =
-                constraints.maxWidth * widths[i] / totalWidth - 12;
-            final painter = TextPainter(
-              text: TextSpan(
-                text: [label.title, label.width, label.count, label.lanes]
-                    .join('\n'),
-                style: labelStyle,
-              ),
-              textDirection: TextDirection.ltr,
-              textScaler: scaler,
-            )..layout();
-            showInside = showInside && painter.width <= available;
-            height = math.max(height, painter.height + 12);
-            painter.dispose();
+            final available = constraints.maxWidth * widths[i] / totalWidth;
+            final title = measure(label.title);
+            final width = measure(label.lanes.length > 1 ? label.width : '');
+            final order = measure(label.sharedCode);
+            final headerWidth = width.width +
+                order.width +
+                (width.width > 0 && order.width > 0 ? 6 : 0);
+            if (label.lanes.isEmpty ||
+                math.max(title.width, headerWidth) + 12 > available) {
+              showInside = false;
+              break;
+            }
+            headerHeight = math.max(headerHeight,
+                title.height + math.max(width.height, order.height));
+            final laneTotal =
+                label.lanes.fold(0, (sum, lane) => sum + lane.flex);
+            for (final lane in label.lanes) {
+              final laneSize = measure(
+                  label.sharedCode.isEmpty && lane.code.isNotEmpty
+                      ? '${lane.width}\n${lane.code}'
+                      : lane.width);
+              if (laneSize.width + 6 > available * lane.flex / laneTotal) {
+                showInside = false;
+                break;
+              }
+              laneHeight = math.max(laneHeight, laneSize.height);
+            }
             if (!showInside) break;
           }
-          if (!showInside) height = math.max(48.0, scaler.scale(32) + 12);
+          if (showInside) {
+            height = math.max(height, headerHeight + laneHeight + 16);
+          }
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -173,36 +213,90 @@ class _CutStrip extends StatelessWidget {
                                     ? colors.onPrimaryContainer
                                     : colors.onSecondaryContainer,
                               );
-                              if (showLaneDetails && !showInside) {
-                                return box.maxWidth < scaler.scale(24)
-                                    ? const SizedBox.shrink()
-                                    : Center(
-                                        child: Text('${i + 1}', style: style));
+                              final laneWidths = [
+                                for (final lane in label.lanes) lane.flex,
+                              ];
+                              final dividerColor =
+                                  style.color!.withValues(alpha: 0.55);
+                              if (showInside) {
+                                return Column(
+                                  children: [
+                                    const SizedBox(height: 5),
+                                    UrduAwareText(label.title, style: style),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        if (label.lanes.length > 1)
+                                          Text(label.width, style: style),
+                                        if (label.lanes.length > 1 &&
+                                            label.sharedCode.isNotEmpty)
+                                          const SizedBox(width: 6),
+                                        if (label.sharedCode.isNotEmpty)
+                                          Text(label.sharedCode, style: style),
+                                      ],
+                                    ),
+                                    Expanded(
+                                      child: CustomPaint(
+                                        painter: _LaneDividers(
+                                            laneWidths, dividerColor),
+                                        child: Row(
+                                          textDirection: TextDirection.ltr,
+                                          children: [
+                                            for (final lane in label.lanes)
+                                              Expanded(
+                                                flex: lane.flex,
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(lane.width,
+                                                        style: style),
+                                                    if (label.sharedCode
+                                                            .isEmpty &&
+                                                        lane.code.isNotEmpty)
+                                                      Text(lane.code,
+                                                          style: style),
+                                                  ],
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                  ],
+                                );
                               }
-                              if (!showInside &&
-                                  box.maxWidth < scaler.scale(68)) {
+                              if (showLaneDetails) {
+                                return CustomPaint(
+                                  painter:
+                                      _LaneDividers(laneWidths, dividerColor),
+                                  child: Align(
+                                    alignment: Alignment.topCenter,
+                                    child: box.maxWidth < scaler.scale(24)
+                                        ? const SizedBox.shrink()
+                                        : Text('${i + 1}', style: style),
+                                  ),
+                                );
+                              }
+                              if (box.maxWidth < scaler.scale(68)) {
                                 return const SizedBox.shrink();
                               }
-                              final content = Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  UrduAwareText(label.title, style: style),
-                                  Text(label.width, style: style),
-                                  if (showInside) ...[
-                                    Text(label.count, style: style),
-                                    if (label.lanes.isNotEmpty)
-                                      Text(label.lanes, style: style),
-                                  ],
-                                ],
-                              );
                               return Center(
                                 child: Padding(
                                   padding: const EdgeInsets.all(6),
-                                  child: showInside
-                                      ? content
-                                      : FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: content),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        UrduAwareText(label.title,
+                                            style: style),
+                                        Text(label.width, style: style),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               );
                             },
@@ -225,8 +319,8 @@ class _CutStrip extends StatelessWidget {
                               labelStyle.copyWith(fontWeight: FontWeight.w600)),
                       Text(label.width, style: labelStyle),
                       Text(label.count, style: labelStyle),
-                      if (label.lanes.isNotEmpty)
-                        Text(label.lanes, style: labelStyle),
+                      if (label.summary.isNotEmpty)
+                        Text(label.summary, style: labelStyle),
                     ],
                   ),
                 ),
@@ -235,6 +329,36 @@ class _CutStrip extends StatelessWidget {
       },
     );
   }
+}
+
+/// Draw only the internal lane boundaries. Solid borders separate output rolls.
+class _LaneDividers extends CustomPainter {
+  const _LaneDividers(this.widths, this.color);
+
+  final List<int> widths;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (widths.length <= 1) return;
+    final totalWidth = widths.fold(0, (sum, width) => sum + width);
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    var offset = 0;
+    for (var i = 0; i < widths.length - 1; i++) {
+      offset += widths[i];
+      final x = size.width * offset / totalWidth;
+      for (var y = 3.0; y < size.height - 2; y += 7) {
+        canvas.drawLine(
+            Offset(x, y), Offset(x, math.min(y + 4, size.height - 2)), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LaneDividers oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.widths != widths;
 }
 
 String rawSplitLaneSummary(List<({String code, String width})> lanes) {
