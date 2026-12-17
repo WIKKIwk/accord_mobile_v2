@@ -851,6 +851,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     final roll = _source ?? work.expected;
     final guide = _source?.guide;
     final cut = _cut;
+    final showAction = _pending == null && cut != null && !_finishing;
+    final showRollActions = _startedAt != null && !_paused;
     final length = roll?.lengthM?.trim() ?? '';
     final error = _error == null
         ? null
@@ -898,7 +900,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
             ),
             const SizedBox(height: 10),
           ],
-          if (_pending == null && cut != null && !_finishing) ...[
+          if (showAction && !showRollActions) ...[
             _workerAction(),
             const SizedBox(height: 10),
           ],
@@ -922,13 +924,19 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                       value: '${cut.outputs.expand((o) => o.lanes).length} ta kadr · '
                           '${cut.outputs.length} ta rulon',
                     ),
+                  if (cut != null) ...[
+                    const Divider(height: 24),
+                    RawSplitCutPlan(cut: cut, apparatusName: guide?.apparatusName),
+                  ],
                 ],
               ),
             ),
+          if (showAction && showRollActions) ...[
+            const SizedBox(height: 10),
+            _workerAction(),
+          ],
           const SizedBox(height: 8),
           if (cut != null) ...[
-            RawSplitCutPlanCard(cut: cut, apparatusName: guide?.apparatusName),
-            const SizedBox(height: 8),
             WorkerOrderDetailCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

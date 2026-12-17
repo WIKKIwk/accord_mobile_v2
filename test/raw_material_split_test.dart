@@ -1296,7 +1296,7 @@ void main() {
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
         expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
-        expect(find.byType(RawSplitCutPlanCard), findsNothing);
+        expect(find.byType(RawSplitCutPlan), findsNothing);
         expect(find.byType(ProductionQuickScannerPanel), findsNothing);
         await tester.tap(find.byType(WorkerOrderDetailCloseButton));
         await tester.pumpAndSettle();
@@ -1336,7 +1336,7 @@ void main() {
         expect(find.text('100 kg · 4750 m'), findsOneWidget);
         expect(find.text(planned ? '5 ta kadr · 5 ta rulon' : large ? '5 ta kadr · 2 ta rulon' : '3 ta kadr · 3 ta rulon'),
             findsOneWidget);
-        expect(find.byType(RawSplitCutPlanCard), findsOneWidget);
+        expect(find.byType(RawSplitCutPlan), findsOneWidget);
         expect(find.text(large && !planned ? '0126 · 2 × 400 mm' : '0126 · 400 mm'),
             findsNWidgets(planned ? 5 : large ? 1 : 3));
         await tester.scrollUntilVisible(find.byType(WorkerOrderDetailHeader), -100,
@@ -1395,7 +1395,21 @@ void main() {
         await tester.tap(find.text('Boshlash'));
         await tester.pumpAndSettle();
         expect(starts, 1);
-        expect(find.text('Tugatish'), findsOneWidget);
+        final detailsCard = find.ancestor(
+          of: find.byType(RawSplitCutPlan),
+          matching: find.byType(WorkerOrderDetailCard),
+        );
+        expect(detailsCard, findsOneWidget);
+        expect(
+          find.descendant(of: detailsCard, matching: find.text('Ombor')),
+          findsOneWidget,
+        );
+        final detach = find.text('Rulonni yechish');
+        final complete = find.text('Tugatish');
+        for (final action in [detach, complete]) {
+          expect(tester.getTopLeft(action).dy,
+              greaterThan(tester.getBottomLeft(detailsCard).dy));
+        }
         expect(find.text('Boshlash'), findsNothing);
         expect(find.text('Saqlash va chop etish'), findsNothing);
         await tester.tap(find.byType(WorkerOrderDetailCloseButton));
@@ -1403,7 +1417,9 @@ void main() {
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
         expect(scanner, findsNothing);
-        await tester.tap(find.text('Rulonni yechish'));
+        await tester.ensureVisible(detach);
+        await tester.pumpAndSettle();
+        await tester.tap(detach);
         await tester.pumpAndSettle();
         expect(starts, 1);
         expect(saves, 0);
@@ -1461,7 +1477,9 @@ void main() {
         await tester.tap(find.text('Davom ettirish'));
         await tester.pumpAndSettle();
         expect(starts, 2);
-        await tester.tap(find.text('Tugatish'));
+        await tester.ensureVisible(complete);
+        await tester.pumpAndSettle();
+        await tester.tap(complete);
         await tester.pumpAndSettle();
         await measure(partial: false);
         await tester.enterText(find.widgetWithText(TextField, 'Atxot (kg) *'), '1');
@@ -1493,7 +1511,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(lookups, ['second']);
         expect(find.text('Apparat biriktirilmagan'), findsOneWidget);
-        expect(find.byType(RawSplitCutPlanCard), findsNothing);
+        expect(find.byType(RawSplitCutPlan), findsNothing);
         await tester.tap(find.byType(WorkerOrderDetailCloseButton));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Tugallangan'));

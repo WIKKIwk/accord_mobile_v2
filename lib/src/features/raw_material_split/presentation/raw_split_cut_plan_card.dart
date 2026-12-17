@@ -13,6 +13,29 @@ class RawSplitCutPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHigh,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: RawSplitCutPlan(cut: cut, apparatusName: apparatusName),
+      ),
+    );
+  }
+}
+
+class RawSplitCutPlan extends StatelessWidget {
+  const RawSplitCutPlan({super.key, required this.cut, this.apparatusName});
+
+  final RawSplitGuidedCut cut;
+  final String? apparatusName;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final text = theme.textTheme;
@@ -22,52 +45,42 @@ class RawSplitCutPlanCard extends StatelessWidget {
       color: colors.primary,
       fontWeight: FontWeight.w700,
     );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
-        border: Border.all(color: colors.outlineVariant),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            UrduAwareText('Kesim sxemasi', style: text.titleSmall),
-            if (apparatusName case final name?)
-              UrduAwareText('$machine · $name', style: text.bodySmall),
-            const SizedBox(height: 6),
-            if (positions.length == 1)
-              UrduAwareText('${positions.single} mm da kesing', style: emphasis)
-            else if (positions.isNotEmpty) ...[
-              UrduAwareText('Kesim nuqtalari', style: text.titleMedium),
-              Wrap(
-                spacing: 12,
-                runSpacing: 4,
-                textDirection: TextDirection.ltr,
-                children: [
-                  for (final position in positions)
-                    UrduAwareText('$position mm', style: emphasis),
-                ],
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        UrduAwareText('Kesim sxemasi', style: text.titleSmall),
+        if (apparatusName case final name?)
+          UrduAwareText('$machine · $name', style: text.bodySmall),
+        const SizedBox(height: 6),
+        if (positions.length == 1)
+          UrduAwareText('${positions.single} mm da kesing', style: emphasis)
+        else if (positions.isNotEmpty) ...[
+          UrduAwareText('Kesim nuqtalari', style: text.titleMedium),
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            textDirection: TextDirection.ltr,
+            children: [
+              for (final position in positions)
+                UrduAwareText('$position mm', style: emphasis),
             ],
-            const SizedBox(height: 4),
-            UrduAwareText(
-              'O‘lchovni birinchi kadrning chap chetidan boshlang.',
-              style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-            ),
-            const SizedBox(height: 12),
-            _CutStrip(widths: [for (final output in cut.outputs) output.width]),
-            if (!cut.allowsZeroWaste) ...[
-              const SizedBox(height: 10),
-              UrduAwareText(
-                'Chet qirqimi jami · ${rawSplitDisplay(cut.trim)} mm',
-                style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-              ),
-            ],
-          ],
+          ),
+        ],
+        const SizedBox(height: 4),
+        UrduAwareText(
+          'O‘lchovni birinchi kadrning chap chetidan boshlang.',
+          style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
         ),
-      ),
+        const SizedBox(height: 12),
+        _CutStrip(widths: [for (final output in cut.outputs) output.width]),
+        if (!cut.allowsZeroWaste) ...[
+          const SizedBox(height: 10),
+          UrduAwareText(
+            'Chet qirqimi jami · ${rawSplitDisplay(cut.trim)} mm',
+            style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
+      ],
     );
   }
 }
