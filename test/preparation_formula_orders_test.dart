@@ -233,7 +233,7 @@ void main() {
           of: find.text('Ombor'),
           matching: find.byType(SummaryCard));
       final orderCard = find.ancestor(
-          of: find.text('Ishlab chiqarish'),
+          of: find.text('Ishlab chiqarish jurnali'),
           matching: find.byType(SummaryCard));
       expect(tester.getSize(materialCard).height,
           lessThanOrEqualTo(tester.getSize(orderCard).height));

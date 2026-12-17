@@ -12,7 +12,7 @@ Future<PreparationMaterial?> _pickSeriyo(BuildContext context, String warehouse,
         List<PreparationMaterial> materials, List<String> materialWarehouses) =>
     pickPreparationItem<PreparationMaterial>(
       context,
-      title: 'Homashyo tanlang',
+      title: 'Xomashyo tanlang',
       items: _receivableSeriyo(materials, warehouse, materialWarehouses),
       label: (m) => m.name,
       subtitle: (m) =>
@@ -708,7 +708,7 @@ class _PreparationMaterialDetailScreenState
     final consumptions = _consumptions;
 
     return AppShell(
-      title: material?.name ?? 'Homashyo',
+      title: material?.name ?? 'Xomashyo',
       subtitle: widget.warehouse,
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
@@ -877,7 +877,7 @@ class _PreparationMaterialDetailScreenState
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: UrduAwareText(
-                  'Bu homashyo bo‘yicha hali kirim yoki chiqim yo‘q.',
+                  'Bu xomashyo bo‘yicha hali kirim yoki chiqim yo‘q.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),

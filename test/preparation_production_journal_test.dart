@@ -762,7 +762,7 @@ void main() {
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationScreen()));
       await tester.pumpAndSettle();
-      final entry = find.text('Ishlab chiqarish');
+      final entry = find.text('Ishlab chiqarish jurnali');
       await tester.ensureVisible(entry);
       await tester.tap(entry);
       await tester.pumpAndSettle();
@@ -778,7 +778,7 @@ void main() {
         for (final item in drawer.destinations) item.label: item.routeName,
       };
       expect(drawer.selectedRouteName, AppRoutes.preparationProduction);
-      expect(routes['Ishlab chiqarish'], AppRoutes.preparationProduction);
+      expect(routes['Ishlab chiqarish jurnali'], AppRoutes.preparationProduction);
       expect(routes['Buyurtmalar'], AppRoutes.supplySequence);
       expect(tester.takeException(), isNull);
     },

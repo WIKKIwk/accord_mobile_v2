@@ -232,7 +232,7 @@ void main() {
         expect(
             find.text(duplicate
                 ? 'Sizda bunday nomli homashyo mavjud. Boshqa nom kiriting'
-                : 'Homashyo nomi o‘zgartirildi'),
+                : 'Xomashyo nomi o‘zgartirildi'),
             findsOneWidget);
         expect(find.textContaining('dhsjkl'), findsNothing);
         expect(tester.takeException(), isNull);
@@ -265,7 +265,7 @@ void main() {
         await tester.tap(find.text('O‘chirish'));
         await tester.pumpAndSettle();
         expect(deletes, 0);
-        expect(find.text('Homashyoni o‘chirish'), findsOneWidget);
+        expect(find.text('Xomashyoni o‘chirish'), findsOneWidget);
         await tester.tap(find.text('Bekor qilish'));
         await tester.pumpAndSettle();
         expect(deletes, 0);
@@ -281,7 +281,7 @@ void main() {
         expect(
             find.text(blocked
                 ? 'Homashyo ishlatilgan: qoldiq, kirim, formula yoki boshqa bog‘langan yozuvlar bor. Uni o‘chirib bo‘lmaydi'
-                : 'Homashyo o‘chirildi'),
+                : 'Xomashyo o‘chirildi'),
             findsOneWidget);
         expect(tester.takeException(), isNull);
       },
@@ -306,7 +306,7 @@ void main() {
       expect(find.textContaining('dhsjkl'), findsNothing);
       await tester.tap(find.text('Qayta urinish'));
       await tester.pumpAndSettle();
-      expect(find.text('Hali homashyo yaratmagansiz.'), findsOneWidget);
+      expect(find.text('Hali xomashyo yaratmagansiz.'), findsOneWidget);
     },
         () => MockClient((_) async => ++loads == 1
             ? http.Response('dhsjkl', 500)
@@ -335,7 +335,7 @@ void main() {
       expect(find.text('Kley'), findsOneWidget);
       pending.complete(response({'materials': []}));
       await tester.pumpAndSettle();
-      expect(find.text('Hali homashyo yaratmagansiz.'), findsOneWidget);
+      expect(find.text('Hali xomashyo yaratmagansiz.'), findsOneWidget);
       await tester.drag(find.byType(ListView).first, const Offset(0, 180));
       await tester.pumpAndSettle();
       expect(loads, 3);
@@ -359,7 +359,7 @@ void main() {
       await http.runWithClient(() async {
         await tester.pumpWidget(app());
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Homashyo amallari').first);
+        await tester.tap(find.byTooltip('Xomashyo amallari').first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Omborga biriktirish'));
         await tester.pumpAndSettle();

@@ -47,7 +47,7 @@ extension _PreparationWarehouseManagement on _PreparationWarehouseScreenState {
         context: context,
         title: 'Omborni o‘chirish',
         message:
-            '«$warehouse» ombori o‘chirilsinmi? Ichida homashyo yoki bog‘langan yozuvlar bo‘lsa, o‘chirilmaydi.',
+            '«$warehouse» ombori o‘chirilsinmi? Ichida xomashyo yoki bog‘langan yozuvlar bo‘lsa, o‘chirilmaydi.',
         cancelLabel: 'Bekor qilish',
         confirmLabel: 'O‘chirish',
         destructive: true,

@@ -72,7 +72,7 @@ void main() {
         'Transfer va tarix',
         'Buyurtmalar',
         'Ish xaritasi',
-        'Ishlab chiqarish',
+        'Ishlab chiqarish jurnali',
         'Formulalar',
       ]) {
         final finder = find.ancestor(
@@ -283,7 +283,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text('Seriyo kirimi'), findsOneWidget);
           expect(find.text('Homashyo qo‘shish'), findsNothing);
-          expect(find.text('Ishlab chiqarish'), findsNothing);
+          expect(find.text('Ishlab chiqarish jurnali'), findsNothing);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pumpAndSettle();
         },

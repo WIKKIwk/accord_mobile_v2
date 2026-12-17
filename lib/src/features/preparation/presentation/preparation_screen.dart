@@ -302,7 +302,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
     if (widget.warehouseOnly && data != null) return _warehouseScreen(data);
     return AppShell(
       title: 'Tayyorlov masteri',
-      subtitle: 'Ichki homashyo ta’minoti',
+      subtitle: 'Tayyorlov va xomashyo ta’minoti',
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
       contentPadding: EdgeInsets.zero,
@@ -361,7 +361,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                         subtitle: _pending!.kind == 'receipts'
                             ? 'Kirim: ${_pending!.payload['kg']} kg'
                             : _pending!.kind == 'materials'
-                                ? 'Homashyo: ${_pending!.payload['name']}'
+                                ? 'Xomashyo: ${_pending!.payload['name']}'
                                 : 'Order: ${_pending!.payload['order_id']}',
                         value: 'Tekshirish',
                         leading: Icon(
@@ -458,7 +458,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                           ),
                           (
                             M3SegmentVerticalSlot.middle,
-                            'Ishlab chiqarish',
+                            'Ishlab chiqarish jurnali',
                             () => Navigator.of(context)
                                 .pushNamed(AppRoutes.preparationProduction)
                           ),

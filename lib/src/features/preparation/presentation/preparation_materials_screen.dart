@@ -36,7 +36,7 @@ class _PreparationMaterialsScreenState
       ? error.code == 'preparation_request_failed'
           ? 'Omborlar ro‘yxatini olib bo‘lmadi. Qayta urinib ko‘ring'
           : error.message
-      : 'Homashyolar bilan amal bajarilmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring';
+      : 'Xomashyolar bilan amal bajarilmadi. Internet aloqasini tekshirib, qayta urinib ko‘ring';
 
   Future<void> _load({bool refresh = false}) async {
     if (_saving || _refreshing) return;
@@ -154,16 +154,16 @@ class _PreparationMaterialsScreenState
       name = await showDialog<String>(
           context: context,
           builder: (_) => PreparationInputDialog(
-              title: 'Homashyo nomini o‘zgartirish',
-              label: 'Homashyo nomi',
+              title: 'Xomashyo nomini o‘zgartirish',
+              label: 'Xomashyo nomi',
               initialValue: material.name));
       if (!mounted || name == null) return;
     } else {
       final confirmed = await showM3ConfirmDialog(
           context: context,
-          title: 'Homashyoni o‘chirish',
+          title: 'Xomashyoni o‘chirish',
           message:
-              '«${material.name}» o‘chirilsinmi? Faqat ishlatilmagan homashyo o‘chiriladi. Qoldiq, kirim yoki formula bo‘lsa, o‘chirish rad etiladi.',
+              '«${material.name}» o‘chirilsinmi? Faqat ishlatilmagan xomashyo o‘chiriladi. Qoldiq, kirim yoki formula bo‘lsa, o‘chirish rad etiladi.',
           cancelLabel: 'Bekor qilish',
           confirmLabel: 'O‘chirish',
           destructive: true);
@@ -196,8 +196,8 @@ class _PreparationMaterialsScreenState
       }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: UrduAwareText(action == 'rename'
-              ? 'Homashyo nomi o‘zgartirildi'
-              : 'Homashyo o‘chirildi')));
+              ? 'Xomashyo nomi o‘zgartirildi'
+              : 'Xomashyo o‘chirildi')));
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -373,8 +373,8 @@ class _PreparationMaterialsScreenState
                           Padding(
                               padding: const EdgeInsets.all(16),
                               child: UrduAwareText(_query.trim().isEmpty
-                                  ? 'Hali homashyo yaratmagansiz.'
-                                  : 'Homashyo topilmadi.')),
+                                  ? 'Hali xomashyo yaratmagansiz.'
+                                  : 'Xomashyo topilmadi.')),
                         M3SegmentSpacedColumn(children: [
                           for (var i = 0; i < items.length; i++) ...[
                             Builder(builder: (_) {
@@ -398,7 +398,7 @@ class _PreparationMaterialsScreenState
                                 value: '',
                                 leading: const SquareIconBadge(Icons.inventory_2_rounded),
                                 trailing: IconButton(
-                                    tooltip: 'Homashyo amallari',
+                                    tooltip: 'Xomashyo amallari',
                                     icon: const Icon(Icons.more_vert),
                                     onPressed: _saving
                                         ? null

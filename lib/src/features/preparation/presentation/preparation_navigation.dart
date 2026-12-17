@@ -370,7 +370,7 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
           ),
         if (RouteAccess.canOpen(AppRoutes.preparationProduction))
           RoleNavigationDrawerDestination(
-            label: l10n.uiText('Ishlab chiqarish'),
+            label: l10n.uiText('Ishlab chiqarish jurnali'),
             icon: Icons.precision_manufacturing_outlined,
             selectedIcon: Icons.precision_manufacturing,
             routeName: AppRoutes.preparationProduction,
