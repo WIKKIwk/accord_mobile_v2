@@ -1,3 +1,10 @@
+import 'dart:async';
+
+import '../../../core/realtime/live_upgrade_failure.dart';
+import '../../../core/realtime/worker_live_connection.dart';
+import '../../../core/session/session_read_scope.dart';
+import '../../../core/session/state/app_session.dart';
+import '../../preparation/models/preparation_models.dart';
 import '../../waste/presentation/waste_operator_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,9 +38,12 @@ import 'raw_material_split_print.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 class RawMaterialSplitScreen extends StatefulWidget {
-  const RawMaterialSplitScreen({super.key, this.apparatusLabel}) : _work = null;
+  const RawMaterialSplitScreen({super.key, this.apparatusLabel, this.liveEventsLoader}) : _work = null;
 
-  const RawMaterialSplitScreen._worker(this._work) : apparatusLabel = null;
+  const RawMaterialSplitScreen._worker(this._work)
+      : apparatusLabel = null, liveEventsLoader = null;
+
+  final Stream<RawSplitSnapshot> Function(RawSplitSnapshot)? liveEventsLoader;
 
   final ({
     String barcode,
@@ -80,7 +90,16 @@ class _OutputDraft extends WorkerRezkaFrameControllers {
   }
 }
 
-class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
+class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
+    with WidgetsBindingObserver {
+  final _connection = WorkerLiveConnection();
+  final _readScope = currentSessionReadScope();
+  int _generation = 0;
+  bool _foreground = true;
+  bool _retrySnapshot = false;
+  bool get _workerQueue => widget.apparatusLabel != null;
+  bool get _current => mounted && currentSessionReadScope() == _readScope;
+
   final _barcode = TextEditingController();
   final _waste = TextEditingController();
   final _issueNote = TextEditingController();
@@ -116,6 +135,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   void initState() {
     super.initState();
     _scope = MobileApi.instance.rawSplitScope();
+    if (_workerQueue) {
+      WidgetsBinding.instance.addObserver(this);
+      AppSession.instance.revision.addListener(_sessionChanged);
+    }
     final work = widget._work;
     if (work == null) {
       _reload();
@@ -130,6 +153,11 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
 
   @override
   void dispose() {
+    if (_workerQueue) {
+      AppSession.instance.revision.removeListener(_sessionChanged);
+      WidgetsBinding.instance.removeObserver(this);
+      _stopLive();
+    }
     _barcode.dispose();
     _waste.dispose();
     _issueNote.dispose();
@@ -139,14 +167,101 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
     super.dispose();
   }
 
+  void _stopLive() {
+    _generation++;
+    _connection.stop();
+  }
+
+  void _sessionChanged() {
+    if (!_current) {
+      _stopLive();
+      if (mounted) setState(() => _snapshot = null);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive) return;
+    _foreground = state == AppLifecycleState.resumed;
+    _stopLive();
+    if (!_foreground || !_current || _busy) return;
+    if (_retrySnapshot) {
+      unawaited(_reload());
+    } else {
+      _startLive();
+    }
+  }
+
+  void _startLive() {
+    if (!_workerQueue || !_foreground || !_current || _locked ||
+        _snapshot?.supportsDelta != true) {
+      return;
+    }
+    unawaited(_listen(++_generation));
+  }
+
+  Future<void> _listen(int generation) async {
+    bool active() => generation == _generation && _foreground && _current;
+    while (active()) {
+      final baseline = _snapshot!;
+      try {
+        await _connection.connect<RawSplitSnapshot>(
+          source: () => (widget.liveEventsLoader ??
+              MobileApi.instance.rawSplitLive)(baseline),
+          onMessage: (snapshot, _, timer) {
+            if (!active()) return;
+            timer.cancel();
+            _connection.resetRetry();
+            if (!identical(snapshot, _snapshot) || _loadError != null) {
+              setState(() {
+                _snapshot = snapshot;
+                _loadError = null;
+              });
+            }
+          },
+        );
+      } catch (error) {
+        if (!active()) return;
+        final status = switch (error) {
+          MobileApiException e => e.statusCode,
+          LiveUpgradeFailure e => e.status,
+          _ => null,
+        };
+        if (status == 401 || status == 403) {
+          _stopLive();
+          setState(() {
+            _snapshot = null;
+            _loadError = 'Rezka omborlarini ko‘rishga ruxsat yo‘q.';
+          });
+          if (status == 403) await _reload();
+          return;
+        }
+        if (error is RawSplitResync) {
+          await _reload();
+          return;
+        }
+        if (!canRetryWorkerRead(error)) return;
+      }
+      if (!active()) return;
+      await _connection.retry();
+    }
+  }
+
+  Future<void> _retryRead(int generation) async {
+    await _connection.retry();
+    if (generation == _generation && _current && _foreground) await _reload();
+  }
+
   void _checkScope() {
-    if (!mounted || MobileApi.instance.rawSplitScope() != _scope) {
+    if (!mounted || (_workerQueue && !_current) || MobileApi.instance.rawSplitScope() != _scope) {
       throw StateError('Akkaunt o‘zgargan');
     }
   }
 
   Future<void> _reload() async {
-    if (_busy) return;
+    if (_busy || (_workerQueue && !_current)) return;
+    if (_workerQueue) _stopLive();
+    _retrySnapshot = false;
     setState(() {
       _busy = true;
       _loadError = null;
@@ -170,13 +285,21 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       if (mounted) {
         setState(() {
           _snapshot = null;
+          _retrySnapshot = _workerQueue && _current && isWorkerConnectionError(e);
           _loadError = e is MobileApiException && e.statusCode == 403
               ? 'Rezka omborlarini ko‘rishga ruxsat yo‘q.'
               : 'Omborlarni yuklab bo‘lmadi.';
         });
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        if (_retrySnapshot && _foreground) {
+          unawaited(_retryRead(_generation));
+        } else {
+          _startLive();
+        }
+      }
     }
   }
 
@@ -734,7 +857,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
       selected: _selectedWarehouse,
       nameOf: (name) => name,
     );
-    if (!mounted || warehouse == null || snapshot != _snapshot) return;
+    if (!_current || warehouse == null ||
+        _snapshot?.warehouses.contains(warehouse) != true) {
+      return;
+    }
     setState(() => _selectedWarehouse = warehouse);
   }
 
@@ -759,7 +885,20 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
         },
       )),
     );
-    if (mounted) await _reload();
+    if (!_current) return;
+    // A live queue already owns the new revision. Only unresolved local
+    // commands need the retry form when leaving the sheet.
+    if (_snapshot?.supportsDelta == true && _connection.subscribed) {
+      try {
+        if (await MobileApi.instance.rawSplitPending() == null &&
+            await MobileApi.instance.rawSplitIssuePending() == null) {
+          return;
+        }
+      } catch (_) {
+        // The normal reload handles a changed account or unreadable command.
+      }
+    }
+    if (_current) await _reload();
   }
 
   Future<void> _scanWorkerRoll(String rawValue) async {
@@ -985,7 +1124,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
   @override
   Widget build(BuildContext context) {
     if (widget._work != null) return _workerSheet();
-    final label = widget.apparatusLabel;
+    final label = widget.apparatusLabel == null ? null :
+        PreparationWorkerApparatus.fromJson(_snapshot?.apparatus)?.label ?? widget.apparatusLabel;
     if (label == null) return _form();
     if (_pending == null && _pendingIssue == null) {
       return RawSplitWorkerQueue(

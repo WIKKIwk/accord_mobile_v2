@@ -12,6 +12,7 @@ import '../widgets/rezka_order_option_switches.dart';
 import '../calculator/order_calculator_screen.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/network/live_reconnect_delay.dart';
+import '../../../../core/realtime/worker_live_connection.dart';
 import '../../../material_link/presentation/material_link_request_panel.dart';
 import '../../../material_link/presentation/worker_material_use_panel.dart';
 import '../../../material_link/presentation/layer_roll_journal.dart';

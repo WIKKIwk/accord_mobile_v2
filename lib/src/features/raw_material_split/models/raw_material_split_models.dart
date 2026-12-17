@@ -249,8 +249,20 @@ class RawSplitResult {
 }
 
 class RawSplitSnapshot {
+  RawSplitSnapshot.updated(RawSplitSnapshot previous,
+      {required this.queue, required this.history, required this.revision})
+      : epoch = previous.epoch,
+        scope = previous.scope,
+        apparatus = previous.apparatus,
+        warehouses = previous.warehouses,
+        issues = previous.issues;
+
   RawSplitSnapshot.fromJson(Map<String, dynamic> json)
-      : warehouses = (json['warehouses'] as List).cast<String>(),
+      : epoch = json['epoch'] as String? ?? '',
+        scope = json['scope'] as String? ?? '',
+        revision = json['rev'] as int? ?? -1,
+        apparatus = json['apparatus'] as String?,
+        warehouses = (json['warehouses'] as List).cast<String>(),
         queue = (json['queue'] as List?)
             ?.map((row) => RawSplitRoll.fromJson(row as Map<String, dynamic>))
             .toList(growable: false),
@@ -262,6 +274,11 @@ class RawSplitSnapshot {
             .map((e) =>
                 RawSplitIssue.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList(growable: false);
+  final String epoch, scope;
+  final int revision;
+  final String? apparatus;
+  bool get supportsDelta => queue != null && epoch.isNotEmpty &&
+      scope.isNotEmpty && revision >= 0;
   final List<RawSplitRoll>? queue;
   final List<String> warehouses;
   final List<RawSplitResult> history;

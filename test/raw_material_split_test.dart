@@ -1643,10 +1643,143 @@ void main() {
     });
   }
 
+  testWidgets('split live retries a cold outage and stops after access is denied',
+      (tester) async {
+    AppSession.instance.profile = _preparationWorker;
+    var reads = 0;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RawMaterialSplitScreen(apparatusLabel: 'Katta Rezka'),
+      ));
+      await tester.pump();
+      expect(reads, 1);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(reads, 2);
+      expect(find.text('Rezka omborlarini ko‘rishga ruxsat yo‘q.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 35));
+      expect(reads, 2);
+    }, () => MockClient((request) async {
+      reads++;
+      return _json({'error': 'unavailable'}, reads == 1 ? 503 : 403);
+    }));
+  });
+
   for (final (stage, label) in [
     ('large', 'Katta Rezka'),
     ('small', 'Kichik Rezka'),
   ]) {
+    testWidgets('$label applies deltas without reloading and resumes its cursor',
+        (tester) async {
+      AppSession.instance.profile = _preparationWorker;
+      final paths = <String>[];
+      final cursors = <int>[];
+      final sockets = <StreamController<RawSplitSnapshot>>[];
+      late RawSplitSnapshot current;
+      await http.runWithClient(() async {
+        await tester.pumpWidget(MaterialApp(
+          locale: const Locale('uz'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: RawMaterialSplitScreen(
+            apparatusLabel: label,
+            liveEventsLoader: (snapshot) {
+              current = snapshot;
+              cursors.add(snapshot.revision);
+              final socket = StreamController<RawSplitSnapshot>();
+              sockets.add(socket);
+              return socket.stream;
+            },
+          ),
+        ));
+        await tester.pumpAndSettle();
+        expect(cursors, [1]);
+        expect(find.text(label), findsOneWidget);
+        expect(find.byType(ProductionSequenceRow), findsOneWidget);
+        final event = {
+          'type': 'state_delta', 'protocol': 'state_delta_v2',
+          'epoch': 'test', 'scope': stage, 'base_rev': 1, 'rev': 2,
+          'patch': {
+            'queue': {
+              'remove': ['parent'],
+              'upsert': {for (final row in _result['outputs'] as List) row['stock_id'] as String: row},
+            },
+            'history': {'remove': [], 'upsert': {'split-result': _result}},
+            'sequences': {
+              'remove': [],
+              'upsert': {'queue': ['child2', 'child1'], 'history': ['split-result']},
+            },
+          },
+        };
+        for (final bad in [
+          {...event, 'epoch': 'old'},
+          {...event, 'scope': 'someone-else'},
+          {...event, 'base_rev': 0},
+          {...event, 'patch': {'queue': {'remove': ['parent'], 'upsert': {}}}},
+        ]) {
+          expect(() => current.applyLiveEvent(bad), throwsA(isA<RawSplitResync>()));
+        }
+        expect(current.queue!.single.stockId, 'parent');
+        final next = current.applyLiveEvent(event);
+        expect(next.history.single.id, 'split-result');
+        expect(next.queue!.map((row) => row.stockId), ['child2', 'child1']);
+        sockets.single.add(next);
+        await tester.pumpAndSettle();
+        expect(find.byType(ProductionSequenceRow), findsNWidgets(2));
+        expect(paths.length, 1);
+        await sockets.single.close();
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpAndSettle();
+        expect(cursors, [1, 2]);
+        expect(current.applyLiveEvent({
+          'type': 'state_ready', 'protocol': 'state_delta_v2',
+          'epoch': 'test', 'scope': stage, 'recovered': true, 'rev': 2,
+        }), same(current));
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        await tester.pump();
+        expect(sockets.last.hasListener, isFalse);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pumpAndSettle();
+        expect(cursors, [1, 2, 2]);
+        expect(paths.length, 1);
+        sockets.last.addError(const RawSplitResync());
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(paths, List.filled(2, '/v1/mobile/raw-material-split/snapshot'));
+        expect(cursors, [1, 2, 2, 3]);
+        await tester.pumpWidget(const SizedBox.shrink());
+        expect(sockets.last.hasListener, isFalse);
+        for (final socket in sockets) {
+          unawaited(socket.close());
+        }
+        await tester.pump();
+      }, () => MockClient((request) async {
+        paths.add(request.url.path);
+        return _json({
+          'epoch': 'test', 'scope': stage, 'rev': paths.length == 1 ? 1 : 3,
+          'apparatus': stage, 'warehouses': ['Raw W'], 'history': [],
+          'queue': [_source],
+        });
+      }));
+    });
+
     testWidgets('$label opens daily work in the assigned workspace',
         (tester) async {
       AppSession.instance.profile = _preparationWorker;

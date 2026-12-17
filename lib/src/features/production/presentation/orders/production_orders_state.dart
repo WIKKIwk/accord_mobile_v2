@@ -86,10 +86,7 @@ class _ProductionOrdersScreenState
   int _workerCompletedOrdersGeneration = 0;
   int _completionRequestsGeneration = 0;
 
-  StreamSubscription<dynamic>? _liveStreamSubscription;
-  Completer<void>? _liveStreamFinished;
-  Completer<void>? _liveReconnectFinished;
-  Timer? _liveReconnectTimer;
+  final _workerConnection = WorkerLiveConnection();
 
   int? _lastAppliedSnapshotRevision;
   String _lastAppliedSnapshotEpoch = '';
@@ -112,7 +109,6 @@ class _ProductionOrdersScreenState
   final Set<String> _retiredSnapshotEpochs = {};
   final Map<String, int> _sequenceRevisions = {};
   final Set<String> _sequenceReplayInFlight = {};
-  int _liveReconnectAttempt = 0;
   String _searchQuery = '';
   int _workerQueueLimit = WorkerQueueLimitStore.defaultLimit;
   int _workerQueueWindowGeneration = 0;

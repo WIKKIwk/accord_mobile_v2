@@ -66,7 +66,7 @@ extension _AdminOrdersPagedLive on _ProductionOrdersScreenState {
     }
     if (!mounted || !_adminForeground || _queueSnapshotContractError) return;
     final canStream = _adminLiveStarted && !_adminWindowLiveFallback &&
-        _workerLiveHealthy && _liveStreamSubscription != null &&
+        _workerLiveHealthy && _workerConnection.subscribed &&
         _adminModuleWindows(_module).contains(window) &&
         window.loaded && window.pages.every((page) => page.wireValue != null);
     if (!canStream) {

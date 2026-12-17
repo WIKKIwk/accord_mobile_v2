@@ -165,7 +165,11 @@ class AdminProductionMapLiveStateDelta
   final String scope;
   final String protocol;
 
-  factory AdminProductionMapLiveStateDelta.fromJson(Map<String, dynamic> json) {
+  factory AdminProductionMapLiveStateDelta.fromJson(Map<String, dynamic> json) =>
+      AdminProductionMapLiveStateDelta._decode(json);
+
+  factory AdminProductionMapLiveStateDelta._decode(Map<String, dynamic> json,
+      {Set<String>? fields}) {
     final revision = parseProductionMapSnapshotRevisionFromJson(json);
     final base = json['base_rev'];
     final epoch = json['epoch'];
@@ -205,7 +209,7 @@ class AdminProductionMapLiveStateDelta
       'completion_requests',
       'completion_request_decisions'
     };
-    if (patch.keys.any((key) => !known.contains(key))) {
+    if (patch.keys.any((key) => !(fields ?? known).contains(key))) {
       throw _productionMapQueueContractException('unknown state patch field');
     }
     if (patch.containsKey('map_order_edit') &&

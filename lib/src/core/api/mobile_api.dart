@@ -147,6 +147,7 @@ part 'preparation/mobile_api_preparation_cutting.dart';
 part 'preparation/mobile_api_preparation_warehouses.dart';
 part 'preparation/mobile_api_preparation_materials.dart';
 part 'raw_material_split/mobile_api_raw_material_split.dart';
+part 'raw_material_split/raw_split_live.dart';
 part 'metalayzer/mobile_api_metalayzer.dart';
 part 'customer/mobile_api_customer.dart';
 part 'gscale/mobile_api_gscale.dart';

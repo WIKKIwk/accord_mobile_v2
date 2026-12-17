@@ -39,21 +39,14 @@ extension _AdminProductionMapOrdersLiveState
   }
 
   void _markOrdersReadConnectionError(_OrdersReadSection section, Object error) {
-    final retryable = error is TimeoutException || error is http.ClientException ||
-        (error is MobileApiException &&
-            (error.statusCode == 408 || error.statusCode == 429 ||
-                (error.statusCode ?? 0) >= 500));
-    if (retryable) {
+    if (isWorkerConnectionError(error)) {
       _reconnectingOrderReads.add(section);
     } else {
       _reconnectingOrderReads.remove(section);
     }
   }
 
-  bool _canRetryWorkerRead(Object error) => error is! MobileApiException ||
-      (error.statusCode != 401 && error.statusCode != 403 &&
-          error.code != 'unauthorized' && error.code != 'forbidden' &&
-          error.code != 'production_map_snapshot_contract_invalid');
+  bool _canRetryWorkerRead(Object error) => canRetryWorkerRead(error);
 
   String _workerReadErrorText(Object error) => _canRetryWorkerRead(error)
       ? context.l10n.productionText('worker.connection.reconnecting')
@@ -228,14 +221,7 @@ extension _AdminProductionMapOrdersLiveState
   void _stopWorkerLiveStream() {
     _liveStreamGeneration++;
     _workerLiveHealthy = false;
-    _liveReconnectTimer?.cancel();
-    final reconnect = _liveReconnectFinished;
-    if (reconnect != null && !reconnect.isCompleted) reconnect.complete();
-    final finished = _liveStreamFinished;
-    if (finished != null && !finished.isCompleted) finished.complete();
-    final subscription = _liveStreamSubscription;
-    _liveStreamSubscription = null;
-    unawaited(subscription?.cancel());
+    _workerConnection.stop();
   }
 
   Future<void> _runWorkerLiveStream(int generation) async {
@@ -313,22 +299,11 @@ extension _AdminProductionMapOrdersLiveState
           retryRead: false, reconnecting: _workerRetryAllowed);
         if (!_workerRetryAllowed) return;
       }
-      // Spread retries across devices, and cap repeated outages at 30s.
-      final baseDelay = liveReconnectDelay(_liveReconnectAttempt);
-      final delay = Duration(milliseconds:
-          (baseDelay.inMilliseconds * (0.5 + Random().nextDouble() * 0.5)).round());
-      _liveReconnectAttempt++;
-      final reconnect = Completer<void>();
-      _liveReconnectFinished = reconnect;
-      _liveReconnectTimer = Timer(delay, reconnect.complete);
-      await reconnect.future;
+      await _workerConnection.retry();
     }
   }
 
   Future<void> _connectWorkerLiveStreamOnce(int generation) async {
-    // Cancellation may wait for a dead native/socket handshake. It must not
-    // prevent opening a connection on the newly available network.
-    unawaited(_liveStreamSubscription?.cancel());
     if (!mounted || generation != _liveStreamGeneration) return;
     final readScope = currentSessionReadScope();
     if (_adminPaging) {
@@ -345,21 +320,13 @@ extension _AdminProductionMapOrdersLiveState
             pageWindows.any((page) => page['id'] == window.liveId)).toList()
         : const <_AdminOrderWindow>[];
     var needsWindowValidation = validatingWindows.isNotEmpty;
-    final completer = Completer<void>();
-    _liveStreamFinished = completer;
-    final firstSnapshotTimer = Timer(const Duration(seconds: 10), () {
-      if (!completer.isCompleted && (validatingWindows.isEmpty ||
+    var receivedFirstMessage = false;
+    await _workerConnection.connect<Object>(
+      awaitingFirst: () => validatingWindows.isEmpty ||
           validatingWindows.any((window) => window.account == _adminPageAccount &&
               _adminModuleWindows(_module).contains(window) &&
-              window.cacheNeedsValidation))) {
-        completer.completeError(TimeoutException('First production snapshot'));
-      }
-    });
-    var receivedFirstMessage = false;
-    late final StreamSubscription<Object> subscription;
-    try {
-      subscription =
-        (widget.liveEventsLoader?.call() ??
+              window.cacheNeedsValidation),
+      source: () => (widget.liveEventsLoader?.call() ??
             MobileApi.instance.adminProductionMapLiveStream(
               stateDelta: !_adminPaging,
               workerScope: widget.workerMode,
@@ -370,8 +337,8 @@ extension _AdminProductionMapOrdersLiveState
               epoch: _lastAppliedSnapshotEpoch,
               revision: _lastAppliedSnapshotRevision,
               scope: _canonicalQueueSnapshot?.scope ?? '',
-            )).listen(
-      (message) {
+            )),
+      onMessage: (message, completer, firstSnapshotTimer) {
         if (!mounted || completer.isCompleted || generation != _liveStreamGeneration ||
             readScope != currentSessionReadScope()) {
           return;
@@ -414,7 +381,7 @@ extension _AdminProductionMapOrdersLiveState
             unawaited(_refreshApparatusCatalog());
           }
         }
-        _liveReconnectAttempt = 0;
+        _workerConnection.resetRetry();
         if (_adminPaging) {
           if (message is AdminProductionMapPageWindowMessage) {
             _queueAdminWindowLive(message, generation,
@@ -482,36 +449,7 @@ extension _AdminProductionMapOrdersLiveState
           }
         }
       },
-      onError: (error, _) {
-        if (!completer.isCompleted) {
-          completer.completeError(error);
-        }
-      },
-      onDone: () {
-        if (!completer.isCompleted) {
-          completer.complete();
-        }
-      },
-      // Auto-cancel can await a dead native handshake before delivering the
-      // error. Deliver it now, and cancel without awaiting cleanup below.
-      cancelOnError: false,
     );
-    } catch (_) {
-      firstSnapshotTimer.cancel();
-      if (identical(_liveStreamFinished, completer)) _liveStreamFinished = null;
-      rethrow;
-    }
-    _liveStreamSubscription = subscription;
-    try {
-      await completer.future;
-    } finally {
-      firstSnapshotTimer.cancel();
-      if (identical(_liveStreamSubscription, subscription)) {
-        _liveStreamSubscription = null;
-      }
-      unawaited(subscription.cancel());
-      if (identical(_liveStreamFinished, completer)) _liveStreamFinished = null;
-    }
   }
 
   void _applyCanonicalLiveSnapshot(AdminProductionMapLiveSnapshot snapshot) {
@@ -558,7 +496,7 @@ extension _AdminProductionMapOrdersLiveState
     _queueSnapshotNeedsReconcile = false;
     if (decision != CanonicalSnapshotDecision.applyLegacy) {
       _rememberSnapshotVersion(snapshot);
-      _liveReconnectAttempt = 0;
+      _workerConnection.resetRetry();
     }
     _updateScreenState(() {
       _orders = orders;
@@ -947,7 +885,7 @@ extension _AdminProductionMapOrdersLiveState
         // New canonical revision: apply atomically, including orders when
         // the snapshot bundles maps (new backend).
         _rememberSnapshotVersion(queueSnapshot);
-        _liveReconnectAttempt = 0;
+        _workerConnection.resetRetry();
         final hasMaps = queueSnapshot.maps.isNotEmpty || queueSnapshot.epoch.isNotEmpty;
         final nextOrders =
             hasMaps ? _ordersInQueueSnapshot(queueSnapshot) : null;
@@ -1620,7 +1558,7 @@ extension _AdminProductionMapOrdersLiveState
       if (queueSnapshot.revision != null) {
         _rememberSnapshotVersion(queueSnapshot);
       }
-      _liveReconnectAttempt = 0;
+      _workerConnection.resetRetry();
       if (widget.workerMode &&
           _workerTabCountFor(apparatus) !=
               _tabController.length) {
