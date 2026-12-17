@@ -266,6 +266,9 @@ void main() {
       expect(find.byType(PreparationWorkMapScreen), findsOneWidget);
       expect(rollRow(1), findsOneWidget);
       expect(find.text('Rulon #1'), findsNothing);
+      expect(find.text('Navbatda'), findsNothing);
+      expect(find.text('Ishda'), findsOneWidget);
+      expect(find.text('Formula kerak'), findsOneWidget);
       expect(find.text('PE · 60 µm · 2\u202f100 mm'), findsWidgets);
       expect(find.byType(M3SequenceDragHandle), findsNWidgets(2));
 

@@ -16,6 +16,15 @@ String preparationCuttingWorkMapSubtitle(PreparationCuttingJob job) {
   return '${preparationCuttingNumber(job.plan.parentMetres)} m · ${job.plan.orders.length} ta buyurtma';
 }
 
+String? preparationCuttingWorkMapStatusLabel(PreparationCuttingJob job) {
+  if (job.controlState == 'active' &&
+      ((job.status == 'pending' && job.plan.formula != null) ||
+          job.status == 'completed')) {
+    return null;
+  }
+  return preparationCuttingStatus(job);
+}
+
 Color? _cuttingJobAccent(PreparationCuttingJob job, {required bool history}) {
   if (history) {
     return job.status == 'completed'

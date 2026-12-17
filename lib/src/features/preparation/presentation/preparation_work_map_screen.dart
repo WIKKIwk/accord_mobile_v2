@@ -752,7 +752,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
       identity: identity,
       index: index,
       subtitle: preparationCuttingWorkMapSubtitle(job),
-      statusLabel: preparationCuttingStatus(job),
+      statusLabel: preparationCuttingWorkMapStatusLabel(job),
       dragHandle: dragHandle,
       onTap: () => unawaited(_open(job)),
       onLongPress: _tab == _WorkMapTab.sequence && job.status != 'completed'
