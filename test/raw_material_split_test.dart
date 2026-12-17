@@ -1980,7 +1980,11 @@ void main() {
         body: Center(
           child: SizedBox(
             width: 520,
-            child: RawSplitCutPlan(cut: cut, showLaneDetails: true),
+            child: RawSplitCutPlan(
+              cut: cut,
+              showLaneDetails: true,
+              orderTitles: const {'0183': 'Oq plyonka'},
+            ),
           ),
         ),
       ),
@@ -1995,11 +1999,26 @@ void main() {
     expect(tester.getCenter(second).dx, lessThan(tester.getCenter(third).dx));
     expect(tester.getCenter(second).dy, tester.getCenter(third).dy);
     expect(find.text('1010 mm'), findsOneWidget);
-    expect(find.text('0126'), findsOneWidget);
-    expect(find.text('0183'), findsOneWidget);
-    expect(find.text('0199'), findsOneWidget);
-    expect(find.text('2 ta kadr'), findsNothing);
-    expect(find.text('0126 · 2 × 505 mm'), findsNothing);
+    const firstOrder = '0126 · 2 × 505 mm';
+    const otherOrders = '0183 · Oq plyonka · 700 mm + 0199 · 800 mm';
+    final disclosure = find.text('Buyurtmalar tafsiloti');
+    expect(find.text('0126'), findsNothing);
+    expect(find.text('0183'), findsNothing);
+    expect(find.text('0199'), findsNothing);
+    expect(find.text(firstOrder), findsNothing);
+    expect(find.text(otherOrders), findsNothing);
+
+    await tester.tap(disclosure);
+    await tester.pumpAndSettle();
+    expect(find.text('1-rulon · 1010 mm · 2 ta kadr'), findsOneWidget);
+    expect(find.text(firstOrder), findsOneWidget);
+    expect(find.text(otherOrders), findsOneWidget);
+    expect(tester.getTopLeft(find.text(firstOrder)).dy,
+        greaterThan(tester.getBottomLeft(disclosure).dy));
+
+    await tester.tap(disclosure);
+    await tester.pumpAndSettle();
+    expect(find.text(firstOrder), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -2046,6 +2065,13 @@ void main() {
     expect(find.text('400 mm'), findsNWidgets(2));
     expect(find.text('950 mm'), findsOneWidget);
     expect(find.text('1 ta kadr'), findsNWidgets(3));
+    expect(find.text('0126 · 400 mm'), findsNothing);
+    expect(find.text('0128 · 550 mm'), findsNothing);
+    final disclosure = find.text('Buyurtmalar tafsiloti');
+    await tester.ensureVisible(disclosure);
+    await tester.pumpAndSettle();
+    await tester.tap(disclosure);
+    await tester.pumpAndSettle();
     expect(find.text('0126 · 400 mm'), findsOneWidget);
     expect(find.text('0128 · 550 mm'), findsOneWidget);
     expect(tester.takeException(), isNull);

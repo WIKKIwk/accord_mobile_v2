@@ -950,6 +950,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen> {
                       cut: cut,
                       apparatusName: guide?.apparatusName,
                       showLaneDetails: !_finishing,
+                      orderTitles: {
+                        for (final order in roll.cuttingOrders)
+                          order.code: order.title,
+                      },
                     ),
                   ],
                 ],

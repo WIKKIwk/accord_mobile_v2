@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/urdu_aware_text.dart';
+import '../../../core/widgets/lists/expandable_section_header.dart';
 import '../models/raw_material_split_models.dart';
 
 class RawSplitCutPlanCard extends StatelessWidget {
@@ -34,11 +35,13 @@ class RawSplitCutPlan extends StatelessWidget {
     required this.cut,
     this.apparatusName,
     this.showLaneDetails = false,
+    this.orderTitles = const {},
   });
 
   final RawSplitGuidedCut cut;
   final String? apparatusName;
   final bool showLaneDetails;
+  final Map<String, String> orderTitles;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +89,69 @@ class RawSplitCutPlan extends StatelessWidget {
             style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
         ],
+        if (showLaneDetails &&
+            cut.outputs.any((output) => output.lanes.isNotEmpty))
+          _CutOrderDetails(cut: cut, orderTitles: orderTitles),
+      ],
+    );
+  }
+}
+
+class _CutOrderDetails extends StatefulWidget {
+  const _CutOrderDetails({required this.cut, required this.orderTitles});
+
+  final RawSplitGuidedCut cut;
+  final Map<String, String> orderTitles;
+
+  @override
+  State<_CutOrderDetails> createState() => _CutOrderDetailsState();
+}
+
+class _CutOrderDetailsState extends State<_CutOrderDetails> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExpandableSectionHeader(
+          title: localizeUrduUiText('Buyurtmalar tafsiloti'),
+          titleStyle: text.titleSmall,
+          expanded: _expanded,
+          onTap: () => setState(() => _expanded = !_expanded),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _expanded
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (i, output) in widget.cut.outputs.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            UrduAwareText(
+                              '${i + 1}-rulon · ${rawSplitDisplay(output.width)} mm · '
+                              '${output.lanes.length} ta kadr',
+                              style: text.titleSmall,
+                            ),
+                            Text(
+                                rawSplitLaneSummary(output.lanes,
+                                    orderTitles: widget.orderTitles),
+                                style: text.bodySmall),
+                          ],
+                        ),
+                      ),
+                  ],
+                )
+              : const SizedBox.shrink(),
+        ),
       ],
     );
   }
@@ -112,18 +178,13 @@ class _CutStrip extends StatelessWidget {
           title: '${i + 1}-rulon',
           width: '${rawSplitDisplay(output.width)} mm',
           count: '${output.lanes.length} ta kadr',
-          sharedCode: output.lanes.map((lane) => lane.code).toSet().length == 1
-              ? output.lanes.first.code
-              : '',
           lanes: [
             for (final lane in output.lanes)
               (
                 flex: rawSplitQuantity(lane.width).toInt(),
                 width: '${rawSplitDisplay(lane.width)} mm',
-                code: lane.code,
               ),
           ],
-          summary: showLaneDetails ? rawSplitLaneSummary(output.lanes) : '',
         ),
     ];
     Size measure(String value) {
@@ -149,24 +210,16 @@ class _CutStrip extends StatelessWidget {
             final available = constraints.maxWidth * widths[i] / totalWidth;
             final title = measure(label.title);
             final width = measure(label.lanes.length > 1 ? label.width : '');
-            final order = measure(label.sharedCode);
-            final headerWidth = width.width +
-                order.width +
-                (width.width > 0 && order.width > 0 ? 6 : 0);
             if (label.lanes.isEmpty ||
-                math.max(title.width, headerWidth) + 12 > available) {
+                math.max(title.width, width.width) + 12 > available) {
               showInside = false;
               break;
             }
-            headerHeight = math.max(headerHeight,
-                title.height + math.max(width.height, order.height));
+            headerHeight = math.max(headerHeight, title.height + width.height);
             final laneTotal =
                 label.lanes.fold(0, (sum, lane) => sum + lane.flex);
             for (final lane in label.lanes) {
-              final laneSize = measure(
-                  label.sharedCode.isEmpty && lane.code.isNotEmpty
-                      ? '${lane.width}\n${lane.code}'
-                      : lane.width);
+              final laneSize = measure(lane.width);
               if (laneSize.width + 6 > available * lane.flex / laneTotal) {
                 showInside = false;
                 break;
@@ -223,19 +276,8 @@ class _CutStrip extends StatelessWidget {
                                   children: [
                                     const SizedBox(height: 5),
                                     UrduAwareText(label.title, style: style),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        if (label.lanes.length > 1)
-                                          Text(label.width, style: style),
-                                        if (label.lanes.length > 1 &&
-                                            label.sharedCode.isNotEmpty)
-                                          const SizedBox(width: 6),
-                                        if (label.sharedCode.isNotEmpty)
-                                          Text(label.sharedCode, style: style),
-                                      ],
-                                    ),
+                                    if (label.lanes.length > 1)
+                                      Text(label.width, style: style),
                                     Expanded(
                                       child: CustomPaint(
                                         painter: _LaneDividers(
@@ -246,18 +288,9 @@ class _CutStrip extends StatelessWidget {
                                             for (final lane in label.lanes)
                                               Expanded(
                                                 flex: lane.flex,
-                                                child: Column(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    Text(lane.width,
-                                                        style: style),
-                                                    if (label.sharedCode
-                                                            .isEmpty &&
-                                                        lane.code.isNotEmpty)
-                                                      Text(lane.code,
-                                                          style: style),
-                                                  ],
+                                                child: Center(
+                                                  child: Text(lane.width,
+                                                      style: style),
                                                 ),
                                               ),
                                           ],
@@ -319,8 +352,6 @@ class _CutStrip extends StatelessWidget {
                               labelStyle.copyWith(fontWeight: FontWeight.w600)),
                       Text(label.width, style: labelStyle),
                       Text(label.count, style: labelStyle),
-                      if (label.summary.isNotEmpty)
-                        Text(label.summary, style: labelStyle),
                     ],
                   ),
                 ),
@@ -361,7 +392,10 @@ class _LaneDividers extends CustomPainter {
       oldDelegate.color != color || oldDelegate.widths != widths;
 }
 
-String rawSplitLaneSummary(List<({String code, String width})> lanes) {
+String rawSplitLaneSummary(
+  List<({String code, String width})> lanes, {
+  Map<String, String> orderTitles = const {},
+}) {
   final groups = <({String code, String width, int count})>[];
   for (final lane in lanes) {
     final last = groups.lastOrNull;
@@ -374,6 +408,11 @@ String rawSplitLaneSummary(List<({String code, String width})> lanes) {
   }
   return groups.map((lane) {
     final count = lane.count > 1 ? '${lane.count} × ' : '';
-    return '${lane.code} · $count${rawSplitDisplay(lane.width)} mm';
+    final title = orderTitles[lane.code]?.trim() ?? '';
+    return [
+      lane.code,
+      if (title.isNotEmpty) title,
+      '$count${rawSplitDisplay(lane.width)} mm',
+    ].join(' · ');
   }).join(' + ');
 }
