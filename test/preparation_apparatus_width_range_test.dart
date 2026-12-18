@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
+import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_apparatus_workers_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -221,6 +222,14 @@ void main() {
       });
 
       expect(find.byKey(const ValueKey('small')), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Asosiy tayyorlov'),
+          matching: find.byType(CatalogListRow),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(CatalogListRow), findsNWidgets(3));
       await tester.tap(find.text('Apparat qo‘shish'));
       await tester.pumpAndSettle();
       final diameter =

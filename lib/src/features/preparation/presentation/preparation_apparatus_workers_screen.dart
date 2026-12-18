@@ -6,7 +6,9 @@ import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/session/session.dart';
 import '../../admin/presentation/admin_queue_policy_screen.dart';
 import '../../../core/session/session_read_scope.dart';
+import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
+import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../models/preparation_models.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -493,37 +495,118 @@ class _PreparationApparatusWorkersScreenState
     }
   }
 
-  List<Widget> _machineList() => [
-        ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-          title: Text(_SettingsPage.main.title),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => _openPage(_SettingsPage.main),
+  List<({
+    Key? key,
+    IconData icon,
+    String title,
+    String subtitle,
+    Color? iconTint,
+    VoidCallback? onTap,
+  })> _machineEntries(ColorScheme scheme) {
+    final entries = <({
+      Key? key,
+      IconData icon,
+      String title,
+      String subtitle,
+      Color? iconTint,
+      VoidCallback? onTap,
+    })>[
+      (
+        key: null,
+        icon: Icons.tune_rounded,
+        title: _SettingsPage.main.title,
+        subtitle: '',
+        iconTint: null,
+        onTap: () => _openPage(_SettingsPage.main),
+      ),
+    ];
+
+    void addMachine(PreparationRezkaMachine machine) {
+      final isMetal = machine.stage == PreparationWorkerApparatus.metalayzer;
+      entries.add((
+        key: ValueKey(machine.id),
+        icon: isMetal
+            ? Icons.qr_code_scanner_rounded
+            : Icons.precision_manufacturing_outlined,
+        title: machine.name,
+        subtitle: [
+          machine.stage.label,
+          if (!isMetal) '${machine.width} mm',
+          if (machine.diameter) 'Diametr',
+          if (!machine.active) 'Nofaol',
+        ].join(' • '),
+        iconTint: machine.active ? null : scheme.onSurfaceVariant,
+        onTap: _saving ? null : () => _editMachine(machine),
+      ));
+    }
+
+    if (_rezkaApparatusEnabled) {
+      if (_machines.isEmpty) {
+        entries.add((
+          key: null,
+          icon: Icons.precision_manufacturing_outlined,
+          title: _SettingsPage.rezka.title,
+          subtitle: 'Katta va kichik rezkaning kirish eni',
+          iconTint: null,
+          onTap: () => _openPage(_SettingsPage.rezka),
+        ));
+      } else {
+        for (final stage in [
+          PreparationWorkerApparatus.large,
+          PreparationWorkerApparatus.small,
+        ]) {
+          for (final machine in _machines.where((m) => m.stage == stage)) {
+            addMachine(machine);
+          }
+        }
+      }
+    }
+    for (final machine in _metal) {
+      addMachine(machine);
+    }
+    return entries;
+  }
+
+  Widget _buildMachineDirectory(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final entries = _machineEntries(scheme);
+    return AppRefreshIndicator(
+      onRefresh: _loadSettings,
+      allowRefreshOnShortContent: true,
+      child: ListView(
+        physics: const TopRefreshScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          4,
+          4,
+          4,
+          MediaQuery.viewPaddingOf(context).bottom + 116,
         ),
-        if (_rezkaApparatusEnabled)
-          if (_machines.isEmpty)
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-              title: Text(_SettingsPage.rezka.title),
-              subtitle: const Text('Katta va kichik rezkaning kirish eni'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => _openPage(_SettingsPage.rezka),
-            )
-          else
-            for (final stage in [
-              PreparationWorkerApparatus.large,
-              PreparationWorkerApparatus.small
-            ])
-              for (final machine in _machines.where((m) => m.stage == stage))
-                _machineTile(machine),
-        for (final machine in _metal) _machineTile(machine),
-        _sectionDivider(context),
-        TextButton.icon(
-          onPressed: () => _editMachine(null),
-          icon: const Icon(Icons.add_rounded, size: 18),
-          label: const Text('Apparat qo‘shish'),
-        ),
-      ];
+        children: [
+          for (var i = 0; i < entries.length; i++)
+            CatalogListRow(
+              key: entries[i].key,
+              slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                i,
+                entries.length,
+              ),
+              icon: entries[i].icon,
+              iconTint: entries[i].iconTint,
+              title: entries[i].title,
+              subtitle: entries[i].subtitle,
+              onTap: entries[i].onTap,
+            ),
+          const SizedBox(height: 10),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => _editMachine(null),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Apparat qo‘shish'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _editRollLimits() async {
     final form = GlobalKey<FormState>();
@@ -641,40 +724,6 @@ class _PreparationApparatusWorkersScreenState
       _limitsChanged = true;
     });
   }
-
-  Widget _machineTile(PreparationRezkaMachine machine) => Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-          key: ValueKey(machine.id),
-          dense: true,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 6,
-          ),
-          title: Text(
-            machine.name,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w500),
-          ),
-          subtitle: Text([
-            machine.stage.label,
-            if (machine.stage != PreparationWorkerApparatus.metalayzer)
-              '${machine.width} mm',
-            if (machine.diameter) 'Diametr',
-            if (!machine.active) 'Nofaol',
-          ].join(' · ')),
-          trailing: Icon(
-            Icons.chevron_right_rounded,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          enabled: !_saving,
-          onTap: () => _editMachine(machine),
-        ),
-      );
 
   Future<void> _editMachine(PreparationRezkaMachine? machine) async {
     if (!_current || _saving) return;
@@ -1063,7 +1112,9 @@ class _PreparationApparatusWorkersScreenState
                   }
                   return Material(
                     type: MaterialType.transparency,
-                    child: _buildForm(context),
+                    child: !widget.additional && widget._detail == null
+                        ? _buildMachineDirectory(context)
+                        : _buildForm(context),
                   );
                 },
               );
@@ -1112,9 +1163,7 @@ class _PreparationApparatusWorkersScreenState
                             _savingCppApparatus ? null : _setCppApparatus,
                       ),
                     ]
-                  : widget._detail == null
-                      ? _machineList()
-                      : [
+                  : [
                           if (widget._detail == _SettingsPage.rezka)
                             _buildRezkaFields()
                           else ...[
