@@ -83,8 +83,6 @@ extension _AdminProductionMapOrdersReactivation
   }
 }
 
-enum _WorkerReactivationChoice { reactivate, details }
-
 /// Returns true only after attempting a write. Unknown write outcomes are
 /// reconciled with reads by the caller; they are never automatically repeated.
 Future<bool> _showWorkerWorkReactivation({
@@ -154,125 +152,10 @@ Future<bool> _showWorkerWorkReactivation({
     if (batch != null)
       _workerWipFirstNotEmpty([batch.qrPayload, batch.batchId]),
   ].where((value) => value.trim().isNotEmpty).join('\n');
-  final choice = await showModalBottomSheet<_WorkerReactivationChoice>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (sheetContext) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(identity, style: Theme.of(sheetContext).textTheme.titleMedium),
-            const SizedBox(height: 16),
-            if (target == null) ...[
-              Text(_workerReactivationDenial(l10n, reason)),
-              const SizedBox(height: 16),
-            ],
-            FilledButton.icon(
-              key: const ValueKey('worker-reactivate-completed-work'),
-              onPressed: target == null
-                  ? null
-                  : () => Navigator.of(sheetContext)
-                      .pop(_WorkerReactivationChoice.reactivate),
-              icon: const Icon(Icons.restart_alt_rounded),
-              label: Text(l10n.productionText(actionKey)),
-            ),
-            if (target == null &&
-                (reason == 'final_stage_closed' || reason == 'order_closed'))
-              TextButton.icon(
-                key: const ValueKey('worker-reactivate-denial-details'),
-                onPressed: () {
-                  if (scope != currentSessionReadScope()) return;
-                  unawaited(showDialog<void>(
-                    context: sheetContext,
-                    builder: (dialogContext) => AlertDialog(
-                      title: Text(l10n.productionText(actionKey)),
-                      content: Text(_workerReactivationDenial(l10n, reason)),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(dialogContext).pop(),
-                          child:
-                              Text(l10n.productionText('worker.action.close')),
-                        ),
-                      ],
-                    ),
-                  ));
-                },
-                icon: const Icon(Icons.info_outline),
-                label: Text(
-                    l10n.productionText('worker.reactivate.reason_details')),
-              ),
-            if (showDetails != null) ...[
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.of(sheetContext)
-                    .pop(_WorkerReactivationChoice.details),
-                icon: const Icon(Icons.info_outline),
-                label: Text(l10n.productionText('worker.reactivate.details')),
-              ),
-            ],
-          ],
-        ),
-      ),
-    ),
+  return presentWorkerReactivation(
+    context: context, target: target, reason: reason, identity: identity,
+    action: l10n.productionText(actionKey),
+    explanation: l10n.productionText(explanationKey),
+    showDetails: showDetails,
   );
-  if (!context.mounted || scope != currentSessionReadScope()) return false;
-  if (choice == _WorkerReactivationChoice.details) {
-    await showDetails?.call();
-    return false;
-  }
-  if (choice != _WorkerReactivationChoice.reactivate || target == null) {
-    return false;
-  }
-  final confirmed = await showM3ConfirmDialog(
-    context: context,
-    title: l10n.productionText(actionKey),
-    message: '$identity\n\n${l10n.productionText(explanationKey)}',
-    cancelLabel: l10n.productionText('worker.action.cancel'),
-    confirmLabel: l10n.productionText('worker.reactivate.confirm'),
-    confirmButtonKey: const ValueKey('worker-reactivate-confirm'),
-    verticalActions: true,
-  );
-  if (confirmed != true ||
-      !context.mounted ||
-      scope != currentSessionReadScope()) {
-    return false;
-  }
-  var succeeded = false;
-  String failureReason = '';
-  try {
-    await MobileApi.instance.adminReactivateCompletedWork(target);
-    succeeded = true;
-  } catch (error) {
-    if (error is MobileApiException) {
-      failureReason = error.code.replaceFirst(RegExp(r'^reactivation_'), '');
-    }
-  }
-  if (!context.mounted || scope != currentSessionReadScope()) return true;
-  showTopNotice(
-    context,
-    succeeded
-        ? l10n.productionText('worker.reactivate.success')
-        : '${_workerReactivationDenial(l10n, failureReason)}\n'
-            '${l10n.productionText('worker.reactivate.unconfirmed')}',
-    tone: succeeded ? TopNoticeTone.success : TopNoticeTone.error,
-  );
-  return true;
-}
-
-String _workerReactivationDenial(AppLocalizations l10n, String reason) {
-  const reasons = {
-    'apparatus_busy',
-    'source_not_free',
-    'final_stage_closed',
-    'stale_target',
-    'resource_unavailable',
-    'order_closed',
-    'unsupported_history',
-  };
-  return l10n.productionText(
-      'worker.reactivate.reason.${reasons.contains(reason) ? reason : 'unavailable'}');
 }

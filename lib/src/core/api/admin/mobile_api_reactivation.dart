@@ -90,9 +90,10 @@ extension MobileApiWorkReactivation on MobileApi {
     required String apparatus,
     required String orderId,
     String batchId = '',
+    String? preparationAction,
   }) async {
     final scope = currentSessionReadScope();
-    _requireCanonicalApparatusId(apparatus);
+    if (preparationAction == null) _requireCanonicalApparatusId(apparatus);
     if (orderId.trim().isEmpty ||
         orderId.startsWith('training-') ||
         await TestModeController.instance.isEnabled()) {
@@ -100,6 +101,7 @@ extension MobileApiWorkReactivation on MobileApi {
           code: 'reactivation_unavailable', message: '');
     }
     final body = jsonEncode({
+      if (preparationAction != null) 'action': preparationAction,
       'apparatus': apparatus,
       'order_id': orderId,
       if (batchId.isNotEmpty) 'batch_id': batchId,
@@ -110,8 +112,9 @@ extension MobileApiWorkReactivation on MobileApi {
             code: 'session_scope_changed', message: '');
       }
       return _post(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/production-maps/'
-            'reactivation/preview'),
+        preparationAction != null
+            ? Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/cutting/correction')
+            : Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/production-maps/reactivation/preview'),
         headers: _headers(requireToken())
           ..['Content-Type'] = 'application/json',
         body: body,
@@ -128,30 +131,42 @@ extension MobileApiWorkReactivation on MobileApi {
     if (raw is! Map<String, dynamic>) {
       throw const FormatException('Invalid reactivation response');
     }
-    return AdminWorkReactivationPreview.fromJson(raw,
+    final preview = AdminWorkReactivationPreview.fromJson(raw,
         apparatus: apparatus,
         orderId: orderId,
         batchId: batchId,
         readScope: scope);
+    if (preparationAction != null && preview.target != null &&
+        (preview.target!.stageNodeId != preparationAction || preview.target!.token.length != 64)) {
+      throw const FormatException('Preparation target mismatch');
+    }
+    return preview;
   }
 
   Future<void> adminReactivateCompletedWork(
-      AdminWorkReactivationTarget target) async {
+      AdminWorkReactivationTarget target, {bool preparation = false}) async {
     final scope = currentSessionReadScope();
     if (target._readScope != scope ||
         await TestModeController.instance.isEnabled()) {
       throw const MobileApiException(
           code: 'reactivation_unavailable', message: '');
     }
-    final body = jsonEncode(target.toJson());
+    final body = jsonEncode(preparation ? {
+      'apparatus': target.apparatus,
+      'order_id': target.orderId,
+      'batch_id': target.batchId,
+      'action': target.stageNodeId,
+      'target': target.toJson(),
+    } : target.toJson());
     final response = await _sendAuthorized(() {
       if (scope != currentSessionReadScope()) {
         throw const MobileApiException(
             code: 'session_scope_changed', message: '');
       }
       return _post(
-        Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/production-maps/'
-            'reactivation'),
+        preparation
+            ? Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/cutting/correction')
+            : Uri.parse('${MobileApi.baseUrl}/v1/mobile/admin/production-maps/reactivation'),
         headers: _headers(requireToken())
           ..['Content-Type'] = 'application/json',
         body: body,
@@ -165,7 +180,7 @@ extension MobileApiWorkReactivation on MobileApi {
       throw _adminProductionMapException(response, 'reactivation_unavailable');
     }
     final raw = jsonDecode(response.body);
-    if (raw is! Map || raw['ok'] != true) {
+    if (raw is! Map || raw[preparation ? 'applied' : 'ok'] != true) {
       throw const FormatException('Reactivation was not acknowledged');
     }
   }

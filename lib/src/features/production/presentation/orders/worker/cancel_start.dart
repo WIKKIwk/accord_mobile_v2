@@ -45,16 +45,7 @@ extension _AdminProductionMapOrdersCancelStart
     var attempted = false, success = false;
     var generation = _queueSnapshotGeneration;
     try {
-      final confirmed = await showM3ConfirmDialog(
-          context: context,
-          title: context.l10n.productionText('worker.cancel_start.title'),
-          message: context.l10n.productionText('worker.cancel_start.message'),
-          cancelLabel: context.l10n.productionText('worker.cancel_start.back'),
-          confirmLabel:
-              context.l10n.productionText('worker.cancel_start.confirm'),
-          verticalActions: true,
-          confirmButtonKey: const ValueKey('worker-cancel-start-confirm'),
-          cancelButtonKey: const ValueKey('worker-cancel-start-back'));
+      final confirmed = await confirmWorkerCancelStart(context);
       if (confirmed != true || !mounted || scope != currentSessionReadScope()) {
         return;
       }
@@ -106,22 +97,4 @@ extension _AdminProductionMapOrdersCancelStart
       _endQueueAction(key);
     }
   }
-}
-
-class _WorkerCancelStartButton extends StatelessWidget {
-  const _WorkerCancelStartButton({required this.onPressed});
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: OutlinedButton.icon(
-          key: const ValueKey('worker-cancel-start'),
-          onPressed: onPressed,
-          icon: const Icon(Icons.undo_rounded),
-          label:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.l10n.productionText('worker.cancel_start.action')),
-            Text(context.l10n.productionText('worker.cancel_start.subtitle'),
-                style: Theme.of(context).textTheme.bodySmall),
-          ])));
 }

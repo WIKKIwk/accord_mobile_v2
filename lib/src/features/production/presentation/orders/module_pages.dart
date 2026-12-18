@@ -1166,7 +1166,7 @@ class _LaminatsiyaWorkerFinishSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (canCancelStart)
-            _WorkerCancelStartButton(
+            WorkerCancelStartButton(
               onPressed: () =>
                   Navigator.of(context)
                       .pop(_LaminatsiyaWorkerLongPressChoice.cancelStart),

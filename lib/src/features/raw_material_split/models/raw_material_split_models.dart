@@ -63,13 +63,14 @@ class RawSplitRoll {
   final MetalayzerMaterial? material;
   bool get queueBlocked => wire['queue_blocked'] == true;
 
-  RawSplitRoll.metalayzer(MetalayzerMaterial value, {bool blocked = false})
+  RawSplitRoll.metalayzer(MetalayzerMaterial value, {bool blocked = false, Map<String,dynamic>? row})
       : material = value,
         wire = {
           'stock_id': value.stockId, 'id': value.stockId, 'barcode': value.barcode,
           'item_code': value.itemCode, 'item_name': value.itemName,
           'warehouse': value.warehouse, 'qty': value.qty, 'uom': value.uom,
           'is_metalayzer': value.isMetalayzer,
+          ...?row, ...value.work,
           if (blocked) 'queue_blocked': true,
         },
         stockId = value.stockId ?? '',
@@ -79,8 +80,9 @@ class RawSplitRoll {
         itemName = value.itemName.isEmpty ? value.itemCode : value.itemName,
         kg = '', widthMm = '', micron = '',
         lanes = const [], cuttingOrders = const [], guide = null,
-        paused = false, diameterEnabled = false, diameterMm = null,
-        startedAt = null, revision = null, grossKg = null, bobinaKg = null, lengthM = null {
+        paused = (row ?? value.work)['paused'] == true, diameterEnabled = false, diameterMm = null,
+        startedAt = DateTime.tryParse((row ?? value.work)['started_at'] as String? ?? ''),
+        revision = (row ?? value.work)['revision'] as String?, grossKg = null, bobinaKg = null, lengthM = null {
     if (stockId.isEmpty || warehouse.isEmpty) {
       throw const FormatException('Xomashyo ma’lumotlari olinmadi');
     }
@@ -91,7 +93,7 @@ class RawSplitRoll {
     if (value.isMetalayzer != marked || (marked && json['id'] != value.stockId)) {
       throw const FormatException('Metalayzer holati noto‘g‘ri');
     }
-    return RawSplitRoll.metalayzer(value, blocked: json['queue_blocked'] == true);
+    return RawSplitRoll.metalayzer(value, row:json, blocked: json['queue_blocked'] == true);
   }
 
   RawSplitRoll.fromJson(Map<String, dynamic> json)

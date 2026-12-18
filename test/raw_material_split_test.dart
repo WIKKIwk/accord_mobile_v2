@@ -1736,9 +1736,9 @@ void main() {
     AppSession.instance.profile = _preparationWorker;
     final events = StreamController<RawSplitSnapshot>.broadcast();
     late RawSplitSnapshot baseline;
-    var reads = 0, writes = 0;
+    var reads = 0, writes = 0, starts = 0;
     const row = {
-      'stock_id': 'm1', 'barcode': 'metal-qr', 'item_code': 'PET',
+      'revision':'v1', 'apparatus_id':'metal-1', 'stock_id': 'm1', 'barcode': 'metal-qr', 'item_code': 'PET',
       'item_name': 'PET roll', 'warehouse': 'Raw W', 'qty': 17.5,
       'uom': 'kg', 'is_metalayzer': false,
     };
@@ -1776,7 +1776,8 @@ void main() {
           expect(find.text('QR kod tanlangan rulonga mos emas.'), findsOneWidget);
         }
       }
-      expect(find.text('Boshlash'), findsNothing);
+      expect(find.text('Boshlash'), findsOneWidget);
+      expect(find.text('Tugatish'), findsNothing);
       for (final blocked in [true, false]) {
         baseline = baseline.applyLiveEvent({
           'type':'state_delta','protocol':'state_delta_v2','epoch':'test',
@@ -1789,11 +1790,16 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Avval navbat boshidagi rulonni tugating.'),
             blocked ? findsOneWidget : findsNothing);
-        expect(find.text('Metalayzer bo‘ldi').hitTestable(),
+        expect(find.text('Boshlash').hitTestable(),
             blocked ? findsNothing : findsOneWidget);
         expect(writes, 0);
       }
-      await tester.tap(find.text('Metalayzer bo‘ldi'));
+      await tester.tap(find.text('Boshlash'));
+      await tester.pumpAndSettle();
+      expect(starts,1);
+      expect(writes,0);
+      expect(find.text('Boshlashni bekor qilish'),findsOneWidget);
+      await tester.tap(find.text('Tugatish'));
       await tester.pumpAndSettle();
       expect(writes, 1);
       events.add(baseline.applyLiveEvent({
@@ -1827,10 +1833,15 @@ void main() {
           }), 200);
         case '/v1/mobile/metalayzer/material':
           expect(request.url.queryParameters['barcode'], 'metal-qr');
-          return http.Response(jsonEncode(writes == 0 ? row : marked), 200);
+          return http.Response(jsonEncode({...(writes == 0 ? row : marked),'work':{'revision':'v1','apparatus_id':'metal-1'}}), 200);
+        case '/v1/mobile/raw-material-split/start':
+          starts++;
+          expect(jsonDecode(request.body), {'stock_id':'m1','source_barcode':'metal-qr',
+            'expected_revision':'v1','guided_apparatus_id':'metal-1'});
+          return http.Response(jsonEncode({'stock_id':'m1','started_at':'2026-12-10T10:00:00Z'}),200);
         case '/v1/mobile/metalayzer/complete':
           expect(request.method, 'POST');
-          expect(jsonDecode(request.body), {'barcode':'metal-qr'});
+          expect(jsonDecode(request.body), {'barcode':'metal-qr','expected_revision':'v1'});
           writes++;
           return http.Response(jsonEncode(marked), 200);
         default:

@@ -34,6 +34,7 @@ import '../../../core/formatters/quantity_formatters.dart';
 import '../../preparation/presentation/widgets/rezka_mode_options.dart';
 import 'raw_split_cut_plan_card.dart';
 import 'raw_split_worker_queue.dart';
+import '../../preparation/presentation/widgets/preparation_correction.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_print.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -52,6 +53,7 @@ class RawMaterialSplitScreen extends StatefulWidget {
     bool metalayzer,
     ValueNotifier<RawSplitSnapshot?> queue,
     void Function(RawSplitRoll, DateTime?, RawSplitResult?) committed,
+    Future<void> Function() refresh,
     PrintDeviceSelection? printer,
     String wifi,
     void Function(PrintDeviceSelection, String) rememberPrinter,
@@ -147,6 +149,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   bool _finishing = false;
   bool _detach = false;
   bool _paused = false;
+  bool _mayCancel = false;
   DateTime? _startedAt;
   late final String _scope;
   bool get _locked => _busy || _pending != null || _pendingIssue != null;
@@ -356,6 +359,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     if (work.metalayzer && next?.material != null) {
       setState(() {
         _source = next;
+        _startedAt = next!.startedAt;
+        _paused = next.paused;
         _error = null;
       });
       return;
@@ -380,11 +385,11 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         confirmed: () {
           if (!_current) return true;
           final row = _row(_snapshot, roll.barcode);
-          if (roll.material != null) {
-            return row == null || row.material?.isMetalayzer == true;
-          }
           if (started != null) {
             return row != null && !row.paused && row.startedAt == started;
+          }
+          if (roll.material != null) {
+            return row == null || row.material?.isMetalayzer == true;
           }
           if (result?.partial == true) {
             return row != null && row.revision != roll.revision;
@@ -1093,6 +1098,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         metalayzer: _metal,
         queue: _sheetQueue,
         committed: _committed,
+        refresh: () async { if (_current) await _reload(); },
         printer: _printer,
         wifi: _wifiPrinter,
         rememberPrinter: (printer, wifi) {
@@ -1140,7 +1146,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
 
   Future<void> _markMetalayzer() async {
     final roll = _source;
-    if (_locked || _queueBlocked || !_current || !_scanned || roll == null ||
+    if (_locked || _queueBlocked || !_current || _startedAt == null || _paused || roll == null ||
         roll.material?.isMetalayzer != false) {
       return;
     }
@@ -1151,12 +1157,15 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     try {
       _checkScope();
       final marked = await MobileApi.instance.preparationMetalayzer(
-          roll.barcode, complete: true);
+          roll.barcode, complete: true, revision: roll.revision);
       _checkScope();
       if (marked.stockId != roll.stockId) {
         throw const FormatException('Rulon o‘zgargan. Navbatni yangilang.');
       }
-      setState(() => _source = RawSplitRoll.metalayzer(marked));
+      setState(() {
+        _source = RawSplitRoll.metalayzer(marked);
+        _startedAt = null;
+      });
       widget._work!.committed(roll, null, null);
     } catch (error) {
       if (_current) setState(() => _error = error.toString());
@@ -1171,7 +1180,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   Future<void> _startWorkerRoll() async {
     final roll = _source;
     if (_locked || _queueBlocked || (!_paused && (!_scanned || _startedAt != null)) || roll == null ||
-        roll.guide?.ready != true) {
+        (_metal ? roll.material?.isMetalayzer != false || roll.revision == null : roll.guide?.ready != true)) {
       return;
     }
     setState(() {
@@ -1180,11 +1189,12 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     });
     try {
       _checkScope();
-      final started = await MobileApi.instance.rawSplitStart(roll, _cut!);
+      final started = await MobileApi.instance.rawSplitStart(roll, _cut);
       _checkScope();
       widget._work?.committed(roll, started, null);
       setState(() {
         _startedAt = started;
+        _mayCancel = !_paused;
         _paused = false;
       });
     } catch (error) {
@@ -1224,10 +1234,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         onCodeDetected: _scanWorkerRoll,
       );
     }
-    if (_metal) {
+    if (_metal && started && !_paused) {
       return WorkerOrderActionRow(
         first: WorkerSheetActionButton(
-          label: 'Metalayzer bo‘ldi',
+          label: context.l10n.productionText('worker.action.complete'),
           icon: Icons.check_circle_outline,
           primary: true,
           style: workerOrderActionStyle,
@@ -1333,8 +1343,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
             ),
             const SizedBox(height: 10),
           ],
-          if ((showAction && !showRollActions) ||
-              _source?.material?.isMetalayzer == false) ...[
+          if (showAction && !showRollActions) ...[
             _workerAction(),
             const SizedBox(height: 10),
           ],
@@ -1360,7 +1369,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
                     DetailInfoRow(
                       label: 'Holat',
                       labelWidth: 56,
-                      value: material.isMetalayzer ? 'Metalayzer bo‘ldi' : 'Metalayzer bo‘lmagan',
+                      value: material.isMetalayzer ? 'Metalayzer bo‘ldi' : _paused ? 'Pauzada' : _startedAt != null ? 'Jarayonda' : 'Metalayzer bo‘lmagan',
                     ),
                   ],
                   if (planned && !showMode && cut?.mode != null)
@@ -1407,7 +1416,22 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
                 ],
               ),
             ),
-          if (showAction && showRollActions) ...[
+          if (roll != null && _source != null && !_finishing && !_issueSaved &&
+              roll.revision != null && (_cut?.apparatusId ?? roll.wire['apparatus_id']) != null &&
+              ((showRollActions && (_mayCancel || roll.wire['can_cancel_start'] == true)) ||
+                  roll.material?.isMetalayzer == true)) ...[
+            const SizedBox(height: 10),
+            PreparationCorrection(
+              apparatus: _cut?.apparatusId ?? roll.wire['apparatus_id'] as String,
+              workId: roll.stockId, occurrence: roll.revision!,
+              identity: '${roll.labelName} · ${roll.barcode}',
+              cancelStart: roll.material?.isMetalayzer != true,
+              enabled: !_locked,
+              explanation: 'Metalayzer belgisi olib tashlanadi. Rulon pauzaga qaytadi, vazn va metraj saqlanadi.',
+              onChanged: work.refresh,
+            ),
+          ],
+          if ((showAction && showRollActions) || _source?.material?.isMetalayzer == false) ...[
             const SizedBox(height: 10),
             _workerAction(),
           ],

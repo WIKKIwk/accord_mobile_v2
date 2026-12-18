@@ -24,6 +24,7 @@ import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
 import 'widgets/preparation_cutting_order_picker.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
+import 'widgets/preparation_correction.dart';
 
 String cuttingJobTitle(PreparationCuttingJob job) =>
     '${job.plan.material} · ${job.plan.micron} µm · ${preparationCuttingNumber(job.plan.width)} mm';
@@ -435,6 +436,14 @@ class _PreparationCuttingJobSheetState
                           if (canUseFirst || canFinish)
                             const SizedBox(height: 8),
                         ],
+                        if (_job.wire['can_cancel_start'] == true &&
+                            _job.status == 'in_progress' && _job.workerId == AppSession.instance.profile?.ref)
+                          PreparationCorrection(
+                            apparatus: 'preparation', workId: _job.id.toString(),
+                            occurrence: _job.revision.toString(), cancelStart: true,
+                            identity: 'Bichim #${_job.id} · ${cuttingJobTitle(_job)}',
+                            enabled: !_actionsBlocked, onChanged: widget.onChanged,
+                          ),
                         if (canUseFirst || canFinish)
                           WorkerOrderActionRow(
                             first: canUseFirst

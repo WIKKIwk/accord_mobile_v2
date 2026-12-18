@@ -8,10 +8,11 @@ import '../../shared/presentation/progress_printer_picker.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
+import 'widgets/preparation_correction.dart';
 
 Future<void> showPreparationCuttingHistory(
   BuildContext context,
-  PreparationCuttingJob job,
+  PreparationCuttingJob job, {Future<void> Function()? onChanged}
 ) {
   final scope = currentSessionReadScope();
   final rolls = job.completion?.rolls ?? job.detachedRolls;
@@ -48,6 +49,13 @@ Future<void> showPreparationCuttingHistory(
                     Text(
                         'Jami astatka: ${preparationCuttingNumber(job.reportedRemainder + completion.remainder)} m'),
                     if (completion.note.isNotEmpty) Text(completion.note),
+                    if (job.controlState == 'active' && onChanged != null)
+                      PreparationCorrection(
+                        apparatus: 'preparation', workId: job.id.toString(),
+                        occurrence: job.revision.toString(),
+                        identity: 'Bichim #${job.id} · ${cuttingJobTitle(job)}',
+                        onChanged: onChanged,
+                      ),
                   ],
                 ],
               ),

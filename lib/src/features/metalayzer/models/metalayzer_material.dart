@@ -1,6 +1,7 @@
 class MetalayzerMaterial {
   const MetalayzerMaterial({
     this.stockId,
+    this.work = const {},
     required this.barcode,
     required this.itemCode,
     required this.itemName,
@@ -10,6 +11,7 @@ class MetalayzerMaterial {
     required this.isMetalayzer,
   });
 
+  final Map<String,dynamic> work;
   final String? stockId;
   final String barcode, itemCode, itemName, warehouse, uom;
   final double qty;
@@ -30,6 +32,7 @@ class MetalayzerMaterial {
     }
     return MetalayzerMaterial(
       stockId: json['stock_id'] as String?,
+      work: json['work'] as Map<String,dynamic>? ?? const {},
       barcode: barcode,
       itemCode: json['item_code'] as String? ?? '',
       itemName: json['item_name'] as String? ?? '',

@@ -125,7 +125,7 @@ extension MobileApiRawMaterialSplit on MobileApi {
     return roll;
   }
 
-  Future<DateTime> rawSplitStart(RawSplitRoll roll, RawSplitGuidedCut cut) async {
+  Future<DateTime> rawSplitStart(RawSplitRoll roll, RawSplitGuidedCut? cut) async {
     final scope = rawSplitScope();
     if (await TestModeController.instance.isEnabled()) {
       throw StateError('Haqiqiy akkaunt kerak');
@@ -147,8 +147,8 @@ extension MobileApiRawMaterialSplit on MobileApi {
           'stock_id': roll.stockId,
           'source_barcode': roll.barcode,
           'expected_revision': roll.revision,
-          'guided_apparatus_id': cut.apparatusId,
-          if (cut.mode != null) 'cut_mode': cut.mode,
+          'guided_apparatus_id': cut?.apparatusId ?? roll.wire['apparatus_id'],
+          if (cut?.mode != null) 'cut_mode': cut!.mode,
         }),
       );
     });

@@ -23,6 +23,7 @@ import '../logic/history_labels.dart';
 import '../models/raw_material_split_models.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_result_view.dart';
+import '../../preparation/presentation/widgets/preparation_correction.dart';
 import 'raw_split_cut_plan_card.dart';
 
 class RawSplitWorkerQueue extends StatefulWidget {
@@ -237,7 +238,17 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       builder: (_) =>
-                          RawSplitDetailsSheet.readOnly(result: result),
+                          RawSplitDetailsSheet.readOnly(
+                            result: result,
+                            correction: result.apparatus == null || result.partial ? null : PreparationCorrection(
+                              apparatus: result.apparatus!, workId: roll.stockId,
+                              occurrence: result.id, identity: '${roll.labelName} · ${roll.barcode}',
+                              explanation: 'Oxirgi kesimdagi ${result.outputs.length} ta rulonning QR kodlari bekor qilinadi. '
+                                  'Manba rulon oxirgi kesimdan oldingi vazn va metraj bilan pauzaga qaytadi. '
+                                  'Avval yechilgan rulonlar saqlanadi.',
+                              onChanged: widget.onRefresh,
+                            ),
+                          ),
                     ),
           );
         },

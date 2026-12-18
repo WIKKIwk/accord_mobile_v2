@@ -29,8 +29,8 @@ extension MobileApiMetalayzer on MobileApi {
       _metalayzerRequest(barcode, complete: true);
 
   Future<MetalayzerMaterial> preparationMetalayzer(String barcode,
-          {required bool complete}) =>
-      _metalayzerRequest(barcode, complete: complete, preparation: true);
+          {required bool complete, String? revision}) =>
+      _metalayzerRequest(barcode, complete: complete, preparation: true, revision: revision);
 
   Future<MetalayzerMaterialsPage> metalayzerMaterials({String? cursor}) async {
     final scope = metalayzerScope();
@@ -70,7 +70,7 @@ extension MobileApiMetalayzer on MobileApi {
   }
 
   Future<MetalayzerMaterial> _metalayzerRequest(String barcode,
-      {required bool complete, bool preparation = false}) async {
+      {required bool complete, bool preparation = false, String? revision}) async {
     final scope = metalayzerScope(preparation: preparation);
     final code = barcode.trim();
     if (code.isEmpty) {
@@ -83,7 +83,7 @@ extension MobileApiMetalayzer on MobileApi {
           ? _post(uri,
               headers: _headers(requireToken())
                 ..['Content-Type'] = 'application/json',
-              body: jsonEncode({'barcode': code}))
+              body: jsonEncode({'barcode': code, if (revision != null) 'expected_revision': revision}))
           : _get(uri.replace(queryParameters: {'barcode': code}),
               headers: _headers(requireToken()));
     }, preparation: preparation);

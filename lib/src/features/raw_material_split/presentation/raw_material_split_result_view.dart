@@ -17,6 +17,7 @@ import '../../../core/localization/urdu_aware_text.dart';
 class RawSplitDetailsSheet extends StatefulWidget {
   const RawSplitDetailsSheet({
     required this.result,
+    this.correction,
     required this.printerLabel,
     required this.showWifiSelector,
     required this.wifiPrinter,
@@ -27,7 +28,7 @@ class RawSplitDetailsSheet extends StatefulWidget {
     super.key,
   });
 
-  const RawSplitDetailsSheet.readOnly({super.key, required this.result})
+  const RawSplitDetailsSheet.readOnly({super.key, required this.result, this.correction})
       : printerLabel = null,
         showWifiSelector = false,
         wifiPrinter = '',
@@ -36,6 +37,7 @@ class RawSplitDetailsSheet extends StatefulWidget {
         onSelectPrinter = null,
         onWifiChanged = null;
 
+  final Widget? correction;
   final RawSplitResult result;
   final String? printerLabel;
   final bool showWifiSelector;
@@ -94,6 +96,7 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
             label: 'Qoldiq',
             value: '${rawSplitDisplay(result.remainingLength!)} m · ${rawSplitDisplay(result.remainingKg!)} kg',
           ),
+        if (widget.correction case final correction?) correction,
         if (result.createdAt != null)
           DetailInfoRow(
             label: 'Vaqti',
