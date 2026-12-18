@@ -118,9 +118,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
   List<int> get _cutMicrons =>
       _micron == null ? (_micronCounts.keys.toList()..sort()) : [_micron!];
 
-  CutOrder? _dimensions(PreparationOrderListRow row) {
+  CutOrder? _dimensions(PreparationOrderListRow row, int micron) {
     final width = row.cuttingWidthMm;
-    final metres = row.cuttingLengthM;
+    final metres = row.metresFor(micron);
     if (width == null ||
         !width.isFinite ||
         width <= 0 ||
@@ -148,7 +148,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
               (!selectionOnly ||
                   _cutMode != _CutMode.selected ||
                   _chosenOrders.contains(row.id)))
-            if (_dimensions(row) case final order?) order,
+            if (_dimensions(row, micron) case final order?) order,
       ];
 
   void _replan() {
@@ -321,21 +321,28 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final badge = lanes > 0 ? _CutLaneBadge(lanes) : null;
     if (mode == _CutMode.automatic) return (trailing: badge, onTap: null);
 
-    final order = _dimensions(row);
     final microns = _cutMicrons;
     final matchingMicrons = row.cuttingMicrons.where(microns.contains);
+    final order = matchingMicrons
+        .map((micron) => _dimensions(row, micron))
+        .whereType<CutOrder>()
+        .firstOrNull;
     final number = row.orderNumber.isNotEmpty ? row.orderNumber : row.code;
-    final unavailable = _cutDataReady
-        ? order == null
-            ? 'Bichish uchun en yoki metraj kiritilmagan'
-            : matchingMicrons.isEmpty
-                ? 'Bu xomashyo uchun mikron aniqlanmagan'
-                : null
-        : null;
+    String? unavailable;
+    if (_cutDataReady && order == null) {
+      if (matchingMicrons.isEmpty) {
+        unavailable = 'Bu xomashyo uchun mikron aniqlanmagan';
+      } else if (matchingMicrons.every((micron) => row.metresFor(micron) == 0)) {
+        unavailable = 'Bichish uchun qoldiq metraj yo‘q';
+      } else {
+        unavailable = 'Bichish uchun en yoki metraj kiritilmagan';
+      }
+    }
 
     if (mode == _CutMode.selected) {
       final fits = order != null &&
           matchingMicrons.any((micron) {
+            if (_dimensions(row, micron) == null) return false;
             final limits = CuttingLimits.fromSettings(_cutSettings, micron);
             return limits != null &&
                 order.width + limits.extra <= limits.maximum;
@@ -572,6 +579,10 @@ extension _PreparationCutting on _PreparationOrdersListState {
     if (microns.isEmpty || _rows.isEmpty) {
       return 'Bichish uchun mos buyurtma topilmadi.';
     }
+    if (_rows.every((row) => row.remainingMetres != null &&
+        row.cuttingMicrons.where(microns.contains).every((m) => row.metresFor(m) == 0))) {
+      return 'Bichish uchun qoldiq metraj yo‘q.';
+    }
     if (mode == _CutMode.manual && microns.length > 1) {
       return 'Qo‘lda bichish uchun ro‘yxatdagi mikron filtrini tanlang.';
     }
@@ -614,7 +625,12 @@ extension _PreparationCutting on _PreparationOrdersListState {
     );
     // A repeat tap or a missing response for the same plan must not
     // append another entry to the team's queue.
-    return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(plan)))}'};
+    final previous = {
+      for (final row in _rows)
+        if (run.lanes.containsKey(row.id) && row.lastJob > 0) row.id: row.lastJob,
+    };
+    final identity = previous.isEmpty ? plan : [plan, previous];
+    return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(identity)))}'};
   }
 
   Future<PreparationFormulaCatalogEntry?> _pickCutFormula(String? materialId) =>

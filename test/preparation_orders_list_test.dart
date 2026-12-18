@@ -756,7 +756,7 @@ void main() {
     await http.runWithClient(() async {
       await api.mount(tester);
       await tester.pumpAndSettle();
-      final tabs = tester.widget<TabBar>(find.byType(TabBar));
+      final tabs = tester.widget<TabBar>(find.byType(TabBar).last);
       expect(tabs.controller!.index, 0);
       expect(tabs.controller!.length, 4);
       expect(tabs.isScrollable, isFalse);
@@ -831,7 +831,7 @@ void main() {
       await api.mount(tester);
       await tester.pumpAndSettle();
       expect(api.legacyMaterialReads, 1);
-      expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 0);
+      expect(tester.widget<TabBar>(find.byType(TabBar).last).controller!.index, 0);
       expect(find.text('Barchasi'), findsOneWidget);
       expect(find.text('CPP'), findsOneWidget);
       expect(find.text('MCP'), findsOneWidget);
@@ -860,6 +860,97 @@ void main() {
       expect(find.text('Master product 2'), findsOneWidget);
       await api.close(tester);
     }, () => MockClient(api.respond));
+  });
+
+  testWidgets('preparation phases keep the material and replan only uncovered metres on a delta',
+      (tester) async {
+    final api = _OrdersApi();
+    Map<String, Object?> roll(int id, int metres) => {
+      ...api.row(id),
+      'cutting': {
+        'width_mm': id == 1 ? 795 : 900,
+        'length_m': 10000,
+        'microns': [12],
+        'remaining_m': {'12': metres},
+        'last_job': 12,
+      },
+    };
+    Map<String, dynamic> page(String phase, String? material) => {
+      ...api.window(),
+      'scope': 'phase|$phase|$material',
+      'phase': phase,
+      'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}],
+      if (material != null) ...{
+        'material_id': material,
+        'selected_material_id': material,
+        'micron_counts': {'12': 2},
+      },
+      'rows': switch (phase) {
+        'active' => [roll(1, 6000), roll(2, 3000)],
+        'ready' => [roll(3, 0)],
+        _ => [api.row(4)],
+      },
+      'total': phase == 'active' ? 2 : 1,
+    };
+    api.listResponse = (request) async {
+      final query = request.url.queryParameters;
+      return _response(page(query['phase']!, query['material_id']));
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Master product 4'), findsOneWidget);
+      await tester.tap(find.text('CPP'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Jarayonda'));
+      await tester.pumpAndSettle();
+      expect(api.listQueries.last['material_id'], 'cpp');
+      expect(find.text('Master product 4'), findsNothing);
+      expect(find.text('Master product 1'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Avtomatik bichish').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Keng rulon yurishi: 3\u202f000 m'), findsOneWidget);
+      final reads = api.listQueries.length;
+      final baseline = page('active','cpp');
+      api.events.add({
+        ...baseline,
+        'type': 'list_delta', 'base_version': baseline['version'],
+        'version': 'e' * 64,
+        'order_ids': ['zakaz-1','zakaz-2'], 'removed_ids': [],
+        'upserts': [roll(1, 2000), roll(2, 1000)],
+      }..remove('rows'));
+      await tester.pumpAndSettle();
+      expect(find.text('Keng rulon yurishi: 1\u202f000 m'), findsOneWidget);
+      expect(api.listQueries, hasLength(reads));
+      api.events.add({
+        ...baseline,
+        'type': 'list_delta', 'base_version': 'e' * 64,
+        'version': 'f' * 64,
+        'order_ids': ['zakaz-1','zakaz-2'], 'removed_ids': [],
+        'upserts': [roll(1, 0), roll(2, 0)],
+      }..remove('rows'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Keng rulon yurishi:'), findsNothing);
+      expect(find.text('Bichish uchun qoldiq metraj yo‘q.'), findsOneWidget);
+      await tester.tap(find.text('Tayyor'));
+      await tester.pumpAndSettle();
+      expect(find.text('Master product 3'), findsOneWidget);
+      expect(find.byKey(const ValueKey('preparation-cut-summary')), findsNothing);
+      await tester.tap(find.text('Buyurtmalar').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Master product 4'), findsOneWidget);
+      expect(api.listQueries.last['phase'], 'free');
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('/apparatus-settings')) {
+        return _response({'ok': true, 'settings': {
+          'mouth_width_min_m': 2.4, 'mouth_width_max_m': 2.52, 'width_rules': [],
+        }});
+      }
+      return api.respond(request);
+    }));
   });
 
   testWidgets('FAB plans all pages inline, selects orders and assists manual lanes',

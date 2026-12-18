@@ -8,6 +8,9 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   final _scrollController = ScrollController();
   final _listRevision = ValueNotifier<int>(0);
   PreparationOrderListWindow? _window;
+  static const _phases = ['free', 'active', 'ready'];
+  late final _phaseTabs = TabController(length: _phases.length, vsync: this);
+  String _phase = _phases.first;
   TabController? _materialTabs;
   List<PreparationResponsibility> _materials = const [];
   ({String epoch, String scope})? _legacyMaterialRead;
@@ -76,7 +79,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       int generation, String search, String? materialId, int? micron) async {
     if (_rows.isNotEmpty) return;
     final cached = await _store.restore(
-        search: search, materialId: materialId, micron: micron);
+        phase: _phase, search: search, materialId: materialId, micron: micron);
     if (!_current ||
         generation != _generation ||
         search != _search ||
@@ -280,6 +283,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     final generation = ++_generation;
     final search = _search;
     final materialId = _materialId;
+    final phase = _phase;
     final micron = _micron;
     final previous = _window;
     final retainedLength = append ? 0 : _rows.length;
@@ -293,6 +297,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     pending = () async {
       try {
         var next = await _store.read(
+            phase: phase,
             search: search,
             materialId: materialId,
             micron: micron,
@@ -318,6 +323,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
             next.nextCursor != null) {
           final usedCursor = next.nextCursor;
           final following = await _store.read(
+              phase: phase,
               search: search,
               materialId: materialId,
               micron: micron,
@@ -374,6 +380,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
               _presentationOrders.clear();
               _imagesEnabled.clear();
               unawaited(_store.forget(
+                  phase: phase,
                   search: search, materialId: materialId, micron: micron));
             }
           });
@@ -446,6 +453,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         });
         _listRevision.value++;
         unawaited(_store.forget(
+            phase: _phase,
             search: _search, materialId: _materialId, micron: _micron));
       } else {
         _applyLiveEvent(event.cast<String, dynamic>());
@@ -489,7 +497,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
           if (_error != null) setState(() => _error = null);
         case 'list_snapshot':
           final next = PreparationOrderListWindow.fromJson(event);
-          if (next.search != _search ||
+          if (next.phase != _phase || next.search != _search ||
               next.materialId != _materialId ||
               next.micron != _micron) {
             throw const FormatException('Preparation query changed');
@@ -499,7 +507,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
           if (_cutMode != null && next.nextCursor != null) unawaited(_reload());
         case 'list_delta':
           final next = before.applyLiveDelta(event);
-          if (next.search != _search ||
+          if (next.phase != _phase || next.search != _search ||
               next.materialId != _materialId ||
               next.micron != _micron) {
             throw const FormatException('Preparation query changed');
@@ -545,7 +553,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     _listRevision.value++;
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     final cached =
-        _store.peek(search: _search, materialId: _materialId, micron: _micron);
+        _store.peek(phase: _phase, search: _search, materialId: _materialId, micron: _micron);
     if (cached != null) _applyWindow(cached, persist: false);
     final read = _reload();
     unawaited(_restoreCached(_generation, _search, _materialId, _micron));
@@ -588,27 +596,42 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     );
   }
 
+  void _changePhase(int index) {
+    final phase = _phases[index];
+    if (_phase == phase) return;
+    _phase = phase;
+    _cutMode = null;
+    _cutRequest++;
+    _micronExpanded = false;
+    _changeQuery(_searchController.text, _materialId, micron: _micron);
+  }
+
   Widget _withMaterialTabs(Widget list) {
     final controller = _materialTabs;
-    if (controller == null) return list;
     return Column(
       children: [
         ProductionOrdersTabBar(
-          controller: controller,
-          labels: [
-            'Barchasi',
-            ..._materials.map((material) => material.materialName),
-          ],
-          isScrollable: controller.length > 4,
-          onTap: (index) {
-            final id = index == 0 ? null : _materials[index - 1].materialId;
-            final selected = _window?.selectedMaterialId;
-            final current = selected == '' ? null : selected ?? _materialId;
-            if (id != current) {
-              _changeQuery(_searchController.text, id);
-            }
-          },
+          controller: _phaseTabs,
+          labels: const ['Buyurtmalar', 'Jarayonda', 'Tayyor'],
+          onTap: _changePhase,
         ),
+        if (controller != null)
+          ProductionOrdersTabBar(
+            controller: controller,
+            labels: [
+              'Barchasi',
+              ..._materials.map((material) => material.materialName),
+            ],
+            isScrollable: controller.length > 4,
+            onTap: (index) {
+              final id = index == 0 ? null : _materials[index - 1].materialId;
+              final selected = _window?.selectedMaterialId;
+              final current = selected == '' ? null : selected ?? _materialId;
+              if (id != current) {
+                _changeQuery(_searchController.text, id);
+              }
+            },
+          ),
         Expanded(child: list),
       ],
     );
@@ -730,7 +753,9 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
           }
         },
       ),
-      bottom: PreparationDock(primaryFabActions: _current ? _cutActions : null),
+      bottom: PreparationDock(
+        primaryFabActions: _current && _phase != 'ready' ? _cutActions : null,
+      ),
       bottomDockFadeStrength: null,
       contentPadding: EdgeInsets.zero,
       child: Stack(fit: StackFit.expand, children: [
@@ -820,6 +845,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
 
   @override
   void dispose() {
+    _phaseTabs.dispose();
     _materialTabs?.dispose();
     _generation++;
     _stopLive();

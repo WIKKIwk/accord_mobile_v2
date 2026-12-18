@@ -35,6 +35,8 @@ class PreparationOrderListRow {
     this.cuttingWidthMm,
     this.cuttingLengthM,
     this.cuttingMicrons = const [],
+    this.remainingMetres,
+    this.lastJob = 0,
   });
 
   final String id;
@@ -47,6 +49,11 @@ class PreparationOrderListRow {
   final String documentOrderNumber;
   final double? cuttingWidthMm, cuttingLengthM;
   final List<int> cuttingMicrons;
+  final Map<int, double>? remainingMetres;
+  final int lastJob;
+
+  double? metresFor(int micron) =>
+      remainingMetres == null ? cuttingLengthM : remainingMetres![micron];
 
   factory PreparationOrderListRow.fromJson(Map<String, dynamic> json) {
     if (const {
@@ -71,7 +78,23 @@ class PreparationOrderListRow {
                 (v) => v != null && (v is! num || !v.isFinite || v <= 0)))) {
       throw _invalidPreparationOrderList();
     }
+    final remaining = cutting?['remaining_m'];
+    final metres = <int, double>{};
+    if (remaining != null) {
+      if (remaining is! Map) throw _invalidPreparationOrderList();
+      for (final entry in remaining.entries) {
+        final micron = int.tryParse(entry.key.toString());
+        final value = entry.value;
+        if (micron == null || micron < 0 || value is! num ||
+            !value.isFinite || value < 0) {
+          throw _invalidPreparationOrderList();
+        }
+        metres[micron] = value.toDouble();
+      }
+    }
     return PreparationOrderListRow(
+      remainingMetres: remaining == null ? null : Map.unmodifiable(metres),
+      lastJob: cutting?['last_job'] as int? ?? 0,
       id: json['id'] as String,
       code: json['code'] as String,
       orderNumber: json['order_number'] as String,
@@ -103,6 +126,9 @@ class PreparationOrderListRow {
             'width_mm': cuttingWidthMm,
             'length_m': cuttingLengthM,
             'microns': cuttingMicrons,
+            if (remainingMetres != null)
+              'remaining_m': remainingMetres!.map((k, v) => MapEntry('$k', v)),
+            if (lastJob > 0) 'last_job': lastJob,
           },
       };
 
@@ -126,6 +152,7 @@ class PreparationOrderListRow {
 
 class PreparationOrderListWindow {
   const PreparationOrderListWindow({
+    this.phase = 'free',
     required this.scope,
     required this.epoch,
     required this.revision,
@@ -143,6 +170,7 @@ class PreparationOrderListWindow {
     this.micronCounts = const {},
   });
 
+  final String phase;
   final String scope;
   final String epoch;
   final int revision;
@@ -255,7 +283,12 @@ class PreparationOrderListWindow {
         micronCounts[thickness] = value;
       }
     }
+    final phase = json['phase'] ?? 'free';
+    if (phase is! String || !const {'free', 'active', 'ready'}.contains(phase)) {
+      throw _invalidPreparationOrderList();
+    }
     return PreparationOrderListWindow(
+      phase: phase,
       scope: json['scope'] as String,
       epoch: json['epoch'] as String,
       revision: json['rev'] as int,
@@ -279,6 +312,7 @@ class PreparationOrderListWindow {
   Map<String, dynamic> toJson() => {
         'ok': true,
         'projection': 'preparation_order_list_v1',
+        'phase': phase,
         'scope': scope,
         'epoch': epoch,
         'rev': revision,
@@ -315,6 +349,7 @@ class PreparationOrderListWindow {
     bool clearNextCursor = false,
   }) =>
       PreparationOrderListWindow(
+        phase: phase,
         scope: scope,
         epoch: epoch,
         revision: revision ?? this.revision,
@@ -403,7 +438,7 @@ class PreparationOrderListWindow {
       'search': search,
       'rows': const [],
     });
-    if (metadata.materialId != materialId ||
+    if (metadata.phase != phase || metadata.materialId != materialId ||
         metadata.mixedCutting != mixedCutting ||
         metadata.selectedMaterialId != selectedMaterialId ||
         metadata.micron != micron ||
@@ -425,6 +460,7 @@ MobileApiException _invalidPreparationOrderList() => const MobileApiException(
 
 extension MobileApiPreparationOrders on MobileApi {
   Future<PreparationOrderListWindow> preparationOrders({
+    String? phase,
     String search = '',
     String? materialId,
     int? micron,
@@ -435,6 +471,7 @@ extension MobileApiPreparationOrders on MobileApi {
   }) async {
     final normalizedSearch = search.trim().toLowerCase();
     final conditional = cursor == null &&
+            (phase == null || baseline?.phase == phase) &&
             baseline?.search == normalizedSearch &&
             baseline?.materialId == materialId &&
             baseline?.micron == micron
@@ -452,6 +489,7 @@ extension MobileApiPreparationOrders on MobileApi {
             .replace(queryParameters: {
           'limit': '$limit',
           'all_apparatus': 'true',
+          if (phase != null) 'phase': phase,
           if (materialId != null) 'material_id': materialId,
           if (materialId == null) 'cpp_cutting': 'true',
           if (micron != null) 'micron': '$micron',
@@ -490,7 +528,8 @@ extension MobileApiPreparationOrders on MobileApi {
     }
     final window = PreparationOrderListWindow.fromJson(
         await decodeJsonMapPayload(response.body));
-    if (window.materialId != materialId || window.micron != micron) {
+    if ((phase != null && window.phase != phase) ||
+        window.materialId != materialId || window.micron != micron) {
       throw _preparationOrdersResync();
     }
     return window.copyWith(search: normalizedSearch);
@@ -534,6 +573,7 @@ extension MobileApiPreparationOrders on MobileApi {
       _productionMapDecodedLive(() {
         return privateLiveUri('/v1/mobile/preparation/orders/live', {
             'all_apparatus': 'true',
+            'phase': window.phase,
             if (window.materialId case final materialId?) 'material_id': materialId,
             if (window.materialId == null) 'cpp_cutting': 'true',
             if (window.micron != null) 'micron': '${window.micron}',

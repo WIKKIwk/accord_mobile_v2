@@ -10,6 +10,7 @@ import '../session/state/app_session.dart';
 typedef PreparationOrdersWindowLoader = Future<PreparationOrderListWindow>
     Function({
   required String search,
+  required String phase,
   required String? materialId,
   int? micron,
   String? cursor,
@@ -59,8 +60,9 @@ class PreparationOrdersWarmStore {
         _snapshots.generation,
       ]);
 
-  String _key(String search, String? materialId, int? micron) => jsonEncode([
-        'preparation-material-orders-v1',
+  String _key(String search, String? materialId, int? micron, String phase) => jsonEncode([
+        'preparation-material-orders-v2',
+        phase,
         search.trim().toLowerCase(),
         materialId,
         micron,
@@ -95,25 +97,27 @@ class PreparationOrdersWarmStore {
 
   PreparationOrderListWindow? peek({
     String search = '',
+    String phase = 'free',
     String? materialId,
     int? micron,
   }) {
     _synchronize();
     if (!preparationOrdersWarmEnabled() || _denied) return null;
-    return _windows[_key(search, materialId, micron)];
+    return _windows[_key(search, materialId, micron, phase)];
   }
 
   Future<PreparationOrderListWindow?> restore({
     String search = '',
+    String phase = 'free',
     String? materialId,
     int? micron,
   }) {
     _synchronize();
     if (!preparationOrdersWarmEnabled() || _denied) return Future.value();
-    final ready = peek(search: search, materialId: materialId, micron: micron);
+    final ready = peek(search: search, materialId: materialId, micron: micron, phase: phase);
     if (ready != null) return Future.value(ready);
     final normalizedSearch = search.trim().toLowerCase();
-    final key = _key(normalizedSearch, materialId, micron);
+    final key = _key(normalizedSearch, materialId, micron, phase);
     final pending = _restores[key];
     if (pending != null) return pending;
     final owner = _owner!;
@@ -126,7 +130,7 @@ class PreparationOrdersWarmStore {
       if (!_current(owner, generation) || _denied) return null;
       if (_serverSerial != serverSerial) {
         return peek(
-            search: normalizedSearch, materialId: materialId, micron: micron);
+            search: normalizedSearch, materialId: materialId, micron: micron, phase: phase);
       }
       if (saved == null) return null;
       try {
@@ -138,6 +142,7 @@ class PreparationOrdersWarmStore {
         final window = PreparationOrderListWindow.fromJson(
             (saved['window'] as Map).cast<String, dynamic>());
         if (window.search != normalizedSearch ||
+            window.phase != phase ||
             window.materialId != materialId ||
             window.micron != micron) {
           throw const FormatException();
@@ -158,6 +163,7 @@ class PreparationOrdersWarmStore {
 
   Future<PreparationOrderListWindow> read({
     String search = '',
+    String phase = 'free',
     String? materialId,
     int? micron,
     String? cursor,
@@ -167,9 +173,9 @@ class PreparationOrdersWarmStore {
   }) {
     _synchronize();
     final normalizedSearch = search.trim().toLowerCase();
-    final key = _key(normalizedSearch, materialId, micron);
+    final key = _key(normalizedSearch, materialId, micron, phase);
     final ready =
-        peek(search: normalizedSearch, materialId: materialId, micron: micron);
+        peek(search: normalizedSearch, materialId: materialId, micron: micron, phase: phase);
     if (!fresh && !force && cursor == null && ready != null) {
       return Future.value(ready);
     }
@@ -180,6 +186,7 @@ class PreparationOrdersWarmStore {
         return pending.then((_) => read(
             search: normalizedSearch,
             materialId: materialId,
+            phase: phase,
             micron: micron,
             cursor: cursor,
             baseline: baseline,
@@ -207,6 +214,7 @@ class PreparationOrdersWarmStore {
         final window = await _loader(
             search: normalizedSearch,
             materialId: materialId,
+            phase: phase,
             micron: micron,
             cursor: cursor,
             baseline: _denied || cursor != null ? null : baseline ?? ready,
@@ -214,7 +222,7 @@ class PreparationOrdersWarmStore {
         requireCurrent();
         if (_readSerials[key] != serial) {
           final latest =
-              peek(search: normalizedSearch, materialId: materialId, micron: micron);
+              peek(search: normalizedSearch, materialId: materialId, micron: micron, phase: phase);
           if (cursor == null && latest != null) return latest;
           throw const MobileApiException(
               code: 'preparation_orders_resync',
@@ -222,6 +230,7 @@ class PreparationOrdersWarmStore {
               message: 'Buyurtmalar o‘zgardi. Qayta yuklang.');
         }
         if (window.search != normalizedSearch ||
+            window.phase != phase ||
             window.materialId != materialId ||
             window.micron != micron) {
           throw const MobileApiException(
@@ -241,7 +250,7 @@ class PreparationOrdersWarmStore {
                 error.statusCode == 403 ||
                 const {'unauthorized', 'forbidden'}.contains(error.code))) {
           unawaited(forget(
-              search: normalizedSearch, materialId: materialId, micron: micron));
+              search: normalizedSearch, materialId: materialId, micron: micron, phase: phase));
         }
         rethrow;
       }
@@ -264,7 +273,7 @@ class PreparationOrdersWarmStore {
     _synchronize();
     if (!preparationOrdersWarmEnabled()) return;
     final normalizedSearch = search.trim().toLowerCase();
-    final key = _key(normalizedSearch, window.materialId, window.micron);
+    final key = _key(normalizedSearch, window.materialId, window.micron, window.phase);
     final previous = _windows[key];
     if (previous?.scope == window.scope &&
         previous?.epoch == window.epoch &&
@@ -283,7 +292,7 @@ class PreparationOrdersWarmStore {
     required String search,
     bool persist = true,
   }) {
-    final key = _key(search, window.materialId, window.micron);
+    final key = _key(search, window.materialId, window.micron, window.phase);
     final previous = _windows.remove(key);
     _windows[key] = window;
     if (persist &&
@@ -307,12 +316,13 @@ class PreparationOrdersWarmStore {
   /// Disk saves queued by an older request are invalidated synchronously.
   Future<void> forget({
     String search = '',
+    String phase = 'free',
     String? materialId,
     int? micron,
   }) {
     _synchronize();
     final scope = currentSessionReadScope();
-    final keys = {..._windows.keys, _key(search, materialId, micron)};
+    final keys = {..._windows.keys, _key(search, materialId, micron, phase)};
     _generation++;
     _serverSerial++;
     _windows.clear();
