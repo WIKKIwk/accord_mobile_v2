@@ -87,7 +87,7 @@ class SummaryCard extends StatelessWidget {
                         style: titleStyle ??
                             Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontSize: 18.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w500,
                                   color: scheme.onSurface,
                                 ),
                       ),

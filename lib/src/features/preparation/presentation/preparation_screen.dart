@@ -476,9 +476,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                                 : M3SegmentedListGeometry.cornerLarge,
                             backgroundColor: scheme.surfaceContainerLowest,
                             title: localizeUrduUiText(title),
-                            titleStyle: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                            titleStyle: theme.textTheme.titleMedium,
                             value: '',
                             showChevron: false,
                             onTap: open,
