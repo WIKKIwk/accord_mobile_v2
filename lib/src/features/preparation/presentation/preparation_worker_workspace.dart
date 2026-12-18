@@ -31,6 +31,7 @@ class _PreparationWorkerWorkspaceState extends State<PreparationWorkerWorkspace>
               return const PreparationCuttingWorkScreen();
             case PreparationWorkerApparatus.large:
             case PreparationWorkerApparatus.small:
+            case PreparationWorkerApparatus.metalayzer:
               return RawMaterialSplitScreen(apparatusLabel: snapshot.data!.label);
             case null:
               break;

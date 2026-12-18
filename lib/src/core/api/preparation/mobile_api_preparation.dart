@@ -131,8 +131,10 @@ extension MobileApiPreparation on MobileApi {
   Future<void> savePreparationRezkaApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled});
 
-  Future<void> savePreparationRezkaMachine(Map<String, Object?> machine) =>
-      _patchPreparationApparatusSettings({'rezka_machine': machine});
+  Future<void> savePreparationMachine(Map<String, Object?> machine) =>
+      _patchPreparationApparatusSettings({
+        (machine['stage'] == 'metalayzer' ? 'metalayzer_machine' : 'rezka_machine'): machine,
+      });
 
   Future<void> savePreparationCppApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'cpp_apparatus_enabled': enabled});
@@ -164,7 +166,10 @@ extension MobileApiPreparation on MobileApi {
     final data = await _preparationSettingsRequest('workers');
     final assignments = data['apparatus_by_worker'] as Map<String, dynamic>?;
     final bindings = data['machine_by_worker'] as Map?;
-    final machines = PreparationRezkaMachine.parse(data['rezka_machines']);
+    final machines = [
+      ...PreparationRezkaMachine.parse(data['rezka_machines']),
+      ...PreparationRezkaMachine.parse(data['metalayzer_machines']),
+    ];
     PreparationMachineChoice generic(PreparationWorkerApparatus stage) =>
         (id: null, stage: stage, label: stage.label);
     PreparationMachineChoice? assigned(String workerId, Object? value) {
@@ -197,13 +202,13 @@ extension MobileApiPreparation on MobileApi {
       },
       machineOptions: [
         generic(PreparationWorkerApparatus.preparation),
-        if (data['rezka_configured'] == true)
-          if (data['rezka_machines'] == null) ...[
-            generic(PreparationWorkerApparatus.large),
-            generic(PreparationWorkerApparatus.small),
-          ] else
-            for (final machine in machines)
-              if (machine.active) machine.choice,
+        if (data['rezka_configured'] == true && data['rezka_machines'] == null) ...[
+          generic(PreparationWorkerApparatus.large),
+          generic(PreparationWorkerApparatus.small),
+        ],
+        for (final machine in machines)
+          if (machine.active && (machine.stage == PreparationWorkerApparatus.metalayzer ||
+              data['rezka_configured'] == true)) machine.choice,
       ],
     );
   }

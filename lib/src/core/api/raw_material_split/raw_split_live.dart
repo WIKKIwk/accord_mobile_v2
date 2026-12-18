@@ -152,10 +152,22 @@ extension RawSplitDelta on RawSplitSnapshot {
         'apparatus': apparatus,
         'apparatus_name': apparatusName,
         'queue': [for (final row in queue!) row.wire],
-        'history': [for (final row in history) row.wire],
+        'history': [
+          for (final row in history) row.wire,
+          for (final row in metalayzerHistory) row.wire,
+        ],
       };
   RawSplitSnapshot applyLiveEvent(Map<String, dynamic> event) {
     if (!supportsDelta) throw const RawSplitResync();
+    if (isMetalayzer) {
+      return _applyWorkerDelta(
+          this, event, epoch, scope, revision, supportsDelta, queue!, metalayzerHistory,
+          (row) => row.stockId, (row) => row.stockId,
+          RawSplitRoll.metalayzerRow,
+          (row) => RawSplitRoll.metalayzerRow(row, marked: true),
+          (queue, marked, rev) => RawSplitSnapshot.updated(this,
+              revision: rev, queue: queue, history: const [], metalayzerHistory: marked));
+    }
     return _applyWorkerDelta(
         this,
         event,

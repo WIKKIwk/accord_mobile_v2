@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
+import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/production/worker_queue_limit_store.dart';
 import '../../../core/search/search_normalizer.dart';
@@ -36,6 +37,7 @@ class RawSplitWorkerQueue extends StatefulWidget {
     required this.onRefresh,
     required this.onOpenRoll,
     required this.printerAction,
+    required this.metalayzer,
     required this.onWindow,
     required this.limit,
   });
@@ -49,6 +51,7 @@ class RawSplitWorkerQueue extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final Future<void> Function(RawSplitRoll?) onOpenRoll;
   final Widget printerAction;
+  final bool metalayzer;
   final int limit;
   final void Function(int, String) onWindow;
 
@@ -83,6 +86,7 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final snapshot = widget.snapshot;
+    final metal = widget.metalayzer;
     final queue = snapshot?.queue;
     final history = snapshot?.history ?? const <RawSplitResult>[];
     return ProductionQueuePage(
@@ -94,9 +98,9 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
         _debounce = workerQueueSearch(value, (text) => widget.onWindow(_limit, text));
       },
       hintText: 'Rulon yoki buyurtma qidirish',
-      drawer: const RawMaterialSplitDrawer(),
+      drawer: RawMaterialSplitDrawer(metalayzer: metal),
       loading: widget.busy,
-      actions: [widget.printerAction],
+      actions: [if (!metal) widget.printerAction],
       bottom: AparatchiDock(
         activeTab: AparatchiDockTab.home,
         homeRoute: AppRoutes.preparationWorkerQueue,
@@ -112,13 +116,13 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
             enabled: !widget.busy && snapshot != null,
             onTap: widget.onChooseWarehouse,
           ),
-          FabMenuAction(
+          if (!metal) FabMenuAction(
             title: l10n.productionText('worker.daily'),
             icon: Icons.today_rounded,
             onTap: () => Navigator.of(context)
                 .pushNamed(AppRoutes.preparationWorkerDaily),
           ),
-          FabMenuAction(
+          if (!metal) FabMenuAction(
             title: 'Rezka tarixi',
             icon: Icons.history_rounded,
             onTap: () => Navigator.of(context)
@@ -163,9 +167,12 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
                       : 'Navbatda rulon yo‘q.',
                 ),
                 _list(
-                  [for (final result in history) if (!result.partial) (result.source, result)],
+                  [
+                    for (final result in history) if (!result.partial) (result.source, result),
+                    for (final roll in snapshot?.metalayzerHistory ?? const <RawSplitRoll>[]) (roll, null),
+                  ],
                   completed: true,
-                  empty: 'Hali bo‘lish tarixi yo‘q.',
+                  empty: metal ? 'Hali metallangan rulon yo‘q.' : 'Hali bo‘lish tarixi yo‘q.',
                 ),
               ],
             ),
@@ -282,7 +289,10 @@ class RawSplitSequenceRow extends StatelessWidget {
         if (result == null && roll.startedAt != null)
           roll.paused ? 'Rulon yechilgan' : 'Ishda',
         roll.barcode,
-        if (result == null)
+        if (roll.material case final material?)
+          formatQuantityWithUnit(material.qty, material.uom,
+              decimalPlaces: 6, trimTrailingZeros: true)
+        else if (result == null)
           '${rawSplitDisplay(roll.kg)} kg'
         else
           rawSplitSubtitle(result),

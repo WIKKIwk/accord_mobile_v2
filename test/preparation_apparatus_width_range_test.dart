@@ -210,6 +210,17 @@ void main() {
       await tester.tap(cpp);
       await tester.pumpAndSettle();
       expect(settings['cpp_apparatus_enabled'], isFalse);
+      await openSettings();
+      final addMetal = find.text('Metalayzer qo‘shish');
+      await tester.ensureVisible(addMetal);
+      await tester.tap(addMetal);
+      await tester.pumpAndSettle();
+      expect(diameter, findsNothing);
+      expect(find.text('Maksimal kirish eni'), findsNothing);
+      await tester.tap(save.last);
+      await tester.pumpAndSettle();
+      expect(find.text('Metalayzer №1'), findsOneWidget);
+      expect(settings['rezka_apparatus_enabled'], isFalse);
     },
         () => MockClient((request) async {
               expect(request.url.path,
@@ -228,6 +239,7 @@ void main() {
                       'rezka_apparatus_enabled',
                       'rezka_setup',
                       'rezka_machine',
+                      'metalayzer_machine',
                       'cpp_apparatus_enabled'
                     ]));
                 if (patch['rezka_setup'] case final Map setup) {
@@ -245,7 +257,14 @@ void main() {
                       },
                   ];
                 }
-                if (patch['rezka_machine']
+                if (patch['metalayzer_machine'] case final Map machine) {
+                  expect(machine, {
+                    'stage': 'metalayzer', 'active': true, 'name': 'Metalayzer №1',
+                  });
+                  settings['metalayzer_machines'] = [
+                    {...machine, 'apparatus_id': 'metal-1'},
+                  ];
+                } else if (patch['rezka_machine']
                     case final Map<String, dynamic> machine) {
                   final rows = settings['rezka_machines'] as List;
                   if (machine.containsKey('apparatus_id')) {

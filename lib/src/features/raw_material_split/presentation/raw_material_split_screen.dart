@@ -49,6 +49,7 @@ class RawMaterialSplitScreen extends StatefulWidget {
   final ({
     String barcode,
     RawSplitRoll? expected,
+    bool metalayzer,
     ValueNotifier<RawSplitSnapshot?> queue,
     void Function(RawSplitRoll, DateTime?, RawSplitResult?) committed,
     PrintDeviceSelection? printer,
@@ -114,6 +115,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   bool _foreground = true;
   bool _retrySnapshot = false;
   bool get _workerQueue => widget.apparatusLabel != null;
+  bool get _metal => widget._work?.metalayzer ?? _snapshot?.isMetalayzer ??
+      (widget.apparatusLabel == PreparationWorkerApparatus.metalayzer.label);
   bool get _current => mounted && currentSessionReadScope() == _readScope;
 
   final _barcode = TextEditingController();
@@ -171,6 +174,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
       _scanned = work.expected == null;
       if (_watchScan) {
         unawaited(_loadScanWindow());
+      } else if (work.expected?.material?.isMetalayzer == true) {
+        _source = work.expected;
       } else {
         _sourceLookup();
       }
@@ -295,16 +300,17 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
           _sheetQueue.value = null;
           setState(() {
             _snapshot = null;
-            _loadError = 'Rezka omborlarini ko‘rishga ruxsat yo‘q.';
+            _loadError = (_metal ? 'Metalayzerga kirish huquqi yo‘q.' : 'Rezka omborlarini ko‘rishga ruxsat yo‘q.');
           });
         },
         reload: () => _reload());
   }
 
-  RawSplitRoll? _row(RawSplitSnapshot? snapshot, String barcode) =>
-      snapshot?.queue
-          ?.where((row) => row.barcode.toLowerCase() == barcode.toLowerCase())
-          .firstOrNull;
+  RawSplitRoll? _row(RawSplitSnapshot? snapshot, String barcode) {
+    bool matches(RawSplitRoll row) => row.barcode.toLowerCase() == barcode.toLowerCase();
+    return snapshot?.queue?.where(matches).firstOrNull ??
+        snapshot?.metalayzerHistory.where(matches).firstOrNull;
+  }
 
   void _queueChanged() {
     final work = widget._work;
@@ -335,6 +341,20 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         jsonEncode(previous.wire) == jsonEncode(next.wire)) {
       return;
     }
+    if (work.metalayzer && !queue.isMetalayzer) {
+      setState(() {
+        _source = null;
+        _error = 'Apparat o‘zgardi. Navbatni qayta oching.';
+      });
+      return;
+    }
+    if (work.metalayzer && next?.material != null) {
+      setState(() {
+        _source = next;
+        _error = null;
+      });
+      return;
+    }
     if (_finishing) {
       setState(() {
         _source = null;
@@ -355,6 +375,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         confirmed: () {
           if (!_current) return true;
           final row = _row(_snapshot, roll.barcode);
+          if (roll.material != null) {
+            return row == null || row.material?.isMetalayzer == true;
+          }
           if (started != null) {
             return row != null && !row.paused && row.startedAt == started;
           }
@@ -385,7 +408,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   }
 
   void _checkScope() {
-    if (!mounted || (_workerQueue && !_current) || MobileApi.instance.rawSplitScope() != _scope) {
+    if (!mounted || ((_workerQueue || _metal) && !_current) || MobileApi.instance.rawSplitScope() != _scope) {
       throw StateError('Akkaunt o‘zgargan');
     }
   }
@@ -426,10 +449,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
           setState(() => _snapshot = saved);
         }));
       }
-      final pending = await MobileApi.instance.rawSplitPending();
+      final pending = _metal ? null : await MobileApi.instance.rawSplitPending();
       _checkScope();
       setState(() => _pending = pending);
-      final pendingIssue = await MobileApi.instance.rawSplitIssuePending();
+      final pendingIssue = _metal ? null : await MobileApi.instance.rawSplitIssuePending();
       _checkScope();
       setState(() => _pendingIssue = pendingIssue);
       if (restore && _validating && pending == null && pendingIssue == null) {
@@ -465,7 +488,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
           _retrySnapshot =
               _workerQueue && _current && isWorkerConnectionError(e);
           _loadError = e is MobileApiException && e.statusCode == 403
-              ? 'Rezka omborlarini ko‘rishga ruxsat yo‘q.'
+              ? (_metal ? 'Metalayzerga kirish huquqi yo‘q.' : 'Rezka omborlarini ko‘rishga ruxsat yo‘q.')
               : 'Omborlarni yuklab bo‘lmadi.';
         });
       }
@@ -525,7 +548,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     RawSplitRoll? loadedSource;
     try {
       _checkScope();
-      final source = await MobileApi.instance.rawSplitSource(barcode);
+      final source = _metal
+          ? RawSplitRoll.metalayzer(await MobileApi.instance.preparationMetalayzer(barcode, complete: false))
+          : await MobileApi.instance.rawSplitSource(barcode);
       _checkScope();
       final expected = work?.expected;
       if ((expected != null && source.stockId != expected.stockId) ||
@@ -539,7 +564,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         _paused = source.paused;
         _detach = false;
         _finishing = false;
-        _setCut(source, guide?.ready == true ? guide?.cut : null);
+        if (!_metal) _setCut(source, guide?.ready == true ? guide?.cut : null);
         _waste.clear();
         _issueNote.clear();
         _showIssue = false;
@@ -1060,6 +1085,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
       builder: (_) => RawMaterialSplitScreen._worker((
         barcode: barcode,
         expected: expected,
+        metalayzer: _metal,
         queue: _sheetQueue,
         committed: _committed,
         printer: _printer,
@@ -1077,6 +1103,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     // A live queue already owns the new revision. Only unresolved local
     // commands need the retry form when leaving the sheet.
     if (_snapshot?.supportsDelta == true && _live.connection.subscribed) {
+      if (_metal) return;
       try {
         if (await MobileApi.instance.rawSplitPending() == null &&
             await MobileApi.instance.rawSplitIssuePending() == null) {
@@ -1101,6 +1128,36 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     FocusScope.of(context).unfocus();
     _scanned = true;
     await _sourceLookup();
+  }
+
+  Future<void> _markMetalayzer() async {
+    final roll = _source;
+    if (_locked || !_current || !_scanned || roll == null ||
+        roll.material?.isMetalayzer != false) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      _checkScope();
+      final marked = await MobileApi.instance.preparationMetalayzer(
+          roll.barcode, complete: true);
+      _checkScope();
+      if (marked.stockId != roll.stockId) {
+        throw const FormatException('Rulon o‘zgargan. Navbatni yangilang.');
+      }
+      setState(() => _source = RawSplitRoll.metalayzer(marked));
+      widget._work!.committed(roll, null, null);
+    } catch (error) {
+      if (_current) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        if (_queueDirty) _queueChanged();
+      }
+    }
   }
 
   Future<void> _startWorkerRoll() async {
@@ -1156,6 +1213,17 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         onCodeDetected: _scanWorkerRoll,
       );
     }
+    if (_metal) {
+      return WorkerOrderActionRow(
+        first: WorkerSheetActionButton(
+          label: 'Metalayzer bo‘ldi',
+          icon: Icons.check_circle_outline,
+          primary: true,
+          style: workerOrderActionStyle,
+          onPressed: _locked ? null : _markMetalayzer,
+        ),
+      );
+    }
     if (_paused) {
       return workerResumeAction(context, onResume: _locked ? null : _startWorkerRoll);
     }
@@ -1179,7 +1247,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
 
   Widget _workerSheet() {
     final work = widget._work!;
-    final roll = _source ?? work.expected;
+    final roll = _source ?? (work.metalayzer ? null : work.expected);
     final guide = _source?.guide;
     final cut = _cut;
     final showAction = _pending == null && cut != null && !_finishing;
@@ -1254,7 +1322,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
             ),
             const SizedBox(height: 10),
           ],
-          if (showAction && !showRollActions) ...[
+          if ((showAction && !showRollActions) ||
+              _source?.material?.isMetalayzer == false) ...[
             _workerAction(),
             const SizedBox(height: 10),
           ],
@@ -1269,13 +1338,27 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
                     padding: const EdgeInsets.only(bottom: 4),
                     value: roll.warehouse,
                   ),
+                  if (roll.material case final material?) ...[
+                    DetailInfoRow(
+                      label: 'Miqdor',
+                      labelWidth: 56,
+                      padding: const EdgeInsets.only(bottom: 4),
+                      value: formatQuantityWithUnit(material.qty, material.uom,
+                          decimalPlaces: 6, trimTrailingZeros: true),
+                    ),
+                    DetailInfoRow(
+                      label: 'Holat',
+                      labelWidth: 56,
+                      value: material.isMetalayzer ? 'Metalayzer bo‘ldi' : 'Metalayzer bo‘lmagan',
+                    ),
+                  ],
                   if (planned && !showMode && cut?.mode != null)
                     DetailInfoRow(
                       label: 'Master tanlovi',
                       padding: const EdgeInsets.only(bottom: 4),
                       value: rezkaModeLabel(cut!.mode!),
                     ),
-                  Wrap(
+                  if (roll.material == null) Wrap(
                     spacing: 12,
                     runSpacing: 2,
                     children: [
@@ -1329,7 +1412,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
                 ],
               ),
             ),
-          ] else if (cut == null && !_busy && error == null && _saved == null)
+          ] else if (!_metal && cut == null && !_busy && error == null && _saved == null)
             Text(guide?.message ?? 'Kesim rejasi olinmadi. Qayta urinib ko‘ring.'),
         ],
       ),
@@ -1358,6 +1441,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         onWindow: _changeWindow,
         limit: _limit,
         printerAction: _printerAction(),
+        metalayzer: _metal,
       );
     }
     return _form();

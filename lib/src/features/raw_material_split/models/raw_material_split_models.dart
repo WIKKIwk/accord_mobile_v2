@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../../metalayzer/models/metalayzer_material.dart';
+
 import '../../preparation/models/preparation_cutting_work.dart';
 
 final _scale = BigInt.from(1000000);
@@ -58,8 +60,41 @@ String _required(Map<String, dynamic> json, String key) {
 
 class RawSplitRoll {
   final Map<String, dynamic> wire;
+  final MetalayzerMaterial? material;
+
+  RawSplitRoll.metalayzer(MetalayzerMaterial value)
+      : material = value,
+        wire = {
+          'stock_id': value.stockId, 'id': value.stockId, 'barcode': value.barcode,
+          'item_code': value.itemCode, 'item_name': value.itemName,
+          'warehouse': value.warehouse, 'qty': value.qty, 'uom': value.uom,
+          'is_metalayzer': value.isMetalayzer,
+        },
+        stockId = value.stockId ?? '',
+        barcode = value.barcode,
+        warehouse = value.warehouse,
+        itemCode = value.itemCode,
+        itemName = value.itemName.isEmpty ? value.itemCode : value.itemName,
+        kg = '', widthMm = '', micron = '',
+        lanes = const [], cuttingOrders = const [], guide = null,
+        paused = false, diameterEnabled = false, diameterMm = null,
+        startedAt = null, revision = null, grossKg = null, bobinaKg = null, lengthM = null {
+    if (stockId.isEmpty || warehouse.isEmpty) {
+      throw const FormatException('Xomashyo ma’lumotlari olinmadi');
+    }
+  }
+
+  static RawSplitRoll metalayzerRow(Map<String, dynamic> json, {bool marked = false}) {
+    final value = MetalayzerMaterial.fromJson(json, allowZero: marked);
+    if (value.isMetalayzer != marked || (marked && json['id'] != value.stockId)) {
+      throw const FormatException('Metalayzer holati noto‘g‘ri');
+    }
+    return RawSplitRoll.metalayzer(value);
+  }
+
   RawSplitRoll.fromJson(Map<String, dynamic> json)
-      : wire = json,
+      : material = null,
+        wire = json,
         stockId = _required(json, 'stock_id'),
         lanes = [
           for (final lane in json['lanes'] as List? ?? const [])
@@ -111,6 +146,7 @@ class RawSplitRoll {
   final bool paused, diameterEnabled;
   final String? grossKg, bobinaKg, lengthM;
   String get labelName {
+    if (material != null) return itemName;
     final base = itemName.trim().replaceFirst(
         RegExp(r'\s*\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?\s*$'), '');
     return '${base.trim()} ${rawSplitDisplay(widthMm)}/${rawSplitDisplay(micron)}'
@@ -258,7 +294,8 @@ class RawSplitResult {
 
 class RawSplitSnapshot {
   RawSplitSnapshot.updated(RawSplitSnapshot previous,
-      {required this.queue, required this.history, required this.revision})
+      {required this.queue, required this.history, required this.revision,
+      this.metalayzerHistory = const []})
       : epoch = previous.epoch,
         scope = previous.scope,
         apparatusName = previous.apparatusName,
@@ -274,9 +311,15 @@ class RawSplitSnapshot {
         apparatus = json['apparatus'] as String?,
         warehouses = (json['warehouses'] as List).cast<String>(),
         queue = (json['queue'] as List?)
-            ?.map((row) => RawSplitRoll.fromJson(row as Map<String, dynamic>))
+            ?.map((row) => json['apparatus'] == 'metalayzer'
+                ? RawSplitRoll.metalayzerRow(row as Map<String, dynamic>)
+                : RawSplitRoll.fromJson(row as Map<String, dynamic>))
             .toList(growable: false),
-        history = (json['history'] as List)
+        metalayzerHistory = json['apparatus'] == 'metalayzer'
+            ? [for (final row in json['history'] as List)
+                RawSplitRoll.metalayzerRow(row as Map<String, dynamic>, marked: true)]
+            : const [],
+        history = json['apparatus'] == 'metalayzer' ? const [] : (json['history'] as List)
             .map((e) =>
                 RawSplitResult.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList(growable: false),
@@ -291,6 +334,8 @@ class RawSplitSnapshot {
       scope.isNotEmpty && revision >= 0;
   final List<RawSplitRoll>? queue;
   final List<String> warehouses;
+  bool get isMetalayzer => apparatus == 'metalayzer';
+  final List<RawSplitRoll> metalayzerHistory;
   final List<RawSplitResult> history;
   final List<RawSplitIssue> issues;
 }

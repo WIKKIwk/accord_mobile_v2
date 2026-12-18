@@ -28,6 +28,8 @@ import '../../features/preparation/models/preparation_production_models.dart';
 export '../../features/preparation/models/preparation_production_models.dart';
 import '../../features/material_link/models/material_link_request.dart';
 import '../../features/raw_material_split/models/raw_material_split_models.dart';
+import '../../features/metalayzer/models/metalayzer_material.dart';
+export '../../features/metalayzer/models/metalayzer_material.dart';
 import '../../features/shared/models/stock_entry_lookup.dart';
 import '../customer/customer_priority.dart';
 import '../notifications/service/push_messaging_service.dart';

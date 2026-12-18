@@ -36,6 +36,7 @@ class _PreparationApparatusWorkersScreenState
   List<_WidthRule> _rules = [_WidthRule()];
   bool _workerRequired = false;
   List<PreparationRezkaMachine> _machines = const [];
+  List<PreparationRezkaMachine> _metal = const [];
   bool _rezkaApparatusEnabled = false;
   bool _cppApparatusEnabled = false;
   bool _saving = false;
@@ -63,6 +64,7 @@ class _PreparationApparatusWorkersScreenState
     setState(() {
       _workerRequired = settings['worker_required'] == true;
       _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
+      _metal = PreparationRezkaMachine.parse(settings['metalayzer_machines']);
       _rezkaApparatusEnabled = settings['rezka_apparatus_enabled'] == true;
       _cppApparatusEnabled = settings['cpp_apparatus_enabled'] == true;
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
@@ -328,6 +330,7 @@ class _PreparationApparatusWorkersScreenState
     setState(() {
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
       _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
+      _metal = PreparationRezkaMachine.parse(settings['metalayzer_machines']);
       _largeRezka.load(_rezkaSetup?['large'] as Map?);
       _smallRezka.load(_rezkaSetup?['small'] as Map?);
     });
@@ -477,11 +480,56 @@ class _PreparationApparatusWorkersScreenState
     );
   }
 
-  Future<void> _editMachine(PreparationRezkaMachine? machine) async {
+  Widget _machineTile(PreparationRezkaMachine machine) =>
+      Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          key: ValueKey(machine.id),
+          dense: true,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 6,
+          ),
+          title: Text(
+            machine.name,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w500),
+          ),
+          subtitle: Text([
+            machine.stage.label,
+            if (machine.stage != PreparationWorkerApparatus.metalayzer) '${machine.width} mm',
+            if (machine.diameter) 'Diametr',
+            if (!machine.active) 'Nofaol',
+          ].join(' · ')),
+          trailing: Icon(
+            Icons.chevron_right_rounded,
+            color: Theme.of(context)
+                .colorScheme
+                .onSurfaceVariant,
+          ),
+          enabled: !_saving,
+          onTap: () => _editMachine(machine),
+        ),
+      );
+
+  Future<void> _editMachine(PreparationRezkaMachine? machine, {bool metalayzer = false}) async {
     if (!_current || _saving) return;
     final form = GlobalKey<FormState>();
-    var stage = machine?.stage ?? PreparationWorkerApparatus.small;
+    var stage = machine?.stage ?? (metalayzer
+        ? PreparationWorkerApparatus.metalayzer : PreparationWorkerApparatus.small);
+    final metal = stage == PreparationWorkerApparatus.metalayzer;
     String suggestedName() {
+      if (metal) {
+        var number = _metal.length + 1;
+        while (_metal.any((m) => m.name == 'Metalayzer №$number')) {
+          number++;
+        }
+        return 'Metalayzer №$number';
+      }
       final prefix =
           stage == PreparationWorkerApparatus.small ? 'Kichik' : 'Katta';
       var number = _machines.where((m) => m.stage == stage).length + 1;
@@ -506,12 +554,12 @@ class _PreparationApparatusWorkersScreenState
           if (busy || !_current || !form.currentState!.validate()) return;
           update(() => busy = true);
           try {
-            await MobileApi.instance.savePreparationRezkaMachine({
+            await MobileApi.instance.savePreparationMachine({
               if (machine != null) 'apparatus_id': machine.id,
               'stage': stage.name,
               'name': name.trim(),
-              'max_width_mm': int.parse(width.trim()),
-              'diameter_enabled': diameter,
+              if (!metal) 'max_width_mm': int.parse(width.trim()),
+              if (!metal) 'diameter_enabled': diameter,
               'active': active,
             });
             if (sheet.mounted) Navigator.of(sheet).pop(true);
@@ -551,7 +599,7 @@ class _PreparationApparatusWorkersScreenState
                             children: [
                               Text(
                                 machine == null
-                                    ? 'Apparat qo‘shish'
+                                    ? (metal ? 'Metalayzer qo‘shish' : 'Apparat qo‘shish')
                                     : 'Apparatni tahrirlash',
                                 style: theme.textTheme.titleLarge?.copyWith(
                                   fontSize: 21,
@@ -592,7 +640,7 @@ class _PreparationApparatusWorkersScreenState
                       ],
                     ),
                     const SizedBox(height: 14),
-                    if (machine == null) ...[
+                    if (machine == null && !metal) ...[
                       _sheetStageSelector(
                         sheet,
                         selected: stage,
@@ -629,53 +677,55 @@ class _PreparationApparatusWorkersScreenState
                                 : null,
                           ),
                         ),
-                        M3SegmentFilledSurface(
-                          slot: M3SegmentVerticalSlot.middle,
-                          cornerRadius: M3SegmentedListGeometry.cornerMiddle,
-                          backgroundColor: scheme.surfaceContainerLowest,
-                          child: TextFormField(
-                            initialValue: width,
-                            enabled: !busy,
-                            keyboardType: TextInputType.number,
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => save(),
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
+                        if (!metal) ...[
+                          M3SegmentFilledSurface(
+                            slot: M3SegmentVerticalSlot.middle,
+                            cornerRadius: M3SegmentedListGeometry.cornerMiddle,
+                            backgroundColor: scheme.surfaceContainerLowest,
+                            child: TextFormField(
+                              initialValue: width,
+                              enabled: !busy,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => save(),
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                              decoration: _sheetFieldDecoration(
+                                sheet,
+                                label: 'Maksimal kirish eni',
+                                hint: stage == PreparationWorkerApparatus.small
+                                    ? '1600'
+                                    : '2500',
+                                unit: 'mm',
+                              ),
+                              onChanged: (value) => width = value,
+                              validator: (value) {
+                                final parsed = _number(value ?? '');
+                                if (parsed == null ||
+                                    parsed <= 0 ||
+                                    int.tryParse((value ?? '').trim()) == null ||
+                                    parsed > 4294967295) {
+                                  return 'Musbat butun en kiriting';
+                                }
+                                if (stage == PreparationWorkerApparatus.small &&
+                                    parsed > 1600) {
+                                  return 'Kichik Rezka limiti 1600 mm';
+                                }
+                                return null;
+                              },
                             ),
-                            decoration: _sheetFieldDecoration(
-                              sheet,
-                              label: 'Maksimal kirish eni',
-                              hint: stage == PreparationWorkerApparatus.small
-                                  ? '1600'
-                                  : '2500',
-                              unit: 'mm',
-                            ),
-                            onChanged: (value) => width = value,
-                            validator: (value) {
-                              final parsed = _number(value ?? '');
-                              if (parsed == null ||
-                                  parsed <= 0 ||
-                                  int.tryParse((value ?? '').trim()) == null ||
-                                  parsed > 4294967295) {
-                                return 'Musbat butun en kiriting';
-                              }
-                              if (stage == PreparationWorkerApparatus.small &&
-                                  parsed > 1600) {
-                                return 'Kichik Rezka limiti 1600 mm';
-                              }
-                              return null;
-                            },
                           ),
-                        ),
-                        _sheetSwitchSegment(
-                          sheet,
-                          slot: M3SegmentVerticalSlot.middle,
-                          title: 'Rulon diametri (mm)',
-                          value: diameter,
-                          onChanged: busy
-                              ? null
-                              : (value) => update(() => diameter = value),
-                        ),
+                          _sheetSwitchSegment(
+                            sheet,
+                            slot: M3SegmentVerticalSlot.middle,
+                            title: 'Rulon diametri (mm)',
+                            value: diameter,
+                            onChanged: busy
+                                ? null
+                                : (value) => update(() => diameter = value),
+                          ),
+                        ],
                         _sheetSwitchSegment(
                           sheet,
                           slot: M3SegmentVerticalSlot.bottom,
@@ -965,40 +1015,7 @@ class _PreparationApparatusWorkersScreenState
                           ])
                             for (final machine
                                 in _machines.where((m) => m.stage == stage))
-                              Material(
-                                type: MaterialType.transparency,
-                                child: ListTile(
-                                  key: ValueKey(machine.id),
-                                  dense: true,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                  ),
-                                  title: Text(
-                                    machine.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w500),
-                                  ),
-                                  subtitle: Text([
-                                    machine.stage.label,
-                                    '${machine.width} mm',
-                                    if (machine.diameter) 'Diametr',
-                                    if (!machine.active) 'Nofaol',
-                                  ].join(' · ')),
-                                  trailing: Icon(
-                                    Icons.chevron_right_rounded,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
-                                  enabled: !_saving,
-                                  onTap: () => _editMachine(machine),
-                                ),
-                              ),
+                              _machineTile(machine),
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: TextButton.icon(
@@ -1016,6 +1033,17 @@ class _PreparationApparatusWorkersScreenState
                         ],
                         _sectionDivider(context),
                       ],
+                      _sectionHeader(context, 'Metalayzer apparatlari'),
+                      for (final machine in _metal) _machineTile(machine),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: _saving ? null : () => _editMachine(null, metalayzer: true),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Metalayzer qo‘shish'),
+                        ),
+                      ),
+                      _sectionDivider(context),
                       const SizedBox(height: 10),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,

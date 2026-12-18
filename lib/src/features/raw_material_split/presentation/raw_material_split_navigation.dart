@@ -47,7 +47,9 @@ class RawMaterialSplitDock extends StatelessWidget {
 }
 
 class RawMaterialSplitDrawer extends StatelessWidget {
+  final bool metalayzer;
   const RawMaterialSplitDrawer({
+    this.metalayzer = false,
     super.key,
     this.profile = false,
     this.history = false,
@@ -66,21 +68,21 @@ class RawMaterialSplitDrawer extends StatelessWidget {
                   : daily
                       ? AppRoutes.preparationWorkerDaily
                       : rawMaterialSplitHomeRoute,
-          headerLabel: 'Rezka',
+          headerLabel: metalayzer ? 'Metalayzer' : 'Rezka',
           onNavigate: (route) =>
               AppRootNavigation.replaceRootRoute(context, route),
           destinations: [
             RoleNavigationDrawerDestination(
-                label: 'Rezka',
-                icon: Icons.content_cut,
-                selectedIcon: Icons.content_cut,
+                label: metalayzer ? 'Metalayzer' : 'Rezka',
+                icon: metalayzer ? Icons.format_list_numbered_rounded : Icons.content_cut,
+                selectedIcon: metalayzer ? Icons.format_list_numbered_rounded : Icons.content_cut,
                 routeName: rawMaterialSplitHomeRoute),
-            const RoleNavigationDrawerDestination(
+            if (!metalayzer) const RoleNavigationDrawerDestination(
                 label: 'Rezka tarixi',
                 icon: Icons.history_outlined,
                 selectedIcon: Icons.history_rounded,
                 routeName: AppRoutes.rawMaterialSplitHistory),
-            if (RouteAccess.canOpen(AppRoutes.preparationWorkerDaily))
+            if (!metalayzer && RouteAccess.canOpen(AppRoutes.preparationWorkerDaily))
               RoleNavigationDrawerDestination(
                   label: context.l10n.productionText('worker.daily'),
                   icon: Icons.today_outlined,

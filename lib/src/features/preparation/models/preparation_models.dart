@@ -3,7 +3,8 @@ import 'dart:math';
 enum PreparationWorkerApparatus {
   preparation('Asosiy tayyorlov apparati'),
   large('Katta Rezka'),
-  small('Kichik Rezka');
+  small('Kichik Rezka'),
+  metalayzer('Metalayzer');
 
   const PreparationWorkerApparatus(this.label);
 
@@ -40,7 +41,7 @@ class PreparationRezkaMachine {
             id: row['apparatus_id'] as String,
             name: row['name'] as String,
             stage: PreparationWorkerApparatus.fromJson(row['stage'])!,
-            width: row['max_width_mm'] as int,
+            width: row['stage'] == 'metalayzer' ? 0 : row['max_width_mm'] as int,
             diameter: row['diameter_enabled'] == true,
             active: row['active'] == true,
           ),

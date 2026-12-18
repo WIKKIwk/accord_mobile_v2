@@ -1678,6 +1678,152 @@ void main() {
     });
   }
 
+  testWidgets('Master-assigned Metalayzer opens the same worker page and scans from FAB',
+      (tester) async {
+    AppSession.instance.profile = _preparationWorker;
+    var scanned = false;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PreparationWorkerWorkspace(),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(RawMaterialSplitScreen), findsOneWidget);
+      expect(find.text('Metalayzer №2'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ombor tanlash'), findsOneWidget);
+      expect(find.text('Rezka tarixi'), findsNothing);
+      await tester.tap(find.text('QR scan qilish'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.descendant(
+        of: find.byType(RawMaterialScanDialog), matching: find.byType(TextField),
+      ), 'marked');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(scanned, isTrue);
+      expect(find.text('Metalayzer bo‘ldi'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Metalayzer bo‘ldi'), findsNothing);
+      expect(find.text('17.5 m'), findsOneWidget);
+    }, () => MockClient((request) async {
+      expect(request.method, 'GET');
+      switch (request.url.path) {
+        case '/v1/mobile/preparation/worker-apparatus':
+          return _json({'apparatus':'metalayzer'});
+        case '/v1/mobile/raw-material-split/snapshot':
+          return _json({
+            'apparatus':'metalayzer','apparatus_name':'Metalayzer №2',
+            'warehouses':['Raw W'],'queue':[],'history':[],
+          });
+        case '/v1/mobile/metalayzer/material':
+          scanned = true;
+          expect(request.url.queryParameters['barcode'], 'marked');
+          return _json({'stock_id':'m2','barcode':'marked','item_code':'PET',
+            'warehouse':'Raw W','qty':17.5,'uom':'m','is_metalayzer':true});
+        default:
+          fail('Unexpected request ${request.url}');
+      }
+    }));
+  });
+
+  testWidgets('Metalayzer reuses the worker queue, scan sheet and completion delta',
+      (tester) async {
+    AppSession.instance.profile = _preparationWorker;
+    final events = StreamController<RawSplitSnapshot>.broadcast();
+    late RawSplitSnapshot baseline;
+    var reads = 0, writes = 0;
+    const row = {
+      'stock_id': 'm1', 'barcode': 'metal-qr', 'item_code': 'PET',
+      'item_name': 'PET roll', 'warehouse': 'Raw W', 'qty': 17.5,
+      'uom': 'kg', 'is_metalayzer': false,
+    };
+    final marked = {...row, 'id': 'm1', 'is_metalayzer': true};
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RawMaterialSplitScreen(apparatusLabel: 'Metalayzer',
+          liveEventsLoader: (snapshot) {
+            baseline = snapshot;
+            return events.stream;
+          },
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(events.hasListener, isTrue);
+      expect(find.byType(ProductionSequenceRow), findsOneWidget);
+      expect(find.byTooltip('Printer tanlash'), findsNothing);
+      await tester.tap(find.byType(ProductionSequenceRow));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductionQuickScannerPanel), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('production-quick-scanner-manual-toggle')));
+      await tester.pumpAndSettle();
+      final manual = find.byKey(const ValueKey('production-quick-scanner-manual'));
+      for (final code in ['other', 'metal-qr']) {
+        await tester.enterText(manual, code);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        if (code == 'other') {
+          expect(find.text('QR kod tanlangan rulonga mos emas.'), findsOneWidget);
+        }
+      }
+      expect(find.text('Boshlash'), findsNothing);
+      expect(find.text('Metalayzer bo‘ldi').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Metalayzer bo‘ldi'));
+      await tester.pumpAndSettle();
+      expect(writes, 1);
+      events.add(baseline.applyLiveEvent({
+        'type':'state_delta','protocol':'state_delta_v2','epoch':'test',
+        'scope':'metal','base_rev':1,'rev':2,
+        'patch':{
+          'queue':{'remove':['m1'],'upsert':{}},
+          'history':{'remove':[],'upsert':{'m1':marked}},
+          'sequences':{'remove':[],'upsert':{'queue':[],'history':['m1']}},
+        },
+      }));
+      await tester.pumpAndSettle();
+      expect(reads, 1);
+      expect(find.text('Metalayzer bo‘ldi'), findsOneWidget);
+      expect(find.byType(ProductionQuickScannerPanel), findsNothing);
+      Navigator.of(tester.element(find.byType(WorkerOrderDetailList))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductionSequenceRow), findsNothing);
+      await tester.tap(find.byType(Tab).last);
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductionSequenceRow), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      unawaited(events.close());
+    }, () => MockClient((request) async {
+      switch (request.url.path) {
+        case '/v1/mobile/raw-material-split/snapshot':
+          reads++;
+          return http.Response(jsonEncode({
+            'epoch':'test','rev':1,'scope':'metal','apparatus':'metalayzer',
+            'warehouses':['Raw W'],'queue':[row],'history':[],
+          }), 200);
+        case '/v1/mobile/metalayzer/material':
+          expect(request.url.queryParameters['barcode'], 'metal-qr');
+          return http.Response(jsonEncode(writes == 0 ? row : marked), 200);
+        case '/v1/mobile/metalayzer/complete':
+          expect(request.method, 'POST');
+          expect(jsonDecode(request.body), {'barcode':'metal-qr'});
+          writes++;
+          return http.Response(jsonEncode(marked), 200);
+        default:
+          fail('Unexpected request ${request.url}');
+      }
+    }));
+  });
+
   testWidgets('FAB watches a scanned roll beyond the first ten until the sheet closes',
       (tester) async {
     AppSession.instance.profile = _preparationWorker;

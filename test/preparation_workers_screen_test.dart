@@ -127,6 +127,18 @@ void main() {
       expect(find.text('Kichik rezka №2'), findsOneWidget);
       dismissTopNotice();
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('worker-apparatus-picker-new-worker')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(SearchBar).last, 'Metalayzer');
+      await tester.pumpAndSettle();
+      expect(find.text('Metalayzer №1'), findsOneWidget);
+      expect(find.text('Metalayzer №2'), findsNothing);
+      await tester.tap(find.text('Metalayzer №1'));
+      await tester.pumpAndSettle();
+      expect(apparatus, 'metalayzer');
+      expect(find.text('Metalayzer №1'), findsOneWidget);
+      dismissTopNotice();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Profilni ochish'));
       await tester.pumpAndSettle();
       expect(find.byType(WorkerDetailScreen), findsOneWidget);
@@ -193,7 +205,7 @@ void main() {
               } else if (path.endsWith('/workers/new-worker/apparatus')) {
                 expect(request.method, 'PATCH');
                 final patch = jsonDecode(request.body) as Map;
-                expect(patch['apparatus_id'], 'small-2');
+                expect(patch['apparatus_id'], patch['apparatus'] == 'metalayzer' ? 'm1' : 'small-2');
                 apparatus = patch['apparatus'] as String;
                 data = {'apparatus': apparatus};
               } else if (path ==
@@ -243,8 +255,13 @@ void main() {
                       if (submitted != null) 'new-worker': apparatus
                     },
                     'rezka_configured': true,
+                    'metalayzer_machines': [
+                      for (var n = 1; n <= 2; n++)
+                        {'stage':'metalayzer', 'name':'Metalayzer №$n',
+                         'apparatus_id':'m$n', 'active':n == 1},
+                    ],
                     'machine_by_worker': {
-                      if (apparatus != null) 'new-worker': 'small-2'
+                      if (apparatus != null) 'new-worker': apparatus == 'metalayzer' ? 'm1' : 'small-2'
                     },
                     'rezka_machines': [
                       for (final stage in ['large', 'small'])
