@@ -1,7 +1,6 @@
 import '../../localization/app_localizations.dart';
 import '../buttons/app_action_button_styles.dart';
 import '../feedback/logout_prompt.dart';
-import '../feedback/spring_pressable.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RoleNavigationDrawerDestination {
@@ -112,20 +111,17 @@ class RoleNavigationDrawer extends StatelessWidget {
             left: 12,
             right: 12,
             bottom: 14,
-            child: SpringPressable(
-              child: FilledButton.tonalIcon(
-                onPressed: () async {
-                  Navigator.of(context).pop();
-                  await Future<void>.delayed(const Duration(milliseconds: 120));
-                  if (!context.mounted) {
-                    return;
-                  }
-                  await showLogoutPrompt(context);
-                },
-                icon: const Icon(Icons.logout_rounded),
-                label: Text(context.l10n.logoutTitle),
-                style: appPillActionButtonStyle,
-              ),
+            child: AppPillTonalButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await Future<void>.delayed(const Duration(milliseconds: 120));
+                if (!context.mounted) {
+                  return;
+                }
+                await showLogoutPrompt(context);
+              },
+              icon: Icons.logout_rounded,
+              label: context.l10n.logoutTitle,
             ),
           ),
         ],

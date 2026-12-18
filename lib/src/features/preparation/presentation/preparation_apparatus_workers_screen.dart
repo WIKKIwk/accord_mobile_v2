@@ -6,6 +6,8 @@ import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/session/session.dart';
 import '../../admin/presentation/admin_queue_policy_screen.dart';
 import '../../../core/session/session_read_scope.dart';
+import '../../../core/widgets/buttons/app_action_button_styles.dart';
+import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
@@ -595,13 +597,11 @@ class _PreparationApparatusWorkersScreenState
               subtitle: entries[i].subtitle,
               onTap: entries[i].onTap,
             ),
-          const SizedBox(height: 10),
-          Center(
-            child: TextButton.icon(
-              onPressed: () => _editMachine(null),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Apparat qo‘shish'),
-            ),
+          const SizedBox(height: 12),
+          AppPillTonalButton(
+            onPressed: _saving ? null : () => _editMachine(null),
+            icon: Icons.add_rounded,
+            label: 'Apparat qo‘shish',
           ),
         ],
       ),
@@ -725,6 +725,87 @@ class _PreparationApparatusWorkersScreenState
     });
   }
 
+  Widget _sheetStageSelector(
+    BuildContext context, {
+    required PreparationWorkerApparatus selected,
+    required bool enabled,
+    required ValueChanged<PreparationWorkerApparatus> onSelected,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (final type in [
+              PreparationWorkerApparatus.large,
+              PreparationWorkerApparatus.small,
+              PreparationWorkerApparatus.metalayzer,
+            ])
+              Expanded(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: !enabled || type == selected
+                        ? null
+                        : () => onSelected(type),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: type == selected
+                            ? scheme.surfaceContainerLowest
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (type == selected) ...[
+                            Icon(
+                              Icons.check_rounded,
+                              size: 15,
+                              color: scheme.primary,
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Flexible(
+                            child: Text(
+                              type.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                fontSize: 13,
+                                fontWeight: type == selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: type == selected
+                                    ? scheme.onSurface
+                                    : scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _editMachine(PreparationRezkaMachine? machine) async {
     if (!_current || _saving) return;
     final form = GlobalKey<FormState>();
@@ -756,7 +837,8 @@ class _PreparationApparatusWorkersScreenState
     var active = machine?.active ?? true;
     var busy = false;
     String? errorText;
-    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
+    final saved = await showWorkerActionSheet<bool>(
+      context: context,
       builder: (sheet) => StatefulBuilder(builder: (context, update) {
         final metal = stage == PreparationWorkerApparatus.metalayzer;
         final theme = Theme.of(sheet);
@@ -787,42 +869,80 @@ class _PreparationApparatusWorkersScreenState
 
         return PopScope(
           canPop: !busy,
-          child: AppShell(
-            title: machine?.name ?? 'Apparat qo‘shish',
-            subtitle: stage.label,
-            nativeTopBar: true,
+          child: SafeArea(
+            top: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                0,
+                16,
+                16 + MediaQuery.viewInsetsOf(sheet).bottom,
+              ),
               child: Form(
                 key: form,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                machine == null
+                                    ? 'Apparat qo‘shish'
+                                    : 'Apparatni tahrirlash',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              if (machine != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    stage.label,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Material(
+                          color: scheme.surfaceContainerHigh,
+                          shape: const CircleBorder(),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap:
+                                busy ? null : () => Navigator.of(sheet).pop(),
+                            child: SizedBox.square(
+                              dimension: 36,
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 20,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     if (machine == null && canAddRezka) ...[
-                      DropdownButtonFormField<PreparationWorkerApparatus>(
-                        initialValue: stage,
-                        decoration:
-                            const InputDecoration(labelText: 'Apparat turi'),
-                        items: [
-                          for (final type in [
-                            PreparationWorkerApparatus.large,
-                            PreparationWorkerApparatus.small,
-                            PreparationWorkerApparatus.metalayzer,
-                          ])
-                            DropdownMenuItem(
-                                value: type, child: Text(type.label)),
-                        ],
-                        onChanged: busy
-                            ? null
-                            : (next) {
-                                if (next == null) return;
-                                update(() {
-                                  final suggested = name == suggestedName();
-                                  stage = next;
-                                  if (suggested) name = suggestedName();
-                                });
-                              },
+                      _sheetStageSelector(
+                        sheet,
+                        selected: stage,
+                        enabled: !busy,
+                        onSelected: (next) => update(() {
+                          final suggested = name == suggestedName();
+                          stage = next;
+                          if (suggested) name = suggestedName();
+                        }),
                       ),
                       const SizedBox(height: 14),
                     ],
@@ -940,7 +1060,7 @@ class _PreparationApparatusWorkersScreenState
           ),
         );
       }),
-    ));
+    );
     if (saved != true || !mounted || !_current) return;
     try {
       await _reloadMachines();
