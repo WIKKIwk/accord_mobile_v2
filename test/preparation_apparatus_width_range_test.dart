@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
-import 'package:accord_mobile_v2/src/core/widgets/buttons/app_action_button_styles.dart';
+import 'package:accord_mobile_v2/src/core/widgets/buttons/app_pill_button.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_apparatus_workers_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -231,7 +231,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(CatalogListRow), findsNWidgets(3));
-      expect(find.byType(AppPillTonalButton), findsOneWidget);
+      expect(find.byType(AppPillButton), findsOneWidget);
       await tester.tap(find.text('Apparat qo‘shish'));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsOneWidget);

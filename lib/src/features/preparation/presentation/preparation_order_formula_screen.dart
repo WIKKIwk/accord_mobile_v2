@@ -6,6 +6,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/buttons/app_pill_button.dart';
 import '../../../core/widgets/feedback/inline_error_message.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
@@ -739,13 +740,15 @@ class _PreparationOrderFormulaScreenState
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: FilledButton(
-                      key: const ValueKey('preparation-recipe-additives-save'),
-                      style: FilledButton.styleFrom(shape: buttonShape),
+                    child: AppPillButton(
+                      buttonKey: const ValueKey(
+                        'preparation-recipe-additives-save',
+                      ),
                       onPressed: _saving || error != null
                           ? null
                           : () => _saveRecipeAdditives(draft),
-                      child: const UrduAwareText('Saqlash'),
+                      label: 'Saqlash',
+                      localizeLabel: true,
                     ),
                   ),
                 ],
@@ -1054,18 +1057,16 @@ class _PreparationOrderFormulaScreenState
                                 ],
                               ],
                               const SizedBox(height: 8),
-                              FilledButton.icon(
-                                key: const ValueKey(
+                              AppPillButton(
+                                buttonKey: const ValueKey(
                                     'preparation-formula-add-seriya'),
-                                style: FilledButton.styleFrom(
-                                  shape: const StadiumBorder(),
-                                ),
                                 onPressed: _saving
                                     ? null
                                     : () => setState(
                                         () => _rows.add(_FormulaRow())),
-                                icon: const Icon(Icons.add_rounded),
-                                label: const UrduAwareText('Seriyo qo‘shish'),
+                                icon: Icons.add_rounded,
+                                label: 'Seriyo qo‘shish',
+                                localizeLabel: true,
                               ),
                               const SizedBox(height: 8),
                               _FormulaTotalBar(total: _totalPercent(baseRows)),
@@ -1091,14 +1092,12 @@ class _PreparationOrderFormulaScreenState
                                 ),
                               ],
                               const SizedBox(height: 8),
-                              FilledButton(
-                                key: const ValueKey('preparation-formula-save'),
-                                style: FilledButton.styleFrom(
-                                  shape: const StadiumBorder(),
-                                ),
+                              AppPillButton(
+                                buttonKey:
+                                    const ValueKey('preparation-formula-save'),
                                 onPressed: _canSave ? _save : null,
-                                child: UrduAwareText(
-                                    _saving ? 'Saqlanmoqda…' : 'Saqlash'),
+                                label: _saving ? 'Saqlanmoqda…' : 'Saqlash',
+                                localizeLabel: true,
                               ),
                             ],
                           ),
@@ -1547,18 +1546,15 @@ class _FormulaRowCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            FilledButton.icon(
-              key: ValueKey('$keyPrefix-pick-$index'),
-              style: FilledButton.styleFrom(shape: const StadiumBorder()),
+            AppPillButton(
+              buttonKey: ValueKey('$keyPrefix-pick-$index'),
               onPressed: saving ? null : onPick,
-              icon: const Icon(Icons.inventory_2_outlined),
-              label: Text(
-                material == null
-                    ? 'Seriyo tanlang'
-                    : material.name.isEmpty
-                        ? material.code
-                        : material.name,
-              ),
+              icon: Icons.inventory_2_outlined,
+              label: material == null
+                  ? 'Seriyo tanlang'
+                  : material.name.isEmpty
+                      ? material.code
+                      : material.name,
             ),
             if (material != null) ...[
               const SizedBox(height: 8),

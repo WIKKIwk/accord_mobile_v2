@@ -6,7 +6,7 @@ import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/session/session.dart';
 import '../../admin/presentation/admin_queue_policy_screen.dart';
 import '../../../core/session/session_read_scope.dart';
-import '../../../core/widgets/buttons/app_action_button_styles.dart';
+import '../../../core/widgets/buttons/app_pill_button.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
@@ -598,7 +598,7 @@ class _PreparationApparatusWorkersScreenState
               onTap: entries[i].onTap,
             ),
           const SizedBox(height: 12),
-          AppPillTonalButton(
+          AppPillButton(
             onPressed: _saving ? null : () => _editMachine(null),
             icon: Icons.add_rounded,
             label: 'Apparat qo‘shish',
@@ -1045,13 +1045,10 @@ class _PreparationApparatusWorkersScreenState
                       ),
                     ],
                     const SizedBox(height: 16),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(50),
-                        shape: const StadiumBorder(),
-                      ),
+                    AppPillButton(
+                      minimumHeight: 50,
                       onPressed: busy ? null : save,
-                      child: const Text('Saqlash'),
+                      label: 'Saqlash',
                     ),
                   ],
                 ),
