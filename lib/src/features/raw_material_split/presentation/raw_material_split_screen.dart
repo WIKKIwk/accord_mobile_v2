@@ -41,8 +41,8 @@ import '../../../core/localization/urdu_aware_text.dart';
 class RawMaterialSplitScreen extends StatefulWidget {
   const RawMaterialSplitScreen({super.key, this.apparatusLabel, this.liveEventsLoader}) : _work = null;
 
-  const RawMaterialSplitScreen._worker(this._work)
-      : apparatusLabel = null, liveEventsLoader = null;
+  const RawMaterialSplitScreen._worker(this._work, this.liveEventsLoader)
+      : apparatusLabel = null;
 
   final Stream<RawSplitSnapshot> Function(RawSplitSnapshot)? liveEventsLoader;
 
@@ -101,8 +101,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   String _search = '';
   bool _validating = false;
   bool _windowChanged = false;
-  Map<String, String> get _window =>
-      workerWindowQuery(_limit, _search, _selectedWarehouse);
+  bool _watchScan = false;
+  Map<String, String> get _window => _watchScan
+      ? workerWindowQuery(0, widget._work!.barcode)
+      : workerWindowQuery(_limit, _search, _selectedWarehouse);
   WorkerWindowCache get _cache => WorkerWindowCache(
       jsonEncode(['split-v2', widget.apparatusLabel, _window]));
   RawSplitRoll? _lastRow;
@@ -149,27 +151,35 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   void initState() {
     super.initState();
     _scope = MobileApi.instance.rawSplitScope();
-    if (_workerQueue) {
+    final work = widget._work;
+    if (work != null) {
+      _lastRow = _row(work.queue.value, work.barcode);
+      _watchScan = work.expected == null && _lastRow == null &&
+          work.queue.value?.supportsDelta == true;
+    }
+    if (_workerQueue || _watchScan) {
       WidgetsBinding.instance.addObserver(this);
       AppSession.instance.revision.addListener(_sessionChanged);
     }
-    final work = widget._work;
     if (work == null) {
       _reload(restore: _workerQueue);
     } else {
-      _lastRow = _row(work.queue.value, work.barcode);
       work.queue.addListener(_queueChanged);
       _printer = work.printer;
       _wifiPrinter = work.wifi;
       _barcode.text = work.barcode;
       _scanned = work.expected == null;
-      _sourceLookup();
+      if (_watchScan) {
+        unawaited(_loadScanWindow());
+      } else {
+        _sourceLookup();
+      }
     }
   }
 
   @override
   void dispose() {
-    if (_workerQueue) {
+    if (_workerQueue || _watchScan) {
       AppSession.instance.revision.removeListener(_sessionChanged);
       WidgetsBinding.instance.removeObserver(this);
       _stopLive();
@@ -193,7 +203,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   void _sessionChanged() {
     if (!_current) {
       _stopLive();
-      _sheetQueue.value=null;
+      _sheetQueue.value = null;
+      if (_watchScan) _queueChanged();
       if (mounted) setState(() => _snapshot = null);
     }
   }
@@ -203,20 +214,56 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     if (state == AppLifecycleState.inactive) return;
     _foreground = state == AppLifecycleState.resumed;
     _stopLive();
-    if (!_foreground || !_current || _busy) return;
-    if (_retrySnapshot) {
+    if (!_foreground || !_current) return;
+    if (_busy && !_watchScan) return;
+    if (_retrySnapshot || (_watchScan && _snapshot == null)) {
       unawaited(_reload());
     } else {
       _startLive();
     }
   }
 
+  // The list may exclude a scanned roll by limit, warehouse or search.
+  // Subscribe to a barcode-filtered window without changing the list cursor.
+  Future<void> _loadScanWindow() async {
+    _stopLive();
+    final generation = _generation;
+    _retrySnapshot = false;
+    try {
+      final snapshot = await MobileApi.instance.rawSplitSnapshot(window: _window);
+      if (!_current || generation != _generation) return;
+      final initial = _snapshot == null;
+      _snapshot = snapshot;
+      if (initial) {
+        _lastRow = _row(snapshot, widget._work!.barcode);
+        unawaited(_sourceLookup());
+      } else {
+        _queueChanged();
+      }
+      _startLive();
+    } catch (error) {
+      if (!_current || generation != _generation) return;
+      if (isWorkerConnectionError(error)) {
+        _retrySnapshot = true;
+        unawaited(_retryRead(generation));
+      } else {
+        _denyScan();
+      }
+    }
+  }
+
+  void _denyScan() {
+    _stopLive();
+    _snapshot = null;
+    _queueChanged();
+  }
+
   void _startLive() {
     final initial = _snapshot;
-    if (!_workerQueue ||
+    if ((!_workerQueue && !_watchScan) ||
         !_foreground ||
         !_current ||
-        _locked ||
+        (!_watchScan && _locked) ||
         initial == null ||
         !initial.supportsDelta) {
       return;
@@ -224,13 +271,18 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     final window = _window;
     _live.follow(
         initial: initial,
-        cache: _cache,
+        cache: _watchScan ? null : _cache,
         restored: _validating,
         active: () => _foreground && _current,
         source: widget.liveEventsLoader ??
             (value) => MobileApi.instance.rawSplitLive(value, window: window),
         encode: (value) => value.toCache(),
         apply: (snapshot) {
+          if (_watchScan) {
+            _snapshot = snapshot;
+            _queueChanged();
+            return;
+          }
           _validating = false;
           _sheetQueue.value = snapshot;
           setState(() {
@@ -239,6 +291,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
           });
         },
         denied: () {
+          if (_watchScan) return _denyScan();
           _sheetQueue.value = null;
           setState(() {
             _snapshot = null;
@@ -256,8 +309,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   void _queueChanged() {
     final work = widget._work;
     if (!mounted || work == null || _saved != null) return;
-    final next = _row(work.queue.value, work.barcode);
-    if (identical(next, _lastRow) && !_queueDirty && work.queue.value != null) {
+    final queue = _watchScan ? _snapshot : work.queue.value;
+    final authorized = _current && work.queue.value != null && queue != null;
+    final next = _row(queue, work.barcode);
+    if (identical(next, _lastRow) && !_queueDirty && authorized) {
       return;
     }
     if (_locked) {
@@ -267,7 +322,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     _queueDirty = false;
     final previous = _lastRow;
     _lastRow = next;
-    if (work.queue.value == null || !_current) {
+    if (!authorized) {
       setState(() {
         _source = null;
         _cut = null;
@@ -336,6 +391,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   }
 
   Future<void> _reload({bool restore = false}) async {
+    if (_watchScan) return _loadScanWindow();
     if (_busy || (_workerQueue && !_current)) return;
     if (_workerQueue) _stopLive();
     _retrySnapshot = false;
@@ -1015,7 +1071,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
             _wifiPrinter = wifi;
           });
         },
-      )),
+      ), widget.liveEventsLoader),
     );
     if (!_current) return;
     // A live queue already owns the new revision. Only unresolved local
@@ -1148,7 +1204,8 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
               subtitle: roll?.barcode,
             ),
           ),
-          if (_busy) const LinearProgressIndicator(),
+          if (_busy || (_watchScan && _snapshot == null && error == null))
+            const LinearProgressIndicator(),
           if (error != null && (!_finishing || cut == null || _pending != null))
             error,
           ..._retryFields(),

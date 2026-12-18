@@ -1662,6 +1662,142 @@ void main() {
     });
   }
 
+  testWidgets('FAB watches a scanned roll beyond the first ten until the sheet closes',
+      (tester) async {
+    AppSession.instance.profile = _preparationWorker;
+    final list = StreamController<RawSplitSnapshot>.broadcast();
+    final scan = StreamController<RawSplitSnapshot>.broadcast();
+    late RawSplitSnapshot focused;
+    var listReads = 0, scanReads = 0, sourceReads = 0;
+    String? mode;
+    const lane = {'code': '0126', 'width_mm': '400'};
+    Map<String, Object?> row() => {
+      ..._source, 'width_mm': '2000', 'length_m': '4750',
+      'revision': mode ?? 'auto', 'rezka_plan': mode,
+      'lanes': List.filled(5, lane),
+    };
+    Map<String, Object> cut(bool direct) => {
+      'apparatus_id': 'large', 'stage': 'large',
+      'mode': direct ? 'direct' : 'halves', 'trim_mm': '0',
+      'cut_positions_mm': direct ? ['400','800','1200','1600'] : ['800'],
+      'outputs': [
+        for (final n in direct ? [1,1,1,1,1] : [2,3])
+          {'width_mm': '${n * 400}', 'lanes': List.filled(n, lane)},
+      ],
+    };
+    await http.runWithClient(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RawMaterialSplitScreen(apparatusLabel: 'Katta Rezka',
+          liveEventsLoader: (snapshot) {
+            if (snapshot.scope == 'list') return list.stream;
+            focused = snapshot;
+            return scan.stream;
+          },
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('QR scan qilish'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.descendant(
+        of: find.byType(RawMaterialScanDialog), matching: find.byType(TextField),
+      ), 'parent');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      SwitchListTile toggle() => tester.widget(find.byKey(const ValueKey('rezka-direct-switch')));
+      expect(toggle().onChanged, isNotNull);
+      expect(list.hasListener, isTrue);
+      expect(scan.hasListener, isTrue);
+      expect(sourceReads, 1);
+      Future<void> plan(String? next, {bool other = false}) async {
+        if (!other) mode = next;
+        focused = focused.applyLiveEvent({
+          'type': 'state_delta', 'protocol': 'state_delta_v2',
+          'epoch': 'test', 'scope': 'scan',
+          'base_rev': focused.revision, 'rev': focused.revision + 1,
+          'patch': {
+            'queue': {
+              'remove': [],
+              'upsert': {
+                if (other)
+                  'parent-2': {...row(), 'barcode': 'parent-2', 'stock_id': 'parent-2',
+                    'revision': 'changed', 'rezka_plan': next}
+                else
+                  'parent': row(),
+              },
+            },
+          },
+        });
+        scan.add(focused);
+        await tester.pumpAndSettle();
+      }
+      await plan('direct', other: true);
+      expect(sourceReads, 1);
+      expect(toggle().onChanged, isNotNull);
+      await plan('direct');
+      expect(toggle().value, isTrue);
+      expect(toggle().onChanged, isNull);
+      expect(find.text('5 ta kadr · 5 ta rulon'), findsOneWidget);
+      await plan('halves');
+      expect(toggle().value, isFalse);
+      expect(toggle().onChanged, isNull);
+      expect(find.text('5 ta kadr · 2 ta rulon'), findsOneWidget);
+      await plan(null);
+      expect(toggle().onChanged, isNotNull);
+      expect(find.text('Boshlash'), findsOneWidget);
+      expect(sourceReads, 4);
+      await tester.tap(find.byType(WorkerOrderDetailCloseButton));
+      await tester.pumpAndSettle();
+      expect(scan.hasListener, isFalse);
+      expect(list.hasListener, isTrue);
+      expect(listReads, 1);
+      expect(scanReads, 1);
+      await tester.pumpWidget(const SizedBox.shrink());
+      unawaited(list.close());
+      unawaited(scan.close());
+      await tester.pump();
+    }, () => MockClient((request) async {
+      final query = request.url.queryParameters;
+      if (request.url.path.endsWith('/source')) {
+        sourceReads++;
+        expect(query['barcode'], 'parent');
+        return _json({...row(), 'guidance': {
+          'status': 'ready', 'master_planned': mode != null,
+          'cut': cut(mode == 'direct'),
+          if (mode == null) 'alternative_cut': cut(true),
+        }});
+      }
+      if (request.url.path.endsWith('/notes/scan')) return _json({'notes': []});
+      expect(request.url.path, '/v1/mobile/raw-material-split/snapshot');
+      final filtered = query.containsKey('queue_search');
+      if (filtered) {
+        scanReads++;
+        expect(query, {'queue_limit': '0', 'queue_search': 'parent'});
+      } else {
+        listReads++;
+        expect(query['queue_limit'], '10');
+      }
+      return _json({
+        'epoch': 'test', 'scope': filtered ? 'scan' : 'list', 'rev': 1,
+        'warehouses': ['Raw W'], 'history': [],
+        'queue': filtered ? [
+          {...row(), 'stock_id': 'parent-2', 'barcode': 'parent-2'},
+          row(),
+        ] : [
+          for (var i = 0; i < 10; i++)
+            {..._source, 'stock_id': 'other-$i', 'barcode': 'other-$i'},
+        ],
+      });
+    }));
+  });
+
   testWidgets('split live retries a cold outage and stops after access is denied',
       (tester) async {
     AppSession.instance.profile = _preparationWorker;

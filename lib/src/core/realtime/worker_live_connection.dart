@@ -231,7 +231,7 @@ class WorkerListSync<T extends Object> {
 
   void follow({
     required T initial,
-    required WorkerWindowCache cache,
+    WorkerWindowCache? cache,
     required bool Function() active,
     required Stream<T> Function(T) source,
     required Map<String, dynamic> Function(T) encode,
@@ -266,7 +266,7 @@ class WorkerListSync<T extends Object> {
         if (changed || !_validated) {
           _validated = true;
           apply(value);
-          if (changed) {
+          if (changed && cache != null) {
             _cacheSave = WorkerWindowCache.scheduleSave(_cacheSave, () {
               if (valid()) cache.save(encode(value));
             });
@@ -280,13 +280,13 @@ class WorkerListSync<T extends Object> {
           _ => null,
         };
         if (status == 401 || status == 403) {
-          cache.discard();
+          cache?.discard();
           clear();
           denied();
           return false;
         }
         if (error is RawSplitResync) {
-          cache.discard();
+          cache?.discard();
           await reload();
           return false;
         }
