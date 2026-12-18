@@ -34,8 +34,40 @@ double preparationVariantLimit(Map<String, dynamic>? settings) {
   );
 }
 
+/// A single layout stays one queue item. Split only its linear web length,
+/// after lane allocation and variant placement, without expanding large lists.
+class CuttingRollPlan {
+  // Match the six decimal places used for ERP quantities. Integer division
+  // avoids a phantom tail when e.g. 0.3 m is divided into 0.1 m rolls.
+  factory CuttingRollPlan(double metres, double limit) {
+    const scale = 1000000;
+    final total = (metres * scale).round();
+    final capacity = (limit * scale).round();
+    return CuttingRollPlan._(limit, total ~/ capacity, (total % capacity) / scale);
+  }
+
+  const CuttingRollPlan._(this.limit, this.full, this.tail);
+
+  final double limit, tail;
+  final int full;
+  int get count => full + (tail > 0 ? 1 : 0);
+  double get next => full > 0 ? limit : tail;
+
+  String label(String Function(double) number) {
+    if (count == 1) return '1 ta rulon · ${number(next)} m';
+    final parts = [
+      if (full > 0) '$full × ${number(limit)} m',
+      if (tail > 0) '${number(tail)} m',
+    ];
+    return '$count ta rulon · ${parts.join(' + ')}';
+  }
+}
+
 class CuttingLimits {
-  const CuttingLimits(this.minimum, this.maximum, {this.extra = 0});
+  const CuttingLimits(this.minimum, this.maximum,
+      {this.extra = 0, this.rollLimit});
+  // Null means the server did not provide the setting. Zero is an unmatched micron.
+  final double? rollLimit;
   final double minimum, maximum, extra;
 
   bool allows(double width) =>
@@ -66,13 +98,27 @@ class CuttingLimits {
         break;
       }
     }
-    return CuttingLimits(minimumMm, maximumMm, extra: extra);
+    final table = settings?['roll_limits'] as List?;
+    double? limit = table == null ? null : 0;
+    for (final row in table ?? const []) {
+      if (row is Map && row['micron'] == micron) {
+        final value = row['max_metres'];
+        if (value is! num || !value.isFinite || value < 0.000001) return null;
+        limit = value.toDouble();
+        break;
+      }
+    }
+    return CuttingLimits(minimumMm, maximumMm, extra: extra, rollLimit: limit);
   }
 }
 
 class CuttingRun {
   const CuttingRun(this.lanes, this.width, this.metres,
-      {this.limitingOrderId, this.variants = const []});
+      {this.limitingOrderId, this.variants = const [], this.rollLimit});
+  final double? rollLimit;
+  CuttingRollPlan? get rolls => (rollLimit ?? 0) > 0 && metres > 0
+      ? CuttingRollPlan(metres, rollLimit!)
+      : null;
   final Map<String, int> lanes;
 
   /// Occupied width, including the micron allowance once across the master roll.
@@ -114,6 +160,7 @@ Map<String, Object?> preparationCuttingPlanPayload({
       'micron': micron,
       'width_mm': run.width,
       'parent_metres': run.metres,
+      if (run.rollLimit != null) 'roll_limit_m': run.rollLimit,
       'orders': [
         for (final id in run.lanes.keys.toList()..sort())
           {
@@ -154,7 +201,7 @@ CuttingRun manualCuttingRun(
   }
   if (used.isEmpty) return const CuttingRun({}, 0, 0);
   return CuttingRun(used, width + limits.extra, metres,
-      limitingOrderId: limitingOrderId);
+      limitingOrderId: limitingOrderId, rollLimit: limits.rollLimit);
 }
 
 // Pack unbounded lane widths into the available web. Divide by their common
@@ -387,7 +434,8 @@ CuttingRun? proposeCuttingVariant(
               metres - order.metres / run.lanes[order.id]!,
               orderId: order.id),
     ];
-    final candidate = CuttingRun(run.lanes, width, metres, variants: variants);
+    final candidate = CuttingRun(run.lanes, width, metres,
+        variants: variants, rollLimit: limits.rollLimit);
     if (variants.isNotEmpty && candidate.variantMetres <= budget + 1e-7) {
       return candidate;
     }

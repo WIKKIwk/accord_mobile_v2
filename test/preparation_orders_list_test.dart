@@ -1083,6 +1083,7 @@ void main() {
       expect(inRow(firstRow, find.text('2 kadr')), findsOneWidget);
       expect(find.text('2\u202f490 mm'), findsOneWidget);
       expect(find.text('Keng rulon yurishi: 33\u202f000 m'), findsOneWidget);
+      expect(find.text('3 ta rulon · 2 × 12\u202f000 m + 9\u202f000 m'), findsOneWidget);
       expect(details, findsNothing);
       expect(tester.getRect(summary).right, lessThan(tester.getRect(fab).left));
       await tester.tap(find.byTooltip('Bichim tafsilotlari'));
@@ -1135,6 +1136,7 @@ void main() {
       expect(submitted, containsPair('warehouse', 'Tayyor rulon ombori'));
       expect(submitted, containsPair('micron', 12));
       expect(submitted, containsPair('parent_metres', 33000));
+      expect(submitted, containsPair('roll_limit_m', 12000));
       expect(submitted!.containsKey('lane_order'), isFalse);
       expect(submitted?['orders'], [
         {'order_id': 'zakaz-1', 'width_mm': 795, 'lanes': 2, 'metres': 66000},
@@ -1254,6 +1256,7 @@ void main() {
       if (request.url.path.endsWith('/apparatus-settings')) {
         return Future.value(_response({'ok': true, 'settings': {
           'mouth_width_min_m': 2.4, 'mouth_width_max_m': 2.52, 'width_rules': [],
+          'roll_limits': [{'micron': 12, 'max_metres': 12000}],
           'rezka_apparatus_enabled': true,
           'rezka_setup': {
             'large': {'max_width_mm': 2500},

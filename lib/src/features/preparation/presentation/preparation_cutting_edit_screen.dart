@@ -243,7 +243,7 @@ class _PreparationCuttingEditScreenState
           orderId: orderId));
     }
 
-    final run = CuttingRun(lanes, width, parent, variants: variants);
+    final run = CuttingRun(lanes, width, parent, variants: variants, rollLimit: limits.rollLimit);
     if (!limits.allows(width)) {
       return (
         run: run,
@@ -447,6 +447,8 @@ class _PreparationCuttingEditScreenState
                     ),
                   ]),
                   _section('Bichim hisobi', [
+                    if (run?.rolls case final rolls?)
+                      Text(rolls.label(preparationCuttingNumber)),
                     if (run != null) ...[
                       Text(
                           'Jami en: ${preparationCuttingNumber(run.width)} mm'),

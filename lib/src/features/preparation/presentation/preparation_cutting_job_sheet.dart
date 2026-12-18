@@ -408,7 +408,11 @@ class _PreparationCuttingJobSheetState
               ),
               const SizedBox(height: 8),
             ],
-            _CuttingJobSetupCard(plan: plan, readOnly: widget.readOnly),
+            _CuttingJobSetupCard(
+              plan: plan,
+              readOnly: widget.readOnly,
+              completed: completion != null,
+            ),
             gap,
             if (widget.readOnly && formula != null) ...[
               _CuttingDetailCard(
@@ -536,7 +540,11 @@ class _CuttingDetailCard extends StatelessWidget {
 }
 
 class _CuttingJobSetupCard extends StatelessWidget {
-  const _CuttingJobSetupCard({required this.plan, required this.readOnly});
+  const _CuttingJobSetupCard({
+    required this.plan, required this.readOnly, required this.completed,
+  });
+
+  final bool completed;
 
   final PreparationCuttingPlan plan;
   final bool readOnly;
@@ -568,6 +576,10 @@ class _CuttingJobSetupCard extends StatelessWidget {
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           const Divider(height: 16),
+          if (plan.rolls case final rolls? when !completed) ...[
+            Text(rolls.label(n), style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+          ],
           if (readOnly) ...[
             AppInfoRow(
                 label: 'Xomashyo turi', value: plan.material, labelWidth: 132),
@@ -836,7 +848,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   final _remainder = TextEditingController();
   final _note = TextEditingController();
   late final _roll =
-      _CuttingRollInput(widget.job.plan.width, widget.job.plan.parentMetres);
+      _CuttingRollInput(widget.job.plan.width, widget.job.nextParentMetres);
   PreparationCuttingOrder? _destination;
   String? _error;
 
@@ -926,10 +938,16 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
           controller: _roll.metres,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [_quantityInput],
-          decoration: const InputDecoration(
-              labelText: 'Rulon metraji', suffixText: 'm'),
+          decoration: InputDecoration(
+              labelText: 'Rulon metraji', suffixText: 'm',
+              helperText: widget.job.plan.rollLimit == null ? null
+                  : 'Bir rulon uchun ko‘pi bilan ${preparationCuttingNumber(widget.job.plan.rollLimit!)} m'),
           validator: (value) {
             final metres = _decimal(value);
+            final limit = widget.job.plan.rollLimit;
+            if (limit != null && metres != null && metres > limit) {
+              return 'Maksimal metraj ${preparationCuttingNumber(limit)} m';
+            }
             return metres != null && metres.isFinite && metres > 0
                 ? null
                 : 'Musbat metraj kiriting';
@@ -1018,9 +1036,9 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
 }
 
 class _CuttingRollInput {
-  _CuttingRollInput(double plannedWidth, double plannedMetres)
+  _CuttingRollInput(double plannedWidth, double? plannedMetres)
       : width = TextEditingController(text: _format(plannedWidth)),
-        metres = TextEditingController(text: _format(plannedMetres));
+        metres = TextEditingController(text: plannedMetres == null ? null : _format(plannedMetres));
 
   static String _format(double value) =>
       formatQuantity(value, decimalPlaces: 6, trimTrailingZeros: true);

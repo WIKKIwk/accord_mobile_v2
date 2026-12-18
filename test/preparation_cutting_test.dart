@@ -4,6 +4,49 @@ import 'package:accord_mobile_v2/src/features/preparation/logic/preparation_cutt
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('micron caps each physical roll after lane planning', () {
+    final settings = {
+      'mouth_width_min_m': 2.0,
+      'mouth_width_max_m': 2.5,
+      'roll_limits': [
+        {'micron': 30, 'max_metres': 12000}
+      ],
+    };
+    final limits = CuttingLimits.fromSettings(settings, 30)!;
+    final run =
+        planCuttingRuns([(id: 'A', width: 2100.0, metres: 30000.0)], limits)
+            .single;
+    expect(run.rolls!.count, 3);
+    expect(run.rolls!.full, 2);
+    expect(run.rolls!.tail, 6000);
+    expect(run.output('A'), 30000);
+    final two =
+        planCuttingRuns([(id: 'B', width: 1050.0, metres: 30000.0)], limits)
+            .single;
+    expect(two.rolls!.count, 2);
+    expect(two.rolls!.tail, 3000);
+    expect(two.output('B'), 30000);
+    expect(CuttingRollPlan(24000, 12000).count, 2);
+    expect(CuttingRollPlan(6000, 12000).count, 1);
+    expect(CuttingRollPlan(0.3, 0.1).full, 3);
+    expect(CuttingRollPlan(0.3, 0.1).tail, 0);
+    expect(CuttingLimits.fromSettings(settings, 31)!.rollLimit, 0);
+    final mixed = planCuttingOptions(
+        [
+          (id: 'A', width: 795.0, metres: 30000.0),
+          (id: 'B', width: 900.0, metres: 30000.0),
+        ],
+        limits,
+        variantWidths: [795, 900],
+        budget: 30000,
+        selected: false);
+    final proposed = mixed.proposed!.single;
+    expect(proposed.rolls!.count, 3);
+    expect(proposed.variantMetres, 30000);
+    expect(proposed.output('A'), 30000);
+    expect(proposed.output('B'), 30000);
+  });
+
   const limits = CuttingLimits(2400, 2520);
   const a = (id: 'A', width: 795.0, metres: 66000.0);
   test('two adjacent lanes deliver the order with half the parent length', () {

@@ -489,6 +489,10 @@ extension _PreparationCutting on _PreparationOrdersListState {
                                       'Keng rulon yurishi: ${_cutNumber(run.metres)} m',
                                       style: theme.textTheme.bodySmall,
                                     ),
+                                    if (run.rolls case final rolls?)
+                                      Text(rolls.label(_cutNumber),
+                                          style: theme.textTheme.labelMedium?.copyWith(
+                                              color: scheme.primary)),
                                   ],
                                 )
                               : Text(mode.title,

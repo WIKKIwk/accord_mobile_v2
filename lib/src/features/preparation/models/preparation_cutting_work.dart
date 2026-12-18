@@ -1,3 +1,4 @@
+import '../logic/preparation_cutting.dart';
 import 'preparation_models.dart';
 
 typedef PreparationWorkMap = ({
@@ -62,6 +63,16 @@ class PreparationCuttingJob {
   final PreparationCuttingPlan plan;
   final PreparationCuttingCompletion? completion;
 
+  double? get nextParentMetres {
+    final rolls = plan.rolls;
+    if (rolls == null) return plan.parentMetres;
+    // Order-sized outputs may share the same web. Do not guess its consumption.
+    if (detachedRolls.any((r) => r.orderId != null)) return null;
+    final remaining = detachedRolls.fold(plan.parentMetres, (m, r) => m - r.metres);
+    if (remaining <= 0) return null;
+    return CuttingRollPlan(remaining, rolls.limit).next;
+  }
+
   bool get canReorder =>
       controlState == 'active' &&
       (status == 'pending' || status == 'paused') &&
@@ -82,6 +93,7 @@ class PreparationCuttingPlan {
         mixedMaterials = json['mixed_materials'] == true,
         micron = json['micron'] as int,
         width = (json['width_mm'] as num).toDouble(),
+        rollLimit = (json['roll_limit_m'] as num?)?.toDouble(),
         parentMetres = (json['parent_metres'] as num).toDouble(),
         warehouse = json['warehouse'] as String?,
         extraWidth = (json['extra_width_mm'] as num).toDouble(),
@@ -101,6 +113,9 @@ class PreparationCuttingPlan {
   final int micron;
   final String? warehouse;
   final double width, parentMetres, extraWidth;
+  final double? rollLimit;
+  CuttingRollPlan? get rolls => (rollLimit ?? 0) > 0
+      ? CuttingRollPlan(parentMetres, rollLimit!) : null;
   final PreparationCuttingFormula? formula;
   final List<PreparationCuttingOrder> orders;
   final List<PreparationCuttingVariant> variants;

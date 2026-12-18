@@ -47,8 +47,22 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> open(Finder item) async {
+      await tester.ensureVisible(item);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> back() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    final mainPage = find.text('Asosiy tayyorlov');
+    final table = find.text('Mikron bo‘yicha maksimal rulon metraji');
     final settings = <String, Object?>{
       'mouth_width_mm': 1250,
+      'roll_limits': [{'micron': 30, 'max_metres': 12000}],
       'width_rules': []
     };
     var saves = 0;
@@ -72,6 +86,9 @@ void main() {
       final limit =
           find.byKey(const ValueKey('preparation-variant-limit-field'));
       final save = find.widgetWithText(FilledButton, 'Saqlash');
+      expect(min, findsNothing);
+      expect(table, findsNothing);
+      await open(mainPage);
       for (final field in [min, max]) {
         final input =
             find.descendant(of: field, matching: find.byType(TextField));
@@ -87,6 +104,20 @@ void main() {
       expect(find.text('Eng kichik endan kam'), findsOneWidget);
       expect(saves, 0);
 
+      await open(table);
+      final microns = find.widgetWithText(TextFormField, 'Qalinlik');
+      final lengths = find.widgetWithText(TextFormField, 'Maksimal metraj');
+      expect(tester.widget<TextFormField>(lengths).initialValue, '12000');
+      await open(find.text('Mikron qo‘shish'));
+      await tester.enterText(microns.last, '30');
+      await tester.enterText(lengths.last, '0');
+      await open(find.text('Qo‘llash'));
+      expect(find.text('Mikron takrorlangan'), findsNWidgets(2));
+      expect(find.text('Musbat son kiriting'), findsOneWidget);
+      await tester.enterText(microns.last, '25');
+      await tester.enterText(lengths.last, '12300');
+      await open(find.text('Qo‘llash'));
+      expect(find.text('O‘zgarishlarni saqlang'), findsOneWidget);
       await tester.enterText(min, '2200,5');
       await tester.enterText(max, '2500');
       await tester.enterText(limit, '40000');
@@ -97,15 +128,26 @@ void main() {
         'mouth_width_min_m': 2.2005,
         'mouth_width_max_m': 2.5,
         'variant_limit_m': 40000,
+        'roll_limits': [
+          {'micron': 25, 'max_metres': 12300},
+          {'micron': 30, 'max_metres': 12000},
+        ],
         'width_rules': [],
       });
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
+      await open(mainPage);
       expect(tester.widget<TextFormField>(min).initialValue, '2200.5');
       expect(tester.widget<TextFormField>(max).initialValue, '2500');
       expect(tester.widget<TextFormField>(limit).initialValue, '40000');
+
+      await open(table);
+      expect(tester.widget<TextFormField>(lengths.first).initialValue, '12300');
+      await open(find.byTooltip('Qatorni o‘chirish').first);
+      await back();
+      expect(find.text('2 ta mikron'), findsOneWidget);
 
       // The previous form could save the millimetre input in the metre fields.
       settings['mouth_width_min_m'] = 2200;
@@ -114,6 +156,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
+      await open(mainPage);
       expect(tester.widget<TextFormField>(min).initialValue, '2200');
       expect(tester.widget<TextFormField>(max).initialValue, '2500');
       await tester.tap(save);
@@ -153,8 +196,8 @@ void main() {
       expect(saves, 2);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
-      expect(tester.getTopLeft(largeWidth).dy,
-          lessThan(tester.getTopLeft(limit).dy));
+      await open(find.text('Rezka apparatlarini sozlash'));
+      expect(limit, findsNothing);
       expect(tester.widget<TextFormField>(smallWidth).initialValue, '1600');
 
       await tester.enterText(largeWidth, '2500');
@@ -171,7 +214,7 @@ void main() {
       await tester.ensureVisible(save);
       await tester.tap(save);
       await tester.pumpAndSettle();
-      expect(saves, 3);
+      expect(saves, 2);
       expect(settings['rezka_setup'], {
         'large': {'max_width_mm': 2500},
         'small': {'max_width_mm': 1550},
@@ -189,17 +232,19 @@ void main() {
           find.widgetWithText(TextFormField, 'Maksimal kirish eni'), '1200');
       await tester.tap(save.last);
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('queue-policy-second')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('second')));
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(diameter).value, isTrue);
+      expect(find.byKey(const ValueKey('queue-policy-second')), findsOneWidget);
       await tester.tap(find.text('Faol'));
       await tester.pumpAndSettle();
       await tester.tap(save.last);
       await tester.pumpAndSettle();
       expect(find.textContaining('Nofaol'), findsOneWidget);
       expect(find.byKey(const ValueKey('queue-policy-second')), findsNothing);
+      await open(find.byKey(const ValueKey('small')));
       await selectMode('small', 'Ketma-ket');
+      await back();
       expect(settings['queue_policies'], {'small': 'strict_sequence'});
       expect(find.byKey(const ValueKey('small')), findsOneWidget);
       await openSettings(additional: true);
@@ -225,7 +270,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(settings['cpp_apparatus_enabled'], isFalse);
       await openSettings();
-      final addMetal = find.text('Metalayzer qo‘shish');
+      final addMetal = find.text('Apparat qo‘shish');
       await tester.ensureVisible(addMetal);
       await tester.tap(addMetal);
       await tester.pumpAndSettle();
@@ -235,7 +280,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('metal-1')), findsOneWidget);
       expect(find.byKey(const ValueKey('queue-policy-small')), findsNothing);
+      await open(mainPage);
       await selectMode('preparation', 'Erkin');
+      await back();
+      await open(find.byKey(const ValueKey('metal-1')));
       await selectMode('metal-1', 'Ketma-ket');
       expect(settings['queue_policies'], {
         'small': 'strict_sequence',
@@ -244,6 +292,7 @@ void main() {
       });
       await tester.pumpWidget(const SizedBox.shrink());
       await openSettings();
+      await open(find.byKey(const ValueKey('metal-1')));
       await selectMode('metal-1', 'Erkin');
       expect((settings['queue_policies'] as Map)['metal-1'], 'free_pick');
       expect(settings['rezka_apparatus_enabled'], isFalse);

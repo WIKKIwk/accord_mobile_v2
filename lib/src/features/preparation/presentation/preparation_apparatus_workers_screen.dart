@@ -3,11 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
-import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';
 import '../../admin/presentation/admin_queue_policy_screen.dart';
 import '../../../core/session/session_read_scope.dart';
-import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../models/preparation_models.dart';
@@ -16,8 +14,21 @@ import '../logic/preparation_cutting.dart'
     show preparationApparatusWidthsMm, preparationVariantLimit;
 import 'preparation_navigation.dart';
 
+enum _SettingsPage {
+  main('Asosiy tayyorlov'),
+  rezka('Rezka apparatlarini sozlash');
+
+  const _SettingsPage(this.title);
+  final String title;
+}
+
 class PreparationApparatusWorkersScreen extends StatefulWidget {
-  const PreparationApparatusWorkersScreen({super.key, this.additional = false});
+  const PreparationApparatusWorkersScreen({super.key, this.additional = false})
+      : _detail = null;
+
+  const PreparationApparatusWorkersScreen._page(this._detail)
+      : additional = false;
+  final _SettingsPage? _detail;
 
   final bool additional;
 
@@ -35,7 +46,9 @@ class _PreparationApparatusWorkersScreenState
   String _mouthWidthMin = '';
   String _mouthWidthMax = '';
   String? _variantLimit;
-  List<_WidthRule> _rules = [_WidthRule()];
+  List<_WidthRule> _rules = [];
+  List<Map<String, dynamic>> _rollLimits = [];
+  bool _limitsChanged = false;
   bool _workerRequired = false;
   List<PreparationRezkaMachine> _machines = const [];
   final _savingPolicies = <String>{};
@@ -69,7 +82,8 @@ class _PreparationApparatusWorkersScreenState
       _workerRequired = settings['worker_required'] == true;
       _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
       _metal = PreparationRezkaMachine.parse(settings['metalayzer_machines']);
-      _policies = settings['queue_policies'] as Map<String, dynamic>? ?? const {};
+      _policies =
+          settings['queue_policies'] as Map<String, dynamic>? ?? const {};
       _rezkaApparatusEnabled = settings['rezka_apparatus_enabled'] == true;
       _cppApparatusEnabled = settings['cpp_apparatus_enabled'] == true;
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
@@ -80,6 +94,8 @@ class _PreparationApparatusWorkersScreenState
       _variantLimit = settings.containsKey('variant_limit_m')
           ? _fieldText(preparationVariantLimit(settings))
           : null;
+      _rollLimits = (settings['roll_limits'] as List? ?? const [])
+          .cast<Map<String, dynamic>>();
       if (rules != null) {
         _rules = rules.map((rule) {
           return _WidthRule(
@@ -106,28 +122,33 @@ class _PreparationApparatusWorkersScreenState
         !_form.currentState!.validate()) {
       return;
     }
-    final sorted = [..._rules]
-      ..sort((a, b) => _number(a.from)!.compareTo(_number(b.from)!));
-    for (var i = 1; i < sorted.length; i++) {
-      if (_number(sorted[i].from)! <= _number(sorted[i - 1].to)!) {
-        _notify('Mikron oraliqlari bir-birini qoplamasligi kerak');
-        return;
+    if (widget._detail == _SettingsPage.main) {
+      final sorted = [..._rules]
+        ..sort((a, b) => _number(a.from)!.compareTo(_number(b.from)!));
+      for (var i = 1; i < sorted.length; i++) {
+        if (_number(sorted[i].from)! <= _number(sorted[i - 1].to)!) {
+          _notify('Mikron oraliqlari bir-birini qoplamasligi kerak');
+          return;
+        }
       }
     }
-    final rezka = _rezkaApparatusEnabled &&
-            _machines.isEmpty &&
-            (_largeRezka.differsFrom(_rezkaSetup?['large'] as Map?) ||
-                _smallRezka.differsFrom(_rezkaSetup?['small'] as Map?))
-        ? {'large': _largeRezka.toJson(), 'small': _smallRezka.toJson()}
-        : null;
-
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
     try {
+      if (widget._detail == _SettingsPage.rezka) {
+        await MobileApi.instance.savePreparationRezkaSetup({
+          'large': _largeRezka.toJson(),
+          'small': _smallRezka.toJson(),
+        });
+        if (!mounted || !_current) return;
+        Navigator.of(context).pop(true);
+        return;
+      }
       await MobileApi.instance.savePreparationApparatusSettings({
         'mouth_width_min_m': _number(_mouthWidthMin)! / 1000,
         'mouth_width_max_m': _number(_mouthWidthMax)! / 1000,
         if (_variantLimit case final value?) 'variant_limit_m': _number(value)!,
+        if (_limitsChanged) 'roll_limits': _rollLimits,
         'width_rules': [
           for (final rule in _rules)
             {
@@ -138,11 +159,7 @@ class _PreparationApparatusWorkersScreenState
         ],
       });
       if (!mounted || !_current) return;
-      if (rezka != null) {
-        await MobileApi.instance.savePreparationRezkaSetup(rezka);
-        if (!mounted || !_current) return;
-        await _reloadMachines();
-      }
+      _limitsChanged = false;
       _notify('Sozlamalar serverda saqlandi');
     } catch (error) {
       if (mounted && _current) {
@@ -182,34 +199,25 @@ class _PreparationApparatusWorkersScreenState
     }
   }
 
-  Widget _queuePolicies() {
-    const main = PreparationWorkerApparatus.preparation;
-    final machines = {
-      main.name: main.label,
-      for (final machine in [if (_rezkaApparatusEnabled) ..._machines, ..._metal])
-        if (machine.active) machine.id: machine.name,
-    }.entries.toList();
-    return M3SegmentSpacedColumn(
-      padding: EdgeInsets.zero,
-      children: [
-        for (final (index, machine) in machines.indexed)
-          ApparatusQueuePolicyTile(
-            key: ValueKey('queue-policy-${machine.key}'),
-            slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-              index, machines.length,
-            ),
-            title: machine.value,
-            policy: AdminApparatusQueuePolicy(
-              apparatusId: machine.key,
-              apparatus: machine.value,
-              policy: _policy(machine.key),
-            ),
-            saving: _savingPolicies.contains(machine.key),
-            onChanged: (next) => _setPolicy(machine.key, next),
+  Widget _queuePolicy(String id, String name) => StatefulBuilder(
+        builder: (context, update) => ApparatusQueuePolicyTile(
+          key: ValueKey('queue-policy-$id'),
+          slot: M3SegmentedListGeometry.standaloneListSlotForIndex(0, 1),
+          title: 'Ketma-ketlikka rioya qilish',
+          policy: AdminApparatusQueuePolicy(
+            apparatusId: id,
+            apparatus: name,
+            policy: _policy(id),
           ),
-      ],
-    );
-  }
+          saving: _savingPolicies.contains(id),
+          onChanged: (next) async {
+            final saving = _setPolicy(id, next);
+            update(() {});
+            await saving;
+            if (context.mounted) update(() {});
+          },
+        ),
+      );
 
   Future<void> _setWorkerRequirement(bool required) async {
     if (!_current || _savingWorkerRequirement) return;
@@ -392,7 +400,8 @@ class _PreparationApparatusWorkersScreenState
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
       _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
       _metal = PreparationRezkaMachine.parse(settings['metalayzer_machines']);
-      _policies = settings['queue_policies'] as Map<String, dynamic>? ?? const {};
+      _policies =
+          settings['queue_policies'] as Map<String, dynamic>? ?? const {};
       _largeRezka.load(_rezkaSetup?['large'] as Map?);
       _smallRezka.load(_rezkaSetup?['small'] as Map?);
     });
@@ -439,81 +448,6 @@ class _PreparationApparatusWorkersScreenState
     );
   }
 
-  Widget _sheetStageSelector(
-    BuildContext context, {
-    required PreparationWorkerApparatus selected,
-    required bool enabled,
-    required ValueChanged<PreparationWorkerApparatus> onSelected,
-  }) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Row(
-          children: [
-            for (final type in [
-              PreparationWorkerApparatus.large,
-              PreparationWorkerApparatus.small,
-            ])
-              Expanded(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(999),
-                    onTap: !enabled || type == selected
-                        ? null
-                        : () => onSelected(type),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: type == selected
-                            ? scheme.surfaceContainerLowest
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (type == selected) ...[
-                            Icon(
-                              Icons.check_rounded,
-                              size: 16,
-                              color: scheme.primary,
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          Text(
-                            type.label,
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              fontSize: 14,
-                              fontWeight: type == selected
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                              color: type == selected
-                                  ? scheme.onSurface
-                                  : scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _sheetSwitchSegment(
     BuildContext context, {
     required M3SegmentVerticalSlot slot,
@@ -542,8 +476,173 @@ class _PreparationApparatusWorkersScreenState
     );
   }
 
-  Widget _machineTile(PreparationRezkaMachine machine) =>
-      Material(
+  void _refreshSettings() {
+    final load = _loadSettings();
+    setState(() {
+      _settingsLoad = load;
+    });
+  }
+
+  Future<void> _openPage(_SettingsPage page) async {
+    if (!_current) return;
+    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (_) => PreparationApparatusWorkersScreen._page(page),
+    ));
+    if (saved == true && mounted && _current) {
+      _refreshSettings();
+    }
+  }
+
+  List<Widget> _machineList() => [
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+          title: Text(_SettingsPage.main.title),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => _openPage(_SettingsPage.main),
+        ),
+        if (_rezkaApparatusEnabled)
+          if (_machines.isEmpty)
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+              title: Text(_SettingsPage.rezka.title),
+              subtitle: const Text('Katta va kichik rezkaning kirish eni'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _openPage(_SettingsPage.rezka),
+            )
+          else
+            for (final stage in [
+              PreparationWorkerApparatus.large,
+              PreparationWorkerApparatus.small
+            ])
+              for (final machine in _machines.where((m) => m.stage == stage))
+                _machineTile(machine),
+        for (final machine in _metal) _machineTile(machine),
+        _sectionDivider(context),
+        TextButton.icon(
+          onPressed: () => _editMachine(null),
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: const Text('Apparat qo‘shish'),
+        ),
+      ];
+
+  Future<void> _editRollLimits() async {
+    final form = GlobalKey<FormState>();
+    final rows = [
+      for (final row in _rollLimits)
+        _RollRule(_fieldText(row['micron'] as num),
+            _fieldText(row['max_metres'] as num)),
+    ];
+    final result = await Navigator.of(context).push<List<Map<String, dynamic>>>(
+      MaterialPageRoute(
+          builder: (page) => StatefulBuilder(builder: (context, update) {
+                void apply() {
+                  if (!_current || !form.currentState!.validate()) return;
+                  final table = [
+                    for (final row in rows)
+                      <String, dynamic>{
+                        'micron': int.parse(row.micron.trim()),
+                        'max_metres': _number(row.metres)!,
+                      },
+                  ]..sort((a, b) =>
+                      (a['micron'] as int).compareTo(b['micron'] as int));
+                  Navigator.of(page).pop(table);
+                }
+
+                return AppShell(
+                  title: 'Maksimal rulon metraji',
+                  subtitle: 'Asosiy tayyorlov',
+                  nativeTopBar: true,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: Form(
+                          key: form,
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const Text(
+                                    'Har bir qalinlik uchun bitta keng rulonning maksimal uzunligini kiriting. Jadvalda yo‘q mikronlarga cheklov qo‘yilmaydi.'),
+                                for (final row in rows)
+                                  Padding(
+                                    key: ObjectKey(row),
+                                    padding: const EdgeInsets.only(top: 14),
+                                    child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                              child: _numberField(
+                                            label: 'Qalinlik',
+                                            unit: 'µm',
+                                            value: row.micron,
+                                            onChanged: (text) =>
+                                                row.micron = text,
+                                            validate: (n) {
+                                              final micron = int.tryParse(
+                                                  row.micron.trim());
+                                              if (micron == null ||
+                                                  micron > 4294967295) {
+                                                return 'Butun mikron kiriting';
+                                              }
+                                              if (rows.any((other) =>
+                                                  other != row &&
+                                                  int.tryParse(other.micron
+                                                          .trim()) ==
+                                                      micron)) {
+                                                return 'Mikron takrorlangan';
+                                              }
+                                              return null;
+                                            },
+                                          )),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                              flex: 2,
+                                              child: _numberField(
+                                                label: 'Maksimal metraj',
+                                                unit: 'm',
+                                                value: row.metres,
+                                                onChanged: (text) =>
+                                                    row.metres = text,
+                                                validate: (n) => n < 0.000001
+                                                    ? 'Kamida 0,000001 m'
+                                                    : null,
+                                              )),
+                                          IconButton(
+                                            tooltip: 'Qatorni o‘chirish',
+                                            onPressed: () =>
+                                                update(() => rows.remove(row)),
+                                            icon: const Icon(
+                                                Icons.delete_outline_rounded),
+                                          ),
+                                        ]),
+                                  ),
+                                TextButton.icon(
+                                  onPressed: () =>
+                                      update(() => rows.add(_RollRule('', ''))),
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: const Text('Mikron qo‘shish'),
+                                ),
+                                FilledButton(
+                                    onPressed: apply,
+                                    child: const Text('Qo‘llash')),
+                              ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              })),
+    );
+    if (result == null || !mounted || !_current) return;
+    setState(() {
+      _rollLimits = result;
+      _limitsChanged = true;
+    });
+  }
+
+  Widget _machineTile(PreparationRezkaMachine machine) => Material(
         type: MaterialType.transparency,
         child: ListTile(
           key: ValueKey(machine.id),
@@ -563,29 +662,30 @@ class _PreparationApparatusWorkersScreenState
           ),
           subtitle: Text([
             machine.stage.label,
-            if (machine.stage != PreparationWorkerApparatus.metalayzer) '${machine.width} mm',
+            if (machine.stage != PreparationWorkerApparatus.metalayzer)
+              '${machine.width} mm',
             if (machine.diameter) 'Diametr',
             if (!machine.active) 'Nofaol',
           ].join(' · ')),
           trailing: Icon(
             Icons.chevron_right_rounded,
-            color: Theme.of(context)
-                .colorScheme
-                .onSurfaceVariant,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           enabled: !_saving,
           onTap: () => _editMachine(machine),
         ),
       );
 
-  Future<void> _editMachine(PreparationRezkaMachine? machine, {bool metalayzer = false}) async {
+  Future<void> _editMachine(PreparationRezkaMachine? machine) async {
     if (!_current || _saving) return;
     final form = GlobalKey<FormState>();
-    var stage = machine?.stage ?? (metalayzer
-        ? PreparationWorkerApparatus.metalayzer : PreparationWorkerApparatus.small);
-    final metal = stage == PreparationWorkerApparatus.metalayzer;
+    final canAddRezka = _rezkaApparatusEnabled && _machines.isNotEmpty;
+    var stage = machine?.stage ??
+        (canAddRezka
+            ? PreparationWorkerApparatus.small
+            : PreparationWorkerApparatus.metalayzer);
     String suggestedName() {
-      if (metal) {
+      if (stage == PreparationWorkerApparatus.metalayzer) {
         var number = _metal.length + 1;
         while (_metal.any((m) => m.name == 'Metalayzer №$number')) {
           number++;
@@ -607,9 +707,9 @@ class _PreparationApparatusWorkersScreenState
     var active = machine?.active ?? true;
     var busy = false;
     String? errorText;
-    final saved = await showWorkerActionSheet<bool>(
-      context: context,
+    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (sheet) => StatefulBuilder(builder: (context, update) {
+        final metal = stage == PreparationWorkerApparatus.metalayzer;
         final theme = Theme.of(sheet);
         final scheme = theme.colorScheme;
         Future<void> save() async {
@@ -638,80 +738,42 @@ class _PreparationApparatusWorkersScreenState
 
         return PopScope(
           canPop: !busy,
-          child: SafeArea(
-            top: false,
+          child: AppShell(
+            title: machine?.name ?? 'Apparat qo‘shish',
+            subtitle: stage.label,
+            nativeTopBar: true,
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                0,
-                16,
-                16 + MediaQuery.viewInsetsOf(sheet).bottom,
-              ),
+              padding: const EdgeInsets.all(16),
               child: Form(
                 key: form,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                machine == null
-                                    ? (metal ? 'Metalayzer qo‘shish' : 'Apparat qo‘shish')
-                                    : 'Apparatni tahrirlash',
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontSize: 21,
-                                  fontWeight: FontWeight.w400,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                              if (machine != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Text(
-                                    stage.label,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        Material(
-                          color: scheme.surfaceContainerHigh,
-                          shape: const CircleBorder(),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap:
-                                busy ? null : () => Navigator.of(sheet).pop(),
-                            child: SizedBox.square(
-                              dimension: 36,
-                              child: Icon(
-                                Icons.close_rounded,
-                                size: 20,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    if (machine == null && !metal) ...[
-                      _sheetStageSelector(
-                        sheet,
-                        selected: stage,
-                        enabled: !busy,
-                        onSelected: (next) => update(() {
-                          final suggested = name == suggestedName();
-                          stage = next;
-                          if (suggested) name = suggestedName();
-                        }),
+                    if (machine == null && canAddRezka) ...[
+                      DropdownButtonFormField<PreparationWorkerApparatus>(
+                        initialValue: stage,
+                        decoration:
+                            const InputDecoration(labelText: 'Apparat turi'),
+                        items: [
+                          for (final type in [
+                            PreparationWorkerApparatus.large,
+                            PreparationWorkerApparatus.small,
+                            PreparationWorkerApparatus.metalayzer,
+                          ])
+                            DropdownMenuItem(
+                                value: type, child: Text(type.label)),
+                        ],
+                        onChanged: busy
+                            ? null
+                            : (next) {
+                                if (next == null) return;
+                                update(() {
+                                  final suggested = name == suggestedName();
+                                  stage = next;
+                                  if (suggested) name = suggestedName();
+                                });
+                              },
                       ),
                       const SizedBox(height: 14),
                     ],
@@ -766,7 +828,8 @@ class _PreparationApparatusWorkersScreenState
                                 final parsed = _number(value ?? '');
                                 if (parsed == null ||
                                     parsed <= 0 ||
-                                    int.tryParse((value ?? '').trim()) == null ||
+                                    int.tryParse((value ?? '').trim()) ==
+                                        null ||
                                     parsed > 4294967295) {
                                   return 'Musbat butun en kiriting';
                                 }
@@ -799,6 +862,10 @@ class _PreparationApparatusWorkersScreenState
                         ),
                       ],
                     ),
+                    if (machine != null && machine.active && active) ...[
+                      const SizedBox(height: 16),
+                      _queuePolicy(machine.id, machine.name),
+                    ],
                     if (errorText != null) ...[
                       const SizedBox(height: 10),
                       Text(
@@ -824,7 +891,7 @@ class _PreparationApparatusWorkersScreenState
           ),
         );
       }),
-    );
+    ));
     if (saved != true || !mounted || !_current) return;
     try {
       await _reloadMachines();
@@ -954,46 +1021,55 @@ class _PreparationApparatusWorkersScreenState
 
   @override
   Widget build(BuildContext context) {
-    return AppShell(
-      title:
-          widget.additional ? 'Qo‘shimcha sozlamalar' : 'Apparat sozlamalari',
-      subtitle: '',
-      nativeTopBar: true,
-      contentPadding: EdgeInsets.zero,
-      drawer: PreparationDrawer(
-        selectedRouteName: widget.additional
-            ? AppRoutes.preparationAdditionalSettings
-            : AppRoutes.preparationApparatusWorkers,
-        workersEnabled: _workerRequired,
-      ),
-      bottom: const PreparationDock(),
-      child: ListenableBuilder(
-        listenable: _session.revision,
-        builder: (context, _) {
-          if (!_current) {
-            return const Center(child: Text('Sahifani qayta oching'));
-          }
-          return FutureBuilder<void>(
-            future: _settingsLoad,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: AppLoadingIndicator());
+    final page = widget._detail;
+    return PopScope(
+        canPop: !_saving,
+        child: AppShell(
+          title: page?.title ??
+              (widget.additional
+                  ? 'Qo‘shimcha sozlamalar'
+                  : 'Apparat sozlamalari'),
+          subtitle: '',
+          nativeTopBar: true,
+          contentPadding: EdgeInsets.zero,
+          drawer: page != null
+              ? null
+              : PreparationDrawer(
+                  selectedRouteName: widget.additional
+                      ? AppRoutes.preparationAdditionalSettings
+                      : AppRoutes.preparationApparatusWorkers,
+                  workersEnabled: _workerRequired,
+                ),
+          bottom: page != null ? null : const PreparationDock(),
+          child: ListenableBuilder(
+            listenable: _session.revision,
+            builder: (context, _) {
+              if (!_current) {
+                return const Center(child: Text('Sahifani qayta oching'));
               }
-              if (snapshot.hasError) {
-                return Center(
-                  child: TextButton(
-                    onPressed: () =>
-                        setState(() => _settingsLoad = _loadSettings()),
-                    child: const Text('Sozlamalarni qayta yuklash'),
-                  ),
-                );
-              }
-              return _buildForm(context);
+              return FutureBuilder<void>(
+                future: _settingsLoad,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(child: AppLoadingIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: TextButton(
+                        onPressed: _refreshSettings,
+                        child: const Text('Sozlamalarni qayta yuklash'),
+                      ),
+                    );
+                  }
+                  return Material(
+                    type: MaterialType.transparency,
+                    child: _buildForm(context),
+                  );
+                },
+              );
             },
-          );
-        },
-      ),
-    );
+          ),
+        ));
   }
 
   Widget _buildForm(BuildContext context) {
@@ -1036,149 +1112,134 @@ class _PreparationApparatusWorkersScreenState
                             _savingCppApparatus ? null : _setCppApparatus,
                       ),
                     ]
-                  : [
-                      _sectionHeader(context, 'Apparat og‘zi eni'),
-                      const SizedBox(height: 10),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _numberField(
-                              label: 'Eng kichik en',
-                              unit: 'mm',
-                              value: _mouthWidthMin,
-                              onChanged: (value) => _mouthWidthMin = value,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _numberField(
-                              label: 'Eng katta en',
-                              unit: 'mm',
-                              value: _mouthWidthMax,
-                              onChanged: (value) => _mouthWidthMax = value,
-                              validate: (value) =>
-                                  value < (_number(_mouthWidthMin) ?? 0)
-                                      ? 'Eng kichik endan kam'
-                                      : null,
-                            ),
-                          ),
-                        ],
-                      ),
-                      _sectionDivider(context),
-                      if (_rezkaApparatusEnabled) ...[
-                        _sectionHeader(context, 'Rezka apparatlari'),
-                        if (_machines.isEmpty)
-                          _buildRezkaFields()
-                        else ...[
-                          for (final stage in [
-                            PreparationWorkerApparatus.large,
-                            PreparationWorkerApparatus.small
-                          ])
-                            for (final machine
-                                in _machines.where((m) => m.stage == stage))
-                              _machineTile(machine),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TextButton.icon(
-                              style: TextButton.styleFrom(
-                                visualDensity: VisualDensity.compact,
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 6),
-                              ),
-                              onPressed:
-                                  _saving ? null : () => _editMachine(null),
-                              icon: const Icon(Icons.add_rounded, size: 18),
-                              label: const Text('Apparat qo‘shish'),
-                            ),
-                          ),
-                        ],
-                        _sectionDivider(context),
-                      ],
-                      _sectionHeader(context, 'Metalayzer apparatlari'),
-                      for (final machine in _metal) _machineTile(machine),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          onPressed: _saving ? null : () => _editMachine(null, metalayzer: true),
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text('Metalayzer qo‘shish'),
-                        ),
-                      ),
-                      _sectionDivider(context),
-                      _sectionHeader(context, context.l10n.adminText('queue.title')),
-                      _queuePolicies(),
-                      _sectionDivider(context),
-                      const SizedBox(height: 10),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Column(
+                  : widget._detail == null
+                      ? _machineList()
+                      : [
+                          if (widget._detail == _SettingsPage.rezka)
+                            _buildRezkaFields()
+                          else ...[
+                            _sectionHeader(context, 'Apparat og‘zi eni'),
+                            const SizedBox(height: 10),
+                            Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Variant uchun maksimal metraj',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w500),
+                                Expanded(
+                                  child: _numberField(
+                                    label: 'Eng kichik en',
+                                    unit: 'mm',
+                                    value: _mouthWidthMin,
+                                    onChanged: (value) =>
+                                        _mouthWidthMin = value,
+                                  ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Bitta reja uchun. 0 m da variant o‘chiq.',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _numberField(
+                                    label: 'Eng katta en',
+                                    unit: 'mm',
+                                    value: _mouthWidthMax,
+                                    onChanged: (value) =>
+                                        _mouthWidthMax = value,
+                                    validate: (value) =>
+                                        value < (_number(_mouthWidthMin) ?? 0)
+                                            ? 'Eng kichik endan kam'
+                                            : null,
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          SizedBox(
-                            width: 124,
-                            child: _numberField(
-                              key: const ValueKey(
-                                  'preparation-variant-limit-field'),
-                              unit: 'm',
-                              value: _variantLimit ?? '0',
-                              allowZero: true,
-                              onChanged: (value) => _variantLimit = value,
+                            _sectionDivider(context),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text(
+                                  'Mikron bo‘yicha maksimal rulon metraji'),
+                              subtitle: Text(_limitsChanged
+                                  ? 'O‘zgarishlarni saqlang'
+                                  : '${_rollLimits.length} ta mikron'),
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              onTap: _saving ? null : _editRollLimits,
                             ),
+                            _sectionDivider(context),
+                            const SizedBox(height: 10),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Variant uchun maksimal metraj',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                                fontWeight: FontWeight.w500),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Bitta reja uchun. 0 m da variant o‘chiq.',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                SizedBox(
+                                  width: 124,
+                                  child: _numberField(
+                                    key: const ValueKey(
+                                        'preparation-variant-limit-field'),
+                                    unit: 'm',
+                                    value: _variantLimit ?? '0',
+                                    allowZero: true,
+                                    onChanged: (value) => _variantLimit = value,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            _sectionDivider(context),
+                            _sectionHeader(
+                                context, 'Mikron bo‘yicha qo‘shimcha en'),
+                            for (final rule in _rules) _ruleFields(rule),
+                            const SizedBox(height: 4),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  visualDensity: VisualDensity.compact,
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 6),
+                                ),
+                                onPressed: _saving
+                                    ? null
+                                    : () => setState(
+                                        () => _rules.add(_WidthRule())),
+                                icon: const Icon(Icons.add_rounded, size: 18),
+                                label: const Text('Oraliq qo‘shish'),
+                              ),
+                            ),
+                            _sectionDivider(context),
+                            _queuePolicy(
+                                PreparationWorkerApparatus.preparation.name,
+                                _SettingsPage.main.title),
+                          ],
+                          const SizedBox(height: 14),
+                          FilledButton(
+                            onPressed: _saving || _savingRezkaApparatus
+                                ? null
+                                : _saveSettings,
+                            child: const Text('Saqlash'),
                           ),
                         ],
-                      ),
-                      _sectionDivider(context),
-                      _sectionHeader(context, 'Mikron bo‘yicha qo‘shimcha en'),
-                      for (final rule in _rules) _ruleFields(rule),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          style: TextButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                          ),
-                          onPressed: _saving
-                              ? null
-                              : () => setState(() => _rules.add(_WidthRule())),
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text('Oraliq qo‘shish'),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      FilledButton(
-                        onPressed: _saving || _savingRezkaApparatus
-                            ? null
-                            : _saveSettings,
-                        child: const Text('Saqlash'),
-                      ),
-                    ],
             ),
           ),
         ),
@@ -1198,12 +1259,15 @@ class _RezkaFields {
     width = saved?['max_width_mm']?.toString() ?? defaultWidth;
   }
 
-  bool differsFrom(Map? saved) =>
-      int.parse(width.trim()) != saved?['max_width_mm'];
-
   Map<String, Object?> toJson() => {
         'max_width_mm': int.parse(width.trim()),
       };
+}
+
+class _RollRule {
+  _RollRule(this.micron, this.metres);
+  String micron;
+  String metres;
 }
 
 class _WidthRule {

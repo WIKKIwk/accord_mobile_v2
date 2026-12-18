@@ -176,6 +176,7 @@ void main() {
         'micron': 60,
         'width_mm': 2500,
         'parent_metres': 10000,
+        'roll_limit_m': 9500,
         'extra_width_mm': 10,
         'preparation_formula': {
           'variant_name': 'Asosiy',
@@ -533,7 +534,11 @@ void main() {
       final rollMetres = find.widgetWithText(TextFormField, 'Rulon metraji');
       final rollKg = find.widgetWithText(TextFormField, 'Sof og‘irlik');
       expect(
-          tester.widget<TextFormField>(rollMetres).controller!.text, '10000');
+          tester.widget<TextFormField>(rollMetres).controller!.text, '9500');
+      await tester.enterText(rollMetres, '9501');
+      await press('Yechishni saqlash');
+      expect(find.text('Maksimal metraj 9\u202f500 m'), findsOneWidget);
+      await tester.enterText(rollMetres, '9500');
       expect(find.text('PE PR · 60 µm'), findsOneWidget);
       expect(find.text('Ombor · Ombor B'), findsOneWidget);
       await press('Yechishni saqlash');
@@ -612,7 +617,7 @@ void main() {
       await press('Rulonni yechish');
       expect(tester.widget<TextFormField>(rollWidth).controller!.text, '2500');
       expect(
-          tester.widget<TextFormField>(rollMetres).controller!.text, '10000');
+          tester.widget<TextFormField>(rollMetres).controller!.text, '9250');
       expect(tester.widget<TextFormField>(rollKg).controller!.text, isEmpty);
       await press('Bekor qilish');
       Future<void> confirmFinalRoll() async {
