@@ -106,10 +106,7 @@ class ErpnextStockMobileApp extends StatelessWidget {
           theme: AppTheme.light(ThemeController.instance.variant),
           darkTheme: AppTheme.dark(ThemeController.instance.variant),
           themeMode: ThemeController.instance.themeMode,
-          scrollBehavior: const MaterialScrollBehavior().copyWith(
-            scrollbars: false,
-            overscroll: false,
-          ),
+          scrollBehavior: const _AppScrollBehavior(),
           onGenerateRoute: AppRouter.onGenerateRoute,
           initialRoute: AppPreview.startDirectPreviewRoute &&
                   AppPreview.initialRouteOverride != null
@@ -118,5 +115,34 @@ class ErpnextStockMobileApp extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics(
+      parent: RangeMaintainingScrollPhysics(),
+    );
+  }
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
+  }
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
   }
 }

@@ -3,20 +3,36 @@ part of 'app_shell.dart';
 
 class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
   static const double _triggerDistance = 72.0;
+  static const double _bouncingTriggerDistance = 56.0;
   static const double _maxPullDistance = 108.0;
   static const Duration _releaseSettleDuration = Duration(milliseconds: 380);
   final ScrollController _scrollController = ScrollController();
   double _pullExtent = 0.0;
+  double _bouncingOverscroll = 0.0;
   bool _refreshing = false;
   bool _userPulling = false;
   bool _refreshArmed = false;
+  bool _bouncingPull = false;
+  bool _compensatingBounce = false;
+  int _activePointers = 0;
 
   static const double _edgeTolerance = 0.5;
+  static const double _bounceCompensateTolerance = 0.1;
 
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  bool _isPrimaryVerticalNotification(ScrollNotification notification) {
+    return widget.notificationPredicate(notification) &&
+        notification.metrics.axisDirection == AxisDirection.down;
+  }
+
+  double _topOverscrollOf(ScrollMetrics metrics) {
+    final overscroll = metrics.minScrollExtent - metrics.pixels;
+    return overscroll > 0.0 ? overscroll : 0.0;
   }
 
   bool _isNearTop(ScrollMetrics metrics) {
@@ -34,13 +50,10 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
   }
 
   bool _matchesRefreshContext(ScrollNotification notification) {
-    if (!widget.notificationPredicate(notification)) {
+    if (!_isPrimaryVerticalNotification(notification)) {
       return false;
     }
     if (!_canRefreshFromMetrics(notification.metrics)) {
-      return false;
-    }
-    if (notification.metrics.axisDirection != AxisDirection.down) {
       return false;
     }
     if (!_isNearTop(notification.metrics)) {
@@ -49,7 +62,45 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
     return true;
   }
 
-  Future<void> _startRefresh() async {
+  void _resetPullState() {
+    if (_pullExtent == 0.0 &&
+        _bouncingOverscroll == 0.0 &&
+        !_userPulling &&
+        !_refreshArmed &&
+        !_bouncingPull) {
+      return;
+    }
+    setState(() {
+      _pullExtent = 0.0;
+      _bouncingOverscroll = 0.0;
+      _userPulling = false;
+      _refreshArmed = false;
+      _bouncingPull = false;
+    });
+  }
+
+  void _finishBouncingUserDrag() {
+    if (_refreshArmed) {
+      _startRefresh(fromBouncingPull: true);
+    } else {
+      _setUserPulling(false);
+    }
+  }
+
+  void _handlePointerDown(PointerDownEvent event) {
+    _activePointers += 1;
+  }
+
+  void _handlePointerEnd(PointerEvent event) {
+    if (_activePointers > 0) {
+      _activePointers -= 1;
+    }
+    if (_activePointers == 0 && !_refreshing && _bouncingPull && _userPulling) {
+      _finishBouncingUserDrag();
+    }
+  }
+
+  Future<void> _startRefresh({bool fromBouncingPull = false}) async {
     if (_refreshing) {
       return;
     }
@@ -58,8 +109,17 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
       _userPulling = false;
       _refreshArmed = false;
       _pullExtent = 0.0;
+      if (fromBouncingPull) {
+        _compensatingBounce = _bouncingOverscroll > _edgeTolerance;
+      } else {
+        _bouncingPull = false;
+        _bouncingOverscroll = 0.0;
+        _compensatingBounce = false;
+      }
     });
-    _settleTopEdge(forceJump: true);
+    if (!fromBouncingPull) {
+      _settleTopEdge(forceJump: true);
+    }
     try {
       await widget.onRefresh();
     } finally {
@@ -69,9 +129,14 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
           _userPulling = false;
           _refreshArmed = false;
           _pullExtent = 0.0;
+          _bouncingPull = false;
+          _bouncingOverscroll = 0.0;
+          _compensatingBounce = false;
         });
-        _settleTopEdge();
-        _scheduleHardSettleBursts();
+        if (!fromBouncingPull) {
+          _settleTopEdge();
+          _scheduleHardSettleBursts();
+        }
       }
     }
   }
@@ -147,17 +212,46 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
   }
 
   bool _handleScrollNotification(ScrollNotification notification) {
-    if (_refreshing) {
+    if (!_isPrimaryVerticalNotification(notification)) {
       return false;
     }
 
-    if (notification is ScrollEndNotification && _pullExtent > 0) {
-      _setUserPulling(false);
+    if (_refreshing) {
+      if (_compensatingBounce) {
+        final overscroll = _topOverscrollOf(notification.metrics);
+        if (notification is ScrollEndNotification ||
+            overscroll <= _edgeTolerance) {
+          if (_bouncingOverscroll != 0.0) {
+            setState(() {
+              _bouncingOverscroll = 0.0;
+            });
+          }
+        } else if ((overscroll - _bouncingOverscroll).abs() >=
+            _bounceCompensateTolerance) {
+          setState(() {
+            _bouncingOverscroll = overscroll;
+          });
+        }
+      }
+      return false;
+    }
+
+    if (notification is UserScrollNotification &&
+        notification.direction == ScrollDirection.idle &&
+        _bouncingPull &&
+        _userPulling) {
+      _finishBouncingUserDrag();
+      return false;
+    }
+
+    if (notification is ScrollEndNotification &&
+        (_pullExtent > 0 || _bouncingPull)) {
+      final wasBouncing = _bouncingPull;
       if (_refreshArmed) {
-        _startRefresh();
+        _startRefresh(fromBouncingPull: wasBouncing);
       } else {
-        _setPullExtent(0.0);
-        if (_scrollController.hasClients) {
+        _resetPullState();
+        if (!wasBouncing && _scrollController.hasClients) {
           final position = _scrollController.position;
           if (position.pixels < position.minScrollExtent - _edgeTolerance) {
             _scheduleHardSettleBursts();
@@ -167,14 +261,80 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
       return false;
     }
 
-    if (!_matchesRefreshContext(notification)) {
+    if (notification is ScrollUpdateNotification && _bouncingPull) {
+      final overscroll = _topOverscrollOf(notification.metrics);
+      if (notification.dragDetails != null) {
+        if (!_canRefreshFromMetrics(notification.metrics) ||
+            overscroll <= _edgeTolerance) {
+          _resetPullState();
+          return false;
+        }
+        final nextPull = overscroll.clamp(0.0, _maxPullDistance).toDouble();
+        final nextArmed = overscroll >= _bouncingTriggerDistance;
+        if (!_userPulling ||
+            _refreshArmed != nextArmed ||
+            (overscroll - _bouncingOverscroll).abs() >=
+                _bounceCompensateTolerance ||
+            (nextPull - _pullExtent).abs() > _edgeTolerance) {
+          setState(() {
+            _userPulling = true;
+            _bouncingOverscroll = overscroll;
+            _pullExtent = nextPull;
+            _refreshArmed = nextArmed;
+          });
+        }
+        return false;
+      }
+
+      if (_userPulling) {
+        _finishBouncingUserDrag();
+        return false;
+      }
+      if (overscroll <= _edgeTolerance) {
+        _resetPullState();
+      } else {
+        final nextPull = overscroll.clamp(0.0, _maxPullDistance).toDouble();
+        if ((nextPull - _pullExtent).abs() > _edgeTolerance ||
+            (overscroll - _bouncingOverscroll).abs() >=
+                _bounceCompensateTolerance) {
+          setState(() {
+            _bouncingOverscroll = overscroll;
+            _pullExtent = nextPull;
+          });
+        }
+      }
       return false;
+    }
+
+    if (!_matchesRefreshContext(notification)) {
+      if (notification is ScrollUpdateNotification && _pullExtent > 0) {
+        _resetPullState();
+      }
+      return false;
+    }
+
+    if (notification is ScrollUpdateNotification &&
+        notification.dragDetails != null) {
+      final overscroll = _topOverscrollOf(notification.metrics);
+      if (overscroll > _edgeTolerance) {
+        final nextPull = overscroll.clamp(0.0, _maxPullDistance).toDouble();
+        final nextArmed = overscroll >= _bouncingTriggerDistance;
+        setState(() {
+          _bouncingPull = true;
+          _userPulling = true;
+          _bouncingOverscroll = overscroll;
+          _pullExtent = nextPull;
+          _refreshArmed = nextArmed;
+        });
+        return false;
+      }
     }
 
     if (notification is OverscrollNotification &&
         notification.dragDetails != null &&
         _isNearTop(notification.metrics) &&
         notification.overscroll < 0) {
+      _bouncingPull = false;
       _setUserPulling(true);
       final nextPull = (_pullExtent + (-notification.overscroll)).clamp(
         0.0,
@@ -208,15 +368,21 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
 
   @override
   Widget build(BuildContext context) {
-    final progress = (_pullExtent / _triggerDistance).clamp(0.0, 1.0);
+    final triggerDistance =
+        _bouncingPull ? _bouncingTriggerDistance : _triggerDistance;
+    final progress = (_pullExtent / triggerDistance).clamp(0.0, 1.0);
     final visible = _refreshing || _pullExtent > 0.0;
     final indicatorScale = _refreshing ? 1.0 : (0.64 + (0.36 * progress));
     final indicatorOpacity = _refreshing ? 1.0 : progress.clamp(0.0, 1.0);
     final refreshHeadroom = widget.displacement + 28.0;
     final contentTranslateY = _refreshing
-        ? refreshHeadroom
-        : _pullExtent.clamp(0.0, refreshHeadroom).toDouble();
-    final motionDuration = _userPulling
+        ? (refreshHeadroom - _bouncingOverscroll)
+            .clamp(0.0, refreshHeadroom)
+            .toDouble()
+        : _bouncingPull
+            ? 0.0
+            : _pullExtent.clamp(0.0, refreshHeadroom).toDouble();
+    final motionDuration = (_userPulling || (_refreshing && _compensatingBounce))
         ? Duration.zero
         : _refreshing
             ? AppMotion.fast
@@ -227,44 +393,50 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
 
     return PrimaryScrollController(
       controller: _scrollController,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: _handleScrollNotification,
-        child: Stack(
-          children: [
-            AnimatedContainer(
-              duration: motionDuration,
-              curve: motionCurve,
-              transform: Matrix4.translationValues(0, contentTranslateY, 0),
-              transformAlignment: Alignment.topCenter,
-              child: widget.child,
-            ),
-            if (visible)
-              Positioned(
-                top: widget.edgeOffset,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
-                  ignoring: true,
-                  child: AnimatedOpacity(
-                    duration: AppMotion.fast,
-                    opacity: visible ? 1 : 0,
-                    child: Semantics(
-                      label: widget.semanticsLabel,
-                      value: widget.semanticsValue,
-                      child: SizedBox(
-                        height: widget.displacement + 28,
-                        child: Center(
-                          child: AnimatedScale(
-                            duration:
-                                _userPulling ? Duration.zero : AppMotion.fast,
-                            curve: AppMotion.emphasizedDecelerate,
-                            scale: indicatorScale,
-                            child: AnimatedOpacity(
-                              duration: AppMotion.fast,
-                              opacity: indicatorOpacity,
-                              child: const AppLoadingIndicator(
-                                size: 56,
-                                glyphSize: 30,
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: _handlePointerDown,
+        onPointerUp: _handlePointerEnd,
+        onPointerCancel: _handlePointerEnd,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _handleScrollNotification,
+          child: Stack(
+            children: [
+              AnimatedContainer(
+                duration: motionDuration,
+                curve: motionCurve,
+                transform: Matrix4.translationValues(0, contentTranslateY, 0),
+                transformAlignment: Alignment.topCenter,
+                child: widget.child,
+              ),
+              if (visible)
+                Positioned(
+                  top: widget.edgeOffset,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    ignoring: true,
+                    child: AnimatedOpacity(
+                      duration: AppMotion.fast,
+                      opacity: visible ? 1 : 0,
+                      child: Semantics(
+                        label: widget.semanticsLabel,
+                        value: widget.semanticsValue,
+                        child: SizedBox(
+                          height: widget.displacement + 28,
+                          child: Center(
+                            child: AnimatedScale(
+                              duration:
+                                  _userPulling ? Duration.zero : AppMotion.fast,
+                              curve: AppMotion.emphasizedDecelerate,
+                              scale: indicatorScale,
+                              child: AnimatedOpacity(
+                                duration: AppMotion.fast,
+                                opacity: indicatorOpacity,
+                                child: const AppLoadingIndicator(
+                                  size: 56,
+                                  glyphSize: 30,
+                                ),
                               ),
                             ),
                           ),
@@ -273,8 +445,8 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -135,7 +135,9 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 MediaQuery.viewPaddingOf(context).bottom + 136.0;
 
             return ListView(
-              physics: const ClampingScrollPhysics(),
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               padding: EdgeInsets.fromLTRB(0, 4, 0, bottomPadding),
               children: [
                 if (RouteAccess.canOpen(AppRoutes.adminAdditionalSettings))

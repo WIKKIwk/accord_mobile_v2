@@ -254,7 +254,9 @@ class _AdminTelegramScreenState extends State<AdminTelegramScreen> {
           final botConfigured = data.bot.tokenConfigured &&
               data.bot.botUsername.trim().isNotEmpty;
           return ListView(
-            physics: const ClampingScrollPhysics(),
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             padding: EdgeInsets.fromLTRB(4, 4, 4, bottomPadding),
             children: [
               MenuActionRow.withSubtitle(

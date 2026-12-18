@@ -174,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         final double topSpacing =
                             constraints.maxHeight >= 760 ? 160 : 120;
                         return SingleChildScrollView(
-                          physics: const ClampingScrollPhysics(),
+                          physics: const BouncingScrollPhysics(),
                           child: Align(
                             alignment: Alignment.topCenter,
                             child: ConstrainedBox(

@@ -15,6 +15,7 @@ import '../navigation/dock_gesture_overlay.dart';
 import '../navigation/dock_system_bottom_inset.dart';
 import '../navigation/native_back_button.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 

@@ -4,6 +4,7 @@ import '../../../core/notifications/hub/refresh_hub.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/scroll/bottom_stretch_scroll_view.dart';
+import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../shared/models/app_models.dart';
@@ -118,9 +119,7 @@ class _SupplierRecentScreenState extends State<SupplierRecentScreen>
           return AppRefreshIndicator(
             onRefresh: _reload,
             child: BottomStretchScrollView(
-              physics: const AlwaysScrollableScrollPhysics(
-                parent: ClampingScrollPhysics(),
-              ),
+              physics: const TopRefreshScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 116),
               child: Card.filled(
                 margin: EdgeInsets.zero,

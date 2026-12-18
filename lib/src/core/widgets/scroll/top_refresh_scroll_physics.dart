@@ -1,13 +1,19 @@
 import 'package:flutter/widgets.dart';
 
-/// Scroll physics that keeps pull-to-refresh available on short lists without
-/// visibly dragging the whole content down from the top edge.
-class TopRefreshScrollPhysics extends ClampingScrollPhysics {
-  const TopRefreshScrollPhysics({super.parent});
+/// Scroll physics with springy bouncing overscroll at both edges while keeping
+/// pull-to-refresh available even on short lists.
+class TopRefreshScrollPhysics extends BouncingScrollPhysics {
+  const TopRefreshScrollPhysics({
+    super.decelerationRate,
+    super.parent,
+  });
 
   @override
   TopRefreshScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return TopRefreshScrollPhysics(parent: buildParent(ancestor));
+    return TopRefreshScrollPhysics(
+      decelerationRate: decelerationRate,
+      parent: buildParent(ancestor),
+    );
   }
 
   @override
