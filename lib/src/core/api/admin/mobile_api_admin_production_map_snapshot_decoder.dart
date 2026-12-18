@@ -57,7 +57,7 @@ AdminApparatusQueueSnapshot _productionMapQueueSnapshotFromJson(
     maps: parseProductionMapSnapshotMaps(payload['maps']),
     calculationTemplates:
         _parseSnapshotCalculationTemplates(payload['calculation_templates']),
-    preparationMaterialLayers: _parsePreparationOrderMaterialLayers(
+    preparationMaterialLayers: parsePreparationOrderMaterialLayers(
         payload['preparation_material_layers']),
     revision: parseProductionMapSnapshotRevisionFromJson(payload),
     epoch: payload['epoch'] is String ? payload['epoch'] as String : '',

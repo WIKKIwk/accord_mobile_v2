@@ -52,7 +52,9 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   int _reconnectAttempt = 0;
   bool _loading = true;
   bool _foreground = true;
-  bool _openingDetail = false;
+  String? _watchOrderId;
+  List<PreparationOrderMaterialLayer>? _watchedLayers;
+  bool _watchDenied = false;
   bool _reloadQueued = false;
   bool _forceReloadQueued = false;
 
@@ -434,6 +436,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
 
     final Stream<Object> source = widget.liveEventsLoader?.call() ??
         MobileApi.instance.preparationOrdersLive(_window!,
+            watchOrderId: _watchOrderId,
             search: _search, length: max(30, _rows.length));
     _live = source.listen((event) {
       if (!_current || generation != _liveGeneration || event is! Map) return;
@@ -461,6 +464,17 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     }, onError: (Object _, StackTrace __) => reconnect(), onDone: reconnect);
   }
 
+  void _applyWatchedLayers(Map<String, dynamic> event) {
+    if (_watchOrderId == null ||
+        event['watch_order_id'] != _watchOrderId ||
+        !event.containsKey('watched_layers')) {
+      return;
+    }
+    final layers = event['watched_layers'];
+    _watchDenied = layers is! List;
+    _watchedLayers = _watchDenied ? null : parsePreparationOrderMaterialLayers(layers);
+  }
+
   void _applyLiveEvent(Map<String, dynamic> event) {
     final before = _window;
     if (before == null) return;
@@ -486,6 +500,10 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
               event['rev'] is! int) {
             throw const FormatException('Preparation baseline changed');
           }
+          if (event.containsKey('watched_layers')) {
+            _applyWatchedLayers(event);
+            _listRevision.value++;
+          }
           final revision = event['rev'] as int;
           if (revision < before.revision) return;
           // A checkpoint validates the existing rows without rebuilding them,
@@ -502,6 +520,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
               next.micron != _micron) {
             throw const FormatException('Preparation query changed');
           }
+          _applyWatchedLayers(event);
           _generation++;
           _applyWindow(next);
           if (_cutMode != null && next.nextCursor != null) unawaited(_reload());
@@ -512,6 +531,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
               next.micron != _micron) {
             throw const FormatException('Preparation query changed');
           }
+          _applyWatchedLayers(event);
           _generation++;
           _applyWindow(next);
           if (_cutMode != null && next.nextCursor != null) unawaited(_reload());
@@ -638,13 +658,15 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   }
 
   Future<void> _showDetail(PreparationOrderListRow row) async {
-    if (!_current || _openingDetail) return;
-    _openingDetail = true;
+    if (!_current || _watchOrderId != null) return;
+    _watchOrderId = row.id;
+    _connectLive();
     final listScope = _window!.scope;
     bool current() =>
         _current &&
         _window?.scope == listScope &&
-        _rows.any((item) => item.id == row.id);
+        !_watchDenied &&
+        (_watchedLayers != null || _rows.any((item) => item.id == row.id));
     double? baseMetraj;
     double? orderKg;
     Future<AdminApparatusQueueSnapshot> load() async {
@@ -689,7 +711,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                 baseMetraj: baseMetraj ?? saved.map.baseLength,
                 orderKg: orderKg ?? saved.map.orderKg,
                 preparationMaterialLayers:
-                    detail?.preparationMaterialLayers ?? const [],
+                    _watchedLayers ?? detail?.preparationMaterialLayers ?? const [],
                 customerName:
                     detail?.orderCustomers[row.id] ?? row.customerName,
                 queueStatesByApparatus: detail?.queueStates ?? const {},
@@ -704,7 +726,10 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         ),
       );
     } finally {
-      _openingDetail = false;
+      _watchOrderId = null;
+      _watchedLayers = null;
+      _watchDenied = false;
+      if (mounted) _connectLive();
     }
   }
 

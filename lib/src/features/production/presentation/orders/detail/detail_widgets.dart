@@ -1277,6 +1277,63 @@ class _OrderSummaryCard extends StatelessWidget {
     return rows;
   }
 
+  Widget _layerSummary(BuildContext context, String title,
+      PreparationLayerProgress? progress) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final status = switch (progress?.status) {
+      'ready' => 'Tayyor',
+      'partial' => 'Qisman tayyor',
+      'running' => 'Ishlab chiqarilmoqda',
+      'cutting' => 'Rezkada',
+      'queued' => 'Navbatda',
+      'free' => 'Bichilmagan',
+      _ => 'Ma’lumot yetarli emas',
+    };
+    final complete = progress?.status == 'ready';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(title, style: theme.textTheme.titleSmall),
+            AppStatusChip(
+              label: status,
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              background: complete ? colors.tertiaryContainer : colors.secondaryContainer,
+              foreground: complete ? colors.onTertiaryContainer : colors.onSecondaryContainer,
+            ),
+          ],
+        ),
+        if (progress != null) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final (label, metres) in [
+                ('Tayyor', progress.ready),
+                ('Navbatda', progress.queued),
+                ('Qoldiq', progress.remaining),
+              ])
+                LabeledMetric(
+                  compact: true,
+                  label: label,
+                  value: '${_cutNumber(metres)} m',
+                  foreground: label == 'Qoldiq' && metres > 0
+                      ? colors.primary
+                      : colors.onSurfaceVariant,
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
   List<Widget> _preparationRows(BuildContext context,
       List<PreparationOrderMaterialLayer> layers, int? plannedMeters) {
     final l10n = context.l10n;
@@ -1301,11 +1358,17 @@ class _OrderSummaryCard extends StatelessWidget {
             : '',
         icon: Icons.view_column_outlined,
       ),
-      AppInfoRow(
-        label: l10n.adminText('label.raw_material'),
-        value: materials.join('\n'),
-        icon: Icons.layers_outlined,
-      ),
+      if (layers.any((layer) => layer.progress != null))
+        for (final (index, layer) in layers.indexed) ...[
+          if (index > 0) const Divider(height: 16),
+          _layerSummary(context, materials[index], layer.progress),
+        ]
+      else
+        AppInfoRow(
+          label: l10n.adminText('label.raw_material'),
+          value: materials.join('\n'),
+          icon: Icons.layers_outlined,
+        ),
       AppInfoRow(
         label: l10n.productionText('worker.summary.preparation_meters'),
         value: plannedMeters == null

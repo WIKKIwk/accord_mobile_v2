@@ -1,8 +1,36 @@
 part of '../mobile_api.dart';
 
-typedef PreparationOrderMaterialLayer = ({String materialName, int? micron});
+typedef PreparationLayerProgress = ({
+  String status,
+  double ready,
+  double queued,
+  double remaining,
+});
 
-List<PreparationOrderMaterialLayer> _parsePreparationOrderMaterialLayers(
+typedef PreparationOrderMaterialLayer = ({
+  String materialName,
+  int? micron,
+  PreparationLayerProgress? progress,
+});
+
+PreparationLayerProgress? _layerProgress(Map layer) {
+  if (layer case {
+    'status': final String status,
+    'ready_m': final num ready,
+    'queued_m': final num queued,
+    'remaining_m': final num remaining,
+  } when [ready, queued, remaining].every((m) => m.isFinite && m >= 0)) {
+    return (
+      status: status,
+      ready: ready.toDouble(),
+      queued: queued.toDouble(),
+      remaining: remaining.toDouble(),
+    );
+  }
+  return null;
+}
+
+List<PreparationOrderMaterialLayer> parsePreparationOrderMaterialLayers(
   Object? raw,
 ) {
   if (raw is! List) return const [];
@@ -12,6 +40,7 @@ List<PreparationOrderMaterialLayer> _parsePreparationOrderMaterialLayers(
           when name.trim().isNotEmpty)
         (
           materialName: name.trim(),
+          progress: _layerProgress(item),
           micron: switch (item['micron']) {
             final int value when value > 0 => value,
             _ => null,
@@ -569,11 +598,13 @@ extension MobileApiPreparationOrders on MobileApi {
   Stream<Map<String, dynamic>> preparationOrdersLive(
           PreparationOrderListWindow window,
           {String search = '',
+          String? watchOrderId,
           int? length}) =>
       _productionMapDecodedLive(() {
         return privateLiveUri('/v1/mobile/preparation/orders/live', {
             'all_apparatus': 'true',
             'phase': window.phase,
+            if (watchOrderId != null) 'watch_order_id': watchOrderId,
             if (window.materialId case final materialId?) 'material_id': materialId,
             if (window.materialId == null) 'cpp_cutting': 'true',
             if (window.micron != null) 'micron': '${window.micron}',

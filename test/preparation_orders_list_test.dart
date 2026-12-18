@@ -636,6 +636,65 @@ void main() {
     }, () => MockClient(api.respond));
   });
 
+  testWidgets('open layer metres follow the existing feed across tab changes',
+      (tester) async {
+    Map<String, dynamic> layer(String name, String status, int ready, int queued) => {
+      'material_name': name, 'micron': 20, 'status': status,
+      'ready_m': ready, 'queued_m': queued, 'remaining_m': 1000 - ready - queued,
+    };
+    final api = _OrdersApi()
+      ..detailMaterialLayers = [
+        layer('CPP', 'partial', 400, 300),
+        layer('PE', 'free', 0, 0),
+      ];
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      tester.view.physicalSize = const Size(360, 820);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Master product 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Qisman tayyor'), findsOneWidget);
+      expect(find.text('Bichilmagan'), findsOneWidget);
+      expect(find.text('Tayyor: 400 m'), findsOneWidget);
+      expect(find.text('Navbatda: 300 m'), findsOneWidget);
+      expect(find.text('Qoldiq: 300 m'), findsOneWidget);
+      expect(find.text('Qoldiq: 1\u202f000 m'), findsOneWidget);
+      final reads = api.listQueries.length;
+      api.events.add({
+        ...api.window(), 'type': 'checkpoint',
+        'watch_order_id': 'zakaz-1', 'watched_layers': [
+          layer('CPP', 'ready', 1000, 0),
+          layer('PE', 'cutting', 0, 1000),
+        ],
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Rezkada'), findsOneWidget);
+      expect(find.text('Navbatda: 1\u202f000 m'), findsOneWidget);
+      expect(find.text('Tayyor: 1\u202f000 m'), findsOneWidget);
+      expect(find.text('Qisman tayyor'), findsNothing);
+      api.events.add({
+        ...api.window(), 'type':'list_delta', 'base_version':api.window()['version'],
+        'version':'e' * 64, 'order_ids':['zakaz-2'], 'total':1,
+        'removed_ids':['zakaz-1'], 'upserts':[],
+        'watch_order_id':'zakaz-1', 'watched_layers': [
+          layer('CPP', 'ready', 1000, 0), layer('PE', 'ready', 1000, 0),
+        ],
+      }..remove('rows'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tayyor: 1\u202f000 m'), findsNWidgets(2));
+      expect(find.text('Qoldiq: 0 m'), findsNWidgets(2));
+      expect(api.detailReads, ['zakaz-1']);
+      expect(api.listQueries, hasLength(reads));
+      api.events.add({
+        ...api.window(), 'version':'e' * 64, 'type':'checkpoint',
+        'watch_order_id':'zakaz-1', 'watched_layers': null,
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Tayyor: 1\u202f000 m'), findsNothing);
+      await api.close(tester);
+    }, () => MockClient(api.respond));
+  });
+
   testWidgets('master does not see the combo details card', (tester) async {
     final api = _OrdersApi()
       ..detailCombo = {
