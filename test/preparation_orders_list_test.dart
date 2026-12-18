@@ -1117,6 +1117,12 @@ void main() {
       await tester.tap(find.text('Asosiy'));
       await tester.pumpAndSettle();
       expect(find.text('Bichimni topshirish'), findsOneWidget);
+      final rollSummary = find.descendant(
+        of: find.byType(Dialog),
+        matching: find.textContaining(
+            '12 µm · jami 33\u202f000 m\n3 ta rulon · 2 × 12\u202f000 m + 9\u202f000 m'),
+      );
+      expect(rollSummary, findsOneWidget);
       expect(submissions, 0);
       await tester.tap(find.text('Bekor qilish'));
       await tester.pumpAndSettle();
@@ -1127,6 +1133,7 @@ void main() {
       await tester.tap(find.text('Aralashma'));
       await tester.pumpAndSettle();
       expect(find.textContaining('«Aralashma» formulasi'), findsOneWidget);
+      expect(rollSummary, findsOneWidget);
       expect(submissions, 0);
       await tester.tap(find.text('Tasdiqlash'));
       await tester.pumpAndSettle();
@@ -1340,6 +1347,8 @@ void main() {
       expect(find.text('Boshqa xomashyo formulasi'), findsNothing);
       await tester.tap(find.text('PE formulasi'));
       await tester.pumpAndSettle();
+      expect(find.textContaining('Rulon soni belgilanmagan'), findsOneWidget);
+      expect(submitted, isNull);
       await tester.tap(find.text('Tasdiqlash'));
       await tester.pumpAndSettle();
       expect(submitted, containsPair('mixed_materials', true));

@@ -637,7 +637,10 @@ extension _PreparationCutting on _PreparationOrdersListState {
     return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(identity)))}'};
   }
 
-  Future<PreparationFormulaCatalogEntry?> _pickCutFormula(String? materialId) =>
+  Future<PreparationFormulaCatalogEntry?> _pickCutFormula(
+    String? materialId,
+    _MicronRun cut,
+  ) =>
       showPreparationCuttingFormulaPicker(
         context: context,
         materialId: materialId,
@@ -646,7 +649,10 @@ extension _PreparationCutting on _PreparationOrdersListState {
         confirm: (sheetContext, entry) => showM3ConfirmDialog(
           context: sheetContext,
           title: 'Bichimni topshirish',
-          message: '«${entry.name}» formulasi bilan bichim ishchilar navbatiga qo‘shiladi.',
+          message: 'Ishchilar ko‘radigan reja\n'
+              '${cut.micron} µm · jami ${_cutNumber(cut.run.metres)} m\n'
+              '${cut.run.rolls?.label(_cutNumber) ?? 'Rulon soni belgilanmagan. Bu mikron uchun maksimal metraj kiritilmagan.'}\n\n'
+              '«${entry.name}» formulasi bilan bichimni ishchilar navbatiga qo‘shasizmi?',
           cancelLabel: 'Bekor qilish',
           confirmLabel: 'Tasdiqlash',
         ),
@@ -666,8 +672,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
           context, snapshot.assignedWarehouses);
       if (warehouse == null || !_current) return;
       final mixed = plan['mixed_materials'] == true;
-      final formula =
-          await _pickCutFormula(mixed ? null : plan['material_id'] as String);
+      final formula = await _pickCutFormula(
+          mixed ? null : plan['material_id'] as String, cut);
       if (formula == null || !_current) return;
       final active = _activeCut;
       if (active == null || _cutSubmission(active)['request_id'] != id) return;
