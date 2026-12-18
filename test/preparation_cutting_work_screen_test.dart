@@ -219,7 +219,7 @@ void main() {
             'title': 'Buyurtma',
             'lanes': 2,
             'width_mm': 1000,
-            'metres': 20000
+            'metres': 14000
           },
           {
             'order_id': 'zakaz-56',
@@ -233,7 +233,7 @@ void main() {
         'variants': [
           {
             'order_id': 'zakaz-55',
-            'lanes': 1,
+            'lanes': 2,
             'width_mm': 1000,
             'metres_per_lane': 3000,
           },
@@ -246,6 +246,15 @@ void main() {
       'plan': {
         ...job['plan'] as Map,
         'material_name': 'PET',
+        'orders': [
+          {'order_id': 'a', 'code': '01', 'title': 'Asal Choy',
+           'width_mm': 1000, 'lanes': 1, 'metres': 5000},
+          {'order_id': 'b', 'code': '02', 'title': 'Oymomo',
+           'width_mm': 1490, 'lanes': 1, 'metres': 10000},
+        ],
+        'variants': [
+          {'order_id': 'a', 'width_mm': 1000, 'lanes': 1, 'metres_per_lane': 5000},
+        ],
       },
     };
 
@@ -346,11 +355,25 @@ void main() {
           findsOneWidget);
       await tester.tap(nextRow);
       await tester.pumpAndSettle();
+      expect(find.text('01 · Asal Choy'), findsOneWidget);
+      expect(find.text('5\u202f000 m dan keyin · 5\u202f000 m astatka'), findsOneWidget);
+      expect(find.text('Rejadagi astatka · 5\u202f000 m'), findsOneWidget);
+      expect(find.text('02 · Oymomo uchun jami 10\u202f000 m aylantiring.'), findsOneWidget);
       expect(find.text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
           findsOneWidget);
       expect(action('Boshlash'), findsNothing);
-      await tester.binding.handlePopRoute();
+      nextJob['status'] = 'paused';
+      nextJob['roll_detached'] = true;
+      nextJob['detached_rolls'] = [{'metres': 5000, 'width_mm': 2500}];
+      await closeSheet();
+      await tester.tap(nextRow);
       await tester.pumpAndSettle();
+      expect(find.text('Qolgan 5\u202f000 m astatka bo‘ladi.'), findsOneWidget);
+      expect(find.text('02 · Oymomo uchun yana 5\u202f000 m aylantiring.'), findsOneWidget);
+      nextJob['status'] = 'pending';
+      nextJob['roll_detached'] = false;
+      nextJob['detached_rolls'] = [];
+      await closeSheet();
       await tester.enterText(find.byType(EditableText), '');
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
@@ -381,23 +404,22 @@ void main() {
       expect(sheetText('2\u202f510 mm'), findsNothing);
       expect(sheetText('PE PR · 60 µm · 10\u202f000 m'), findsOneWidget);
       expect(sheetText('Buyurtmalar (2)'), findsOneWidget);
-      expect(sheetText('2 ta rulon · 1\u202f000 mm · har biri 10\u202f000 m'),
+      expect(sheetText('2 ta rulon · 1\u202f000 mm · har biri 7\u202f000 m'),
           findsOneWidget);
       expect(sheetText('1 ta rulon · 490 mm · 10\u202f000 m'), findsOneWidget);
-      final switchBobbin = find.descendant(
-        of: sheet,
-        matching: find.textContaining('7\u202f000 m da bobinani almashtiring'),
-      );
-      expect(switchBobbin.hitTestable(), findsOneWidget);
-      expect(sheetText('Jami metraj · 20\u202f000 m'), findsNothing);
+      final plannedExcess = sheetText('7\u202f000 m dan keyin · 2 × 3\u202f000 m astatka');
+      expect(sheetText('Rejadagi astatka · 6\u202f000 m'), findsOneWidget);
+      expect(find.textContaining('bobinani almashtiring'), findsNothing);
+      expect(plannedExcess.hitTestable(), findsOneWidget);
+      expect(sheetText('Jami metraj · 14\u202f000 m'), findsNothing);
       await press('055 · Buyurtma');
-      expect(sheetText('Jami metraj · 20\u202f000 m'), findsOneWidget);
+      expect(sheetText('Jami metraj · 14\u202f000 m'), findsOneWidget);
       expect(sheetText('Jami metraj · 10\u202f000 m'), findsNothing);
       await press('056 · Ikkinchi buyurtma');
       expect(sheetText('Jami metraj · 10\u202f000 m'), findsOneWidget);
       await press('055 · Buyurtma');
-      expect(sheetText('Jami metraj · 20\u202f000 m'), findsNothing);
-      expect(switchBobbin.hitTestable(), findsOneWidget);
+      expect(sheetText('Jami metraj · 14\u202f000 m'), findsNothing);
+      expect(plannedExcess.hitTestable(), findsOneWidget);
       await press('056 · Ikkinchi buyurtma');
       expect(sheetText('Shnek formulasi'), findsOneWidget);
       expect(sheetText('Shnek A · 60%'), findsNothing);
@@ -563,6 +585,8 @@ void main() {
       expect(prints, isEmpty);
       await press('Qayta tekshirish');
       expect(find.text('Bluetooth printer'), findsNothing);
+      expect(sheetText('056 · Ikkinchi buyurtma uchun yana 9\u202f250 m aylantiring.'), findsOneWidget);
+      expect(sheetText('Rejadagi astatka · 6\u202f000 m'), findsOneWidget);
       expect(prints.single, containsPair('mac_address', address));
       expect(prints.single, containsPair('epc', detachedBarcode));
       expect(prints.single, containsPair('label_kind', 'material_product'));
@@ -673,6 +697,7 @@ void main() {
         {'order_id': 'zakaz-56', 'width_mm': 490, 'metres': 9150, 'kg': 90.5}
       ]);
       expect(commands.last['remainder_m'], 0);
+      expect(find.textContaining('aylantiring.'), findsNothing);
       expect(commands.last['warehouse_id'], 'warehouse-b');
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
       expect(sheetText('750 m · 23.4 kg'), findsOneWidget);

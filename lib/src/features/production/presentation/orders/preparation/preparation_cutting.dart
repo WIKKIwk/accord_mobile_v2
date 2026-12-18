@@ -237,7 +237,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
     return [
       if (order != null) _cutOrderLabel(order),
       length,
-      '${_cutNumber(start)} m da bobina almashtiriladi',
+      '${_cutNumber(start)} m dan keyin astatka',
     ].join(' · ');
   }
 

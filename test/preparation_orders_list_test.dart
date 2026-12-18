@@ -1466,6 +1466,7 @@ void main() {
       await tester.tap(review);
       await tester.pumpAndSettle();
       expect(find.text('Jami variant: 7\u202f000 m / 7\u202f000 m'), findsOneWidget);
+      expect(find.textContaining('3\u202f500 m dan keyin astatka'), findsOneWidget);
       await tester.tap(find.text('Bekor qilish'));
       await tester.pumpAndSettle();
       expect(regular, findsOneWidget);

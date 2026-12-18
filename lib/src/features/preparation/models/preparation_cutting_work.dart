@@ -63,13 +63,18 @@ class PreparationCuttingJob {
   final PreparationCuttingPlan plan;
   final PreparationCuttingCompletion? completion;
 
+  double? get remainingParentMetres {
+    // Order-sized outputs may share the same web. Do not guess its consumption.
+    if (detachedRolls.any((r) => r.orderId != null)) return null;
+    return detachedRolls.fold<double>(plan.parentMetres, (m, r) => m - r.metres)
+        .clamp(0.0, plan.parentMetres).toDouble();
+  }
+
   double? get nextParentMetres {
     final rolls = plan.rolls;
     if (rolls == null) return plan.parentMetres;
-    // Order-sized outputs may share the same web. Do not guess its consumption.
-    if (detachedRolls.any((r) => r.orderId != null)) return null;
-    final remaining = detachedRolls.fold(plan.parentMetres, (m, r) => m - r.metres);
-    if (remaining <= 0) return null;
+    final remaining = remainingParentMetres;
+    if (remaining == null || remaining <= 0) return null;
     return CuttingRollPlan(remaining, rolls.limit).next;
   }
 
@@ -121,6 +126,15 @@ class PreparationCuttingPlan {
   final List<PreparationCuttingVariant> variants;
 
   double get rollWidth => width - extraWidth;
+
+  // Only excess on an order's existing lanes is a planned overrun.
+  // Independent filler lanes and the worker's reported remainder stay separate.
+  double get plannedOverrunMetres => variants
+      .where((v) => v.orderId != null)
+      .fold(0.0, (sum, v) => sum + v.lanes * v.metresPerLane);
+
+  Iterable<PreparationCuttingOrder> get fullLengthOrders =>
+      orders.where((order) => !variants.any((v) => v.orderId == order.id));
 }
 
 class PreparationCuttingFormula {

@@ -423,7 +423,7 @@ class _PreparationCuttingJobSheetState
               gap,
             ],
             _CuttingJobOrdersCard(
-              plan: plan,
+              job: _job,
               readOnly: widget.readOnly,
               actions: showActions
                   ? Column(
@@ -689,12 +689,13 @@ class _CuttingJobFormulaTile extends StatelessWidget {
 
 class _CuttingJobOrdersCard extends StatelessWidget {
   const _CuttingJobOrdersCard({
-    required this.plan,
+    required this.job,
     required this.readOnly,
     this.actions,
   });
 
-  final PreparationCuttingPlan plan;
+  final PreparationCuttingJob job;
+  PreparationCuttingPlan get plan => job.plan;
   final bool readOnly;
   final Widget? actions;
 
@@ -702,6 +703,9 @@ class _CuttingJobOrdersCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final n = preparationCuttingNumber;
+    final overrun = plan.plannedOverrunMetres;
+    final remaining = job.remainingParentMetres;
+    final targets = plan.fullLengthOrders.map((order) => order.label).join(', ');
     final standaloneVariants = plan.variants.indexed
         .where((entry) => readOnly || entry.$2.orderId == null);
     return _CuttingDetailCard(
@@ -744,10 +748,25 @@ class _CuttingJobOrdersCard extends StatelessWidget {
                       style: text.bodySmall),
                 ],
               ),
-              for (final (variantIndex, variant) in plan.variants.indexed)
-                if (variant.orderId == order.id)
-                  _variantRow(variantIndex, showOrder: false),
+              if (job.completion == null)
+                for (final variant in plan.variants)
+                  if (variant.orderId == order.id)
+                    Text(
+                      _overrunLabel(variant, remaining),
+                      style: text.labelMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.primary),
+                    ),
             ],
+          ],
+          if (!readOnly && job.completion == null && overrun > 0) ...[
+            const Divider(height: 16),
+            Text('Rejadagi astatka · ${n(overrun)} m', style: text.titleSmall),
+            if (remaining != null && remaining > 0 && targets.isNotEmpty)
+              Text(
+                '$targets uchun '
+                '${job.detachedRolls.isEmpty ? 'jami' : 'yana'} ${n(remaining)} m aylantiring.',
+                style: text.bodyMedium,
+              ),
           ],
           if (standaloneVariants.isNotEmpty) ...[
             const Divider(height: 16),
@@ -763,24 +782,33 @@ class _CuttingJobOrdersCard extends StatelessWidget {
     );
   }
 
-  Widget _variantRow(int index, {bool showOrder = true}) {
+  String _overrunLabel(PreparationCuttingVariant variant, double? remaining) {
+    final n = preparationCuttingNumber;
+    final start = plan.parentMetres - variant.metresPerLane;
+    final lanes = variant.lanes > 1 ? '${variant.lanes} × ' : '';
+    if (remaining != null && remaining > 0 && remaining <= variant.metresPerLane) {
+      return 'Qolgan $lanes${n(remaining)} m astatka bo‘ladi.';
+    }
+    return '${n(start)} m dan keyin · $lanes${n(variant.metresPerLane)} m astatka';
+  }
+
+  Widget _variantRow(int index) {
     final variant = plan.variants[index];
     final n = preparationCuttingNumber;
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Text(
-        '${_variantLabel(plan, index, showOrder: showOrder)}'
+        '${_variantLabel(plan, index)}'
         ' · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
-        '${variant.orderId == null ? '' : ' · ${n(plan.parentMetres - variant.metresPerLane)} m da bobinani almashtiring'}',
+        '${variant.orderId == null ? '' : ' · ${n(plan.parentMetres - variant.metresPerLane)} m dan keyin astatka'}',
       ),
     );
   }
 }
 
-String _variantLabel(PreparationCuttingPlan plan, int index,
-    {bool showOrder = true}) {
+String _variantLabel(PreparationCuttingPlan plan, int index) {
   final variant = plan.variants[index];
-  final label = !showOrder || variant.orderId == null
+  final label = variant.orderId == null
       ? ''
       : ' · ${plan.orders.firstWhere((order) => order.id == variant.orderId).label}';
   return 'Variant ${index + 1}$label · ${preparationCuttingNumber(variant.width)} mm';
