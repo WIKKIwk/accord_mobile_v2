@@ -475,8 +475,13 @@ class _PreparationScreenState extends State<PreparationScreen> {
                                 ? M3SegmentedListGeometry.cornerMiddle
                                 : M3SegmentedListGeometry.cornerLarge,
                             backgroundColor: scheme.surfaceContainerLowest,
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              16,
+                              14,
+                              12,
+                              14,
+                            ),
                             title: localizeUrduUiText(title),
-                            titleStyle: theme.textTheme.titleMedium,
                             value: '',
                             showChevron: false,
                             onTap: open,

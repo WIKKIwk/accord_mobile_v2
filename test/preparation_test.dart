@@ -5,6 +5,7 @@ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_navigation.dart';
@@ -302,6 +303,16 @@ void main() {
           }));
       await tester.pumpAndSettle();
       expect(find.text('Ombor'), findsOneWidget);
+      final omborText = tester.widget<Text>(find.text('Ombor'));
+      expect(omborText.style?.fontSize, 18.5);
+      expect(omborText.style?.fontWeight, FontWeight.w500);
+      expect(
+        tester.getSize(find.ancestor(
+          of: find.text('Ombor'),
+          matching: find.byType(SummaryCard),
+        )).height,
+        inInclusiveRange(48.0, 56.0),
+      );
       expect(find.text('Buyurtmalar'), findsOneWidget);
       expect(find.text('Seriyo kirimi'), findsNothing);
       await tester.tap(
