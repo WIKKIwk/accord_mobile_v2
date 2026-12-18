@@ -23,6 +23,7 @@ import 'package:accord_mobile_v2/src/core/widgets/scanner/raw_material_scan_dial
 import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_models.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/models/raw_material_split_width_plan.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_screen.dart';
+import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_result_view.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_history_screen.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_print.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_split_cut_plan_card.dart';
@@ -1552,6 +1553,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Manba QR'), findsOneWidget);
         expect(find.text('0:03:05'), findsOneWidget);
+        expect(find.text('Kesish usuli'), findsOneWidget);
+        final report = find.byType(RawSplitDetailsSheet);
+        expect(find.descendant(
+          of: report,
+          matching: find.text(direct ? 'Birdan kadrlarga bo‘lish' :
+              large ? 'Ikkiga bo‘lish' : 'Kichik Rezka'),
+        ), findsOneWidget);
+        expect(find.descendant(
+          of: report,
+          matching: find.text(direct ? '400 · 800 · 1200 · 1600 mm' :
+              large ? '800 mm' : '400 · 800 mm'),
+        ), findsOneWidget);
         expect(lookups, ['second']);
       }, () => MockClient((request) async {
         if (request.method == 'POST') {
@@ -1583,6 +1596,9 @@ void main() {
           completed = {
             ..._result,
             'duration_seconds': 185,
+            'cut_mode': direct ? 'direct' : large ? 'halves' : 'small',
+            'cut_positions_mm': direct ? ['400', '800', '1200', '1600'] :
+                large ? ['800'] : ['400', '800'],
             'source': {...roll},
             'source_kg': partial ? '30' : '70',
             if (partial) 'remaining_kg': '70',
@@ -1670,10 +1686,16 @@ void main() {
     late RawSplitSnapshot focused;
     var listReads = 0, scanReads = 0, sourceReads = 0;
     String? mode;
+    var paused = false;
+    var resumes = 0;
     const lane = {'code': '0126', 'width_mm': '400'};
     Map<String, Object?> row() => {
       ..._source, 'width_mm': '2000', 'length_m': '4750',
       'revision': mode ?? 'auto', 'rezka_plan': mode,
+      if (paused) ...{
+        'paused': true, 'started_at': '2026-12-16T05:00:00Z',
+        'length_m': '3750', 'kg': '70',
+      },
       'lanes': List.filled(5, lane),
     };
     Map<String, Object> cut(bool direct) => {
@@ -1753,6 +1775,18 @@ void main() {
       expect(toggle().onChanged, isNotNull);
       expect(find.text('Boshlash'), findsOneWidget);
       expect(sourceReads, 4);
+      paused = true;
+      await plan('halves');
+      expect(find.text('Davom ettirish'), findsOneWidget);
+      expect(toggle().value, isFalse);
+      await plan('direct');
+      expect(toggle().value, isTrue);
+      expect(toggle().onChanged, isNull);
+      expect(find.text('5 ta kadr · 5 ta rulon'), findsOneWidget);
+      expect(find.textContaining('Qoldiq'), findsWidgets);
+      await tester.tap(find.text('Davom ettirish'));
+      await tester.pumpAndSettle();
+      expect(resumes, 1);
       await tester.tap(find.byType(WorkerOrderDetailCloseButton));
       await tester.pumpAndSettle();
       expect(scan.hasListener, isFalse);
@@ -1765,6 +1799,14 @@ void main() {
       await tester.pump();
     }, () => MockClient((request) async {
       final query = request.url.queryParameters;
+      if (request.url.path.endsWith('/start')) {
+        final body = jsonDecode(request.body) as Map;
+        expect(body['resume'], true);
+        expect(body['expected_revision'], 'direct');
+        expect(body['cut_mode'], 'direct');
+        resumes++;
+        return _json({'stock_id':'parent', 'started_at':'2026-12-16T05:05:00Z'});
+      }
       if (request.url.path.endsWith('/source')) {
         sourceReads++;
         expect(query['barcode'], 'parent');

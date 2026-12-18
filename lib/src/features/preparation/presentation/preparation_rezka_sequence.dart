@@ -28,8 +28,30 @@ class _RezkaSequenceState extends State<_RezkaSequence>
   bool _foreground = true;
   bool _dragging = false;
   bool _saving = false;
+  bool _editingPlan = false;
   String? _error;
   int _generation = 0;
+
+  Future<void> _editRemainder(RawSplitRoll roll) async {
+    if (!_active || _editingPlan || !roll.paused) return;
+    _editingPlan = true;
+    try {
+      final saved = await chooseRezkaPlan(
+        context,
+        pausedStockId: roll.stockId,
+        current: () => _active,
+      );
+      if (saved && mounted && _active) {
+        showTopNotice(context, 'Qoldiq rulon kesimi saqlandi', tone: TopNoticeTone.success);
+      }
+    } catch (error) {
+      if (mounted && _active) {
+        showTopNotice(context, cuttingWorkError(error), tone: TopNoticeTone.error);
+      }
+    } finally {
+      _editingPlan = false;
+    }
+  }
 
   bool get _active =>
       mounted &&
@@ -210,6 +232,7 @@ class _RezkaSequenceState extends State<_RezkaSequence>
           slot:
               M3SegmentedListGeometry.standaloneListSlotForIndex(index, total),
           dragHandle: drag,
+          onTap: roll.paused ? () => _editRemainder(roll) : null,
         );
     return AppRefreshIndicator(
       onRefresh: _reload,

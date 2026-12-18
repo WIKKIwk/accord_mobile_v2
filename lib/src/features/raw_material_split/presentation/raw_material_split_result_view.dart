@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/history_labels.dart';
+import '../../preparation/presentation/widgets/rezka_mode_options.dart';
+import 'raw_split_cut_plan_card.dart';
 import '../../../core/widgets/printing/printer_selection_row.dart';
 import '../../../core/widgets/feedback/detail_sheet.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
@@ -80,6 +82,13 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
           label: 'Ombor',
           value: result.source.warehouse,
         ),
+        if (const {'halves', 'direct', 'small'}.contains(result.cutMode))
+          DetailInfoRow(label: 'Kesish usuli', value: rezkaModeLabel(result.cutMode!)),
+        if (result.cutPositions.isNotEmpty)
+          DetailInfoRow(
+            label: 'Kesim joylari',
+            value: '${result.cutPositions.map(rawSplitDisplay).join(' · ')} mm',
+          ),
         if (result.partial)
           DetailInfoRow(
             label: 'Qoldiq',
@@ -127,6 +136,7 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
                       ),
                       const SizedBox(height: 2),
                       Text(output.labelName),
+                      if (output.lanes.isNotEmpty) Text(rawSplitLaneSummary(output.lanes)),
                       if (output.diameterMm case final mm?)
                         Text('Diametr: ${rawSplitDisplay(mm)} mm'),
                       if (output.grossKg != null)

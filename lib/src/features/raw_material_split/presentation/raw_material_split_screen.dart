@@ -1185,7 +1185,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     final showAction = _pending == null && cut != null && !_finishing;
     final showRollActions = _startedAt != null && !_paused;
     final planned = guide?.masterPlanned == true;
-    final showMode = showAction && _scanned && _startedAt == null &&
+    final showMode = showAction && (_paused || (_scanned && _startedAt == null)) &&
         cut.mode != null && (planned || guide?.alternative != null);
     final length = roll?.lengthM?.trim() ?? '';
     final error = _error == null

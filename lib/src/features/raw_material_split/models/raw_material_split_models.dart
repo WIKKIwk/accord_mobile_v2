@@ -186,6 +186,8 @@ class RawSplitResult {
         id = _required(json, 'id'),
         source = RawSplitRoll.fromJson(
             Map<String, dynamic>.from(json['source'] as Map)),
+        cutMode = json['cut_mode'] as String?,
+        cutPositions = (json['cut_positions_mm'] as List? ?? const []).cast<String>(),
         remainingKg = json['remaining_kg'] as String?,
         remainingLength = json['remaining_length_m'] as String?,
         sourceKg = _required(json, 'source_kg'),
@@ -233,6 +235,8 @@ class RawSplitResult {
       throw const FormatException('Bo‘lish natijasining hisobi noto‘g‘ri');
     }
   }
+  final String? cutMode;
+  final List<String> cutPositions;
   final String? remainingKg, remainingLength;
   bool get partial => remainingKg != null;
   final String id, sourceKg, outputKg, wasteKg, differenceKg;

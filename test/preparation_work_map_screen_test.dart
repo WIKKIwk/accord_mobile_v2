@@ -229,6 +229,7 @@ void main() {
     final socket = StreamController<RawSplitSnapshot>.broadcast();
     addTearDown(socket.close);
     late RawSplitSnapshot baseline;
+    final plans = <Map>[];
     final reads = <String>[];
     final moves = <Map>[];
     await http.runWithClient(() async {
@@ -260,6 +261,16 @@ void main() {
       }
 
       await select('2');
+      await tester.tap(find.textContaining('QR-busy'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Qoldiq rulon'), findsOneWidget);
+      await tester.tap(find.text('Kichik Rezka'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apparatni tanlash'), findsNothing);
+      expect(plans.last['mode'], 'small');
+      expect(plans.last['paused_stock_id'], 'busy');
+      expect(plans.last['revisions'], {'busy':'1'});
+      expect(plans.last.containsKey('apparatus_id'), isFalse);
       final handles = find.byType(M3SequenceDragHandle);
       expect(handles, findsNWidgets(2));
       final target = tester.getCenter(handles.first);
@@ -320,6 +331,15 @@ void main() {
                         },
                     ]
                   }
+                });
+              }
+              if (request.url.path.endsWith('/rezka-plan')) {
+                final data = jsonDecode(request.body) as Map;
+                plans.add(data);
+                return _json(data.containsKey('mode') ? {'ok':true} : {
+                  'paused':true, 'options':['small'], 'mode':'auto',
+                  'revisions':{'busy':'1'},
+                  'machines':[{'apparatus_id':'2','name':'Rezka 2','modes':['small']}],
                 });
               }
               if (request.url.path.endsWith('/rezka-sequence')) {

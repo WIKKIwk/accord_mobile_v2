@@ -61,25 +61,33 @@ extension MobileApiPreparation on MobileApi {
   Future<
       ({
         List<String> options,
+        bool paused,
         String? mode,
         Map<String, String> revisions,
         String? apparatusId,
         List<({String id, String name, List<String> modes})> machines
-      })> preparationRezkaPlan(List<String> receipts) async {
+      })> preparationRezkaPlan(List<String> receipts, {String? pausedStockId}) async {
     final data = await _preparationSettingsRequest(
       'rezka-plan',
       method: 'POST',
-      settings: {'receipt_names': receipts},
+      settings: {
+        'receipt_names': receipts,
+        if (pausedStockId != null) 'paused_stock_id': pausedStockId,
+      },
     );
     final revisions = Map<String, String>.from(data['revisions'] as Map);
     final options = (data['options'] as List).cast<String>();
-    if (revisions.length != receipts.length ||
-        !receipts.every(revisions.containsKey) ||
+    final targets = pausedStockId == null ? receipts : [pausedStockId];
+    final paused = data['paused'] == true;
+    if ((pausedStockId != null && !paused) ||
+        revisions.length != targets.length ||
+        !targets.every(revisions.containsKey) ||
         !options.every(const {'halves', 'direct', 'small'}.contains)) {
       throw const FormatException(
           'Rezka usullari tanlangan rulonlarga mos emas');
     }
     return (
+      paused: paused,
       apparatusId: data['apparatus_id'] as String?,
       machines: [
         for (final item in (data['machines'] as List? ?? const []).cast<Map>())
@@ -99,12 +107,14 @@ extension MobileApiPreparation on MobileApi {
     Map<String, String> revisions,
     String mode, {
     String? apparatusId,
+    String? pausedStockId,
   }) async {
     final data = await _preparationSettingsRequest(
       'rezka-plan',
       method: 'POST',
       settings: {
-        'receipt_names': revisions.keys.toList(),
+        'receipt_names': pausedStockId == null ? revisions.keys.toList() : <String>[],
+        if (pausedStockId != null) 'paused_stock_id': pausedStockId,
         'revisions': revisions,
         'mode': mode,
         if (apparatusId != null) 'apparatus_id': apparatusId,
