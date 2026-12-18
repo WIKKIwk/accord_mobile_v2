@@ -61,14 +61,16 @@ String _required(Map<String, dynamic> json, String key) {
 class RawSplitRoll {
   final Map<String, dynamic> wire;
   final MetalayzerMaterial? material;
+  bool get queueBlocked => wire['queue_blocked'] == true;
 
-  RawSplitRoll.metalayzer(MetalayzerMaterial value)
+  RawSplitRoll.metalayzer(MetalayzerMaterial value, {bool blocked = false})
       : material = value,
         wire = {
           'stock_id': value.stockId, 'id': value.stockId, 'barcode': value.barcode,
           'item_code': value.itemCode, 'item_name': value.itemName,
           'warehouse': value.warehouse, 'qty': value.qty, 'uom': value.uom,
           'is_metalayzer': value.isMetalayzer,
+          if (blocked) 'queue_blocked': true,
         },
         stockId = value.stockId ?? '',
         barcode = value.barcode,
@@ -89,7 +91,7 @@ class RawSplitRoll {
     if (value.isMetalayzer != marked || (marked && json['id'] != value.stockId)) {
       throw const FormatException('Metalayzer holati noto‘g‘ri');
     }
-    return RawSplitRoll.metalayzer(value);
+    return RawSplitRoll.metalayzer(value, blocked: json['queue_blocked'] == true);
   }
 
   RawSplitRoll.fromJson(Map<String, dynamic> json)

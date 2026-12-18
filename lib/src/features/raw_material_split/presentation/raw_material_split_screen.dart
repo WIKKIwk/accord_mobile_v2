@@ -336,10 +336,15 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
       });
       return;
     }
-    if (previous != null &&
-        next != null &&
-        jsonEncode(previous.wire) == jsonEncode(next.wire)) {
-      return;
+    if (previous != null && next != null) {
+      if (jsonEncode(previous.wire) == jsonEncode(next.wire)) return;
+      // A queue rule can change without changing the roll or its report.
+      if (previous.queueBlocked != next.queueBlocked &&
+          jsonEncode({...previous.wire}..remove('queue_blocked')) ==
+              jsonEncode({...next.wire}..remove('queue_blocked'))) {
+        setState(() {});
+        return;
+      }
     }
     if (work.metalayzer && !queue.isMetalayzer) {
       setState(() {
@@ -1130,9 +1135,12 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
     await _sourceLookup();
   }
 
+  bool get _queueBlocked =>
+      _lastRow?.queueBlocked ?? _source?.queueBlocked ?? false;
+
   Future<void> _markMetalayzer() async {
     final roll = _source;
-    if (_locked || !_current || !_scanned || roll == null ||
+    if (_locked || _queueBlocked || !_current || !_scanned || roll == null ||
         roll.material?.isMetalayzer != false) {
       return;
     }
@@ -1162,7 +1170,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
 
   Future<void> _startWorkerRoll() async {
     final roll = _source;
-    if (_locked || (!_paused && (!_scanned || _startedAt != null)) || roll == null ||
+    if (_locked || _queueBlocked || (!_paused && (!_scanned || _startedAt != null)) || roll == null ||
         roll.guide?.ready != true) {
       return;
     }
@@ -1204,6 +1212,9 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
 
   Widget _workerAction() {
     final started = _startedAt != null;
+    if (_queueBlocked && (!started || _paused)) {
+      return const Text('Avval navbat boshidagi rulonni tugating.');
+    }
     if (!started && !_scanned) {
       return ProductionQuickScannerPanel(
         statusText: _rejected

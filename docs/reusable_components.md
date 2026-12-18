@@ -6,6 +6,7 @@ Avval vazifa bo‘yicha nomni qidiring. Masalan, «Brigader sahifasida kunlik ja
 
 | Vazifa | Import uchun fayl |
 | --- | --- |
+| Admin va tayyorlov masterida apparat uchun ketma-ket yoki erkin rejim | [ApparatusQueuePolicyTile](../lib/src/features/admin/presentation/admin_queue_policy_screen.dart) |
 | Jami yoki asosiy ko‘rsatkich | [SummaryCard](../lib/src/core/widgets/cards/summary_card.dart) |
 | Katalog qatori | [CatalogListRow](../lib/src/core/widgets/lists/catalog_list_row.dart) |
 | Matn bo‘yicha qidirish | [AppSearchField](../lib/src/core/widgets/forms/app_search_field.dart) |

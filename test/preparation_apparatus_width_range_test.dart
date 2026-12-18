@@ -36,6 +36,17 @@ void main() {
       await tester.binding.setSurfaceSize(null);
     });
 
+    Future<void> selectMode(String id, String label) async {
+      final option = find.descendant(
+        of: find.byKey(ValueKey('queue-policy-$id')),
+        matching: find.text(label),
+      );
+      await tester.ensureVisible(option);
+      await tester.pumpAndSettle();
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+    }
+
     final settings = <String, Object?>{
       'mouth_width_mm': 1250,
       'width_rules': []
@@ -166,7 +177,7 @@ void main() {
         'small': {'max_width_mm': 1550},
       });
 
-      expect(find.text('Kichik rezka №1'), findsOneWidget);
+      expect(find.byKey(const ValueKey('small')), findsOneWidget);
       await tester.tap(find.text('Apparat qo‘shish'));
       await tester.pumpAndSettle();
       final diameter =
@@ -178,8 +189,8 @@ void main() {
           find.widgetWithText(TextFormField, 'Maksimal kirish eni'), '1200');
       await tester.tap(save.last);
       await tester.pumpAndSettle();
-      expect(find.text('Kichik rezka №2'), findsOneWidget);
-      await tester.tap(find.text('Kichik rezka №2'));
+      expect(find.byKey(const ValueKey('queue-policy-second')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('second')));
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(diameter).value, isTrue);
       await tester.tap(find.text('Faol'));
@@ -187,7 +198,10 @@ void main() {
       await tester.tap(save.last);
       await tester.pumpAndSettle();
       expect(find.textContaining('Nofaol'), findsOneWidget);
-      expect(find.text('Kichik rezka №1'), findsOneWidget);
+      expect(find.byKey(const ValueKey('queue-policy-second')), findsNothing);
+      await selectMode('small', 'Ketma-ket');
+      expect(settings['queue_policies'], {'small': 'strict_sequence'});
+      expect(find.byKey(const ValueKey('small')), findsOneWidget);
       await openSettings(additional: true);
       await tester.ensureVisible(rezka);
       await tester.tap(rezka);
@@ -219,7 +233,19 @@ void main() {
       expect(find.text('Maksimal kirish eni'), findsNothing);
       await tester.tap(save.last);
       await tester.pumpAndSettle();
-      expect(find.text('Metalayzer №1'), findsOneWidget);
+      expect(find.byKey(const ValueKey('metal-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('queue-policy-small')), findsNothing);
+      await selectMode('preparation', 'Erkin');
+      await selectMode('metal-1', 'Ketma-ket');
+      expect(settings['queue_policies'], {
+        'small': 'strict_sequence',
+        'preparation': 'free_pick',
+        'metal-1': 'strict_sequence',
+      });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await openSettings();
+      await selectMode('metal-1', 'Erkin');
+      expect((settings['queue_policies'] as Map)['metal-1'], 'free_pick');
       expect(settings['rezka_apparatus_enabled'], isFalse);
     },
         () => MockClient((request) async {
@@ -236,6 +262,7 @@ void main() {
                 expect(
                     patch.keys.single,
                     isIn([
+                      'queue_policy',
                       'rezka_apparatus_enabled',
                       'rezka_setup',
                       'rezka_machine',
@@ -257,7 +284,13 @@ void main() {
                       },
                   ];
                 }
-                if (patch['metalayzer_machine'] case final Map machine) {
+                if (patch['queue_policy'] case final Map change) {
+                  final policies = settings['queue_policies'] as Map? ?? {};
+                  final id = change['apparatus_id'];
+                  expect(change['expected'], policies[id] ??
+                      (id == 'preparation' ? 'strict_sequence' : 'free_pick'));
+                  settings['queue_policies'] = {...policies, id: change['policy']};
+                } else if (patch['metalayzer_machine'] case final Map machine) {
                   expect(machine, {
                     'stage': 'metalayzer', 'active': true, 'name': 'Metalayzer №1',
                   });

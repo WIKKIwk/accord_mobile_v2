@@ -256,7 +256,7 @@ void main() {
         await tester.tap(find.byType(FilterChip).first);
         await tester.pumpAndSettle();
         expect(find.text('Rezka 3'), findsNothing);
-        await tester.tap(find.text('Rezka $id').last);
+        await tester.tap(find.text(id == 'metal' ? 'Metalayzer' : 'Rezka $id').last);
         await tester.pumpAndSettle();
       }
 
@@ -312,6 +312,9 @@ void main() {
       expect(reads, ['2', '1']);
       expect(tester.getTopLeft(row('a')).dy,
           lessThan(tester.getTopLeft(row('b')).dy));
+      await select('metal');
+      expect(reads.last, 'metal');
+      expect(handles, findsNWidgets(2));
       await tester.pumpWidget(const SizedBox.shrink());
     },
         () => MockClient((request) async {
@@ -319,6 +322,10 @@ void main() {
                 return _json({
                   'settings': {
                     'rezka_apparatus_enabled': true,
+                    'metalayzer_machines': [
+                      {'apparatus_id': 'metal', 'stage': 'metalayzer',
+                       'name': 'Metalayzer', 'active': true},
+                    ],
                     'rezka_machines': [
                       for (final id in ['1', '2', '3'])
                         {
@@ -349,6 +356,18 @@ void main() {
                 }
                 final id = request.url.queryParameters['apparatus_id']!;
                 reads.add(id);
+                if (id == 'metal') {
+                  return _json({
+                    'apparatus_id': id, 'apparatus': 'metalayzer', 'scope': id,
+                    'epoch': 'e', 'rev': 1, 'warehouses': ['W'], 'history': [],
+                    'queue': [
+                      for (final stock in ['m1', 'm2'])
+                        {'stock_id': stock, 'barcode': stock, 'warehouse': 'W',
+                         'qty': 5, 'uom': 'kg', 'item_code': 'PE', 'item_name': 'PE',
+                         'is_metalayzer': false},
+                    ],
+                  });
+                }
                 return _json({
                   'apparatus_id': id,
                   'apparatus': 'small',

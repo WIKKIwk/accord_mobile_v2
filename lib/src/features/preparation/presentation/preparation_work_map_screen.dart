@@ -109,6 +109,8 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
         if (settings?['rezka_apparatus_enabled'] == true)
           for (final m in PreparationRezkaMachine.parse(settings?['rezka_machines']))
             if (m.active) AdminApparatus(id: m.id, name: m.name),
+        for (final m in PreparationRezkaMachine.parse(settings?['metalayzer_machines']))
+          if (m.active) AdminApparatus(id: m.id, name: m.name),
       ];
       final saved = restore
           ? await _selection.loadSavedApparatusId(profileRef: _selectionScope)

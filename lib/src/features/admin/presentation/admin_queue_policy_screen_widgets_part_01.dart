@@ -244,7 +244,7 @@ class _AdminQueuePolicyPanelState extends State<AdminQueuePolicyPanel>
           padding: EdgeInsets.zero,
           children: [
             for (var index = 0; index < apparatus.length; index++)
-              _QueuePolicyTile(
+              ApparatusQueuePolicyTile(
                 slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                   index,
                   apparatus.length,
@@ -289,8 +289,9 @@ class _QueuePolicyData {
   final Map<String, AdminApparatusQueuePolicy> policies;
 }
 
-class _QueuePolicyTile extends StatelessWidget {
-  const _QueuePolicyTile({
+class ApparatusQueuePolicyTile extends StatelessWidget {
+  const ApparatusQueuePolicyTile({
+    super.key,
     required this.slot,
     required this.title,
     required this.policy,

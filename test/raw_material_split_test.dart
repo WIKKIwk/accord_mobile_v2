@@ -1777,13 +1777,28 @@ void main() {
         }
       }
       expect(find.text('Boshlash'), findsNothing);
-      expect(find.text('Metalayzer bo‘ldi').hitTestable(), findsOneWidget);
+      for (final blocked in [true, false]) {
+        baseline = baseline.applyLiveEvent({
+          'type':'state_delta','protocol':'state_delta_v2','epoch':'test',
+          'scope':'metal','base_rev':baseline.revision,'rev':baseline.revision + 1,
+          'patch':{'queue':{'remove':[], 'upsert':{
+            'm1':{...row, 'queue_blocked':blocked},
+          }}},
+        });
+        events.add(baseline);
+        await tester.pumpAndSettle();
+        expect(find.text('Avval navbat boshidagi rulonni tugating.'),
+            blocked ? findsOneWidget : findsNothing);
+        expect(find.text('Metalayzer bo‘ldi').hitTestable(),
+            blocked ? findsNothing : findsOneWidget);
+        expect(writes, 0);
+      }
       await tester.tap(find.text('Metalayzer bo‘ldi'));
       await tester.pumpAndSettle();
       expect(writes, 1);
       events.add(baseline.applyLiveEvent({
         'type':'state_delta','protocol':'state_delta_v2','epoch':'test',
-        'scope':'metal','base_rev':1,'rev':2,
+        'scope':'metal','base_rev':3,'rev':4,
         'patch':{
           'queue':{'remove':['m1'],'upsert':{}},
           'history':{'remove':[],'upsert':{'m1':marked}},
@@ -1834,10 +1849,12 @@ void main() {
     String? mode;
     var paused = false;
     var resumes = 0;
+    var blocked = false;
     const lane = {'code': '0126', 'width_mm': '400'};
     Map<String, Object?> row() => {
       ..._source, 'width_mm': '2000', 'length_m': '4750',
       'revision': mode ?? 'auto', 'rezka_plan': mode,
+      'queue_blocked': blocked,
       if (paused) ...{
         'paused': true, 'started_at': '2026-12-16T05:00:00Z',
         'length_m': '3750', 'kg': '70',
@@ -1919,6 +1936,14 @@ void main() {
       expect(find.text('5 ta kadr · 2 ta rulon'), findsOneWidget);
       await plan(null);
       expect(toggle().onChanged, isNotNull);
+      expect(find.text('Boshlash'), findsOneWidget);
+      expect(sourceReads, 4);
+      blocked = true;
+      await plan(null);
+      expect(find.text('Boshlash'), findsNothing);
+      expect(find.text('Avval navbat boshidagi rulonni tugating.'), findsOneWidget);
+      blocked = false;
+      await plan(null);
       expect(find.text('Boshlash'), findsOneWidget);
       expect(sourceReads, 4);
       paused = true;

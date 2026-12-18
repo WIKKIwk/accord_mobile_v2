@@ -171,7 +171,7 @@ class _PreparationCuttingJobSheetState
   bool get _current => mounted && _scope == currentSessionReadScope();
   bool get _queueHead => widget.queue == null
       ? widget.canStart
-      : preparationCuttingQueueHead(widget.queue!.value)?.id == _job.id;
+      : preparationCanOpen(widget.queue!.value, _job.id);
   bool get _actionsBlocked => _busy || _stale || _pending != null || _printing;
 
   @override

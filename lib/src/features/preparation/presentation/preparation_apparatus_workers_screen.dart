@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';
+import '../../admin/presentation/admin_queue_policy_screen.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
@@ -36,6 +38,8 @@ class _PreparationApparatusWorkersScreenState
   List<_WidthRule> _rules = [_WidthRule()];
   bool _workerRequired = false;
   List<PreparationRezkaMachine> _machines = const [];
+  final _savingPolicies = <String>{};
+  Map<String, dynamic> _policies = const {};
   List<PreparationRezkaMachine> _metal = const [];
   bool _rezkaApparatusEnabled = false;
   bool _cppApparatusEnabled = false;
@@ -65,6 +69,7 @@ class _PreparationApparatusWorkersScreenState
       _workerRequired = settings['worker_required'] == true;
       _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
       _metal = PreparationRezkaMachine.parse(settings['metalayzer_machines']);
+      _policies = settings['queue_policies'] as Map<String, dynamic>? ?? const {};
       _rezkaApparatusEnabled = settings['rezka_apparatus_enabled'] == true;
       _cppApparatusEnabled = settings['cpp_apparatus_enabled'] == true;
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
@@ -148,6 +153,62 @@ class _PreparationApparatusWorkersScreenState
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  ApparatusQueuePolicy _policy(String id) => ApparatusQueuePolicy.fromRaw(
+        _policies[id] ??
+            (id == PreparationWorkerApparatus.preparation.name
+                ? ApparatusQueuePolicy.strictSequence.apiValue
+                : ApparatusQueuePolicy.freePick.apiValue),
+      );
+
+  Future<void> _setPolicy(String id, ApparatusQueuePolicy next) async {
+    final current = _policy(id);
+    if (!_current || current == next || _savingPolicies.contains(id)) return;
+    setState(() => _savingPolicies.add(id));
+    try {
+      await MobileApi.instance.savePreparationQueuePolicy(id, current, next);
+      if (mounted && _current) {
+        setState(() => _policies = {..._policies, id: next.apiValue});
+      }
+    } catch (error) {
+      if (mounted && _current) {
+        _notify(error is MobileApiException
+            ? error.message
+            : 'Navbat sozlamasini saqlab bo‘lmadi');
+      }
+    } finally {
+      if (mounted) setState(() => _savingPolicies.remove(id));
+    }
+  }
+
+  Widget _queuePolicies() {
+    const main = PreparationWorkerApparatus.preparation;
+    final machines = {
+      main.name: main.label,
+      for (final machine in [if (_rezkaApparatusEnabled) ..._machines, ..._metal])
+        if (machine.active) machine.id: machine.name,
+    }.entries.toList();
+    return M3SegmentSpacedColumn(
+      padding: EdgeInsets.zero,
+      children: [
+        for (final (index, machine) in machines.indexed)
+          ApparatusQueuePolicyTile(
+            key: ValueKey('queue-policy-${machine.key}'),
+            slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+              index, machines.length,
+            ),
+            title: machine.value,
+            policy: AdminApparatusQueuePolicy(
+              apparatusId: machine.key,
+              apparatus: machine.value,
+              policy: _policy(machine.key),
+            ),
+            saving: _savingPolicies.contains(machine.key),
+            onChanged: (next) => _setPolicy(machine.key, next),
+          ),
+      ],
+    );
   }
 
   Future<void> _setWorkerRequirement(bool required) async {
@@ -331,6 +392,7 @@ class _PreparationApparatusWorkersScreenState
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
       _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
       _metal = PreparationRezkaMachine.parse(settings['metalayzer_machines']);
+      _policies = settings['queue_policies'] as Map<String, dynamic>? ?? const {};
       _largeRezka.load(_rezkaSetup?['large'] as Map?);
       _smallRezka.load(_rezkaSetup?['small'] as Map?);
     });
@@ -1043,6 +1105,9 @@ class _PreparationApparatusWorkersScreenState
                           label: const Text('Metalayzer qo‘shish'),
                         ),
                       ),
+                      _sectionDivider(context),
+                      _sectionHeader(context, context.l10n.adminText('queue.title')),
+                      _queuePolicies(),
                       _sectionDivider(context),
                       const SizedBox(height: 10),
                       Row(

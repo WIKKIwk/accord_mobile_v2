@@ -259,7 +259,7 @@ class _PreparationCuttingWorkScreenState
   }
 
   bool _isQueueHead(PreparationCuttingJob job) =>
-      preparationCuttingQueueHead(_jobs)?.id == job.id;
+      preparationCanOpen(_jobs, job.id);
 
   String? _lastWindow;
 

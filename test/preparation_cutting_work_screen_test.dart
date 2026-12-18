@@ -10,6 +10,7 @@ import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_action_sheet.d
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_sheet.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/production_sequence_row.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/worker_queue_list.dart';
+import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cutting_work.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -246,6 +247,15 @@ void main() {
         'material_name': 'PET',
       },
     };
+
+    for (final allowed in [true, false]) {
+      final rows = [
+        PreparationCuttingJob.fromJson(job),
+        PreparationCuttingJob.fromJson({...nextJob, 'queue_allowed': allowed}),
+      ];
+      expect(preparationCanOpen(rows, 26), allowed);
+      expect(preparationCanOpen(rows, 25), isTrue);
+    }
 
     Future<void> press(String text) async {
       final labelled = find.text(text);

@@ -131,6 +131,19 @@ extension MobileApiPreparation on MobileApi {
   Future<void> savePreparationRezkaApparatus(bool enabled) =>
       _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled});
 
+  Future<void> savePreparationQueuePolicy(
+    String id,
+    ApparatusQueuePolicy expected,
+    ApparatusQueuePolicy policy,
+  ) =>
+      _patchPreparationApparatusSettings({
+        'queue_policy': {
+          'apparatus_id': id,
+          'expected': expected.apiValue,
+          'policy': policy.apiValue,
+        },
+      });
+
   Future<void> savePreparationMachine(Map<String, Object?> machine) =>
       _patchPreparationApparatusSettings({
         (machine['stage'] == 'metalayzer' ? 'metalayzer_machine' : 'rezka_machine'): machine,

@@ -10,6 +10,13 @@ PreparationCuttingJob? preparationCuttingQueueHead(
     jobs.where((job) => job.occupiesMachine).firstOrNull ??
     jobs.where((job) => job.canReorder).firstOrNull;
 
+bool preparationCanOpen(List<PreparationCuttingJob> jobs, int id) {
+  final row = jobs.where((job) => job.id == id).firstOrNull;
+  return row != null &&
+      (row.wire['queue_allowed'] as bool? ??
+          preparationCuttingQueueHead(jobs)?.id == id);
+}
+
 class PreparationCuttingWarehouse {
   const PreparationCuttingWarehouse({required this.id, required this.name});
 
