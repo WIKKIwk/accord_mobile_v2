@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/history_labels.dart';
 import '../../preparation/presentation/widgets/rezka_mode_options.dart';
+import '../../preparation/presentation/widgets/preparation_cut_layout.dart';
 import 'raw_split_cut_plan_card.dart';
 import '../../../core/widgets/printing/printer_selection_row.dart';
 import '../../../core/widgets/feedback/detail_sheet.dart';
@@ -140,6 +141,11 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
                       const SizedBox(height: 2),
                       Text(output.labelName),
                       if (output.lanes.isNotEmpty) Text(rawSplitLaneSummary(output.lanes)),
+                      if (output.astatka case final actual?)
+                        PreparationOverrunNote(
+                          '${actual.code} · Astatka',
+                          detail: '${rawSplitDisplay(actual.metres)} m',
+                        ),
                       if (output.diameterMm case final mm?)
                         Text('Diametr: ${rawSplitDisplay(mm)} mm'),
                       if (output.grossKg != null)

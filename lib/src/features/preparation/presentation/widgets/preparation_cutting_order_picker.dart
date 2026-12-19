@@ -10,18 +10,23 @@ class PreparationCuttingOrderPicker extends StatelessWidget {
     required this.value,
     required this.unassignedLabel,
     required this.onChanged,
+    this.label = 'Rulon qaysi buyurtmaga?',
+    this.validator,
   });
 
   final List<PreparationCuttingOrder> orders;
   final String? value;
   final String unassignedLabel;
+  final String label;
+  final FormFieldValidator<String>? validator;
   final ValueChanged<String?>? onChanged;
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
         initialValue: value,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Rulon qaysi buyurtmaga?'),
+        decoration: InputDecoration(labelText: label),
+        validator: validator,
         items: [
           DropdownMenuItem(value: '', child: Text(unassignedLabel)),
           for (final order in orders)

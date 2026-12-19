@@ -1401,6 +1401,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
                         ),
                     ],
                   ),
+                  if (cut == null) ...rawSplitOverrunNotes(roll.overruns),
                   if (cut != null) ...[
                     const Divider(height: 16),
                     RawSplitCutPlan(

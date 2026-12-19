@@ -167,23 +167,27 @@ String dailyWorkStatus(AdminProgressBatch batch) {
     if (completion == null) continue;
     rolls += completion.rolls.length;
     metres += completion.totalMetres;
-    remainder += job.reportedRemainder + completion.remainder;
+    remainder += job.actualRemainder;
   }
   return (rolls: rolls, metres: metres, remainder: remainder);
 }
 
-({int rolls, BigInt? metres, BigInt netKg, BigInt wasteKg}) splitDailyTotals(
+({int rolls, BigInt? metres, BigInt netKg, BigInt wasteKg, BigInt astatka}) splitDailyTotals(
   Iterable<RawSplitResult> splits,
 ) {
   var rolls = 0;
   BigInt? metres = BigInt.zero;
   var netKg = BigInt.zero;
   var wasteKg = BigInt.zero;
+  var astatka = BigInt.zero;
   for (final split in splits) {
     netKg += rawSplitQuantity(split.outputKg);
     wasteKg += rawSplitQuantity(split.wasteKg, allowZero: true);
     rolls += split.outputs.length;
     for (final output in split.outputs) {
+      if (output.astatka case final actual?) {
+        astatka += rawSplitQuantity(actual.metres);
+      }
       final length = output.lengthM;
       if (length == null || length.trim().isEmpty) {
         metres = null;
@@ -192,5 +196,5 @@ String dailyWorkStatus(AdminProgressBatch batch) {
       }
     }
   }
-  return (rolls: rolls, metres: metres, netKg: netKg, wasteKg: wasteKg);
+  return (rolls: rolls, metres: metres, netKg: netKg, wasteKg: wasteKg, astatka: astatka);
 }

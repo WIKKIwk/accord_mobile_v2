@@ -142,6 +142,14 @@ class RawSplitRoll {
       throw const FormatException('Brutto, babina va netto hisobi noto‘g‘ri');
     }
   }
+  ({String code, String metres})? get astatka {
+    if (wire['astatka'] case final Map actual) {
+      return (code: actual['code'] as String, metres: actual['metres'] as String);
+    }
+    return null;
+  }
+
+  late final overruns = _laneOverruns(wire['lanes'] as List? ?? const []);
   final List<PreparationCuttingOrder> cuttingOrders;
   final List<({String code, String width})> lanes;
   final RawSplitGuide? guide;
@@ -189,6 +197,29 @@ class RawSplitGuide {
   bool get ready => status == 'ready' && cut != null;
 }
 
+typedef RawSplitOverrun = ({
+  String orderId,
+  String code,
+  String after,
+  String metres,
+});
+
+Map<RawSplitOverrun, int> _laneOverruns(Iterable<dynamic> lanes) {
+  final counts = <RawSplitOverrun, int>{};
+  for (final lane in lanes) {
+    if (lane['astatka'] case final Map tail) {
+      final overrun = (
+        orderId: lane['order_id'] as String,
+        code: lane['code'] as String,
+        after: rawSplitDisplay(tail['after_m'] as String),
+        metres: rawSplitDisplay(tail['metres'] as String),
+      );
+      counts[overrun] = (counts[overrun] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
 class RawSplitGuidedCut {
   RawSplitGuidedCut.fromJson(Map<String, dynamic> json)
       : mode = json['mode'] as String?,
@@ -196,6 +227,8 @@ class RawSplitGuidedCut {
         stage = _required(json, 'stage'),
         trim = _required(json, 'trim_mm'),
         cutPositions = (json['cut_positions_mm'] as List).cast<String>(),
+        overruns = _laneOverruns((json['outputs'] as List)
+            .expand((output) => output['lanes'] as List)),
         outputs = [
           for (final output in json['outputs'] as List)
             (
@@ -208,6 +241,7 @@ class RawSplitGuidedCut {
             ),
         ];
 
+  final Map<RawSplitOverrun, int> overruns;
   final String? mode;
   final String apparatusId, stage, trim;
   final List<String> cutPositions;

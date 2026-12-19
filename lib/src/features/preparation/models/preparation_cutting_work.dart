@@ -63,6 +63,25 @@ class PreparationCuttingJob {
   final PreparationCuttingPlan plan;
   final PreparationCuttingCompletion? completion;
 
+  double get actualRemainder =>
+      reportedRemainder + (completion?.remainder ?? 0) +
+      (completion?.rolls ?? detachedRolls)
+          .fold<double>(0, (sum, roll) => sum + roll.astatka);
+
+  Map<String, double> get orderRemainders {
+    final totals = <String, double>{
+      for (final entry in (wire['order_remainders'] as Map? ?? const {}).entries)
+        entry.key as String: (entry.value as num).toDouble(),
+    };
+    for (final roll in completion?.rolls ?? detachedRolls) {
+      final id = roll.orderId;
+      if (id != null && roll.astatka > 0) {
+        totals[id] = (totals[id] ?? 0) + roll.astatka;
+      }
+    }
+    return totals;
+  }
+
   double? get remainingParentMetres {
     // Order-sized outputs may share the same web. Do not guess its consumption.
     if (detachedRolls.any((r) => r.orderId != null)) return null;
@@ -194,6 +213,7 @@ class PreparationCuttingCompletion {
 typedef PreparationCuttingRoll = ({
   String? orderId,
   int? variantIndex,
+  double astatka,
   double metres,
   double? width,
   double? kg,
@@ -206,6 +226,7 @@ List<PreparationCuttingRoll> _readRolls(Object? value) {
       .map((roll) => (
             orderId: roll['order_id'] as String?,
             variantIndex: roll['variant_index'] as int?,
+            astatka: double.tryParse(roll['astatka']?['metres'] as String? ?? '') ?? 0,
             metres: (roll['metres'] as num).toDouble(),
             width: (roll['width_mm'] as num?)?.toDouble(),
             kg: (roll['kg'] as num?)?.toDouble(),

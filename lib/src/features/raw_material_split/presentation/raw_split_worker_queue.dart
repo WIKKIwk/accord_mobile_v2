@@ -299,6 +299,7 @@ class RawSplitSequenceRow extends StatelessWidget {
       subtitle: [
         if (result == null && roll.startedAt != null)
           roll.paused ? 'Rulon yechilgan' : 'Ishda',
+        if (result == null && roll.overruns.isNotEmpty) 'Astatka',
         roll.barcode,
         if (roll.material case final material?)
           formatQuantityWithUnit(material.qty, material.uom,

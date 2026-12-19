@@ -4,8 +4,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/urdu_aware_text.dart';
 import '../../../core/widgets/lists/expandable_section_header.dart';
+import '../../preparation/presentation/widgets/preparation_cut_layout.dart';
 import '../../shared/presentation/widgets/cut_lane_dividers.dart';
 import '../models/raw_material_split_models.dart';
+
+Iterable<Widget> rawSplitOverrunNotes(Map<RawSplitOverrun, int> overruns,
+    {Map<String, String> orderTitles = const {}}) sync* {
+  for (final entry in overruns.entries) {
+    final tail = entry.key;
+    final title = orderTitles[tail.code]?.trim() ?? '';
+    final count = entry.value > 1 ? '${entry.value} × ' : '';
+    final start = tail.after == '0' ? 'To‘liq' : '${tail.after} m dan keyin';
+    yield PreparationOverrunNote(
+      '${tail.code}${title.isEmpty ? '' : ' · $title'} · $start',
+      detail: '$count${tail.metres} m astatka',
+    );
+  }
+}
 
 class RawSplitCutPlanCard extends StatelessWidget {
   const RawSplitCutPlanCard({super.key, required this.cut, this.apparatusName});
@@ -90,6 +105,7 @@ class RawSplitCutPlan extends StatelessWidget {
             style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
         ],
+        ...rawSplitOverrunNotes(cut.overruns, orderTitles: orderTitles),
         if (showLaneDetails &&
             cut.outputs.any((output) => output.lanes.isNotEmpty))
           _CutOrderDetails(cut: cut, orderTitles: orderTitles),

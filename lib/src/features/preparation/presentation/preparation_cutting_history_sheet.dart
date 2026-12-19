@@ -45,9 +45,10 @@ Future<void> showPreparationCuttingHistory(
                           ? () => _showRollQr(context, job, roll, scope)
                           : null,
                     ),
+                  if (completion != null)
+                    Text('Jami astatka: ${preparationCuttingNumber(job.actualRemainder)} m'),
+                  ...preparationRemainderRows(job),
                   if (completion != null) ...[
-                    Text(
-                        'Jami astatka: ${preparationCuttingNumber(job.reportedRemainder + completion.remainder)} m'),
                     if (completion.note.isNotEmpty) Text(completion.note),
                     if (job.controlState == 'active' && onChanged != null)
                       PreparationCorrection(

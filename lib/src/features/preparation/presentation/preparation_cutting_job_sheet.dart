@@ -473,8 +473,8 @@ class _PreparationCuttingJobSheetState
                   style: Theme.of(context).textTheme.titleMedium),
               for (final roll in completion.rolls)
                 preparationCuttingRollRow(_job.plan, roll),
-              Text(
-                  'Jami astatka: ${n(_job.reportedRemainder + completion.remainder)} m'),
+              Text('Jami astatka: ${n(_job.actualRemainder)} m'),
+              ...preparationRemainderRows(_job),
               if (completion.note.isNotEmpty) Text(completion.note),
             ] else ...[
               if (formula == null && widget.readOnly)
@@ -484,8 +484,10 @@ class _PreparationCuttingJobSheetState
                   _job.status == 'pending' &&
                   !_queueHead)
                 const Text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
-              if (_job.reportedRemainder > 0)
-                Text('Topshirilgan astatka: ${n(_job.reportedRemainder)} m'),
+              if (_job.actualRemainder > 0) ...[
+                ...preparationRemainderRows(_job),
+                Text('Topshirilgan astatka: ${n(_job.actualRemainder)} m'),
+              ],
               if (!widget.readOnly && _job.status != 'pending' && !owner)
                 const Text('Bu bichimni boshqa ishchi boshlagan.'),
             ],
@@ -835,6 +837,18 @@ String preparationCuttingRollTitle(
       _ => 'Keng rulon',
     };
 
+Iterable<Widget> preparationRemainderRows(PreparationCuttingJob job) sync* {
+  final totals = job.orderRemainders;
+  for (final order in job.plan.orders) {
+    if (totals[order.id] case final metres?) {
+      yield PreparationOverrunNote(
+        '${order.label} · Astatka',
+        detail: '${preparationCuttingNumber(metres)} m',
+      );
+    }
+  }
+}
+
 Widget preparationCuttingRollRow(
   PreparationCuttingPlan plan,
   PreparationCuttingRoll roll, {
@@ -886,6 +900,10 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
   late final _roll =
       _CuttingRollInput(widget.job.plan.width, widget.job.nextParentMetres);
   PreparationCuttingOrder? _destination;
+  late String _remainderOrder = widget.job.plan.orders.length == 1
+      ? widget.job.plan.orders.single.id
+      : '';
+  bool get _hasRemainder => (_decimal(_remainder.text) ?? 0) > 0;
   String? _error;
 
   bool get _isComplete => widget.report == _CuttingReport.complete;
@@ -917,6 +935,7 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
     }
     Navigator.of(context).pop(<String, Object?>{
       if (!_isDetach) 'remainder_m': _decimal(_remainder.text)!,
+      if (!_isDetach && _hasRemainder) 'remainder_order_id': _remainderOrder,
       'note': _note.text.trim(),
       'rolls': [
         if (_showRoll)
@@ -1012,15 +1031,18 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
       if (!_isDetach)
         TextFormField(
           controller: _remainder,
+          onChanged: (_) => setState(() {}),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [_quantityInput],
           decoration: InputDecoration(
             labelText: _isComplete ? 'Yakuniy astatka' : 'Astatka',
             suffixText: 'm',
-            helperText: _isComplete
-                ? 'Hozir topshiriladigan qoldiq. Qolmagan bo‘lsa 0 yozing.'
-                : null,
-            helperMaxLines: 2,
+            helperText: widget.job.plan.plannedOverrunMetres > 0
+                ? 'Rulondagi astatka avtomatik hisoblanadi. Faqat alohida topshirilgan metrajni kiriting.${_isComplete ? ' Bo‘lmasa 0 yozing.' : ''}'
+                : _isComplete
+                    ? 'Hozir topshiriladigan qoldiq. Qolmagan bo‘lsa 0 yozing.'
+                    : null,
+            helperMaxLines: 4,
           ),
           validator: (value) {
             final n = _decimal(value);
@@ -1029,6 +1051,19 @@ class _CuttingReportSheetState extends State<_CuttingReportSheet> {
                 : 'Astatka metrajini kiriting';
           },
         ),
+      if (!_isDetach && _hasRemainder) ...[
+        const SizedBox(height: 8),
+        PreparationCuttingOrderPicker(
+          orders: widget.job.plan.orders,
+          value: _remainderOrder,
+          label: 'Astatka qaysi buyurtmaga?',
+          unassignedLabel: 'Buyurtmani tanlang',
+          validator: (id) => id == null || id.isEmpty
+              ? 'Astatka buyurtmasini tanlang'
+              : null,
+          onChanged: (id) => setState(() => _remainderOrder = id ?? ''),
+        ),
+      ],
       const SizedBox(height: 8),
       TextField(
         controller: _note,

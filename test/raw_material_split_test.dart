@@ -1186,6 +1186,30 @@ void main() {
             }));
   });
 
+  test('daily totals count measured tails only on finished output rolls', () {
+    final rolls = _result['outputs'] as List;
+    final result = RawSplitResult.fromJson({
+      ..._result,
+      'outputs': [
+        {
+          ...rolls.first as Map,
+          'astatka': {'order_id': 'zakaz-a', 'code': 'A', 'metres': '250.5'},
+        },
+        {
+          ...rolls.last as Map,
+          'lanes': [
+            {'code': 'A', 'width_mm': '300', 'order_id': 'zakaz-a',
+              'astatka': {'after_m': '1200', 'metres': '300'}},
+            {'code': 'B', 'width_mm': '300'},
+          ],
+        },
+      ],
+    });
+    expect(result.outputs.last.overruns.keys.single.code, 'A');
+    expect(result.outputs.first.astatka?.code, 'A');
+    expect(rawSplitDisplayUnits(splitDailyTotals([result]).astatka), '250.5');
+  });
+
   test('daily totals keep exact kg and do not report partial metres', () {
     final result = RawSplitResult.fromJson(_result);
     final missingLength = RawSplitResult.fromJson({
@@ -2381,7 +2405,11 @@ void main() {
 
     Map<String, Object> lane(String code, String width) =>
         {'code': code, 'width_mm': width};
-    final a = lane('0126', '505');
+    final a = <String, Object>{
+      ...lane('0126', '505'),
+      'order_id': 'zakaz-126',
+      'astatka': {'after_m': '3000', 'metres': '1749.5'},
+    };
     final b = lane('0183', '750');
     await http.runWithClient(() async {
       await tester.pumpWidget(const MaterialApp(
@@ -2416,6 +2444,8 @@ void main() {
       expect(find.text('Katta Rezka · Keng apparat'), findsOneWidget);
       expect(find.text('Film · 2520 mm'), findsOneWidget);
       expect(inCard('1010 mm da kesing'), findsOneWidget);
+      expect(inCard('0126 · 3000 m dan keyin'), findsOneWidget);
+      expect(inCard('2 × 1749.5 m astatka'), findsOneWidget);
       expect(inCard('O‘lchovni birinchi kadrning chap chetidan boshlang.'),
           findsOneWidget);
       expect(inCard('Chet qirqimi jami · 10 mm'), findsOneWidget);
@@ -2441,6 +2471,7 @@ void main() {
       await lookup('left');
       expect(find.text('Kichik Rezka · Tor apparat'), findsOneWidget);
       expect(inCard('505 mm da kesing'), findsOneWidget);
+      expect(inCard('2 × 1749.5 m astatka'), findsOneWidget);
       expect(inCard('505 mm'), findsNWidgets(2));
       expect(find.text('0126 · 505 mm'), findsNWidgets(2));
       expect(find.textContaining('0183'), findsNothing);

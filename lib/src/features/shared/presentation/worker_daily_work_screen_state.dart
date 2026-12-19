@@ -611,7 +611,7 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
 
   List<(String, String)> _splitMetrics(
       AppLocalizations l10n, List<RawSplitResult> splits) {
-    final (:rolls, :metres, :netKg, :wasteKg) = splitDailyTotals(splits);
+    final (:rolls, :metres, :netKg, :wasteKg, :astatka) = splitDailyTotals(splits);
     return [
       (l10n.productionText('worker.daily.splits'), '${splits.length}'),
       (l10n.productionText('worker.daily.split_outputs'), '$rolls'),
@@ -623,6 +623,8 @@ class _WorkerDailyWorkScreenState extends State<WorkerDailyWorkScreen>
         l10n.productionText('worker.paddon.total_net'),
         '${rawSplitDisplayUnits(netKg)} kg'
       ),
+      if (astatka > BigInt.zero)
+        (l10n.productionText('worker.daily.remainder'), '${rawSplitDisplayUnits(astatka)} m'),
       (
         l10n.productionText('worker.daily.field.total_waste'),
         '${rawSplitDisplayUnits(wasteKg)} kg'

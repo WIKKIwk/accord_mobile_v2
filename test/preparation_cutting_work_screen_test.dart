@@ -623,9 +623,15 @@ void main() {
       expect(pause, findsNothing);
       expect(remainder, findsOneWidget);
       await press('Astatka topshirish');
+      expect(find.textContaining('Rulondagi astatka avtomatik hisoblanadi.'), findsOneWidget);
       await tester.enterText(
           find.widgetWithText(TextFormField, 'Astatka'), '120m');
       await press('Topshirish');
+      expect(find.text('Astatka buyurtmasini tanlang'), findsOneWidget);
+      await press('Buyurtmani tanlang');
+      await press('055 · Buyurtma · 1\u202f000 mm');
+      await press('Topshirish');
+      expect(commands.last['remainder_order_id'], 'zakaz-55');
       await press('Tugatish');
       expect(find.text('Avval yechilgan rulonlar'), findsNothing);
       expect(find.text('Yakuniy rulon bor'), findsNothing);
@@ -696,8 +702,10 @@ void main() {
         {'order_id': 'zakaz-56', 'width_mm': 490, 'metres': 9150, 'kg': 90.5}
       ]);
       expect(commands.last['remainder_m'], 0);
+      expect(commands.last.containsKey('remainder_order_id'), isFalse);
       expect(find.textContaining('aylantiring.'), findsNothing);
       expect(commands.last['warehouse_id'], 'warehouse-b');
+      expect(find.text('055 · Buyurtma · Astatka'), findsOneWidget);
       expect(find.text('Jami astatka: 120 m'), findsOneWidget);
       expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
       (nextJob['plan'] as Map).remove('preparation_formula');
@@ -851,6 +859,9 @@ void main() {
                     job['status'] = 'paused';
                   case 'remainder':
                     job['reported_remainder_m'] = command['remainder_m'];
+                    job['order_remainders'] = {
+                      command['remainder_order_id']: command['remainder_m'],
+                    };
                   case 'detach_roll':
                     job['status'] = 'paused';
                     job['roll_detached'] = true;
