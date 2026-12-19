@@ -970,7 +970,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Avtomatik bichish').last);
       await tester.pumpAndSettle();
-      expect(find.text('Keng rulon yurishi: 3\u202f000 m'), findsOneWidget);
+      expect(find.textContaining('3\u202f000\u00a0m'), findsOneWidget);
       final reads = api.listQueries.length;
       final baseline = page('active','cpp');
       api.events.add({
@@ -981,7 +981,7 @@ void main() {
         'upserts': [roll(1, 2000), roll(2, 1000)],
       }..remove('rows'));
       await tester.pumpAndSettle();
-      expect(find.text('Keng rulon yurishi: 1\u202f000 m'), findsOneWidget);
+      expect(find.textContaining('1\u202f000\u00a0m'), findsOneWidget);
       expect(api.listQueries, hasLength(reads));
       api.events.add({
         ...baseline,
@@ -1059,10 +1059,8 @@ void main() {
       final thirdRow = find.byKey(const ValueKey('preparation-order-zakaz-3'));
       final rowHeight = tester.getSize(firstRow).height;
       final list = find.byKey(const ValueKey('preparation-orders-list'));
-      final listRect = tester.getRect(list);
       final fab = find.byKey(const ValueKey('app-primary-navigation-button'));
       final summary = find.byKey(const ValueKey('preparation-cut-summary'));
-      final details = find.byKey(const ValueKey('preparation-cut-details'));
       Finder inRow(Finder row, Finder child) =>
           find.descendant(of: row, matching: child);
       Future<void> mode(String name) async {
@@ -1082,22 +1080,18 @@ void main() {
       expect(tester.getSize(firstRow).height, rowHeight);
       expect(inRow(firstRow, find.text('2 kadr')), findsOneWidget);
       expect(find.text('2\u202f490 mm'), findsOneWidget);
-      expect(find.text('Keng rulon yurishi: 33\u202f000 m'), findsOneWidget);
-      expect(find.text('3 ta rulon · 2 × 12\u202f000 m + 9\u202f000 m'), findsOneWidget);
-      expect(details, findsNothing);
-      expect(tester.getRect(summary).right, lessThan(tester.getRect(fab).left));
+      expect(find.textContaining('33\u202f000\u00a0m'), findsOneWidget);
+      expect(fab, findsNothing);
+      expect(tester.getRect(list).overlaps(tester.getRect(summary)), isFalse);
       await tester.tap(find.byTooltip('Bichim tafsilotlari'));
       await tester.pumpAndSettle();
-      expect(details, findsOneWidget);
-      expect(tester.getRect(list), listRect);
-      expect(listRect.overlaps(tester.getRect(summary)), isTrue);
-      expect(find.byType(BottomSheet), findsNothing);
-      expect(find.text('1/1 bichim · 12 µm'), findsOneWidget);
-      expect(find.textContaining('Qolgan metraj'), findsOneWidget);
-      expect(find.text('2 ta rulon · 795 mm · har biri 33\u202f000 m'),
-          findsOneWidget);
-      expect(find.text('Shu bichimda jami: 66\u202f000 m'), findsOneWidget);
-      expect(find.textContaining('Master product 1 buyurtmasining qolgan'), findsOneWidget);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('12 µm · 2 ta buyurtma · 3 ta kadr'), findsOneWidget);
+      expect(find.text('3 ta rulon · 2 × 12\u202f000 m + 9\u202f000 m'), findsOneWidget);
+      expect(find.text('2 × 795 mm'), findsOneWidget);
+      expect(find.text('66\u202f000 m'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.byTooltip('Keyingi bichim'), findsNothing);
       final submit = find.byKey(const ValueKey('preparation-cut-submit'));
       await tester.ensureVisible(submit);
@@ -1150,10 +1144,17 @@ void main() {
         {'order_id': 'zakaz-2', 'width_mm': 900, 'lanes': 1, 'metres': 33000},
       ]);
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
-      await tester.tap(find.byTooltip('Tafsilotlarni yig‘ish'));
+      await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(details, findsNothing);
-
+      await tester.ensureVisible(find.byTooltip('Bichim panelini yig‘ish'));
+      await tester.tap(find.byTooltip('Bichim panelini yig‘ish'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('manual-cut-strip')), findsOneWidget);
+      await tester.tap(find.byTooltip('Bichim panelini kengaytirish'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Bichishni yopish'));
+      await tester.tap(find.byTooltip('Bichishni yopish'));
+      await tester.pumpAndSettle();
       await mode(selected);
       final firstCheck = inRow(firstRow, find.byType(Checkbox));
       final thirdCheck = inRow(thirdRow, find.byType(Checkbox));
@@ -1163,11 +1164,25 @@ void main() {
       expect(inRow(firstRow, find.text('3 kadr')), findsNothing);
       expect(find.textContaining('en oralig‘iga mos bichim topilmadi'), findsOneWidget);
       expect(find.textContaining('Keng rulon yurishi:'), findsNothing);
+      final secondCheck = inRow(secondRow, find.byType(Checkbox));
+      await tester.tap(secondCheck);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('manual-cut-strip')), findsOneWidget);
+      await tester.tap(find.byTooltip('Bichim tafsilotlari'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('12 µm · 2 ta buyurtma · 3 ta kadr'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(secondCheck);
+      await tester.pumpAndSettle();
       await tester.tap(thirdCheck);
       await tester.pumpAndSettle();
       expect(tester.widget<Checkbox>(thirdCheck).value, isTrue);
       expect(inRow(thirdRow, find.text('2 kadr')), findsNothing);
       expect(inRow(secondRow, find.text('1 kadr')), findsNothing);
+      await tester.tap(find.byTooltip('Bichishni yopish'));
+      await tester.pumpAndSettle();
       await mode(manual);
       expect(find.textContaining('mikron filtrini tanlang'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('preparation-micron-filter')));
@@ -1368,11 +1383,14 @@ void main() {
       });
     };
     Future<void> startCutSubmission() async {
+      if (find.byTooltip('Bichishni yopish').evaluate().isNotEmpty) {
+        await tester.ensureVisible(find.byTooltip('Bichishni yopish'));
+        await tester.tap(find.byTooltip('Bichishni yopish'));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Avtomatik bichish'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Bichim tafsilotlari'));
       await tester.pumpAndSettle();
       final submit = find.byKey(const ValueKey('preparation-cut-submit'));
       await tester.ensureVisible(submit);
@@ -1415,6 +1433,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Master product 2'), findsNothing);
       offerMultipleWarehouses = false;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
       await startCutSubmission();
       expect(warehouseSearch, findsNothing);
       expect(find.text('CPP formulasi'), findsOneWidget);
@@ -1475,6 +1495,66 @@ void main() {
     }));
   });
 
+  testWidgets('automatic cutting navigates multiple layouts and their details',
+      (tester) async {
+    final api = _OrdersApi();
+    api.listResponse = (request) async {
+      final material = request.url.queryParameters['material_id'];
+      return _response({
+        ...api.window(),
+        if (material != null) ...{
+          'material_id': material,
+          'selected_material_id': material,
+          'micron_counts': {'12': 1, '14': 1},
+        },
+        'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}],
+        'rows': [
+          for (final i in [1, 2])
+            {
+              ...api.row(i),
+              if (material != null) 'cutting': {
+                'width_mm': 1200,
+                'length_m': i == 1 ? 8000 : 10000,
+                'microns': [i == 1 ? 12 : 14],
+              },
+            },
+        ],
+      });
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CPP'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Avtomatik bichish'));
+      await tester.pumpAndSettle();
+      expect(find.text('1/2 bichim · 12 µm'), findsOneWidget);
+      expect(find.textContaining('4\u202f000\u00a0m'), findsOneWidget);
+      await tester.tap(find.byTooltip('Keyingi bichim'));
+      await tester.pumpAndSettle();
+      expect(find.text('2/2 bichim · 14 µm'), findsOneWidget);
+      expect(find.textContaining('5\u202f000\u00a0m'), findsOneWidget);
+      await tester.tap(find.byTooltip('Bichim tafsilotlari'));
+      await tester.pumpAndSettle();
+      expect(find.text('14 µm · 1 ta buyurtma · 2 ta kadr'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Oldingi bichim'));
+      await tester.pumpAndSettle();
+      expect(find.text('1/2 bichim · 12 µm'), findsOneWidget);
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('/apparatus-settings')) {
+        return _response({'settings': {
+          'mouth_width_min_m': 2.2, 'mouth_width_max_m': 2.5,
+        }});
+      }
+      return api.respond(request);
+    }));
+  });
+
   testWidgets('variants produce in-range automatic and manual runs after approval',
       (tester) async {
     final api = _OrdersApi();
@@ -1513,7 +1593,7 @@ void main() {
       await tester.tap(find.text('Avtomatik bichish'));
       await tester.pumpAndSettle();
 
-      final regular = find.text('Keng rulon yurishi: 3\u202f500 m');
+      final regular = find.textContaining('3\u202f500\u00a0m');
       final review = find.text('Variantli bichimni ko‘rish');
       expect(regular, findsOneWidget);
       await tester.tap(review);
@@ -1528,12 +1608,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tasdiqlash'));
       await tester.pumpAndSettle();
-      expect(find.text('Keng rulon yurishi: 7\u202f000 m'), findsOneWidget);
-      expect(find.text('Variant'), findsOneWidget);
+      expect(find.textContaining('7\u202f000\u00a0m'), findsOneWidget);
+      await tester.tap(find.byTooltip('Bichim tafsilotlari'));
+      await tester.pumpAndSettle();
+      expect(find.text('Astatka · 7\u202f000 m'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Variantsiz rejaga qaytish'));
       await tester.pumpAndSettle();
       expect(regular, findsOneWidget);
 
+      await tester.tap(find.byTooltip('Bichishni yopish'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Qo‘lda bichish'));
@@ -1637,6 +1723,9 @@ void main() {
       await tester.tap(find.text('Avtomatik bichish'));
       await tester.pumpAndSettle();
       expect(find.text('Apparat sozlamalarini yuklab bo‘lmadi.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Qayta urinish'));
       await tester.tap(find.text('Qayta urinish'));
       await tester.pumpAndSettle();
       expect(find.textContaining('eng kichik va eng katta enini kiriting'), findsOneWidget);

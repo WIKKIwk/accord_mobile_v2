@@ -7,15 +7,11 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             Expanded(
               child: Stack(fit: StackFit.expand, children: [
                 content,
-                if (visible && !manual)
-                  Align(
-                      alignment: AlignmentDirectional.bottomStart,
-                      child: _cutSummary()),
               ]),
             ),
-            if (manual)
+            if (visible)
               ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: box.maxHeight * 0.48),
+                constraints: BoxConstraints(maxHeight: box.maxHeight * 0.65),
                 child: SingleChildScrollView(
                   primary: false,
                   child: SizedBox(width: double.infinity, child: _cutSummary()),
@@ -114,7 +110,9 @@ extension _ManualCutPanel on _PreparationOrdersListState {
     final groups = _manualGroups(run);
     final width = _manualWidth(theme, run, limits);
     final count = groups.fold<int>(0, (sum, group) => sum + group.count);
-    final canFill = !_variantCutApproved && _canFillCutWidth(cut, limits);
+    final manual = _cutMode == _CutMode.manual;
+    final canFill =
+        manual && !_variantCutApproved && _canFillCutWidth(cut, limits);
     return Material(
       key: const ValueKey('preparation-cut-summary'),
       color: colors.surfaceContainerLowest,
@@ -162,6 +160,12 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                   ],
                 ),
               ),
+              if (!manual)
+                _cutIconButton(
+                  icon: Icons.close_rounded,
+                  tooltip: 'Bichishni yopish',
+                  onPressed: _closeCut,
+                ),
               _cutIconButton(
                   icon: _manualCutCollapsed
                       ? Icons.expand_less_rounded
@@ -175,6 +179,32 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             const SizedBox(height: 6),
             _ManualCutStrip(groups, run, limits),
             if (!_manualCutCollapsed) ...[
+              if (!manual && _shownCutRuns.length > 1)
+                Row(children: [
+                  _cutIconButton(
+                    icon: Icons.chevron_left_rounded,
+                    tooltip: 'Oldingi bichim',
+                    onPressed: _runIndex == 0
+                        ? null
+                        : () => _updateCut(() => _runIndex--),
+                  ),
+                  Expanded(
+                      child: Text(
+                          '${_runIndex + 1}/${_shownCutRuns.length} bichim · ${cut.micron} µm',
+                          textAlign: TextAlign.center)),
+                  _cutIconButton(
+                    icon: Icons.chevron_right_rounded,
+                    tooltip: 'Keyingi bichim',
+                    onPressed: _runIndex + 1 == _shownCutRuns.length
+                        ? null
+                        : () => _updateCut(() => _runIndex++),
+                  ),
+                ])
+              else if (!manual && _micron == null)
+                Text('${cut.micron} µm', style: theme.textTheme.bodySmall),
+              if (!manual && _cutHasUnplanned && !_variantCutApproved)
+                Text('Qolgan metraj uchun en oralig‘iga mos bichim topilmadi.',
+                    style: theme.textTheme.bodySmall),
               if (canFill || _variantCutRuns.isNotEmpty)
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,

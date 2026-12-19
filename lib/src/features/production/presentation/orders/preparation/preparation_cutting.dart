@@ -464,22 +464,17 @@ extension _PreparationCutting on _PreparationOrdersListState {
             : null
         : _cutStatus(mode, microns, limits);
     final draft = _manualCutDraft;
-    if (mode == _CutMode.manual && limits != null && draft != null &&
-        draft.run.lanes.isNotEmpty && _cutDataReady) {
-      return _manualPanel(active ?? draft, limits);
+    final displayed = active ?? (mode == _CutMode.manual ? draft : null);
+    if (limits != null && displayed != null &&
+        displayed.run.lanes.isNotEmpty && _cutDataReady) {
+      return _manualPanel(displayed, limits);
     }
     final toggle = !hasPattern
         ? null
         : () => _updateCut(() => _cutDetailsExpanded = !_cutDetailsExpanded);
 
     return Padding(
-      padding: mode == _CutMode.manual
-          ? const EdgeInsets.fromLTRB(8, 0, 8, 6)
-          : const EdgeInsetsDirectional.only(
-        start: 8,
-        end: appNavigationBarPrimaryButtonSize + 24,
-        bottom: 8,
-      ),
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
       child: Material(
         key: const ValueKey('preparation-cut-summary'),
         color: scheme.surfaceContainer,

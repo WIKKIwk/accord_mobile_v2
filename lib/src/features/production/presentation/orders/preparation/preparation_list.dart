@@ -738,12 +738,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     final showCutSummary = _current && _cutMode != null;
     final manual = showCutSummary && _cutMode == _CutMode.manual;
     final showIndex = !manual || MediaQuery.sizeOf(context).width >= 360;
-    // Only the automatic and selected modes float over the order list.
-    final trailingSpace = manual ? 8.0 : MediaQuery.viewPaddingOf(context).bottom +
-        136 +
-        (showCutSummary && _cutDetailsExpanded && _activeCut != null
-            ? _cutDetailsMaxHeight
-            : 0);
+    final trailingSpace = showCutSummary ? 8.0 : MediaQuery.viewPaddingOf(context).bottom + 136;
     final rowIndices = {
       for (var index = 0; index < _rows.length; index++)
         ValueKey('preparation-order-${_rows[index].id}'): index,
@@ -780,7 +775,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         },
       ),
       bottom: PreparationDock(
-        showPrimaryFab: !manual,
+        showPrimaryFab: !showCutSummary,
         primaryFabActions: _current && _phase != 'ready' ? _cutActions : null,
       ),
       bottomDockFadeStrength: null,
