@@ -207,6 +207,7 @@ part 'supply/supply_tasks.dart';
 part 'preparation/preparation_list.dart';
 part 'preparation/preparation_cutting.dart';
 part 'preparation/manual_cut_panel.dart';
+part 'preparation/manual_cut_details.dart';
 part 'transfer/move_module.dart';
 part 'worker/progress_qty.dart';
 part 'module_pages.dart';

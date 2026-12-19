@@ -1206,7 +1206,14 @@ void main() {
       await tester.tap(find.byTooltip('Bichim tafsilotlari'));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.text('30 mm'), findsOneWidget);
+      final sheet = find.byType(BottomSheet);
+      expect(inRow(sheet, find.text('12 µm · 2 ta buyurtma · 3 ta kadr')), findsOneWidget);
+      expect(inRow(sheet, strip), findsOneWidget);
+      expect(inRow(sheet, find.text('Bo‘sh en')), findsOneWidget);
+      expect(inRow(sheet, find.text('30 mm')), findsOneWidget);
+      expect(inRow(sheet, find.text('2 × 795 mm')), findsOneWidget);
+      expect(inRow(sheet, find.text('66\u202f000 m')), findsOneWidget);
+      expect(inRow(sheet, find.textContaining('Astatka')), findsNothing);
       expect(find.textContaining('3 ta rulon · 2 ×'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -1221,6 +1228,12 @@ void main() {
       expect(find.textContaining('4 kadr'), findsOneWidget);
       expect(inRow(strip, find.text('01')), findsNWidgets(3));
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      await tester.tap(find.byTooltip('Bichim tafsilotlari'));
+      await tester.pumpAndSettle();
+      expect(inRow(sheet, find.text('Ortiqcha en')), findsOneWidget);
+      expect(inRow(sheet, find.text('765 mm')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('ORDER-1 kadrini kamaytirish'));
       await tester.pumpAndSettle();
       expect(find.text('2\u202f490 mm'), findsOneWidget);
@@ -1542,6 +1555,40 @@ void main() {
       final send = find.byKey(const ValueKey('preparation-cut-submit'));
       expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
       expect(find.text('Variant'), findsOneWidget);
+      final sheet = find.byType(BottomSheet);
+      Future<void> showDetails() async {
+        await tester.tap(find.byTooltip('Bichim tafsilotlari'));
+        await tester.pumpAndSettle();
+        expect(sheet, findsOneWidget);
+      }
+      await showDetails();
+      expect(find.text('12 µm · 1 ta buyurtma · 3 ta kadr'), findsOneWidget);
+      expect(find.text('1 × 795 mm'), findsOneWidget);
+      expect(find.textContaining('Astatka'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Variantsiz rejaga qaytish'));
+      await tester.pumpAndSettle();
+      await showDetails();
+      expect(find.text('Yetishmaydi'), findsOneWidget);
+      expect(find.text('610 mm'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kadr').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Variantlar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tasdiqlash'));
+      await tester.pumpAndSettle();
+      await showDetails();
+      final astatka = find.text('Astatka · 7\u202f000 m');
+      expect(astatka, findsOneWidget);
+      expect(find.text('3\u202f500 m dan keyin · 2 × 3\u202f500 m'), findsOneWidget);
+      expect(find.text('12 µm · 2 ta buyurtma · 3 ta kadr'), findsOneWidget);
+      expect(tester.getTopLeft(astatka).dy,
+          lessThan(tester.getTopLeft(find.text('1 × 900 mm')).dy));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await api.close(tester);
     }, () => MockClient((request) async {
       if (request.url.path.endsWith('/apparatus-settings')) {

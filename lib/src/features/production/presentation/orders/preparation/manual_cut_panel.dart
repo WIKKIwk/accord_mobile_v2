@@ -41,26 +41,49 @@ extension _ManualCutPanel on _PreparationOrdersListState {
           if (!_current || cut == null || limits == null || !_cutDataReady) {
             return const DetailSheet(children: [Text('Bichim yangilanmoqda…')]);
           }
-          return DetailSheet(children: [
-            DetailSheetHeader(
-              title: 'Bichim tafsilotlari',
-              subtitle: '${cut.micron} µm · ${_cutNumber(cut.run.width)} mm',
-            ),
-            _CutDetailLine(
-                'Keng rulon yurishi', '${_cutNumber(cut.run.metres)} m'),
-            if (cut.run.rolls case final rolls?) Text(rolls.label(_cutNumber)),
-            const Divider(),
-            ..._cutInfo(cut, limits),
-          ]);
+          final run = cut.run;
+          final groups = _manualGroups(run);
+          return _ManualCutDetails(
+            cut: cut,
+            groups: groups,
+            limits: limits,
+            width: _manualWidth(Theme.of(context), run, limits),
+          );
         },
       ),
     );
   }
 
-  Widget _manualPanel(_MicronRun cut, CuttingLimits limits) {
-    final theme = Theme.of(context);
+  List<_ManualCutGroup> _manualGroups(CuttingRun run) {
+    final rows = {
+      for (final row in _rows)
+        if (run.lanes.containsKey(row.id)) row.id: row
+    };
+    // Match the order used by preparationCuttingPlanPayload. A conversion
+    // uses an existing lane, only standalone variants add to the web width.
+    return [
+      for (final id in run.lanes.keys.toList()..sort())
+        (
+          order: rows[id]!,
+          label:
+              rows[id]!.code.isEmpty ? rows[id]!.orderNumber : rows[id]!.code,
+          width: rows[id]!.cuttingWidthMm!,
+          count: run.lanes[id]!,
+        ),
+      for (final variant in run.variants)
+        if (variant.orderId == null)
+          (
+            order: null,
+            label: 'Variant',
+            width: variant.width,
+            count: variant.lanes
+          ),
+    ];
+  }
+
+  _ManualWidth _manualWidth(
+      ThemeData theme, CuttingRun run, CuttingLimits limits) {
     final colors = theme.colorScheme;
-    final run = cut.run;
     final fits = limits.allows(run.width);
     final over = !fits && run.width > limits.maximum;
     final difference = fits || over
@@ -81,24 +104,15 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             : (theme.brightness == Brightness.dark
                 ? Colors.amber.shade200
                 : Colors.orange.shade900);
-    final rows = {
-      for (final row in _rows)
-        if (run.lanes.containsKey(row.id)) row.id: row
-    };
-    // Match the order used by preparationCuttingPlanPayload. A conversion
-    // uses an existing lane, only standalone variants add to the web width.
-    final groups = [
-      for (final id in run.lanes.keys.toList()..sort())
-        (
-          label:
-              rows[id]!.code.isEmpty ? rows[id]!.orderNumber : rows[id]!.code,
-          width: rows[id]!.cuttingWidthMm!,
-          count: run.lanes[id]!,
-        ),
-      for (final variant in run.variants)
-        if (variant.orderId == null)
-          (label: 'Variant', width: variant.width, count: variant.lanes),
-    ];
+    return (fits: fits, over: over, value: mm, status: status, accent: accent);
+  }
+
+  Widget _manualPanel(_MicronRun cut, CuttingLimits limits) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final run = cut.run;
+    final groups = _manualGroups(run);
+    final width = _manualWidth(theme, run, limits);
     final count = groups.fold<int>(0, (sum, group) => sum + group.count);
     final canFill = !_variantCutApproved && _canFillCutWidth(cut, limits);
     return Material(
@@ -124,18 +138,18 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                             style: theme.textTheme.titleMedium),
                         Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(
-                              fits
+                              width.fits
                                   ? Icons.check_circle_outline_rounded
-                                  : over
+                                  : width.over
                                       ? Icons.error_outline_rounded
                                       : Icons.info_outline_rounded,
-                              color: accent,
+                              color: width.accent,
                               size: 16),
                           const SizedBox(width: 4),
                           Flexible(
-                              child: Text(status,
+                              child: Text(width.status,
                                   style: theme.textTheme.labelMedium
-                                      ?.copyWith(color: accent))),
+                                      ?.copyWith(color: width.accent))),
                         ]),
                       ],
                     ),
@@ -159,11 +173,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                       () => _manualCutCollapsed = !_manualCutCollapsed)),
             ]),
             const SizedBox(height: 6),
-            _ManualCutStrip(
-                groups: groups,
-                extra: limits.extra,
-                free: max(0, limits.maximum - run.width),
-                over: over),
+            _ManualCutStrip(groups, run, limits),
             if (!_manualCutCollapsed) ...[
               if (canFill || _variantCutRuns.isNotEmpty)
                 Wrap(
@@ -211,7 +221,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                     child: ConstrainedBox(
                       constraints:
                           const BoxConstraints(minWidth: 120, minHeight: 46),
-                      child: _cutSubmitButton(fits ? cut : null),
+                      child: _cutSubmitButton(width.fits ? cut : null),
                     )),
               ]),
             ],
@@ -222,21 +232,35 @@ extension _ManualCutPanel on _PreparationOrdersListState {
   }
 }
 
-class _ManualCutStrip extends StatelessWidget {
-  const _ManualCutStrip(
-      {required this.groups,
-      required this.extra,
-      required this.free,
-      required this.over});
+typedef _ManualCutGroup = ({
+  PreparationOrderListRow? order,
+  String label,
+  double width,
+  int count,
+});
 
-  final List<({String label, double width, int count})> groups;
-  final double extra, free;
-  final bool over;
+typedef _ManualWidth = ({
+  bool fits,
+  bool over,
+  String value,
+  String status,
+  Color accent,
+});
+
+class _ManualCutStrip extends StatelessWidget {
+  const _ManualCutStrip(this.groups, this.run, this.limits);
+
+  final List<_ManualCutGroup> groups;
+  final CuttingRun run;
+  final CuttingLimits limits;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final extra = limits.extra;
+    final free = max(0.0, limits.maximum - run.width);
+    final over = !limits.allows(run.width) && run.width > limits.maximum;
     int flex(double width) => max(1, (width * 1000).round());
     return SizedBox(
       key: const ValueKey('manual-cut-strip'),
