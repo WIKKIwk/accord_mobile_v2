@@ -150,34 +150,36 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
             padding: const EdgeInsets.only(bottom: 8),
             child: _outputCard(context, index, output),
           ),
-        ExpandableSectionHeader(
-          title: localizeUrduUiText('Rulonlarning QR kodlari'),
-          leading: const Icon(Icons.qr_code_rounded),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          titleStyle: text.titleSmall,
-          expanded: _showCodes,
-          onTap: () => setState(() => _showCodes = !_showCodes),
-        ),
-        if (_showCodes)
-          for (final (index, roll)
-              in [result.source, ...result.outputs].indexed)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 84,
-                    child: UrduAwareText(
-                        index == 0 ? 'Manba QR' : '$index-rulon',
-                        style: text.bodySmall),
-                  ),
-                  Expanded(
-                      child:
-                          SelectableText(roll.barcode, style: text.bodySmall)),
-                ],
+        if (widget.onOutput == null) ...[
+          ExpandableSectionHeader(
+            title: localizeUrduUiText('Rulonlarning QR kodlari'),
+            leading: const Icon(Icons.qr_code_rounded),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            titleStyle: text.titleSmall,
+            expanded: _showCodes,
+            onTap: () => setState(() => _showCodes = !_showCodes),
+          ),
+          if (_showCodes)
+            for (final (index, roll)
+                in [result.source, ...result.outputs].indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 84,
+                      child: UrduAwareText(
+                          index == 0 ? 'Manba QR' : '$index-rulon',
+                          style: text.bodySmall),
+                    ),
+                    Expanded(
+                        child:
+                            SelectableText(roll.barcode, style: text.bodySmall)),
+                  ],
+                ),
               ),
-            ),
+        ],
         if (widget.onReprintAll case final reprintAll?) ...[
           const SizedBox(height: 4),
           if (widget.printerLabel == null)

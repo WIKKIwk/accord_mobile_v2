@@ -1879,7 +1879,7 @@ void main() {
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
         expect(find.text('Kesim natijasi'), findsOneWidget);
-        expect(find.text('Rulonlarning QR kodlari'), findsOneWidget);
+        expect(find.text('Rulonlarning QR kodlari'), findsNothing);
         expect(find.text('3 daq 5 son'), findsOneWidget);
         expect(find.text('Kesish usuli'), findsOneWidget);
         final report = find.byType(RawSplitDetailsSheet);
