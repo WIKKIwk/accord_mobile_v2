@@ -42,24 +42,11 @@ Map<String, T> _applyProductionMapFieldPatch<T>(
   Object? raw,
   T Function(Object?) decode,
 ) {
-  if (raw == null) return before;
-  if (raw is! Map || raw['upsert'] is! Map || raw['remove'] is! List) {
-    throw _productionMapQueueContractException('invalid state field patch');
+  try {
+    return sequence_delta.applyMapPatch(before, raw, decode);
+  } on FormatException catch (error) {
+    throw _productionMapQueueContractException(error.message);
   }
-  final result = Map<String, T>.from(before);
-  for (final key in raw['remove'] as List) {
-    if (key is! String || key.isEmpty) {
-      throw _productionMapQueueContractException('invalid removed key');
-    }
-    result.remove(key);
-  }
-  for (final entry in (raw['upsert'] as Map).entries) {
-    if (entry.key is! String || (entry.key as String).isEmpty) {
-      throw _productionMapQueueContractException('invalid updated key');
-    }
-    result[entry.key as String] = decode(entry.value);
-  }
-  return result;
 }
 
 Map<String, Map<String, T>> _applyProductionMapNestedPatch<T>(
@@ -67,26 +54,11 @@ Map<String, Map<String, T>> _applyProductionMapNestedPatch<T>(
   Object? raw,
   T Function(Object?) decode,
 ) {
-  if (raw == null) return before;
-  if (raw is! Map || raw['scopes'] is! Map || raw['remove'] is! List) {
-    throw _productionMapQueueContractException('invalid nested state patch');
+  try {
+    return sequence_delta.applyNestedPatch(before, raw, decode);
+  } on FormatException catch (error) {
+    throw _productionMapQueueContractException(error.message);
   }
-  final result = Map<String, Map<String, T>>.from(before);
-  for (final key in raw['remove'] as List) {
-    if (key is! String || key.isEmpty) {
-      throw _productionMapQueueContractException('invalid removed scope');
-    }
-    result.remove(key);
-  }
-  for (final entry in (raw['scopes'] as Map).entries) {
-    if (entry.key is! String || (entry.key as String).isEmpty) {
-      throw _productionMapQueueContractException('invalid updated scope');
-    }
-    final scope = entry.key as String;
-    result[scope] = _applyProductionMapFieldPatch(
-        before[scope] ?? const {}, entry.value, decode);
-  }
-  return result;
 }
 
 Map<String, dynamic> _productionMapPatchObject(Object? raw) {

@@ -13,6 +13,11 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  deltasync:
+    git:
+      url: https://github.com/WIKKIwk/deltasync.git
+      ref: b9d0d27540fe5662453bb72a5b654e1613f7a4f5
+      path: dart
   cupertino_icons: ^1.0.8
   cupertino_ui: ^1.1.8
   material_ui: ^1.13.0
