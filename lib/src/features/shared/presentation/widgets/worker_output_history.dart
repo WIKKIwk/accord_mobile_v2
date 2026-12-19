@@ -18,6 +18,7 @@ class WorkerOutputHistory<T> extends StatefulWidget {
     this.placeholder,
     this.footer,
     this.newestFirst = false,
+    this.compact = false,
     this.qrFor,
     this.searchTitle,
     this.manualLabel,
@@ -30,7 +31,7 @@ class WorkerOutputHistory<T> extends StatefulWidget {
   final Widget summary;
   final Widget Function(T item, int index) itemBuilder;
   final Widget? placeholder, footer;
-  final bool newestFirst;
+  final bool newestFirst, compact;
   final String Function(T item)? qrFor;
   final String? searchTitle, manualLabel, notFoundLabel;
 
@@ -81,6 +82,34 @@ class _WorkerOutputHistoryState<T> extends State<WorkerOutputHistory<T>> {
     final items = widget.items;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.86;
 
+    final compact = widget.compact;
+    final search = widget.qrFor != null;
+    final onSearch =
+        !_searchingQr && widget.placeholder == null && items.isNotEmpty
+            ? _searchQr
+            : null;
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          widget.title,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          widget.subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+
     return SafeArea(
       key: widget.sheetKey,
       child: ConstrainedBox(
@@ -88,46 +117,51 @@ class _WorkerOutputHistoryState<T> extends State<WorkerOutputHistory<T>> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
           child: Column(
+            mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                widget.title,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                widget.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
+              if (compact && search)
+                Row(children: [
+                  Expanded(child: heading),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    key: const ValueKey('worker-wip-search-qr'),
+                    tooltip: _searchTitle,
+                    onPressed: onSearch,
+                    icon: const Icon(Icons.qr_code_scanner_rounded),
+                  ),
+                ])
+              else
+                heading,
+              SizedBox(height: compact ? 8 : 16),
+              Flexible(
+                fit: compact ? FlexFit.loose : FlexFit.tight,
                 child: widget.placeholder ??
                     ListView(
                       key: const ValueKey('worker-wip-history-sheet'),
-                      padding: const EdgeInsets.only(bottom: 8),
+                      shrinkWrap: compact,
+                      padding: compact
+                          ? EdgeInsets.zero
+                          : const EdgeInsets.only(bottom: 8),
                       children: [
                         widget.summary,
-                        const SizedBox(height: 12),
+                        if (!compact) const SizedBox(height: 12),
                         for (final index in widget.newestFirst
                             ? List.generate(
                                 items.length, (i) => items.length - 1 - i)
                             : List.generate(items.length, (i) => i))
                           if (_searchIndex == null || index == _searchIndex)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
+                              padding: compact
+                                  ? EdgeInsets.zero
+                                  : const EdgeInsets.only(bottom: 10),
                               child: widget.itemBuilder(items[index], index),
                             ),
                         if (widget.footer case final footer?) footer,
                       ],
                     ),
               ),
-              if (widget.qrFor != null) ...[
+              if (search) ...[
                 if (_searchNotFound) ...[
                   const SizedBox(height: 8),
                   Text(
@@ -152,17 +186,15 @@ class _WorkerOutputHistoryState<T> extends State<WorkerOutputHistory<T>> {
                       'worker.wip.history.show_all',
                     )),
                   ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  key: const ValueKey('worker-wip-search-qr'),
-                  onPressed: !_searchingQr &&
-                          widget.placeholder == null &&
-                          items.isNotEmpty
-                      ? _searchQr
-                      : null,
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
-                  label: Text(_searchTitle),
-                ),
+                if (!compact) ...[
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    key: const ValueKey('worker-wip-search-qr'),
+                    onPressed: onSearch,
+                    icon: const Icon(Icons.qr_code_scanner_rounded),
+                    label: Text(_searchTitle),
+                  ),
+                ],
               ],
             ],
           ),

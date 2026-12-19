@@ -92,6 +92,7 @@ Future<void> showPreparationCuttingHistory(
               subtitle: identity,
               items: rolls,
               newestFirst: true,
+              compact: true,
               qrFor: rolls.any((roll) => roll.barcode?.isNotEmpty == true)
                   ? (roll) => roll.barcode ?? ''
                   : null,
@@ -165,35 +166,49 @@ Future<void> showPreparationCuttingHistory(
                   ],
                 ],
               ),
-              footer: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (plan.orders.isNotEmpty) ...[
-                    Text('Bichim rejasi',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    PreparationCutTable(
-                      preparationCutGroups(plan),
-                      compact: true,
-                      notes: (id) => [
-                        for (final variant in plan.variants)
-                          if (variant.orderId == id)
-                            PreparationOverrunNote('Rejadagi astatka',
-                                detail:
-                                    '${n(variant.metresPerLane * variant.lanes)} m'),
-                      ],
-                    ),
-                  ],
-                  if (note.isNotEmpty) ...[
-                    const Divider(height: 20),
-                    DetailInfoRow(
-                        label:
-                            context.l10n.productionText('worker.wip.info.note'),
-                        value: note),
-                  ],
-                ],
-              ),
+              footer: plan.orders.isEmpty && note.isEmpty
+                  ? null
+                  : _planCard(context, plan, note),
             ),
+    ),
+  );
+}
+
+Widget _planCard(
+    BuildContext context, PreparationCuttingPlan plan, String note) {
+  final theme = Theme.of(context);
+  final caption = theme.textTheme.bodySmall
+      ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+  return Card.filled(
+    color: theme.colorScheme.surface,
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (plan.orders.isNotEmpty) ...[
+            Text('Bichim rejasi', style: theme.textTheme.titleSmall),
+            PreparationCutTable(
+              preparationCutGroups(plan),
+              compact: true,
+              twoLine: true,
+              notes: (id) => [
+                for (final variant in plan.variants)
+                  if (variant.orderId == id)
+                    Text(
+                        'Rejadagi astatka · ${preparationCuttingNumber(variant.metresPerLane * variant.lanes)} m',
+                        style: caption),
+              ],
+            ),
+          ],
+          if (note.isNotEmpty) ...[
+            if (plan.orders.isNotEmpty) const Divider(height: 16),
+            Text(
+                '${context.l10n.productionText('worker.wip.info.note')} · $note',
+                style: caption),
+          ],
+        ],
+      ),
     ),
   );
 }

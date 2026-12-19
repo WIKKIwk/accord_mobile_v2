@@ -735,7 +735,12 @@ void main() {
           findsOneWidget);
       expect(find.descendant(of: direct, matching: find.text('5\u202f000 m')),
           findsNWidgets(2));
-      await press('QR orqali rulon qidirish');
+      final search = find.byTooltip('QR orqali rulon qidirish');
+      final headingTop = tester.getTopLeft(sheetText('Rulonlar tarixi')).dy;
+      final headingBottom = tester.getBottomLeft(find.textContaining('Bichim #27 ·')).dy;
+      expect(tester.getCenter(search).dy, closeTo((headingTop + headingBottom) / 2, 1));
+      await tester.tap(search);
+      await tester.pumpAndSettle();
       await tester.enterText(
           find.widgetWithText(TextField, 'Rulon QR kodini kiriting'),
           detachedBarcode);
@@ -752,6 +757,11 @@ void main() {
       await tester.pumpAndSettle();
       final history = find.byKey(const ValueKey('worker-wip-history-sheet'));
       expect(history, findsOneWidget);
+      expect(tester.widget<ListView>(history).shrinkWrap, isTrue);
+      final summary = find.byKey(const ValueKey('worker-wip-count'));
+      final newest = find.byKey(const ValueKey('worker-wip-item-1'));
+      expect(tester.getTopLeft(newest).dy - tester.getBottomLeft(summary).dy,
+          inInclusiveRange(0, 8));
       expect(sheetText(formatUnixSecondsLocalDateTime(1800000000)),
           findsOneWidget);
       expect(sheetText('Jami metraj: 9\u202f900 m'), findsOneWidget);
@@ -778,8 +788,15 @@ void main() {
       await scrollTo(sheetText('056 · Ikkinchi buyurtma'));
       expect(sheetText('055 · Buyurtma'), findsOneWidget);
       expect(sheetText('056 · Ikkinchi buyurtma'), findsOneWidget);
-      expect(sheetText('Rejadagi astatka'), findsOneWidget);
-      expect(sheetText('6\u202f000 m'), findsOneWidget);
+      final planCard = find.ancestor(
+          of: sheetText('Bichim rejasi'), matching: find.byType(Card));
+      expect(planCard, findsOneWidget);
+      expect(find.descendant(of: planCard, matching: find.byType(PreparationOverrunNote)),
+          findsNothing);
+      final planned = sheetText('Rejadagi astatka · 6\u202f000 m');
+      expect(planned, findsOneWidget);
+      expect(tester.getTopLeft(planned).dy,
+          lessThan(tester.getTopLeft(sheetText('056 · Ikkinchi buyurtma')).dy));
       await scrollTo(sheetText('9\u202f150 m · 90.5 kg'), up: true);
       expect(find.text('Ishni qayta ochish'), findsNothing);
       await tester.longPress(sheetText('9\u202f150 m · 90.5 kg'));

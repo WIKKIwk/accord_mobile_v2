@@ -132,11 +132,14 @@ class PreparationCutStrip extends StatelessWidget {
 
 class PreparationCutTable extends StatelessWidget {
   const PreparationCutTable(this.groups,
-      {super.key, required this.notes, this.compact = false});
+      {super.key,
+      required this.notes,
+      this.compact = false,
+      this.twoLine = false});
 
   final List<PreparationCutGroup> groups;
   final Iterable<Widget> Function(String orderId) notes;
-  final bool compact;
+  final bool compact, twoLine;
 
   @override
   Widget build(BuildContext context) {
@@ -154,8 +157,34 @@ class PreparationCutTable extends StatelessWidget {
       final stacked = box.maxWidth < scaler.scale(275);
       final wideName = compact && box.maxWidth >= scaler.scale(320);
       Widget line(Widget name, String lanes, String total,
-          {bool header = false}) {
+          {bool header = false, Iterable<Widget> details = const []}) {
         final style = header ? caption : numeric;
+        if (twoLine) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (stacked)
+                name
+              else
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: name),
+                  const SizedBox(width: 8),
+                  Text(total, style: numeric),
+                ]),
+              const SizedBox(height: 2),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 2,
+                children: [
+                  Text(lanes, style: caption),
+                  if (stacked) Text(total, style: numeric),
+                  ...details,
+                ],
+              ),
+            ],
+          );
+        }
         if (stacked) {
           return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,11 +217,16 @@ class PreparationCutTable extends StatelessWidget {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (stacked && !compact)
           Text('Buyurtmalar', style: theme.textTheme.titleSmall)
-        else if (!stacked)
+        else if (!stacked && !twoLine)
           line(Text('Buyurtma', style: caption), 'Kadr × en', 'Jami metraj',
               header: true),
         for (final group in groups) ...[
-          Divider(height: compact ? 10 : 18),
+          Divider(
+              height: twoLine
+                  ? 14
+                  : compact
+                      ? 10
+                      : 18),
           line(
             compact
                 ? Text(
@@ -212,12 +246,15 @@ class PreparationCutTable extends StatelessWidget {
                       ]),
             '${group.count} × ${preparationCuttingNumber(group.width)} mm',
             '${preparationCuttingNumber(group.metres)} m',
+            details: twoLine && group.orderId != null
+                ? notes(group.orderId!)
+                : const [],
           ),
           if (compact && group.count > 1)
             Text(
                 'Har biri ${preparationCuttingNumber(group.metres / group.count)} m',
                 style: caption),
-          if (group.orderId case final id?) ...notes(id),
+          if (group.orderId case final id? when !twoLine) ...notes(id),
         ],
       ]);
     });
