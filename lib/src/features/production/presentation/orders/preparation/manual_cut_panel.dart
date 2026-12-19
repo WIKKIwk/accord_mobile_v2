@@ -139,18 +139,24 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                         ]),
                       ],
                     ),
-                    Text(
-                        'Apparat ${_cutNumber(limits.minimum)}–${_cutNumber(limits.maximum)} mm'
-                        '${limits.extra > 0 ? ' · +${_cutNumber(limits.extra)} mm qo‘shimcha' : ''}',
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: colors.onSurfaceVariant)),
+                    if (!_manualCutCollapsed)
+                      Text(
+                          'Apparat ${_cutNumber(limits.minimum)}–${_cutNumber(limits.maximum)} mm'
+                          '${limits.extra > 0 ? ' · +${_cutNumber(limits.extra)} mm qo‘shimcha' : ''}',
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: colors.onSurfaceVariant)),
                   ],
                 ),
               ),
               _cutIconButton(
-                  icon: Icons.close_rounded,
-                  tooltip: 'Bichishni yopish',
-                  onPressed: _closeCut),
+                  icon: _manualCutCollapsed
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                  tooltip: _manualCutCollapsed
+                      ? 'Bichim panelini kengaytirish'
+                      : 'Bichim panelini yig‘ish',
+                  onPressed: () => _updateCut(
+                      () => _manualCutCollapsed = !_manualCutCollapsed)),
             ]),
             const SizedBox(height: 6),
             _ManualCutStrip(
@@ -158,54 +164,57 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                 extra: limits.extra,
                 free: max(0, limits.maximum - run.width),
                 over: over),
-            if (canFill || _variantCutRuns.isNotEmpty)
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                children: [
-                  if (canFill) _fillCutWidthButton(cut.micron, limits),
-                  if (_variantCutRuns.isNotEmpty) _variantButton(),
-                ],
-              ),
-            const SizedBox(height: 4),
-            Row(children: [
-              Expanded(
-                flex: 6,
-                child: Tooltip(
-                  message: 'Bichim tafsilotlari',
-                  child: InkWell(
-                    onTap: _manualDetails,
-                    borderRadius: BorderRadius.circular(10),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: Row(children: [
-                        Expanded(
-                            child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                                'Keng rulon · ${_cutNumber(run.metres)}\u00a0m',
-                                style: theme.textTheme.labelMedium),
-                            Text('$count kadr · Tafsilotlar',
-                                style: theme.textTheme.labelMedium
-                                    ?.copyWith(color: colors.primary)),
-                          ],
-                        )),
-                        Icon(Icons.expand_less_rounded, color: colors.primary),
-                      ]),
+            if (!_manualCutCollapsed) ...[
+              if (canFill || _variantCutRuns.isNotEmpty)
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    if (canFill) _fillCutWidthButton(cut.micron, limits),
+                    if (_variantCutRuns.isNotEmpty) _variantButton(),
+                  ],
+                ),
+              const SizedBox(height: 4),
+              Row(children: [
+                Expanded(
+                  flex: 6,
+                  child: Tooltip(
+                    message: 'Bichim tafsilotlari',
+                    child: InkWell(
+                      onTap: _manualDetails,
+                      borderRadius: BorderRadius.circular(10),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Row(children: [
+                          Expanded(
+                              child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                  'Keng rulon · ${_cutNumber(run.metres)}\u00a0m',
+                                  style: theme.textTheme.labelMedium),
+                              Text('$count kadr · Tafsilotlar',
+                                  style: theme.textTheme.labelMedium
+                                      ?.copyWith(color: colors.primary)),
+                            ],
+                          )),
+                          Icon(Icons.expand_less_rounded,
+                              color: colors.primary),
+                        ]),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                  flex: 5,
-                  child: ConstrainedBox(
-                    constraints:
-                        const BoxConstraints(minWidth: 120, minHeight: 46),
-                    child: _cutSubmitButton(fits ? cut : null),
-                  )),
-            ]),
+                const SizedBox(width: 8),
+                Flexible(
+                    flex: 5,
+                    child: ConstrainedBox(
+                      constraints:
+                          const BoxConstraints(minWidth: 120, minHeight: 46),
+                      child: _cutSubmitButton(fits ? cut : null),
+                    )),
+              ]),
+            ],
           ],
         ),
       ),

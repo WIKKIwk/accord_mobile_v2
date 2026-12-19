@@ -36,6 +36,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   final _chosenOrders = <String>{};
   Map<String, int> _manualLanes = {};
   bool _cutDetailsExpanded = false;
+  bool _manualCutCollapsed = false;
   List<_MicronRun> _cutRuns = [];
   _MicronRun? _manualCutDraft;
   bool _cutHasUnplanned = false;

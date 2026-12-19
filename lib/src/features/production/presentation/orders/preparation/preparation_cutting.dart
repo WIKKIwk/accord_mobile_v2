@@ -75,6 +75,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
     _manualLanes = {};
     _chosenOrders.clear();
     _cutDetailsExpanded = false;
+    _manualCutCollapsed = false;
     _runIndex = 0;
   }
 
@@ -298,15 +299,22 @@ extension _PreparationCutting on _PreparationOrdersListState {
         _replan();
       });
 
-  void _adjustLane(String id, int delta) => _updateCut(() {
-        final n = (_manualLanes[id] ?? 0) + delta;
-        if (n > 0) {
-          _manualLanes[id] = n;
-        } else {
-          _manualLanes.remove(id);
-        }
-        _replan();
-      });
+  void _adjustLane(String id, int delta) {
+    final current = _manualLanes[id] ?? 0;
+    final count = current + delta;
+    if (count <= 0 && current > 0 && _manualLanes.length == 1) {
+      _closeCut();
+      return;
+    }
+    _updateCut(() {
+      if (count > 0) {
+        _manualLanes[id] = count;
+      } else {
+        _manualLanes.remove(id);
+      }
+      _replan();
+    });
+  }
 
   ({Widget? trailing, VoidCallback? onTap}) _cutControls(
       PreparationOrderListRow row) {
@@ -534,7 +542,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
                 ),
               ),
               _cutIconButton(
-                icon: Icons.close_rounded,
+                icon: mode == _CutMode.manual
+                    ? Icons.arrow_back_rounded
+                    : Icons.close_rounded,
                 tooltip: 'Bichishni yopish',
                 onPressed: _closeCut,
               ),
