@@ -44,6 +44,7 @@ class ProductionSequenceRow extends StatelessWidget {
     required this.slot,
     required this.identity,
     required this.index,
+    this.showIndex = true,
     required this.cover,
     required this.title,
     required this.subtitle,
@@ -63,6 +64,7 @@ class ProductionSequenceRow extends StatelessWidget {
   final M3SegmentVerticalSlot slot;
   final String identity;
   final int index;
+  final bool showIndex;
   final Widget cover;
   final Widget title;
   final String subtitle;
@@ -127,8 +129,10 @@ class ProductionSequenceRow extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 45),
                 child: Row(
                   children: [
-                    TransferIndexBadge(index: index),
-                    const SizedBox(width: 12),
+                    if (showIndex) ...[
+                      TransferIndexBadge(index: index),
+                      const SizedBox(width: 12),
+                    ],
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

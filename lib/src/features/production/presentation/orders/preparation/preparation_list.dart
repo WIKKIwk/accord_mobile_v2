@@ -35,7 +35,6 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   int _cutRequest = 0, _cutRevision = 0, _runIndex = 0;
   final _chosenOrders = <String>{};
   Map<String, int> _manualLanes = {};
-  String? _editingCutOrderId;
   bool _cutDetailsExpanded = false;
   List<_MicronRun> _cutRuns = [];
   _MicronRun? _manualCutDraft;
@@ -135,7 +134,6 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
           !setEquals(
               _micronCounts.keys.toSet(), next.micronCounts.keys.toSet())) {
         _manualLanes.clear();
-        _editingCutOrderId = null;
       }
       _setMaterialTabs(next.materials, next.selectedMaterialId);
       _micronCounts = next.micronCounts;
@@ -737,8 +735,10 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   Widget build(BuildContext context) {
     final window = _window;
     final showCutSummary = _current && _cutMode != null;
-    // Let the last order scroll above the floating card.
-    final trailingSpace = MediaQuery.viewPaddingOf(context).bottom +
+    final manual = showCutSummary && _cutMode == _CutMode.manual;
+    final showIndex = !manual || MediaQuery.sizeOf(context).width >= 360;
+    // Only the automatic and selected modes float over the order list.
+    final trailingSpace = manual ? 8.0 : MediaQuery.viewPaddingOf(context).bottom +
         136 +
         (showCutSummary && _cutDetailsExpanded && _activeCut != null
             ? _cutDetailsMaxHeight
@@ -779,12 +779,12 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         },
       ),
       bottom: PreparationDock(
+        showPrimaryFab: !manual,
         primaryFabActions: _current && _phase != 'ready' ? _cutActions : null,
       ),
       bottomDockFadeStrength: null,
       contentPadding: EdgeInsets.zero,
-      child: Stack(fit: StackFit.expand, children: [
-        _withMaterialTabs(
+      child: _cutLayout(manual, showCutSummary, _withMaterialTabs(
             _loading && _rows.isEmpty
                 ? const Align(
                     alignment: Alignment.topCenter,
@@ -829,6 +829,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                                       .standaloneListSlotForIndex(
                                           index, _rows.length),
                                   order: _presentationOrders[row.id]!,
+                                  showIndex: showIndex,
                                   showApparatusCount: false,
                                   imagesEnabled:
                                       _imagesEnabled.contains(row.id),
@@ -837,6 +838,9 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                                   readOnly: true,
                                   canReorder: false,
                                   customerName: row.customerName,
+                                  apparatusLabel: manual && row.cuttingWidthMm != null
+                                      ? '${_cutNumber(row.cuttingWidthMm!)} mm'
+                                      : '',
                                   onTap: controls.onTap,
                                   trailing: controls.trailing,
                                 ),
@@ -858,13 +862,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                             child: SizedBox(height: trailingSpace)),
                       ],
                     ),
-                  )),
-        if (showCutSummary)
-          Align(
-            alignment: AlignmentDirectional.bottomStart,
-            child: _cutSummary(),
-          ),
-      ]),
+                  ))),
     );
   }
 

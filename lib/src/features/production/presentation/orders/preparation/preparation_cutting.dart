@@ -74,7 +74,6 @@ extension _PreparationCutting on _PreparationOrdersListState {
     _variantCutApproved = false;
     _manualLanes = {};
     _chosenOrders.clear();
-    _editingCutOrderId = null;
     _cutDetailsExpanded = false;
     _runIndex = 0;
   }
@@ -164,7 +163,6 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final ids = _rows.map((row) => row.id).toSet();
     _chosenOrders.retainAll(ids);
     _manualLanes.removeWhere((id, _) => !ids.contains(id));
-    if (!ids.contains(_editingCutOrderId)) _editingCutOrderId = null;
     final groups = [
       for (final micron in _cutMicrons)
         if (CuttingLimits.fromSettings(_cutSettings, micron) case final limits?)
@@ -388,43 +386,58 @@ extension _PreparationCutting on _PreparationOrdersListState {
         onTap: null,
       );
     }
-    final isEditing = _editingCutOrderId == row.id;
-    void edit() =>
-        _updateCut(() => _editingCutOrderId = isEditing ? null : row.id);
+    void add() => _adjustLane(row.id, 1);
+    if (lanes == 0) {
+      return (
+        trailing: TextButton.icon(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+          ),
+          onPressed: add,
+          icon: const Icon(Icons.add_rounded, size: 16),
+          label: const Text('Kadr'),
+        ),
+        onTap: add,
+      );
+    }
     return (
-      trailing: isEditing
-          ? Row(mainAxisSize: MainAxisSize.min, children: [
-              _cutIconButton(
-                icon: Icons.remove_rounded,
-                tooltip: '$number kadrini kamaytirish',
-                onPressed: lanes > 0 ? () => _adjustLane(row.id, -1) : null,
-              ),
-              Text(_cutNumber(lanes)),
-              _cutIconButton(
-                icon: Icons.add_rounded,
-                tooltip: '$number kadrini oshirish',
-                onPressed: () => _adjustLane(row.id, 1),
-              ),
-            ])
-          : Tooltip(
-              message: '$number kadrlarini tahrirlash',
-              child: TextButton(
-                style: TextButton.styleFrom(
-                    minimumSize: const Size(44, 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                onPressed: edit,
-                child: lanes == 0
-                    ? const Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.add_rounded, size: 16),
-                        Text('Kadr'),
-                      ])
-                    : badge!,
-              ),
-            ),
-      onTap: edit,
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        _cutIconButton(
+          icon: Icons.remove_rounded,
+          tooltip: '$number kadrini kamaytirish',
+          onPressed: () => _adjustLane(row.id, -1),
+        ),
+        Text(_cutNumber(lanes), style: Theme.of(context).textTheme.titleSmall),
+        _cutIconButton(
+          icon: Icons.add_rounded,
+          tooltip: '$number kadrini oshirish',
+          onPressed: add,
+        ),
+      ]),
+      onTap: null,
     );
   }
+
+  void _closeCut() => _updateCut(() {
+    _cutRequest++;
+    _clearCutSelection();
+    _cutMode = null;
+  });
+
+  Widget _variantButton() => TextButton(
+    onPressed: _variantCutApproved
+        ? () => _updateCut(() {
+              _variantCutApproved = false;
+              _runIndex = 0;
+            })
+        : _reviewCutVariants,
+    child: Text(_variantCutApproved
+        ? 'Variantsiz rejaga qaytish'
+        : _cutMode == _CutMode.manual
+            ? 'Variantlar'
+            : 'Variantli bichimni ko‘rish'),
+  );
 
   Widget _cutSummary() {
     final mode = _cutMode!;
@@ -443,12 +456,18 @@ extension _PreparationCutting on _PreparationOrdersListState {
             : null
         : _cutStatus(mode, microns, limits);
     final draft = _manualCutDraft;
+    if (mode == _CutMode.manual && limits != null && draft != null &&
+        draft.run.lanes.isNotEmpty && _cutDataReady) {
+      return _manualPanel(active ?? draft, limits);
+    }
     final toggle = !hasPattern
         ? null
         : () => _updateCut(() => _cutDetailsExpanded = !_cutDetailsExpanded);
 
     return Padding(
-      padding: const EdgeInsetsDirectional.only(
+      padding: mode == _CutMode.manual
+          ? const EdgeInsets.fromLTRB(8, 0, 8, 6)
+          : const EdgeInsetsDirectional.only(
         start: 8,
         end: appNavigationBarPrimaryButtonSize + 24,
         bottom: 8,
@@ -517,11 +536,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
               _cutIconButton(
                 icon: Icons.close_rounded,
                 tooltip: 'Bichishni yopish',
-                onPressed: () => _updateCut(() {
-                  _cutRequest++;
-                  _clearCutSelection();
-                  _cutMode = null;
-                }),
+                onPressed: _closeCut,
               ),
             ]),
             if (status != null)
@@ -544,27 +559,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
             if (_cutDataReady && _variantCutRuns.isNotEmpty)
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: _variantCutApproved
-                      ? () => _updateCut(() {
-                            _variantCutApproved = false;
-                            _runIndex = 0;
-                          })
-                      : _reviewCutVariants,
-                  child: Text(_variantCutApproved
-                      ? 'Variantsiz rejaga qaytish'
-                      : 'Variantli bichimni ko‘rish'),
-                ),
-              ),
-            if (!hasPattern &&
-                _cutDataReady &&
-                draft != null &&
-                limits != null &&
-                draft.run.lanes.isNotEmpty &&
-                _canFillCutWidth(draft, limits))
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _fillCutWidthButton(draft.micron, limits),
+                child: _variantButton(),
               ),
             if (details) Flexible(child: _cutDetails(mode, active!, limits)),
           ],
@@ -613,7 +608,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
           );
           _replan();
         }),
-        child: const Text('Bo‘sh enni to‘ldirish'),
+        child: const Text('Enni to‘ldirish'),
       );
 
   double get _cutDetailsMaxHeight => MediaQuery.sizeOf(context).height * 0.29;
@@ -696,16 +691,56 @@ extension _PreparationCutting on _PreparationOrdersListState {
     }
   }
 
-  Widget _cutDetails(_CutMode mode, _MicronRun active, CuttingLimits limits) {
+  Widget _cutSubmitButton(_MicronRun? active) {
+    final plan = active == null ? null : _cutSubmission(active);
+    final id = plan?['request_id'];
+    final submitted = _submittedCutIds.contains(id);
+    return FilledButton(
+      key: const ValueKey('preparation-cut-submit'),
+      onPressed: plan == null || submitted || _submittingCutId != null
+          ? null : () => unawaited(_submitCut(plan)),
+      child: Text(submitted ? 'Topshirildi'
+          : id != null && _submittingCutId == id ? 'Topshirilmoqda…' : 'Topshirish'),
+    );
+  }
+
+  List<Widget> _cutInfo(_MicronRun active, CuttingLimits limits) {
     final run = active.run;
     final remainingWidth = limits.maximum - run.width;
-    final canFill = mode == _CutMode.manual && _canFillCutWidth(active, limits);
     final orderRows = _rows.where((row) => run.lanes.containsKey(row.id));
     final limiting =
         orderRows.where((row) => row.id == run.limitingOrderId).firstOrNull;
-    final plan = _cutSubmission(active);
-    final submissionId = plan['request_id'] as String;
-    final submitted = _submittedCutIds.contains(submissionId);
+    return [
+      for (final row in orderRows)
+        PreparationCuttingOrderSummary(
+          label: _cutOrderLabel(row), lanes: run.lanes[row.id]!,
+          width: row.cuttingWidthMm!, metres: run.output(row.id)),
+      for (final variant in run.variants)
+        _CutDetailLine(
+            'Variant', _variantDescription(run, variant)),
+      if (limits.extra > 0)
+        _CutDetailLine(
+            'Qo‘shimcha en', '${_cutNumber(limits.extra)} mm'),
+      _CutDetailLine(
+        'Apparat eni',
+        '${_cutNumber(limits.minimum)}–${_cutNumber(limits.maximum)} mm',
+      ),
+      _CutDetailLine(remainingWidth < 0 ? 'Ortiqcha en' : 'Maksimumgacha',
+          '${_cutNumber(remainingWidth.abs())} mm'),
+      if (limiting != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            '${_cutOrderLabel(limiting)} buyurtmasining qolgan '
+            '${_cutNumber(run.output(limiting.id))} m metraji '
+            '${_cutNumber(run.lanes[limiting.id]!)} kadrga taqsimlanadi.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+    ];
+  }
+
+  Widget _cutDetails(_CutMode mode, _MicronRun active, CuttingLimits limits) {
     final caption = [
       if (mode != _CutMode.manual)
         '${_runIndex + 1}/${_shownCutRuns.length} bichim',
@@ -749,40 +784,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final row in orderRows)
-                      PreparationCuttingOrderSummary(
-                        label: _cutOrderLabel(row), lanes: run.lanes[row.id]!,
-                        width: row.cuttingWidthMm!, metres: run.output(row.id)),
-                    for (final variant in run.variants)
-                      _CutDetailLine(
-                          'Variant', _variantDescription(run, variant)),
-                    if (limits.extra > 0)
-                      _CutDetailLine(
-                          'Qo‘shimcha en', '${_cutNumber(limits.extra)} mm'),
-                    _CutDetailLine(
-                      'Apparat eni',
-                      '${_cutNumber(limits.minimum)}–${_cutNumber(limits.maximum)} mm',
-                    ),
-                    _CutDetailLine('Maksimumgacha',
-                        '${_cutNumber(max(0, remainingWidth))} mm'),
-                    if (limiting != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          '${_cutOrderLabel(limiting)} buyurtmasining qolgan '
-                          '${_cutNumber(run.output(limiting.id))} m metraji '
-                          '${_cutNumber(run.lanes[limiting.id]!)} kadrga taqsimlanadi.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                    if (canFill) _fillCutWidthButton(active.micron, limits),
-                    FilledButton(
-                      key: const ValueKey('preparation-cut-submit'),
-                      onPressed: submitted || _submittingCutId != null
-                          ? null : () => unawaited(_submitCut(plan)),
-                      child: Text(submitted ? 'Topshirildi'
-                          : _submittingCutId == submissionId ? 'Topshirilmoqda…' : 'Topshirish'),
-                    ),
+                    ..._cutInfo(active, limits),
+                    _cutSubmitButton(active),
                   ],
                 ),
               ),

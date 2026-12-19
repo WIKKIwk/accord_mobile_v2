@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/localization/urdu_aware_text.dart';
 import '../../../core/widgets/lists/expandable_section_header.dart';
+import '../../shared/presentation/widgets/cut_lane_dividers.dart';
 import '../models/raw_material_split_models.dart';
 
 class RawSplitCutPlanCard extends StatelessWidget {
@@ -281,7 +282,7 @@ class _CutStrip extends StatelessWidget {
                                       Text(label.width, style: style),
                                     Expanded(
                                       child: CustomPaint(
-                                        painter: _LaneDividers(
+                                        painter: CutLaneDividers(
                                             laneWidths, dividerColor),
                                         child: Row(
                                           textDirection: TextDirection.ltr,
@@ -305,7 +306,7 @@ class _CutStrip extends StatelessWidget {
                               if (showLaneDetails) {
                                 return CustomPaint(
                                   painter:
-                                      _LaneDividers(laneWidths, dividerColor),
+                                      CutLaneDividers(laneWidths, dividerColor),
                                   child: Align(
                                     alignment: Alignment.topCenter,
                                     child: box.maxWidth < scaler.scale(24)
@@ -361,36 +362,6 @@ class _CutStrip extends StatelessWidget {
       },
     );
   }
-}
-
-/// Draw only the internal lane boundaries. Solid borders separate output rolls.
-class _LaneDividers extends CustomPainter {
-  const _LaneDividers(this.widths, this.color);
-
-  final List<int> widths;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (widths.length <= 1) return;
-    final totalWidth = widths.fold(0, (sum, width) => sum + width);
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1;
-    var offset = 0;
-    for (var i = 0; i < widths.length - 1; i++) {
-      offset += widths[i];
-      final x = size.width * offset / totalWidth;
-      for (var y = 3.0; y < size.height - 2; y += 7) {
-        canvas.drawLine(
-            Offset(x, y), Offset(x, math.min(y + 4, size.height - 2)), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LaneDividers oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.widths != widths;
 }
 
 String rawSplitLaneSummary(

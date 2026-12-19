@@ -426,6 +426,7 @@ class _SequenceOrderRow extends StatefulWidget {
     super.key,
     required this.slot,
     required this.order,
+    this.showIndex = true,
     this.showApparatusCount = true,
     this.imagesEnabled = true,
     this.apparatusCount,
@@ -449,6 +450,7 @@ class _SequenceOrderRow extends StatefulWidget {
   });
   final M3SegmentVerticalSlot slot;
   final ProductionMapSaved order;
+  final bool showIndex;
   final bool showApparatusCount;
   final bool imagesEnabled;
   final int? apparatusCount;
@@ -477,6 +479,7 @@ class _SequenceOrderRow extends StatefulWidget {
         slot,
         order.map,
         order.documentOrderNumber,
+        showIndex,
         showApparatusCount,
         imagesEnabled,
         apparatusCount,
@@ -524,6 +527,7 @@ class _SequenceOrderRow extends StatefulWidget {
       slot: slot,
       identity: map.id,
       index: (position ?? index + 1) - 1,
+      showIndex: showIndex,
       cover: imagesEnabled
           ? ProductionOrderCoverImage(map: map)
           : OrderCoverImage(
