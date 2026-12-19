@@ -45,7 +45,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/forms/forms.dart';
 import '../../../../core/widgets/feedback/detail_sheet.dart';
-import '../../../shared/presentation/widgets/cut_lane_dividers.dart';
+import '../../../preparation/presentation/widgets/preparation_cut_layout.dart';
 import '../../../../core/widgets/feedback/inline_error_message.dart';
 import '../../../../core/widgets/feedback/inline_loading_indicator.dart';
 import '../../../../core/widgets/feedback/m3_confirm_dialog.dart';

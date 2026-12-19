@@ -50,7 +50,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
     );
   }
 
-  List<_ManualCutGroup> _manualGroups(CuttingRun run) {
+  List<PreparationCutGroup> _manualGroups(CuttingRun run) {
     final rows = {
       for (final row in _rows)
         if (run.lanes.containsKey(row.id)) row.id: row
@@ -60,7 +60,9 @@ extension _ManualCutPanel on _PreparationOrdersListState {
     return [
       for (final id in run.lanes.keys.toList()..sort())
         (
-          order: rows[id]!,
+          orderId: id,
+          title: rows[id]!.title,
+          metres: run.output(id),
           label:
               rows[id]!.code.isEmpty ? rows[id]!.orderNumber : rows[id]!.code,
           width: rows[id]!.cuttingWidthMm!,
@@ -69,7 +71,9 @@ extension _ManualCutPanel on _PreparationOrdersListState {
       for (final variant in run.variants)
         if (variant.orderId == null)
           (
-            order: null,
+            orderId: null,
+            title: '',
+            metres: variant.total,
             label: 'Variant',
             width: variant.width,
             count: variant.lanes
@@ -177,7 +181,11 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                       () => _manualCutCollapsed = !_manualCutCollapsed)),
             ]),
             const SizedBox(height: 6),
-            _ManualCutStrip(groups, run, limits),
+            PreparationCutStrip(groups,
+                key: const ValueKey('manual-cut-strip'),
+                extra: limits.extra,
+                free: max(0.0, limits.maximum - run.width),
+                over: width.over),
             if (!_manualCutCollapsed) ...[
               if (!manual && _shownCutRuns.length > 1)
                 Row(children: [
@@ -262,13 +270,6 @@ extension _ManualCutPanel on _PreparationOrdersListState {
   }
 }
 
-typedef _ManualCutGroup = ({
-  PreparationOrderListRow? order,
-  String label,
-  double width,
-  int count,
-});
-
 typedef _ManualWidth = ({
   bool fits,
   bool over,
@@ -276,112 +277,3 @@ typedef _ManualWidth = ({
   String status,
   Color accent,
 });
-
-class _ManualCutStrip extends StatelessWidget {
-  const _ManualCutStrip(this.groups, this.run, this.limits);
-
-  final List<_ManualCutGroup> groups;
-  final CuttingRun run;
-  final CuttingLimits limits;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final extra = limits.extra;
-    final free = max(0.0, limits.maximum - run.width);
-    final over = !limits.allows(run.width) && run.width > limits.maximum;
-    int flex(double width) => max(1, (width * 1000).round());
-    return SizedBox(
-      key: const ValueKey('manual-cut-strip'),
-      height: 46,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(9),
-        child: ColoredBox(
-          color: colors.surfaceContainerHigh,
-          child: Row(
-            textDirection: TextDirection.ltr,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, group) in groups.indexed)
-                Expanded(
-                  flex: flex(group.width * group.count),
-                  child: LayoutBuilder(builder: (context, box) {
-                    final foreground = over
-                        ? colors.onErrorContainer
-                        : index.isEven
-                            ? colors.onPrimaryContainer
-                            : colors.onSecondaryContainer;
-                    final width = '${_cutNumber(group.width)} mm';
-                    final individual = box.maxWidth / group.count >= 54;
-                    final background = over
-                        ? colors.errorContainer
-                        : index.isEven
-                            ? colors.primaryContainer
-                            : colors.secondaryContainer;
-                    return Semantics(
-                      label: '${group.label} · ${group.count} × $width',
-                      excludeSemantics: true,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: background,
-                          border: index == 0
-                              ? null
-                              : Border(
-                                  left: BorderSide(
-                                      color: foreground, width: 1.5)),
-                        ),
-                        child: CustomPaint(
-                          painter: CutLaneDividers(List.filled(group.count, 1),
-                              foreground.withValues(alpha: .5)),
-                          child: Row(
-                            textDirection: TextDirection.ltr,
-                            children: [
-                              for (var i = 0;
-                                  i < (individual ? group.count : 1);
-                                  i++)
-                                Expanded(
-                                    child: Center(
-                                        child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: ColoredBox(
-                                      color: background,
-                                      child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(group.label,
-                                                style: theme
-                                                    .textTheme.labelMedium
-                                                    ?.copyWith(
-                                                        color: foreground,
-                                                        fontWeight:
-                                                            FontWeight.bold)),
-                                            Text(
-                                                individual || group.count == 1
-                                                    ? width
-                                                    : '${group.count} × $width',
-                                                style: theme
-                                                    .textTheme.labelSmall
-                                                    ?.copyWith(
-                                                        color: foreground)),
-                                          ])),
-                                ))),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              if (extra > 0)
-                Expanded(
-                    flex: flex(extra),
-                    child: ColoredBox(color: colors.outline)),
-              if (free > 0) Spacer(flex: flex(free)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

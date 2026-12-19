@@ -9,7 +9,7 @@ class _ManualCutDetails extends StatelessWidget {
   });
 
   final _MicronRun cut;
-  final List<_ManualCutGroup> groups;
+  final List<PreparationCutGroup> groups;
   final CuttingLimits limits;
   final _ManualWidth width;
 
@@ -31,7 +31,7 @@ class _ManualCutDetails extends StatelessWidget {
             : 'Yetishmaydi';
     final limiting = groups
         .where((group) =>
-            group.order != null && group.order!.id == run.limitingOrderId)
+            group.orderId != null && group.orderId == run.limitingOrderId)
         .firstOrNull;
 
     return DetailSheet(children: [
@@ -89,7 +89,11 @@ class _ManualCutDetails extends StatelessWidget {
                   ]);
             }),
             const SizedBox(height: 12),
-            _ManualCutStrip(groups, run, limits),
+            PreparationCutStrip(groups,
+                key: const ValueKey('manual-cut-strip'),
+                extra: limits.extra,
+                free: max(0.0, limits.maximum - run.width),
+                over: width.over),
             const SizedBox(height: 8),
             Wrap(
                 alignment: WrapAlignment.spaceBetween,
@@ -111,74 +115,11 @@ class _ManualCutDetails extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 18),
-      LayoutBuilder(builder: (context, box) {
-        final stacked =
-            box.maxWidth < MediaQuery.textScalerOf(context).scale(275);
-        Widget line(Widget name, String lanes, String total,
-            {bool header = false}) {
-          final style = header ? caption : numeric;
-          if (stacked) {
-            return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  name,
-                  Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: 8,
-                      children: [
-                        Text(lanes, style: style),
-                        Text(total, style: style),
-                      ]),
-                ]);
-          }
-          return Row(children: [
-            Expanded(
-                flex: 5,
-                child: Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: name)),
-            Expanded(
-                flex: 4,
-                child: Text(lanes, style: style, textAlign: TextAlign.center)),
-            Expanded(
-                flex: 3,
-                child: Text(total, style: style, textAlign: TextAlign.end)),
-          ]);
-        }
-
-        return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (stacked)
-                Text('Buyurtmalar', style: theme.textTheme.titleSmall)
-              else
-                line(Text('Buyurtma', style: caption), 'Kadr × en',
-                    'Jami metraj',
-                    header: true),
-              for (final group in groups) ...[
-                const Divider(height: 18),
-                line(
-                  Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(group.label,
-                            style: theme.textTheme.titleSmall
-                                ?.copyWith(color: colors.primary)),
-                        if (group.order case final order?)
-                          if (order.title.isNotEmpty)
-                            Text(order.title,
-                                style: theme.textTheme.bodyMedium),
-                      ]),
-                  '${group.count} × ${_cutNumber(group.width)} mm',
-                  '${_cutNumber(group.order == null ? group.count * run.metres : run.output(group.order!.id))} m',
-                ),
-                if (group.order != null)
-                  for (final variant in run.variants)
-                    if (variant.orderId == group.order!.id)
-                      _astatka(theme, variant),
-              ],
-            ]);
-      }),
+      PreparationCutTable(groups,
+          notes: (id) => [
+                for (final variant in run.variants)
+                  if (variant.orderId == id) _astatka(variant),
+              ]),
       if (limiting != null && run.lanes.length > 1) ...[
         const Divider(height: 22),
         Text('Yurish ${limiting.label} buyurtmasiga moslangan.',
@@ -187,26 +128,12 @@ class _ManualCutDetails extends StatelessWidget {
     ]);
   }
 
-  Widget _astatka(ThemeData theme, CuttingVariant variant) {
-    final dark = theme.brightness == Brightness.dark;
+  Widget _astatka(CuttingVariant variant) {
     final start = _cutNumber(cut.run.metres - variant.metres);
     final perLane = variant.lanes > 1
         ? ' · ${variant.lanes} × ${_cutNumber(variant.metres)} m'
         : '';
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color:
-            dark ? Colors.amber.withValues(alpha: .15) : Colors.amber.shade100,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, children: [
-        Text('Astatka · ${_cutNumber(variant.total)} m',
-            style: theme.textTheme.labelLarge?.copyWith(
-                color: dark ? Colors.amber.shade100 : Colors.brown.shade900)),
-        Text('$start m dan keyin$perLane', style: theme.textTheme.bodySmall),
-      ]),
-    );
+    return PreparationOverrunNote('Astatka · ${_cutNumber(variant.total)} m',
+        detail: '$start m dan keyin$perLane');
   }
 }

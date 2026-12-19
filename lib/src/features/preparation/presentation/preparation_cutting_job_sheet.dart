@@ -22,6 +22,7 @@ import '../../shared/presentation/progress_printer_picker.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
+import 'widgets/preparation_cut_layout.dart';
 import 'widgets/preparation_cutting_order_picker.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 import 'widgets/preparation_correction.dart';
@@ -706,57 +707,64 @@ class _CuttingJobOrdersCard extends StatelessWidget {
     final overrun = plan.plannedOverrunMetres;
     final remaining = job.remainingParentMetres;
     final targets = plan.fullLengthOrders.map((order) => order.label).join(', ');
-    final standaloneVariants = plan.variants.indexed
-        .where((entry) => readOnly || entry.$2.orderId == null);
+    final groups = <PreparationCutGroup>[
+      if (!readOnly) ...[
+        for (final order in plan.orders)
+          (
+            orderId: order.id,
+            label: order.code,
+            title: order.title,
+            count: order.lanes,
+            width: order.width,
+            metres: order.metres,
+          ),
+        for (final (index, variant) in plan.variants.indexed)
+          if (variant.orderId == null)
+            (
+              orderId: null,
+              label: 'Variant ${index + 1}',
+              title: '',
+              count: variant.lanes,
+              width: variant.width,
+              metres: variant.lanes * variant.metresPerLane,
+            ),
+      ],
+    ];
+    final lanes = groups.fold<int>(0, (sum, group) => sum + group.count);
     return _CuttingDetailCard(
       readOnly: readOnly,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            readOnly ? 'Buyurtmalar' : 'Buyurtmalar (${plan.orders.length})',
-            style: text.titleMedium,
-          ),
-          const SizedBox(height: 4),
-          for (final (index, order) in plan.orders.indexed) ...[
-            if (index > 0) const Divider(height: 12),
-            if (readOnly)
+          if (readOnly) ...[
+            Text('Buyurtmalar', style: text.titleMedium),
+            const SizedBox(height: 4),
+            for (final (index, order) in plan.orders.indexed) ...[
+              if (index > 0) const Divider(height: 12),
               PreparationCuttingOrderSummary(
                 label: order.label,
                 lanes: order.lanes,
                 width: order.width,
                 metres: order.metres,
                 detailed: true,
-              )
-            else ...[
-              ExpansionTile(
-                key: PageStorageKey(order.id),
-                shape: const Border(),
-                collapsedShape: const Border(),
-                tilePadding: EdgeInsets.zero,
-                childrenPadding: const EdgeInsets.only(bottom: 4),
-                expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                title: PreparationCuttingOrderSummary(
-                  label: order.label,
-                  lanes: order.lanes,
-                  width: order.width,
-                  metres: order.metres,
-                  showTotal: false,
-                ),
-                children: [
-                  Text('Jami metraj · ${n(order.metres)} m',
-                      style: text.bodySmall),
-                ],
               ),
-              if (job.completion == null)
-                for (final variant in plan.variants)
-                  if (variant.orderId == order.id)
-                    Text(
-                      _overrunLabel(variant, remaining),
-                      style: text.labelMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary),
-                    ),
             ],
+          ] else ...[
+            Text('Buyurtmalar (${plan.orders.length}) · $lanes ta kadr',
+                style: text.titleMedium),
+            const SizedBox(height: 8),
+            PreparationCutStrip(groups, extra: plan.extraWidth),
+            const SizedBox(height: 8),
+            PreparationCutTable(
+              groups,
+              compact: true,
+              notes: (id) => [
+                if (job.completion == null)
+                  for (final variant in plan.variants)
+                    if (variant.orderId == id)
+                      PreparationOverrunNote(_overrunLabel(variant, remaining)),
+              ],
+            ),
           ],
           if (!readOnly && job.completion == null && overrun > 0) ...[
             const Divider(height: 16),
@@ -768,10 +776,10 @@ class _CuttingJobOrdersCard extends StatelessWidget {
                 style: text.bodyMedium,
               ),
           ],
-          if (standaloneVariants.isNotEmpty) ...[
+          if (readOnly && plan.variants.isNotEmpty) ...[
             const Divider(height: 16),
             Text('Variantlar', style: text.titleSmall),
-            for (final (index, _) in standaloneVariants) _variantRow(index),
+            for (final (index, _) in plan.variants.indexed) _variantRow(index),
           ],
           if (actions case final actions?) ...[
             const Divider(height: 20),

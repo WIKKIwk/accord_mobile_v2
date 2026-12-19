@@ -12,6 +12,7 @@ import 'package:accord_mobile_v2/src/features/production/presentation/widgets/pr
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/worker_queue_list.dart';
 import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cutting_work.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
+import 'package:accord_mobile_v2/src/features/preparation/presentation/widgets/preparation_cut_layout.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:flutter/foundation.dart';
@@ -281,6 +282,7 @@ void main() {
       }
       final target = labelled.last;
       await tester.ensureVisible(target);
+      await tester.pump();
       await tester.tap(target);
       await tester.pumpAndSettle();
     }
@@ -403,24 +405,21 @@ void main() {
           findsOneWidget);
       expect(sheetText('2\u202f510 mm'), findsNothing);
       expect(sheetText('PE PR · 60 µm · 10\u202f000 m'), findsOneWidget);
-      expect(sheetText('Buyurtmalar (2)'), findsOneWidget);
-      expect(sheetText('2 ta rulon · 1\u202f000 mm · har biri 7\u202f000 m'),
-          findsOneWidget);
-      expect(sheetText('1 ta rulon · 490 mm · 10\u202f000 m'), findsOneWidget);
+      expect(sheetText('Buyurtmalar (2) · 3 ta kadr'), findsOneWidget);
+      final strip = find.byType(PreparationCutStrip);
+      expect(find.descendant(of: strip, matching: find.text('055')), findsNWidgets(2));
+      expect(find.descendant(of: strip, matching: find.text('056')), findsOneWidget);
+      expect(sheetText('2 × 1\u202f000 mm'), findsOneWidget);
+      expect(sheetText('Har biri 7\u202f000 m'), findsOneWidget);
+      expect(sheetText('1 × 490 mm'), findsOneWidget);
+      expect(sheetText('14\u202f000 m'), findsOneWidget);
+      expect(sheetText('10\u202f000 m'), findsOneWidget);
       final plannedExcess = sheetText('7\u202f000 m dan keyin · 2 × 3\u202f000 m astatka');
       expect(sheetText('Rejadagi astatka · 6\u202f000 m'), findsOneWidget);
       expect(find.textContaining('bobinani almashtiring'), findsNothing);
       expect(plannedExcess.hitTestable(), findsOneWidget);
-      expect(sheetText('Jami metraj · 14\u202f000 m'), findsNothing);
-      await press('055 · Buyurtma');
-      expect(sheetText('Jami metraj · 14\u202f000 m'), findsOneWidget);
-      expect(sheetText('Jami metraj · 10\u202f000 m'), findsNothing);
-      await press('056 · Ikkinchi buyurtma');
-      expect(sheetText('Jami metraj · 10\u202f000 m'), findsOneWidget);
-      await press('055 · Buyurtma');
-      expect(sheetText('Jami metraj · 14\u202f000 m'), findsNothing);
-      expect(plannedExcess.hitTestable(), findsOneWidget);
-      await press('056 · Ikkinchi buyurtma');
+      expect(tester.getTopLeft(plannedExcess).dy,
+          lessThan(tester.getTopLeft(sheetText('056 · Ikkinchi buyurtma')).dy));
       expect(sheetText('Shnek formulasi'), findsOneWidget);
       expect(sheetText('Shnek A · 60%'), findsNothing);
       await press('Asosiy');
@@ -442,7 +441,7 @@ void main() {
       final remainder = action('Astatka topshirish');
       final finish = action('Tugatish');
       final ordersCard = find.ancestor(
-        of: sheetText('Buyurtmalar (2)'),
+        of: sheetText('Buyurtmalar (2) · 3 ta kadr'),
         matching: find.byType(WorkerOrderDetailCard),
       );
       expect(find.descendant(of: ordersCard, matching: detach), findsOneWidget);
@@ -470,7 +469,7 @@ void main() {
       await press('Asosiy');
       final body = find.descendant(of: sheet, matching: find.byType(ListView));
       final finishBeforeScroll = tester.getCenter(finish);
-      await tester.drag(body, const Offset(0, -360));
+      await tester.drag(body, Offset(0, -tester.getSize(body).height * .85));
       await tester.pumpAndSettle();
       expect(tester.getCenter(finish).dy, lessThan(finishBeforeScroll.dy));
       expect(tester.getCenter(closeButton), pinnedClose);
