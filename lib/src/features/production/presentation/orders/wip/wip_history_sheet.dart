@@ -323,17 +323,13 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
 
   Future<void> _showWipDetails(AdminProgressBatch batch) async {
     if (!_historyScopeCurrent) return;
-    final payload = batch.qrPayload.trim();
-    if (payload.isEmpty) {
-      await showMissingWipQrDialog(context);
-      return;
-    }
-    await showModalBottomSheet<void>(
+    await showWorkerOutputQr(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => WorkerWipDetailsSheet(
+      payload: batch.qrPayload,
+      canReprint: () => _canReprintWip(batch),
+      driverUrlPicker: widget.progressDriverUrlPicker,
+      printLabel: (printer) => _reprintWip(batch, printer),
+      builder: (onReprint) => WorkerWipDetailsSheet(
         batch: batch,
         apparatusCatalog: widget.apparatusCatalog,
         viewer: AppSession.instance.profile,
@@ -344,33 +340,14 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
         reprintButtonKey: ValueKey(
           'worker-wip-history-reprint-${batch.batchId}',
         ),
-        onReprint: _canReprintWip(batch) ? () => _reprintWip(batch) : null,
-        errorMessage: (error) => error is MobileApiException
-            ? error.message
-            : error.toString().replaceFirst('Bad state: ', ''),
+        onReprint: onReprint,
+        errorMessage: workerOutputPrintError,
       ),
     );
   }
 
-  Future<String?> _reprintWip(AdminProgressBatch batch) async {
-    if (!_canReprintWip(batch)) {
-      throw MobileApiException(
-        code: 'forbidden',
-        message: context.l10n.productionText('worker.wip.access_denied'),
-      );
-    }
-    final printer = await pickProgressPrinter(
-      context,
-      driverUrlPicker: widget.progressDriverUrlPicker,
-    );
-    if (!mounted || printer == null) {
-      throw const RpsQrReprintCancelled();
-    }
-    if (!_canReprintWip(batch)) {
-      throw const MobileApiException(
-          code: 'session_scope_changed', message: '');
-    }
-
+  Future<String?> _reprintWip(
+      AdminProgressBatch batch, ProgressPrinterOption printer) async {
     final isOpeningWip = batch.payloadJson['input_wip_source_kind']
             ?.toString()
             .trim()
@@ -1028,7 +1005,7 @@ class _WorkerWipHistoryCard extends StatelessWidget {
 
     return Card.filled(
       color: scheme.surfaceContainerHighest,
-      child: InkWell(
+      child: WorkerOutputActions(
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(

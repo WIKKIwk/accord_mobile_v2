@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
+import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
+import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import '../../../core/widgets/lists/expandable_section_header.dart';
 import '../../preparation/presentation/widgets/preparation_cutting_order_summary.dart';
 import '../../preparation/presentation/widgets/rezka_mode_options.dart';
@@ -29,10 +31,10 @@ class RawSplitDetailsSheet extends StatefulWidget {
     required this.onSelectPrinter,
     required this.onWifiChanged,
     super.key,
-  });
+  }) : onOutput = null;
 
   const RawSplitDetailsSheet.readOnly(
-      {super.key, required this.result})
+      {super.key, required this.result, this.onOutput})
       : printerLabel = null,
         showWifiSelector = false,
         wifiPrinter = '',
@@ -42,6 +44,7 @@ class RawSplitDetailsSheet extends StatefulWidget {
         onWifiChanged = null;
 
   final RawSplitResult result;
+  final void Function(BuildContext, RawSplitRoll, bool hold)? onOutput;
   final String? printerLabel;
   final bool showWifiSelector;
   final String wifiPrinter;
@@ -145,28 +148,7 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
         for (final (index, output) in result.outputs.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: WorkerOrderDetailCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _SplitRollSummary(
-                      number: index + 1,
-                      output: output,
-                      source: result.source,
-                    ),
-                  ),
-                  if (widget.onReprint case final reprint?)
-                    IconButton(
-                      tooltip: 'Shu rulonni qayta chop etish',
-                      onPressed: _printing
-                          ? null
-                          : () => _run(() async => reprint(output)),
-                      icon: const Icon(Icons.print_outlined),
-                    ),
-                ],
-              ),
-            ),
+            child: _outputCard(context, index, output),
           ),
         ExpandableSectionHeader(
           title: localizeUrduUiText('Rulonlarning QR kodlari'),
@@ -226,7 +208,56 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
       ],
     );
   }
+  Widget _outputCard(BuildContext context, int index, RawSplitRoll output) {
+    const padding = EdgeInsets.symmetric(horizontal: 14, vertical: 10);
+    final summary = _SplitRollSummary(
+      number: index + 1,
+      output: output,
+      source: widget.result.source,
+    );
+    final open = widget.onOutput;
+    if (open != null) {
+      return WorkerOrderDetailCard(
+        padding: EdgeInsets.zero,
+        child: WorkerOutputActions(
+          onTap: () => open(context, output, false),
+          onLongPress: () => open(context, output, true),
+          child: Padding(padding: padding, child: summary),
+        ),
+      );
+    }
+    return WorkerOrderDetailCard(
+      padding: padding,
+      child: Row(children: [
+        Expanded(child: summary),
+        if (widget.onReprint case final reprint?)
+          IconButton(
+            tooltip: 'Shu rulonni qayta chop etish',
+            onPressed: _printing ? null : () => _run(() async => reprint(output)),
+            icon: const Icon(Icons.print_outlined),
+          ),
+      ]),
+    );
+  }
 }
+
+Widget rawSplitOutputQrSheet(RawSplitResult result, RawSplitRoll output,
+    Future<String?> Function()? onReprint) {
+  return RpsQrReprintSheet(
+    title: 'Rulon QR kodi',
+    payload: output.barcode,
+    itemName: output.labelName,
+    details: const [],
+    detailsContent: _SplitRollSummary(
+      number: result.outputs.indexOf(output) + 1,
+      output: output,
+      source: result.source,
+    ),
+    onReprint: onReprint,
+    errorMessage: workerOutputPrintError,
+  );
+}
+
 
 class _SplitRollSummary extends StatelessWidget {
   const _SplitRollSummary({

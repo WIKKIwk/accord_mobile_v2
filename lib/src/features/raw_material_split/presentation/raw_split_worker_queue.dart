@@ -7,6 +7,7 @@ import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/production/worker_queue_limit_store.dart';
+import '../../../core/printing/progress_printer_option.dart';
 import '../../../core/search/search_normalizer.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/feedback/worker_corrections.dart';
@@ -25,6 +26,8 @@ import '../logic/history_labels.dart';
 import '../models/raw_material_split_models.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_result_view.dart';
+import 'raw_material_split_print.dart';
+import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import 'raw_split_cut_plan_card.dart';
 
 class RawSplitWorkerQueue extends StatefulWidget {
@@ -39,6 +42,7 @@ class RawSplitWorkerQueue extends StatefulWidget {
     required this.onRefresh,
     required this.onOpenRoll,
     required this.printerAction,
+    this.selectedPrinter,
     required this.metalayzer,
     required this.onWindow,
     required this.limit,
@@ -53,6 +57,7 @@ class RawSplitWorkerQueue extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final Future<void> Function(RawSplitRoll?) onOpenRoll;
   final Widget printerAction;
+  final ProgressPrinterOption? selectedPrinter;
   final bool metalayzer;
   final int limit;
   final void Function(int, String) onWindow;
@@ -67,40 +72,77 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
   final _search = TextEditingController();
   final _focus = FocusNode();
   final _account = MobileApi.instance.rawSplitScope();
+  final _session = currentSessionReadScope();
   int get _limit => widget.limit;
   Timer? _debounce;
   bool _reactivationInFlight = false;
 
-  Future<void> _showReport(RawSplitResult result) =>
-      showModalBottomSheet<void>(
-        context: context,
-        useSafeArea: true,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => RawSplitDetailsSheet.readOnly(result: result),
-      );
-
-  Future<void> _showRollActions(RawSplitResult result) async {
-    final apparatus = result.apparatus;
-    if (_reactivationInFlight || apparatus == null || result.partial) return;
-    final session = currentSessionReadScope();
-    final snapshotScope = widget.snapshot?.scope;
-    final roll = result.source;
-    bool current() => mounted &&
-        session == currentSessionReadScope() &&
+  bool Function([RawSplitRoll?]) _historyGuard(RawSplitResult result) {
+    final scope = widget.snapshot?.scope;
+    return ([output]) => mounted &&
+        _session == currentSessionReadScope() &&
         _tabs.index == 1 &&
         !widget.metalayzer &&
-        widget.snapshot?.scope == snapshotScope &&
-        widget.snapshot?.history.any((r) => r.id == result.id &&
-            r.source.stockId == roll.stockId && r.apparatus == apparatus &&
-            !r.partial) == true;
+        widget.snapshot?.scope == scope &&
+        widget.snapshot?.history.any((r) =>
+            r.id == result.id && r.source.stockId == result.source.stockId &&
+            r.apparatus == result.apparatus && r.partial == result.partial &&
+            (output == null || r.outputs.any((o) =>
+                o.stockId == output.stockId && o.barcode == output.barcode))) == true;
+  }
+
+  Future<void> _showReport(RawSplitResult result) {
+    final current = _historyGuard(result);
+    if (!current()) return Future<void>.value();
+    return showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => RawSplitDetailsSheet.readOnly(
+        result: result,
+        onOutput: (sheet, output, hold) {
+          bool valid() => sheet.mounted && current(output);
+          if (!valid() || _reactivationInFlight) return;
+          Future<void> details() => showWorkerOutputQr(
+                context: sheet,
+                payload: output.barcode,
+                canReprint: valid,
+                selectedPrinter: widget.selectedPrinter,
+                printLabel: (printer) async {
+                  await printRawSplitOutput(result.id, output, printer);
+                  return null;
+                },
+                builder: (reprint) => rawSplitOutputQrSheet(result, output, reprint),
+              );
+          if (hold && !result.partial && result.apparatus?.trim().isNotEmpty == true) {
+            unawaited(_showRollActions(result, output: output,
+                report: sheet, showDetails: details));
+          } else {
+            unawaited(details());
+          }
+        },
+      ),
+    );
+  }
+
+  Future<void> _showRollActions(RawSplitResult result, {
+    RawSplitRoll? output,
+    BuildContext? report,
+    Future<void> Function()? showDetails,
+  }) async {
+    final apparatus = result.apparatus;
+    if (_reactivationInFlight || apparatus == null || result.partial) return;
+    final stillListed = _historyGuard(result);
+    bool current() => (report == null || report.mounted) && stillListed(output);
     if (!current()) return;
+    final roll = output ?? result.source;
     _reactivationInFlight = true;
     try {
       final attempted = await previewWorkerReactivation(
         context: context,
         apparatus: apparatus,
-        orderId: roll.stockId,
+        orderId: result.source.stockId,
         batchId: result.id,
         preparation: true,
         isCurrent: current,
@@ -109,9 +151,15 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
         explanation: 'Oxirgi kesimdagi ${result.outputs.length} ta rulonning QR kodlari bekor qilinadi. '
             'Manba rulon oxirgi kesimdan oldingi vazn va metraj bilan pauzaga qaytadi. '
             'Avval yechilgan rulonlar saqlanadi.',
-        showDetails: () => _showReport(result),
+        showDetails: () {
+          _reactivationInFlight = false;
+          return showDetails?.call() ?? _showReport(result);
+        },
       );
-      if (attempted && mounted && session == currentSessionReadScope()) {
+      if (attempted && mounted && _session == currentSessionReadScope()) {
+        if (report != null && report.mounted && ModalRoute.isCurrentOf(report) == true) {
+          Navigator.of(report).pop();
+        }
         await widget.onRefresh();
       }
     } finally {

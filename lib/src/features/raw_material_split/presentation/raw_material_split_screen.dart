@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../../../core/print_service.dart';
 import '../../../core/production/rezka_print_queue.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
@@ -863,29 +862,13 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
   }
 
   Future<void> _print(RawSplitResult result) async {
-    final printer = _printer!;
+    final printer = rawSplitPrinter(_printer!, _wifiPrinter);
     await drainRezkaPrintQueue(
       _printQueue,
       canContinue: () => mounted,
       printLabel: (output) async {
         _checkScope();
-        if (printer.transport.isLocal) {
-          final response = await PrintService.printRps(
-              rawMaterialSplitPrintRequest(output),
-              printerProfile: printer.offlinePrinter,
-              bluetoothPrinter: printer.bluetoothPrinter,
-              transport: printer.transport);
-          if (!response.ok || response.status != 'done') {
-            throw StateError('Printer natijani tasdiqlamadi');
-          }
-        } else {
-          await MobileApi.instance.rawSplitPrint(
-              splitId: result.id,
-              barcode: output.barcode,
-              driverUrl: driverUrlForRs(printer.server!),
-              printer: _wifiPrinter,
-              printMode: 'label');
-        }
+        await printRawSplitOutput(result.id, output, printer);
       },
     );
     if (mounted) {
@@ -1477,6 +1460,7 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         onWindow: _changeWindow,
         limit: _limit,
         printerAction: _printerAction(),
+        selectedPrinter: _printer == null ? null : rawSplitPrinter(_printer!, _wifiPrinter),
         metalayzer: _metal,
       );
     }

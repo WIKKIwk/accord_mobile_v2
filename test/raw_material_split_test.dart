@@ -6,6 +6,9 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/native_bluetooth_printer.dart';
 import 'package:accord_mobile_v2/src/core/zebra_rps_renderer.dart';
 import 'package:accord_mobile_v2/src/core/production/production_day.dart';
+import 'package:accord_mobile_v2/src/core/printing/session_bluetooth_printer.dart';
+import 'package:accord_mobile_v2/src/core/printing/progress_printer_option.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/features/shared/logic/worker_daily_work.dart';
 import 'package:accord_mobile_v2/src/features/shared/presentation/worker_daily_work_screen.dart';
@@ -1012,12 +1015,18 @@ void main() {
     var saves = 0, prints = 0;
     await http.runWithClient(() async {
       await MobileApi.instance.rawSplitSave(_payload());
-      Future<void> print() => MobileApi.instance.rawSplitPrint(
-          splitId: 'split-result',
-          barcode: 'child1',
-          driverUrl: 'http://printer',
-          printer: 'godex',
-          printMode: 'label');
+      final result = RawSplitResult.fromJson(_result);
+      Future<void> print() => printRawSplitOutput(
+            result.id,
+            result.outputs.first,
+            const ProgressPrinterOption(
+              server: null,
+              printerLabel: 'Godex',
+              driverUrl: 'http://printer',
+              printer: 'godex',
+              printMode: 'label',
+            ),
+          );
       await expectLater(print(), throwsA(isA<MobileApiException>()));
       await print();
       expect(saves, 1);
@@ -1030,8 +1039,13 @@ void main() {
                 return _json(_result);
               }
               expect(request.url.path, '/v1/mobile/raw-material-split/print');
-              expect((jsonDecode(request.body) as Map).containsKey('outputs'),
-                  isFalse);
+              expect(jsonDecode(request.body), {
+                'split_id': 'split-result',
+                'barcode': 'child1',
+                'driver_url': 'http://printer',
+                'printer': 'godex',
+                'print_mode': 'label',
+              });
               prints++;
               return prints == 1
                   ? _json({'error': 'printer offline'}, 502)
@@ -1299,10 +1313,11 @@ void main() {
   });
 
   for (final stage in ['large', 'small']) {
-    testWidgets('$stage split tap opens report, hold previews the exact completed cut',
+    testWidgets('$stage split tap opens report, output QR reprints only its label, hold previews the cut',
         (tester) async {
       AppSession.instance.profile = _preparationWorker;
       final apparatus = 'preparation:rezka:$stage';
+      const codes = ['30EF987ECB6830B3560E231A', '30EF987ECB6830B3560E231B'];
       final selector = {
         'action': 'reopen',
         'apparatus': apparatus,
@@ -1317,6 +1332,18 @@ void main() {
       }..remove('action');
       var previews = 0, writes = 0, refreshes = 0;
       final pending = Completer<http.Response>();
+      SessionBluetoothPrinter.forget();
+      const channel = MethodChannel('accord/bluetooth_printer');
+      final printed = <Map>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
+          (call) async {
+        if (call.method == 'printLabel') printed.add(call.arguments as Map);
+        return {'ok': true, 'status': 'done'};
+      });
+      addTearDown(() {
+        SessionBluetoothPrinter.forget();
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      });
       await http.runWithClient(() async {
         await tester.pumpWidget(MaterialApp(
           locale: const Locale('uz'),
@@ -1333,7 +1360,16 @@ void main() {
               'warehouses': ['Raw W'],
               'queue': [_source],
               'apparatus': stage,
-              'history': [{..._result, 'apparatus': apparatus}],
+              'history': [
+                {
+                  ..._result,
+                  'apparatus': apparatus,
+                  'outputs': [
+                    for (final (i, roll) in (_result['outputs'] as List).indexed)
+                      {...roll as Map, 'barcode': codes[i]},
+                  ],
+                },
+              ],
             }),
             selectedWarehouse: null,
             onChooseWarehouse: () {},
@@ -1359,13 +1395,64 @@ void main() {
         expect(find.byType(RawSplitDetailsSheet), findsOneWidget);
         expect(find.text('Ishni qayta ochish'), findsNothing);
         expect(previews, 0);
+        final cards = find.byType(WorkerOrderDetailCard);
+        final reprint = find.text('Qayta chop etish');
+        await tester.ensureVisible(cards.first);
+        await tester.tap(cards.first);
+        await tester.pumpAndSettle();
+        expect(tester.widget<RpsQrPreview>(find.byType(RpsQrPreview)).payload, codes.first);
+        expect(previews, 0);
+        await tester.ensureVisible(reprint);
+        await tester.tap(reprint);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(ServerPickerPage), findsOneWidget);
+        if (stage == 'large') {
+          AppSession.instance.profile = _profile;
+          tester.widget<ServerPickerPage>(find.byType(ServerPickerPage))
+              .onSelectBluetooth(const BluetoothPrinterProfile(
+                  name: 'XP-P323B', address: '00:11:22:33:44:55'));
+        } else {
+          await tester.binding.handlePopRoute();
+        }
+        await tester.pumpAndSettle();
+        expect(printed, isEmpty);
+        expect(find.text('Mavjud QR qayta chop etildi'), findsNothing);
+        AppSession.instance.profile = _preparationWorker;
+        SessionBluetoothPrinter.forget();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(cards.last);
+        await tester.longPress(cards.last);
+        await tester.pumpAndSettle();
+        expect(previews, 1);
+        expect(find.byType(RpsQrPreview), findsNothing);
+        expect(find.textContaining(codes.last), findsOneWidget);
+        await tester.tap(find.text('Kesim tafsilotlari va QR'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<RpsQrPreview>(find.byType(RpsQrPreview)).payload, codes.last);
+        await tester.ensureVisible(reprint);
+        await tester.tap(reprint);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        tester.widget<ServerPickerPage>(find.byType(ServerPickerPage))
+            .onSelectBluetooth(const BluetoothPrinterProfile(
+                name: 'XP-P323B', address: '00:11:22:33:44:55'));
+        await tester.pumpAndSettle();
+        expect(printed.single, containsPair('epc', codes.last));
+        expect(printed.single, containsPair('gross_qty', 60.0));
+        expect(printed.single, containsPair('tare_kg', 1.0));
+        expect(printed.single, containsPair('progress_qty', 1500.0));
+        expect(writes, 0);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         await tester.longPress(row);
         await tester.pump();
         await tester.longPress(row);
         await tester.pump();
-        expect(previews, 1);
+        expect(previews, 2);
         pending.complete(_json({'available': false, 'denial_reason': 'source_not_free'}));
         await tester.pumpAndSettle();
         final reopen = find.byKey(const ValueKey('worker-reactivate-completed-work'));
@@ -1373,9 +1460,14 @@ void main() {
         await tester.tap(find.text('Kesim tafsilotlari va QR'));
         await tester.pumpAndSettle();
         expect(find.byType(RawSplitDetailsSheet), findsOneWidget);
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        await tester.longPress(row);
+        if (stage == 'small') {
+          await tester.ensureVisible(cards.first);
+          await tester.longPress(cards.first);
+        } else {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          await tester.longPress(row);
+        }
         await tester.pumpAndSettle();
         await tester.tap(reopen);
         await tester.pumpAndSettle();
@@ -1385,6 +1477,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(writes, 1);
         expect(refreshes, 1);
+        expect(find.byType(RawSplitDetailsSheet), findsNothing);
         expect(row, findsOneWidget);
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpWidget(const SizedBox.shrink());
@@ -1398,7 +1491,7 @@ void main() {
         }
         expect(body, selector);
         previews++;
-        if (previews == 1) return pending.future;
+        if (previews == 2) return pending.future;
         return _json({'available': true, 'target': target});
       }));
     });
@@ -1785,6 +1878,17 @@ void main() {
               large ? '800 mm' : '400 · 800 mm'),
         ), findsOneWidget);
         expect(lookups, ['second']);
+        final lastCard = find.byType(WorkerOrderDetailCard).last;
+        await tester.ensureVisible(lastCard);
+        await tester.tap(lastCard);
+        await tester.pumpAndSettle();
+        final repeat = find.text('Qayta chop etish');
+        await tester.ensureVisible(repeat);
+        final printCount = printed;
+        await tester.tap(repeat);
+        await tester.pumpAndSettle();
+        expect(printed, printCount + 1);
+        expect(saves, 2);
       }, () => MockClient((request) async {
         if (request.method == 'POST') {
           final body = jsonDecode(request.body) as Map;

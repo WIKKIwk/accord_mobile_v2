@@ -5,9 +5,75 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
+import '../../../../core/printing/progress_printer_option.dart';
+import '../progress_printer_picker.dart';
+import 'missing_wip_qr_dialog.dart';
 import 'order_image_thumb.dart';
 import '../../models/app_models.dart';
 import 'worker_wip_details.dart';
+
+class WorkerOutputActions extends StatelessWidget {
+  const WorkerOutputActions({
+    super.key,
+    required this.onTap,
+    required this.onLongPress,
+    required this.child,
+  });
+
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress ?? onTap,
+        child: child,
+      );
+}
+
+/// WIP and stock labels use different print APIs but the same worker flow.
+Future<void> showWorkerOutputQr({
+  required BuildContext context,
+  required String payload,
+  required bool Function() canReprint,
+  required Future<String?> Function(ProgressPrinterOption) printLabel,
+  required Widget Function(Future<String?> Function()? onReprint) builder,
+  Future<String?> Function(BuildContext)? driverUrlPicker,
+  ProgressPrinterOption? selectedPrinter,
+}) async {
+  if (payload.trim().isEmpty) {
+    await showMissingWipQrDialog(context);
+    return;
+  }
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) {
+      Future<String?> reprint() async {
+        if (!context.mounted || !canReprint()) {
+          throw const RpsQrReprintCancelled();
+        }
+        final printer = selectedPrinter ?? await pickProgressPrinter(
+          sheetContext,
+          driverUrlPicker: driverUrlPicker,
+        );
+        if (!context.mounted || !sheetContext.mounted || printer == null ||
+            !canReprint()) {
+          throw const RpsQrReprintCancelled();
+        }
+        return printLabel(printer);
+      }
+      return builder(context.mounted && canReprint() ? reprint : null);
+    },
+  );
+}
+
+String workerOutputPrintError(Object error) => error is MobileApiException
+    ? error.message
+    : error.toString().replaceFirst('Bad state: ', '');
 
 /// The same WIP presentation for production history and pallet contents.
 class WorkerWipDetailsSheet extends StatelessWidget {

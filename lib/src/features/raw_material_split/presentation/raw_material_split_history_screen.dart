@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/history_labels.dart';
 import '../../../core/api/mobile_api.dart';
-import '../../../core/print_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/lists/history_event_row.dart';
 import '../../../core/widgets/lists/history_states.dart';
@@ -72,28 +71,10 @@ class _RawMaterialSplitHistoryScreenState
         await _selectPrinter();
         if (_printer == null) return;
       }
-      final printer = _printer!;
+      final printer = rawSplitPrinter(_printer!, _wifiPrinter);
       for (final output in only == null ? result.outputs : [only]) {
         if (!mounted) return;
-        if (printer.transport.isLocal) {
-          final response = await PrintService.printRps(
-            rawMaterialSplitPrintRequest(output),
-            printerProfile: printer.offlinePrinter,
-            bluetoothPrinter: printer.bluetoothPrinter,
-            transport: printer.transport,
-          );
-          if (!response.ok || response.status != 'done') {
-            throw StateError('Printer natijani tasdiqlamadi');
-          }
-        } else {
-          await MobileApi.instance.rawSplitPrint(
-            splitId: result.id,
-            barcode: output.barcode,
-            driverUrl: driverUrlForRs(printer.server!),
-            printer: _wifiPrinter,
-            printMode: 'label',
-          );
-        }
+        await printRawSplitOutput(result.id, output, printer);
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
