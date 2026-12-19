@@ -612,7 +612,21 @@ class _PreparationCuttingWorkScreenState
           ? '${(job.completion?.rolls ?? job.detachedRolls).length} ta rulon · ${completed ? 'Tugallangan' : 'Tugallanmoqda'}'
           : cuttingJobSubtitle(job),
       onTap: history
-          ? () => unawaited(showPreparationCuttingHistory(context, job, onChanged: _read))
+          ? () => unawaited(showPreparationCuttingHistory(
+                context,
+                job,
+                onChanged: _refresh,
+                isCurrent: () =>
+                    _current &&
+                    _showHistory &&
+                    !_validating &&
+                    _historyJobs?.any((item) =>
+                        item.id == job.id &&
+                        item.revision == job.revision &&
+                        item.workerId == job.workerId &&
+                        item.controlState == job.controlState &&
+                        item.status == job.status) == true,
+              ))
           : () => unawaited(_open(job, head: _isQueueHead(job))),
       onLongPress: history || preparationCuttingMenuActions(job).isEmpty
           ? null

@@ -41,6 +41,7 @@ Future<void> showWorkerOutputQr({
   required Widget Function(Future<String?> Function()? onReprint) builder,
   Future<String?> Function(BuildContext)? driverUrlPicker,
   ProgressPrinterOption? selectedPrinter,
+  bool bluetoothOnly = false,
 }) async {
   if (payload.trim().isEmpty) {
     await showMissingWipQrDialog(context);
@@ -59,6 +60,7 @@ Future<void> showWorkerOutputQr({
         final printer = selectedPrinter ?? await pickProgressPrinter(
           sheetContext,
           driverUrlPicker: driverUrlPicker,
+          bluetoothOnly: bluetoothOnly,
         );
         if (!context.mounted || !sheetContext.mounted || printer == null ||
             !canReprint()) {

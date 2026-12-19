@@ -57,6 +57,7 @@ Future<bool> previewWorkerReactivation({
   bool Function()? isCurrent,
   bool preparation = false,
   Future<void> Function()? showDetails,
+  String? detailsLabel,
 }) async {
   final scope = currentSessionReadScope();
   AdminWorkReactivationPreview? preview;
@@ -86,6 +87,7 @@ Future<bool> previewWorkerReactivation({
     explanation: explanation,
     preparation: preparation,
     showDetails: showDetails,
+    detailsLabel: detailsLabel,
     isCurrent: isCurrent,
   );
 }
@@ -99,6 +101,7 @@ Future<bool> presentWorkerReactivation({
   required String explanation,
   bool preparation = false,
   Future<void> Function()? showDetails,
+  String? detailsLabel,
   bool Function()? isCurrent,
 }) async {
   final scope = currentSessionReadScope();
@@ -160,7 +163,7 @@ Future<bool> presentWorkerReactivation({
                 onPressed: () => Navigator.of(sheetContext)
                     .pop(_WorkerReactivationChoice.details),
                 icon: const Icon(Icons.info_outline),
-                label: Text(l10n.productionText(preparation
+                label: Text(detailsLabel ?? l10n.productionText(preparation
                     ? 'worker.reactivate.roll_details'
                     : 'worker.reactivate.details')),
               ),

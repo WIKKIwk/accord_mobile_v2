@@ -6,6 +6,7 @@ import 'package:accord_mobile_v2/src/core/printing/session_bluetooth_printer.dar
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/grouped_info_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_action_sheet.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_sheet.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/production_sequence_row.dart';
@@ -164,6 +165,7 @@ void main() {
 
     final commands = <Map<String, dynamic>>[];
     final labelRequests = <Map<String, dynamic>>[];
+    final corrections = <Map<String, dynamic>>[];
     final job = <String, dynamic>{
       'id': 25,
       'revision': 0,
@@ -615,6 +617,11 @@ void main() {
       expect(labelRequests, isEmpty);
       expect(prints, hasLength(1));
       await closeSheet();
+      await tester.longPress(sheetText('750 m · 23.4 kg'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RpsQrPreview), findsOneWidget);
+      expect(corrections, isEmpty);
+      await closeSheet();
       await closeSheet();
       await tester.tap(queueTab);
       await tester.pumpAndSettle();
@@ -713,14 +720,45 @@ void main() {
       expect(queueRow, findsNothing);
       await tester.tap(historyTab);
       await tester.pumpAndSettle();
-      expect(find.text('2 ta rulon · Tugallangan'), findsOneWidget);
+      expect(find.text('2 ta rulon · Tugallangan'), findsNWidgets(2));
+      final other = find.byKey(const ValueKey('preparation-history-job-27'));
+      await tester.tap(other);
+      await tester.pumpAndSettle();
+      await press('Keng rulon · 2\u202f485 mm');
+      expect(find.byType(RpsQrPreview), findsOneWidget);
+      expect(reprint, findsNothing);
+      await closeSheet();
+      await closeSheet();
       await tester.tap(historyRow);
       await tester.pumpAndSettle();
       expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
       expect(sheetText('9\u202f150 m · 90.5 kg'), findsOneWidget);
-      await press('Keng rulon · 2\u202f485 mm');
+      expect(find.text('Ishni qayta ochish'), findsNothing);
+      await tester.longPress(sheetText('9\u202f150 m · 90.5 kg'));
+      await tester.pumpAndSettle();
+      final selector = {
+        'action': 'reopen',
+        'apparatus': 'preparation',
+        'order_id': '25',
+        'batch_id': job['revision'].toString(),
+      };
+      expect(corrections.single, selector);
+      final reopen = find.byKey(const ValueKey('worker-reactivate-completed-work'));
+      expect(tester.widget<FilledButton>(reopen).onPressed, isNull);
+      expect(find.textContaining(finalBarcode), findsOneWidget);
+      await press('Rulon tafsilotlari va QR');
+      expect(tester.widget<RpsQrPreview>(find.byType(RpsQrPreview)).payload, finalBarcode);
       expect(labelRequests, isEmpty);
-      expect(prints, hasLength(2));
+      await tester.ensureVisible(reprint);
+      await tester.tap(reprint);
+      await tester.pumpAndSettle();
+      expect(labelRequests.single, {'barcode': finalBarcode, ...printerSelection});
+      expect(prints.last, containsPair('epc', finalBarcode));
+      await closeSheet();
+      await press('Keng rulon · 2\u202f485 mm');
+      expect(tester.widget<RpsQrPreview>(find.byType(RpsQrPreview)).payload, detachedBarcode);
+      expect(labelRequests, hasLength(1));
+      expect(prints, hasLength(3));
       SessionBluetoothPrinter.forget();
       await tester.ensureVisible(reprint);
       await tester.tap(reprint);
@@ -729,13 +767,31 @@ void main() {
       expectBluetoothPicker();
       await press('XP-P323B');
       expect(labelRequests, [
+        {'barcode': finalBarcode, ...printerSelection},
         {'barcode': detachedBarcode, ...printerSelection},
       ]);
-      expect(prints, hasLength(3));
+      expect(prints, hasLength(4));
       expect(prints.last, containsPair('epc', detachedBarcode));
       expect(prints.last, containsPair('warehouse', 'OMBOR B'));
+      // A mismatched saved label must never reach the printer.
+      await tester.tap(reprint);
+      await tester.pumpAndSettle();
+      expect(labelRequests.last['barcode'], detachedBarcode);
+      expect(find.text('Yorliq tanlangan rulonga mos kelmadi.'), findsOneWidget);
+      expect(prints, hasLength(4));
       await closeSheet();
-      await closeSheet();
+      await tester.longPress(sheetText('750 m · 23.4 kg'));
+      await tester.pumpAndSettle();
+      expect(corrections.last, selector);
+      expect(find.textContaining(detachedBarcode), findsOneWidget);
+      await tester.tap(reopen);
+      await tester.pumpAndSettle();
+      expect(corrections, [selector, selector]);
+      await tester.tap(find.byKey(const ValueKey('worker-reactivate-confirm')));
+      await tester.pumpAndSettle();
+      expect(corrections, hasLength(3));
+      expect(corrections.last['target']['token'], 'e' * 64);
+      expect(find.text('Rulonlar tarixi'), findsNothing);
       await tester.tap(queueTab);
       await tester.pumpAndSettle();
       // The remaining pending job cannot start even at the head of the queue.
@@ -818,13 +874,37 @@ void main() {
                     command['action'] == 'pause' ||
                     command['action'] == 'complete');
                 data = {
-                  'jobs': [if (hasHistory) job]
+                  'jobs': [
+                    if (hasHistory) job,
+                    if (job['status'] == 'completed')
+                      {...job, 'id': 27, 'worker_id': 'other-worker'},
+                  ],
                 };
+              } else if (path.endsWith('/cutting/correction')) {
+                final body = jsonDecode(request.body) as Map<String, dynamic>;
+                corrections.add(body);
+                data = body.containsKey('target')
+                    ? {'applied': true}
+                    : corrections.length == 1
+                        ? {'available': false, 'denial_reason': 'apparatus_busy'}
+                        : {
+                            'available': true,
+                            'target': {
+                              'order_id': '25',
+                              'apparatus': 'preparation',
+                              'batch_id': job['revision'].toString(),
+                              'stage_node_id': 'reopen',
+                              'session_id': 'work',
+                              'token': 'e' * 64,
+                            },
+                          };
               } else if (path.endsWith('/cutting/queue/25/label')) {
                 expect(request.method, 'POST');
                 final body = jsonDecode(request.body) as Map<String, dynamic>;
                 labelRequests.add(body);
-                data = preparedLabel(body['barcode'] as String);
+                data = preparedLabel(labelRequests.length == 3
+                    ? finalBarcode
+                    : body['barcode'] as String);
               } else if (path.endsWith('/worker-apparatus')) {
                 data = {'apparatus': 'preparation'};
               } else if (path.endsWith('/cutting/daily')) {

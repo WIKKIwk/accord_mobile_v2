@@ -19,6 +19,7 @@ import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../shared/presentation/progress_printer_picker.dart';
+import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
@@ -853,17 +854,23 @@ Widget preparationCuttingRollRow(
   PreparationCuttingPlan plan,
   PreparationCuttingRoll roll, {
   VoidCallback? onTap,
+  VoidCallback? onLongPress,
 }) {
   final metres = '${preparationCuttingNumber(roll.metres)} m';
   final kg = roll.kg;
-  return ListTile(
+  final row = ListTile(
     dense: true,
     contentPadding: EdgeInsets.zero,
     title: Text(preparationCuttingRollTitle(plan, roll)),
     subtitle: Text(
         kg == null ? metres : '$metres · ${preparationCuttingNumber(kg)} kg'),
     trailing: onTap == null ? null : const Icon(Icons.chevron_right_rounded),
+  );
+  if (onTap == null) return row;
+  return WorkerOutputActions(
     onTap: onTap,
+    onLongPress: onLongPress,
+    child: row,
   );
 }
 
