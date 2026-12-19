@@ -63,6 +63,9 @@ Future<void> showPreparationCuttingHistory(
               searchTitle: 'QR orqali rulon qidirish',
               manualLabel: 'Rulon QR kodini kiriting',
               notFoundLabel: 'Bu bichimda ushbu QR kodli rulon topilmadi.',
+              beforeSummary: plan.orders.isEmpty && note.isEmpty
+                  ? null
+                  : _planCard(context, plan, note),
               summary: WorkerOutputSummary(
                 title:
                     '${rolls.length} ta rulon · ${plan.orders.length} ta buyurtma',
@@ -121,9 +124,6 @@ Future<void> showPreparationCuttingHistory(
                   ],
                 ],
               ),
-              footer: plan.orders.isEmpty && note.isEmpty
-                  ? null
-                  : _planCard(context, plan, note),
             ),
     ),
   );

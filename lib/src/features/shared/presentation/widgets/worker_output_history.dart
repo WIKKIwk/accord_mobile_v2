@@ -16,7 +16,7 @@ class WorkerOutputHistory<T> extends StatefulWidget {
     required this.summary,
     required this.itemBuilder,
     this.placeholder,
-    this.footer,
+    this.beforeSummary,
     this.newestFirst = false,
     this.compact = false,
     this.qrFor,
@@ -30,7 +30,7 @@ class WorkerOutputHistory<T> extends StatefulWidget {
   final List<T> items;
   final Widget summary;
   final Widget Function(T item, int index) itemBuilder;
-  final Widget? placeholder, footer;
+  final Widget? placeholder, beforeSummary;
   final bool newestFirst, compact;
   final String Function(T item)? qrFor;
   final String? searchTitle, manualLabel, notFoundLabel;
@@ -144,6 +144,7 @@ class _WorkerOutputHistoryState<T> extends State<WorkerOutputHistory<T>> {
                           ? EdgeInsets.zero
                           : const EdgeInsets.only(bottom: 8),
                       children: [
+                        if (widget.beforeSummary case final header?) header,
                         widget.summary,
                         if (!compact) const SizedBox(height: 12),
                         for (final index in widget.newestFirst
@@ -157,7 +158,6 @@ class _WorkerOutputHistoryState<T> extends State<WorkerOutputHistory<T>> {
                                   : const EdgeInsets.only(bottom: 10),
                               child: widget.itemBuilder(items[index], index),
                             ),
-                        if (widget.footer case final footer?) footer,
                       ],
                     ),
               ),
