@@ -18,7 +18,7 @@ import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
-import '../../production/presentation/widgets/production_orders_tab_bar.dart';
+import '../../production/presentation/widgets/production_queue_page.dart';
 import '../../production/presentation/widgets/worker_queue_limit_filter.dart';
 import '../../production/presentation/widgets/worker_queue_list.dart';
 import '../models/preparation_cutting_work.dart';
@@ -496,21 +496,13 @@ class _PreparationCuttingWorkScreenState
           listenable: AppSession.instance.revision,
           builder: (context, _) => !_current
               ? const SizedBox.shrink()
-              : Column(
+              : WorkerQueueTabs(
+                  controller: _tabs,
+                  isScrollable: false,
+                  labels: const ['Navbat', 'Tugallangan'],
                   children: [
-                    ProductionOrdersTabBar(
-                      controller: _tabs,
-                      labels: const ['Navbat', 'Tugallangan'],
-                    ),
-                    Expanded(
-                      child: TabBarView(
-                        controller: _tabs,
-                        children: [
-                          _queueBody(context, history: false),
-                          _queueBody(context, history: true),
-                        ],
-                      ),
-                    ),
+                    _queueBody(context, history: false),
+                    _queueBody(context, history: true),
                   ],
                 ),
         ),

@@ -1355,7 +1355,7 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
           ],
           home: RawSplitWorkerQueue(
-            apparatusLabel: stage,
+            apparatusLabel: stage == 'large' ? 'Katta rezka №1' : 'Kichik rezka №1',
             snapshot: RawSplitSnapshot.fromJson({
               'warehouses': ['Raw W'],
               'queue': [_source],
@@ -1384,6 +1384,22 @@ void main() {
           ),
         ));
         await tester.pumpAndSettle();
+        final tabs = find.byType(TabBar);
+        final filter = find.byKey(const ValueKey('worker-queue-limit'));
+        final tabBar = tester.widget<TabBar>(tabs);
+        expect(tabBar.isScrollable, isFalse);
+        expect(tester.getBottomLeft(tabs).dy, lessThan(tester.getTopLeft(filter).dy));
+        expect(tester.getCenter(find.widgetWithText(Tab, 'Tugallangan')).dx,
+            closeTo(tester.getRect(tabs).left + tester.getSize(tabs).width * .75, 1));
+
+        final tabView = find.byType(TabBarView);
+        await tester.drag(tabView, const Offset(-500, 0));
+        await tester.pumpAndSettle();
+        expect(tabBar.controller!.index, 1);
+        await tester.drag(tabView, const Offset(500, 0));
+        await tester.pumpAndSettle();
+        expect(tabBar.controller!.index, 0);
+
         final row = find.byType(ProductionSequenceRow);
         await tester.longPress(row);
         await tester.pumpAndSettle();

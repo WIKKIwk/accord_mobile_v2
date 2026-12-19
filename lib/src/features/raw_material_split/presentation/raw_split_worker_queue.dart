@@ -188,6 +188,13 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
     final metal = widget.metalayzer;
     final queue = snapshot?.queue;
     final history = snapshot?.history ?? const <RawSplitResult>[];
+    final limitFilter = WorkerQueueLimitFilter(
+      limit: _limit,
+      onChanged: (value) {
+        widget.onWindow(value, _search.text);
+        WorkerQueueLimitStore.save(_account, value);
+      },
+    );
     return ProductionQueuePage(
       searchController: _search,
       searchFocus: _focus,
@@ -239,16 +246,12 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
                 child: const Text('Qayta urinish'),
               ),
             ),
-          WorkerQueueLimitFilter(
-            limit: _limit,
-            onChanged: (value) {
-              widget.onWindow(value, _search.text);
-              WorkerQueueLimitStore.save(_account, value);
-            },
-          ),
+          if (metal) limitFilter,
           Expanded(
             child: WorkerQueueTabs(
               controller: _tabs,
+              isScrollable: metal,
+              belowTabBar: metal ? null : limitFilter,
               labels: [
                 widget.apparatusLabel,
                 l10n.productionText('worker.queue.tab.completed')

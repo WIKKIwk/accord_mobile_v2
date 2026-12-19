@@ -74,11 +74,15 @@ class WorkerQueueTabs extends StatelessWidget {
     required this.controller,
     required this.labels,
     required this.children,
+    this.isScrollable = true,
+    this.belowTabBar,
   });
 
   final TabController controller;
   final List<String> labels;
   final List<Widget> children;
+  final bool isScrollable;
+  final Widget? belowTabBar;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -87,8 +91,9 @@ class WorkerQueueTabs extends StatelessWidget {
           ProductionOrdersTabBar(
             controller: controller,
             labels: labels,
-            isScrollable: true,
+            isScrollable: isScrollable,
           ),
+          if (belowTabBar != null) belowTabBar!,
           Expanded(
               child: TabBarView(controller: controller, children: children)),
         ],
