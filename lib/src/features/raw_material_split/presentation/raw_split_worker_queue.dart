@@ -8,6 +8,8 @@ import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/production/worker_queue_limit_store.dart';
 import '../../../core/search/search_normalizer.dart';
+import '../../../core/session/session_read_scope.dart';
+import '../../../core/widgets/feedback/worker_corrections.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
@@ -23,7 +25,6 @@ import '../logic/history_labels.dart';
 import '../models/raw_material_split_models.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_result_view.dart';
-import '../../preparation/presentation/widgets/preparation_correction.dart';
 import 'raw_split_cut_plan_card.dart';
 
 class RawSplitWorkerQueue extends StatefulWidget {
@@ -68,6 +69,55 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
   final _account = MobileApi.instance.rawSplitScope();
   int get _limit => widget.limit;
   Timer? _debounce;
+  bool _reactivationInFlight = false;
+
+  Future<void> _showReport(RawSplitResult result) =>
+      showModalBottomSheet<void>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => RawSplitDetailsSheet.readOnly(result: result),
+      );
+
+  Future<void> _showRollActions(RawSplitResult result) async {
+    final apparatus = result.apparatus;
+    if (_reactivationInFlight || apparatus == null || result.partial) return;
+    final session = currentSessionReadScope();
+    final snapshotScope = widget.snapshot?.scope;
+    final roll = result.source;
+    bool current() => mounted &&
+        session == currentSessionReadScope() &&
+        _tabs.index == 1 &&
+        !widget.metalayzer &&
+        widget.snapshot?.scope == snapshotScope &&
+        widget.snapshot?.history.any((r) => r.id == result.id &&
+            r.source.stockId == roll.stockId && r.apparatus == apparatus &&
+            !r.partial) == true;
+    if (!current()) return;
+    _reactivationInFlight = true;
+    try {
+      final attempted = await previewWorkerReactivation(
+        context: context,
+        apparatus: apparatus,
+        orderId: roll.stockId,
+        batchId: result.id,
+        preparation: true,
+        isCurrent: current,
+        identityFor: (_) => '${roll.labelName}\n${roll.barcode}',
+        action: 'Ishni qayta ochish',
+        explanation: 'Oxirgi kesimdagi ${result.outputs.length} ta rulonning QR kodlari bekor qilinadi. '
+            'Manba rulon oxirgi kesimdan oldingi vazn va metraj bilan pauzaga qaytadi. '
+            'Avval yechilgan rulonlar saqlanadi.',
+        showDetails: () => _showReport(result),
+      );
+      if (attempted && mounted && session == currentSessionReadScope()) {
+        await widget.onRefresh();
+      }
+    } finally {
+      _reactivationInFlight = false;
+    }
+  }
 
   @override
   void dispose() {
@@ -232,24 +282,11 @@ class _RawSplitWorkerQueueState extends State<RawSplitWorkerQueue>
             result: result,
             onTap: result == null
                 ? () => _openRoll(roll)
-                : () => showModalBottomSheet<void>(
-                      context: context,
-                      useSafeArea: true,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) =>
-                          RawSplitDetailsSheet.readOnly(
-                            result: result,
-                            correction: result.apparatus == null || result.partial ? null : PreparationCorrection(
-                              apparatus: result.apparatus!, workId: roll.stockId,
-                              occurrence: result.id, identity: '${roll.labelName} · ${roll.barcode}',
-                              explanation: 'Oxirgi kesimdagi ${result.outputs.length} ta rulonning QR kodlari bekor qilinadi. '
-                                  'Manba rulon oxirgi kesimdan oldingi vazn va metraj bilan pauzaga qaytadi. '
-                                  'Avval yechilgan rulonlar saqlanadi.',
-                              onChanged: widget.onRefresh,
-                            ),
-                          ),
-                    ),
+                : () => _showReport(result),
+            onLongPress: completed && result != null && !result.partial &&
+                    result.apparatus?.trim().isNotEmpty == true && !widget.metalayzer
+                ? () => _showRollActions(result)
+                : null,
           );
         },
       ),
@@ -265,6 +302,7 @@ class RawSplitSequenceRow extends StatelessWidget {
     required this.roll,
     this.result,
     this.onTap,
+    this.onLongPress,
     this.dragHandle,
   });
 
@@ -273,6 +311,7 @@ class RawSplitSequenceRow extends StatelessWidget {
   final RawSplitRoll roll;
   final RawSplitResult? result;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final Widget? dragHandle;
 
   @override
@@ -311,6 +350,7 @@ class RawSplitSequenceRow extends StatelessWidget {
         if (roll.lanes.isNotEmpty) rawSplitLaneSummary(roll.lanes),
       ].join(' · '),
       onTap: onTap,
+      onLongPress: onLongPress,
     );
   }
 }

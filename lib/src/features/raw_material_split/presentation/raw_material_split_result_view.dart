@@ -9,6 +9,7 @@ import 'raw_split_cut_plan_card.dart';
 import '../../../core/widgets/printing/printer_selection_row.dart';
 import '../../../core/widgets/feedback/detail_sheet.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
+import '../logic/history_labels.dart';
 import '../models/raw_material_split_models.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
@@ -20,7 +21,6 @@ import '../../../core/localization/urdu_aware_text.dart';
 class RawSplitDetailsSheet extends StatefulWidget {
   const RawSplitDetailsSheet({
     required this.result,
-    this.correction,
     required this.printerLabel,
     required this.showWifiSelector,
     required this.wifiPrinter,
@@ -32,7 +32,7 @@ class RawSplitDetailsSheet extends StatefulWidget {
   });
 
   const RawSplitDetailsSheet.readOnly(
-      {super.key, required this.result, this.correction})
+      {super.key, required this.result})
       : printerLabel = null,
         showWifiSelector = false,
         wifiPrinter = '',
@@ -41,7 +41,6 @@ class RawSplitDetailsSheet extends StatefulWidget {
         onSelectPrinter = null,
         onWifiChanged = null;
 
-  final Widget? correction;
   final RawSplitResult result;
   final String? printerLabel;
   final bool showWifiSelector;
@@ -74,6 +73,8 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final result = widget.result;
+    final completedAt = rawSplitTime(result.createdAt);
+    final duration = rawSplitDuration(result.durationSeconds);
     final text = theme.textTheme;
     return DetailSheet(
       children: [
@@ -123,17 +124,13 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
             value:
                 '${rawSplitDisplay(result.remainingLength!)} m · ${rawSplitDisplay(result.remainingKg!)} kg',
           ),
-        if (widget.correction case final correction?) correction,
-        if (result.createdAt != null)
+        if (completedAt.isNotEmpty)
           DetailInfoRow(
-            label: 'Vaqti',
-            value: result.createdAt!,
+            label: result.partial ? 'Yechilgan vaqt' : 'Tugatilgan vaqt',
+            value: completedAt,
           ),
-        if (result.durationSeconds case final seconds?)
-          DetailInfoRow(
-            label: 'Ish vaqti',
-            value: Duration(seconds: seconds).toString().split('.').first,
-          ),
+        if (duration.isNotEmpty)
+          DetailInfoRow(label: 'Ish davomiyligi', value: duration),
         if (result.issueId != null) ...[
           DetailInfoRow(
             label: 'Farq',
@@ -149,6 +146,7 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: WorkerOrderDetailCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
                   Expanded(
@@ -246,72 +244,75 @@ class _SplitRollSummary extends StatelessWidget {
     final theme = Theme.of(context);
     final text = theme.textTheme;
     final length = output.lengthM?.trim() ?? '';
+    final lanes = output.lanes;
+    final actual = output.astatka;
+    final code = actual?.code ?? lanes.singleOrNull?.code;
+    final orderMetres = rawSplitOrderMetres(output);
     final titles = {
       for (final order in [...source.cuttingOrders, ...output.cuttingOrders])
         order.code: order.title,
     };
-    final lanes = output.lanes;
+    final orderTitle = titles[code]?.trim() ?? '';
+    final showTotal = length.isNotEmpty &&
+        (actual != null || code == null || orderMetres == null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          runSpacing: 2,
-          children: [
-            UrduAwareText('$number-rulon',
-                style: text.titleMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w700)),
-            UrduAwareText(
-              [
-                '${rawSplitDisplay(output.kg)} kg',
-                if (length.isNotEmpty)
-                  '${groupCuttingDigits(rawSplitDisplay(length))} m',
-              ].join(' · '),
-              style: text.titleSmall,
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
         UrduAwareText(
           [
+            '$number-rulon',
             '${rawSplitDisplay(output.widthMm)} mm',
             '${rawSplitDisplay(output.micron)} µm',
             if (output.diameterMm case final mm?) 'Ø ${rawSplitDisplay(mm)} mm',
           ].join(' · '),
-          style: text.bodySmall
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: text.titleSmall?.copyWith(
+              color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
         ),
+        if (showTotal)
+          _metric(context, 'Jami metraj', '${groupCuttingDigits(rawSplitDisplay(length))} m'),
+        if (code != null)
+          _metric(context, [
+            'Buyurtma №$code',
+            if (orderTitle.isNotEmpty) orderTitle,
+          ].join(' · '), orderMetres == null ? '' : '${groupCuttingDigits(orderMetres)} m')
+        else if (lanes.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: UrduAwareText(
+              'Buyurtmalar · ${rawSplitLaneSummary(lanes, orderTitles: titles)}',
+              style: text.bodySmall,
+            ),
+          ),
+        if (actual != null)
+          PreparationOverrunNote(
+            'Astatka',
+            detail: '${groupCuttingDigits(rawSplitDisplay(actual.metres))} m',
+          ),
+        _metric(context, 'Sof vazn', '${groupCuttingDigits(rawSplitDisplay(output.kg))} kg'),
         if (output.grossKg != null)
           UrduAwareText(
             'Brutto ${rawSplitDisplay(output.grossKg!)} kg · '
             'Babina ${rawSplitDisplay(output.bobinaKg!)} kg',
-            style: text.bodySmall,
-          ),
-        if (lanes.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          if (lanes.length == 1)
-            UrduAwareText(
-                [
-                  'Buyurtma №${lanes.single.code}',
-                  if (titles[lanes.single.code]?.trim() case final title?
-                      when title.isNotEmpty)
-                    title,
-                ].join(' · '),
-                style: text.bodyMedium)
-          else
-            UrduAwareText(
-                'Buyurtmalar · ${rawSplitLaneSummary(lanes, orderTitles: titles)}',
-                style: text.bodyMedium),
-        ],
-        if (output.astatka case final actual?)
-          PreparationOverrunNote(
-            'Astatka · №${actual.code}',
-            detail: '${groupCuttingDigits(rawSplitDisplay(actual.metres))} m',
+            style: text.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
       ],
+    );
+  }
+
+  Widget _metric(BuildContext context, String label, String value) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          UrduAwareText(label, style: theme.textTheme.bodySmall),
+          if (value.isNotEmpty)
+            UrduAwareText(value, style: theme.textTheme.labelLarge),
+        ],
+      ),
     );
   }
 }

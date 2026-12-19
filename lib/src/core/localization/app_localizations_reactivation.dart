@@ -49,6 +49,12 @@ const _workReactivationTranslations = {
     "ru": "Возобновить",
     "ur": "دوبارہ فعال کریں"
   },
+  "worker.reactivate.roll_details": {
+    "uz": "Kesim tafsilotlari va QR",
+    "en": "Cut details and QR",
+    "ru": "Детали резки и QR",
+    "ur": "کٹائی کی تفصیلات اور کیو آر"
+  },
   "worker.reactivate.details": {
     "uz": "WIP tafsilotlari va QR",
     "en": "WIP details and QR",

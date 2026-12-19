@@ -43,6 +43,53 @@ class WorkerCancelStartButton extends StatelessWidget {
 
 enum _WorkerReactivationChoice { reactivate, details }
 
+/// A failed or stale preview must never enable the write. Details remain
+/// accessible even when the server denies reactivation.
+Future<bool> previewWorkerReactivation({
+  required BuildContext context,
+  required String apparatus,
+  required String orderId,
+  required String batchId,
+  required String action,
+  required String explanation,
+  required String Function(AdminWorkReactivationTarget?) identityFor,
+  bool Function(AdminWorkReactivationTarget)? matchesTarget,
+  bool Function()? isCurrent,
+  bool preparation = false,
+  Future<void> Function()? showDetails,
+}) async {
+  final scope = currentSessionReadScope();
+  AdminWorkReactivationPreview? preview;
+  try {
+    preview = await MobileApi.instance.adminWorkReactivationPreview(
+      apparatus: apparatus,
+      orderId: orderId,
+      batchId: batchId,
+      preparationAction: preparation ? 'reopen' : null,
+    );
+  } catch (_) {
+    // Missing or malformed previews use the disabled action below.
+  }
+  if (!context.mounted || scope != currentSessionReadScope() ||
+      isCurrent?.call() == false) {
+    return false;
+  }
+  final candidate = preview?.target;
+  final stale = candidate != null && matchesTarget?.call(candidate) == false;
+  final target = stale ? null : candidate;
+  return presentWorkerReactivation(
+    context: context,
+    target: target,
+    reason: stale ? 'stale_target' : preview?.denialReason ?? 'unavailable',
+    identity: identityFor(target),
+    action: action,
+    explanation: explanation,
+    preparation: preparation,
+    showDetails: showDetails,
+    isCurrent: isCurrent,
+  );
+}
+
 Future<bool> presentWorkerReactivation({
   required BuildContext context,
   required AdminWorkReactivationTarget? target,
@@ -52,6 +99,7 @@ Future<bool> presentWorkerReactivation({
   required String explanation,
   bool preparation = false,
   Future<void> Function()? showDetails,
+  bool Function()? isCurrent,
 }) async {
   final scope = currentSessionReadScope();
   final l10n = context.l10n;
@@ -112,7 +160,9 @@ Future<bool> presentWorkerReactivation({
                 onPressed: () => Navigator.of(sheetContext)
                     .pop(_WorkerReactivationChoice.details),
                 icon: const Icon(Icons.info_outline),
-                label: Text(l10n.productionText('worker.reactivate.details')),
+                label: Text(l10n.productionText(preparation
+                    ? 'worker.reactivate.roll_details'
+                    : 'worker.reactivate.details')),
               ),
             ],
           ],
@@ -120,7 +170,10 @@ Future<bool> presentWorkerReactivation({
       ),
     ),
   );
-  if (!context.mounted || scope != currentSessionReadScope()) return false;
+  if (!context.mounted || scope != currentSessionReadScope() ||
+      isCurrent?.call() == false) {
+    return false;
+  }
   if (choice == _WorkerReactivationChoice.details) {
     await showDetails?.call();
     return false;
@@ -139,7 +192,8 @@ Future<bool> presentWorkerReactivation({
   );
   if (confirmed != true ||
       !context.mounted ||
-      scope != currentSessionReadScope()) {
+      scope != currentSessionReadScope() ||
+      isCurrent?.call() == false) {
     return false;
   }
   var succeeded = false;

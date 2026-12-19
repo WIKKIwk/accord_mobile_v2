@@ -27,6 +27,8 @@ import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/ra
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_history_screen.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_print.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_split_cut_plan_card.dart';
+import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_split_worker_queue.dart';
+import 'package:accord_mobile_v2/src/features/raw_material_split/logic/history_labels.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -1217,13 +1219,16 @@ void main() {
     final rolls = _result['outputs'] as List;
     final result = RawSplitResult.fromJson({
       ..._result,
+      'created_at': '2026-12-19T06:06:52.258202+00:00',
+      'duration_seconds': 0,
       'outputs': [
         {
           ...rolls.first as Map,
+          'length_m': '10000',
           'lanes': [
             {'code': '0126', 'width_mm': '400'},
           ],
-          'astatka': {'order_id': 'a', 'code': '0126', 'metres': '250.5'},
+          'astatka': {'order_id': 'a', 'code': '0126', 'metres': '5000.000000'},
         },
         {
           ...rolls.last as Map,
@@ -1251,19 +1256,153 @@ void main() {
       home: Scaffold(body: RawSplitDetailsSheet.readOnly(result: result)),
     ));
     Finder inRoll(int number, String value) => find.descendant(
-          of: find.widgetWithText(WorkerOrderDetailCard, '$number-rulon'),
+          of: find.byType(WorkerOrderDetailCard).at(number - 1),
           matching: find.text(value),
         );
     expect(inRoll(1, 'Buyurtma №0126'), findsOneWidget);
-    expect(inRoll(1, '39 kg · 1\u202f000 m'), findsOneWidget);
-    expect(inRoll(1, 'Astatka · №0126'), findsOneWidget);
-    expect(inRoll(1, '250.5 m'), findsOneWidget);
+    expect(inRoll(1, '1-rulon · 400 mm · 20 µm'), findsOneWidget);
+    expect(inRoll(1, 'Jami metraj'), findsOneWidget);
+    expect(inRoll(1, '10\u202f000 m'), findsOneWidget);
+    expect(inRoll(1, 'Astatka'), findsOneWidget);
+    expect(inRoll(1, '5\u202f000 m'), findsNWidgets(2));
+    expect(inRoll(1, 'Sof vazn'), findsOneWidget);
+    expect(inRoll(1, '39 kg'), findsOneWidget);
+    expect(find.text('19.12.2026 11:06'), findsOneWidget);
+    expect(find.text('Ish davomiyligi'), findsNothing);
+    expect(find.textContaining('T06:06:'), findsNothing);
     expect(inRoll(2, 'Buyurtmalar · 0183 · 2 × 300 mm'), findsOneWidget);
     expect(find.textContaining('Astatka'), findsOneWidget);
     expect(find.textContaining('Metri:'), findsNothing);
     expect(find.byIcon(Icons.print_outlined), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+
+  test('split report keeps precise order metres and Tashkent dates', () {
+    String? metres(String? length, String? tail) => rawSplitOrderMetres(
+          RawSplitRoll.fromJson({
+            ..._source,
+            'length_m': length,
+            'lanes': [{'code': 'A', 'width_mm': '1000'}],
+            if (tail != null) 'astatka': {'code': 'A', 'metres': tail},
+          }),
+        );
+    expect(metres('10000', '250.123456'), '9749.876544');
+    expect(metres('10000', null), '10000');
+    expect(metres('10000', '10000'), '0');
+    expect(metres(null, '5000'), isNull);
+    expect(metres('10', '11'), isNull);
+    expect(rawSplitTime('2026-12-31T20:00:00Z'), '01.01.2027 01:00');
+    expect(rawSplitTime('invalid'), isEmpty);
+    expect(rawSplitDuration(3601), '1 soat 1 son');
+    expect(rawSplitDuration(0), isEmpty);
+  });
+
+  for (final stage in ['large', 'small']) {
+    testWidgets('$stage split tap opens report, hold previews the exact completed cut',
+        (tester) async {
+      AppSession.instance.profile = _preparationWorker;
+      final apparatus = 'preparation:rezka:$stage';
+      final selector = {
+        'action': 'reopen',
+        'apparatus': apparatus,
+        'order_id': 'parent',
+        'batch_id': _result['id'],
+      };
+      final target = {
+        ...selector,
+        'stage_node_id': 'reopen',
+        'session_id': 'session-1',
+        'token': 'a' * 64,
+      }..remove('action');
+      var previews = 0, writes = 0, refreshes = 0;
+      final pending = Completer<http.Response>();
+      await http.runWithClient(() async {
+        await tester.pumpWidget(MaterialApp(
+          locale: const Locale('uz'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          home: RawSplitWorkerQueue(
+            apparatusLabel: stage,
+            snapshot: RawSplitSnapshot.fromJson({
+              'warehouses': ['Raw W'],
+              'queue': [_source],
+              'apparatus': stage,
+              'history': [{..._result, 'apparatus': apparatus}],
+            }),
+            selectedWarehouse: null,
+            onChooseWarehouse: () {},
+            busy: false,
+            error: null,
+            onRefresh: () async { refreshes++; },
+            onOpenRoll: (_) async {},
+            printerAction: const SizedBox.shrink(),
+            metalayzer: false,
+            onWindow: (_, __) {},
+            limit: 10,
+          ),
+        ));
+        await tester.pumpAndSettle();
+        final row = find.byType(ProductionSequenceRow);
+        await tester.longPress(row);
+        await tester.pumpAndSettle();
+        expect(previews, 0);
+        await tester.tap(find.text('Tugallangan'));
+        await tester.pumpAndSettle();
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(find.byType(RawSplitDetailsSheet), findsOneWidget);
+        expect(find.text('Ishni qayta ochish'), findsNothing);
+        expect(previews, 0);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tester.longPress(row);
+        await tester.pump();
+        await tester.longPress(row);
+        await tester.pump();
+        expect(previews, 1);
+        pending.complete(_json({'available': false, 'denial_reason': 'source_not_free'}));
+        await tester.pumpAndSettle();
+        final reopen = find.byKey(const ValueKey('worker-reactivate-completed-work'));
+        expect(tester.widget<FilledButton>(reopen).onPressed, isNull);
+        await tester.tap(find.text('Kesim tafsilotlari va QR'));
+        await tester.pumpAndSettle();
+        expect(find.byType(RawSplitDetailsSheet), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tester.longPress(row);
+        await tester.pumpAndSettle();
+        await tester.tap(reopen);
+        await tester.pumpAndSettle();
+        expect(writes, 0);
+        expect(refreshes, 0);
+        await tester.tap(find.byKey(const ValueKey('worker-reactivate-confirm')));
+        await tester.pumpAndSettle();
+        expect(writes, 1);
+        expect(refreshes, 1);
+        expect(row, findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpWidget(const SizedBox.shrink());
+      }, () => MockClient((request) async {
+        expect(request.url.path, '/v1/mobile/preparation/cutting/correction');
+        final body = jsonDecode(request.body) as Map;
+        if (body.containsKey('target')) {
+          writes++;
+          expect(body, {...selector, 'target': target});
+          return _json({'applied': true});
+        }
+        expect(body, selector);
+        previews++;
+        if (previews == 1) return pending.future;
+        return _json({'available': true, 'target': target});
+      }));
+    });
+  }
 
   test('daily totals keep exact kg and do not report partial metres', () {
     final result = RawSplitResult.fromJson(_result);
@@ -1632,7 +1771,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Kesim natijasi'), findsOneWidget);
         expect(find.text('Rulonlarning QR kodlari'), findsOneWidget);
-        expect(find.text('0:03:05'), findsOneWidget);
+        expect(find.text('3 daq 5 son'), findsOneWidget);
         expect(find.text('Kesish usuli'), findsOneWidget);
         final report = find.byType(RawSplitDetailsSheet);
         expect(find.descendant(

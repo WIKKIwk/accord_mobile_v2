@@ -92,7 +92,6 @@ Future<bool> _showWorkerWorkReactivation({
   AdminProgressBatch? batch,
   Future<void> Function()? showDetails,
 }) async {
-  final scope = currentSessionReadScope();
   final l10n = context.l10n;
   final isLamination = batch != null && apparatus.usesLaminationWorkflow;
   final actionKey = isLamination
@@ -105,55 +104,44 @@ Future<bool> _showWorkerWorkReactivation({
       : batch == null
           ? 'worker.reactivate.order_explanation'
           : 'worker.reactivate.wip_explanation';
-  AdminWorkReactivationPreview? preview;
-  try {
-    preview = await MobileApi.instance.adminWorkReactivationPreview(
-      apparatus: apparatus.id,
-      orderId: order.map.id,
-      batchId: batch?.batchId ?? '',
-    );
-  } catch (_) {
-    // An old server or an incomplete response must never enable this action.
-  }
-  if (!context.mounted || scope != currentSessionReadScope()) return false;
-  final candidate = preview?.target;
-  final matchingNodes = order.map.nodes
+  ProductionMapNode? matchingNode(AdminWorkReactivationTarget? candidate) => order.map.nodes
       .where((node) =>
           node.id == candidate?.stageNodeId &&
           node.kind == 'apparatus' &&
           node.apparatusId == apparatus.id)
-      .toList(growable: false);
-  // A stale local map cannot provide a reviewable occurrence label.
-  final target = matchingNodes.length == 1 ? candidate : null;
-  final reason = candidate != null && target == null
-      ? 'stale_target'
-      : preview == null
-          ? 'unavailable'
-          : preview.denialReason;
-  final occurrences = productionMapLinearWorkStages(order.map)
-      .where((stage) => stage.apparatusId == apparatus.id)
-      .toList(growable: false);
-  final occurrenceIndex =
-      occurrences.indexWhere((stage) => stage.nodeId == target?.stageNodeId);
-  final stageTitle = matchingNodes.length == 1
-      ? '${_workerWipFirstNotEmpty([
-              matchingNodes.single.title,
-              apparatus.name
-            ])}'
-          '${occurrences.length > 1 && occurrenceIndex >= 0 ? ' (${occurrenceIndex + 1}/${occurrences.length})' : ''}'
-      : '';
-  final identity = [
-    _workerWipFirstNotEmpty(
-        [order.map.orderNumber, order.map.code, order.map.title, order.map.id]),
-    apparatus.name,
-    if (target != null)
-      l10n.productionText('worker.reactivate.stage',
-          values: {'stage': stageTitle}),
-    if (batch != null)
-      _workerWipFirstNotEmpty([batch.qrPayload, batch.batchId]),
-  ].where((value) => value.trim().isNotEmpty).join('\n');
-  return presentWorkerReactivation(
-    context: context, target: target, reason: reason, identity: identity,
+      .singleOrNull;
+  return previewWorkerReactivation(
+    context: context,
+    apparatus: apparatus.id,
+    orderId: order.map.id,
+    batchId: batch?.batchId ?? '',
+    // A stale local map cannot provide a reviewable occurrence label.
+    matchesTarget: (target) => matchingNode(target) != null,
+    identityFor: (target) {
+      final stageNode = matchingNode(target);
+      final occurrences = productionMapLinearWorkStages(order.map)
+          .where((stage) => stage.apparatusId == apparatus.id)
+          .toList(growable: false);
+      final occurrenceIndex =
+          occurrences.indexWhere((stage) => stage.nodeId == target?.stageNodeId);
+      final stageTitle = stageNode != null
+          ? '${_workerWipFirstNotEmpty([
+                  stageNode.title,
+                  apparatus.name
+                ])}'
+              '${occurrences.length > 1 && occurrenceIndex >= 0 ? ' (${occurrenceIndex + 1}/${occurrences.length})' : ''}'
+          : '';
+      return [
+        _workerWipFirstNotEmpty(
+            [order.map.orderNumber, order.map.code, order.map.title, order.map.id]),
+        apparatus.name,
+        if (target != null)
+          l10n.productionText('worker.reactivate.stage',
+              values: {'stage': stageTitle}),
+        if (batch != null)
+          _workerWipFirstNotEmpty([batch.qrPayload, batch.batchId]),
+      ].where((value) => value.trim().isNotEmpty).join('\n');
+    },
     action: l10n.productionText(actionKey),
     explanation: l10n.productionText(explanationKey),
     showDetails: showDetails,
