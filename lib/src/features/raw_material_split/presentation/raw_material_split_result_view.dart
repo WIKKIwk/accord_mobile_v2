@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../logic/history_labels.dart';
+import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
+import '../../../core/widgets/lists/expandable_section_header.dart';
+import '../../preparation/presentation/widgets/preparation_cutting_order_summary.dart';
 import '../../preparation/presentation/widgets/rezka_mode_options.dart';
 import '../../preparation/presentation/widgets/preparation_cut_layout.dart';
 import 'raw_split_cut_plan_card.dart';
@@ -29,7 +31,8 @@ class RawSplitDetailsSheet extends StatefulWidget {
     super.key,
   });
 
-  const RawSplitDetailsSheet.readOnly({super.key, required this.result, this.correction})
+  const RawSplitDetailsSheet.readOnly(
+      {super.key, required this.result, this.correction})
       : printerLabel = null,
         showWifiSelector = false,
         wifiPrinter = '',
@@ -55,6 +58,7 @@ class RawSplitDetailsSheet extends StatefulWidget {
 class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
   late String _wifi = widget.wifiPrinter;
   bool _printing = false;
+  bool _showCodes = false;
 
   Future<void> _run(Future<void> Function() action) async {
     if (_printing) return;
@@ -70,23 +74,44 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final result = widget.result;
+    final text = theme.textTheme;
     return DetailSheet(
       children: [
         DetailSheetHeader(
           icon: Icons.content_cut,
-          title: rawSplitTitle(result),
-          subtitle: rawSplitSubtitle(result),
+          title: 'Kesim natijasi',
+          subtitle:
+              '${result.source.labelName} · ${result.outputs.length} ta rulon',
         ),
-        DetailInfoRow(
-          label: 'Manba QR',
-          value: result.source.barcode,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            for (final (label, kg) in [
+              ('Sarflandi', result.sourceKg),
+              ('Olindi', result.outputKg),
+              ('Chiqindi', result.wasteKg),
+            ])
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UrduAwareText(label, style: text.bodySmall),
+                  UrduAwareText('${groupCuttingDigits(rawSplitDisplay(kg))} kg',
+                      style: text.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700)),
+                ],
+              ),
+          ],
         ),
+        const Divider(height: 24),
         DetailInfoRow(
           label: 'Ombor',
           value: result.source.warehouse,
         ),
         if (const {'halves', 'direct', 'small'}.contains(result.cutMode))
-          DetailInfoRow(label: 'Kesish usuli', value: rezkaModeLabel(result.cutMode!)),
+          DetailInfoRow(
+              label: 'Kesish usuli', value: rezkaModeLabel(result.cutMode!)),
         if (result.cutPositions.isNotEmpty)
           DetailInfoRow(
             label: 'Kesim joylari',
@@ -95,7 +120,8 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
         if (result.partial)
           DetailInfoRow(
             label: 'Qoldiq',
-            value: '${rawSplitDisplay(result.remainingLength!)} m · ${rawSplitDisplay(result.remainingKg!)} kg',
+            value:
+                '${rawSplitDisplay(result.remainingLength!)} m · ${rawSplitDisplay(result.remainingKg!)} kg',
           ),
         if (widget.correction case final correction?) correction,
         if (result.createdAt != null)
@@ -119,57 +145,59 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
           ),
         ],
         const SizedBox(height: 8),
-        for (final output in result.outputs)
+        for (final (index, output) in result.outputs.indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      UrduAwareText(
-                        '${rawSplitDisplay(output.kg)} kg · '
-                        '${rawSplitDisplay(output.widthMm)} mm · '
-                        '${rawSplitDisplay(output.micron)} mkm'
-                        '${output.lengthM != null && output.lengthM!.isNotEmpty ? ' · ${rawSplitDisplay(output.lengthM!)} m' : ''}',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(output.labelName),
-                      if (output.lanes.isNotEmpty) Text(rawSplitLaneSummary(output.lanes)),
-                      if (output.astatka case final actual?)
-                        PreparationOverrunNote(
-                          '${actual.code} · Astatka',
-                          detail: '${rawSplitDisplay(actual.metres)} m',
-                        ),
-                      if (output.diameterMm case final mm?)
-                        Text('Diametr: ${rawSplitDisplay(mm)} mm'),
-                      if (output.grossKg != null)
-                        UrduAwareText(
-                            'Brutto: ${rawSplitDisplay(output.grossKg!)} kg · '
-                            'Babina: ${rawSplitDisplay(output.bobinaKg!)} kg'),
-                      if (output.lengthM != null && output.lengthM!.isNotEmpty)
-                        UrduAwareText(
-                            'Metri: ${rawSplitDisplay(output.lengthM!)} m'),
-                      SelectableText(output.barcode),
-                    ],
+            padding: const EdgeInsets.only(bottom: 8),
+            child: WorkerOrderDetailCard(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _SplitRollSummary(
+                      number: index + 1,
+                      output: output,
+                      source: result.source,
+                    ),
                   ),
-                ),
-                if (widget.onReprint case final reprint?)
-                  IconButton(
-                    tooltip: 'Shu rulonni qayta chop etish',
-                    onPressed: _printing
-                        ? null
-                        : () => _run(() async => reprint(output)),
-                    icon: const Icon(Icons.print_outlined),
-                  ),
-              ],
+                  if (widget.onReprint case final reprint?)
+                    IconButton(
+                      tooltip: 'Shu rulonni qayta chop etish',
+                      onPressed: _printing
+                          ? null
+                          : () => _run(() async => reprint(output)),
+                      icon: const Icon(Icons.print_outlined),
+                    ),
+                ],
+              ),
             ),
           ),
+        ExpandableSectionHeader(
+          title: localizeUrduUiText('Rulonlarning QR kodlari'),
+          leading: const Icon(Icons.qr_code_rounded),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          titleStyle: text.titleSmall,
+          expanded: _showCodes,
+          onTap: () => setState(() => _showCodes = !_showCodes),
+        ),
+        if (_showCodes)
+          for (final (index, roll)
+              in [result.source, ...result.outputs].indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 84,
+                    child: UrduAwareText(
+                        index == 0 ? 'Manba QR' : '$index-rulon',
+                        style: text.bodySmall),
+                  ),
+                  Expanded(
+                      child:
+                          SelectableText(roll.barcode, style: text.bodySmall)),
+                ],
+              ),
+            ),
         if (widget.onReprintAll case final reprintAll?) ...[
           const SizedBox(height: 4),
           if (widget.printerLabel == null)
@@ -197,6 +225,92 @@ class _RawSplitDetailsSheetState extends State<RawSplitDetailsSheet> {
             label: const UrduAwareText('Barchasini qayta chop etish'),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _SplitRollSummary extends StatelessWidget {
+  const _SplitRollSummary({
+    required this.number,
+    required this.output,
+    required this.source,
+  });
+
+  final int number;
+  final RawSplitRoll output;
+  final RawSplitRoll source;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
+    final length = output.lengthM?.trim() ?? '';
+    final titles = {
+      for (final order in [...source.cuttingOrders, ...output.cuttingOrders])
+        order.code: order.title,
+    };
+    final lanes = output.lanes;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 2,
+          children: [
+            UrduAwareText('$number-rulon',
+                style: text.titleMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w700)),
+            UrduAwareText(
+              [
+                '${rawSplitDisplay(output.kg)} kg',
+                if (length.isNotEmpty)
+                  '${groupCuttingDigits(rawSplitDisplay(length))} m',
+              ].join(' · '),
+              style: text.titleSmall,
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        UrduAwareText(
+          [
+            '${rawSplitDisplay(output.widthMm)} mm',
+            '${rawSplitDisplay(output.micron)} µm',
+            if (output.diameterMm case final mm?) 'Ø ${rawSplitDisplay(mm)} mm',
+          ].join(' · '),
+          style: text.bodySmall
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        if (output.grossKg != null)
+          UrduAwareText(
+            'Brutto ${rawSplitDisplay(output.grossKg!)} kg · '
+            'Babina ${rawSplitDisplay(output.bobinaKg!)} kg',
+            style: text.bodySmall,
+          ),
+        if (lanes.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          if (lanes.length == 1)
+            UrduAwareText(
+                [
+                  'Buyurtma №${lanes.single.code}',
+                  if (titles[lanes.single.code]?.trim() case final title?
+                      when title.isNotEmpty)
+                    title,
+                ].join(' · '),
+                style: text.bodyMedium)
+          else
+            UrduAwareText(
+                'Buyurtmalar · ${rawSplitLaneSummary(lanes, orderTitles: titles)}',
+                style: text.bodyMedium),
+        ],
+        if (output.astatka case final actual?)
+          PreparationOverrunNote(
+            'Astatka · №${actual.code}',
+            detail: '${groupCuttingDigits(rawSplitDisplay(actual.metres))} m',
+          ),
       ],
     );
   }

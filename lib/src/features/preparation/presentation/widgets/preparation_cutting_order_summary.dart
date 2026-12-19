@@ -3,10 +3,11 @@ import '../../../../core/formatters/quantity_formatters.dart';
 
 final _thousands = RegExp(r'\B(?=(?:\d{3})+$)');
 
-String preparationCuttingNumber(num value) {
-  final parts = formatQuantity(value.toDouble(),
-          decimalPlaces: 3, trimTrailingZeros: true)
-      .split('.');
+String preparationCuttingNumber(num value) => groupCuttingDigits(
+    formatQuantity(value.toDouble(), decimalPlaces: 3, trimTrailingZeros: true));
+
+String groupCuttingDigits(String value) {
+  final parts = value.split('.');
   parts[0] = parts[0].replaceAll(_thousands, '\u202f');
   return parts.join('.');
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 import '../../../core/widgets/lists/expandable_section_header.dart';
 import '../../preparation/presentation/widgets/preparation_cut_layout.dart';
+import '../../preparation/presentation/widgets/preparation_cutting_order_summary.dart';
 import '../../shared/presentation/widgets/cut_lane_dividers.dart';
 import '../models/raw_material_split_models.dart';
 
@@ -78,24 +79,22 @@ class RawSplitCutPlan extends StatelessWidget {
           UrduAwareText('$machine · $name', style: text.bodySmall),
         const SizedBox(height: 6),
         if (positions.length == 1)
-          UrduAwareText('${positions.single} mm da kesing', style: emphasis)
+          UrduAwareText(
+            'Chapdan ${groupCuttingDigits(positions.single)} mm masofada kesing',
+            style: emphasis,
+          )
         else if (positions.isNotEmpty) ...[
-          UrduAwareText('Kesim nuqtalari', style: text.titleMedium),
+          UrduAwareText('Chapdan o‘lchangan kesim nuqtalari', style: text.titleMedium),
           Wrap(
             spacing: 12,
             runSpacing: 4,
             textDirection: TextDirection.ltr,
             children: [
               for (final position in positions)
-                UrduAwareText('$position mm', style: emphasis),
+                UrduAwareText('${groupCuttingDigits(position)} mm', style: emphasis),
             ],
           ),
         ],
-        const SizedBox(height: 4),
-        UrduAwareText(
-          'O‘lchovni birinchi kadrning chap chetidan boshlang.',
-          style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-        ),
         const SizedBox(height: 12),
         _CutStrip(cut: cut, showLaneDetails: showLaneDetails),
         if (!cut.allowsZeroWaste) ...[

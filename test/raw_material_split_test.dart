@@ -1210,6 +1210,61 @@ void main() {
     expect(rawSplitDisplayUnits(splitDailyTotals([result]).astatka), '250.5');
   });
 
+  testWidgets('cut result ties actual astatka to its roll and order only',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final rolls = _result['outputs'] as List;
+    final result = RawSplitResult.fromJson({
+      ..._result,
+      'outputs': [
+        {
+          ...rolls.first as Map,
+          'lanes': [
+            {'code': '0126', 'width_mm': '400'},
+          ],
+          'astatka': {'order_id': 'a', 'code': '0126', 'metres': '250.5'},
+        },
+        {
+          ...rolls.last as Map,
+          'lanes': [
+            {'code': '0183', 'width_mm': '300'},
+            {'code': '0183', 'width_mm': '300'},
+          ],
+        },
+      ],
+    });
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('uz'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData.dark(useMaterial3: true),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.5)),
+        child: child!,
+      ),
+      home: Scaffold(body: RawSplitDetailsSheet.readOnly(result: result)),
+    ));
+    Finder inRoll(int number, String value) => find.descendant(
+          of: find.widgetWithText(WorkerOrderDetailCard, '$number-rulon'),
+          matching: find.text(value),
+        );
+    expect(inRoll(1, 'Buyurtma №0126'), findsOneWidget);
+    expect(inRoll(1, '39 kg · 1\u202f000 m'), findsOneWidget);
+    expect(inRoll(1, 'Astatka · №0126'), findsOneWidget);
+    expect(inRoll(1, '250.5 m'), findsOneWidget);
+    expect(inRoll(2, 'Buyurtmalar · 0183 · 2 × 300 mm'), findsOneWidget);
+    expect(find.textContaining('Astatka'), findsOneWidget);
+    expect(find.textContaining('Metri:'), findsNothing);
+    expect(find.byIcon(Icons.print_outlined), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('daily totals keep exact kg and do not report partial metres', () {
     final result = RawSplitResult.fromJson(_result);
     final missingLength = RawSplitResult.fromJson({
@@ -1575,7 +1630,8 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byType(ProductionSequenceRow));
         await tester.pumpAndSettle();
-        expect(find.text('Manba QR'), findsOneWidget);
+        expect(find.text('Kesim natijasi'), findsOneWidget);
+        expect(find.text('Rulonlarning QR kodlari'), findsOneWidget);
         expect(find.text('0:03:05'), findsOneWidget);
         expect(find.text('Kesish usuli'), findsOneWidget);
         final report = find.byType(RawSplitDetailsSheet);
@@ -2278,7 +2334,8 @@ void main() {
         await tester.ensureVisible(row);
         await tester.tap(row);
         await tester.pumpAndSettle();
-        expect(find.text('Manba QR'), findsOneWidget);
+        expect(find.text('Kesim natijasi'), findsOneWidget);
+        expect(find.text('Rulonlarning QR kodlari'), findsOneWidget);
         expect(find.text('Barchasini qayta chop etish'), findsNothing);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
@@ -2443,11 +2500,11 @@ void main() {
       await lookup('parent');
       expect(find.text('Katta Rezka · Keng apparat'), findsOneWidget);
       expect(find.text('Film · 2520 mm'), findsOneWidget);
-      expect(inCard('1010 mm da kesing'), findsOneWidget);
+      expect(inCard('Chapdan 1\u202f010 mm masofada kesing'), findsOneWidget);
       expect(inCard('0126 · 3000 m dan keyin'), findsOneWidget);
       expect(inCard('2 × 1749.5 m astatka'), findsOneWidget);
       expect(inCard('O‘lchovni birinchi kadrning chap chetidan boshlang.'),
-          findsOneWidget);
+          findsNothing);
       expect(inCard('Chet qirqimi jami · 10 mm'), findsOneWidget);
       expect(tester.getCenter(inCard('1010 mm')).dx,
           lessThan(tester.getCenter(inCard('1500 mm')).dx));
@@ -2470,7 +2527,9 @@ void main() {
 
       await lookup('left');
       expect(find.text('Kichik Rezka · Tor apparat'), findsOneWidget);
-      expect(inCard('505 mm da kesing'), findsOneWidget);
+      expect(inCard('Chapdan 505 mm masofada kesing'), findsOneWidget);
+      expect(inCard('O‘lchovni birinchi kadrning chap chetidan boshlang.'),
+          findsNothing);
       expect(inCard('2 × 1749.5 m astatka'), findsOneWidget);
       expect(inCard('505 mm'), findsNWidgets(2));
       expect(find.text('0126 · 505 mm'), findsNWidgets(2));
@@ -2656,7 +2715,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Kesim nuqtalari'), findsOneWidget);
+    expect(find.text('Chapdan o‘lchangan kesim nuqtalari'), findsOneWidget);
     expect(find.text('400 mm'), findsNWidgets(2));
     expect(find.text('950 mm'), findsOneWidget);
     expect(find.text('1 ta kadr'), findsNWidgets(3));
@@ -2919,6 +2978,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('100 → 98 kg'));
       await tester.pumpAndSettle();
+      final codes = find.text('Rulonlarning QR kodlari');
+      expect(find.text('child1'), findsNothing);
+      await tester.ensureVisible(codes);
+      await tester.pumpAndSettle();
+      await tester.tap(codes);
+      await tester.pumpAndSettle();
+      expect(find.text('Manba QR'), findsOneWidget);
+      expect(find.text('parent'), findsOneWidget);
       expect(find.text('child1'), findsOneWidget);
       expect(find.text('child2'), findsOneWidget);
       expect(find.byTooltip('Shu rulonni qayta chop etish'), findsNWidgets(2));
