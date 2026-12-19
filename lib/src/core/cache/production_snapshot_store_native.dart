@@ -9,7 +9,7 @@ ProductionSnapshotBackend createProductionSnapshotBackend() =>
     FileProductionSnapshotBackend();
 
 /// Atomic files inside the application's private support directory.
-class FileProductionSnapshotBackend implements ProductionSnapshotBackend {
+class FileProductionSnapshotBackend implements ProductionJournalBackend {
   FileProductionSnapshotBackend({this.directory});
 
   final Directory? directory;
@@ -87,6 +87,25 @@ class FileProductionSnapshotBackend implements ProductionSnapshotBackend {
         // The snapshot itself has already been committed or the OS evicted it.
       }
     }
+  }
+
+  @override
+  Future<void> append(String id, Uint8List bytes,
+      {required int expectedBytes, required int savedAtMs}) async {
+    final file = File('${(await _directory()).path}/${_name(id)}');
+    if (!await file.exists()) throw StateError('Missing queue checkpoint');
+    final handle = await file.open(mode: FileMode.append);
+    try {
+      if (await handle.length() != expectedBytes) {
+        throw StateError('Queue checkpoint changed');
+      }
+      await handle.writeFrom(bytes);
+      await handle.flush();
+    } finally {
+      await handle.close();
+    }
+    await file.setLastModified(
+        DateTime.fromMillisecondsSinceEpoch(savedAtMs, isUtc: true));
   }
 
   @override

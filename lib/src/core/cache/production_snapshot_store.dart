@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:deltasync/deltasync.dart';
 import 'package:flutter/foundation.dart';
 
 import 'production_snapshot_store_backend.dart';
@@ -10,6 +11,8 @@ import 'production_snapshot_store_native.dart'
     as platform;
 
 export 'production_snapshot_store_backend.dart';
+
+part 'production_snapshot_store_delta.dart';
 
 const _backgroundCodecThreshold = 64 * 1024;
 
@@ -115,6 +118,26 @@ class ProductionSnapshotStore {
   final _keyGenerations = <String, int>{};
   bool _needsClear = false;
 
+  // Only the active admin and worker baselines need a RAM journal head.
+  final _journals = <String, _QueueJournal>{};
+
+  _QueueJournal? _journal(String id, String key) {
+    final backend = _backend;
+    if (backend is! ProductionJournalBackend ||
+        !(key == 'admin-pages-v2' ||
+            key.startsWith('["canonical-queue-v1",'))) {
+      return null;
+    }
+    final journal = _journals.remove(id) ?? _QueueJournal(this, id, backend);
+    if (_journals.length >= 2) _journals.remove(_journals.keys.first);
+    return _journals[id] = journal;
+  }
+
+  Future<void> _drop(String id) {
+    _journals.remove(id);
+    return _backend.remove(id);
+  }
+
   /// Capture when a screen opens; [clear] invalidates its delayed saves
   /// synchronously, before logout finishes replacing the session profile.
   int get generation => _generation;
@@ -153,6 +176,13 @@ class ProductionSnapshotStore {
       if (!current() || bytes == null) return null;
       Map<String, dynamic>? value;
       try {
+        // Old JSON envelopes migrate on the next confirmed save.
+        if (bytes.isNotEmpty && bytes.first != 123) {
+          final journal = _journal(id, key);
+          final restored = await journal?.restore(bytes);
+          if (restored == null) await _drop(id);
+          return current() ? restored : null;
+        }
         final message = <String, Object>{
           'bytes': bytes,
           'scope': _hash(scope),
@@ -165,7 +195,7 @@ class ProductionSnapshotStore {
             ? await compute(_decodeSnapshotEnvelope, message)
             : _decodeSnapshotEnvelope(message);
       } catch (_) {
-        await _backend.remove(id);
+        await _drop(id);
         return null;
       }
       return current() ? value : null;
@@ -211,6 +241,21 @@ class ProductionSnapshotStore {
     // Enqueue before awaiting compute, preserving write/clear ordering.
     return _serial<void>(null, () async {
       if (!current()) return;
+      if (_needsClear) {
+        await _backend.clear();
+        if (!current()) return;
+        _needsClear = false;
+      }
+      final journal = _journal(id, key);
+      if (journal != null) {
+        try {
+          await journal.save(valueJson);
+        } catch (_) {
+          _journals.remove(id);
+          rethrow;
+        }
+        return;
+      }
       final message = <String, Object>{
         'value': valueJson,
         'scope': _hash(scope),
@@ -222,13 +267,6 @@ class ProductionSnapshotStore {
           ? await compute(_encodeSnapshotEnvelope, message)
           : _encodeSnapshotEnvelope(message);
       if (!current()) return;
-      // A failed logout deletion must not expose the old files when storage
-      // becomes readable again. A later successful save first retries clear.
-      if (_needsClear) {
-        await _backend.clear();
-        if (!current()) return;
-        _needsClear = false;
-      }
       // Reserve room before writing, so a crash after the atomic replace
       // cannot leave the persistent cache above its declared byte budget.
       await _trim(incomingId: id, incomingBytes: bytes.length);
@@ -245,11 +283,12 @@ class ProductionSnapshotStore {
     final retained = <ProductionSnapshotStoredEntry>[];
     for (final entry in entries) {
       final age = now - entry.savedAtMs;
+      if (entry.id == incomingId) continue;
       if (entry.bytes > maxEntryBytes ||
           age < 0 ||
           age >= maxAge.inMilliseconds) {
-        await _backend.remove(entry.id);
-      } else if (entry.id != incomingId) {
+        await _drop(entry.id);
+      } else {
         retained.add(entry);
       }
     }
@@ -258,7 +297,7 @@ class ProductionSnapshotStore {
     var bytes = retained.fold<int>(incomingBytes, (sum, e) => sum + e.bytes);
     for (final entry in retained) {
       if (count <= maxEntries && bytes <= maxTotalBytes) break;
-      await _backend.remove(entry.id);
+      await _drop(entry.id);
       count--;
       bytes -= entry.bytes;
     }
@@ -274,7 +313,7 @@ class ProductionSnapshotStore {
       _keyGenerations.clear();
     }
     _keyGenerations[id] = (_keyGenerations[id] ?? 0) + 1;
-    return _serial<void>(null, () => _backend.remove(id));
+    return _serial<void>(null, () => _drop(id));
   }
 
   /// Synchronously invalidates reads and saves already waiting for storage.
@@ -283,6 +322,7 @@ class ProductionSnapshotStore {
     _generation++;
     _keyGenerations.clear();
     _needsClear = true;
+    _journals.clear();
     return _serial<void>(null, () async {
       await _backend.clear();
       _needsClear = false;

@@ -10,7 +10,7 @@ ProductionSnapshotBackend createProductionSnapshotBackend() =>
 
 /// IndexedDB-backed SQLite, matching the application's existing chat runtime.
 /// Using its factory directly does not change the global chat database factory.
-class WebProductionSnapshotBackend implements ProductionSnapshotBackend {
+class WebProductionSnapshotBackend implements ProductionJournalBackend {
   Future<Database>? _opening;
 
   Future<Database> _database() {
@@ -56,6 +56,16 @@ class WebProductionSnapshotBackend implements ProductionSnapshotBackend {
       {'id': id, 'saved_at_ms': savedAtMs, 'value': bytes},
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+  }
+
+  @override
+  Future<void> append(String id, Uint8List bytes,
+      {required int expectedBytes, required int savedAtMs}) async {
+    final count = await (await _database()).rawUpdate(
+        'UPDATE production_snapshots SET value = CAST(value || ? AS BLOB), saved_at_ms = ? '
+        'WHERE id = ? AND length(value) = ?',
+        [bytes, savedAtMs, id, expectedBytes]);
+    if (count != 1) throw StateError('Queue checkpoint changed');
   }
 
   @override

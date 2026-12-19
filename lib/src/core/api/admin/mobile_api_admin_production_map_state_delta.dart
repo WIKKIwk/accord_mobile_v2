@@ -61,6 +61,18 @@ Map<String, Map<String, T>> _applyProductionMapNestedPatch<T>(
   }
 }
 
+Map<String, Map<String, String>> _applyStatusPatch(
+  Map<String, Map<String, String>> before,
+  Object? raw,
+  String Function(Object?) decode,
+) {
+  try {
+    return applyStatusPatch(before, raw, decode);
+  } on FormatException catch (error) {
+    throw _productionMapQueueContractException(error.message);
+  }
+}
+
 Map<String, dynamic> _productionMapPatchObject(Object? raw) {
   if (raw is! Map) {
     throw _productionMapQueueContractException('state object required');
@@ -273,7 +285,7 @@ class AdminProductionMapLiveStateDelta
           compact: protocol == 'state_delta_v2'),
       workerListRows: _applyProductionMapFieldPatch(before.workerListRows,
           patch['worker_list_rows'], (raw) => WorkerOrderListRow.fromJson(_productionMapPatchObject(raw))),
-      workerDisplayStates: _applyProductionMapNestedPatch(before.workerDisplayStates,
+      workerDisplayStates: _applyStatusPatch(before.workerDisplayStates,
           patch['worker_display_states'], _workerDisplayState),
       workerReportPrompts: _applyProductionMapNestedPatch(before.workerReportPrompts,
           patch['worker_report_prompts'], (raw) => WorkerStageReportPrompt.fromJson(_productionMapPatchObject(raw))),
@@ -298,9 +310,9 @@ class AdminProductionMapLiveStateDelta
       visibleOrderIds: _applyProductionMapSequencePatch(
           before.visibleOrderIds, patch['visible_order_ids'],
           compact: protocol == 'state_delta_v2'),
-      queueStates: _applyProductionMapNestedPatch(
+      queueStates: _applyStatusPatch(
           before.queueStates, patch['queue_states'], _productionMapPatchString),
-      stageStates: _applyProductionMapNestedPatch(
+      stageStates: _applyStatusPatch(
           before.stageStates, patch['stage_states'], _productionMapPatchString),
       queuePolicies: _applyProductionMapFieldPatch(
           before.queuePolicies,

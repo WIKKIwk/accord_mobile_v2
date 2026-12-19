@@ -9,6 +9,13 @@ abstract interface class ProductionSnapshotBackend {
   Future<void> clear();
 }
 
+/// Implementations append only at the end of the verified checkpoint.
+abstract interface class ProductionJournalBackend
+    implements ProductionSnapshotBackend {
+  Future<void> append(String id, Uint8List bytes,
+      {required int expectedBytes, required int savedAtMs});
+}
+
 class ProductionSnapshotStoredEntry {
   const ProductionSnapshotStoredEntry({
     required this.id,
