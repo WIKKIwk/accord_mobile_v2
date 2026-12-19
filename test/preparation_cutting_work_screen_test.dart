@@ -521,6 +521,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('0 ta rulon · Tugallanmoqda'), findsOneWidget);
+      final unfinished = find.descendant(
+        of: historyRow, matching: find.byType(ProductionSequenceRow));
+      expect(tester.widget<ProductionSequenceRow>(unfinished).onLongPress, isNull);
       expect(tester.getCenter(warehouse), warehousePosition);
       expect(find.byTooltip('Ombor: Ombor B'), findsOneWidget);
       await tester.tap(warehouse);
@@ -801,17 +804,8 @@ void main() {
       expect(find.text('Ishni qayta ochish'), findsNothing);
       await tester.longPress(sheetText('9\u202f150 m · 90.5 kg'));
       await tester.pumpAndSettle();
-      final selector = {
-        'action': 'reopen',
-        'apparatus': 'preparation',
-        'order_id': '25',
-        'batch_id': job['revision'].toString(),
-      };
-      expect(corrections.single, selector);
-      final reopen = find.byKey(const ValueKey('worker-reactivate-completed-work'));
-      expect(tester.widget<FilledButton>(reopen).onPressed, isNull);
-      expect(find.textContaining(finalBarcode), findsOneWidget);
-      await press('Rulon tafsilotlari va QR');
+      expect(corrections, isEmpty);
+      expect(find.text('Ishni qayta ochish'), findsNothing);
       expect(tester.widget<RpsQrPreview>(find.byType(RpsQrPreview)).payload, finalBarcode);
       expect(labelRequests, isEmpty);
       await tester.ensureVisible(reprint);
@@ -845,11 +839,29 @@ void main() {
       expect(find.text('Yorliq tanlangan rulonga mos kelmadi.'), findsOneWidget);
       expect(prints, hasLength(4));
       await closeSheet();
-      await tester.ensureVisible(sheetText('750 m · 23.4 kg'));
-      await tester.longPress(sheetText('750 m · 23.4 kg'));
+      await closeSheet();
+      await tester.longPress(historyRow);
+      await tester.pumpAndSettle();
+      final selector = {
+        'action': 'reopen',
+        'apparatus': 'preparation',
+        'order_id': '25',
+        'batch_id': job['revision'].toString(),
+      };
+      expect(corrections.single, selector);
+      final reopen = find.byKey(const ValueKey('worker-reactivate-completed-work'));
+      expect(tester.widget<FilledButton>(reopen).onPressed, isNull);
+      expect(find.textContaining('Bichim #25 ·'), findsOneWidget);
+      expect(find.textContaining('Buyurtma yopilgan'), findsOneWidget);
+      expect(find.byKey(const ValueKey('worker-reactivate-denial-details')), findsNothing);
+      expect(find.text('Rulon tafsilotlari va QR'), findsNothing);
+      expect(find.textContaining(finalBarcode), findsNothing);
+      await closeSheet();
+      await tester.longPress(historyRow);
       await tester.pumpAndSettle();
       expect(corrections.last, selector);
-      expect(find.textContaining(detachedBarcode), findsOneWidget);
+      expect(find.textContaining(detachedBarcode), findsNothing);
+      expect(find.text('Rulonlar tarixi'), findsNothing);
       await tester.tap(reopen);
       await tester.pumpAndSettle();
       expect(corrections, [selector, selector]);
@@ -974,7 +986,7 @@ void main() {
                 data = body.containsKey('target')
                     ? {'applied': true}
                     : corrections.length == 1
-                        ? {'available': false, 'denial_reason': 'apparatus_busy'}
+                        ? {'available': false, 'denial_reason': 'order_closed'}
                         : {
                             'available': true,
                             'target': {

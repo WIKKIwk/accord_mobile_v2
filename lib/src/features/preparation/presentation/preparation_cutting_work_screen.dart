@@ -12,6 +12,7 @@ import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/feedback/worker_action_sheet.dart';
+import '../../../core/widgets/feedback/worker_corrections.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
@@ -587,6 +588,46 @@ class _PreparationCuttingWorkScreenState
     );
   }
 
+  Future<void> _openHistory(PreparationCuttingJob job,
+      {bool reopen = false}) async {
+    bool current() =>
+        _current &&
+        _showHistory &&
+        !_validating &&
+        _historyJobs?.any((item) =>
+                item.id == job.id &&
+                item.revision == job.revision &&
+                item.workerId == job.workerId &&
+                item.controlState == job.controlState &&
+                item.status == job.status) ==
+            true;
+    if (_openingSheet || !current()) return;
+    _openingSheet = true;
+    _searchFocus.unfocus();
+    try {
+      if (!reopen) {
+        await showPreparationCuttingHistory(context, job, isCurrent: current);
+        return;
+      }
+      final attempted = await previewWorkerReactivation(
+        context: context,
+        apparatus: 'preparation',
+        orderId: job.id.toString(),
+        batchId: job.revision.toString(),
+        preparation: true,
+        isCurrent: () => current() && ModalRoute.isCurrentOf(context) == true,
+        identityFor: (_) => 'Bichim #${job.id} · ${cuttingJobTitle(job)}',
+        action: 'Ishni qayta ochish',
+        explanation:
+            'Bichim pauzada qayta ochiladi. Avval chiqarilgan rulonlar va hisobotlar saqlanadi.',
+        showDenialDetails: false,
+      );
+      if (attempted && _current) await _refresh();
+    } finally {
+      _openingSheet = false;
+    }
+  }
+
   Widget _queueRow(BuildContext context, PreparationCuttingJob job, int index,
       M3SegmentVerticalSlot slot,
       {required bool history}) {
@@ -604,26 +645,16 @@ class _PreparationCuttingWorkScreenState
           ? '${(job.completion?.rolls ?? job.detachedRolls).length} ta rulon · ${completed ? 'Tugallangan' : 'Tugallanmoqda'}'
           : cuttingJobSubtitle(job),
       onTap: history
-          ? () => unawaited(showPreparationCuttingHistory(
-                context,
-                job,
-                onChanged: _refresh,
-                isCurrent: () =>
-                    _current &&
-                    _showHistory &&
-                    !_validating &&
-                    _historyJobs?.any((item) =>
-                        item.id == job.id &&
-                        item.revision == job.revision &&
-                        item.workerId == job.workerId &&
-                        item.controlState == job.controlState &&
-                        item.status == job.status) == true,
-              ))
+          ? () => unawaited(_openHistory(job))
           : () => unawaited(_open(job, head: _isQueueHead(job))),
-      onLongPress: history || preparationCuttingMenuActions(job).isEmpty
-          ? null
-          : () =>
-              unawaited(_open(job, head: _isQueueHead(job), showActions: true)),
+      onLongPress: history
+          ? completed && job.completion != null && job.controlState == 'active'
+              ? () => unawaited(_openHistory(job, reopen: true))
+              : null
+          : preparationCuttingMenuActions(job).isEmpty
+              ? null
+              : () => unawaited(
+                  _open(job, head: _isQueueHead(job), showActions: true)),
     );
   }
 }

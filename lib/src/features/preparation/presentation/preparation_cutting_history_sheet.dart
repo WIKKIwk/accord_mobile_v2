@@ -7,67 +7,31 @@ import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/display/detail_info_row.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
-import '../../../core/widgets/feedback/worker_corrections.dart';
 import '../../shared/presentation/widgets/worker_output_history.dart';
 import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'widgets/preparation_cut_layout.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
-import 'widgets/preparation_correction.dart';
 
 Future<void> showPreparationCuttingHistory(
   BuildContext context,
   PreparationCuttingJob job, {
-  required Future<void> Function() onChanged,
   required bool Function() isCurrent,
 }) {
   final scope = currentSessionReadScope();
   final rolls = job.completion?.rolls ?? job.detachedRolls;
   final completion = job.completion;
   final identity = 'Bichim #${job.id} · ${cuttingJobTitle(job)}';
-  final canReopen = completion != null &&
-      job.status == 'completed' &&
-      job.controlState == 'active';
   var busy = false;
 
-  Future<void> openRoll(BuildContext sheet, PreparationCuttingRoll roll,
-      {bool actions = false}) async {
+  Future<void> openRoll(BuildContext sheet, PreparationCuttingRoll roll) async {
     bool current() =>
         sheet.mounted && scope == currentSessionReadScope() && isCurrent();
     if (busy || !current()) return;
-    Future<void> details() => _showRollQr(sheet, job, roll, current);
     busy = true;
     try {
-      if (!actions || !canReopen) {
-        await details();
-        return;
-      }
-      final attempted = await previewWorkerReactivation(
-        context: sheet,
-        apparatus: 'preparation',
-        orderId: job.id.toString(),
-        batchId: job.revision.toString(),
-        preparation: true,
-        isCurrent: current,
-        identityFor: (_) => [
-          identity,
-          preparationCuttingRollTitle(job.plan, roll),
-          if (roll.barcode?.isNotEmpty == true) roll.barcode!,
-        ].join('\n'),
-        action: 'Ishni qayta ochish',
-        explanation:
-            'Bichim pauzada qayta ochiladi. Avval chiqarilgan rulonlar va hisobotlar saqlanadi.',
-        detailsLabel: sheet.l10n
-            .productionText('worker.reactivate.preparation_roll_details'),
-        showDetails: details,
-      );
-      if (attempted && scope == currentSessionReadScope()) {
-        if (sheet.mounted && ModalRoute.isCurrentOf(sheet) == true) {
-          Navigator.of(sheet).pop();
-        }
-        await onChanged();
-      }
+      await _showRollQr(sheet, job, roll, current);
     } finally {
       busy = false;
     }
@@ -122,14 +86,6 @@ Future<void> showPreparationCuttingHistory(
                     value: '${n(job.actualRemainder)} m',
                   ),
                   ...preparationRemainderRows(job),
-                  if (rolls.isEmpty && canReopen)
-                    PreparationCorrection(
-                      apparatus: 'preparation',
-                      workId: job.id.toString(),
-                      occurrence: job.revision.toString(),
-                      identity: identity,
-                      onChanged: onChanged,
-                    ),
                 ],
               ),
               itemBuilder: (roll, index) => WorkerOutputCard(
@@ -137,7 +93,6 @@ Future<void> showPreparationCuttingHistory(
                 index: index,
                 title: preparationCuttingRollTitle(plan, roll),
                 onTap: () => openRoll(context, roll),
-                onLongPress: () => openRoll(context, roll, actions: true),
                 children: [
                   DetailInfoRow(
                     label: roll.kg == null ? 'Metraj' : 'Metraj · vazn',

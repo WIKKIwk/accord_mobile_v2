@@ -57,7 +57,7 @@ Future<bool> previewWorkerReactivation({
   bool Function()? isCurrent,
   bool preparation = false,
   Future<void> Function()? showDetails,
-  String? detailsLabel,
+  bool showDenialDetails = true,
 }) async {
   final scope = currentSessionReadScope();
   AdminWorkReactivationPreview? preview;
@@ -87,7 +87,7 @@ Future<bool> previewWorkerReactivation({
     explanation: explanation,
     preparation: preparation,
     showDetails: showDetails,
-    detailsLabel: detailsLabel,
+    showDenialDetails: showDenialDetails,
     isCurrent: isCurrent,
   );
 }
@@ -101,7 +101,7 @@ Future<bool> presentWorkerReactivation({
   required String explanation,
   bool preparation = false,
   Future<void> Function()? showDetails,
-  String? detailsLabel,
+  bool showDenialDetails = true,
   bool Function()? isCurrent,
 }) async {
   final scope = currentSessionReadScope();
@@ -132,7 +132,8 @@ Future<bool> presentWorkerReactivation({
               icon: const Icon(Icons.restart_alt_rounded),
               label: Text(action),
             ),
-            if (target == null &&
+            if (showDenialDetails &&
+                target == null &&
                 (reason == 'final_stage_closed' || reason == 'order_closed'))
               TextButton.icon(
                 key: const ValueKey('worker-reactivate-denial-details'),
@@ -163,7 +164,7 @@ Future<bool> presentWorkerReactivation({
                 onPressed: () => Navigator.of(sheetContext)
                     .pop(_WorkerReactivationChoice.details),
                 icon: const Icon(Icons.info_outline),
-                label: Text(detailsLabel ?? l10n.productionText(preparation
+                label: Text(l10n.productionText(preparation
                     ? 'worker.reactivate.roll_details'
                     : 'worker.reactivate.details')),
               ),
