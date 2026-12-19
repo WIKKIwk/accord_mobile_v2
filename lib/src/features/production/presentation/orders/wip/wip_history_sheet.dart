@@ -136,9 +136,6 @@ class _WorkerWipHistorySheet extends StatefulWidget {
 class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
   late Future<List<AdminProgressBatch>> _future;
   late final String _historyReadScope;
-  String _searchBatchId = '';
-  bool _searchingQr = false;
-  bool _searchNotFound = false;
   bool _reactivationInFlight = false;
   bool get _historyScopeCurrent =>
       !widget.assignedApparatusOutputOnly ||
@@ -272,35 +269,7 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
     final future = _load();
     setState(() {
       _future = future;
-      _searchBatchId = '';
-      _searchNotFound = false;
     });
-  }
-
-  Future<void> _searchWipQr(List<AdminProgressBatch> batches) async {
-    if (_searchingQr) return;
-    setState(() {
-      _searchingQr = true;
-      _searchNotFound = false;
-    });
-    try {
-      final scanned = await showRawMaterialScanDialog(
-        context,
-        title: context.l10n.productionText('worker.wip.history.search_qr'),
-        manualLabel: context.l10n.productionText('worker.wip.history.enter_qr'),
-      );
-      if (!mounted || scanned == null) return;
-      final qr = scanned.trim().toUpperCase();
-      final matches = batches.where(
-        (batch) => batch.qrPayload.trim().toUpperCase() == qr,
-      );
-      setState(() {
-        _searchBatchId = matches.isEmpty ? '' : matches.first.batchId;
-        _searchNotFound = matches.isEmpty;
-      });
-    } finally {
-      if (mounted) setState(() => _searchingQr = false);
-    }
   }
 
   bool _canReprintWip(AdminProgressBatch batch) {
@@ -425,8 +394,6 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final map = widget.order.map;
     final title = _workerWipFirstNotEmpty([
       map.orderNumber,
@@ -439,122 +406,67 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
       widget.apparatus?.name ?? '',
       widget.apparatusTitle,
     ]);
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.86;
+    return FutureBuilder<List<AdminProgressBatch>>(
+      future: _future,
+      builder: (context, snapshot) {
+        final batches = snapshot.data ?? const <AdminProgressBatch>[];
+        Widget? placeholder;
+        if (snapshot.connectionState != ConnectionState.done) {
+          placeholder = const Center(child: AppLoadingIndicator());
+        } else if (snapshot.hasError) {
+          final error = snapshot.error;
+          placeholder = _WorkerWipHistoryError(
+            onRetry: _retry,
+            accessDenied: error is MobileApiException &&
+                (error.statusCode == 403 || error.code == 'forbidden'),
+          );
+        } else if (batches.isEmpty) {
+          placeholder = const _WorkerWipHistoryEmpty();
+        }
+        final waitingCount = batches
+            .where((batch) => _workerWipKind(batch) == WipBatchStatus.waiting)
+            .length;
+        final inUseCount = batches
+            .where((batch) => _workerWipKind(batch) == WipBatchStatus.inUse)
+            .length;
+        final processedCount = batches
+            .where((batch) => _workerWipKind(batch) == WipBatchStatus.processed)
+            .length;
 
-    return SafeArea(
-      key: widget.sourceApparatusId.trim().isNotEmpty
-          ? const ValueKey('apparatus-wip-history-sheet')
-          : null,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                context.l10n.productionText('worker.wip.history.title'),
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                [
-                  if (title.isNotEmpty) title,
-                  if (product.isNotEmpty && product != title) product,
-                  if (apparatusTitle.isNotEmpty) apparatusTitle,
-                ].join(' • '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: FutureBuilder<List<AdminProgressBatch>>(
-                  future: _future,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState != ConnectionState.done) {
-                      return const Center(child: AppLoadingIndicator());
-                    }
-                    if (snapshot.hasError) {
-                      final error = snapshot.error;
-                      return _WorkerWipHistoryError(
-                        onRetry: _retry,
-                        accessDenied: error is MobileApiException &&
-                            (error.statusCode == 403 ||
-                                error.code == 'forbidden'),
-                      );
-                    }
-                    final batches =
-                        snapshot.data ?? const <AdminProgressBatch>[];
-                    if (batches.isEmpty) {
-                      return const _WorkerWipHistoryEmpty();
-                    }
-                    return _WorkerWipHistoryList(
-                      batches: batches,
-                      showOutputTotals: widget.assignedApparatusOutputOnly,
-                      searchBatchId: _searchBatchId,
-                      apparatusCatalog: widget.apparatusCatalog,
-                      onTap: (batch) => unawaited(_showWipDetails(batch)),
-                      onLongPress: (batch) => unawaited(_showWipActions(batch)),
-                    );
-                  },
-                ),
-              ),
-              if (widget.workerMode) ...[
-                if (_searchNotFound) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n.productionText(
-                      'worker.wip.history.qr_not_found',
-                    ),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.error,
-                    ),
-                  ),
-                ],
-                if (_searchBatchId.isNotEmpty)
-                  TextButton.icon(
-                    key: const ValueKey('worker-wip-show-all'),
-                    onPressed: () => setState(() {
-                      _searchBatchId = '';
-                      _searchNotFound = false;
-                    }),
-                    icon: const Icon(Icons.list_rounded),
-                    label: Text(context.l10n.productionText(
-                      'worker.wip.history.show_all',
-                    )),
-                  ),
-                const SizedBox(height: 12),
-                FutureBuilder<List<AdminProgressBatch>>(
-                  future: _future,
-                  builder: (context, snapshot) {
-                    final batches = snapshot.data;
-                    return FilledButton.icon(
-                      key: const ValueKey('worker-wip-search-qr'),
-                      onPressed: !_searchingQr &&
-                              !snapshot.hasError &&
-                              snapshot.connectionState ==
-                                  ConnectionState.done &&
-                              batches != null &&
-                              batches.isNotEmpty
-                          ? () => _searchWipQr(batches)
-                          : null,
-                      icon: const Icon(Icons.qr_code_scanner_rounded),
-                      label: Text(context.l10n.productionText(
-                        'worker.wip.history.search_qr',
-                      )),
-                    );
-                  },
-                ),
-              ],
-            ],
+        return WorkerOutputHistory<AdminProgressBatch>(
+          key: ObjectKey(_future),
+          sheetKey: widget.sourceApparatusId.trim().isNotEmpty
+              ? const ValueKey('apparatus-wip-history-sheet')
+              : null,
+          title: context.l10n.productionText('worker.wip.history.title'),
+          subtitle: [
+            if (title.isNotEmpty) title,
+            if (product.isNotEmpty && product != title) product,
+            if (apparatusTitle.isNotEmpty) apparatusTitle,
+          ].join(' • '),
+          items: batches,
+          placeholder: placeholder,
+          newestFirst: widget.assignedApparatusOutputOnly,
+          qrFor: widget.workerMode ? (batch) => batch.qrPayload : null,
+          summary: _WorkerWipHistorySummary(
+            count: batches.length,
+            waitingCount: waitingCount,
+            inUseCount: inUseCount,
+            processedCount: processedCount,
+            outputTotals: widget.assignedApparatusOutputOnly
+                ? _WorkerWipHistoryTotals.fromBatches(batches)
+                : null,
           ),
-        ),
-      ),
+          itemBuilder: (batch, index) => _WorkerWipHistoryCard(
+            key: ValueKey('worker-wip-item-$index'),
+            batch: batch,
+            index: index,
+            apparatusCatalog: widget.apparatusCatalog,
+            onTap: () => unawaited(_showWipDetails(batch)),
+            onLongPress: () => unawaited(_showWipActions(batch)),
+          ),
+        );
+      },
     );
   }
 }
@@ -664,70 +576,6 @@ List<AdminProgressBatch> _wipBatchesProducedByApparatus(
   ];
 }
 
-class _WorkerWipHistoryList extends StatelessWidget {
-  const _WorkerWipHistoryList({
-    required this.batches,
-    this.showOutputTotals = false,
-    this.searchBatchId = '',
-    required this.apparatusCatalog,
-    required this.onTap,
-    required this.onLongPress,
-  });
-  final List<AdminProgressBatch> batches;
-  final bool showOutputTotals;
-  final String searchBatchId;
-  final List<AdminApparatus> apparatusCatalog;
-  final void Function(AdminProgressBatch batch)? onTap;
-  final void Function(AdminProgressBatch batch)? onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final waitingCount = batches
-        .where((batch) => _workerWipKind(batch) == WipBatchStatus.waiting)
-        .length;
-    final inUseCount = batches
-        .where((batch) => _workerWipKind(batch) == WipBatchStatus.inUse)
-        .length;
-    final processedCount = batches
-        .where((batch) => _workerWipKind(batch) == WipBatchStatus.processed)
-        .length;
-
-    return ListView(
-      key: const ValueKey('worker-wip-history-sheet'),
-      padding: const EdgeInsets.only(bottom: 8),
-      children: [
-        _WorkerWipHistorySummary(
-          count: batches.length,
-          waitingCount: waitingCount,
-          inUseCount: inUseCount,
-          processedCount: processedCount,
-          outputTotals: showOutputTotals
-              ? _WorkerWipHistoryTotals.fromBatches(batches)
-              : null,
-        ),
-        const SizedBox(height: 12),
-        for (final index in showOutputTotals
-            ? List.generate(batches.length, (i) => batches.length - 1 - i)
-            : List.generate(batches.length, (i) => i))
-          if (searchBatchId.isEmpty || batches[index].batchId == searchBatchId)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _WorkerWipHistoryCard(
-                key: ValueKey('worker-wip-item-$index'),
-                batch: batches[index],
-                index: index,
-                apparatusCatalog: apparatusCatalog,
-                onTap: onTap == null ? null : () => onTap!(batches[index]),
-                onLongPress: onLongPress == null
-                    ? null
-                    : () => onLongPress!(batches[index]),
-              ),
-            ),
-      ],
-    );
-  }
-}
-
 class _WorkerWipHistorySummary extends StatelessWidget {
   const _WorkerWipHistorySummary({
     required this.count,
@@ -745,94 +593,71 @@ class _WorkerWipHistorySummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Card.filled(
-      key: const ValueKey('worker-wip-count'),
-      color: scheme.tertiaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return WorkerOutputSummary(
+      title: context.l10n.productionText('worker.wip.history.summary',
+          values: {'count': count}),
+      description:
+          context.l10n.productionText('worker.wip.history.description'),
+      children: [
+        if (outputTotals != null) ...[
+          const SizedBox(height: 10),
+          _WorkerWipTotalLine(
+            key: const ValueKey('worker-wip-total-gross'),
+            label: context.l10n.productionText(
+              'worker.wip.history.total_gross',
+            ),
+            unit: 'kg',
+            total: outputTotals!.gross,
+          ),
+          _WorkerWipTotalLine(
+            key: const ValueKey('worker-wip-total-net'),
+            label: context.l10n.productionText(
+              'worker.wip.history.total_net',
+            ),
+            unit: 'kg',
+            total: outputTotals!.net,
+          ),
+          _WorkerWipTotalLine(
+            key: const ValueKey('worker-wip-total-meters'),
+            label: context.l10n.productionText(
+              'worker.wip.history.total_meters',
+            ),
+            unit: 'm',
+            total: outputTotals!.meters,
+          ),
+        ],
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
           children: [
-            Text(
-              context.l10n.productionText(
-                'worker.wip.history.summary',
-                values: {'count': count},
+            LabeledMetric(
+              foreground: scheme.onTertiaryContainer,
+              compact: true,
+              label: context.l10n.productionText(
+                'worker.wip.status.waiting',
               ),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: scheme.onTertiaryContainer,
-                    fontWeight: FontWeight.w800,
-                  ),
+              value: '$waitingCount',
             ),
-            const SizedBox(height: 4),
-            Text(
-              context.l10n.productionText(
-                'worker.wip.history.description',
+            LabeledMetric(
+              foreground: scheme.onTertiaryContainer,
+              compact: true,
+              label: context.l10n.productionText(
+                'worker.wip.status.in_progress',
               ),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onTertiaryContainer,
-                  ),
+              value: '$inUseCount',
             ),
-            if (outputTotals != null) ...[
-              const SizedBox(height: 10),
-              _WorkerWipTotalLine(
-                key: const ValueKey('worker-wip-total-gross'),
-                label: context.l10n.productionText(
-                  'worker.wip.history.total_gross',
-                ),
-                unit: 'kg',
-                total: outputTotals!.gross,
+            LabeledMetric(
+              foreground: scheme.onTertiaryContainer,
+              compact: true,
+              label: context.l10n.productionText(
+                'worker.wip.status.used',
               ),
-              _WorkerWipTotalLine(
-                key: const ValueKey('worker-wip-total-net'),
-                label: context.l10n.productionText(
-                  'worker.wip.history.total_net',
-                ),
-                unit: 'kg',
-                total: outputTotals!.net,
-              ),
-              _WorkerWipTotalLine(
-                key: const ValueKey('worker-wip-total-meters'),
-                label: context.l10n.productionText(
-                  'worker.wip.history.total_meters',
-                ),
-                unit: 'm',
-                total: outputTotals!.meters,
-              ),
-            ],
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                LabeledMetric(
-                  foreground: scheme.onTertiaryContainer,
-                  compact: true,
-                  label: context.l10n.productionText(
-                    'worker.wip.status.waiting',
-                  ),
-                  value: '$waitingCount',
-                ),
-                LabeledMetric(
-                  foreground: scheme.onTertiaryContainer,
-                  compact: true,
-                  label: context.l10n.productionText(
-                    'worker.wip.status.in_progress',
-                  ),
-                  value: '$inUseCount',
-                ),
-                LabeledMetric(
-                  foreground: scheme.onTertiaryContainer,
-                  compact: true,
-                  label: context.l10n.productionText(
-                    'worker.wip.status.used',
-                  ),
-                  value: '$processedCount',
-                ),
-              ],
+              value: '$processedCount',
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -925,8 +750,6 @@ class _WorkerWipTotalLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = theme.colorScheme.onTertiaryContainer;
     final value = total.knownCount == 0
         ? context.l10n.productionText('worker.paddon.bobina_unknown')
         : formatQuantityWithUnit(
@@ -935,25 +758,10 @@ class _WorkerWipTotalLine extends StatelessWidget {
             decimalPlaces: 6,
             trimTrailingZeros: true,
           );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '$label: $value',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        if (total.knownCount > 0 && total.missingCount > 0)
-          Text(
-            context.l10n.productionText(
-              'worker.wip.history.partial_total',
-              values: {'count': total.missingCount},
-            ),
-            style: theme.textTheme.bodySmall?.copyWith(color: color),
-          ),
-      ],
+    return WorkerOutputTotalLine(
+      label: label,
+      value: value,
+      missingCount: total.knownCount > 0 ? total.missingCount : 0,
     );
   }
 }
@@ -1003,132 +811,94 @@ class _WorkerWipHistoryCard extends StatelessWidget {
     );
     final action = _workerWipActionLabel(batch.action, context.l10n);
 
-    return Card.filled(
-      color: scheme.surfaceContainerHighest,
-      child: WorkerOutputActions(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: scheme.secondaryContainer,
-                    foregroundColor: scheme.onSecondaryContainer,
-                    child: UrduAwareText('${index + 1}'),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      product,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: WipStatusChip(
-                             status: kind,
-                             label: statusLabel,
-                             compact: true,
-                           ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              DetailInfoRow(
-                labelWidth: 108,
-                padding: const EdgeInsets.only(top: 6),
-                label: context.l10n.productionText('worker.wip.info.quantity'),
-                value: formatQuantityWithUnit(
-                  batch.producedQty,
-                  batch.uom,
-                  trimTrailingZeros: true,
-                ),
-              ),
-              if (batch.startedAtUnix > 0)
-                DetailInfoRow(
-                  labelWidth: 108,
-                  padding: const EdgeInsets.only(top: 6),
-                  label: context.l10n.productionText('worker.wip.info.started'),
-                  value: formatUnixSecondsLocalDateTime(batch.startedAtUnix),
-                ),
-              if (batch.completedAtUnix > 0)
-                DetailInfoRow(
-                  labelWidth: 108,
-                  padding: const EdgeInsets.only(top: 6),
-                  label:
-                      context.l10n.productionText('worker.wip.info.finished'),
-                  value: formatUnixSecondsLocalDateTime(batch.completedAtUnix),
-                ),
-              DetailInfoRow(
-                labelWidth: 108,
-                padding: const EdgeInsets.only(top: 6),
-                label: context.l10n.productionText('worker.wip.info.source'),
-                value: canonicalApparatusDisplayLabel(
-                  _workerWipValue(batch.apparatus),
-                  apparatusCatalog,
-                ),
-              ),
-              if (action.isNotEmpty)
-                DetailInfoRow(
-                  labelWidth: 108,
-                  padding: const EdgeInsets.only(top: 6),
-                  label: context.l10n.productionText('worker.wip.info.action'),
-                  value: action,
-                ),
-              DetailInfoRow(
-                labelWidth: 108,
-                padding: const EdgeInsets.only(top: 6),
-                label: context.l10n.productionText('worker.wip.info.location'),
-                value: current,
-              ),
-              DetailInfoRow(
-                labelWidth: 108,
-                padding: const EdgeInsets.only(top: 6),
-                label: context.l10n.productionText(
-                  'worker.wip.info.next_machine',
-                ),
-                value: _workerWipValue(next),
-              ),
-              DetailInfoRow(
-                labelWidth: 108,
-                padding: const EdgeInsets.only(top: 6),
-                label: context.l10n.productionText('worker.wip.info.worker'),
-                value: worker,
-              ),
-              if (batch.qrPayload.trim().isNotEmpty) ...[
-                const SizedBox(height: 8),
-                UrduAwareText(
-                  '${context.l10n.productionText('worker.wip.info.qr')} ${batch.qrPayload.trim()}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (batch.description.trim().isNotEmpty) ...[
-                const SizedBox(height: 6),
-                UrduAwareText(
-                  '${context.l10n.productionText('worker.wip.info.note')}: ${batch.description.trim()}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ],
+    return WorkerOutputCard(
+      index: index,
+      title: product,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      status: WipStatusChip(status: kind, label: statusLabel, compact: true),
+      children: [
+        DetailInfoRow(
+          labelWidth: 108,
+          padding: const EdgeInsets.only(top: 6),
+          label: context.l10n.productionText('worker.wip.info.quantity'),
+          value: formatQuantityWithUnit(
+            batch.producedQty,
+            batch.uom,
+            trimTrailingZeros: true,
           ),
         ),
-      ),
+        if (batch.startedAtUnix > 0)
+          DetailInfoRow(
+            labelWidth: 108,
+            padding: const EdgeInsets.only(top: 6),
+            label: context.l10n.productionText('worker.wip.info.started'),
+            value: formatUnixSecondsLocalDateTime(batch.startedAtUnix),
+          ),
+        if (batch.completedAtUnix > 0)
+          DetailInfoRow(
+            labelWidth: 108,
+            padding: const EdgeInsets.only(top: 6),
+            label: context.l10n.productionText('worker.wip.info.finished'),
+            value: formatUnixSecondsLocalDateTime(batch.completedAtUnix),
+          ),
+        DetailInfoRow(
+          labelWidth: 108,
+          padding: const EdgeInsets.only(top: 6),
+          label: context.l10n.productionText('worker.wip.info.source'),
+          value: canonicalApparatusDisplayLabel(
+            _workerWipValue(batch.apparatus),
+            apparatusCatalog,
+          ),
+        ),
+        if (action.isNotEmpty)
+          DetailInfoRow(
+            labelWidth: 108,
+            padding: const EdgeInsets.only(top: 6),
+            label: context.l10n.productionText('worker.wip.info.action'),
+            value: action,
+          ),
+        DetailInfoRow(
+          labelWidth: 108,
+          padding: const EdgeInsets.only(top: 6),
+          label: context.l10n.productionText('worker.wip.info.location'),
+          value: current,
+        ),
+        DetailInfoRow(
+          labelWidth: 108,
+          padding: const EdgeInsets.only(top: 6),
+          label: context.l10n.productionText(
+            'worker.wip.info.next_machine',
+          ),
+          value: _workerWipValue(next),
+        ),
+        DetailInfoRow(
+          labelWidth: 108,
+          padding: const EdgeInsets.only(top: 6),
+          label: context.l10n.productionText('worker.wip.info.worker'),
+          value: worker,
+        ),
+        if (batch.qrPayload.trim().isNotEmpty) ...[
+          const SizedBox(height: 8),
+          UrduAwareText(
+            '${context.l10n.productionText('worker.wip.info.qr')} ${batch.qrPayload.trim()}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        if (batch.description.trim().isNotEmpty) ...[
+          const SizedBox(height: 6),
+          UrduAwareText(
+            '${context.l10n.productionText('worker.wip.info.note')}: ${batch.description.trim()}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

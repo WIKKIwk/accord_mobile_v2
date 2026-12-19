@@ -19,7 +19,6 @@ import '../../../core/widgets/feedback/worker_action_sheet.dart';
 import '../../../core/widgets/feedback/worker_order_detail_sheet.dart';
 import '../../../core/widgets/lists/lists.dart';
 import '../../shared/presentation/progress_printer_picker.dart';
-import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import '../../shared/models/app_models.dart' show UserRole;
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
@@ -691,6 +690,28 @@ class _CuttingJobFormulaTile extends StatelessWidget {
   }
 }
 
+List<PreparationCutGroup> preparationCutGroups(PreparationCuttingPlan plan) => [
+  for (final order in plan.orders)
+    (
+      orderId: order.id,
+      label: order.code,
+      title: order.title,
+      count: order.lanes,
+      width: order.width,
+      metres: order.metres,
+    ),
+  for (final (index, variant) in plan.variants.indexed)
+    if (variant.orderId == null)
+      (
+        orderId: null,
+        label: 'Variant ${index + 1}',
+        title: '',
+        count: variant.lanes,
+        width: variant.width,
+        metres: variant.lanes * variant.metresPerLane,
+      ),
+];
+
 class _CuttingJobOrdersCard extends StatelessWidget {
   const _CuttingJobOrdersCard({
     required this.job,
@@ -710,29 +731,8 @@ class _CuttingJobOrdersCard extends StatelessWidget {
     final overrun = plan.plannedOverrunMetres;
     final remaining = job.remainingParentMetres;
     final targets = plan.fullLengthOrders.map((order) => order.label).join(', ');
-    final groups = <PreparationCutGroup>[
-      if (!readOnly) ...[
-        for (final order in plan.orders)
-          (
-            orderId: order.id,
-            label: order.code,
-            title: order.title,
-            count: order.lanes,
-            width: order.width,
-            metres: order.metres,
-          ),
-        for (final (index, variant) in plan.variants.indexed)
-          if (variant.orderId == null)
-            (
-              orderId: null,
-              label: 'Variant ${index + 1}',
-              title: '',
-              count: variant.lanes,
-              width: variant.width,
-              metres: variant.lanes * variant.metresPerLane,
-            ),
-      ],
-    ];
+    final groups =
+        readOnly ? const <PreparationCutGroup>[] : preparationCutGroups(plan);
     final lanes = groups.fold<int>(0, (sum, group) => sum + group.count);
     return _CuttingDetailCard(
       readOnly: readOnly,
@@ -852,27 +852,18 @@ Iterable<Widget> preparationRemainderRows(PreparationCuttingJob job) sync* {
 
 Widget preparationCuttingRollRow(
   PreparationCuttingPlan plan,
-  PreparationCuttingRoll roll, {
-  VoidCallback? onTap,
-  VoidCallback? onLongPress,
-}) {
-  final metres = '${preparationCuttingNumber(roll.metres)} m';
-  final kg = roll.kg;
-  final row = ListTile(
-    dense: true,
-    contentPadding: EdgeInsets.zero,
-    title: Text(preparationCuttingRollTitle(plan, roll)),
-    subtitle: Text(
-        kg == null ? metres : '$metres · ${preparationCuttingNumber(kg)} kg'),
-    trailing: onTap == null ? null : const Icon(Icons.chevron_right_rounded),
-  );
-  if (onTap == null) return row;
-  return WorkerOutputActions(
-    onTap: onTap,
-    onLongPress: onLongPress,
-    child: row,
-  );
-}
+  PreparationCuttingRoll roll,
+) => ListTile(
+  dense: true,
+  contentPadding: EdgeInsets.zero,
+  title: Text(preparationCuttingRollTitle(plan, roll)),
+  subtitle: Text(preparationRollMeasurements(roll)),
+);
+
+String preparationRollMeasurements(PreparationCuttingRoll roll) => [
+  '${preparationCuttingNumber(roll.metres)} m',
+  if (roll.kg case final kg?) '${preparationCuttingNumber(kg)} kg',
+].join(' · ');
 
 enum _CuttingReport {
   remainder('Astatka topshirish', 'Topshirish'),

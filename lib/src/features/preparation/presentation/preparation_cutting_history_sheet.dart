@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/mobile_api.dart';
+import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
+import '../../../core/widgets/display/detail_info_row.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import '../../../core/widgets/feedback/worker_corrections.dart';
+import '../../shared/presentation/widgets/worker_output_history.dart';
 import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import '../models/preparation_cutting_work.dart';
 import 'preparation_cutting_job_sheet.dart';
+import 'widgets/preparation_cut_layout.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 import 'widgets/preparation_correction.dart';
 
@@ -69,6 +73,11 @@ Future<void> showPreparationCuttingHistory(
     }
   }
 
+  final n = preparationCuttingNumber;
+  final plan = job.plan;
+  final note = completion?.note.trim() ?? '';
+  final total = completion?.totalMetres ??
+      rolls.fold<double>(0, (sum, roll) => sum + roll.metres);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -78,38 +87,109 @@ Future<void> showPreparationCuttingHistory(
       listenable: AppSession.instance.revision,
       builder: (context, _) => scope != currentSessionReadScope()
           ? const SizedBox.shrink()
-          : SafeArea(
-              top: false,
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          : WorkerOutputHistory<PreparationCuttingRoll>(
+              title: 'Rulonlar tarixi',
+              subtitle: identity,
+              items: rolls,
+              newestFirst: true,
+              qrFor: rolls.any((roll) => roll.barcode?.isNotEmpty == true)
+                  ? (roll) => roll.barcode ?? ''
+                  : null,
+              searchTitle: 'QR orqali rulon qidirish',
+              manualLabel: 'Rulon QR kodini kiriting',
+              notFoundLabel: 'Bu bichimda ushbu QR kodli rulon topilmadi.',
+              summary: WorkerOutputSummary(
+                title:
+                    '${rolls.length} ta rulon · ${plan.orders.length} ta buyurtma',
                 children: [
-                  Text('Rulonlar tarixi',
-                      style: Theme.of(context).textTheme.titleLarge),
-                  Text(identity),
-                  const SizedBox(height: 12),
-                  if (rolls.isEmpty) const Text('Hali rulon yozilmagan.'),
-                  for (final roll in rolls)
-                    preparationCuttingRollRow(
-                      job.plan,
-                      roll,
-                      onTap: () => openRoll(context, roll),
-                      onLongPress: () => openRoll(context, roll, actions: true),
+                  const SizedBox(height: 8),
+                  if (job.completedAt case final time?)
+                    DetailInfoRow(
+                      label: 'Tugatilgan vaqt',
+                      value: formatLocalDateTime(time),
                     ),
-                  if (completion != null)
-                    Text(
-                        'Jami astatka: ${preparationCuttingNumber(job.actualRemainder)} m'),
+                  if (rolls.isEmpty)
+                    const Text('Hali rulon yozilmagan.')
+                  else
+                    WorkerOutputTotalLine(
+                      label: context.l10n
+                          .productionText('worker.wip.history.total_meters'),
+                      value: '${n(total)} m',
+                    ),
+                  WorkerOutputTotalLine(
+                    label: 'Qayd etilgan astatka',
+                    value: '${n(job.actualRemainder)} m',
+                  ),
                   ...preparationRemainderRows(job),
-                  if (completion != null) ...[
-                    if (completion.note.isNotEmpty) Text(completion.note),
-                    if (rolls.isEmpty && canReopen)
-                      PreparationCorrection(
-                        apparatus: 'preparation',
-                        workId: job.id.toString(),
-                        occurrence: job.revision.toString(),
-                        identity: identity,
-                        onChanged: onChanged,
+                  if (rolls.isEmpty && canReopen)
+                    PreparationCorrection(
+                      apparatus: 'preparation',
+                      workId: job.id.toString(),
+                      occurrence: job.revision.toString(),
+                      identity: identity,
+                      onChanged: onChanged,
+                    ),
+                ],
+              ),
+              itemBuilder: (roll, index) => WorkerOutputCard(
+                key: ValueKey('worker-wip-item-$index'),
+                index: index,
+                title: preparationCuttingRollTitle(plan, roll),
+                onTap: () => openRoll(context, roll),
+                onLongPress: () => openRoll(context, roll, actions: true),
+                children: [
+                  DetailInfoRow(
+                    label: roll.kg == null ? 'Metraj' : 'Metraj · vazn',
+                    value: preparationRollMeasurements(roll),
+                    padding: EdgeInsets.zero,
+                  ),
+                  if (roll.orderId == null &&
+                      roll.variantIndex == null &&
+                      plan.orders.isNotEmpty)
+                    DetailInfoRow(
+                      label: 'Buyurtmalar',
+                      value: plan.orders
+                          .map((o) => o.code.isEmpty ? o.title : '№${o.code}')
+                          .join(', '),
+                      padding: const EdgeInsets.only(top: 6),
+                    ),
+                  if (roll.astatka > 0) ...[
+                    if (roll.orderId != null && roll.astatka <= roll.metres)
+                      DetailInfoRow(
+                        label: 'Buyurtmaga',
+                        value: '${n(roll.metres - roll.astatka)} m',
+                        padding: const EdgeInsets.only(top: 6),
                       ),
+                    PreparationOverrunNote('Astatka',
+                        detail: '${n(roll.astatka)} m'),
+                  ],
+                ],
+              ),
+              footer: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (plan.orders.isNotEmpty) ...[
+                    Text('Bichim rejasi',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    PreparationCutTable(
+                      preparationCutGroups(plan),
+                      compact: true,
+                      notes: (id) => [
+                        for (final variant in plan.variants)
+                          if (variant.orderId == id)
+                            PreparationOverrunNote('Rejadagi astatka',
+                                detail:
+                                    '${n(variant.metresPerLane * variant.lanes)} m'),
+                      ],
+                    ),
+                  ],
+                  if (note.isNotEmpty) ...[
+                    const Divider(height: 20),
+                    DetailInfoRow(
+                        label:
+                            context.l10n.productionText('worker.wip.info.note'),
+                        value: note),
                   ],
                 ],
               ),

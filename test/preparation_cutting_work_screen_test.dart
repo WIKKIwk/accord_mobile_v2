@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:accord_mobile_v2/src/core/formatters/date_time_formatters.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/printing/session_bluetooth_printer.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
@@ -617,6 +618,7 @@ void main() {
       expect(labelRequests, isEmpty);
       expect(prints, hasLength(1));
       await closeSheet();
+      await tester.ensureVisible(sheetText('750 m · 23.4 kg'));
       await tester.longPress(sheetText('750 m · 23.4 kg'));
       await tester.pumpAndSettle();
       expect(find.byType(RpsQrPreview), findsOneWidget);
@@ -724,6 +726,23 @@ void main() {
       final other = find.byKey(const ValueKey('preparation-history-job-27'));
       await tester.tap(other);
       await tester.pumpAndSettle();
+      final direct = find.byKey(const ValueKey('worker-wip-item-1'));
+      expect(sheetText('Qayd etilgan astatka: 5\u202f000 m'), findsOneWidget);
+      expect(sheetText('01 · Asal Choy · Astatka'), findsOneWidget);
+      expect(
+          find.descendant(
+              of: direct, matching: find.text('10\u202f000 m · 80 kg')),
+          findsOneWidget);
+      expect(find.descendant(of: direct, matching: find.text('5\u202f000 m')),
+          findsNWidgets(2));
+      await press('QR orqali rulon qidirish');
+      await tester.enterText(
+          find.widgetWithText(TextField, 'Rulon QR kodini kiriting'),
+          detachedBarcode);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(direct, findsNothing);
+      expect(find.byKey(const ValueKey('worker-wip-show-all')), findsOneWidget);
       await press('Keng rulon · 2\u202f485 mm');
       expect(find.byType(RpsQrPreview), findsOneWidget);
       expect(reprint, findsNothing);
@@ -731,8 +750,37 @@ void main() {
       await closeSheet();
       await tester.tap(historyRow);
       await tester.pumpAndSettle();
-      expect(sheetText('750 m · 23.4 kg'), findsOneWidget);
-      expect(sheetText('9\u202f150 m · 90.5 kg'), findsOneWidget);
+      final history = find.byKey(const ValueKey('worker-wip-history-sheet'));
+      expect(history, findsOneWidget);
+      expect(sheetText(formatUnixSecondsLocalDateTime(1800000000)),
+          findsOneWidget);
+      expect(sheetText('Jami metraj: 9\u202f900 m'), findsOneWidget);
+      expect(sheetText('Qayd etilgan astatka: 120 m'), findsOneWidget);
+      expect(sheetText('055 · Buyurtma · Astatka'), findsOneWidget);
+      final scrollable = find.descendant(
+        of: history,
+        matching: find.byType(Scrollable),
+      ).first;
+      Future<void> scrollTo(Finder target, {bool up = false}) async {
+        await tester.scrollUntilVisible(target, up ? -120 : 120,
+            scrollable: scrollable);
+        await tester.pumpAndSettle();
+      }
+
+      const values = ['750 m · 23.4 kg', '9\u202f150 m · 90.5 kg'];
+      for (final i in [1, 0]) {
+        final card = find.byKey(ValueKey('worker-wip-item-$i'));
+        await scrollTo(card);
+        expect(find.descendant(of: card, matching: find.text(values[i])),
+            findsOneWidget);
+      }
+      expect(find.byKey(const ValueKey('worker-wip-search-qr')), findsOneWidget);
+      await scrollTo(sheetText('056 · Ikkinchi buyurtma'));
+      expect(sheetText('055 · Buyurtma'), findsOneWidget);
+      expect(sheetText('056 · Ikkinchi buyurtma'), findsOneWidget);
+      expect(sheetText('Rejadagi astatka'), findsOneWidget);
+      expect(sheetText('6\u202f000 m'), findsOneWidget);
+      await scrollTo(sheetText('9\u202f150 m · 90.5 kg'), up: true);
       expect(find.text('Ishni qayta ochish'), findsNothing);
       await tester.longPress(sheetText('9\u202f150 m · 90.5 kg'));
       await tester.pumpAndSettle();
@@ -780,6 +828,7 @@ void main() {
       expect(find.text('Yorliq tanlangan rulonga mos kelmadi.'), findsOneWidget);
       expect(prints, hasLength(4));
       await closeSheet();
+      await tester.ensureVisible(sheetText('750 m · 23.4 kg'));
       await tester.longPress(sheetText('750 m · 23.4 kg'));
       await tester.pumpAndSettle();
       expect(corrections.last, selector);
@@ -877,7 +926,29 @@ void main() {
                   'jobs': [
                     if (hasHistory) job,
                     if (job['status'] == 'completed')
-                      {...job, 'id': 27, 'worker_id': 'other-worker'},
+                      {
+                        ...job,
+                        'id': 27,
+                        'worker_id': 'other-worker',
+                        'plan': nextJob['plan'],
+                        'reported_remainder_m': 0,
+                        'order_remainders': {},
+                        'completion': {
+                          'remainder_m': 0,
+                          'note': 'Sinov bichimi',
+                          'rolls': [
+                            ...(job['detached_rolls'] as List),
+                            {
+                              'order_id': 'a',
+                              'width_mm': 1000,
+                              'metres': 10000,
+                              'kg': 80,
+                              'barcode': finalBarcode,
+                              'astatka': {'metres': '5000'},
+                            },
+                          ],
+                        },
+                      },
                   ],
                 };
               } else if (path.endsWith('/cutting/correction')) {
@@ -957,6 +1028,7 @@ void main() {
                     return http.Response('{"error":"offline"}', 503);
                   case 'complete':
                     job['status'] = 'completed';
+                    job['completed_at'] = 1800000000;
                     job['completion'] = {
                       ...command,
                       'rolls': [
