@@ -1,0 +1,30 @@
+--- a/lib/src/core/realtime/warehouse_live_client_io.dart
++++ b/lib/src/core/realtime/warehouse_live_client_io.dart
+@@ -6,6 +6,9 @@
+ import '../api/json_payload_decoder.dart';
+ import 'live_upgrade_failure.dart';
+
++// Only for the loopback benchmark. Each ready frame assigns a peer.
++final queueTimings = <int, (int, int)>{};
++
+ Stream<Map<String, dynamic>> connectWarehouseLivePlatform(
+   Uri uri, {
+   Future<Uri> Function()? refreshTicket,
+@@ -82,8 +85,16 @@
+       connected.pingInterval = pingInterval;
+       // asyncMap pauses the source while a large frame is decoded, preserving
+       // event order and preventing overlapping isolate jobs during bursts.
++      int peer = 0;
++      int arrival = 0;
+       socketSubscription = connected.where((message) => message is String)
+-          .cast<String>().asyncMap(decodeJsonMapPayload).listen((decoded) {
++          .cast<String>().asyncMap((message) {
++        arrival = DateTime.now().microsecondsSinceEpoch;
++        return decodeJsonMapPayload(message);
++      }).listen((decoded) {
++        final parsed = DateTime.now().microsecondsSinceEpoch;
++        if (decoded['_probe'] is int) peer = decoded['_probe'] as int;
++        if (peer != 0) queueTimings[peer] = (arrival, parsed);
+         if (!cancelled && !controller.isClosed) controller.add(decoded);
+       }, onError: fail, onDone: finish);
+       if (controller.isPaused) socketSubscription?.pause();

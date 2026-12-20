@@ -1,0 +1,293 @@
+import 'package:accord_mobile_v2/src/core/realtime/warehouse_live_client_io.dart'
+    show queueTimings;
+import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
+import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
+import 'package:accord_mobile_v2/src/core/session/session.dart';
+import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/widgets/production_sequence_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final t = Platform.environment['QUEUE_PROFILE_DIR']!;
+const url = 'http://127.0.0.1:18932';
+final cfg = jsonDecode(File('$t/config').readAsStringSync());
+final dir = File('$t/current').readAsStringSync().trim();
+final n = int.parse(File('$dir/n').readAsStringSync());
+final api = MobileApi.instance;
+final String app = cfg['app'], oid = cfg['id'];
+int now() => DateTime.now().microsecondsSinceEpoch;
+void signal(String name, Object info) {
+  final f = File('$dir/$name.tmp');
+  f.writeAsStringSync(jsonEncode(info));
+  f.renameSync('$dir/$name');
+}
+
+Future<void> wait(String name) async {
+  final until = now() + 120000000;
+  while (!File('$dir/$name').existsSync()) {
+    if (now() > until || File('$dir/abort').existsSync()) {
+      throw StateError('barrier $name');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 4));
+  }
+}
+
+Future<void> setup(bool worker) async {
+  HttpOverrides.global = null;
+  SharedPreferences.setMockInitialValues({'test_mode_enabled': false});
+  await TestModeController.instance.setEnabled(false);
+  await ServerEndpointStore.instance.setBaseUrl(url);
+  if (MobileApi.baseUrl != url) throw StateError('destination');
+  AppSession.instance.token = cfg[worker ? 'worker' : 'admin'];
+  if (worker) {
+    AppSession.instance.profile = SessionProfile(
+        role: UserRole.aparatchi,
+        displayName: 'Worker',
+        legalName: '',
+        ref: cfg['ref'],
+        phone: '',
+        avatarUrl: '',
+        capabilities: const ['apparatus.queue.manage'],
+        assignedApparatus: [app]);
+  }
+}
+
+void workerMain() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('V2 worker', () async {
+    await setup(true);
+    AdminCancelStartControl? ctrl;
+    Future<AdminCancelStartControl?> getCtrl() async {
+      final ss = await api.adminProductionMapQueueSnapshot(
+          fresh: true, workerScope: true, apparatus: app, orderId: oid);
+      return ss.queueActionControls[app]?[oid]?.cancelStart;
+    }
+
+    ctrl = await getCtrl();
+    if (ctrl != null) {
+      await api.adminCancelStartedWork(
+          apparatus: app, orderId: oid, control: ctrl);
+    }
+    signal('worker', pid);
+    for (int i = 0; i < n; i++) {
+      await wait('go$i');
+      if (MobileApi.baseUrl != url) throw StateError('dest');
+      final from = now();
+      if (i.isEven) {
+        final result = await api.adminApparatusQueueActionResult(
+            apparatus: app,
+            orderId: oid,
+            action: 'start',
+            includeControl: true,
+            qrPayload: cfg['qr_payload'],
+            progressBatchId: cfg['progress_batch_id']);
+        final end = now();
+        expect(result.states[oid], 'in_progress');
+        ctrl = result.controlState?.control.cancelStart;
+        signal('http$i', [from, end, ctrl != null]);
+        ctrl ??= await getCtrl();
+        if (ctrl == null) throw StateError('no cancel');
+      } else {
+        await api.adminCancelStartedWork(
+            apparatus: app, orderId: oid, control: ctrl!);
+        signal('http$i', [from, now(), true]);
+      }
+    }
+    await wait('done');
+  }, timeout: const Timeout(Duration(minutes: 4)));
+}
+
+class Watch {
+  late AdminProductionOrderPage page;
+  late StreamSubscription<AdminProductionMapLiveMessage> sub;
+  final ready = Completer<void>();
+  int peer = 0;
+  int seq = 0;
+  Future<void> open(AdminProductionOrderPage p,
+      void Function(int, List<int>, AdminSequenceListRow) callback) async {
+    page = p;
+    sub = api.adminProductionMapLiveStream(
+        paged: true,
+        workerScope: false,
+        pageWindows: [
+          {
+            'id': '1',
+            'view': 'sequence',
+            'projection': adminSequenceListProjection,
+            'apparatus': app,
+            'target': '',
+            'search': cfg['search'],
+            'length': 20,
+            'version': p.version
+          }
+        ]).listen((event) async {
+      final received = now();
+      final m = event as AdminProductionMapPageWindowMessage;
+      if (m.type == 'page_window_ready') {
+        if (m.value['resync'] == true || m.version != p.version) {
+          throw StateError('bad baseline');
+        }
+        peer = m.value['_probe'] as int;
+        ready.complete();
+        return;
+      }
+      if (m.type == 'page_window_resync') throw StateError('resync');
+      final before = page;
+      page = (await applyAdminOrderPageWindow([page], m)).single;
+      final applied = now();
+      if (m.type == 'page_window_checkpoint') return;
+      final row = page.sequenceRows[oid]!;
+      if (before.sequenceRows[oid]!.queueState == row.queueState) return;
+      if (row.queueState != (seq.isEven ? 'in_progress' : 'pending')) {
+        throw StateError('wrong status');
+      }
+      final (arrival, parsed) = queueTimings[peer]!;
+      callback(
+          seq++,
+          [
+            received,
+            applied,
+            utf8.encode(jsonEncode(m.value)).length,
+            m.revision,
+            peer,
+            arrival,
+            parsed
+          ],
+          row);
+    }, onError: (Object error, StackTrace st) {
+      if (!ready.isCompleted) {
+        ready.completeError(error, st);
+      } else {
+        signal('abort', 'socket error');
+      }
+    }, onDone: () {
+      if (!File('$dir/done').existsSync()) signal('abort', 'early close');
+    });
+    await ready.future.timeout(const Duration(seconds: 15));
+  }
+}
+
+Future<AdminProductionOrderPage> loadPage() async {
+  final p = (await api.adminProductionOrderPage(AdminProductionOrderPageRequest(
+      view: 'sequence', apparatus: app, search: cfg['search'])))!;
+  expect(p.sequenceRows[oid]!.queueState, 'pending');
+  return p;
+}
+
+Future<void> verify(Watch w) async {
+  final p = await loadPage();
+  expect(w.page.sequenceRows[oid]!.queueState, p.sequenceRows[oid]!.queueState);
+  expect(w.page.orderIds, p.orderIds);
+  expect(w.page.version == p.version, true);
+}
+
+void fanMain(int group) {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('parallel V2 $group', () async {
+    await wait('worker');
+    await setup(false);
+    final page = await loadPage();
+    final bucket = List.generate(n, (_) => <List<int>>[]);
+    final count = int.parse(File('$dir/count').readAsStringSync());
+    final clients = List.generate(count, (_) => Watch());
+    for (var i = 0; i < count; i += 12) {
+      await Future.wait(
+          clients.skip(i).take(12).map((w) => w.open(page, (j, times, row) {
+                bucket[j].add(times);
+                if (bucket[j].length == count) {
+                  signal('fan${group}_$j', bucket[j]);
+                }
+              })));
+    }
+    signal('fan$group', [pid, clients.length]);
+    await wait('done');
+    await verify(clients.first);
+    expect(
+        clients.every(
+            (c) => c.seq == n && c.page.version == clients.first.page.version),
+        true);
+    await Future.wait(clients.map((c) => c.sub.cancel()));
+  }, timeout: const Timeout(Duration(minutes: 4)));
+}
+
+void adminMain() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('V2 admin row', (tester) async {
+    late Watch w;
+    late List<Completer<List<int>>> ready;
+    late ValueNotifier<AdminSequenceListRow> model;
+    await tester.runAsync(() async {
+      w = Watch();
+      ready = List.generate(n, (_) => Completer<List<int>>());
+      await wait('worker');
+      await setup(false);
+      final p = await loadPage();
+      model = ValueNotifier(p.sequenceRows[oid]!);
+      await w.open(p, (i, result, row) {
+        model.value = row;
+        ready[i].complete(result);
+      });
+    });
+    final err = tester.takeException();
+    if (err != null) {
+      signal("abort", "admin setup");
+      throw err;
+    }
+    await tester.pumpWidget(MaterialApp(
+        locale: const Locale('uz'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate
+        ],
+        home: Scaffold(
+            body: ValueListenableBuilder<AdminSequenceListRow>(
+                valueListenable: model,
+                builder: (context, row, _) => ProductionSequenceRow(
+                    slot: M3SegmentVerticalSlot.top,
+                    identity: row.id,
+                    index: 1,
+                    cover: const SizedBox.shrink(),
+                    title: Text(row.code),
+                    subtitle: '',
+                    statusLabel: row.queueState)))));
+    expect(find.text('pending'), findsOneWidget);
+    signal('admin', pid);
+    for (var i = 0; i < n; i++) {
+      final result = await tester.runAsync(() async {
+        while (!ready[i].isCompleted) {
+          if (File('$dir/abort').existsSync()) throw StateError('cancelled');
+          await Future<void>.delayed(const Duration(milliseconds: 1));
+        }
+        return await ready[i].future;
+      });
+      if (result == null) {
+        signal("abort", "admin stream");
+        break;
+      }
+      await tester.pump();
+      final end = now();
+      expect(find.text(i.isEven ? 'in_progress' : 'pending'), findsOneWidget);
+      signal('ui$i', [...result.take(4), end, ...result.skip(4)]);
+    }
+    await tester.runAsync(() async {
+      await wait('done');
+      await verify(w);
+      await w.sub.cancel();
+    });
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, timeout: const Timeout(Duration(minutes: 4)));
+}
