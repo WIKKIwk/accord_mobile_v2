@@ -20,14 +20,15 @@ window ID 1, preserving prepared-frame sharing.
    `progress_batch_id`. Never commit the directory or raw logs.
 4. Write the absolute path of a new wave directory to `current`. In the
    wave directory set `n` to 22 and `count` to 333. Run
-   `flutter test --no-pub --concurrency=5 test/queue_profile` with the ERP
-   barrier driver. Wait for worker, admin and fan1–3 before creating `go0`.
+   `flutter test --no-pub --concurrency=5 test/queue_profile` with a private
+   barrier driver following the ERP e2e.md protocol. Wait for worker, admin and fan1–3 before creating `go0`.
    For each i wait for `http<i>`, `ui<i>`, `fan1_<i>` through `fan3_<i>`
    and the committed state before the next go signal. Create `done` after
    i=21 or `abort` on failure.
 
 Each fan row records decoded event time, model apply time, re-encoded JSON
-size, revision, peer, Dart WebSocket string time and decoded JSON time.
+size, revision, peer, Dart WebSocket string time, decoded JSON time and
+the time after counting bytes. Byte counting happens after model apply.
 The widget row inserts a post-pump timestamp before peer. Timestamps use
 Unix microseconds on the same machine. The string callback includes any
 earlier WebSocket inflation and Dart scheduling. Only one headless widget

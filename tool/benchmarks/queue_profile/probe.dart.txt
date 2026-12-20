@@ -153,17 +153,11 @@ class Watch {
         throw StateError('wrong status');
       }
       final (arrival, parsed) = queueTimings[peer]!;
+      final size = utf8.encode(jsonEncode(m.value)).length;
+      final counted = now();
       callback(
           seq++,
-          [
-            received,
-            applied,
-            utf8.encode(jsonEncode(m.value)).length,
-            m.revision,
-            peer,
-            arrival,
-            parsed
-          ],
+          [received, applied, size, m.revision, peer, arrival, parsed, counted],
           row);
     }, onError: (Object error, StackTrace st) {
       if (!ready.isCompleted) {
