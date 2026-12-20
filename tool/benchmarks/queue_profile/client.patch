@@ -1,0 +1,123 @@
+--- a/lib/src/core/realtime/warehouse_live_client_io.dart
++++ b/lib/src/core/realtime/warehouse_live_client_io.dart
+@@ -6,8 +6,9 @@
+ import '../api/json_payload_decoder.dart';
+ import 'live_upgrade_failure.dart';
+
+-// Only for the loopback benchmark. Each ready frame assigns a peer.
+-final queueTimings = <int, (int, int)>{};
++// The stock ERP sends no benchmark ID. IDs are local to this isolate.
++int _nextPeer = 0;
++final queueTimings = <int, (int, int, int)>{};
+
+ Stream<Map<String, dynamic>> connectWarehouseLivePlatform(
+   Uri uri, {
+@@ -87,14 +88,20 @@
+       // event order and preventing overlapping isolate jobs during bursts.
+       int peer = 0;
+       int arrival = 0;
++      int returned = 0;
+       socketSubscription = connected.where((message) => message is String)
+           .cast<String>().asyncMap((message) {
+         arrival = DateTime.now().microsecondsSinceEpoch;
+-        return decodeJsonMapPayload(message);
++        final result = decodeJsonMapPayload(message);
++        returned = DateTime.now().microsecondsSinceEpoch;
++        return result;
+       }).listen((decoded) {
+         final parsed = DateTime.now().microsecondsSinceEpoch;
+-        if (decoded['_probe'] is int) peer = decoded['_probe'] as int;
+-        if (peer != 0) queueTimings[peer] = (arrival, parsed);
++        if (decoded['type'] == 'page_window_ready') {
++          peer = ++_nextPeer;
++          decoded['_probe'] = peer;
++        }
++        if (peer != 0) queueTimings[peer] = (arrival, returned, parsed);
+         if (!cancelled && !controller.isClosed) controller.add(decoded);
+       }, onError: fail, onDone: finish);
+       if (controller.isPaused) socketSubscription?.pause();
+--- a/tool/benchmarks/queue_profile/probe.dart.txt
++++ b/tool/benchmarks/queue_profile/probe.dart.txt
+@@ -25,6 +25,28 @@
+ final dir = File('$t/current').readAsStringSync().trim();
+ final n = int.parse(File('$dir/n').readAsStringSync());
+ final api = MobileApi.instance;
++final countBytes = Platform.environment['QUEUE_PROFILE_BYTES'] != 'skip';
++
++// Store samples in memory until the last action. A delayed timer can span
++// multiple nominal periods. Preserve the full gap instead of averaging it.
++class LoopProbe {
++  final samples = <List<int>>[];
++  late final Timer timer;
++  LoopProbe() {
++    final clock = Stopwatch()..start();
++    var previous = 0;
++    timer = Timer.periodic(const Duration(milliseconds: 2), (_) {
++      final elapsed = clock.elapsedMicroseconds;
++      samples.add([now(), elapsed - previous]);
++      previous = elapsed;
++    });
++  }
++
++  void finish(int group) {
++    timer.cancel();
++    signal('loop$group', samples);
++  }
++}
+ final String app = cfg['app'], oid = cfg['id'];
+ int now() => DateTime.now().microsecondsSinceEpoch;
+ void signal(String name, Object info) {
+@@ -152,12 +174,12 @@
+       if (row.queueState != (seq.isEven ? 'in_progress' : 'pending')) {
+         throw StateError('wrong status');
+       }
+-      final (arrival, parsed) = queueTimings[peer]!;
+-      final size = utf8.encode(jsonEncode(m.value)).length;
++      final (arrival, returned, parsed) = queueTimings.remove(peer)!;
++      final size = countBytes ? utf8.encode(jsonEncode(m.value)).length : 0;
+       final counted = now();
+       callback(
+           seq++,
+-          [received, applied, size, m.revision, peer, arrival, parsed, counted],
++          [received, applied, size, m.revision, peer, arrival, parsed, counted, returned],
+           row);
+     }, onError: (Object error, StackTrace st) {
+       if (!ready.isCompleted) {
+@@ -193,7 +215,9 @@
+     await setup(false);
+     final page = await loadPage();
+     final bucket = List.generate(n, (_) => <List<int>>[]);
+-    final count = int.parse(File('$dir/count').readAsStringSync());
++    final override = File('$dir/count$group');
++    final count = int.parse(
++        (override.existsSync() ? override : File('$dir/count')).readAsStringSync());
+     final clients = List.generate(count, (_) => Watch());
+     for (var i = 0; i < count; i += 12) {
+       await Future.wait(
+@@ -204,8 +228,10 @@
+                 }
+               })));
+     }
++    final loop = LoopProbe();
+     signal('fan$group', [pid, clients.length]);
+     await wait('done');
++    loop.finish(group);
+     await verify(clients.first);
+     expect(
+         clients.every(
+@@ -259,6 +285,7 @@
+                     subtitle: '',
+                     statusLabel: row.queueState)))));
+     expect(find.text('pending'), findsOneWidget);
++    final loop = await tester.runAsync(() async => LoopProbe());
+     signal('admin', pid);
+     for (var i = 0; i < n; i++) {
+       final result = await tester.runAsync(() async {
+@@ -279,6 +306,7 @@
+     }
+     await tester.runAsync(() async {
+       await wait('done');
++      loop!.finish(0);
+       await verify(w);
+       await w.sub.cancel();
+     });

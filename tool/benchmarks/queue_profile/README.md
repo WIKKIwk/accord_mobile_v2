@@ -33,3 +33,42 @@ The widget row inserts a post-pump timestamp before peer. Timestamps use
 Unix microseconds on the same machine. The string callback includes any
 earlier WebSocket inflation and Dart scheduling. Only one headless widget
 is pumped. All 1,000 subscriptions apply the actual V2 page reducer.
+
+## Client-only measurements
+
+Use this variant with a stock ERP release and the private loopback setup
+above. In the disposable V2 copy, apply the following **before** copying
+the template into the test directory.
+
+```sh
+git apply tool/benchmarks/queue_profile/socket.patch
+git apply tool/benchmarks/queue_profile/client.patch
+```
+
+Skip the server patch. Numeric IDs are unique within each client process.
+The two patches are confined to the benchmark copy. A ninth field on each
+fan row captures the time when the JSON decoder returned its Future. The
+widget row has the same extra field at the end. Files `loop0` through
+`loop3` hold pairs of wall-clock microseconds and monotonic intervals
+between consecutive timer callbacks. Group 0 is the headless admin.
+
+Set `QUEUE_PROFILE_BYTES=skip` to disable re-encoding after application.
+Record `skip` or `count` in the wave's `bytes` file. Optional files
+`count1`, `count2`, `count3` override the default group sizes and must
+sum to 999. The extra admin brings the total to 1,000.
+
+The barrier driver must record successful Flutter output in `flutter.log`
+and write `results` with the following fields.
+
+- `connections` contains the established loopback counts before and after
+  the measured actions, while the subscriptions are still open.
+- `commits`, `notify` and `kinds` use the ERP e2e.py layout. For all 22
+  actions record the queue row's PostgreSQL commit time, the pair of
+  listener and state-verification times in Unix microseconds and the
+  notification kind. Check the alternating state before the next action.
+- `cpu` contains user plus system CPU seconds over actions 2–21, ordered
+  by admin then client groups 1–3. The readiness files contain the PIDs.
+
+Run `python3 tool/benchmarks/queue_profile/client_metrics.py <wave> ...`
+after the clients exit. Keep raw files private. The output contains only
+aggregate statistics and group sizes.
