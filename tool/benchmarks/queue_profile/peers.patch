@@ -1,0 +1,36 @@
+--- a/lib/src/core/realtime/warehouse_live_client_io.dart
++++ b/lib/src/core/realtime/warehouse_live_client_io.dart
+@@ -8,6 +8,7 @@
+
+ // The stock ERP sends no benchmark ID. IDs are local to this isolate.
+ int _nextPeer = 0;
++final queuePeers = <int, int>{};
+ final queueTimings = <int, (int, int, int)>{};
+
+ Stream<Map<String, dynamic>> connectWarehouseLivePlatform(
+@@ -99,6 +100,8 @@
+         final parsed = DateTime.now().microsecondsSinceEpoch;
+         if (decoded['type'] == 'page_window_ready') {
+           peer = ++_nextPeer;
++          final serverPeer = decoded['_probe'];
++          if (serverPeer is int) queuePeers[peer] = serverPeer;
+           decoded['_probe'] = peer;
+         }
+         if (peer != 0) queueTimings[peer] = (arrival, returned, parsed);
+--- a/tool/benchmarks/queue_profile/probe.dart.txt
++++ b/tool/benchmarks/queue_profile/probe.dart.txt
+@@ -1,5 +1,5 @@
+ import 'package:accord_mobile_v2/src/core/realtime/warehouse_live_client_io.dart'
+-    show queueTimings;
++    show queuePeers, queueTimings;
+ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+ import 'package:cupertino_ui/cupertino_ui.dart'
+     show GlobalCupertinoLocalizations;
+@@ -45,6 +45,7 @@
+   void finish(int group) {
+     timer.cancel();
+     signal('loop$group', samples);
++    signal('peers$group', queuePeers.entries.map((e) => [e.key, e.value]).toList());
+   }
+ }
+ final String app = cfg['app'], oid = cfg['id'];

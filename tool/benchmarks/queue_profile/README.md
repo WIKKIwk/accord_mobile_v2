@@ -72,3 +72,17 @@ and write `results` with the following fields.
 Run `python3 tool/benchmarks/queue_profile/client_metrics.py <wave> ...`
 after the clients exit. Keep raw files private. The output contains only
 aggregate statistics and group sizes.
+
+## Paired WebSocket fan-out profile
+
+For the paired setup, use the ERP queue profiler's `fanout.patch` in a
+disposable ERP build. In the V2 copy follow the client-only steps above
+and apply `peers.patch` after `client.patch` before copying the template.
+Keep `QUEUE_PROFILE_BYTES=skip`. The same V2 setup can run against stock
+ERP as a control.
+
+The `peers0` through `peers3` files map isolate-local IDs to numeric ERP
+connection IDs. The probe reads the server ID once from the ready frame.
+The page window ID stays the same across subscribers. A control wave
+writes four empty arrays. The paired analyzer matches each revision and
+connection exactly once. Run it after the clients exit.
