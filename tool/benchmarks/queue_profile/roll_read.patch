@@ -1,0 +1,45 @@
+--- a/lib/src/core/api/mobile_api_private_live.dart
++++ b/lib/src/core/api/mobile_api_private_live.dart
+@@ -1,4 +1,6 @@
+ part of 'mobile_api.dart';
++
++final rollReads = Expando<List<int>>();
+
+ Uri privateLiveUri(String path, [Map<String, String>? query]) {
+   final base = Uri.parse(MobileApi.baseUrl);
+@@ -94,7 +96,10 @@
+           try {
+             while (!cancelled && await events.moveNext()) {
+               checkSession();
++              final beforeRead = DateTime.now().microsecondsSinceEpoch;
+               final event = events.current;
++              final afterRead = DateTime.now().microsecondsSinceEpoch;
++              rollReads[event] = [beforeRead, afterRead];
+               if (event['status'] == 401 || event['error'] == 'unauthorized') {
+                 throw expired;
+               }
+--- a/test/queue_profile/probe.dart
++++ b/test/queue_profile/probe.dart
+@@ -175,12 +175,14 @@
+
+ final traces = <List<int>>[];
+ final ticks = <int>[];
++final reads = <List<int>>[];
+
+ Timer startTicks() => Timer.periodic(
+     const Duration(milliseconds: 2), (_) => ticks.add(now()));
+
+ void finishTrace(int group, Timer timer) {
+   timer.cancel();
++  signal('reads$group', reads);
+   signal('ticks$group', ticks);
+   signal('trace$group', traces);
+ }
+@@ -236,6 +238,7 @@
+       final applied = now();
+       final stamps = rollTimes.remove((peer!, m.revision, m.window))!;
+       traces.add([id, peer!, i, j, m.revision, ...stamps, received, applied]);
++      reads.add([peer!, i, j, ...rollReads[m.value]!]);
+       pages[j] = page;
+       final expected = step['visible'][j];
+       if (page.sequenceRows[oid]?.queueState != expected ||
