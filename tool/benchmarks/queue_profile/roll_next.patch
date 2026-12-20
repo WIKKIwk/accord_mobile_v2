@@ -1,0 +1,26 @@
+--- a/lib/src/core/api/mobile_api_private_live.dart
++++ b/lib/src/core/api/mobile_api_private_live.dart
+@@ -94,16 +94,21 @@
+           final events = StreamIterator(open(signed, refreshTicket: issue));
+           active = events;
+           try {
+-            while (!cancelled && await events.moveNext()) {
++            List<int>? previous;
++            while (!cancelled) {
++              final next = events.moveNext();
++              previous?.add(DateTime.now().microsecondsSinceEpoch);
++              if (!await next) break;
+               checkSession();
+               final beforeRead = DateTime.now().microsecondsSinceEpoch;
+               final event = events.current;
+               final afterRead = DateTime.now().microsecondsSinceEpoch;
+-              rollReads[event] = [beforeRead, afterRead];
++              previous = rollReads[event] = [beforeRead, afterRead];
+               if (event['status'] == 401 || event['error'] == 'unauthorized') {
+                 throw expired;
+               }
+               controller.add(event);
++              previous.add(DateTime.now().microsecondsSinceEpoch);
+               if (paused != null) await paused!.future;
+             }
+             // A clean close returns to the caller's existing reconnect backoff.
