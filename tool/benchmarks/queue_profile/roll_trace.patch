@@ -1,0 +1,123 @@
+--- a/lib/src/core/realtime/warehouse_live_client_io.dart
++++ b/lib/src/core/realtime/warehouse_live_client_io.dart
+@@ -5,6 +5,9 @@
+ import '../native_iroh_transport.dart';
+ import '../api/json_payload_decoder.dart';
+ import 'live_upgrade_failure.dart';
++
++// Disposable probe. The server reports its per-socket ID on both ready events.
++final rollTimes = <(int, int, String), List<int>>{};
+
+ Stream<Map<String, dynamic>> connectWarehouseLivePlatform(
+   Uri uri, {
+@@ -82,8 +85,22 @@
+       connected.pingInterval = pingInterval;
+       // asyncMap pauses the source while a large frame is decoded, preserving
+       // event order and preventing overlapping isolate jobs during bursts.
++      int peer = 0, arrival = 0, returned = 0;
+       socketSubscription = connected.where((message) => message is String)
+-          .cast<String>().asyncMap(decodeJsonMapPayload).listen((decoded) {
++          .cast<String>().asyncMap((text) {
++        arrival = DateTime.now().microsecondsSinceEpoch;
++        final future = decodeJsonMapPayload(text);
++        returned = DateTime.now().microsecondsSinceEpoch;
++        return future;
++      }).listen((decoded) {
++        final parsed = DateTime.now().microsecondsSinceEpoch;
++        if (decoded['type'] == 'page_window_ready') {
++          peer = decoded['_probe'] as int;
++        } else if (peer != 0 && decoded['window'] is String) {
++          final key = (peer, decoded['rev'] as int, decoded['window'] as String);
++          if (rollTimes.containsKey(key)) throw StateError('duplicate timing');
++          rollTimes[key] = [arrival, returned, parsed];
++        }
+         if (!cancelled && !controller.isClosed) controller.add(decoded);
+       }, onError: fail, onDone: finish);
+       if (controller.isPaused) socketSubscription?.pause();
+--- a/test/queue_profile/probe.dart
++++ b/test/queue_profile/probe.dart
+@@ -1,9 +1,11 @@
+-// Disposable loopback Flutter test. Use unmodified V2 networking and page reducers.
++// Disposable two-window profile. Buffers are written after the final barrier.
+ import 'dart:async';
+ import 'dart:convert';
+ import 'dart:io';
+
+ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
++import 'package:accord_mobile_v2/src/core/realtime/warehouse_live_client_io.dart'
++    show rollTimes;
+ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+ import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
+ import 'package:accord_mobile_v2/src/core/print_transport.dart';
+@@ -168,7 +170,20 @@
+             .then((p) => p!)
+     ]);
+
++final traces = <List<int>>[];
++final ticks = <int>[];
++
++Timer startTicks() => Timer.periodic(
++    const Duration(milliseconds: 2), (_) => ticks.add(now()));
++
++void finishTrace(int group, Timer timer) {
++  timer.cancel();
++  signal('ticks$group', ticks);
++  signal('trace$group', traces);
++}
++
+ class Watch {
++  int? peer;
+   Watch(this.id, this.pages, this.record);
+   final int id;
+   final List<Page> pages;
+@@ -196,10 +211,13 @@
+               'version': pages[i].version
+             }
+         ]).asyncMap((event) async {
++      final received = now();
+       final m = event as AdminProductionMapPageWindowMessage;
+       final j = int.parse(m.window);
+       if (m.type == 'page_window_ready') {
+-        if (m.value['resync'] == true ||
++        peer ??= m.value['_probe'] as int;
++        if (m.value['_probe'] != peer ||
++            m.value['resync'] == true ||
+             pages[j].version != m.version ||
+             !seen.add(j)) {
+           throw StateError('invalid baseline');
+@@ -213,6 +231,8 @@
+       final step = steps[i];
+       final page = (await applyAdminOrderPageWindow([pages[j]], m)).single;
+       final applied = now();
++      final stamps = rollTimes.remove((peer!, m.revision, m.window))!;
++      traces.add([id, peer!, i, j, m.revision, ...stamps, received, applied]);
+       pages[j] = page;
+       final expected = step['visible'][j];
+       if (page.sequenceRows[oid]?.queueState != expected ||
+@@ -267,8 +287,10 @@
+     for (var i = 0; i < count; i += 12) {
+       await Future.wait(clients.skip(i).take(12).map((w) => w.open()));
+     }
++    final timer = startTicks();
+     signal('fan$group', [pid, count]);
+     await wait('done');
++    finishTrace(group, timer);
+     final fresh = await load();
+     await Future.wait(clients.map((w) => w.verify(fresh)));
+   }, timeout: const Timeout(Duration(minutes: 4)));
+@@ -317,6 +339,7 @@
+                     ])))));
+     expect(find.text('0 in_progress'), findsOneWidget);
+     expect(find.text('1 pending'), findsOneWidget);
++    final timer = await tester.runAsync(() async => startTicks());
+     signal('admin', pid);
+     for (final (i, step) in steps.indexed) {
+       final row = await tester
+@@ -333,6 +356,7 @@
+     }
+     await tester.runAsync(() async {
+       await wait('done');
++      finishTrace(0, timer!);
+       await w.verify(await load());
+     });
+     await tester.pumpWidget(const SizedBox.shrink());
