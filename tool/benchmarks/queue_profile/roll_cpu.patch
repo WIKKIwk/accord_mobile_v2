@@ -1,0 +1,39 @@
+--- a/test/queue_profile/probe.dart
++++ b/test/queue_profile/probe.dart
+@@ -1,5 +1,8 @@
+ // Disposable two-window profile. Buffers are written after the final barrier.
+ import 'dart:async';
++import 'dart:developer' as dev;
++import 'dart:isolate';
++import 'package:vm_service/vm_service_io.dart';
+ import 'dart:convert';
+ import 'dart:io';
+
+@@ -288,10 +291,27 @@
+     for (var i = 0; i < count; i += 12) {
+       await Future.wait(clients.skip(i).take(12).map((w) => w.open()));
+     }
++    final uri = (await dev.Service.getInfo()).serverWebSocketUri!;
++    if (uri.host != '127.0.0.1') throw StateError('loopback only');
++    signal('vmPort$group', uri.port);
++    final service = await vmServiceConnectUri(uri.toString());
++    final isolate = dev.Service.getIsolateId(Isolate.current)!;
++    await service.setFlag('profiler', 'true');
++    final origin = (await service.getVMTimelineMicros()).timestamp!;
++    final offset = now() - origin;
+     final timer = startTicks();
+     signal('fan$group', [pid, count]);
+     await wait('done');
+     finishTrace(group, timer);
++    final end = (await service.getVMTimelineMicros()).timestamp!;
++    final samples = await service.getCpuSamples(isolate, origin, end-origin);
++    signal('cpu$group', {
++      'offset': offset, 'endOffset': now() - dev.Timeline.now,
++      'period': samples.samplePeriod,
++      'functions': [for (final f in samples.functions!) f.function.name],
++      'samples': [for (final s in samples.samples!) [s.timestamp, s.vmTag, s.stack]]
++    });
++    await service.dispose();
+     final fresh = await load();
+     await Future.wait(clients.map((w) => w.verify(fresh)));
+   }, timeout: const Timeout(Duration(minutes: 4)));
