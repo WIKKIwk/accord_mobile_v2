@@ -1,0 +1,137 @@
+--- a/lib/src/core/realtime/warehouse_live_client_io.dart
++++ b/lib/src/core/realtime/warehouse_live_client_io.dart
+@@ -7,6 +7,8 @@
+ import 'live_upgrade_failure.dart';
+
+ // Disposable probe. The server reports its per-socket ID on both ready events.
++bool rollPlain = false;
++final rollStages = Expando<List<int>>();
+ final rollTimes = <(int, int, String), List<int>>{};
+
+ Stream<Map<String, dynamic>> connectWarehouseLivePlatform(
+@@ -71,6 +73,9 @@
+       final target = fallback && refreshTicket != null ? await refreshTicket() : uri;
+       if (cancelled) return;
+       final connected = await WebSocket.connect(target.toString(),
++              compression: rollPlain
++                  ? CompressionOptions.compressionOff
++                  : CompressionOptions.compressionDefault,
+               customClient: connectingClient)
+           .then((connected) {
+         // Future.timeout does not cancel the underlying handshake. Dispose a
+@@ -100,8 +105,10 @@
+           final key = (peer, decoded['rev'] as int, decoded['window'] as String);
+           if (rollTimes.containsKey(key)) throw StateError('duplicate timing');
+           rollTimes[key] = [arrival, returned, parsed];
++          rollStages[decoded] = <int>[];
+         }
+         if (!cancelled && !controller.isClosed) controller.add(decoded);
++        rollStages[decoded]?.add(DateTime.now().microsecondsSinceEpoch);
+       }, onError: fail, onDone: finish);
+       if (controller.isPaused) socketSubscription?.pause();
+       if (sendPings) {
+--- a/lib/src/core/api/mobile_api.dart
++++ b/lib/src/core/api/mobile_api.dart
+@@ -39,6 +39,7 @@
+ import '../print_transport.dart';
+ import '../localization/app_localizations.dart';
+ import '../realtime/warehouse_live_client.dart';
++import '../realtime/warehouse_live_client_io.dart' show rollStages;
+ import '../realtime/live_upgrade_failure.dart';
+ import '../search/search_activity_store.dart';
+ import '../search/search_normalizer.dart';
+--- a/lib/src/core/api/mobile_api_private_live.dart
++++ b/lib/src/core/api/mobile_api_private_live.dart
+@@ -93,12 +93,16 @@
+           active = events;
+           try {
+             while (!cancelled && await events.moveNext()) {
++              final woke = DateTime.now().microsecondsSinceEpoch;
+               checkSession();
+               final event = events.current;
++              rollStages[event]?.add(woke);
++              rollStages[event]?.add(DateTime.now().microsecondsSinceEpoch);
+               if (event['status'] == 401 || event['error'] == 'unauthorized') {
+                 throw expired;
+               }
+               controller.add(event);
++              rollStages[event]?.add(DateTime.now().microsecondsSinceEpoch);
+               if (paused != null) await paused!.future;
+             }
+             // A clean close returns to the caller's existing reconnect backoff.
+--- a/lib/src/core/api/admin/mobile_api_admin_production_map_MobileApiAdminProductionMap_methods_02.dart
++++ b/lib/src/core/api/admin/mobile_api_admin_production_map_MobileApiAdminProductionMap_methods_02.dart
+@@ -29,12 +29,20 @@
+               message: 'Ulanish hisob doirasi o‘zgardi.'), StackTrace.current);
+           return;
+         }
+-        subscription = MobileApi.instance.connectPrivateLive(uri()).asyncMap(decode).listen((value) {
++        List<int>? timing;
++        subscription = MobileApi.instance.connectPrivateLive(uri()).asyncMap<T>((event) {
++          timing = rollStages[event];
++          timing?.add(DateTime.now().microsecondsSinceEpoch);
++          return decode(event);
++        }).listen((value) {
++          timing?.add(DateTime.now().microsecondsSinceEpoch);
+           if (identity != _productionMapLiveIdentity()) {
+             fail(const MobileApiException(code: 'session_changed',
+                 message: 'Ulanish hisob doirasi o‘zgardi.'), StackTrace.current);
+           } else if (!cancelled && !controller.isClosed) {
++            timing?.add(DateTime.now().microsecondsSinceEpoch);
+             controller.add(value);
++            timing?.add(DateTime.now().microsecondsSinceEpoch);
+           }
+         }, onError: fail, onDone: () {
+           if (!cancelled && !controller.isClosed) unawaited(controller.close());
+--- a/test/queue_profile/probe.dart
++++ b/test/queue_profile/probe.dart
+@@ -5,7 +5,7 @@
+
+ import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
+ import 'package:accord_mobile_v2/src/core/realtime/warehouse_live_client_io.dart'
+-    show rollTimes;
++    show rollTimes, rollStages, rollPlain;
+ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+ import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
+ import 'package:accord_mobile_v2/src/core/print_transport.dart';
+@@ -171,6 +171,7 @@
+     ]);
+
+ final traces = <List<int>>[];
++final details = <List<int>>[];
+ final ticks = <int>[];
+
+ Timer startTicks() => Timer.periodic(
+@@ -180,6 +181,7 @@
+   timer.cancel();
+   signal('ticks$group', ticks);
+   signal('trace$group', traces);
++  signal('details$group', details);
+ }
+
+ class Watch {
+@@ -233,6 +235,7 @@
+       final applied = now();
+       final stamps = rollTimes.remove((peer!, m.revision, m.window))!;
+       traces.add([id, peer!, i, j, m.revision, ...stamps, received, applied]);
++      details.add([peer!, i, j, ...rollStages[m.value]!]);
+       pages[j] = page;
+       final expected = step['visible'][j];
+       if (page.sequenceRows[oid]?.queueState != expected ||
+@@ -274,6 +277,7 @@
+   TestWidgetsFlutterBinding.ensureInitialized();
+   test('V2 subscribers $group', () async {
+     await setup();
++    rollPlain = group == 2;
+     final page = await load();
+     final bucket = List.generate(steps.length, (_) => <List<int>>[]);
+     final int count = read('count');
+@@ -285,7 +289,7 @@
+                 signal('fan${group}_$i', bucket[i]);
+             }));
+     for (var i = 0; i < count; i += 12) {
+-      await Future.wait(clients.skip(i).take(12).map((w) => w.open()));
++      await Future.wait(clients.skip(i).take(12).map((w) => group == 3 ? Zone.root.run(w.open) : w.open()));
+     }
+     final timer = startTicks();
+     signal('fan$group', [pid, count]);
