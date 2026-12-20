@@ -1,0 +1,12 @@
+--- a/test/queue_profile/probe.dart
++++ b/test/queue_profile/probe.dart
+@@ -276,7 +276,8 @@
+     await setup();
+     final page = await load();
+     final bucket = List.generate(steps.length, (_) => <List<int>>[]);
+-    final int count = read('count');
++    final sizes = read('count');
++    final int count = sizes is List ? sizes[group - 1] : sizes;
+     final clients = List.generate(
+         count,
+         (id) => Watch(id, [...page], (i, row, _) {
