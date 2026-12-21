@@ -312,6 +312,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
 
     if (widget.warehouseOnly && data != null) return _warehouseScreen(data);
+    final destinations = preparationDestinations(context.l10n);
     return AppShell(
       title: 'Tayyorlov masteri',
       subtitle: 'Tayyorlov va xomashyo ta’minoti',
@@ -430,44 +431,29 @@ class _PreparationScreenState extends State<PreparationScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    for (final group in preparationSections(context.l10n).entries)
-                      if (group.value.isNotEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 12, 7),
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              group.key,
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: scheme.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
+                    if (destinations.isNotEmpty)
+                      M3SegmentSpacedColumn(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: _adminHomePanelCardGap,
+                        ),
+                        children: [
+                          for (final (index, entry) in destinations.indexed)
+                            SummaryCard(
+                              slot: _slotFor(index, destinations.length),
+                              cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(
+                                  _slotFor(index, destinations.length)),
+                              minHeight: 48,
+                              backgroundColor: scheme.surfaceContainerLowest,
+                              padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
+                              leading: Icon(entry.icon, size: 22, color: scheme.onSurfaceVariant),
+                              title: entry.label,
+                              titleMaxLines: 2,
+                              value: '',
+                              showChevron: false,
+                              onTap: () => _openSection(entry.routeName, data),
                             ),
-                          ),
-                        ),
-                        M3SegmentSpacedColumn(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: _adminHomePanelCardGap,
-                          ),
-                          children: [
-                            for (final (index, entry) in group.value.indexed)
-                              SummaryCard(
-                                slot: _slotFor(index, group.value.length),
-                                cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(
-                                    _slotFor(index, group.value.length)),
-                                minHeight: 48,
-                                backgroundColor: scheme.surfaceContainerLowest,
-                                padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
-                                leading: Icon(entry.icon, size: 22, color: scheme.onSurfaceVariant),
-                                title: entry.label,
-                                titleMaxLines: 2,
-                                value: '',
-                                showChevron: false,
-                                onTap: () => _openSection(entry.routeName, data),
-                              ),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                   ],
                 ],
               ),

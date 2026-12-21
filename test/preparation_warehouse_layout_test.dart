@@ -66,6 +66,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SummaryCard), findsNWidgets(8));
+      for (final heading in ['Ishlab chiqarish', 'Ombor', 'Ma’lumotnomalar']) {
+        expect(find.text(heading), findsNothing);
+      }
       const titles = [
         'Buyurtmalar',
         'Ishlab chiqarish navbati',
