@@ -25,7 +25,7 @@ import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../inventory/presentation/inventory_movements_screen.dart'
-    show showInventoryAssetPreview;
+    show InventoryMovementsScreen, showInventoryAssetPreview;
 import '../../inventory/presentation/inventory_transfer.dart';
 import '../../shared/models/inventory_movement_models.dart';
 import '../../shared/models/app_models.dart' show UserRole;

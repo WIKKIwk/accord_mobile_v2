@@ -105,8 +105,16 @@ class PreparationWarehouseScreen extends StatefulWidget {
       _PreparationWarehouseScreenState();
 }
 
-class _PreparationWarehouseScreenState
-    extends State<PreparationWarehouseScreen> with SingleTickerProviderStateMixin {
+enum _WarehouseView {
+  materials('Xomashyo'),
+  rolls('Tayyor rulonlar'),
+  all('Barcha omborlar');
+
+  const _WarehouseView(this.label);
+  final String label;
+}
+
+class _PreparationWarehouseScreenState extends State<PreparationWarehouseScreen> {
   late String? _warehouse = widget.initialWarehouse;
   late List<PreparationMaterial> _materials = widget.materials;
   final TextEditingController _searchController = TextEditingController();
@@ -114,7 +122,9 @@ class _PreparationWarehouseScreenState
   String _query = '';
   bool _filterExpanded = false;
   bool _managingWarehouse = false;
-  late final TabController _stockTabs;
+  late _WarehouseView _view = widget.showPreparedRolls && _hasStockViews
+      ? _WarehouseView.rolls
+      : _WarehouseView.materials;
   final _scope = currentSessionReadScope();
   final _selectedRolls = <String, _WarehouseRollSelection>{};
   int _selectionGeneration = 0;
@@ -144,19 +154,26 @@ class _PreparationWarehouseScreenState
   bool get _canReceiveSeriyo =>
       _hasStockViews || _materialWarehouses.contains(_warehouse);
 
-  @override
-  void initState() {
-    super.initState();
-    _stockTabs = TabController(
-      length: 2,
-      initialIndex: widget.showPreparedRolls ? 1 : 0,
-      vsync: this,
-    );
+  Future<void> _selectView(_WarehouseView next) async {
+    if (next == _view || _scope != currentSessionReadScope()) return;
+    final leavingAll = _view == _WarehouseView.all;
+    _searchFocusNode.unfocus();
+    setState(() {
+      _view = next;
+      _filterExpanded = false;
+      _clearRollSelection();
+    });
+    if (!leavingAll) return;
+    await widget.onReload();
+    if (!mounted || _scope != currentSessionReadScope()) return;
+    setState(() {
+      _materials = widget.freshMaterials();
+      _rollRefresh++;
+    });
   }
 
   @override
   void dispose() {
-    _stockTabs.dispose();
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
@@ -321,11 +338,39 @@ class _PreparationWarehouseScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final views = [
+      _WarehouseView.materials,
+      if (_hasStockViews) _WarehouseView.rolls,
+      if (_scope == currentSessionReadScope() &&
+          AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
+          RouteAccess.canOpen(AppRoutes.inventoryMovements))
+        _WarehouseView.all,
+    ];
+    final active = views.contains(_view) ? _view : _WarehouseView.materials;
+    final stockTabs = DefaultTabController(
+      key: ValueKey(views.length),
+      length: views.length,
+      initialIndex: views.indexOf(active),
+      child: Builder(
+        builder: (context) => SurfaceTabBar(
+          controller: DefaultTabController.of(context),
+          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+          onTap: (index) => _selectView(views[index]),
+          tabs: [
+            for (final view in views)
+              Tab(child: UrduAwareText(view.label, textAlign: TextAlign.center)),
+          ],
+        ),
+      ),
+    );
+    if (active == _WarehouseView.all) {
+      return InventoryMovementsScreen(preparationStockTabs: stockTabs);
+    }
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
     final filtered =
         _warehouse == null ? const <PreparationMaterial>[] : _filtered;
     final warehouseId = _warehouseIds[_warehouse];
-    final showPreparedRolls = _hasStockViews && _stockTabs.index == 1;
+    final showPreparedRolls = active == _WarehouseView.rolls;
     final rollsView = showPreparedRolls && warehouseId != null
         ? _PreparationWarehouseRolls(
             key: ValueKey(warehouseId),
@@ -433,41 +478,7 @@ class _PreparationWarehouseScreenState
       ),
       child: Column(
         children: [
-          if (_hasStockViews)
-            SurfaceTabBar(
-              controller: _stockTabs,
-              onTap: (index) => setState(() { if (index == 0) _clearRollSelection(); }),
-              tabs: const [
-                Tab(
-                  child: UrduAwareText(
-                    'Xomashyo',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Tab(child: UrduAwareText('Tayyor rulonlar')),
-              ],
-            ),
-          if (_selectedRolls.isEmpty && !_resolvingRoll && !_transferringRolls &&
-              RouteAccess.canOpen(AppRoutes.inventoryMovements))
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () async {
-                  if (_scope != currentSessionReadScope()) return;
-                  await Navigator.of(context).pushNamed(AppRoutes.inventoryMovements);
-                  if (!mounted || _scope != currentSessionReadScope()) return;
-                  await widget.onReload();
-                  if (!mounted || _scope != currentSessionReadScope()) return;
-                  setState(() {
-                    _materials = widget.freshMaterials();
-                    _rollRefresh++;
-                    _clearRollSelection();
-                  });
-                },
-                icon: const Icon(Icons.inventory_2_outlined),
-                label: const UrduAwareText('Barcha qoldiqlar'),
-              ),
-            ),
+          if (views.length > 1) stockTabs,
           if (_warehouses.isNotEmpty)
             ExpandableFilterChip<String>(
               key: const ValueKey('preparation-warehouse-filter'),

@@ -11,7 +11,7 @@ extension _WarehouseRollActions on _PreparationWarehouseScreenState {
       mounted &&
       _scope == currentSessionReadScope() &&
       !widget.locked &&
-      _stockTabs.index == 1 &&
+      _view == _WarehouseView.rolls && _hasStockViews &&
       AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
       AppSession.instance.can('preparation.access');
 

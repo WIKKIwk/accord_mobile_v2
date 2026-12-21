@@ -614,9 +614,23 @@ void main() {
       expect(AppRouter.canOpenRoute(AppRoutes.inventoryMovements), isTrue);
       await tester.tap(find.text('Ombor qoldiqlari'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Barcha qoldiqlar'));
+      expect(find.text('Barcha qoldiqlar'), findsNothing);
+      final allWarehouses = find.widgetWithText(Tab, 'Barcha omborlar');
+      final route = ModalRoute.of(tester.element(allWarehouses));
+      await tester.tap(allWarehouses);
       await tester.pumpAndSettle();
+      expect(ModalRoute.of(tester.element(allWarehouses)), same(route));
+      expect(find.text('Ombor qoldiqlari'), findsOneWidget);
+      expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 2);
       expect(find.byType(InventoryMovementsScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('preparation-warehouse-filter-chip')), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Amallar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('QR orqali izlash'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('inventory-qr-search-scanner')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('inventory-qr-search-close')));
+      await tester.pumpAndSettle();
       expect(find.text('State’lar'), findsNothing);
       expect(find.text('Kutilayotgan o‘tkazmalar'), findsNothing);
       expect(find.text('Harakatlar tarixi'), findsNothing);
@@ -639,7 +653,10 @@ void main() {
       expect(find.text('0087 · Boshqa mahsulot'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('inventory-warehouse-filter-chip')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Barcha omborlar'));
+      await tester.tap(find.descendant(
+        of: find.byKey(const ValueKey('inventory-warehouse-filter')),
+        matching: find.text('Barcha omborlar'),
+      ));
       await tester.pumpAndSettle();
       expect(find.text('0086 · Avella 72 sht'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('inventory-asset-raw:roll-1')));
@@ -658,10 +675,14 @@ void main() {
       expect(sentTransfer?['assets'], [
         {'asset_kind': 'raw_material', 'asset_ref': 'raw:roll-1'}
       ]);
-      for (var i = 0; i < 2; i++) {
-        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-        await tester.pumpAndSettle();
-      }
+      await tester.tap(find.widgetWithText(Tab, 'Xomashyo'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('preparation-warehouse-filter-chip')), findsOneWidget);
+      expect(find.byType(InventoryMovementsScreen), findsNothing);
+      await tester.tap(allWarehouses);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ombor harakatlari'));
       await tester.pumpAndSettle();
       expect(find.text('Qoldiqlar'), findsNothing);
@@ -678,6 +699,10 @@ void main() {
             return _json({
               'warehouses': ['Tayyorlov ombori', 'Ikkinchi ombor'],
               'assigned_warehouses': ['Tayyorlov ombori', 'Ikkinchi ombor'],
+              'assigned_warehouse_ids': {
+                'Tayyorlov ombori': 'warehouse:a',
+                'Ikkinchi ombor': 'warehouse:c',
+              },
               'material_warehouses': ['Tayyorlov ombori'],
               'materials': [], 'orders': [], 'history': [],
             });

@@ -11,9 +11,11 @@ class InventoryMovementsScreen extends StatefulWidget {
   const InventoryMovementsScreen({
     super.key,
     this.preparationTransfers,
+    this.preparationStockTabs,
     this.openMaterialPaddons = false,
   });
   final PreparationTransfersArgs? preparationTransfers;
+  final Widget? preparationStockTabs;
   final bool openMaterialPaddons;
 
   @override

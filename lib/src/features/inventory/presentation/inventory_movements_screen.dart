@@ -344,9 +344,12 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
           ),
         ),
     ];
-    final pageTitle = _preparationScoped
-        ? (_preparationStock ? 'Barcha qoldiqlar' : 'Ombor harakatlari')
-        : null;
+    final stockTabs = _preparationStock ? widget.preparationStockTabs : null;
+    final pageTitle = stockTabs != null
+        ? 'Ombor qoldiqlari'
+        : _preparationScoped
+            ? (_preparationStock ? 'Barcha qoldiqlar' : 'Ombor harakatlari')
+            : null;
     return AppShell(
       animateOnEnter: false,
       title: pageTitle == null ? '' : localizeUrduUiText(pageTitle),
@@ -434,6 +437,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
         children: [
           Column(
             children: [
+              if (stockTabs != null) stockTabs,
               if (!_preparationStock)
                 TabBar(
                   controller: _tabs,
