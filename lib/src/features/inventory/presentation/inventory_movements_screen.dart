@@ -331,7 +331,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
     ];
     return AppShell(
       animateOnEnter: false,
-      title: _preparationScoped ? localizeUrduUiText('Transfer va tarix') : '',
+      title: _preparationScoped ? localizeUrduUiText('Ombor harakatlari') : '',
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,

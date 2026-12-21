@@ -131,6 +131,7 @@ class AppRoutes {
   static const String preparationWarehouse = '/preparation-warehouse';
   static const String preparationFormulas = '/preparation-formulas';
   static const String preparationProduction = '/preparation-production';
+  static const String preparationMaterials = '/preparation-materials';
   static const String preparationPaddons = '/preparation-paddons';
   static const String preparationWorkMap = '/preparation-work-map';
   static const String preparationAdditionalSettings =

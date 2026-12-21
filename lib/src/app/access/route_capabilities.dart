@@ -80,6 +80,7 @@ const Map<String, Set<String>> routeCapabilities = {
   AppRoutes.preparationWarehouse: {'preparation.access'},
   AppRoutes.preparationFormulas: {'preparation.access'},
   AppRoutes.preparationProduction: {'preparation.access'},
+  AppRoutes.preparationMaterials: {'preparation.access'},
   AppRoutes.preparationPaddons: {'preparation.access'},
   AppRoutes.preparationWorkMap: {'preparation.access'},
   AppRoutes.preparationApparatusWorkers: {'preparation.access'},

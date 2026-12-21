@@ -344,7 +344,7 @@ class _PreparationWarehouseScreenState
         : null;
 
     return AppShell(
-      title: 'Ombor',
+      title: 'Ombor qoldiqlari',
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
@@ -438,7 +438,7 @@ class _PreparationWarehouseScreenState
               tabs: const [
                 Tab(
                   child: UrduAwareText(
-                    'Seriyo',
+                    'Xomashyo',
                     textAlign: TextAlign.center,
                   ),
                 ),

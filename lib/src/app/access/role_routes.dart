@@ -63,6 +63,7 @@ const brigaderRoutes = {
 
 const preparationManagementRoutes = {
   AppRoutes.preparationProduction,
+  AppRoutes.preparationMaterials,
   AppRoutes.preparationPaddons,
   AppRoutes.preparationWorkMap,
   AppRoutes.preparationApparatusWorkers,

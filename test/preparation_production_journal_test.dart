@@ -257,12 +257,15 @@ void main() {
       () {
     expect(AppRouter.canOpenRoute(AppRoutes.preparationProduction), isTrue);
     expect(AppRouter.canOpenRoute(AppRoutes.preparationPaddons), isTrue);
+    expect(AppRouter.canOpenRoute(AppRoutes.preparationMaterials), isTrue);
     AppSession.instance.profile = _profile(role: UserRole.admin);
     expect(AppRouter.canOpenRoute(AppRoutes.preparationProduction), isFalse);
     expect(AppRouter.canOpenRoute(AppRoutes.preparationPaddons), isFalse);
+    expect(AppRouter.canOpenRoute(AppRoutes.preparationMaterials), isFalse);
     AppSession.instance.profile = _profile(capabilities: const []);
     expect(AppRouter.canOpenRoute(AppRoutes.preparationProduction), isFalse);
     expect(AppRouter.canOpenRoute(AppRoutes.preparationPaddons), isFalse);
+    expect(AppRouter.canOpenRoute(AppRoutes.preparationMaterials), isFalse);
   });
 
   testWidgets('order detail separates the planned lanes, shared parent and measured child', (tester) async {
@@ -782,6 +785,7 @@ void main() {
       };
       expect(drawer.selectedRouteName, AppRoutes.preparationProduction);
       expect(routes['Ishlab chiqarish jurnali'], AppRoutes.preparationProduction);
+      expect(routes['Xomashyo katalogi'], AppRoutes.preparationMaterials);
       expect(routes['Paddonlar'], AppRoutes.preparationPaddons);
       expect(routes['Buyurtmalar'], AppRoutes.supplySequence);
       expect(tester.takeException(), isNull);

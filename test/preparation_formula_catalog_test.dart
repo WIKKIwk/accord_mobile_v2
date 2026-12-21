@@ -211,9 +211,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(
-          of: find.byType(NavigationDrawer),
-          matching: find.text('Formulalar')));
+      final formulas = find.descendant(
+        of: find.byType(NavigationDrawer),
+        matching: find.text('Formulalar'),
+      );
+      await Scrollable.ensureVisible(tester.element(formulas), alignment: 0.4);
+      await tester.pumpAndSettle();
+      await tester.tap(formulas);
       await tester.pumpAndSettle();
       expect(find.byType(PreparationFormulaOrdersScreen), findsOneWidget);
       expect(find.textContaining('Jami formulalar: 3 ta'),

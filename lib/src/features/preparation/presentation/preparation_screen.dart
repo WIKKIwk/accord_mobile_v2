@@ -238,8 +238,19 @@ class _PreparationScreenState extends State<PreparationScreen> {
             _snapshot?.assignedWarehouseIds ?? const {},
       );
 
-  Future<void> _openWarehouse(PreparationSnapshot data) =>
-      _openAndReload(_warehouseScreen(data));
+  Future<void> _openSection(String route, PreparationSnapshot data) async {
+    if (!_current || !RouteAccess.canOpen(route)) return;
+    switch (route) {
+      case AppRoutes.preparationWarehouse:
+        await _openAndReload(_warehouseScreen(data));
+      case AppRoutes.preparationMaterials:
+        await _openAndReload(const PreparationMaterialsScreen());
+      case AppRoutes.preparationFormulas:
+        await _openAndReload(const PreparationFormulaOrdersScreen());
+      default:
+        await Navigator.of(context).pushNamed(route);
+    }
+  }
 
   Future<void> _startSeriyoReceipt(PreparationSnapshot data) async {
     final warehouses = data.assignedWarehouses
@@ -419,84 +430,44 @@ class _PreparationScreenState extends State<PreparationScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    M3SegmentSpacedColumn(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: _adminHomePanelCardGap,
-                      ),
-                      children: [
-                        for (final (slot, title, open) in [
-                          (
-                            M3SegmentVerticalSlot.top,
-                            'Ombor',
-                            () => _openWarehouse(data)
-                          ),
-                          (
-                            M3SegmentVerticalSlot.middle,
-                            'Seriyolarim',
-                            () => _openAndReload(
-                                const PreparationMaterialsScreen())
-                          ),
-                          if (RouteAccess.canOpen(
-                              AppRoutes.preparationTransfers))
-                            (
-                              M3SegmentVerticalSlot.middle,
-                              'Transfer va tarix',
-                              () => Navigator.of(context).pushNamed(
-                                  AppRoutes.preparationTransfers)
+                    for (final group in preparationSections(context.l10n).entries)
+                      if (group.value.isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 12, 7),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              group.key,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          if (RouteAccess.canOpen(AppRoutes.supplySequence))
-                            (
-                              M3SegmentVerticalSlot.middle,
-                              'Buyurtmalar',
-                              () => Navigator.of(context)
-                                  .pushNamed(AppRoutes.supplySequence)
-                            ),
-                          (
-                            M3SegmentVerticalSlot.middle,
-                            context.l10n.preparationQueueTitle,
-                            () => Navigator.of(context)
-                                .pushNamed(AppRoutes.preparationWorkMap)
                           ),
-                          (
-                            M3SegmentVerticalSlot.middle,
-                            'Ishlab chiqarish jurnali',
-                            () => Navigator.of(context)
-                                .pushNamed(AppRoutes.preparationProduction)
+                        ),
+                        M3SegmentSpacedColumn(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: _adminHomePanelCardGap,
                           ),
-                          if (RouteAccess.canOpen(AppRoutes.preparationPaddons))
-                            (
-                              M3SegmentVerticalSlot.middle,
-                              'Paddonlar',
-                              () => Navigator.of(context)
-                                  .pushNamed(AppRoutes.preparationPaddons)
-                            ),
-                          (
-                            M3SegmentVerticalSlot.bottom,
-                            'Formulalar',
-                            () => _openAndReload(
-                                const PreparationFormulaOrdersScreen())
-                          ),
-                        ])
-                          SummaryCard(
-                            slot: slot,
-                            cornerRadius: slot == M3SegmentVerticalSlot.middle
-                                ? M3SegmentedListGeometry.cornerMiddle
-                                : M3SegmentedListGeometry.cornerLarge,
-                            backgroundColor: scheme.surfaceContainerLowest,
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                              16,
-                              14,
-                              12,
-                              14,
-                            ),
-                            title: localizeUrduUiText(title),
-                            value: '',
-                            showChevron: false,
-                            onTap: open,
-                            elevation: 4,
-                          ),
+                          children: [
+                            for (final (index, entry) in group.value.indexed)
+                              SummaryCard(
+                                slot: _slotFor(index, group.value.length),
+                                cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(
+                                    _slotFor(index, group.value.length)),
+                                minHeight: 48,
+                                backgroundColor: scheme.surfaceContainerLowest,
+                                padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
+                                leading: Icon(entry.icon, size: 22, color: scheme.onSurfaceVariant),
+                                title: entry.label,
+                                titleMaxLines: 2,
+                                value: '',
+                                showChevron: false,
+                                onTap: () => _openSection(entry.routeName, data),
+                              ),
+                          ],
+                        ),
                       ],
-                    ),
                   ],
                 ],
               ),

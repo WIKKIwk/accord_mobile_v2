@@ -53,7 +53,7 @@ void main() {
 
       expect(reads, 3);
       expect(find.text('Xatolik yuz berdi'), findsNothing);
-      expect(find.text('Ombor'), findsOneWidget);
+      expect(find.text('Ombor qoldiqlari'), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 20));
       expect(reads, 3, reason: 'Recovery stops once the snapshot is loaded.');

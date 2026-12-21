@@ -77,9 +77,9 @@ void main() {
         onGenerateRoute: AppRouter.onGenerateRoute,
       ));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ombor'));
+      await tester.tap(find.text('Ombor qoldiqlari'));
       await tester.pumpAndSettle();
-      expect(find.text('Seriyo'), findsOneWidget);
+      expect(find.text('Xomashyo'), findsOneWidget);
       final warehouseFilter =
           find.byKey(const ValueKey('preparation-warehouse-filter-chip'));
       expect(
@@ -417,7 +417,7 @@ void main() {
         onGenerateRoute: AppRouter.onGenerateRoute,
       ));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ombor'));
+      await tester.tap(find.text('Ombor qoldiqlari'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tayyor rulonlar').last);
       await tester.pumpAndSettle();
@@ -612,7 +612,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(AppRouter.canOpenRoute(AppRoutes.inventoryMovements), isTrue);
-      await tester.tap(find.text('Transfer va tarix'));
+      await tester.tap(find.text('Ombor harakatlari'));
       await tester.pumpAndSettle();
       expect(find.byType(InventoryMovementsScreen), findsOneWidget);
       expect(find.text('State’lar'), findsNothing);
@@ -757,7 +757,7 @@ void main() {
     final finished = find.byKey(const ValueKey('inventory-transfer-finished'));
     final rejected = find.byKey(const ValueKey('inventory-transfer-rejected'));
     final accept = find.widgetWithText(FilledButton, 'Tayyorlovga qabul qilish');
-    final transfersCard = find.text('Transfer va tarix');
+    final transfersCard = find.text('Ombor harakatlari');
 
     await http.runWithClient(() async {
       await tester.pumpWidget(const MaterialApp(

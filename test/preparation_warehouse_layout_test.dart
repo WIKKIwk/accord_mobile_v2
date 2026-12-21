@@ -66,16 +66,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SummaryCard), findsNWidgets(8));
-      for (final title in [
-        'Ombor',
-        'Seriyolarim',
-        'Transfer va tarix',
+      const titles = [
         'Buyurtmalar',
         'Ishlab chiqarish navbati',
         'Ishlab chiqarish jurnali',
+        'Ombor qoldiqlari',
+        'Ombor harakatlari',
         'Paddonlar',
+        'Xomashyo katalogi',
         'Formulalar',
-      ]) {
+      ];
+      expect(tester.widgetList<SummaryCard>(find.byType(SummaryCard))
+          .map((card) => card.title), titles);
+      for (final title in titles) {
         final finder = find.ancestor(
           of: find.text(title),
           matching: find.byType(SummaryCard),
@@ -239,7 +242,7 @@ void main() {
           expect(find.text('Order tanlang'), findsNothing);
           await tester.tap(find.byType(BackButton));
           await tester.pumpAndSettle();
-          final transfers = find.text('Transfer va tarix');
+          final transfers = find.text('Ombor harakatlari');
           await tester.ensureVisible(transfers);
           await tester.pumpAndSettle();
           await tester.tap(transfers);
@@ -266,7 +269,7 @@ void main() {
           await tester.fling(homeList, const Offset(0, 600), 1000);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          final warehouseCard = find.widgetWithText(SummaryCard, 'Ombor');
+          final warehouseCard = find.widgetWithText(SummaryCard, 'Ombor qoldiqlari');
           expect(warehouseCard, findsOneWidget);
           expect(find.textContaining('Sizga ombor biriktirilmagan.'),
               findsNothing);

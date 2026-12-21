@@ -322,7 +322,7 @@ class _PreparationMaterialsScreenState
                 .contains(_query.trim().toLowerCase()))
         .toList();
     return AppShell(
-      title: 'Seriyolarim',
+      title: 'Xomashyo katalogi',
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
@@ -330,10 +330,10 @@ class _PreparationMaterialsScreenState
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
       titleWidget: AppSearchField(
-        fallbackRoute: AppRoutes.adminHome,
+        fallbackRoute: AppRoutes.preparation,
         controller: _search,
         focusNode: _searchFocus,
-        hintText: 'Seriyo qidirish',
+        hintText: 'Nomi, kodi yoki ombori bo‘yicha qidirish',
         onChanged: (query) => setState(() => _query = query),
         onClear: () {
           _search.clear();

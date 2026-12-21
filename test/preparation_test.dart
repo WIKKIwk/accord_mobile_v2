@@ -302,13 +302,13 @@ void main() {
                 const Scaffold(body: Text('Ketma-ketlik')),
           }));
       await tester.pumpAndSettle();
-      expect(find.text('Ombor'), findsOneWidget);
-      final omborText = tester.widget<Text>(find.text('Ombor'));
+      expect(find.text('Ombor qoldiqlari'), findsOneWidget);
+      final omborText = tester.widget<Text>(find.text('Ombor qoldiqlari'));
       expect(omborText.style?.fontSize, 18.5);
       expect(omborText.style?.fontWeight, FontWeight.w500);
       expect(
         tester.getSize(find.ancestor(
-          of: find.text('Ombor'),
+          of: find.text('Ombor qoldiqlari'),
           matching: find.byType(SummaryCard),
         )).height,
         inInclusiveRange(48.0, 56.0),
@@ -385,7 +385,7 @@ void main() {
           home: PreparationScreen()));
       await tester.pumpAndSettle();
       expect(find.text('Homashyo'), findsNothing);
-      await tester.tap(find.text('Ombor'));
+      await tester.tap(find.text('Ombor qoldiqlari'));
       await tester.pumpAndSettle();
       expect(find.text('60 kg'), findsOneWidget);
       await tester.tap(find.text('Kley'));

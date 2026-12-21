@@ -252,6 +252,71 @@ class PreparationDock extends StatelessWidget {
   }
 }
 
+Map<String, List<RoleNavigationDrawerDestination>> preparationSections(
+  AppLocalizations l10n,
+) {
+  final sections = {
+    l10n.uiText('Ishlab chiqarish'): [
+      RoleNavigationDrawerDestination(
+        label: l10n.uiText('Buyurtmalar'),
+        icon: Icons.format_list_numbered_outlined,
+        selectedIcon: Icons.format_list_numbered_rounded,
+        routeName: AppRoutes.supplySequence,
+      ),
+      RoleNavigationDrawerDestination(
+        label: l10n.preparationQueueTitle,
+        icon: Icons.precision_manufacturing_outlined,
+        selectedIcon: Icons.precision_manufacturing_rounded,
+        routeName: AppRoutes.preparationWorkMap,
+      ),
+      RoleNavigationDrawerDestination(
+        label: l10n.uiText('Ishlab chiqarish jurnali'),
+        icon: Icons.menu_book_outlined,
+        selectedIcon: Icons.menu_book_rounded,
+        routeName: AppRoutes.preparationProduction,
+      ),
+    ],
+    l10n.uiText('Ombor'): [
+      RoleNavigationDrawerDestination(
+        label: l10n.uiText('Ombor qoldiqlari'),
+        icon: Icons.warehouse_outlined,
+        selectedIcon: Icons.warehouse,
+        routeName: AppRoutes.preparationWarehouse,
+      ),
+      RoleNavigationDrawerDestination(
+        label: l10n.uiText('Ombor harakatlari'),
+        icon: Icons.swap_horiz_outlined,
+        selectedIcon: Icons.swap_horiz_rounded,
+        routeName: AppRoutes.preparationTransfers,
+      ),
+      RoleNavigationDrawerDestination(
+        label: l10n.uiText('Paddonlar'),
+        icon: Icons.inventory_2_outlined,
+        selectedIcon: Icons.inventory_2,
+        routeName: AppRoutes.preparationPaddons,
+      ),
+    ],
+    l10n.uiText('Ma’lumotnomalar'): [
+      RoleNavigationDrawerDestination(
+        label: l10n.uiText('Xomashyo katalogi'),
+        icon: Icons.category_outlined,
+        selectedIcon: Icons.category,
+        routeName: AppRoutes.preparationMaterials,
+      ),
+      RoleNavigationDrawerDestination(
+        label: l10n.uiText('Formulalar'),
+        icon: Icons.functions_outlined,
+        selectedIcon: Icons.functions_rounded,
+        routeName: AppRoutes.preparationFormulas,
+      ),
+    ],
+  };
+  for (final entries in sections.values) {
+    entries.removeWhere((entry) => !RouteAccess.canOpen(entry.routeName));
+  }
+  return sections;
+}
+
 class PreparationDrawer extends StatefulWidget {
   const PreparationDrawer({
     super.key,
@@ -341,53 +406,7 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
           selectedIcon: Icons.science,
           routeName: AppRoutes.preparation,
         ),
-        const RoleNavigationDrawerDestination(
-          label: 'Ombor',
-          icon: Icons.warehouse_outlined,
-          selectedIcon: Icons.warehouse,
-          routeName: AppRoutes.preparationWarehouse,
-        ),
-        if (RouteAccess.canOpen(AppRoutes.preparationTransfers))
-          RoleNavigationDrawerDestination(
-            label: l10n.uiText('Transfer va tarix'),
-            icon: Icons.swap_horiz_outlined,
-            selectedIcon: Icons.swap_horiz_rounded,
-            routeName: AppRoutes.preparationTransfers,
-          ),
-        if (RouteAccess.canOpen(AppRoutes.supplySequence))
-          RoleNavigationDrawerDestination(
-            label: l10n.uiText('Buyurtmalar'),
-            icon: Icons.format_list_numbered_outlined,
-            selectedIcon: Icons.format_list_numbered_rounded,
-            routeName: AppRoutes.supplySequence,
-          ),
-        if (RouteAccess.canOpen(AppRoutes.preparationWorkMap))
-          RoleNavigationDrawerDestination(
-            label: l10n.preparationQueueTitle,
-            icon: Icons.account_tree_outlined,
-            selectedIcon: Icons.account_tree_rounded,
-            routeName: AppRoutes.preparationWorkMap,
-          ),
-        if (RouteAccess.canOpen(AppRoutes.preparationProduction))
-          RoleNavigationDrawerDestination(
-            label: l10n.uiText('Ishlab chiqarish jurnali'),
-            icon: Icons.precision_manufacturing_outlined,
-            selectedIcon: Icons.precision_manufacturing,
-            routeName: AppRoutes.preparationProduction,
-          ),
-        if (RouteAccess.canOpen(AppRoutes.preparationPaddons))
-          RoleNavigationDrawerDestination(
-            label: l10n.uiText('Paddonlar'),
-            icon: Icons.inventory_2_outlined,
-            selectedIcon: Icons.inventory_2,
-            routeName: AppRoutes.preparationPaddons,
-          ),
-        const RoleNavigationDrawerDestination(
-          label: 'Formulalar',
-          icon: Icons.functions_outlined,
-          selectedIcon: Icons.functions_rounded,
-          routeName: AppRoutes.preparationFormulas,
-        ),
+        for (final group in preparationSections(l10n).values) ...group,
         if (RouteAccess.canOpen(AppRoutes.preparationApparatusWorkers))
           RoleNavigationDrawerDestination(
             label: l10n.uiText('Apparat sozlamalari'),

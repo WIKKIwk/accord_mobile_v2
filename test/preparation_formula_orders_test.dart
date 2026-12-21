@@ -230,13 +230,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('O‘zim yaratgan homashyolar'), findsNothing);
       final materialCard = find.ancestor(
-          of: find.text('Ombor'),
+          of: find.text('Ombor qoldiqlari'),
           matching: find.byType(SummaryCard));
       final orderCard = find.ancestor(
           of: find.text('Ishlab chiqarish jurnali'),
           matching: find.byType(SummaryCard));
       expect(tester.getSize(materialCard).height,
           lessThanOrEqualTo(tester.getSize(orderCard).height));
+      await tester.ensureVisible(find.text('Formulalar'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Formulalar'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mahsulot bo‘yicha'));
