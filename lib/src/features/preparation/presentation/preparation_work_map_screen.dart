@@ -860,7 +860,6 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
       statusLabel: preparationCuttingWorkMapStatusLabel(job),
       dragHandle: dragHandle,
       onTap: () => unawaited(_open(job)),
-      showActions: true,
       onLongPress: _tab == _WorkMapTab.sequence && job.status != 'completed'
           ? () => unawaited(_showRollActions(job))
           : job.canEdit
