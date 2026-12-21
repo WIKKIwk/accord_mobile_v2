@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/production/production_day.dart';
+import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/widgets/pickers/calendar_period_cell.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/widgets/report_period_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,12 +35,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(375, 760);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const LocalizedTestApp(home: Text('Root')));
+    await tester.pumpWidget(
+        LocalizedTestApp(theme: AppTheme.dark(), home: const Text('Root')));
     Navigator.of(tester.element(find.text('Root'))).push(
         AppRouter.onGenerateRoute(
             const RouteSettings(name: AppRoutes.adminReport)));
     await tester.pumpAndSettle();
     expect(find.text('Buyurtmalar'), findsOneWidget);
+    expect(find.text('Filtr').hitTestable(), findsOneWidget);
   }
 
   testWidgets('report combines two stages, filters machines and discards edits',

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session_read_scope.dart';
+import '../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../logic/report_condition.dart';
 import 'widgets/report_filter_sheet.dart';
@@ -92,6 +93,8 @@ class _OrdersReportState extends State<_OrdersReport> {
                         value: _period,
                         onChanged: (value) => setState(() => _period = value))),
                 FilledButton.tonalIcon(
+                  style:
+                      appCompactActionButtonStyle(Theme.of(context).textTheme),
                   onPressed: _edit,
                   icon: const Icon(Icons.tune_rounded),
                   label: Text(_conditions.isEmpty

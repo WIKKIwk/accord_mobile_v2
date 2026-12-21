@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api/mobile_api.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session_read_scope.dart';
+import '../../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../../core/widgets/feedback/dialog_title_row.dart';
 import '../../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../../core/widgets/pickers/searchable_selection_sheet.dart';
@@ -203,6 +204,7 @@ class _ReportFilterSheetState extends State<ReportFilterSheet> {
                       }),
                   child: Text(l10n.clearTitle)),
               FilledButton(
+                  style: appFilledActionButtonStyle(),
                   onPressed: () => Navigator.pop(
                       context, _draft.where((c) => !c.isEmpty).toList()),
                   child: Text(text('apply'))),
