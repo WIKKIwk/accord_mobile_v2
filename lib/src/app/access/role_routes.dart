@@ -20,6 +20,7 @@ const brigaderRoutes = {
   AppRoutes.adminProductionMapTest,
   AppRoutes.adminProductionMapOrders,
   AppRoutes.adminSuppliers,
+  AppRoutes.adminReport,
   AppRoutes.adminActivity,
   AppRoutes.adminItemBulkMove,
   AppRoutes.adminOpeningWip,

@@ -55,6 +55,7 @@ class AppRoutes {
   static const String adminHome = '/admin-home';
   static const String salesHome = '/sales-home';
   static const String brigaderHome = '/brigader-home';
+  static const String adminReport = '/admin-report';
   static const String adminActivity = '/admin-activity';
   static const String adminCalculate = '/admin-calculate';
   static const String adminCalculateMaterials = '/admin-calculate-materials';

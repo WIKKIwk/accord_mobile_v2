@@ -77,6 +77,12 @@ List<RoleNavigationDrawerDestination> _visibleManagementDrawerDestinations(
       routeName: AppRoutes.adminProductionMapOrders,
     ),
     RoleNavigationDrawerDestination(
+      icon: Icons.assessment_outlined,
+      selectedIcon: Icons.assessment_rounded,
+      label: l10n.reportTitle,
+      routeName: AppRoutes.adminReport,
+    ),
+    RoleNavigationDrawerDestination(
       icon: Icons.qr_code_2_outlined,
       selectedIcon: Icons.qr_code_2_rounded,
       label: l10n.adminText('production.opening_wip.action'),

@@ -103,7 +103,8 @@ abstract final class RouteAccess {
         profile.role != UserRole.qolipchi) {
       return false;
     }
-    if ((routeName == AppRoutes.adminPushConfig ||
+    if ((routeName == AppRoutes.adminReport ||
+            routeName == AppRoutes.adminPushConfig ||
             routeName == AppRoutes.adminAdditionalSettings) &&
         profile.role != UserRole.admin) {
       return false;

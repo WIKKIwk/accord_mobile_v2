@@ -124,6 +124,7 @@ const Map<String, Set<String>> routeCapabilities = {
     'raw_material.assign',
     'rezka.split.manage',
   },
+  AppRoutes.adminReport: {'admin.access'},
   AppRoutes.adminActivity: {'admin.activity.read'},
   AppRoutes.salesHome: {'sales.access'},
   AppRoutes.brigaderHome: {'brigader.access'},

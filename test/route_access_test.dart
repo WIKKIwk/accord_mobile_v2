@@ -29,6 +29,24 @@ void main() {
         isFalse);
   });
 
+  test('only signed-in admins and brigaders with workspace access see reports',
+      () {
+    bool allowed(UserRole role, List<String> grants, {bool signedIn = true}) =>
+        RouteAccess.allows(AppRoutes.adminReport,
+            profile: profile(role, grants), isLoggedIn: signedIn);
+
+    expect(allowed(UserRole.admin, ['admin.access']), isTrue);
+    expect(allowed(UserRole.brigader, ['brigader.access']), isTrue);
+    expect(allowed(UserRole.brigader, ['admin.access']), isFalse);
+    expect(allowed(UserRole.admin, []), isFalse);
+    expect(allowed(UserRole.admin, ['admin.access'], signedIn: false), isFalse);
+    for (final role in UserRole.values) {
+      if (role == UserRole.admin || role == UserRole.brigader) continue;
+      expect(allowed(role, ['admin.access', 'brigader.access']), isFalse,
+          reason: role.name);
+    }
+  });
+
   test('sales workspace grants cannot bypass the allowed route list', () {
     final sales = profile(UserRole.salesManager,
         ['sales.access', 'production.order.create', 'role.capability.read']);

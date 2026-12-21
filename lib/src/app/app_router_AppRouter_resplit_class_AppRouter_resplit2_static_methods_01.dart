@@ -255,6 +255,8 @@ Route<dynamic> _appRouterOnGenerateRoute(
     case AppRoutes.salesHome:
     case AppRoutes.brigaderHome:
       return AppRouter._buildRoute(settings, const ManagementHomeScreen());
+    case AppRoutes.adminReport:
+      return AppRouter._buildRoute(settings, const ProductionReportScreen());
     case AppRoutes.adminActivity:
       return AppRouter._buildRoute(settings, const DispatchActivityScreen());
     case AppRoutes.adminCalculate:

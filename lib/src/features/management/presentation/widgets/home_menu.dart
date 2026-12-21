@@ -142,6 +142,11 @@ List<_HomeAction> _homeActions(
       routeName: AppRoutes.adminProductionMapOrders,
     ),
     _HomeAction(
+      title: l10n.reportTitle,
+      icon: Icons.assessment_outlined,
+      routeName: AppRoutes.adminReport,
+    ),
+    _HomeAction(
       title: l10n.adminSemiFinishedProductsNavTitle,
       icon: Icons.inventory_2_outlined,
       routeName: AppRoutes.adminWipBatches,
