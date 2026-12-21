@@ -651,14 +651,10 @@ class _PreparationFormulaSetDetailsState
       }
       return;
     }
-    final confirmed = await showM3ConfirmDialog(
-        context: context,
-        title: 'Formulani o‘chirish',
-        message:
-            '«${entry.formula.name}» formulasi o‘chirilsinmi? $_sharedFormulaWarning',
-        cancelLabel: 'Bekor qilish',
-        confirmLabel: 'O‘chirish',
-        destructive: true);
+    final confirmed = await confirmPreparationFormulaDelete(
+      context,
+      entry.formula.name,
+    );
     if (!mounted || !_sameScope || confirmed != true || _busy) return;
     setState(() => _busy = true);
     try {

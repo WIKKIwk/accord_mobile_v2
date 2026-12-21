@@ -717,6 +717,26 @@ extension MobileApiPreparation on MobileApi {
     return PreparationFormula.fromJson(_preparationResponse(response));
   }
 
+  Future<bool> preparationDeleteCatalogVariant(String variantId) async {
+    final scope = _preparationStorageKey();
+    final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/formula-variants')
+        .replace(queryParameters: {'variant_id': variantId});
+    final response = await _sendAuthorized(() {
+      if (_preparationStorageKey() != scope) throw StateError('Akkaunt o‘zgargan');
+      return _delete(uri, headers: _headers(requireToken()));
+    });
+    if (_preparationStorageKey() != scope) throw StateError('Akkaunt o‘zgargan');
+    final data = _preparationResponse(response);
+    final archived = data['archived'];
+    if (data['variant_id'] != variantId || archived is! bool || data['deleted'] != !archived) {
+      throw const MobileApiException(
+        code: 'preparation_invalid_response',
+        message: 'Formula o‘chirilgani tasdiqlanmadi. Ro‘yxatni yangilang',
+      );
+    }
+    return archived;
+  }
+
   Future<void> preparationDeleteFormula(
     String productCode,
     String name, {

@@ -740,6 +740,7 @@ class UrduUiTextTranslations {
     'Faqat yorliq': 'صرف لیبل',
     'Farq sababi': 'فرق کی وجہ',
     'Foiz (%)': 'فیصد (%)',
+    'Formula arxivlandi': 'فارمولہ محفوظ شدہ ریکارڈ میں منتقل ہو گیا',
     'Formula o‘chirildi': 'فارمولہ حذف ہوگیا',
     'Formula saqlandi': 'فارمولہ محفوظ ہوگیا',
     'Formula topilmadi.': 'فارمولہ نہیں ملا۔',

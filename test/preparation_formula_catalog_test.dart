@@ -539,6 +539,95 @@ void main() {
     })).whenComplete(semantics.dispose);
   });
 
+  for (final used in [false, true]) {
+    testWidgets('catalog delete confirms and ${used ? 'archives used' : 'deletes unused'} recipe',
+        (tester) async {
+      var writes = 0;
+      final row = find.byKey(const ValueKey('preparation-catalog-formula-v1'));
+      Future<void> confirm() async {
+        await tester.longPress(row);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('O‘chirish'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Joriy ishlar va tarix o‘zgarmaydi'), findsOneWidget);
+        expect(find.textContaining('yangi ishlar uchun'), findsOneWidget);
+      }
+
+      await http.runWithClient(() async {
+        await tester.pumpWidget(fixtures.app(home: const PreparationFormulaCatalogScreen()));
+        await tester.pumpAndSettle();
+        await confirm();
+        await tester.tap(find.text('Bekor qilish'));
+        await tester.pumpAndSettle();
+        expect(writes, 0);
+        await confirm();
+        await tester.tap(find.text('O‘chirish').last);
+        await tester.pumpAndSettle();
+        expect(writes, 1);
+        expect(row, findsNothing);
+        expect(find.text(used ? 'Formula arxivlandi' : 'Formula o‘chirildi'), findsOneWidget);
+      }, () => MockClient((request) async {
+        if (request.url.path == '/v1/mobile/preparation/formula-catalog') {
+          return fixtures.response({'formulas': [
+            if (writes == 0) recipe(1, noOrders: !used, canCreate: !used),
+          ]});
+        }
+        expect(request.method, 'DELETE');
+        expect(request.url.path, '/v1/mobile/preparation/formula-variants');
+        expect(request.url.queryParameters, {'variant_id': 'v1'});
+        writes++;
+        return fixtures.response({'variant_id': 'v1', 'archived': used, 'deleted': !used});
+      }));
+    });
+  }
+
+  testWidgets('a rejected product recipe deletion keeps the recipe visible',
+      (tester) async {
+    var deletes = 0;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(fixtures.app(
+          home: const PreparationFormulaOrdersScreen(initialSaved: false)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('preparation-formula-set-set-1')));
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('preparation-product-recipe-v1'));
+      // The product page keeps an indeterminate progress bar behind the sheet.
+      await tester.longPress(row);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('O‘chirish'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('O‘chirish').last);
+      await tester.pumpAndSettle();
+      expect(deletes, 1);
+      expect(row, findsOneWidget);
+      expect(find.text('Bu formulani boshqarish huquqingiz yo‘q'), findsOneWidget);
+    }, () => MockClient((request) async {
+      if (request.method == 'DELETE') {
+        expect(request.url.queryParameters, {'variant_id': 'v1'});
+        deletes++;
+        return fixtures.response({'error': 'Forbidden'}, 403);
+      }
+      return fixtures.response({
+        'sets': [
+          {
+            'set_id': 'set-1',
+            'name': 'Mahsulot 1',
+            'product_title': 'Mahsulot 1',
+            'product_code': 'P1',
+            'order_codes': ['O-1'],
+            'formulas': [
+              {...part('A'), 'material_id': 'mat-a', 'material_name': 'PE', 'variant_id': 'v1'},
+            ],
+          },
+        ],
+        'formulas': [recipe(1)],
+      });
+    }));
+  });
+
   testWidgets('long press assigns several materials to one recipe and clears them',
       (tester) async {
     const materials = [

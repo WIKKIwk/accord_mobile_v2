@@ -5,7 +5,7 @@ class PreparationFormulaCatalogScreen extends PreparationFormulaOrdersScreen {
       : super(initialSaved: true);
 }
 
-enum _RecipeAction { materials, rename }
+enum _RecipeAction { materials, rename, delete }
 
 Future<bool> _catalogRecipeActions(
   BuildContext context,
@@ -29,6 +29,12 @@ Future<bool> _catalogRecipeActions(
           icon: Icons.drive_file_rename_outline,
           value: _RecipeAction.rename,
         ),
+        const AppActionSheetAction(
+          title: 'O‘chirish',
+          icon: Icons.delete_outline_rounded,
+          destructive: true,
+          value: _RecipeAction.delete,
+        ),
       ],
     ),
   );
@@ -39,6 +45,32 @@ Future<bool> _catalogRecipeActions(
   }
   if (action == _RecipeAction.materials) {
     return _selectRecipeMaterials(context, entry);
+  }
+  if (action == _RecipeAction.delete) {
+    final confirmed = await confirmPreparationFormulaDelete(
+      context,
+      entry.name,
+      wholeRecipe: true,
+    );
+    if (confirmed != true || !context.mounted || scope != currentSessionReadScope()) {
+      return false;
+    }
+    try {
+      final archived = await MobileApi.instance.preparationDeleteCatalogVariant(entry.id);
+      if (!context.mounted || scope != currentSessionReadScope()) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: UrduAwareText(archived ? 'Formula arxivlandi' : 'Formula o‘chirildi')),
+      );
+      return true;
+    } catch (error) {
+      if (context.mounted && scope == currentSessionReadScope()) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_formulaPageError(error))),
+        );
+      }
+      // The server may have committed the deletion before a lost response.
+      return true;
+    }
   }
   final saved = await showPreparationFormulaRenameDialog(
     context,

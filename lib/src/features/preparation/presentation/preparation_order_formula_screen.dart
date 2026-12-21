@@ -19,6 +19,29 @@ import 'preparation_navigation.dart';
 import 'preparation_formula_shares_sheet.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
+Future<bool?> confirmPreparationFormulaDelete(
+  BuildContext context,
+  String name, {
+  bool wholeRecipe = false,
+  bool saved = true,
+}) =>
+    showM3ConfirmDialog(
+      context: context,
+      title: 'Formulani o‘chirish',
+      message: [
+        '«$name» formulasi o‘chirilsinmi?',
+        if (saved) 'Joriy ishlar va tarix o‘zgarmaydi.',
+        if (wholeRecipe)
+          'Bu formulani yangi ishlar uchun tanlab bo‘lmaydi. '
+              'Ishlatilgan formula arxivlanadi, ishlatilmagani butunlay o‘chiriladi.'
+        else if (saved)
+          'Keyingi ishlarda bu tarkib qo‘llanmaydi.',
+      ].join('\n\n'),
+      cancelLabel: 'Bekor qilish',
+      confirmLabel: 'O‘chirish',
+      destructive: true,
+    );
+
 String preparationFormulaErrorMessage(Object error) {
   if (error is MobileApiException) {
     if (error.statusCode == 403) {
@@ -798,13 +821,10 @@ class _PreparationOrderFormulaScreenState
 
   Future<void> _deleteFormula(PreparationFormula formula) async {
     if (_deleting) return;
-    final confirmed = await showM3ConfirmDialog(
-          context: context,
-          title: 'Formulani o‘chirish',
-          message: '«${formula.name}» formulasi o‘chirilsinmi?',
-          cancelLabel: 'Bekor qilish',
-          confirmLabel: 'O‘chirish',
-          destructive: true,
+    final confirmed = await confirmPreparationFormulaDelete(
+          context,
+          formula.name,
+          saved: widget.manageSavedFormula,
         ) ??
         false;
     if (!confirmed || !mounted || !_sameScope) return;
