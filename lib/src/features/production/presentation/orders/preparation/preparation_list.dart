@@ -70,7 +70,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     AppSession.instance.revision.addListener(_sessionChanged);
     _scrollController.addListener(_scrollChanged);
     final cached = _store.peek();
-    if (cached != null) _applyWindow(cached, persist: false);
+    if (cached != null) _applyWindow(cached, persist: false, keepLoading: true);
     final read = _reload();
     // Optional disk storage must never hold up the network or the first frame.
     unawaited(_restoreCached(_generation, _search, _materialId, _micron));
@@ -108,6 +108,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
 
   void _applyWindow(PreparationOrderListWindow next,
       {bool persist = true, bool keepLoading = false}) {
+    final selected = _selectionCount;
     final before = _window;
     if (next.materialId == null &&
         !next.hasMaterialMetadata &&
@@ -155,6 +156,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       _replan();
     });
     _listRevision.value++;
+    _notifyRemovedSelections(selected);
     if (persist) _store.remember(next, search: _search);
     if (next.materialId == null && !next.hasMaterialMetadata) {
       unawaited(_loadLegacyMaterialTabs(next));
@@ -543,7 +545,20 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     }
   }
 
+  int get _selectionCount => _chosenOrders.length + _manualLanes.length;
+
+  void _notifyRemovedSelections(int previous) {
+    final removed = previous - _selectionCount;
+    if (removed <= 0 || !_current) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('$removed ta buyurtma yangi shartlarga mos kelmagani uchun tanlovdan chiqarildi.'),
+    ));
+  }
+
   void _changeQuery(String search, String? materialId, {int? micron}) {
+    final selected = _selectionCount;
+    final compatible = _cutMode != null && materialId == _materialId &&
+        (_cutMode != _CutMode.manual || micron == _micron);
     _searchDebounce?.cancel();
     _generation++;
     _read = null;
@@ -551,7 +566,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     _forceReloadQueued = false;
     _stopLive();
     setState(() {
-      _clearCutSelection();
+      _clearCutSelection(keepOrders: compatible);
       if (materialId == null && (_materialId != null || !_mixedCutting)) {
         _cutMode = null;
         _cutRequest++;
@@ -570,10 +585,11 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       _loading = true;
     });
     _listRevision.value++;
+    _notifyRemovedSelections(selected);
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     final cached =
         _store.peek(phase: _phase, search: _search, materialId: _materialId, micron: _micron);
-    if (cached != null) _applyWindow(cached, persist: false);
+    if (cached != null) _applyWindow(cached, persist: false, keepLoading: true);
     final read = _reload();
     unawaited(_restoreCached(_generation, _search, _materialId, _micron));
     unawaited(read);
@@ -685,6 +701,13 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                 _changeQuery(_searchController.text, id);
               }
             },
+          ),
+        if (controller != null && _materialId == null && !_mixedCutting &&
+            _phase != 'ready' && _window != null && _materials.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Text('Bichish uchun yuqoridan xomashyoni tanlang.',
+                style: Theme.of(context).textTheme.bodySmall),
           ),
         Expanded(child: list),
       ],

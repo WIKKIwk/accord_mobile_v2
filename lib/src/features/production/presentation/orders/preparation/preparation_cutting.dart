@@ -64,7 +64,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
               title: mode.title, icon: mode.icon, onTap: () => _startCut(mode)),
       ];
 
-  void _clearCutSelection() {
+  void _clearCutSelection({bool keepOrders = false}) {
     _cutRevision++;
     _cutComputing = false;
     _cutRuns = [];
@@ -72,8 +72,10 @@ extension _PreparationCutting on _PreparationOrdersListState {
     _cutHasUnplanned = false;
     _variantCutRuns = [];
     _variantCutApproved = false;
-    _manualLanes = {};
-    _chosenOrders.clear();
+    if (!keepOrders) {
+      _manualLanes = {};
+      _chosenOrders.clear();
+    }
     _cutDetailsExpanded = false;
     _manualCutCollapsed = false;
     _runIndex = 0;
@@ -102,6 +104,12 @@ extension _PreparationCutting on _PreparationOrdersListState {
       final settings = await MobileApi.instance.preparationApparatusSettings();
       if (!_current || request != _cutRequest) return;
       _updateCut(() {
+        if (settings?['worker_required'] == false) {
+          _cutSettingsLoading = false;
+          _cutSettingsError =
+              'Navbatga topshirish uchun apparat sozlamalarida ishchi rejimini yoqing.';
+          return;
+        }
         _cutSettings = settings;
         _cutSettingsLoading = false;
         _replan();
@@ -161,7 +169,12 @@ extension _PreparationCutting on _PreparationOrdersListState {
     _variantCutApproved = false;
     _cutComputing = false;
     if (!_cutDataReady) return;
-    final ids = _rows.map((row) => row.id).toSet();
+    final ids = {
+      for (final row in _rows)
+        if (row.cuttingMicrons.any((m) =>
+            _cutMicrons.contains(m) && _dimensions(row, m) != null))
+          row.id,
+    };
     _chosenOrders.retainAll(ids);
     _manualLanes.removeWhere((id, _) => !ids.contains(id));
     final groups = [
@@ -337,7 +350,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
     String? unavailable;
     if (_cutDataReady && order == null) {
       if (matchingMicrons.isEmpty) {
-        unavailable = 'Bu xomashyo uchun mikron aniqlanmagan';
+        unavailable = 'Bu xomashyo uchun qalinlik aniqlanmagan';
       } else if (matchingMicrons.every((micron) => row.metresFor(micron) == 0)) {
         unavailable = 'Bichish uchun qoldiq metraj yo‘q';
       } else {
@@ -588,7 +601,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
       return 'Bichish uchun qoldiq metraj yo‘q.';
     }
     if (mode == _CutMode.manual && microns.length > 1) {
-      return 'Qo‘lda bichish uchun ro‘yxatdagi mikron filtrini tanlang.';
+      return 'Qo‘lda bichish uchun ro‘yxatdagi qalinlik filtrini tanlang.';
     }
     if (mode == _CutMode.selected && _chosenOrders.isEmpty) {
       return 'Birga bichiladigan buyurtmalarni belgilang.';
@@ -637,26 +650,88 @@ extension _PreparationCutting on _PreparationOrdersListState {
     return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(identity)))}'};
   }
 
-  Future<PreparationFormulaCatalogEntry?> _pickCutFormula(
-    String? materialId,
-    _MicronRun cut,
-  ) =>
-      showPreparationCuttingFormulaPicker(
-        context: context,
-        materialId: materialId,
-        assignedMaterialIds: _materials.map((material) => material.materialId),
-        current: () => _current,
-        confirm: (sheetContext, entry) => showM3ConfirmDialog(
-          context: sheetContext,
-          title: 'Bichimni topshirish',
-          message: 'Ishchilar ko‘radigan reja\n'
-              '${cut.micron} µm · jami ${_cutNumber(cut.run.metres)} m\n'
-              '${cut.run.rolls?.label(_cutNumber) ?? 'Rulon soni belgilanmagan. Bu mikron uchun maksimal metraj kiritilmagan.'}\n\n'
-              '«${entry.name}» formulasi bilan bichimni ishchilar navbatiga qo‘shasizmi?',
-          cancelLabel: 'Bekor qilish',
-          confirmLabel: 'Tasdiqlash',
+  Future<({String warehouse, PreparationFormulaCatalogEntry formula})?>
+      _confirmCut(_MicronRun cut, String? materialId, List<String> warehouses) async {
+    if (warehouses.isEmpty) {
+      await pickPreparationCuttingWarehouse(context, warehouses);
+      return null;
+    }
+    String? warehouse = warehouses.length == 1 ? warehouses.single : null;
+    PreparationFormulaCatalogEntry? formula;
+    final material = _materials
+        .where((item) => item.materialId == materialId)
+        .firstOrNull?.materialName;
+    final lanes = cut.run.lanes.values.fold(0, (sum, count) => sum + count);
+    return showModalBottomSheet<({String warehouse, PreparationFormulaCatalogEntry formula})>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => StatefulBuilder(
+        builder: (ctx, update) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Bichimni topshirish', style: Theme.of(ctx).textTheme.titleLarge),
+                const SizedBox(height: 12),
+                Text('${material ?? formula?.materialName ?? 'Aralash xomashyo'} · ${cut.micron} µm'),
+                Text('${cut.run.lanes.length} ta buyurtma · $lanes ta kadr'),
+                Text('Jami ${_cutNumber(cut.run.metres)} m'),
+                Text(cut.run.rolls?.label(_cutNumber) ??
+                    'Rulon soni belgilanmagan. Bu qalinlik uchun maksimal metraj kiritilmagan.'),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.warehouse_outlined),
+                  title: const Text('Tayyor rulonlar ombori'),
+                  subtitle: Text(warehouse ?? 'Ombor tanlang'),
+                  trailing: warehouses.length == 1 ? null : const Icon(Icons.chevron_right),
+                  onTap: warehouses.length == 1 ? null : () async {
+                    if (!_current) return;
+                    final value = await pickPreparationCuttingWarehouse(ctx, warehouses);
+                    if (value != null && ctx.mounted && _current) {
+                      update(() => warehouse = value);
+                    }
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.functions),
+                  title: const Text('Formula'),
+                  subtitle: Text(formula?.name ?? 'Formula tanlang'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    if (!_current) return;
+                    final value = await showPreparationCuttingFormulaPicker(
+                      context: ctx,
+                      materialId: materialId,
+                      assignedMaterialIds: _materials.map((item) => item.materialId),
+                      current: () => _current,
+                    );
+                    if (value != null && ctx.mounted && _current) {
+                      update(() => formula = value);
+                    }
+                  },
+                ),
+                FilledButton(
+                  onPressed: warehouse == null || formula == null ? null : () =>
+                      Navigator.pop(ctx, (warehouse: warehouse!, formula: formula!)),
+                  child: const Text('Navbatga topshirish'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Bekor qilish'),
+                ),
+              ],
+            ),
+          ),
         ),
-      );
+      ),
+    );
+  }
 
   Future<void> _submitCut(Map<String, Object?> plan) async {
     if (!_current || !_cutDataReady || _submittingCutId != null) return;
@@ -668,13 +743,11 @@ extension _PreparationCutting on _PreparationOrdersListState {
       if (cut == null || _cutSubmission(cut)['request_id'] != id) return;
       final snapshot = await MobileApi.instance.preparationSnapshot();
       if (!mounted || !_current) return;
-      final warehouse = await pickPreparationCuttingWarehouse(
-          context, snapshot.assignedWarehouses);
-      if (warehouse == null || !_current) return;
       final mixed = plan['mixed_materials'] == true;
-      final formula = await _pickCutFormula(
-          mixed ? null : plan['material_id'] as String, cut);
-      if (formula == null || !_current) return;
+      final choice = await _confirmCut(cut,
+          mixed ? null : plan['material_id'] as String, snapshot.assignedWarehouses);
+      if (choice == null || !_current || !_cutDataReady) return;
+      final (:warehouse, :formula) = choice;
       final active = _activeCut;
       if (active == null || _cutSubmission(active)['request_id'] != id) return;
       await MobileApi.instance.preparationSubmitCutting({

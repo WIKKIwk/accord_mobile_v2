@@ -1119,38 +1119,35 @@ void main() {
       await tester.tap(submit);
       await tester.pumpAndSettle();
       expect(find.text('Kadrlarning chapdan o‘ngga tartibi'), findsNothing);
+      expect(find.text('Bichimni topshirish'), findsOneWidget);
+      expect(find.text('Tayyor rulon ombori'), findsOneWidget);
+      expect(find.text('2 ta buyurtma · 3 ta kadr'), findsOneWidget);
+      expect(find.text('Jami 33\u202f000 m'), findsOneWidget);
+      expect(find.text('3 ta rulon · 2 × 12\u202f000 m + 9\u202f000 m'), findsOneWidget);
+      final confirm = find.widgetWithText(FilledButton, 'Navbatga topshirish');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.tap(find.text('Formula tanlang'));
+      await tester.pumpAndSettle();
       expect(find.text('Shnek formulasini tanlang'), findsOneWidget);
-      expect(find.text('Asosiy'), findsOneWidget);
       expect(find.text('Boshqa xomashyo'), findsNothing);
       expect(find.text('Chala formula'), findsNothing);
-      expect(submitted, isNull);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(submitted, isNull);
-      await tester.tap(submit);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Asosiy'));
       await tester.pumpAndSettle();
-      expect(find.text('Bichimni topshirish'), findsOneWidget);
-      final rollSummary = find.descendant(
-        of: find.byType(Dialog),
-        matching: find.textContaining(
-            '12 µm · jami 33\u202f000 m\n3 ta rulon · 2 × 12\u202f000 m + 9\u202f000 m'),
-      );
-      expect(rollSummary, findsOneWidget);
-      expect(submissions, 0);
+      expect(find.text('Asosiy'), findsOneWidget);
+      expect(submitted, isNull);
       await tester.tap(find.text('Bekor qilish'));
       await tester.pumpAndSettle();
       expect(find.text('Bichimni topshirish'), findsNothing);
-      expect(find.text('Shnek formulasini tanlang'), findsOneWidget);
-      expect(find.text('Asosiy'), findsOneWidget);
       expect(submissions, 0);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Formula tanlang'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Aralashma'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('«Aralashma» formulasi'), findsOneWidget);
-      expect(rollSummary, findsOneWidget);
+      expect(find.text('Aralashma'), findsOneWidget);
       expect(submissions, 0);
-      await tester.tap(find.text('Tasdiqlash'));
+      await tester.tap(confirm);
       await tester.pumpAndSettle();
       expect(submissions, 1);
       expect(submitted, containsPair('material_id', 'cpp'));
@@ -1202,10 +1199,23 @@ void main() {
       expect(tester.widget<Checkbox>(thirdCheck).value, isTrue);
       expect(inRow(thirdRow, find.text('2 kadr')), findsNothing);
       expect(inRow(secondRow, find.text('1 kadr')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('preparation-micron-filter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('preparation-micron-12')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Checkbox>(firstCheck).value, isTrue);
+      expect(thirdCheck, findsNothing);
+      expect(find.textContaining('1 ta buyurtma yangi shartlarga'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('preparation-micron-filter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Barchasi').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Bichishni yopish'));
       await tester.pumpAndSettle();
       await mode(manual);
-      expect(find.textContaining('mikron filtrini tanlang'), findsOneWidget);
+      expect(find.textContaining('qalinlik filtrini tanlang'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('preparation-micron-filter')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('preparation-micron-12')));
@@ -1424,6 +1434,8 @@ void main() {
       await tester.pumpAndSettle();
       await startCutSubmission();
       expect(find.byType(SimpleDialog), findsNothing);
+      await tester.tap(find.text('Ombor tanlang'));
+      await tester.pumpAndSettle();
       final warehousePicker = find.byType(M3PickerSheet<String>);
       expect(warehousePicker, findsOneWidget);
       final warehouseSearch = find.descendant(
@@ -1433,6 +1445,8 @@ void main() {
       expect(find.text('Zaxira ombori'), findsNothing);
       await tester.tap(find.text('Tayyor rulon ombori'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Formula tanlang'));
+      await tester.pumpAndSettle();
       for (final name in ['CPP formulasi', 'MCP formulasi', 'PE formulasi']) {
         expect(find.text(name), findsOneWidget);
       }
@@ -1441,7 +1455,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Rulon soni belgilanmagan'), findsOneWidget);
       expect(submitted, isNull);
-      await tester.tap(find.text('Tasdiqlash'));
+      await tester.tap(find.text('Navbatga topshirish'));
       await tester.pumpAndSettle();
       expect(submitted, containsPair('mixed_materials', true));
       expect(submitted, containsPair('material_id', 'pe'));
@@ -1458,6 +1472,8 @@ void main() {
       await tester.pumpAndSettle();
       await startCutSubmission();
       expect(warehouseSearch, findsNothing);
+      await tester.tap(find.text('Formula tanlang'));
+      await tester.pumpAndSettle();
       expect(find.text('CPP formulasi'), findsOneWidget);
       expect(find.text('MCP formulasi'), findsNothing);
       expect(find.text('PE formulasi'), findsNothing);
@@ -1752,10 +1768,20 @@ void main() {
       expect(find.textContaining('eng kichik va eng katta enini kiriting'), findsOneWidget);
       expect(find.byTooltip('Bichim tafsilotlari'), findsNothing);
       expect(settingsReads, 2);
+      await tester.tap(find.byTooltip('Bichishni yopish'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Avtomatik bichish'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ishchi rejimini yoqing'), findsOneWidget);
       await api.close(tester);
     }, () => MockClient((request) {
       if (!request.url.path.endsWith('/apparatus-settings')) return api.respond(request);
       settingsReads++;
+      if (settingsReads == 3) {
+        return Future.value(_response({'settings': {'worker_required': false}}));
+      }
       return Future.value(settingsReads == 1
           ? _response({'error': 'offline'}, 503)
           : _response({'settings': {'mouth_width_mm': 2520, 'width_rules': []}}));
