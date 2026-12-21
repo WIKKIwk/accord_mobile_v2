@@ -297,7 +297,7 @@ class _AdminModulesBody extends StatelessWidget {
             controller: tabController,
             onTap: (index) => onSetModule(modules[index]),
             labels: modules.map(_moduleLabel),
-            fitLabels: true,
+            isScrollable: true,
           ),
         _OrdersConnectionProgress(active: pageLoading),
         Expanded(

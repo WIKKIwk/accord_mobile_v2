@@ -580,16 +580,18 @@ void main() {
     }));
   });
 
-  testWidgets('work map keeps all five labels on one line at phone width',
+  testWidgets('work map scrolls single-line tabs horizontally at phone width',
       (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(375, 760);
     addTearDown(tester.view.reset);
     final harness = _OrdersHarness();
     await harness.mount(tester);
-    final tabs = find.descendant(
-        of: find.byType(TabBar), matching: find.byType(Tab));
+    final bar = find.byType(TabBar);
+    final tabs = find.descendant(of: bar, matching: find.byType(Tab));
     expect(tabs, findsNWidgets(5));
+    expect(find.descendant(of: tabs, matching: find.byType(FittedBox)),
+        findsNothing);
     for (final label in [
       'Ketma-ketlik',
       'Buyurtmalar',
@@ -598,12 +600,28 @@ void main() {
       'Tekshiruv'
     ]) {
       final text = find.descendant(of: tabs, matching: find.text(label));
-      expect(text.hitTestable(), findsOneWidget);
       expect(tester.getSize(text).height, lessThan(30), reason: label);
-      final bounds = tester.getRect(text);
-      expect(bounds.left, greaterThanOrEqualTo(0));
-      expect(bounds.right, lessThanOrEqualTo(375));
     }
+    final first = find.text('Ketma-ketlik');
+    final last = find.text('Tekshiruv');
+    final viewport = tester.getRect(bar);
+    Future<void> scrollTo(Finder label, double dx) async {
+      final start = viewport.center - Offset(dx / 2, 0);
+      for (var swipe = 0; swipe < 2; swipe++) {
+        await tester.dragFrom(start, Offset(dx, 0));
+        await tester.pumpAndSettle();
+      }
+      final bounds = tester.getRect(label);
+      expect(bounds.left, greaterThanOrEqualTo(viewport.left));
+      expect(bounds.right, lessThanOrEqualTo(viewport.right));
+    }
+
+    await scrollTo(first, 300);
+    final start = tester.getCenter(first).dx;
+    await scrollTo(last, -300);
+    expect(tester.getCenter(first).dx, lessThan(start));
+    await scrollTo(first, 300);
+    expect(tester.widget<TabBar>(bar).controller!.index, 1);
     await harness.dispose(tester);
   });
 
