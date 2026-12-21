@@ -62,7 +62,7 @@ part 'preparation_history_tab.dart';
 
 class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
     with SingleTickerProviderStateMixin {
-  static const _preparationHistoryTabIndex = 2;
+  static const _preparationHistoryTabIndex = 1;
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _paddonsSearchController =
       TextEditingController();
@@ -132,7 +132,9 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
         _materialScoped && AppSession.instance.can('gscale.catalog.read');
     _hasMovementTabs = !_materialScoped ||
         AppSession.instance.can('inventory.movement.manage');
-    final movementTabCount = _hasMovementTabs ? (_materialScoped ? 4 : 3) : 0;
+    final movementTabCount = _preparationScoped
+        ? (_preparationStock ? 1 : 2)
+        : (_hasMovementTabs ? (_materialScoped ? 4 : 3) : 0);
     final openPaddons =
         _hasPaddonTab && (widget.openMaterialPaddons || !_hasMovementTabs);
     _tabs = TabController(
@@ -200,10 +202,18 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
   bool get _preparationScoped =>
       AppSession.instance.profile?.role == UserRole.tayyorlovMasteri;
 
-  int get _assetsTabIndex => 0;
+  bool get _preparationStock =>
+      _preparationScoped && widget.preparationTransfers == null;
+
+  bool get _preparationMovements =>
+      _preparationScoped && widget.preparationTransfers != null;
+
+  int get _assetsTabIndex => _preparationMovements ? -1 : 0;
   int get _paddonTabIndex => _hasMovementTabs ? 2 : 0;
   int get _transferTabIndex =>
-      _materialScoped ? (_hasPaddonTab ? 3 : 2) : 1;
+      _preparationScoped
+          ? (_preparationStock ? -1 : 0)
+          : (_materialScoped ? (_hasPaddonTab ? 3 : 2) : 1);
   bool get _showMaterialPaddons => _hasPaddonTab && _tabs.index == _paddonTabIndex;
 
   bool get _showPreparationHistory =>
@@ -267,20 +277,21 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
                 selectedAssets.isNotEmpty &&
                 selectedAssets.every(_canPreviewPaddonAttachment)));
     final tabs = <Tab>[
-      if (_hasMovementTabs)
-        Tab(text: _preparationScoped ? 'Qoldiqlar' : 'Mahsulotlar'),
+      if (_hasMovementTabs && !_preparationScoped)
+        const Tab(text: 'Mahsulotlar'),
       if (_hasMovementTabs && _materialScoped) const Tab(text: 'State’lar'),
       if (_hasPaddonTab) const Tab(text: 'Paddonlar'),
-      if (_preparationScoped)
+      if (_preparationMovements)
         Tab(text: localizeUrduUiText('Kutilayotgan'))
-      else if (_hasMovementTabs) ...[
+      else if (_hasMovementTabs && !_preparationScoped) ...[
         const Tab(text: 'Kiruvchi'),
         const Tab(text: 'Chiquvchi'),
       ],
-      if (_preparationScoped) Tab(text: localizeUrduUiText('Tarix')),
+      if (_preparationMovements)
+        Tab(text: localizeUrduUiText('Tarix')),
     ];
     final tabViews = <Widget>[
-      if (_hasMovementTabs) _movementTab(_buildAssetsTab),
+      if (_hasMovementTabs && !_preparationMovements) _movementTab(_buildAssetsTab),
       if (_hasMovementTabs && _materialScoped)
         _movementTab(
           () => MaterialStateLocationsTab(
@@ -308,13 +319,13 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
           )
         else
           const SizedBox.shrink(),
-      if (_preparationScoped)
+      if (_preparationMovements)
         _movementTab(_buildPendingPreparationTransfersTab)
-      else if (_hasMovementTabs) ...[
+      else if (_hasMovementTabs && !_preparationScoped) ...[
         _movementTab(() => _buildTransferTab('incoming')),
         _movementTab(() => _buildTransferTab('outgoing')),
       ],
-      if (_preparationScoped)
+      if (_preparationMovements)
         _movementTab(
           () => _PreparationHistoryTab(
             key: _preparationHistoryTabKey,
@@ -331,7 +342,9 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
     ];
     return AppShell(
       animateOnEnter: false,
-      title: _preparationScoped ? localizeUrduUiText('Ombor harakatlari') : '',
+      title: _preparationScoped
+          ? localizeUrduUiText(_preparationStock ? 'Barcha qoldiqlar' : 'Ombor harakatlari')
+          : '',
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
@@ -393,8 +406,10 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
                 )
               : _buildInventorySearch(showPaddons),
       drawer: _preparationScoped
-          ? const PreparationDrawer(
-              selectedRouteName: AppRoutes.preparationTransfers)
+          ? PreparationDrawer(
+              selectedRouteName: _preparationStock
+                  ? AppRoutes.preparationWarehouse
+                  : AppRoutes.preparationTransfers)
           : _materialScoped
               ? MaterialTaminotchiNavigationDrawer(
                   selectedRouteName: AppRoutes.inventoryMovements,
@@ -414,24 +429,27 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
         children: [
           Column(
             children: [
-              TabBar(
-                controller: _tabs,
-                isScrollable: _hasPaddonTab && _hasMovementTabs,
-                tabAlignment: _hasPaddonTab && _hasMovementTabs
-                    ? TabAlignment.start
-                    : null,
-                labelPadding: _preparationScoped || _hasPaddonTab
-                    ? const EdgeInsets.symmetric(horizontal: 8)
-                    : null,
-                tabs: tabs,
-              ),
+              if (!_preparationStock)
+                TabBar(
+                  controller: _tabs,
+                  isScrollable: _hasPaddonTab && _hasMovementTabs,
+                  tabAlignment: _hasPaddonTab && _hasMovementTabs
+                      ? TabAlignment.start
+                      : null,
+                  labelPadding: _preparationScoped || _hasPaddonTab
+                      ? const EdgeInsets.symmetric(horizontal: 8)
+                      : null,
+                  tabs: tabs,
+                ),
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Offstage(
                       offstage: _qrLookupOpen,
-                      child: TabBarView(controller: _tabs, children: tabViews),
+                      child: _preparationStock
+                          ? tabViews.single
+                          : TabBarView(controller: _tabs, children: tabViews),
                     ),
                     if (_qrLookupOpen) _buildQrLookupPanel(),
                   ],

@@ -445,6 +445,27 @@ class _PreparationWarehouseScreenState
                 Tab(child: UrduAwareText('Tayyor rulonlar')),
               ],
             ),
+          if (_selectedRolls.isEmpty && !_resolvingRoll && !_transferringRolls &&
+              RouteAccess.canOpen(AppRoutes.inventoryMovements))
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () async {
+                  if (_scope != currentSessionReadScope()) return;
+                  await Navigator.of(context).pushNamed(AppRoutes.inventoryMovements);
+                  if (!mounted || _scope != currentSessionReadScope()) return;
+                  await widget.onReload();
+                  if (!mounted || _scope != currentSessionReadScope()) return;
+                  setState(() {
+                    _materials = widget.freshMaterials();
+                    _rollRefresh++;
+                    _clearRollSelection();
+                  });
+                },
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: const UrduAwareText('Barcha qoldiqlar'),
+              ),
+            ),
           if (_warehouses.isNotEmpty)
             ExpandableFilterChip<String>(
               key: const ValueKey('preparation-warehouse-filter'),

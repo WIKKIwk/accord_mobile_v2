@@ -612,17 +612,14 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(AppRouter.canOpenRoute(AppRoutes.inventoryMovements), isTrue);
-      await tester.tap(find.text('Ombor harakatlari'));
+      await tester.tap(find.text('Ombor qoldiqlari'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Barcha qoldiqlar'));
       await tester.pumpAndSettle();
       expect(find.byType(InventoryMovementsScreen), findsOneWidget);
       expect(find.text('State’lar'), findsNothing);
-      expect(find.text('Qoldiqlar'), findsOneWidget);
-      final tabBar = tester.widget<TabBar>(find.byType(TabBar));
-      expect((tabBar.tabs[tabBar.controller!.index] as Tab).text, 'Tarix');
-      expect(find.text('Tarixda yozuv topilmadi'), findsOneWidget);
-      await tester.tap(find.text('Qoldiqlar'));
-      await tester.pumpAndSettle();
-      expect(find.text('Kutilayotgan'), findsOneWidget);
+      expect(find.text('Kutilayotgan'), findsNothing);
+      expect(find.text('Tarix'), findsNothing);
       expect(find.text('Kiruvchi'), findsNothing);
       expect(find.text('Chiquvchi'), findsNothing);
       expect(find.text('0086 · Avella 72 sht'), findsOneWidget);
@@ -661,8 +658,13 @@ void main() {
       expect(sentTransfer?['assets'], [
         {'asset_kind': 'raw_material', 'asset_ref': 'raw:roll-1'}
       ]);
-      await tester.tap(find.text('Tarix'));
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Ombor harakatlari'));
       await tester.pumpAndSettle();
+      expect(find.text('Qoldiqlar'), findsNothing);
       expect(find.text('10 kg ko‘chirildi'), findsOneWidget);
       expect(find.textContaining('Tayyorlov ombori → Ikkinchi ombor'), findsOneWidget);
       await tester.tap(find.text('Kutilayotgan'));
@@ -779,9 +781,9 @@ void main() {
       final tabBar = tester.widget<TabBar>(find.byType(TabBar));
       expect(
         tabBar.tabs.cast<Tab>().map((tab) => tab.text),
-        ['Qoldiqlar', 'Kutilayotgan', 'Tarix'],
+        ['Kutilayotgan', 'Tarix'],
       );
-      expect(tabBar.controller!.index, 2);
+      expect(tabBar.controller!.index, 1);
       expect(seriyo, findsNothing);
       expect(rejected, findsOneWidget);
       await tester.tap(find.text('Kutilayotgan'));
@@ -998,7 +1000,7 @@ void main() {
       expect(queries.last['before_key'], isNull);
       expect(newer, findsNothing);
       expect(older, findsOneWidget);
-      await tester.tap(find.text('Qoldiqlar'));
+      await tester.tap(find.text('Kutilayotgan'));
       await tester.pumpAndSettle();
       expect(find.text('Ombor: Tayyorlov ombori'), findsOneWidget);
       expect(tester.getTopLeft(find.byKey(

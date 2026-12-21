@@ -514,6 +514,7 @@ class UrduUiTextTranslations {
     'Ishlab chiqarish': 'پیداوار',
     'Seriyo, tayyor rulonlar va transferlar': 'خام مال، تیار رول اور منتقلیاں',
     'Seriyo va tayyor rulonlar': 'خام مال اور تیار رول',
+    'Barcha qoldiqlar': 'تمام ذخیرہ',
     'Ombor qoldiqlari': 'گودام کا موجودہ ذخیرہ',
     'Ombor harakatlari': 'گودام کی نقل و حرکت',
     'Paddonlar': 'پیلیٹس',
