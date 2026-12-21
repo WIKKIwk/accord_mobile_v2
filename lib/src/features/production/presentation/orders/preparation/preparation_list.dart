@@ -590,7 +590,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     final microns = _micronCounts.keys.toList()..sort();
     return ExpandableFilterChip<int>(
       chipKey: const ValueKey('preparation-micron-filter'),
-      label: 'Mikron',
+      label: context.l10n.uiText('Qalinlik'),
       emptyLabel: _micron == null ? 'Barchasi' : '$_micron µm',
       icon: Icons.filter_alt_outlined,
       selectedValue: _micron,
@@ -631,7 +631,12 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       children: [
         ProductionOrdersTabBar(
           controller: _phaseTabs,
-          labels: const ['Buyurtmalar', 'Jarayonda', 'Tayyor'],
+          labels: [
+            context.l10n.uiText('Rejalashtirilmagan'),
+            context.l10n.uiText('Jarayonda'),
+            context.l10n.uiText('Tayyor'),
+          ],
+          isScrollable: true,
           onTap: _changePhase,
         ),
         if (controller != null)

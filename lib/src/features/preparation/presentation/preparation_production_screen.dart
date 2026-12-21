@@ -811,7 +811,10 @@ class PreparationProductionScreenState
             tabs: const [
               Tab(
                 key: ValueKey('production-view-orders'),
-                child: UrduAwareText('Buyurtmalar', textAlign: TextAlign.center),
+                child: UrduAwareText(
+                  'Buyurtmalar bo‘yicha',
+                  textAlign: TextAlign.center,
+                ),
               ),
               Tab(
                 key: ValueKey('production-view-batches'),

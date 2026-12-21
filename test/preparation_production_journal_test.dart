@@ -818,7 +818,7 @@ void main() {
       expect(tabs.isScrollable, isFalse);
       final barRect = tester.getRect(find.byType(TabBar));
       for (final (key, label) in const [
-        ('orders', 'Buyurtmalar'),
+        ('orders', 'Buyurtmalar bo‘yicha'),
         ('batches', 'Partiyalar'),
         ('rolls', 'Rulonlar'),
       ]) {

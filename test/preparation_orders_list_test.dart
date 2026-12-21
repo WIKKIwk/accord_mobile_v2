@@ -997,7 +997,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Master product 3'), findsOneWidget);
       expect(find.byKey(const ValueKey('preparation-cut-summary')), findsNothing);
-      await tester.tap(find.text('Buyurtmalar').first);
+      final unplanned = find.text('Rejalashtirilmagan');
+      await tester.ensureVisible(unplanned);
+      await tester.pumpAndSettle();
+      await tester.tap(unplanned);
       await tester.pumpAndSettle();
       expect(find.text('Master product 4'), findsOneWidget);
       expect(api.listQueries.last['phase'], 'free');
