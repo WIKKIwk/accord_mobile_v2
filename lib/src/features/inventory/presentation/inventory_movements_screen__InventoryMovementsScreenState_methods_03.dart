@@ -82,7 +82,7 @@ extension __InventoryMovementsScreenStateAstPart03
 
     return _TransferList(
       transfers: transfers,
-      emptyMessage: localizeUrduUiText('Kutilayotgan transfer yo‘q'),
+      emptyMessage: localizeUrduUiText('Kutilayotgan o‘tkazma yo‘q'),
       header: _warehouseFilter(),
       busyKeys: _busyKeys,
       enteringTransferIds: _enteringTransferIds,

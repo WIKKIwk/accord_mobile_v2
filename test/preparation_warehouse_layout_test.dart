@@ -250,7 +250,8 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(transfers);
           await tester.pumpAndSettle();
-          final history = find.text('Tarix');
+          expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 0);
+          final history = find.text('Harakatlar tarixi');
           await tester.ensureVisible(history);
           await tester.pumpAndSettle();
           await tester.tap(history);

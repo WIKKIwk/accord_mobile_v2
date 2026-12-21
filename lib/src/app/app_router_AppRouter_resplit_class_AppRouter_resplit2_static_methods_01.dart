@@ -649,7 +649,9 @@ Route<dynamic> _appRouterOnGenerateRoute(
         InventoryMovementsScreen(
           preparationTransfers: args is PreparationTransfersArgs
               ? args
-              : const PreparationTransfersArgs(openHistory: true),
+              : PreparationTransfersArgs(
+                  openHistory: settings.name == AppRoutes.preparationTransferHistory,
+                ),
         ),
       );
     case AppRoutes.rawMaterialSplit:

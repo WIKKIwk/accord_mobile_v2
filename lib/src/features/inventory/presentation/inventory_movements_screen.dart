@@ -282,13 +282,17 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
       if (_hasMovementTabs && _materialScoped) const Tab(text: 'State’lar'),
       if (_hasPaddonTab) const Tab(text: 'Paddonlar'),
       if (_preparationMovements)
-        Tab(text: localizeUrduUiText('Kutilayotgan'))
+        const Tab(
+          child: UrduAwareText('Kutilayotgan o‘tkazmalar', textAlign: TextAlign.center),
+        )
       else if (_hasMovementTabs && !_preparationScoped) ...[
         const Tab(text: 'Kiruvchi'),
         const Tab(text: 'Chiquvchi'),
       ],
       if (_preparationMovements)
-        Tab(text: localizeUrduUiText('Tarix')),
+        const Tab(
+          child: UrduAwareText('Harakatlar tarixi', textAlign: TextAlign.center),
+        ),
     ];
     final tabViews = <Widget>[
       if (_hasMovementTabs && !_preparationMovements) _movementTab(_buildAssetsTab),

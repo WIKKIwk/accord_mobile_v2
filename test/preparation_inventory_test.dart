@@ -618,8 +618,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(InventoryMovementsScreen), findsOneWidget);
       expect(find.text('State’lar'), findsNothing);
-      expect(find.text('Kutilayotgan'), findsNothing);
-      expect(find.text('Tarix'), findsNothing);
+      expect(find.text('Kutilayotgan o‘tkazmalar'), findsNothing);
+      expect(find.text('Harakatlar tarixi'), findsNothing);
       expect(find.text('Kiruvchi'), findsNothing);
       expect(find.text('Chiquvchi'), findsNothing);
       expect(find.text('0086 · Avella 72 sht'), findsOneWidget);
@@ -665,11 +665,11 @@ void main() {
       await tester.tap(find.text('Ombor harakatlari'));
       await tester.pumpAndSettle();
       expect(find.text('Qoldiqlar'), findsNothing);
+      expect(find.text('Kutilayotgan o‘tkazma yo‘q'), findsOneWidget);
+      await tester.tap(find.text('Harakatlar tarixi'));
+      await tester.pumpAndSettle();
       expect(find.text('10 kg ko‘chirildi'), findsOneWidget);
       expect(find.textContaining('Tayyorlov ombori → Ikkinchi ombor'), findsOneWidget);
-      await tester.tap(find.text('Kutilayotgan'));
-      await tester.pumpAndSettle();
-      expect(find.text('Kutilayotgan transfer yo‘q'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
@@ -779,15 +779,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(InventoryMovementsScreen), findsOneWidget);
       final tabBar = tester.widget<TabBar>(find.byType(TabBar));
-      expect(
-        tabBar.tabs.cast<Tab>().map((tab) => tab.text),
-        ['Kutilayotgan', 'Tarix'],
-      );
-      expect(tabBar.controller!.index, 1);
-      expect(seriyo, findsNothing);
-      expect(rejected, findsOneWidget);
-      await tester.tap(find.text('Kutilayotgan'));
-      await tester.pumpAndSettle();
+      expect(tabBar.tabs, hasLength(2));
+      expect(find.text('Kutilayotgan o‘tkazmalar'), findsOneWidget);
+      expect(find.text('Harakatlar tarixi'), findsOneWidget);
+      expect(tabBar.controller!.index, 0);
+      expect(seriyo, findsOneWidget);
       expect(rejected, findsNothing);
       expect(sent, findsOneWidget);
       expect(both, findsOneWidget);
@@ -804,7 +800,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(accepted, 1);
       expect(seriyo, findsNothing);
-      await tester.tap(find.text('Tarix'));
+      await tester.tap(find.text('Harakatlar tarixi'));
       await tester.pumpAndSettle();
       expect(seriyo, findsOneWidget);
       expect(find.byType(ChoiceChip), findsNothing);
@@ -1001,13 +997,13 @@ void main() {
       expect(queries.last['before_key'], isNull);
       expect(newer, findsNothing);
       expect(older, findsOneWidget);
-      await tester.tap(find.text('Kutilayotgan'));
+      await tester.tap(find.text('Kutilayotgan o‘tkazmalar'));
       await tester.pumpAndSettle();
       expect(find.text('Ombor: Tayyorlov ombori'), findsOneWidget);
       expect(tester.getTopLeft(find.byKey(
         const ValueKey('inventory-warehouse-filter-chip'),
       )), historyFilterPosition);
-      await tester.tap(find.text('Tarix'));
+      await tester.tap(find.text('Harakatlar tarixi'));
       await tester.pumpAndSettle();
       expect(older, findsOneWidget);
       expect(queries, hasLength(3));
