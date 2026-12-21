@@ -821,7 +821,7 @@ void main() {
       expect(tester.widget<TabBar>(phaseTabs).isScrollable, isFalse);
       final phaseBarWidth = tester.getSize(phaseTabs).width;
       final phaseCenters = [
-        for (final label in ['Rejalashtirilmagan', 'Jarayonda', 'Tayyor'])
+        for (final label in ['Rejasiz', 'Jarayonda', 'Tayyor'])
           tester.getCenter(find.ancestor(of: find.text(label), matching: find.byType(Tab)).first).dx,
       ];
       expect(phaseCenters[1] - phaseCenters[0], closeTo(phaseBarWidth / 3, 1));
@@ -939,6 +939,10 @@ void main() {
     final api = _OrdersApi();
     Map<String, Object?> roll(int id, int metres) => {
       ...api.row(id),
+      'material_layers': [
+        {'material_name': 'CPP', 'micron': 12, 'status': 'partial',
+          'ready_m': 100, 'queued_m': 200, 'remaining_m': metres},
+      ],
       'cutting': {
         'width_mm': id == 1 ? 795 : 900,
         'length_m': 10000,
@@ -978,6 +982,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.listQueries.last['material_id'], 'cpp');
       expect(find.text('Master product 4'), findsNothing);
+      expect(find.textContaining('Tayyor 100 m · Navbatda 200 m · Qoldiq'), findsNWidgets(2));
       expect(find.text('Master product 1'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
@@ -1010,7 +1015,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Master product 3'), findsOneWidget);
       expect(find.byKey(const ValueKey('preparation-cut-summary')), findsNothing);
-      final unplanned = find.text('Rejalashtirilmagan');
+      final unplanned = find.text('Rejasiz');
       await tester.ensureVisible(unplanned);
       await tester.pumpAndSettle();
       await tester.tap(unplanned);

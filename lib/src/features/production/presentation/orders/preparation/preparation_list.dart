@@ -615,6 +615,36 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     );
   }
 
+  Widget _withLayerProgress(PreparationOrderListRow row, Widget tile,
+      VoidCallback? onTap) {
+    final layers = row.materialLayers.where((layer) => layer.progress != null);
+    if (layers.isEmpty || _cutMode != null) return tile;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tile,
+        for (final layer in layers)
+          InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+              child: Text(
+                [
+                  layer.materialName,
+                  if (layer.micron != null) '${layer.micron} µm',
+                  'Tayyor ${_cutNumber(layer.progress!.ready)} m',
+                  'Navbatda ${_cutNumber(layer.progress!.queued)} m',
+                  'Qoldiq ${_cutNumber(layer.progress!.remaining)} m',
+                ].join(' · '),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   void _changePhase(int index) {
     final phase = _phases[index];
     if (_phase == phase) return;
@@ -632,7 +662,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         ProductionOrdersTabBar(
           controller: _phaseTabs,
           labels: [
-            context.l10n.uiText('Rejalashtirilmagan'),
+            context.l10n.uiText('Rejasiz'),
             context.l10n.uiText('Jarayonda'),
             context.l10n.uiText('Tayyor'),
           ],
@@ -823,30 +853,31 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                             itemBuilder: (context, index) {
                               final row = _rows[index];
                               final controls = _cutControls(row);
+                              final tile = _SequenceOrderRow(
+                                slot: M3SegmentedListGeometry
+                                    .standaloneListSlotForIndex(
+                                        index, _rows.length),
+                                order: _presentationOrders[row.id]!,
+                                showIndex: showIndex,
+                                showApparatusCount: false,
+                                imagesEnabled:
+                                    _imagesEnabled.contains(row.id),
+                                index: index,
+                                position: row.position,
+                                readOnly: true,
+                                canReorder: false,
+                                customerName: row.customerName,
+                                apparatusLabel: manual && row.cuttingWidthMm != null
+                                    ? '${_cutNumber(row.cuttingWidthMm!)} mm'
+                                    : '',
+                                onTap: controls.onTap,
+                                trailing: controls.trailing,
+                              );
                               return Padding(
                                 key: ValueKey('preparation-order-${row.id}'),
                                 padding: const EdgeInsets.only(
                                     bottom: M3SegmentedListGeometry.gap),
-                                child: _SequenceOrderRow(
-                                  slot: M3SegmentedListGeometry
-                                      .standaloneListSlotForIndex(
-                                          index, _rows.length),
-                                  order: _presentationOrders[row.id]!,
-                                  showIndex: showIndex,
-                                  showApparatusCount: false,
-                                  imagesEnabled:
-                                      _imagesEnabled.contains(row.id),
-                                  index: index,
-                                  position: row.position,
-                                  readOnly: true,
-                                  canReorder: false,
-                                  customerName: row.customerName,
-                                  apparatusLabel: manual && row.cuttingWidthMm != null
-                                      ? '${_cutNumber(row.cuttingWidthMm!)} mm'
-                                      : '',
-                                  onTap: controls.onTap,
-                                  trailing: controls.trailing,
-                                ),
+                                child: _withLayerProgress(row, tile, controls.onTap),
                               );
                             },
                           ),

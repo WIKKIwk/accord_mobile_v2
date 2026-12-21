@@ -66,6 +66,7 @@ class PreparationOrderListRow {
     this.cuttingMicrons = const [],
     this.remainingMetres,
     this.lastJob = 0,
+    this.materialLayers = const [],
   });
 
   final String id;
@@ -80,6 +81,7 @@ class PreparationOrderListRow {
   final List<int> cuttingMicrons;
   final Map<int, double>? remainingMetres;
   final int lastJob;
+  final List<PreparationOrderMaterialLayer> materialLayers;
 
   double? metresFor(int micron) =>
       remainingMetres == null ? cuttingLengthM : remainingMetres![micron];
@@ -122,6 +124,7 @@ class PreparationOrderListRow {
       }
     }
     return PreparationOrderListRow(
+      materialLayers: parsePreparationOrderMaterialLayers(json['material_layers']),
       remainingMetres: remaining == null ? null : Map.unmodifiable(metres),
       lastJob: cutting?['last_job'] as int? ?? 0,
       id: json['id'] as String,
@@ -146,6 +149,20 @@ class PreparationOrderListRow {
         'customer_name': customerName,
         'image_id': imageId,
         'position': position,
+        if (materialLayers.isNotEmpty)
+          'material_layers': [
+            for (final layer in materialLayers)
+              {
+                'material_name': layer.materialName,
+                'micron': layer.micron,
+                if (layer.progress case final progress?) ...{
+                  'status': progress.status,
+                  'ready_m': progress.ready,
+                  'queued_m': progress.queued,
+                  'remaining_m': progress.remaining,
+                },
+              },
+          ],
         if (documentOrderNumber.isNotEmpty)
           'document_order_number': documentOrderNumber,
         if (cuttingWidthMm != null ||
