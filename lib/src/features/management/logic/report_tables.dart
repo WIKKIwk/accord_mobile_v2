@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'report_data.dart';
+
+part 'report_analytics.dart';
 
 class ReportTable {
   ReportTable(this.title, String labels, this.body)
@@ -83,7 +87,12 @@ String _label(dynamic state) =>
 class _Stats {
   final output = <RecordRow>[];
   final people = <String>{}, orders = <String>{};
-  int active = 0, paused = 0, frozen = 0, pauses = 0;
+  int active = 0,
+      paused = 0,
+      frozen = 0,
+      pauses = 0,
+      detached = 0,
+      detachSeconds = 0;
   String person = '', role = '';
   void add(RecordRow r) {
     orders.add(value(r, 'oid'));
@@ -98,8 +107,14 @@ class _Stats {
       case 'in_progress':
         active += seconds;
       case 'paused':
-        paused += seconds;
-        if (first && r['carried'] != true) pauses++;
+        final count = first && r['carried'] != true;
+        if (r['action'] == 'detach_roll') {
+          detachSeconds += seconds;
+          if (count) detached++;
+        } else {
+          paused += seconds;
+          if (count && r['action'] == 'pause') pauses++;
+        }
       case 'frozen':
         frozen += seconds;
     }
@@ -116,12 +131,14 @@ class _Stats {
         _round(frozen / 60),
         active == 0 || total(output, 'meters') == null
             ? null
-            : _round(total(output, 'meters')! * 3600 / active)
+            : _round(total(output, 'meters')! * 3600 / active),
+        detached,
+        _round(detachSeconds / 60)
       ];
 }
 
 const _metrics =
-    'Rulon|Metr|Netto, kg|Chiqindi|Ish, soat|Pauza soni|Pauza, min|Muzlatilgan, min|Metr/soat';
+    'Rulon|Metr|Netto, kg|Chiqindi|Ish, buyurtma-soat|Qo‘lda pauza, soni|Pauza, min|Muzlatilgan, min|Metr/soat|Rulon ajratish, soni|Ajratilgandan keyin, min';
 
 List<ReportTable> reportTables(ReportData source, String period, String filters,
     {String? worker}) {
@@ -132,7 +149,11 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
       paint = get('paint'),
       leftovers = get('leftovers'),
       history = get('history'),
-      plates = get('plates');
+      plates = get('plates'),
+      sessions = get('sessions'),
+      pallets = get('pallets'),
+      bins = get('waste_bins'),
+      scans = get('scans');
   final personal = worker != null || source.requested.isNotEmpty;
   final relevant = {
     for (final list in [
@@ -142,7 +163,11 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
       paint,
       leftovers,
       history,
-      plates
+      plates,
+      sessions,
+      pallets,
+      bins,
+      scans
     ])
       for (final r in list) r['oid']
   };
@@ -156,7 +181,20 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
   final perMachine = <String, _Stats>{};
   final byOrder = <String, List<RecordRow>>{};
   final finals = <String, List<RecordRow>>{};
-  final scopedStages = <StageKey>{};
+  final scopedStages = <StageKey>{
+    for (final list in [
+      sessions,
+      pallets,
+      bins,
+      scans,
+      history,
+      plates,
+      materials,
+      paint,
+      leftovers
+    ])
+      for (final r in list) stageKey(r)
+  };
   _Stats apparatus(RecordRow r) =>
       perMachine.putIfAbsent(value(r, 'machine'), _Stats.new);
   _Stats employee(RecordRow r, String day) => perWorker.putIfAbsent((
@@ -189,7 +227,8 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
     if (!const {'in_progress', 'paused', 'frozen'}.contains(e['state'])) {
       continue;
     }
-    apparatus(e).interval(e, end.difference(start).inSeconds, true);
+    apparatus(e).interval(source.isOperator(e) ? e : {...e, 'worker': null},
+        end.difference(start).inSeconds, true);
     if (!source.isOperator(e)) continue;
     var first = true;
     do {
@@ -236,14 +275,47 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
       batches.where((b) => b['net'] == null || b['meters'] == null).length,
       'Shu ko‘rsatkich jami hisoblanmaydi'
     ],
-    ['Vaqt', 'Navbat tarixi', 'Ishlayotgan holat davomiyligi'],
-    ['Belgilar', '—', 'Ma’lumot mavjud emas'],
+    [
+      'Vaqt',
+      'Navbat tarixi',
+      'Buyurtma va bosqichlar bo‘yicha faol vaqt yig‘indisi. Parallel ishlar alohida hisoblanadi.'
+    ],
+    [
+      'Belgilar',
+      'Bo‘sh yoki —',
+      'Ma’lumot mavjud emas. Nol o‘lchangan qiymat bo‘lishi mumkin.'
+    ],
+    [
+      'Ishchi va vaqt',
+      'Holatni boshlagan ijrochi',
+      'Rulon uni ishlab chiqargan ishchiga yoziladi. Holat vaqti tabel emas.'
+    ],
+    [
+      'Tahlil',
+      'Kunlik tahlil',
+      'Sana, ishchi, buyurtma, apparat va bosqich bo‘yicha. Rulon tugagan kuni hisoblanadi.'
+    ],
+    [
+      'Manbalar',
+      'Rulon manbalari',
+      'Bir rulonga bir nechta manba bog‘lanishi mumkin. Miqdorlarni faqat Rulonlar jadvalidan jamlang.'
+    ],
+    [
+      'Chiqindi',
+      'Alohida manbalar',
+      'Rulon, qoldiq hisoboti va chiqindi qutisi miqdorlarini o‘zaro qo‘shmang.'
+    ],
+    [
+      'Nazorat',
+      'Ma’lumot sifati',
+      'To‘liqlik va moslik tekshiruvlari oxirgi jadvalda.'
+    ],
     for (final e in perMachine.entries)
       ['Ishlov, metr', total(e.value.output, 'meters'), source.machine(e.key)]
   ]);
   final orderTable = ReportTable(
       'Buyurtmalar',
-      'Buyurtma|Mijoz|Mahsulot|Artikul|Yaratilgan|Joriy holat|Reja, kg|Eni, mm|Reja, rulon|Ishlov, m|Ishlov, kg|Davrda tayyor, kg|Davr/reja, %|Rejadan farq, kg|ID',
+      'Buyurtma|Mijoz|Mahsulot|Artikul|Yaratilgan|Joriy holat|Reja, kg|Eni, mm|Reja, rulon|Ishlov, m|Ishlov, kg|Davrda tayyor, kg|Davr/reja, %|Reja − davr, kg|ID|Kod|Joriy sikl|Joriy oqim|Ombor holati|Ishlab chiqarildi|Yopildi|Natija',
       [
         for (final o in orders.values)
           (() {
@@ -266,7 +338,14 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
                   ? null
                   : _round(100 * done / plan),
               plan == null || done == null ? null : _round(plan - done),
-              id
+              id,
+              o['code'],
+              o['lifecycle'],
+              o['flow_status'],
+              o['stock_status'],
+              localTime(o['completed']),
+              localTime(o['closed_at']),
+              o['completion_outcome']
             ];
           })()
       ]);
@@ -276,7 +355,7 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
   }
   final tech = ReportTable(
       'Texnik parametrlar',
-      'Buyurtma|Artikul|Mahsulot|Material|Qatlam va mikron|Rang|Bosma|Val, mm|Kadr|Kadr, mm|Chet, mm|Chiqindi, %|Standart tomon|Izoh',
+      'Buyurtma|Artikul|Mahsulot|Material|Qatlam va mikron|Rang|Bosma|Val, mm|Kadr|Kadr, mm|Chet, mm|Chiqindi, %|Standart tomon|Izoh|Buyurtma ID',
       [
         for (final o in orders.values)
           for (final p in products[o['oid']] ?? [o])
@@ -296,31 +375,38 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
               _number(o['allowance']),
               _number(o['waste_percent']),
               o['side'],
-              p['note']
+              p['note'],
+              o['oid']
             ]
       ]);
-  final workers = ReportTable('Ishchilar',
-      'Sana|Ishchi|Lavozim|Buyurtma|Apparat|$_metrics|Bosqich ID', [
-    for (final e in perWorker.entries)
+  final workers = ReportTable(
+      'Ishchilar',
+      'Sana|Ishchi|Lavozim|Buyurtma|Apparat|$_metrics|Bosqich ID|Ishchi ID|Buyurtma ID|Apparat ID',
       [
-        e.key.$1,
-        e.value.person,
-        e.value.role,
-        orders[e.key.$3]?['number'],
-        source.machine(e.key.$4),
-        ...e.value.metrics(),
-        e.key.$5
-      ]
-  ]);
-  final machines = ReportTable(
-      'Apparatlar', 'Apparat|Jarayon|Buyurtmalar|Ishchilar|$_metrics', [
+        for (final e in perWorker.entries)
+          [
+            e.key.$1,
+            e.value.person,
+            e.value.role,
+            orders[e.key.$3]?['number'],
+            source.machine(e.key.$4),
+            ...e.value.metrics(),
+            e.key.$5,
+            e.key.$2,
+            e.key.$3,
+            e.key.$4
+          ]
+      ]);
+  final machines = ReportTable('Apparatlar',
+      'Apparat|Jarayon|Buyurtmalar|Ishchilar|$_metrics|Apparat ID', [
     for (final e in perMachine.entries)
       [
         source.machine(e.key),
         source.families[e.key],
         e.value.orders.length,
         e.value.people.length,
-        ...e.value.metrics()
+        ...e.value.metrics(),
+        e.key
       ]
   ]);
   final stages = source.stages.entries
@@ -362,7 +448,7 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
 
   final route = ReportTable(
       'Jarayonlar',
-      'Buyurtma|Apparat|Bosqich ID|Holat|Oldingi apparat|Keyingi apparat|Kutish, min|Amal|Ishchi|Boshlanish|Tugash|Daqiqa|Izoh',
+      'Buyurtma|Apparat|Bosqich ID|Holat|Oldingi apparat|Keyingi apparat|Kutish, min|Amal|Ishchi|Boshlanish|Tugash|Daqiqa|Izoh|Buyurtma ID|Apparat ID|Ijrochi ID|Rol|Hodisa ID|Avvalgi holat|Amal kodi|Asl vaqt',
       [
         for (final s in stages)
           [
@@ -378,7 +464,10 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
             localTime(s.value['at_time']),
             null,
             null,
-            null
+            null,
+            s.key.$1,
+            s.key.$2,
+            ...List.filled(6, null)
           ],
         for (final e in events)
           [
@@ -397,12 +486,20 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
                     .difference(DateTime.parse(e['since']))
                     .inSeconds /
                 60),
-            e['note']
+            e['note'],
+            e['oid'],
+            e['machine'],
+            e['worker'],
+            e['role'],
+            e['event_id'],
+            e['from_state'],
+            e['action'],
+            localTime(e['at_time'])
           ]
       ]);
   final rolls = ReportTable(
       'Rulonlar',
-      'Buyurtma|Apparat|Ishchi|Rulon ID|Artikul|Boshlanish|Tugash|Metr|Brutto, kg|Bobina, kg|Netto, kg|Diametr|Kadr|Qolip|Holat|Joylashuv|Joriy apparat|Keyingi apparat|Manba rulon|Sessiya|QR|Izoh',
+      'Buyurtma|Apparat|Ishchi|Rulon ID|Artikul|Boshlanish|Tugash|Metr|Brutto, kg|Bobina, kg|Netto, kg|Diametr|Kadr|Qolip|Holat|Joylashuv|Joriy apparat|Keyingi apparat|Manba rulon|Sessiya|QR|Izoh|Buyurtma ID|Apparat ID|Bosqich ID|Ishchi ID|Rol|Mahsulot|Amal|Rulon holati|Versiya|Bobina nettoga kiradi|Vaqt manbasi|Yakuniy bosqich|Kirishlar soni|Chiqindi|Birlik',
       [
         for (final b in batches)
           [
@@ -427,12 +524,27 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
             b['parent'],
             b['session'],
             b['qr'],
-            b['note']
+            b['note'],
+            b['oid'],
+            b['machine'],
+            b['node'],
+            b['worker'],
+            b['role'],
+            b['item_name'],
+            b['action'],
+            b['status'],
+            b['revision'],
+            _flag(b['with_tare']),
+            b['timing'],
+            _flag(source.stages[stageKey(b)]?['final']),
+            rows(b, 'inputs').length,
+            b['waste'],
+            b['unit']
           ]
       ]);
   final supply = ReportTable(
       'Xomashyo va sarf',
-      'Buyurtma|Apparat|Ijrochi|Vaqt|Amal|Ombor|Artikul|Nomi|Shtrixkod|O‘zgarish|Birlik|Holat|Aralashma|Qoldiq|Spirt|Qoldiq spirt|Sof sarf spirt|Bo‘yoq|Qoldiq bo‘yoq|Sof sarf bo‘yoq|Qolip|Metr|Rulon|Egasi',
+      'Buyurtma|Apparat|Ijrochi|Vaqt|Amal|Ombor|Artikul|Nomi|Shtrixkod|O‘zgarish|Birlik|Holat|Aralashma|Qoldiq|Spirt|Qoldiq spirt|Sof sarf spirt|Bo‘yoq|Qoldiq bo‘yoq|Sof sarf bo‘yoq|Qolip|Metr|Rulon|Egasi|Buyurtma ID|Apparat ID|Ishchi ID|Hodisa ID|Amal kodi|Avvalgi holat|Manba|Manba ID|Sof sarf|Sana|Ijrochi roli|Egasi roli|Ishchi',
       [
         for (final r in materials)
           [
@@ -449,7 +561,20 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
             r['unit'],
             r['status'],
             ...List.filled(11, null),
-            r['owner']
+            r['owner'],
+            r['oid'],
+            r['machine'],
+            r['worker'],
+            r['event_id'],
+            r['kind'],
+            r['previous'],
+            r['source_type'],
+            r['source_id'],
+            _used(r),
+            _day(r['at_time']),
+            r['role'],
+            r['owner_role'],
+            r['producer']
           ],
         for (final r in paint)
           [
@@ -471,25 +596,45 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
             null,
             null,
             null,
-            null
+            null,
+            r['oid'],
+            r['machine'],
+            r['worker'],
+            r['id'],
+            'paint',
+            ...List.filled(4, null),
+            _day(r['at_time']),
+            r['role'],
+            null,
+            r['person']
           ],
         for (final r in plates)
           [
             no(r),
             machine(r),
             r['person'],
-            null,
+            localTime(r['at_time']),
             'Qolip',
             ...List.filled(15, null),
             r['code'],
             r['meters'],
             r['batch'],
-            null
+            null,
+            r['oid'],
+            r['machine'],
+            r['worker'],
+            r['cycle_id'],
+            'plate',
+            ...List.filled(4, null),
+            _day(r['at_time']),
+            null,
+            null,
+            r['person']
           ]
       ]);
   final waste = ReportTable(
       'Chiqindi va qoldiqlar',
-      'Buyurtma|Apparat|Ishchi|Vaqt|Manba|Bosma|Laminatsiya|Chet|Jami|Birlik|Bosma qoldiq, rulon|Plyonka, rulon|Bo‘yoq, kg|Nuqson|Izoh',
+      'Buyurtma|Apparat|Ishchi|Vaqt|Manba|Bosma|Laminatsiya|Chet|Jami|Birlik|Bosma qoldiq, rulon|Plyonka, rulon|Bo‘yoq, kg|Nuqson|Izoh|Buyurtma ID|Apparat ID|Ishchi ID|Hisobot ID|Boshlanish',
       [
         for (final r in [...batches, ...leftovers])
           if (r['kind'] != null ||
@@ -518,12 +663,17 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
               r['film_left'],
               r['ink'],
               r['issues'],
-              r['note']
+              r['note'],
+              r['oid'],
+              r['machine'],
+              r['worker'],
+              r['report_id'],
+              localTime(r['started'])
             ]
       ]);
   final audit = ReportTable(
       'Ombor va tarix',
-      'Buyurtma|Vaqt|Amal|Apparat|Ishchi|Rulon|Paddon|Ombor|Artikul|Miqdor|Birlik|Mas’ul|Avval|Keyin|Sabab',
+      'Buyurtma|Vaqt|Amal|Apparat|Ishchi|Rulon|Paddon|Ombor|Artikul|Miqdor|Birlik|Mas’ul|Avval|Keyin|Sabab|Buyurtma ID|Apparat ID|Bosqich ID|Ishchi ID|Hodisa ID|Zaxira ID',
       [
         for (final h in history)
           [
@@ -541,7 +691,13 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
             h['person'],
             h['old_value'],
             h['new_value'],
-            h['reason']
+            h['reason'],
+            h['oid'],
+            h['machine'],
+            h['node'],
+            h['worker'],
+            h['event_id'],
+            h['stock_id']
           ]
       ]);
   return [
@@ -554,6 +710,8 @@ List<ReportTable> reportTables(ReportData source, String period, String filters,
     rolls,
     supply,
     waste,
-    audit
+    audit,
+    ..._analytics(source, perWorker, batches, sessions, pallets, bins, scans,
+        history, materials, events)
   ];
 }

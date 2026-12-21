@@ -17,6 +17,7 @@ String _display(Object? v) =>
 
 String _csvCell(Object? v) {
   if (v is num) return v.toString();
+  if (v == null || v == '') return '';
   var text = _display(v);
   if (RegExp(r'^\s*[=+@\-\t\r]').hasMatch(text)) text = "'$text";
   return '"${text.replaceAll('"', '""')}"';

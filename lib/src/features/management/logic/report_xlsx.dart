@@ -4,7 +4,33 @@ part of 'report_export.dart';
 String _xml(Object? value) => const HtmlEscape().convert(
     _display(value).replaceAll(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f]'), ''));
 
-String _col(int i) => String.fromCharCode(65 + i);
+String _col(int i) {
+  var label = '';
+  for (var n = i + 1; n > 0; n = (n - 1) ~/ 26) {
+    label = String.fromCharCode(65 + (n - 1) % 26) + label;
+  }
+  return label;
+}
+
+// Values are already local wall times. Only convert explicit time columns,
+// so a date-shaped barcode or product code stays literal.
+const _dates = {
+  'Sana',
+  'Yaratilgan',
+  'Ishlab chiqarildi',
+  'Yopildi',
+  'Boshlanish',
+  'Tugash',
+  'Vaqt',
+  'Asl vaqt',
+  'Boshlandi',
+  'Yangilandi',
+  'Biriktirildi',
+  'Qaytarildi',
+  'Birinchi rulon tugadi',
+  'Oxirgi rulon tugadi'
+};
+final _epoch = DateTime.utc(1899, 12, 30);
 
 Uint8List _xlsx(List<ReportTable> tables) {
   final zip = Archive();
@@ -25,6 +51,7 @@ Uint8List _xlsx(List<ReportTable> tables) {
   final links = StringBuffer(
       '<Relationships xmlns="$pkg"><Relationship Id="style" Type="$rel/styles" Target="styles.xml"/>');
   add('xl/styles.xml', '''<styleSheet xmlns="$main">
+    <numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="yyyy-mm-dd hh:mm:ss"/></numFmts>
     <fonts count="3"><font><sz val="10"/><color rgb="FF16344A"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><b/><sz val="15"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
@@ -33,13 +60,18 @@ Uint8List _xlsx(List<ReportTable> tables) {
     <fill><patternFill patternType="solid"><fgColor rgb="FF007D78"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFF0F6F9"/></patternFill></fill></fills>
     <borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-    <cellXfs count="4">
+    <cellXfs count="8">
     ${[
     (0, 0),
     (2, 2),
     (1, 3),
     (0, 4)
   ].map((x) => '<xf numFmtId="0" fontId="${x.$1}" fillId="${x.$2}" borderId="0" xfId="0" applyFill="1" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>').join()}
+    ${[
+    for (final format in [164, 165])
+      for (final fill in [0, 4])
+        '<xf numFmtId="$format" fontId="0" fillId="$fill" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/>'
+  ].join()}
     </cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>''');
   for (final (i, table) in tables.indexed) {
     final n = i + 1, title = _xml(table.title);
@@ -73,7 +105,17 @@ Uint8List _xlsx(List<ReportTable> tables) {
               : 0;
       sheet.write('<row r="$r"${r == 2 ? ' ht="29" customHeight="1"' : ''}>');
       for (final (j, v) in row.indexed) {
+        if (v == null || v == '') continue;
         final ref = '${_col(j)}$r';
+        if (r > 2 && v is String && _dates.contains(table.columns[j])) {
+          final date =
+              DateTime.parse(v.length == 10 ? '${v}T00:00:00Z' : '${v}Z');
+          final serial =
+              date.difference(_epoch).inSeconds / Duration.secondsPerDay;
+          final xf = (v.length == 10 ? 4 : 6) + (r.isEven ? 1 : 0);
+          sheet.write('<c r="$ref" s="$xf"><v>$serial</v></c>');
+          continue;
+        }
         sheet.write(v is num
             ? '<c r="$ref" s="$style"><v>$v</v></c>'
             : '<c r="$ref" s="$style" t="inlineStr"><is><t xml:space="preserve">${_xml(v)}</t></is></c>');

@@ -54,19 +54,28 @@ class ReportData {
       final key = stageKey(s);
       stages.putIfAbsent(key, () => {...s}).addAll(s);
     }
-    for (final name in [
+    const sources = [
       'batches',
       'events',
       'leftovers',
       'plates',
       'history',
       'materials',
-      'paint'
-    ]) {
+      'paint',
+      'sessions',
+      'pallets',
+      'waste_bins',
+      'scans'
+    ];
+    bool participant(String name, RecordRow row) =>
+        !const {'events', 'paint', 'waste_bins', 'sessions'}.contains(name) ||
+        value(row, 'role').isEmpty ||
+        isOperator(row);
+    for (final name in sources) {
       for (final r in rows(data, name)) {
         if (!orders.containsKey(r['oid'])) continue;
         final id = value(r, 'worker');
-        if (name == 'events' && !isOperator(r)) continue;
+        if (!participant(name, r)) continue;
         if (name == 'batches' || name == 'events') {
           bindNode(r);
           stages.putIfAbsent(
@@ -99,6 +108,14 @@ class ReportData {
                   c.workers.containsKey(r['worker']) && sameStage(r, s)));
       var ok = true;
       for (final c in conditions.where((c) => !c.isEmpty)) {
+        // Supplies and old scans can be recorded without a route node.
+        if (_workerOnly(c)) {
+          if (!work.any((r) => accepts(r, c))) {
+            ok = false;
+            break;
+          }
+          continue;
+        }
         final matched = route.where((s) => matches(c, s)).toList();
         if (matched.isEmpty) {
           ok = false;
@@ -110,18 +127,13 @@ class ReportData {
       }
       if (!ok) orders.remove(id);
     }
-    for (final name in [
-      'batches',
-      'events',
-      'leftovers',
-      'plates',
-      'history'
-    ]) {
+    for (final name in sources) {
       for (final r in scoped(name)) {
-        if (name == 'events' && !isOperator(r)) continue;
+        if (!participant(name, r)) continue;
         final id = value(r, 'worker');
         if (id.isEmpty) continue;
-        final person = value(r, name == 'history' ? 'producer' : 'person');
+        final person =
+            value(r, r.containsKey('producer') ? 'producer' : 'person');
         workers.putIfAbsent(
             id, () => requested[id] ?? (person.isEmpty ? id : person));
       }
@@ -146,12 +158,18 @@ class ReportData {
       (value(r, 'node').isEmpty || r['node'] == s['node']);
   bool accepts(RecordRow r, ReportCondition c) =>
       c.workers.isEmpty || c.workers.containsKey(r['worker']);
+  bool _workerOnly(ReportCondition c) =>
+      c.workers.isNotEmpty &&
+      c.machines.isEmpty &&
+      c.statuses.isEmpty &&
+      c.family == null;
   bool visible(RecordRow r) {
     if (!orders.containsKey(r['oid'])) return false;
     if (requested.isNotEmpty && !requested.containsKey(r['worker'])) {
       return false;
     }
-    if (!filtered) return true;
+    if (!filtered || conditions.any((c) => _workerOnly(c) && accepts(r, c)))
+      return true;
     if (value(r, 'node').isNotEmpty) {
       return matchedStages[stageKey(r)]?.any((c) => accepts(r, c)) ?? false;
     }
