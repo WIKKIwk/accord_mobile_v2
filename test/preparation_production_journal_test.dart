@@ -185,9 +185,9 @@ http.Response _route(http.Request request, {Object? recipe = _recipe}) {
   }
 }
 
-Future<void> _openOrders(WidgetTester tester) async {
+Future<void> _openBatches(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey('production-view-orders')));
+  await tester.tap(find.byKey(const ValueKey('production-view-batches')));
   await tester.pumpAndSettle();
 }
 
@@ -774,7 +774,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PreparationProductionScreen), findsOneWidget);
       expect(find.text('Navbat'), findsNothing);
-      expect(find.byKey(const ValueKey('production-batch:batch-lg')),
+      expect(find.byKey(const ValueKey('production-order:zakaz-0317')),
           findsOneWidget);
       await tester.flingFrom(const Offset(4, 250), const Offset(220, 0), 900);
       await tester.pumpAndSettle();
@@ -825,12 +825,13 @@ void main() {
         of: find.byKey(const ValueKey('production-view-tabs')),
         matching: find.byType(TabBar),
       ));
+      expect(tabs.controller!.index, 0);
       expect(tabs.isScrollable, isFalse);
       final barRect = tester.getRect(find.byType(TabBar));
       for (final (key, label) in const [
-        ('orders', 'Buyurtmalar bo‘yicha'),
-        ('batches', 'Partiyalar'),
-        ('rolls', 'Rulonlar'),
+        ('orders', 'Buyurtma natijalari'),
+        ('batches', 'Rulon partiyalari'),
+        ('rolls', 'Alohida rulonlar'),
       ]) {
         final tab = find.byKey(ValueKey('production-view-$key'));
         final tabRect = tester.getRect(tab);
@@ -863,7 +864,7 @@ void main() {
     await _withApp(tester, () async {
       tester.view.physicalSize = const Size(360, 800);
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await tester.pumpAndSettle();
+      await _openBatches(tester);
       await tester.tap(find.byKey(const ValueKey('production-status-filter')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('production-status-active')));
@@ -1384,7 +1385,7 @@ void main() {
     await _withApp(tester, () async {
       tester.view.physicalSize = const Size(390, 780);
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await tester.pumpAndSettle();
+      await _openBatches(tester);
       await tester.longPress(find.byKey(const ValueKey('production-batch:$batchId')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('production-batch:$otherId')));
@@ -2150,7 +2151,7 @@ void main() {
     final confirmSave = Completer<void>();
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await tester.pumpAndSettle();
+      await _openBatches(tester);
       expect(find.byKey(const ValueKey('production-batch:batch-lg')),
           findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('production-view-rolls')));
@@ -2363,7 +2364,7 @@ void main() {
     final fab = find.byIcon(Icons.add_rounded);
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await _openOrders(tester);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('production-order:zakaz-0317')));
       await tester.pumpAndSettle();
       expect(fab, findsOneWidget);
@@ -2840,7 +2841,7 @@ void main() {
 
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await tester.pumpAndSettle();
+      await _openBatches(tester);
       final fabPosition = tester.getCenter(fab);
 
       await tester.longPress(otherRow);
@@ -2959,7 +2960,7 @@ void main() {
 
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await tester.pumpAndSettle();
+      await _openBatches(tester);
       await tester.longPress(row);
       await tester.pumpAndSettle();
       await tester.tap(otherRow);
@@ -3089,7 +3090,7 @@ void main() {
     const updatedAudience = {'mode': 'roles', 'roles': ['rezka_worker']};
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await tester.pumpAndSettle();
+      await _openBatches(tester);
       await tester.tap(find.byKey(const ValueKey('production-batch:$batchId')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('production-batch-note')));
@@ -3182,7 +3183,7 @@ void main() {
     final paths = <String>[];
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await _openOrders(tester);
+      await tester.pumpAndSettle();
       await tester
           .tap(find.byKey(const ValueKey('production-order:zakaz-0317')));
       await tester.pumpAndSettle();
@@ -3210,7 +3211,7 @@ void main() {
       (tester) async {
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await _openOrders(tester);
+      await tester.pumpAndSettle();
 
       CatalogListRow row(String key) => tester.widget<CatalogListRow>(
             find.descendant(
@@ -3409,7 +3410,7 @@ void main() {
     await _withApp(tester, () async {
       tester.view.physicalSize = const Size(390, 640);
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await tester.pumpAndSettle();
+      await _openBatches(tester);
       await tester.tap(find.byKey(const ValueKey('production-batch:batch-lg')));
       await tester.pumpAndSettle();
       final roll = find.byKey(const ValueKey('production-roll:$_epc'));
@@ -3524,7 +3525,7 @@ void main() {
     final queries = <Map<String, String>>[];
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await _openOrders(tester);
+      await tester.pumpAndSettle();
       final search = find.byType(AppSearchField);
       expect(search, findsOneWidget);
       expect(find.ancestor(of: search, matching: find.byType(AppBar)),
@@ -3607,7 +3608,7 @@ void main() {
 
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
-      await _openOrders(tester);
+      await tester.pumpAndSettle();
       final more = find.byKey(const ValueKey('production-load-more'));
       await tester.ensureVisible(more);
       await tester.tap(more);
@@ -3700,7 +3701,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('production-retry')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('production-batch:batch-lg')),
+      expect(find.byKey(const ValueKey('production-order:zakaz-0317')),
           findsOneWidget);
       expect(attempts, 2);
       expect(tester.takeException(), isNull);
@@ -3721,12 +3722,12 @@ void main() {
       AppSession.instance.profile = _profile(ref: 'prep-2');
       AppSession.instance.revision.value++;
       pending.complete(_json({
-        'batches': [_batch()],
+        'orders': [_order()],
         'has_more': false,
         'next_offset': null
       }));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('production-batch:batch-lg')),
+      expect(find.byKey(const ValueKey('production-order:zakaz-0317')),
           findsNothing);
       expect(tester.takeException(), isNull);
     }, (_) => pending.future);

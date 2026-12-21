@@ -397,7 +397,7 @@ class PreparationProductionScreenState
   bool _statusExpanded = false;
   late _ProductionView _view = widget.showPaddons
       ? _ProductionView.paddons
-      : _ProductionView.batches;
+      : _journalViews.first;
   bool get _showPaddons => _view == _ProductionView.paddons;
   @override
   _JournalFilter get _journalFilter => _filterFor(_view);
@@ -415,7 +415,6 @@ class PreparationProductionScreenState
   ];
   late final _tabs = TabController(
     length: _journalViews.length,
-    initialIndex: _ProductionView.batches.index,
     vsync: this,
   )..addListener(_syncViewFromTab);
 
@@ -814,17 +813,17 @@ class PreparationProductionScreenState
               Tab(
                 key: ValueKey('production-view-orders'),
                 child: UrduAwareText(
-                  'Buyurtmalar bo‘yicha',
+                  'Buyurtma natijalari',
                   textAlign: TextAlign.center,
                 ),
               ),
               Tab(
                 key: ValueKey('production-view-batches'),
-                child: UrduAwareText('Partiyalar', textAlign: TextAlign.center),
+                child: UrduAwareText('Rulon partiyalari', textAlign: TextAlign.center),
               ),
               Tab(
                 key: ValueKey('production-view-rolls'),
-                child: UrduAwareText('Rulonlar', textAlign: TextAlign.center),
+                child: UrduAwareText('Alohida rulonlar', textAlign: TextAlign.center),
               ),
             ],
           ),
