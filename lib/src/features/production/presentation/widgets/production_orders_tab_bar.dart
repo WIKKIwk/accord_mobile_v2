@@ -24,15 +24,20 @@ class ProductionOrdersTabBar extends StatelessWidget {
           onTap: onTap,
           isScrollable: isScrollable,
           tabAlignment: isScrollable ? TabAlignment.start : null,
-          labelPadding: fitLabels ? const EdgeInsets.symmetric(horizontal: 4) : null,
+          labelPadding:
+              fitLabels ? const EdgeInsets.symmetric(horizontal: 4) : null,
           tabs: [
             for (final label in labels)
-              Tab(
-                height: 38,
-                child: fitLabels
-                    ? FittedBox(fit: BoxFit.scaleDown, child: Text(label))
-                    : Text(label),
-              ),
+              if (fitLabels)
+                Tab(
+                  height: 38,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label, maxLines: 1, softWrap: false),
+                  ),
+                )
+              else
+                Tab(height: 38, text: label),
           ],
         ),
       );

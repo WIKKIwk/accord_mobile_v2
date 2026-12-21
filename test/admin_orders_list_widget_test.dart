@@ -580,6 +580,33 @@ void main() {
     }));
   });
 
+  testWidgets('work map keeps all five labels on one line at phone width',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(375, 760);
+    addTearDown(tester.view.reset);
+    final harness = _OrdersHarness();
+    await harness.mount(tester);
+    final tabs = find.descendant(
+        of: find.byType(TabBar), matching: find.byType(Tab));
+    expect(tabs, findsNWidgets(5));
+    for (final label in [
+      'Ketma-ketlik',
+      'Buyurtmalar',
+      'Ko‘chirish',
+      'Yopilgan',
+      'Tekshiruv'
+    ]) {
+      final text = find.descendant(of: tabs, matching: find.text(label));
+      expect(text.hitTestable(), findsOneWidget);
+      expect(tester.getSize(text).height, lessThan(30), reason: label);
+      final bounds = tester.getRect(text);
+      expect(bounds.left, greaterThanOrEqualTo(0));
+      expect(bounds.right, lessThanOrEqualTo(375));
+    }
+    await harness.dispose(tester);
+  });
+
   testWidgets('orders tab renders compact rows without maps or eager detail',
       (tester) async {
     final harness = _OrdersHarness();
