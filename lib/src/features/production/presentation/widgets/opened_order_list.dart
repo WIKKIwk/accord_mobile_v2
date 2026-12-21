@@ -42,6 +42,8 @@ class OpenedOrderList extends StatelessWidget {
     required this.queueActionControlsByApparatus,
     required this.visibleOrderIdsByApparatus,
     this.selectedOrderId = '',
+    this.selectedOrderIds = const {},
+    this.onLongPressPendingRow,
     required this.onInfoOrder,
     required this.onLongPressOrder,
   });
@@ -62,6 +64,8 @@ class OpenedOrderList extends StatelessWidget {
       queueActionControlsByApparatus;
   final Map<String, List<String>> visibleOrderIdsByApparatus;
   final String selectedOrderId;
+  final Set<String> selectedOrderIds;
+  final ValueChanged<AdminPendingOrderListRow>? onLongPressPendingRow;
   final ValueChanged<ProductionMapSaved>? onInfoOrder;
   final ValueChanged<ProductionMapSaved> onLongPressOrder;
 
@@ -83,6 +87,10 @@ class OpenedOrderList extends StatelessWidget {
           row: pending,
           slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
               rowIndex, totalCount),
+          selected: selectedOrderIds.contains(pending.id),
+          onLongPress: onLongPressPendingRow == null
+              ? null
+              : () => onLongPressPendingRow!(pending),
           onTap: () => onPendingRow?.call(pending),
         );
       }
@@ -142,7 +150,8 @@ class OpenedOrderList extends StatelessWidget {
                 l10n: l10n,
               ),
         tone: tone,
-        selected: orderId == selectedOrderId,
+        selected:
+            orderId == selectedOrderId || selectedOrderIds.contains(orderId),
         onInfo: onInfoOrder == null ? null : () => onInfoOrder!(order),
         onLongPress: () => onLongPressOrder(order),
       );

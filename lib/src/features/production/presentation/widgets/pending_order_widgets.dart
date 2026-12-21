@@ -35,13 +35,19 @@ class PendingOrderSummaryCard extends StatelessWidget {
       {super.key,
       required this.row,
       required this.onTap,
+      this.selected = false,
+      this.onLongPress,
       this.slot = M3SegmentVerticalSlot.top});
   final AdminPendingOrderListRow row;
+  final bool selected;
+  final VoidCallback? onLongPress;
   final VoidCallback onTap;
   final M3SegmentVerticalSlot slot;
   @override
   Widget build(BuildContext context) => _PendingOrderCardContent(
       id: row.id,
+      selected: selected,
+      onLongPress: onLongPress,
       code: row.code,
       title: row.title,
       customer: row.customerName,
@@ -53,7 +59,9 @@ class PendingOrderSummaryCard extends StatelessWidget {
 
 class _PendingOrderCardContent extends StatelessWidget {
   const _PendingOrderCardContent(
-      {required this.id,
+      {this.selected = false,
+      this.onLongPress,
+      required this.id,
       required this.code,
       required this.title,
       required this.customer,
@@ -61,6 +69,8 @@ class _PendingOrderCardContent extends StatelessWidget {
       required this.kg,
       required this.slot,
       required this.onTap});
+  final bool selected;
+  final VoidCallback? onLongPress;
   final String id, code, title, customer, imageId;
   final double kg;
   final M3SegmentVerticalSlot slot;
@@ -88,6 +98,7 @@ class _PendingOrderCardContent extends StatelessWidget {
           ? const Color(0xFF3D2859)
           : const Color(0xFFEDE0FF),
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Stack(
         fit: StackFit.passthrough,
         children: [
@@ -145,14 +156,22 @@ class _PendingOrderCardContent extends StatelessWidget {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: context.l10n.productionText('worker.order.info'),
-                  onPressed: onTap,
-                  icon: Icon(
-                    Icons.info_outline_rounded,
-                    color: scheme.onSurfaceVariant,
+                if (selected)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Icon(Icons.check_circle_rounded,
+                        key: ValueKey('opened-order-selected-$id'),
+                        color: scheme.primary),
+                  )
+                else if (onLongPress == null)
+                  IconButton(
+                    tooltip: context.l10n.productionText('worker.order.info'),
+                    onPressed: onTap,
+                    icon: Icon(
+                      Icons.info_outline_rounded,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
