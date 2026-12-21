@@ -636,7 +636,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
             context.l10n.uiText('Jarayonda'),
             context.l10n.uiText('Tayyor'),
           ],
-          isScrollable: true,
+          fitLabels: true,
           onTap: _changePhase,
         ),
         if (controller != null)

@@ -7,12 +7,14 @@ class ProductionOrdersTabBar extends StatelessWidget {
     required this.labels,
     this.onTap,
     this.isScrollable = false,
+    this.fitLabels = false,
   });
 
   final TabController controller;
   final Iterable<String> labels;
   final ValueChanged<int>? onTap;
   final bool isScrollable;
+  final bool fitLabels;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -22,7 +24,16 @@ class ProductionOrdersTabBar extends StatelessWidget {
           onTap: onTap,
           isScrollable: isScrollable,
           tabAlignment: isScrollable ? TabAlignment.start : null,
-          tabs: [for (final label in labels) Tab(height: 38, text: label)],
+          labelPadding: fitLabels ? const EdgeInsets.symmetric(horizontal: 4) : null,
+          tabs: [
+            for (final label in labels)
+              Tab(
+                height: 38,
+                child: fitLabels
+                    ? FittedBox(fit: BoxFit.scaleDown, child: Text(label))
+                    : Text(label),
+              ),
+          ],
         ),
       );
 }

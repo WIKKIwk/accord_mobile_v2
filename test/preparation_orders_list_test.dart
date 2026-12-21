@@ -817,6 +817,15 @@ void main() {
     await http.runWithClient(() async {
       await api.mount(tester);
       await tester.pumpAndSettle();
+      final phaseTabs = find.byType(TabBar).first;
+      expect(tester.widget<TabBar>(phaseTabs).isScrollable, isFalse);
+      final phaseBarWidth = tester.getSize(phaseTabs).width;
+      final phaseCenters = [
+        for (final label in ['Rejalashtirilmagan', 'Jarayonda', 'Tayyor'])
+          tester.getCenter(find.ancestor(of: find.text(label), matching: find.byType(Tab)).first).dx,
+      ];
+      expect(phaseCenters[1] - phaseCenters[0], closeTo(phaseBarWidth / 3, 1));
+      expect(phaseCenters[2] - phaseCenters[1], closeTo(phaseBarWidth / 3, 1));
       final tabs = tester.widget<TabBar>(find.byType(TabBar).last);
       expect(tabs.controller!.index, 0);
       expect(tabs.controller!.length, 4);
