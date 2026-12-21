@@ -43,7 +43,7 @@ class _PreparationCuttingEditScreenState
   List<String> _warehouses = const [];
   String? _warehouse;
   Map<String, dynamic>? _settings;
-  PreparationFormulaCatalogEntry? _formula;
+  PreparationCuttingFormulaChoice? _formula;
   String? _loadError, _saveError;
   bool _saving = false;
 
@@ -388,9 +388,9 @@ class _PreparationCuttingEditScreenState
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Shnek formulasi'),
-                        subtitle: Text(_formula?.name ??
-                            _savedFormula?.name ??
-                            'Formulani tanlang'),
+                        subtitle: Text(_mixedMaterials && _formula != null
+                            ? '${_formula!.name} · ${_formula!.materialName}'
+                            : _formula?.name ?? _savedFormula?.name ?? 'Formulani tanlang'),
                         trailing: const Icon(Icons.edit_outlined),
                         onTap: _saving || _materialId.isEmpty
                             ? null

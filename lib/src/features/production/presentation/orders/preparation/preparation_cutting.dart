@@ -650,19 +650,19 @@ extension _PreparationCutting on _PreparationOrdersListState {
     return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(identity)))}'};
   }
 
-  Future<({String warehouse, PreparationFormulaCatalogEntry formula})?>
+  Future<({String warehouse, PreparationCuttingFormulaChoice formula})?>
       _confirmCut(_MicronRun cut, String? materialId, List<String> warehouses) async {
     if (warehouses.isEmpty) {
       await pickPreparationCuttingWarehouse(context, warehouses);
       return null;
     }
     String? warehouse = warehouses.length == 1 ? warehouses.single : null;
-    PreparationFormulaCatalogEntry? formula;
+    PreparationCuttingFormulaChoice? formula;
     final material = _materials
         .where((item) => item.materialId == materialId)
         .firstOrNull?.materialName;
     final lanes = cut.run.lanes.values.fold(0, (sum, count) => sum + count);
-    return showModalBottomSheet<({String warehouse, PreparationFormulaCatalogEntry formula})>(
+    return showModalBottomSheet<({String warehouse, PreparationCuttingFormulaChoice formula})>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

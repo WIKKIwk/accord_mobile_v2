@@ -1339,7 +1339,11 @@ void main() {
         };
         return Future.value(_response({'formulas': [
           recipe,
-          {...recipe, 'id': 'fv-mix', 'name': 'Aralashma'},
+          {...recipe, 'id': 'fv-mix', 'name': 'Aralashma',
+            'material_id': 'pe', 'material_name': 'PE',
+            'additional_materials': [
+              {'material_id': 'cpp', 'material_name': 'CPP'},
+            ]},
           {...recipe, 'id': 'fv-other', 'name': 'Boshqa xomashyo',
             'material_id': 'pe', 'material_name': 'PE'},
           {...recipe, 'id': 'fv-draft', 'name': 'Chala formula',
@@ -1451,15 +1455,17 @@ void main() {
         expect(find.text(name), findsOneWidget);
       }
       expect(find.text('Boshqa xomashyo formulasi'), findsNothing);
-      await tester.tap(find.text('PE formulasi'));
+      expect(find.text('Umumiy'), findsOneWidget);
+      await tester.tap(find.text('Umumiy'));
       await tester.pumpAndSettle();
+      expect(find.text('PE · 12 µm'), findsWidgets);
       expect(find.textContaining('Rulon soni belgilanmagan'), findsOneWidget);
       expect(submitted, isNull);
       await tester.tap(find.text('Navbatga topshirish'));
       await tester.pumpAndSettle();
       expect(submitted, containsPair('mixed_materials', true));
       expect(submitted, containsPair('material_id', 'pe'));
-      expect(submitted, containsPair('formula_variant_id', 'fv-pe'));
+      expect(submitted, containsPair('formula_variant_id', 'fv-shared'));
       expect(submitted, containsPair('warehouse', 'Tayyor rulon ombori'));
       expect((submitted!['orders'] as List).map((row) => row['order_id']),
           ['zakaz-1', 'zakaz-2']);
@@ -1501,6 +1507,13 @@ void main() {
       }
       if (path.endsWith('/formula-catalog')) {
         return _response({'formulas': [
+          {
+            'id': 'fv-shared', 'name': 'Umumiy',
+            'product_code': '', 'product_title': '', 'order_codes': [],
+            'material_id': 'other', 'material_name': 'Boshqa xomashyo',
+            'additional_materials': [materials.last],
+            'shares_complete': true,
+          },
           for (final material in [
             ...materials,
             {'material_id': 'other', 'material_name': 'Boshqa xomashyo'}

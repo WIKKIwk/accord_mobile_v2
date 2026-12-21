@@ -5,7 +5,19 @@ import '../../../../core/search/search_normalizer.dart';
 import '../../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../models/preparation_models.dart';
 
-Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({
+typedef PreparationCuttingFormulaChoice = ({
+  String id,
+  String name,
+  String materialId,
+  String materialName,
+});
+
+typedef _RecipeOption = ({
+  PreparationFormulaCatalogEntry entry,
+  PreparationResponsibility material,
+});
+
+Future<PreparationCuttingFormulaChoice?> showPreparationCuttingFormulaPicker({
   required BuildContext context,
   required String? materialId,
   required bool Function() current,
@@ -14,28 +26,29 @@ Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({
 }) {
   Future<List<PreparationFormulaCatalogEntry>>? catalogRequest;
   final allowedMaterials = {
-    if (materialId != null)
-      materialId.toLowerCase()
-    else
-      ...assignedMaterialIds.map((id) => id.toLowerCase()),
+    for (final id in materialId == null ? assignedMaterialIds : [materialId])
+      id.toLowerCase(): id,
   };
-  String subtitle(PreparationFormulaCatalogEntry entry) => [
-        entry.code,
-        if (entry.materialOnly || materialId == null) entry.materialName,
-        if (!entry.materialOnly)
-          entry.setName.isEmpty ? entry.productTitle : entry.setName,
-        ...entry.orderCodes,
-      ].where((text) => text.isNotEmpty).join(' • ');
+  String subtitle(_RecipeOption option) {
+    final entry = option.entry;
+    return [
+      if (entry.materialOnly || materialId == null || entry.additionalMaterials.isNotEmpty)
+        option.material.materialName,
+      entry.code,
+      if (!entry.materialOnly)
+        entry.setName.isEmpty ? entry.productTitle : entry.setName,
+      ...entry.orderCodes,
+    ].where((text) => text.isNotEmpty).join(' • ');
+  }
 
-  return showModalBottomSheet<PreparationFormulaCatalogEntry>(
+  return showModalBottomSheet<PreparationCuttingFormulaChoice>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.32),
     sheetAnimationStyle: kM3PickerSheetAnimation,
-    builder: (sheetContext) =>
-        M3AsyncPickerSheet<PreparationFormulaCatalogEntry>(
+    builder: (sheetContext) => M3AsyncPickerSheet<_RecipeOption>(
       title: 'Shnek formulasini tanlang',
       hintText: 'Formula nomi, kodi yoki buyurtmani qidirish',
       supportingText: materialId == null
@@ -49,10 +62,12 @@ Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({
               MobileApi.instance.preparationFormulaCatalog());
           if (!current()) throw StateError('Akkaunt o‘zgargan');
           return entries
-              .where((entry) =>
-                  allowedMaterials.contains(entry.materialId.toLowerCase()) &&
-                  entry.sharesComplete &&
-                  searchMatches(query, [entry.name, subtitle(entry)]))
+              .where((entry) => entry.sharesComplete)
+              .expand((entry) => entry.compatibleMaterials
+                  .where((item) => allowedMaterials.containsKey(item.materialId.toLowerCase()))
+                  .map((item) => (entry: entry, material: item)))
+              .where((option) =>
+                  searchMatches(query, [option.entry.name, subtitle(option)]))
               .skip(offset)
               .take(limit)
               .toList();
@@ -61,10 +76,11 @@ Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({
           rethrow;
         }
       },
-      itemTitle: (entry) => entry.name,
+      itemTitle: (option) => option.entry.name,
       itemSubtitle: subtitle,
-      itemKey: (entry) => entry.id,
-      onSelected: (entry) async {
+      itemKey: (option) => (option.entry.id, option.material.materialId),
+      onSelected: (option) async {
+        final (:entry, :material) = option;
         if (!current() || ModalRoute.of(sheetContext)?.isCurrent != true) {
           return;
         }
@@ -75,7 +91,12 @@ Future<PreparationFormulaCatalogEntry?> showPreparationCuttingFormulaPicker({
             current() &&
             sheetContext.mounted &&
             ModalRoute.of(sheetContext)?.isCurrent == true) {
-          Navigator.of(sheetContext).pop(entry);
+          Navigator.of(sheetContext).pop((
+            id: entry.id,
+            name: entry.name,
+            materialId: allowedMaterials[material.materialId.toLowerCase()]!,
+            materialName: material.materialName,
+          ));
         }
       },
     ),
