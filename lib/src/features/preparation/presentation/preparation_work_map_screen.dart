@@ -25,7 +25,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../production/presentation/orders/production_orders_screen.dart'
     show showProductionMapEarlyCloseDialog;
 import '../../../core/widgets/forms/app_search_field.dart';
-import '../../../core/widgets/navigation/surface_tab_bar.dart';
+import '../../production/presentation/widgets/production_orders_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import '../../production/presentation/widgets/production_sequence_row.dart';
 import 'preparation_cutting_edit_screen.dart';
@@ -617,14 +617,10 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
               ? const SizedBox.shrink()
               : Column(
                   children: [
-                    SurfaceTabBar(
+                    ProductionOrdersTabBar(
                       controller: _tabs,
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      tabs: [
-                        for (final tab in _WorkMapTab.values)
-                          Tab(height: 38, text: tab.label),
-                      ],
+                      fitLabels: true,
+                      labels: _WorkMapTab.values.map((tab) => tab.label),
                     ),
                     if (_moving ||
                         (_openingEdit &&
@@ -864,6 +860,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
       statusLabel: preparationCuttingWorkMapStatusLabel(job),
       dragHandle: dragHandle,
       onTap: () => unawaited(_open(job)),
+      showActions: true,
       onLongPress: _tab == _WorkMapTab.sequence && job.status != 'completed'
           ? () => unawaited(_showRollActions(job))
           : job.canEdit

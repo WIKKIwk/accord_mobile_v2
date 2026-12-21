@@ -57,6 +57,7 @@ class PreparationCuttingJobRow extends StatelessWidget {
     this.dragHandle,
     this.onTap,
     this.onLongPress,
+    this.showActions = false,
   });
 
   final PreparationCuttingJob job;
@@ -69,6 +70,7 @@ class PreparationCuttingJobRow extends StatelessWidget {
   final Widget? dragHandle;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final bool showActions;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +97,13 @@ class PreparationCuttingJobRow extends StatelessWidget {
       backgroundColor:
           accent == null ? null : productionSequenceTint(context, accent),
       dragHandle: dragHandle,
+      trailing: showActions && onLongPress != null
+          ? IconButton(
+              tooltip: 'Rulon amallari',
+              icon: const Icon(Icons.more_vert),
+              onPressed: onLongPress,
+            )
+          : null,
       onTap: onTap,
       onLongPress: onLongPress,
     );

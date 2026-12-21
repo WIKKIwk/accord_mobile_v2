@@ -497,6 +497,13 @@ void main() {
       Navigator.of(tester.element(find.text('Buyurtmalar'))).pop();
       await tester.pumpAndSettle();
 
+      expect(find.text('Tekshiruv').hitTestable(), findsOneWidget);
+      await tester.tap(find.descendant(
+          of: rollRow(3), matching: find.byTooltip('Rulon amallari')));
+      await tester.pumpAndSettle();
+      expect(find.text('Kadrlarni tahrirlash'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.longPress(rollRow(3));
       await tester.pumpAndSettle();
       expect(find.text('Seriyoni o‘zgartirish'), findsOneWidget);
