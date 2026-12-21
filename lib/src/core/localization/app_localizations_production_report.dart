@@ -2,11 +2,14 @@ part of 'app_localizations.dart';
 
 extension ProductionReportLabels on AppLocalizations {
   String get reportTitle => _t('Hisobot', 'Report', 'Отчёт', 'رپورٹ');
-  String get reportEmpty => _t(
-      'Hisobot ma’lumotlari hozircha mavjud emas',
-      'Report data is not available yet',
-      'Данные отчёта пока недоступны',
-      'رپورٹ کا ڈیٹا ابھی دستیاب نہیں ہے');
+  String reportSelected(int count) => _t('$count ta tanlandi',
+      '$count selected', 'Выбрано: $count', '$count منتخب کیے گئے');
+  String get reportExportUnavailable => _t(
+      'Faylni yuklab olish hozircha mavjud emas',
+      'File download is not available yet',
+      'Скачивание файла пока недоступно',
+      'فائل ڈاؤن لوڈ ابھی دستیاب نہیں ہے');
+
   String reportText(String key) => switch (key) {
         'filter' => _t('Filtr', 'Filter', 'Фильтр', 'فلٹر'),
         'today' => _t('Bugun', 'Today', 'Сегодня', 'آج'),

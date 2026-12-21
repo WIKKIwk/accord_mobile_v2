@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/production/production_day.dart';
+import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
+import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/core/widgets/pickers/calendar_period_cell.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/widgets/report_period_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +27,47 @@ Map<String, Object> machine(String operation, String name, int id) => {
       },
     };
 
+Map<String, Object?> reportPage(
+        {List<String> ids = const [],
+        bool draft = false,
+        int offset = 0,
+        String? next}) =>
+    {
+      'projection': 'orders_list_v1',
+      'version': 'v1',
+      'epoch': 'test',
+      'rev': 1,
+      'scope': 'orders',
+      'offset': offset,
+      'total': offset + ids.length + (draft ? 1 : 0) + (next == null ? 0 : 1),
+      'next_cursor': next,
+      'order_ids': ids,
+      'rows': {
+        for (final id in ids)
+          id: {
+            'id': id,
+            'code': id,
+            'title': 'Order $id',
+            'customer_name': 'Customer $id',
+            'image_id': '',
+            'display_state': 'pending',
+            'watermarks': [],
+          },
+      },
+      'pending_ids': [if (draft) 'draft'],
+      'pending_rows': {
+        if (draft)
+          'draft': {
+            'id': 'draft',
+            'code': 'D',
+            'title': 'Draft',
+            'customer_name': 'D',
+            'image_id': '',
+            'kg': 100,
+          },
+      },
+    };
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -43,6 +86,90 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Buyurtmalar'), findsOneWidget);
     expect(find.text('Filtr').hitTestable(), findsOneWidget);
+  }
+
+  Future<void> openEmpty(WidgetTester tester) => http.runWithClient(
+      () => open(tester),
+      () => MockClient((request) async => http.Response(
+          jsonEncode(
+              request.url.path.endsWith('/order-page') ? reportPage() : []),
+          200)));
+
+  for (final role in [UserRole.admin, UserRole.brigader]) {
+    testWidgets(
+        'report ${role.name} selects orders across pages and offers export formats',
+        (tester) async {
+      if (role == UserRole.brigader) {
+        AppSession.instance.profile = const SessionProfile(
+            role: UserRole.brigader,
+            displayName: 'Brigader',
+            legalName: '',
+            ref: 'brigader',
+            phone: '',
+            avatarUrl: '',
+            capabilities: ['brigader.access']);
+      }
+      final reads = <String?>[];
+      await http.runWithClient(() async {
+        await open(tester);
+        expect(reads, [null, 'more']);
+        Finder row(String id) => find.byKey(ValueKey('opened-order-$id'));
+        Finder check(String id) =>
+            find.byKey(ValueKey('opened-order-selected-$id'));
+        await tester.longPress(row('A'));
+        await tester.pumpAndSettle();
+        expect(check('A'), findsOneWidget);
+        expect(find.text('1 ta tanlandi'), findsOneWidget);
+        await tester.tap(row('B'));
+        await tester.pumpAndSettle();
+        expect(check('B'), findsOneWidget);
+        expect(find.text('2 ta tanlandi'), findsOneWidget);
+        await tester.tap(row('A'));
+        await tester.pumpAndSettle();
+        expect(check('A'), findsNothing);
+        expect(check('B'), findsOneWidget);
+        await tester
+            .longPress(find.byKey(const ValueKey('pending-order-draft')));
+        await tester.pumpAndSettle();
+        expect(check('draft'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.add_rounded));
+        await tester.pumpAndSettle();
+        for (final format in ['Excel', 'CSV', 'PDF']) {
+          expect(find.text(format), findsOneWidget);
+        }
+        await tester.tap(find.text('PDF'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('PDF · 2 ta tanlandi'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Tozalash'));
+        await tester.pumpAndSettle();
+        expect(check('draft'), findsNothing);
+        expect(check('B'), findsNothing);
+        await tester.tap(find.byIcon(Icons.add_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Excel'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Excel · Barchasi'), findsOneWidget);
+      },
+          () => MockClient((request) async {
+                if (request.url.path.endsWith('/order-page')) {
+                  final query = request.url.queryParameters;
+                  expect(query['view'], 'orders');
+                  expect(query['projection'], 'orders_list_v1');
+                  reads.add(query['cursor']);
+                  return http.Response(
+                      jsonEncode(query['cursor'] == null
+                          ? reportPage(ids: ['A'], draft: true, next: 'more')
+                          : reportPage(ids: ['B'], offset: 2)),
+                      200);
+                }
+                if (request.url.path.endsWith('/apparatus')) {
+                  return http.Response('[]', 200);
+                }
+                return http.Response('', 404);
+              }));
+    });
   }
 
   testWidgets('report combines two stages, filters machines and discards edits',
@@ -96,6 +223,7 @@ void main() {
     },
         () => MockClient((request) async {
               final data = switch (request.url.path) {
+                '/v1/mobile/admin/production-maps/order-page' => reportPage(),
                 '/v1/mobile/admin/apparatus' => [
                     machine('print', 'B1', 1),
                     machine('print', 'B2', 2),
@@ -132,7 +260,7 @@ void main() {
 
   testWidgets('period menu selects yesterday and a full calendar month',
       (tester) async {
-    await open(tester);
+    await openEmpty(tester);
     ReportPeriod selected() => tester
         .widget<ReportPeriodPicker>(find.byType(ReportPeriodPicker))
         .value;
@@ -159,7 +287,7 @@ void main() {
 
   testWidgets('custom day and range use the selected production dates',
       (tester) async {
-    await open(tester);
+    await openEmpty(tester);
     ReportPeriod selected() => tester
         .widget<ReportPeriodPicker>(find.byType(ReportPeriodPicker))
         .value;
