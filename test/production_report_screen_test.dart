@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/production/production_day.dart';
@@ -10,6 +12,7 @@ import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/core/widgets/pickers/calendar_period_cell.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/widgets/report_period_picker.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -74,6 +77,29 @@ Map<String, Object?> reportPage(
       },
     };
 
+class _ReportPicker extends FilePicker {
+  final saved = <String, Uint8List>{};
+  bool failNext = true;
+
+  @override
+  Future<String?> saveFile({
+    String? dialogTitle,
+    String? fileName,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Uint8List? bytes,
+    bool lockParentWindow = false,
+  }) async {
+    if (failNext) {
+      failNext = false;
+      throw StateError('storage unavailable');
+    }
+    saved[fileName!] = bytes!;
+    return fileName;
+  }
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -111,6 +137,93 @@ void main() {
           jsonEncode(
               request.url.path.endsWith('/order-page') ? reportPage() : []),
           200)));
+
+  testWidgets('one export dialog keeps the list still and downloads both files',
+      (tester) async {
+    final picker = _ReportPicker();
+    FilePicker.platform = picker;
+    final response = Completer<http.Response>();
+    var requests = 0;
+    await http.runWithClient(() async {
+      await open(tester);
+      final row = find.byKey(const ValueKey('opened-order-A'));
+      final bounds = tester.getRect(row);
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Excel'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final dialog = find.byType(AlertDialog);
+      final card = tester.element(dialog);
+      expect(
+          find.descendant(
+              of: dialog, matching: find.text('Fayl tayyorlanmoqda…')),
+          findsOneWidget);
+      expect(find.byIcon(Icons.download_rounded), findsNothing);
+      expect(tester.getRect(row), bounds);
+      response.complete(http.Response(
+          jsonEncode({
+            'version': 1,
+            'orders': [
+              {'oid': 'A', 'number': '01'}
+            ],
+            'batches': [
+              {
+                'oid': 'A',
+                'worker': '1',
+                'person': 'Worker',
+                'machine': 'a',
+                'batch': 'b',
+                'finished': '2026-12-21T02:00:00Z',
+                'meters': 5,
+                'net': 1
+              }
+            ]
+          }),
+          200));
+      await tester.pump();
+      for (var i = 0;
+          i < 100 && find.byIcon(Icons.download_rounded).evaluate().isEmpty;
+          i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(tester.element(dialog), same(card));
+      expect(find.text('Fayl tayyorlanmoqda…'), findsNothing);
+      expect(find.text('Umumiy hisobot'), findsOneWidget);
+      expect(find.text('Ishchilar bo‘yicha ZIP'), findsOneWidget);
+      final buttons = find.byIcon(Icons.download_rounded);
+      expect(buttons.hitTestable(), findsNWidgets(2));
+      expect(find.text('Yuklab olish'), findsNWidgets(2));
+      await tester.tap(buttons.first);
+      await tester.pumpAndSettle();
+      expect(find.text('Faylni saqlab bo‘lmadi'), findsOneWidget);
+      expect(tester.element(dialog), same(card));
+      for (final button in [buttons.first, buttons.last]) {
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+      expect(picker.saved.keys.map((s) => s.split('.').last), ['xlsx', 'zip']);
+      expect(picker.saved.values.every((bytes) => bytes.isNotEmpty), isTrue);
+      expect(requests, 1);
+      await tester.tap(find.descendant(
+          of: dialog, matching: find.byIcon(Icons.close_rounded)));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(row), bounds);
+    },
+        () => MockClient((request) async {
+              if (request.url.path.endsWith('/production-report')) {
+                requests++;
+                return response.future;
+              }
+              return http.Response(
+                  jsonEncode(request.url.path.endsWith('/order-page')
+                      ? reportPage(ids: ['A'])
+                      : []),
+                  200);
+            }));
+  });
 
   for (final role in [UserRole.admin, UserRole.brigader]) {
     testWidgets(
@@ -177,7 +290,9 @@ void main() {
           'from': productionToday().toIso8601String().split('T').first,
           'to': productionToday().toIso8601String().split('T').first
         });
-        await tester.pump(const Duration(seconds: 5));
+        await tester.tap(find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byIcon(Icons.close_rounded)));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Tozalash'));
         await tester.pumpAndSettle();

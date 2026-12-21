@@ -140,22 +140,12 @@ class _OrdersReportState extends State<_OrdersReport> {
     ].join(' / ');
     bool active() =>
         mounted && revision == _revision && _scope == currentSessionReadScope();
-    void message(String key) {
-      if (!active()) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-            SnackBar(content: Text('$title\n${l10n.reportText(key)}')));
-    }
-
-    setState(() => _exporting = true);
-    try {
-      final report = await _data(_period, conditions, selection);
-      if (!active()) return;
-      if (report.empty) {
-        message('noData');
-        return;
-      }
+    final requestedPeriod = _period;
+    Future<List<(String, DownloadedFile)>> prepare(BuildContext dialog) async {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!dialog.mounted || !active()) return [];
+      final report = await _data(requestedPeriod, conditions, selection);
+      if (!dialog.mounted || !active() || report.empty) return [];
       final assets = <Uint8List>[];
       if (format == 'PDF') {
         for (final path in const [
@@ -169,51 +159,34 @@ class _OrdersReportState extends State<_OrdersReport> {
               .asUint8List(asset.offsetInBytes, asset.lengthInBytes));
         }
       }
-      if (!active()) return;
+      if (!dialog.mounted || !active()) return [];
       final files = await compute(_makeFiles,
           ReportExport(report, format, period, filters, assets: assets));
-      if (!mounted || !active()) return;
+      return [
+        for (final (i, file) in files.indexed)
+          (
+            report.single
+                ? report.workers.values.single
+                : l10n.reportText(i == 0 ? 'general' : 'workersZip'),
+            file
+          )
+      ];
+    }
+
+    _exporting = true;
+    try {
       await showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-              title: DialogTitleRow(
-                  title: title,
-                  onClose: () => Navigator.pop(ctx),
-                  closeTooltip: l10n.closeAction),
-              content: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(period),
-                    for (final (i, f) in files.indexed)
-                      ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(i == 0
-                              ? Icons.description_outlined
-                              : Icons.folder_zip_outlined),
-                          title: Text(report.single
-                              ? report.workers.values.single
-                              : l10n.reportText(
-                                  i == 0 ? 'general' : 'workersZip')),
-                          subtitle: Text(
-                              '${f.filename.split('.').last.toUpperCase()} · ${(f.bytes.length / 1024).toStringAsFixed(1)} KB'),
-                          trailing: const Icon(Icons.download_rounded),
-                          onTap: () async {
-                            if (!active()) return;
-                            try {
-                              await FilePicker.platform.saveFile(
-                                  fileName: f.filename,
-                                  bytes: Uint8List.fromList(f.bytes));
-                            } catch (_) {
-                              if (ctx.mounted) Navigator.pop(ctx);
-                              message('saveError');
-                            }
-                          })
-                  ])));
-    } catch (_) {
-      message('exportError');
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => _ReportFilesDialog(
+          title: title,
+          period: period,
+          active: active,
+          prepare: prepare,
+        ),
+      );
     } finally {
-      if (mounted) setState(() => _exporting = false);
+      _exporting = false;
     }
   }
 
@@ -338,11 +311,6 @@ class _OrdersReportState extends State<_OrdersReport> {
                             onPressed: () => setState(_selected.clear),
                           )),
                   ]),
-                  if (_exporting)
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const AppLoadingIndicator(),
-                      Flexible(child: Text(l10n.reportText('preparing')))
-                    ]),
                   Expanded(
                       child: Material(
                     type: MaterialType.transparency,
@@ -363,3 +331,119 @@ class _OrdersReportState extends State<_OrdersReport> {
 
 Future<List<DownloadedFile>> _makeFiles(ReportExport request) =>
     request.create();
+
+class _ReportFilesDialog extends StatefulWidget {
+  const _ReportFilesDialog({
+    required this.title,
+    required this.period,
+    required this.active,
+    required this.prepare,
+  });
+
+  final String title, period;
+  final bool Function() active;
+  final Future<List<(String, DownloadedFile)>> Function(BuildContext) prepare;
+
+  @override
+  State<_ReportFilesDialog> createState() => _ReportFilesDialogState();
+}
+
+class _ReportFilesDialogState extends State<_ReportFilesDialog> {
+  late final _files = widget.prepare(context);
+  DownloadedFile? _saving;
+  bool _saveFailed = false;
+
+  Future<void> _download(DownloadedFile file) async {
+    if (!widget.active() || _saving != null) return;
+    setState(() {
+      _saving = file;
+      _saveFailed = false;
+    });
+    try {
+      await FilePicker.platform.saveFile(
+        fileName: file.filename,
+        bytes: Uint8List.fromList(file.bytes),
+      );
+    } catch (_) {
+      _saveFailed = true;
+    } finally {
+      if (mounted) setState(() => _saving = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return AlertDialog(
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      title: DialogTitleRow(
+        title: widget.title,
+        onClose: () => Navigator.pop(context),
+        closeTooltip: l10n.closeAction,
+      ),
+      content: SizedBox(
+        width: 350,
+        child: ValueListenableBuilder(
+          valueListenable: AppSession.instance.revision,
+          builder: (context, _, __) => FutureBuilder(
+            future: _files,
+            builder: (context, snapshot) {
+              final files = snapshot.data ?? const [];
+              final ready = snapshot.connectionState == ConnectionState.done;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(widget.period, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 12),
+                  if (!widget.active() || snapshot.hasError)
+                    Text(l10n.reportText('exportError'))
+                  else if (!ready)
+                    Row(children: [
+                      const AppLoadingIndicator(size: 32, glyphSize: 24),
+                      const SizedBox(width: 12),
+                      Flexible(child: Text(l10n.reportText('preparing'))),
+                    ])
+                  else if (files.isEmpty)
+                    Text(l10n.reportText('noData'))
+                  else ...[
+                    Text(l10n.adminText('server.status.ready'),
+                        style: theme.textTheme.labelLarge
+                            ?.copyWith(color: theme.colorScheme.primary)),
+                    for (final (label, file) in files) ...[
+                      const Divider(height: 20),
+                      Text(label, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 4),
+                      Text(file.filename, style: theme.textTheme.bodySmall),
+                      Row(children: [
+                        Expanded(
+                            child: Text(
+                                '${(file.bytes.length / 1024).toStringAsFixed(1)} KB',
+                                style: theme.textTheme.bodySmall)),
+                        FilledButton.tonalIcon(
+                          style: appCompactActionButtonStyle(theme.textTheme),
+                          onPressed:
+                              _saving == null ? () => _download(file) : null,
+                          icon: _saving == file
+                              ? const AppLoadingIndicator(
+                                  size: 18, glyphSize: 14)
+                              : const Icon(Icons.download_rounded),
+                          label: Text(l10n.adminText('action.download')),
+                        ),
+                      ]),
+                    ],
+                    if (_saveFailed)
+                      Text(l10n.reportText('saveError'),
+                          style: TextStyle(color: theme.colorScheme.error)),
+                  ]
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -5,8 +5,8 @@ extension ProductionReportLabels on AppLocalizations {
   String reportSelected(int count) => _t('$count ta tanlandi',
       '$count selected', 'Выбрано: $count', '$count منتخب کیے گئے');
   String reportText(String key) => switch (key) {
-        'preparing' => _t('Fayllar tayyorlanmoqda…', 'Preparing files…',
-            'Подготовка файлов…', 'فائلیں تیار ہو رہی ہیں…'),
+        'preparing' => _t('Fayl tayyorlanmoqda…', 'Preparing file…',
+            'Подготовка файла…', 'فائل تیار ہو رہی ہے…'),
         'general' => _t('Umumiy hisobot', 'Combined report', 'Сводный отчёт',
             'مشترکہ رپورٹ'),
         'workersZip' => _t('Ishchilar bo‘yicha ZIP', 'Individual reports ZIP',
