@@ -265,7 +265,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
             ? warehouses.single
             : await pickPreparationItem<String>(
                 context,
-                title: 'Seriyo kirimi uchun ombor tanlang',
+                title: 'Xomashyo kirimi uchun ombor tanlang',
                 items: warehouses,
                 label: (w) => w,
                 subtitle: (_) => '',
@@ -285,7 +285,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                 _receivableSeriyo(data.materials, w, data.materialWarehouses)
                     .isNotEmpty))
           FabMenuAction(
-            title: 'Seriyo kirimi',
+            title: 'Xomashyo kirimi',
             icon: Icons.add_circle_outline_rounded,
             enabled: !_locked,
             onTap: () => _startSeriyoReceipt(data),

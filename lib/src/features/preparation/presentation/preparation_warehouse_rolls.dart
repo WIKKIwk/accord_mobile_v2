@@ -184,14 +184,14 @@ extension _WarehouseRollActions on _PreparationWarehouseScreenState {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: UrduAwareText(received
             ? '${rolls.length} ta rulon ${draft.destination.name} omboriga ko‘chirildi'
-            : 'Transfer so‘rovi yuborildi'),
+            : 'O‘tkazma so‘rovi yuborildi'),
       ));
     } catch (error) {
       if (mounted && current()) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: UrduAwareText(error is MobileApiException
               ? error.message
-              : 'Transfer bajarilmadi. Qayta urinib ko‘ring.'),
+              : 'O‘tkazma bajarilmadi. Qayta urinib ko‘ring.'),
         ));
       }
     } finally {

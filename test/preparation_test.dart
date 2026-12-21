@@ -314,16 +314,16 @@ void main() {
         inInclusiveRange(48.0, 56.0),
       );
       expect(find.text('Buyurtmalar'), findsOneWidget);
-      expect(find.text('Seriyo kirimi'), findsNothing);
+      expect(find.text('Xomashyo kirimi'), findsNothing);
       await tester.tap(
         find.byKey(const ValueKey('app-primary-navigation-button')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Seriyo kirimi'), findsWidgets);
+      expect(find.text('Xomashyo kirimi'), findsWidgets);
       expect(find.byKey(const ValueKey('admin-fab-menu-Buyurtmalar')),
           findsNothing);
       expect(find.text('Tarix'), findsNothing);
-      await tester.tap(find.text('Seriyo kirimi').last);
+      await tester.tap(find.text('Xomashyo kirimi').last);
       await tester.pumpAndSettle();
       expect(find.text('Kley'), findsOneWidget);
       expect(find.text('Mavjud: 60 kg'), findsOneWidget);

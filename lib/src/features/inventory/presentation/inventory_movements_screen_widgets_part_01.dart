@@ -12,10 +12,14 @@ class InventoryMovementsScreen extends StatefulWidget {
     super.key,
     this.preparationTransfers,
     this.preparationStockTabs,
+    this.initialStockSearch = '',
+    this.onStockSearchChanged,
     this.openMaterialPaddons = false,
   });
   final PreparationTransfersArgs? preparationTransfers;
   final Widget? preparationStockTabs;
+  final String initialStockSearch;
+  final ValueChanged<String>? onStockSearchChanged;
   final bool openMaterialPaddons;
 
   @override
@@ -337,7 +341,11 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
                           ? null
                           : () => unawaited(onTransfer!()),
                       icon: const Icon(Icons.swap_horiz_rounded),
-                      label: const UrduAwareText('Transfer'),
+                      label: UrduAwareText(
+                        AppSession.instance.profile?.role == UserRole.tayyorlovMasteri
+                            ? 'O‘tkazma'
+                            : 'Transfer',
+                      ),
                     ),
                   ),
               ],

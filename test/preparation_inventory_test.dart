@@ -93,7 +93,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
       expect(find.text('Rulonni tortish'), findsNothing);
-      await tester.tap(find.text('Seriyo kirimi'));
+      await tester.tap(find.text('Xomashyo kirimi'));
       await tester.pumpAndSettle();
       final picker = find.byType(BottomSheet);
       expect(find.descendant(of: picker, matching: find.text('Faqat ko‘rish uchun Seriyo')), findsNothing);
@@ -543,7 +543,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Seriyo kirimi'));
+      await tester.tap(find.text('Xomashyo kirimi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ombor B'));
       await tester.pumpAndSettle();
@@ -617,6 +617,10 @@ void main() {
       expect(find.text('Barcha qoldiqlar'), findsNothing);
       final allWarehouses = find.widgetWithText(Tab, 'Barcha omborlar');
       final route = ModalRoute.of(tester.element(allWarehouses));
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), 'Granula');
+      await tester.pumpAndSettle();
       await tester.tap(allWarehouses);
       await tester.pumpAndSettle();
       expect(ModalRoute.of(tester.element(allWarehouses)), same(route));
@@ -624,9 +628,7 @@ void main() {
       expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 2);
       expect(find.byType(InventoryMovementsScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('preparation-warehouse-filter-chip')), findsNothing);
-      await tester.tap(find.bySemanticsLabel('Amallar'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('QR orqali izlash'));
+      await tester.tap(find.byTooltip('QR orqali izlash'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('inventory-qr-search-scanner')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('inventory-qr-search-close')));
@@ -642,7 +644,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('0087 · Boshqa mahsulot'), findsWidgets);
       expect(find.text('Joylashtirish'), findsNothing);
-      expect(find.text('Transfer'), findsNothing);
+      expect(find.text('O‘tkazma'), findsNothing);
       Navigator.of(tester.element(find.text('0087 · Boshqa mahsulot').last)).pop();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('inventory-warehouse-filter-chip')));
@@ -663,8 +665,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('0086 · Avella 72 sht'), findsWidgets);
       expect(find.text('Joylashtirish'), findsNothing);
-      expect(find.text('Transfer'), findsOneWidget);
-      await tester.tap(find.text('Transfer'));
+      expect(find.text('O‘tkazma'), findsOneWidget);
+      await tester.tap(find.text('O‘tkazma'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('inventory-location-loc:c')));
       await tester.pumpAndSettle();
@@ -679,6 +681,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('preparation-warehouse-filter-chip')), findsOneWidget);
       expect(find.byType(InventoryMovementsScreen), findsNothing);
+      expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+          'Granula');
       await tester.tap(allWarehouses);
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));

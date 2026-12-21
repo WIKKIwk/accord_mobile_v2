@@ -5,7 +5,8 @@ extension __InventoryMovementsScreenStateAstPart01
     on _InventoryMovementsScreenState {
   String get _warehouseFilterPreferenceKey {
     final profileRef = AppSession.instance.profile?.ref.trim() ?? '';
-    return 'inventory_movements.selected_warehouse.${profileRef.isEmpty ? 'default' : profileRef}';
+    final area = _preparationStock ? 'preparation_stock' : 'inventory_movements';
+    return '$area.selected_warehouse.${profileRef.isEmpty ? 'default' : profileRef}';
   }
 
   Future<void> _restoreWarehouseFilterAndLoad() async {

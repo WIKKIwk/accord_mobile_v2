@@ -286,7 +286,7 @@ void main() {
           expect(find.text('Ombor qoldiqlari'), findsOneWidget);
           await tester.tap(find.byKey(const ValueKey('app-search-open')));
           await tester.pumpAndSettle();
-          expect(find.text('Ombordan seriyo qidirish'), findsOneWidget);
+          expect(find.text('Ombordan xomashyo qidirish'), findsOneWidget);
           expect(tester.widget<EditableText>(find.byType(EditableText))
               .focusNode.hasFocus, isTrue);
           await tester.tap(find.byIcon(Icons.close_rounded).first);
@@ -301,7 +301,7 @@ void main() {
             find.byKey(const ValueKey('app-primary-navigation-button')),
           );
           await tester.pumpAndSettle();
-          expect(find.text('Seriyo kirimi'), findsOneWidget);
+          expect(find.text('Xomashyo kirimi'), findsOneWidget);
           expect(find.text('Homashyo qo‘shish'), findsNothing);
           expect(find.text('Ishlab chiqarish jurnali'), findsNothing);
           await tester.pumpWidget(const SizedBox.shrink());
@@ -397,7 +397,7 @@ void main() {
         find.byKey(const ValueKey('app-primary-navigation-button')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Seriyo kirimi'), findsNothing);
+      expect(find.text('Xomashyo kirimi'), findsNothing);
       expect(find.text('Homashyo qo‘shish'), findsNothing);
       expect(find.text('Rulonni tortish'), findsOneWidget);
       await tester.tap(find.text('Rulonni tortish'));
@@ -426,7 +426,7 @@ void main() {
       await tester
           .tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
-      expect(find.text('Seriyo kirimi'), findsOneWidget);
+      expect(find.text('Xomashyo kirimi'), findsOneWidget);
       expect(find.text('Homashyo qo‘shish'), findsNothing);
       expect(find.text('Rulonni tortish'), findsNothing);
       expect(tester.takeException(), isNull);

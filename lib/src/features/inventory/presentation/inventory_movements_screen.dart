@@ -128,6 +128,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
   void initState() {
     super.initState();
     _inventoryReadScope = currentSessionReadScope();
+    if (_preparationStock) _searchController.text = widget.initialStockSearch;
     final preparationTransfers = widget.preparationTransfers;
     _hasPaddonTab =
         _materialScoped && AppSession.instance.can('gscale.catalog.read');
@@ -393,7 +394,15 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
                         ),
                 ),
             ]
-          : null,
+          : _preparationStock && !_qrLookupOpen && !_searchFocusNode.hasFocus
+              ? [
+                  IconButton(
+                    tooltip: 'QR orqali izlash',
+                    icon: const Icon(Icons.qr_code_scanner_rounded),
+                    onPressed: _openQrLookup,
+                  ),
+                ]
+              : null,
       titleWidget: selectionMode
               ? Row(
                   children: [
@@ -552,6 +561,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
 
   void _onInventorySearchChanged(String value) {
     if (_showMaterialPaddons) return;
+    if (_preparationStock) widget.onStockSearchChanged?.call(value);
     _onSearchChanged(value);
     _materialStateLocationsKey.currentState?.handleItemsSearchChanged(value);
   }

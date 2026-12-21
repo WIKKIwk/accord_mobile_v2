@@ -119,7 +119,9 @@ class _PreparationWarehouseScreenState extends State<PreparationWarehouseScreen>
   late List<PreparationMaterial> _materials = widget.materials;
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
-  String _query = '';
+  final _queries = <_WarehouseView, String>{};
+  String get _query => _queries[_view] ?? '';
+  set _query(String value) => _queries[_view] = value;
   bool _filterExpanded = false;
   bool _managingWarehouse = false;
   late _WarehouseView _view = widget.showPreparedRolls && _hasStockViews
@@ -160,6 +162,7 @@ class _PreparationWarehouseScreenState extends State<PreparationWarehouseScreen>
     _searchFocusNode.unfocus();
     setState(() {
       _view = next;
+      _searchController.text = _query;
       _filterExpanded = false;
       _clearRollSelection();
     });
@@ -364,7 +367,11 @@ class _PreparationWarehouseScreenState extends State<PreparationWarehouseScreen>
       ),
     );
     if (active == _WarehouseView.all) {
-      return InventoryMovementsScreen(preparationStockTabs: stockTabs);
+      return InventoryMovementsScreen(
+        preparationStockTabs: stockTabs,
+        initialStockSearch: _query,
+        onStockSearchChanged: (value) => _queries[_WarehouseView.all] = value,
+      );
     }
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
     final filtered =
@@ -401,7 +408,7 @@ class _PreparationWarehouseScreenState extends State<PreparationWarehouseScreen>
         pageTitle: pageTitle,
         controller: _searchController,
         focusNode: _searchFocusNode,
-        hintText: showPreparedRolls ? 'Ombordan rulon qidirish' : 'Ombordan seriyo qidirish',
+        hintText: showPreparedRolls ? 'Ombordan rulon qidirish' : 'Ombordan xomashyo qidirish',
         onBack: () {
           final nav = Navigator.of(context);
           if (nav.canPop()) {
@@ -459,7 +466,7 @@ class _PreparationWarehouseScreenState extends State<PreparationWarehouseScreen>
                     !widget.locked &&
                     !_managingWarehouse)
                   FabMenuAction(
-                    title: _canReceiveSeriyo ? 'Seriyo kirimi' : 'Rulonni tortish',
+                    title: _canReceiveSeriyo ? 'Xomashyo kirimi' : 'Rulonni tortish',
                     icon: _canReceiveSeriyo
                         ? Icons.add_circle_outline_rounded
                         : Icons.scale_outlined,
@@ -480,35 +487,44 @@ class _PreparationWarehouseScreenState extends State<PreparationWarehouseScreen>
         children: [
           if (views.length > 1) stockTabs,
           if (_warehouses.isNotEmpty)
-            ExpandableFilterChip<String>(
-              key: const ValueKey('preparation-warehouse-filter'),
-              label: 'Ombor',
-              emptyLabel: 'Tanlanmagan',
-              icon: Icons.warehouse_outlined,
-              selectedValue: _warehouse,
-              options: [
-                for (final w in _warehouses)
-                  FilterChipOption(
-                    value: w,
-                    label: w,
-                    onLongPress: !widget.locked &&
-                            !_managingWarehouse &&
-                            _managedWarehouses.contains(w)
-                        ? () => _warehouseActions(w)
-                        : null,
-                  ),
-              ],
-              expanded: _filterExpanded,
-              onToggle: () => setState(
-                () => _filterExpanded = !_filterExpanded,
-              ),
-              onSelect: (w) {
-                _selectWarehouse(w);
-                setState(() => _filterExpanded = false);
-              },
-              chipKey: const ValueKey('preparation-warehouse-filter-chip'),
-              optionKeyPrefix: 'preparation-warehouse-filter-option',
-            ),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: ExpandableFilterChip<String>(
+                key: const ValueKey('preparation-warehouse-filter'),
+                label: 'Ombor',
+                emptyLabel: 'Tanlanmagan',
+                icon: Icons.warehouse_outlined,
+                selectedValue: _warehouse,
+                options: [
+                  for (final w in _warehouses)
+                    FilterChipOption(
+                      value: w,
+                      label: w,
+                      onLongPress: !widget.locked &&
+                              !_managingWarehouse &&
+                              _managedWarehouses.contains(w)
+                          ? () => _warehouseActions(w)
+                          : null,
+                    ),
+                ],
+                expanded: _filterExpanded,
+                onToggle: () => setState(
+                  () => _filterExpanded = !_filterExpanded,
+                ),
+                onSelect: (w) {
+                  _selectWarehouse(w);
+                  setState(() => _filterExpanded = false);
+                },
+                chipKey: const ValueKey('preparation-warehouse-filter-chip'),
+                optionKeyPrefix: 'preparation-warehouse-filter-option',
+              )),
+              if (!widget.locked && !_managingWarehouse &&
+                  _warehouse != null && _managedWarehouses.contains(_warehouse))
+                IconButton(
+                  tooltip: 'Ombor amallari',
+                  icon: const Icon(Icons.more_vert),
+                  onPressed: () => _warehouseActions(_warehouse!),
+                ),
+            ]),
           Expanded(
             child: rollsView ?? AppRefreshIndicator(
               onRefresh: () async {
@@ -799,7 +815,7 @@ class _PreparationMaterialDetailScreenState
                       ? Icons.add_circle_outline_rounded
                       : Icons.scale_outlined),
                   label: UrduAwareText(
-                      _canReceiveManually ? 'Seriyo kirimi' : 'Rulonni tortish'),
+                      _canReceiveManually ? 'Xomashyo kirimi' : 'Rulonni tortish'),
                 ),
               ),
             if (receipts.isNotEmpty) ...[

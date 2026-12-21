@@ -362,7 +362,9 @@ extension __InventoryMovementsScreenStateAstPart02
       _showMessage(
         transfer.status == InventoryTransferStatus.received
             ? '${asset.itemName} — ${selected.name} omboriga ko‘chirildi'
-            : 'Transfer so‘rovi yuborildi',
+            : _preparationScoped
+                ? 'O‘tkazma so‘rovi yuborildi'
+                : 'Transfer so‘rovi yuborildi',
       );
       _upsertTransfer(transfer);
       final updatedAsset = transfer.status == InventoryTransferStatus.received
