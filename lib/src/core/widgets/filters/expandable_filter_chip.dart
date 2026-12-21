@@ -22,6 +22,7 @@ class ExpandableFilterChip<T> extends StatelessWidget {
     required this.emptyLabel,
     required this.icon,
     required this.selectedValue,
+    this.selectedValues,
     required this.options,
     required this.expanded,
     required this.onToggle,
@@ -35,6 +36,9 @@ class ExpandableFilterChip<T> extends StatelessWidget {
   final String emptyLabel;
   final IconData icon;
   final T? selectedValue;
+
+  /// When supplied, the caller owns the set and toggles values in onSelect.
+  final Set<T>? selectedValues;
   final List<FilterChipOption<T>> options;
   final bool expanded;
   final VoidCallback onToggle;
@@ -47,9 +51,11 @@ class ExpandableFilterChip<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final selectedOption = _selectedOption();
-    final hasSelection = selectedValue != null;
-    final selectedLabel = selectedOption?.label ?? emptyLabel;
+    final values = selectedValues;
+    final hasSelection = values?.isNotEmpty ?? (selectedValue != null);
+    final selectedLabel = values != null && values.length > 1
+        ? '${values.length}'
+        : _selectedOption()?.label ?? emptyLabel;
     return Padding(
       padding: padding,
       child: Column(
@@ -119,7 +125,7 @@ class ExpandableFilterChip<T> extends StatelessWidget {
                             key: option.key ??
                                 ValueKey('$optionKeyPrefix-${option.label}'),
                             label: option.label,
-                            selected: option.value == selectedValue,
+                            selected: _isSelected(option.value),
                             onSelect: () => onSelect(option.value),
                             onLongPress: option.onLongPress,
                           ),
@@ -133,9 +139,12 @@ class ExpandableFilterChip<T> extends StatelessWidget {
     );
   }
 
+  bool _isSelected(T value) =>
+      selectedValues?.contains(value) ?? (value == selectedValue);
+
   FilterChipOption<T>? _selectedOption() {
     for (final option in options) {
-      if (option.value == selectedValue) {
+      if (_isSelected(option.value)) {
         return option;
       }
     }
