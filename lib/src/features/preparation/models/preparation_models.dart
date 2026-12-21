@@ -472,6 +472,10 @@ class PreparationFormulaCatalogEntry {
         setName = json['set_name'] as String? ?? '',
         materialId = json['material_id'] as String,
         materialName = json['material_name'] as String,
+        additionalMaterials = [
+          for (final raw in json['additional_materials'] as List? ?? const [])
+            PreparationResponsibility.fromJson(Map<String, dynamic>.from(raw as Map)),
+        ],
         orderCodes = List<String>.from(json['order_codes'] as List),
         sortAt = (json['sort_at'] as int?) ?? 0,
         sharesComplete = json['shares_complete'] == true,
@@ -482,6 +486,21 @@ class PreparationFormulaCatalogEntry {
   final int sortAt;
   final List<String> orderCodes;
   final bool canCreate, sharesComplete;
+  final List<PreparationResponsibility> additionalMaterials;
+
+  Iterable<PreparationResponsibility> get compatibleMaterials sync* {
+    yield PreparationResponsibility(materialId: materialId, materialName: materialName);
+    yield* additionalMaterials;
+  }
+
+  String get materialNames => compatibleMaterials
+      .map((item) => item.materialName)
+      .where((name) => name.isNotEmpty)
+      .join(', ');
+
+  bool matchesMaterial(String? selected) => selected == null ||
+      compatibleMaterials.any((item) =>
+          item.materialId.trim().toLowerCase() == selected.trim().toLowerCase());
 
   bool get materialOnly =>
       productCode == preparationMaterialRecipeScope(materialId);

@@ -21,6 +21,8 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
+import '../../../core/widgets/pickers/m3_picker_sheet.dart';
+import '../../../core/search/search_normalizer.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/cards/summary_card.dart';

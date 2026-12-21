@@ -108,8 +108,7 @@ class _PreparationFormulaOrdersScreenState
   int _recipeCount(PreparationFormulaSet formulaSet) =>
       _library
           .recipesFor(formulaSet.productCode)
-          .where((entry) =>
-              _matchesFormulaMaterial(entry.materialId, _materialId))
+          .where((entry) => entry.matchesMaterial(_materialId))
           .length +
       formulaSet.formulas
           .where((entry) =>
@@ -123,7 +122,9 @@ class _PreparationFormulaOrdersScreenState
       for (final set in _sets)
         for (final entry in set.formulas)
           if (entry.variantId.isEmpty) (entry.materialId, entry.materialName),
-      for (final entry in _recipes) (entry.materialId, entry.materialName),
+      for (final entry in _recipes)
+        for (final material in entry.compatibleMaterials)
+          (material.materialId, material.materialName),
     ]) {
       final key = _formulaMaterialKey(id);
       if (key.isEmpty) continue;
@@ -248,13 +249,13 @@ class _PreparationFormulaOrdersScreenState
     }
   }
 
-  Future<void> _rename(PreparationFormulaCatalogEntry entry) async {
+  Future<void> _recipeActions(PreparationFormulaCatalogEntry entry) async {
     if (_busy || _loading || !_sameScope) return;
     setState(() => _busy = true);
-    final renamed = await _renameCatalogRecipe(context, entry);
+    final changed = await _catalogRecipeActions(context, entry);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (renamed && _sameScope) await _library.afterEdit(saved: true);
+    if (changed && _sameScope) await _library.afterEdit(saved: true);
   }
 
   Future<PreparationResponsibility?> _pickFormulaMaterial() async {
@@ -449,11 +450,11 @@ class _PreparationFormulaOrdersScreenState
     final setNames = {for (final set in _sets) set.productCode: set.name};
     final entries = [
       for (final entry in _recipes)
-        if (_matchesFormulaMaterial(entry.materialId, _materialId) &&
+        if (entry.matchesMaterial(_materialId) &&
             [
               entry.name,
               entry.code,
-              entry.materialName,
+              entry.materialNames,
               if (!entry.materialOnly) ...[
                 setNames[entry.productCode] ?? entry.setName,
                 entry.productTitle,
@@ -509,17 +510,17 @@ class _PreparationFormulaOrdersScreenState
                 index - 1, entries.length),
             icon: Icons.more_vert,
             iconTooltip: 'Formula amallari',
-            onIconTap: _busy ? null : () => _rename(entry),
+            onIconTap: _busy ? null : () => _recipeActions(entry),
             title: entry.name,
             subtitle: [
               if (entry.code.isNotEmpty) entry.code,
               if (!entry.materialOnly) entry.productTitle,
-              if (entry.materialName.isNotEmpty) entry.materialName,
+              if (entry.materialNames.isNotEmpty) entry.materialNames,
               if (entry.orderCodes.isNotEmpty)
                 'Buyurtmalar: ${entry.orderCodes.join(', ')}',
             ].join(' • '),
             onTap: _busy ? null : () => _openRecipe(entry),
-            onLongPress: _busy ? null : () => _rename(entry),
+            onLongPress: _busy ? null : () => _recipeActions(entry),
           );
         },
       ),
@@ -587,13 +588,13 @@ class _PreparationFormulaSetDetailsState
     }
   }
 
-  Future<void> _renameRecipe(PreparationFormulaCatalogEntry entry) async {
+  Future<void> _recipeActions(PreparationFormulaCatalogEntry entry) async {
     if (_busy || !_sameScope) return;
     setState(() => _busy = true);
-    final renamed = await _renameCatalogRecipe(context, entry);
+    final changed = await _catalogRecipeActions(context, entry);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (renamed && _sameScope) await _library.afterEdit(saved: false);
+    if (changed && _sameScope) await _library.afterEdit(saved: false);
   }
 
   Future<void> _actions(PreparationScopedFormula entry) async {
@@ -699,8 +700,7 @@ class _PreparationFormulaSetDetailsState
       );
     }
     final recipes = _recipes
-        .where((entry) =>
-            _matchesFormulaMaterial(entry.materialId, widget.materialId))
+        .where((entry) => entry.matchesMaterial(widget.materialId))
         .toList();
     final legacyFormulas = _formulas
         .where((entry) =>
@@ -741,13 +741,13 @@ class _PreparationFormulaSetDetailsState
                       index, rowCount),
                   icon: Icons.more_vert,
                   iconTooltip: 'Formula amallari',
-                  onIconTap: _busy ? null : () => _renameRecipe(entry),
+                  onIconTap: _busy ? null : () => _recipeActions(entry),
                   title: entry.name,
-                  subtitle: [entry.code, entry.materialName]
+                  subtitle: [entry.code, entry.materialNames]
                       .where((part) => part.isNotEmpty)
                       .join(' • '),
                   onTap: _busy ? null : () => _openRecipe(entry),
-                  onLongPress: _busy ? null : () => _renameRecipe(entry),
+                  onLongPress: _busy ? null : () => _recipeActions(entry),
                 ),
               for (final (index, entry) in legacyFormulas.indexed)
                 CatalogListRow(

@@ -539,6 +539,84 @@ void main() {
     })).whenComplete(semantics.dispose);
   });
 
+  testWidgets('long press assigns several materials to one recipe and clears them',
+      (tester) async {
+    const materials = [
+      {'material_id': 'mat-a', 'material_name': 'PE'},
+      {'material_id': 'mat-b', 'material_name': 'PE oq'},
+      {'material_id': 'mat-c', 'material_name': 'CPP'},
+    ];
+    var selected = <String>[];
+    var writes = 0;
+    final row = find.byKey(const ValueKey('preparation-catalog-formula-v1'));
+    Future<void> open() async {
+      await tester.longPress(row);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mos xomashyolar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Checkbox), findsNWidgets(2));
+      expect(find.textContaining('Asosiy xomashyo: PE'), findsOneWidget);
+    }
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(fixtures.app(home: const PreparationFormulaOrdersScreen()));
+      await tester.pumpAndSettle();
+      await open();
+      await tester.tap(find.text('CPP'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(writes, 0);
+      await open();
+      await tester.tap(find.text('PE oq'));
+      await tester.tap(find.text('CPP'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Xomashyolarni saqlash'));
+      await tester.pumpAndSettle();
+      expect(writes, 1);
+      expect(selected, ['mat-b', 'mat-c']);
+      expect(row, findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('preparation-formulas-material-filter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('preparation-formulas-material-mat-c')));
+      await tester.pumpAndSettle();
+      expect(row, findsOneWidget);
+      await open();
+      expect(tester.widgetList<Checkbox>(find.byType(Checkbox)).every((box) => box.value!), isTrue);
+      await tester.tap(find.text('CPP'));
+      await tester.tap(find.text('PE oq'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Xomashyolarni saqlash'));
+      await tester.pumpAndSettle();
+      expect(writes, 2);
+      expect(selected, isEmpty);
+      expect(row, findsOneWidget);
+    }, () => MockClient((request) async {
+      switch (request.url.path) {
+        case '/v1/mobile/preparation/formula-catalog':
+          return fixtures.response({'formulas': [
+            {
+              ...recipe(1),
+              'additional_materials': materials
+                  .where((item) => selected.contains(item['material_id'])).toList(),
+            },
+          ]});
+        case '/v1/mobile/preparation/snapshot':
+          return fixtures.response({
+            'materials': [], 'orders': [], 'history': [], 'responsibilities': materials,
+          });
+        case '/v1/mobile/preparation/formula-variants/materials':
+          expect(request.method, 'PATCH');
+          final body = jsonDecode(request.body) as Map;
+          expect(body['variant_id'], 'v1');
+          selected = List<String>.from(body['additional_material_ids'] as List);
+          writes++;
+          return fixtures.response(body);
+        default:
+          throw StateError(request.url.path);
+      }
+    }));
+  });
+
   testWidgets('catalog rename saves the same recipe without an order scope',
       (tester) async {
     var name = 'LG';

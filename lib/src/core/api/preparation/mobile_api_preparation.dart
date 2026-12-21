@@ -567,6 +567,42 @@ extension MobileApiPreparation on MobileApi {
         Map<String, dynamic>.from(entry as Map))).toList();
   }
 
+  Future<void> preparationUpdateFormulaMaterials({
+    required String variantId,
+    required Set<String> additionalMaterialIds,
+  }) async {
+    final key = _preparationStorageKey();
+    final scope = currentSessionReadScope();
+    void checkScope() {
+      if (key != _preparationStorageKey() || scope != currentSessionReadScope()) {
+        throw StateError('Akkaunt o‘zgargan');
+      }
+    }
+
+    final response = await _sendAuthorized(() {
+      checkScope();
+      return _patch(
+        Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/formula-variants/materials'),
+        headers: _headers(requireToken())..['Content-Type'] = 'application/json',
+        body: jsonEncode({
+          'variant_id': variantId,
+          'additional_material_ids': additionalMaterialIds.toList()..sort(),
+        }),
+      );
+    });
+    checkScope();
+    final data = _preparationResponse(response);
+    final saved = data['additional_material_ids'];
+    if (data['variant_id'] != variantId || saved is! List ||
+        saved.length != additionalMaterialIds.length ||
+        !setEquals(saved.toSet(), additionalMaterialIds)) {
+      throw const MobileApiException(
+        code: 'preparation_invalid_response',
+        message: 'Xomashyolar saqlangani tasdiqlanmadi. Ro‘yxatni yangilang.',
+      );
+    }
+  }
+
   Future<List<PreparationFormulaSet>> preparationFormulaSets() async {
     final key = _preparationStorageKey();
     final response = await _sendAuthorized(() {
