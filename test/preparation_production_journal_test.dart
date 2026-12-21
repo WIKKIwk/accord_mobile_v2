@@ -2091,9 +2091,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('production-roll:$second')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.add_rounded));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rezka usulini tanlash'));
+      expect(find.text('2 ta'), findsOneWidget);
+      expect(find.byTooltip('Tanlovni bekor qilish'), findsOneWidget);
+      await tester.tap(find.text('Rezka'));
       await tester.pumpAndSettle();
       expect(find.text('Ishchi tanlaydi'), findsOneWidget);
       expect(find.text('Ikkiga bo‘lish'), findsOneWidget);

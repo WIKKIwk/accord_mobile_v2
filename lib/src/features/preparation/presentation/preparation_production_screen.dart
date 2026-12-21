@@ -298,6 +298,42 @@ abstract class _JournalState<W extends StatefulWidget, T> extends State<W>
     }
   }
 
+  Widget _selectionBar(int count, List<FabMenuAction> actions) => Material(
+    color: Theme.of(context).colorScheme.secondaryContainer,
+    child: Row(
+      children: [
+        IconButton(
+          tooltip: actions.last.title,
+          icon: Icon(actions.last.icon),
+          onPressed: actions.last.onTap,
+        ),
+        Text('$count ta', style: Theme.of(context).textTheme.labelLarge),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final action in actions.take(actions.length - 1))
+                  Tooltip(
+                    message: action.title,
+                    child: TextButton(
+                      onPressed: action.enabled ? action.onTap : null,
+                      child: Text(switch (action.icon) {
+                        Icons.edit_note_rounded => 'Eslatma',
+                        Icons.content_cut_rounded => 'Rezka',
+                        Icons.inventory_2_outlined => 'Paddon',
+                        _ => action.title,
+                      }),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
   Widget journal({
     List<Widget> children = const [],
     IndexedWidgetBuilder? rowBuilder,
@@ -828,54 +864,57 @@ class PreparationProductionScreenState
             ],
           ),
         ),
-      IgnorePointer(
-        ignoring: !currentAccount,
-        child: ExpandableFilterChip<String>(
-          chipKey: ValueKey(_showPaddons
-              ? 'paddon-balance-filter'
-              : 'production-status-filter'),
-          label: _showPaddons ? 'Qoldiq' : 'Holat',
-          emptyLabel: 'Barchasi',
-          icon: Icons.filter_list_rounded,
-          selectedValue: _showPaddons ? _paddonStatus : _status,
-          options: _showPaddons
-              ? const [
-                  FilterChipOption(
-                      key: ValueKey('paddon-balance-all'),
-                      value: 'all',
-                      label: 'Barchasi'),
-                  FilterChipOption(
-                      key: ValueKey('paddon-balance-available'),
-                      value: 'available',
-                      label: 'Qoldig‘i bor'),
-                  FilterChipOption(
-                      key: ValueKey('paddon-balance-empty'),
-                      value: 'empty',
-                      label: 'Bo‘sh'),
-                ]
-              : const [
-                  FilterChipOption(
-                      key: ValueKey('production-status-all'),
-                      value: 'all',
-                      label: 'Barchasi'),
-                  FilterChipOption(
-                      key: ValueKey('production-status-active'),
-                      value: 'active',
-                      label: 'Davom etmoqda'),
-                  FilterChipOption(
-                      key: ValueKey('production-status-completed'),
-                      value: 'completed',
-                      label: 'Yakunlangan'),
-                ],
-          expanded: _statusExpanded,
-          onToggle: () =>
-              setState(() => _statusExpanded = !_statusExpanded),
-          onSelect: (status) {
-            setState(() => _statusExpanded = false);
-            _filter(status: status);
-          },
+      if (currentAccount && (_selectedBatches.isNotEmpty || _selectedRolls.isNotEmpty))
+        _selectionBar(_selectedBatches.length + _selectedRolls.length, _journalFabActions)
+      else
+        IgnorePointer(
+          ignoring: !currentAccount,
+          child: ExpandableFilterChip<String>(
+            chipKey: ValueKey(_showPaddons
+                ? 'paddon-balance-filter'
+                : 'production-status-filter'),
+            label: _showPaddons ? 'Qoldiq' : 'Holat',
+            emptyLabel: 'Barchasi',
+            icon: Icons.filter_list_rounded,
+            selectedValue: _showPaddons ? _paddonStatus : _status,
+            options: _showPaddons
+                ? const [
+                    FilterChipOption(
+                        key: ValueKey('paddon-balance-all'),
+                        value: 'all',
+                        label: 'Barchasi'),
+                    FilterChipOption(
+                        key: ValueKey('paddon-balance-available'),
+                        value: 'available',
+                        label: 'Qoldig‘i bor'),
+                    FilterChipOption(
+                        key: ValueKey('paddon-balance-empty'),
+                        value: 'empty',
+                        label: 'Bo‘sh'),
+                  ]
+                : const [
+                    FilterChipOption(
+                        key: ValueKey('production-status-all'),
+                        value: 'all',
+                        label: 'Barchasi'),
+                    FilterChipOption(
+                        key: ValueKey('production-status-active'),
+                        value: 'active',
+                        label: 'Davom etmoqda'),
+                    FilterChipOption(
+                        key: ValueKey('production-status-completed'),
+                        value: 'completed',
+                        label: 'Yakunlangan'),
+                  ],
+            expanded: _statusExpanded,
+            onToggle: () =>
+                setState(() => _statusExpanded = !_statusExpanded),
+            onSelect: (status) {
+              setState(() => _statusExpanded = false);
+              _filter(status: status);
+            },
+          ),
         ),
-      ),
       Expanded(
         child: widget.showPaddons
             ? _journalTab(_ProductionView.paddons)
@@ -1074,54 +1113,58 @@ class _ProductionBatchState extends _JournalState<
                 ..._ordinaryJournalActions,
               ],
       ),
-      child: journal(
-        empty: 'Hali rulon kirim qilinmagan.',
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 136),
-        children: [
-          M3SegmentSpacedColumn(children: [
-            if (batch != null) ...[
-              _JournalListRow(
-                key: const ValueKey('production-batch-summary'),
-                slot: slot(0),
-                icon: Icons.inventory_2_outlined,
-                backgroundColor: headerColor,
-                title: batch.active ? 'Davom etmoqda' : 'Yakunlangan',
-                subtitle:
-                    '${batch.warehouse}\nBoshlangan: ${_date(batch.startedAt)}${batch.endedAt.isEmpty ? '' : '\nTugagan: ${_date(batch.endedAt)}'}',
-                metrics:
-                    '${batch.rollCount} ta rulon • ${preparationDisplay(batch.netKg)} kg • ${preparationDisplay(batch.lengthM)} m',
-              ),
-              _ProductionRecipe(
-                key: const ValueKey('production-batch-recipe'),
-                formula: batch.formula,
-                slot: slot(1),
-                backgroundColor: headerColor,
-              ),
-              if (showNote)
+      child: Column(children: [
+        if (currentAccount && _selectedRolls.isNotEmpty)
+          _selectionBar(_selectedRolls.length, _rollFabActions),
+        Expanded(child: journal(
+          empty: 'Hali rulon kirim qilinmagan.',
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 136),
+          children: [
+            M3SegmentSpacedColumn(children: [
+              if (batch != null) ...[
                 _JournalListRow(
-                  key: const ValueKey('production-batch-note'),
-                  slot: slot(2),
-                  icon: Icons.edit_note_rounded,
-                  title: note?.text.isNotEmpty == true
-                      ? 'Partiya eslatmasi'
-                      : 'Partiyaga eslatma',
-                  subtitle: note?.text ?? '',
-                  metrics: note != null && note.text.isNotEmpty
-                      ? _noteAudienceLabel(context, note.audience)
-                      : '',
-                  onTap: currentAccount ? () => _editBatchNote(batch) : null,
+                  key: const ValueKey('production-batch-summary'),
+                  slot: slot(0),
+                  icon: Icons.inventory_2_outlined,
+                  backgroundColor: headerColor,
+                  title: batch.active ? 'Davom etmoqda' : 'Yakunlangan',
+                  subtitle:
+                      '${batch.warehouse}\nBoshlangan: ${_date(batch.startedAt)}${batch.endedAt.isEmpty ? '' : '\nTugagan: ${_date(batch.endedAt)}'}',
+                  metrics:
+                      '${batch.rollCount} ta rulon • ${preparationDisplay(batch.netKg)} kg • ${preparationDisplay(batch.lengthM)} m',
                 ),
-            ],
-            for (final (index, roll) in items.indexed)
-              rollRow(
-                roll,
-                slot(index + headerCount),
-                batchOrderId: batch?.orderId ?? '',
-                batchNote: note,
-              ),
-          ]),
-        ],
-      ),
+                _ProductionRecipe(
+                  key: const ValueKey('production-batch-recipe'),
+                  formula: batch.formula,
+                  slot: slot(1),
+                  backgroundColor: headerColor,
+                ),
+                if (showNote)
+                  _JournalListRow(
+                    key: const ValueKey('production-batch-note'),
+                    slot: slot(2),
+                    icon: Icons.edit_note_rounded,
+                    title: note?.text.isNotEmpty == true
+                        ? 'Partiya eslatmasi'
+                        : 'Partiyaga eslatma',
+                    subtitle: note?.text ?? '',
+                    metrics: note != null && note.text.isNotEmpty
+                        ? _noteAudienceLabel(context, note.audience)
+                        : '',
+                    onTap: currentAccount ? () => _editBatchNote(batch) : null,
+                  ),
+              ],
+              for (final (index, roll) in items.indexed)
+                rollRow(
+                  roll,
+                  slot(index + headerCount),
+                  batchOrderId: batch?.orderId ?? '',
+                  batchNote: note,
+                ),
+            ]),
+          ],
+        )),
+      ]),
     );
   }
 }
