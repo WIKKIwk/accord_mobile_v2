@@ -104,6 +104,9 @@ extension AppLocalizationsPart03 on AppLocalizations {
 
   String get adminHomeNavTitle => _t('Uy', 'Home', 'Главная');
 
+  String get preparationQueueTitle =>
+      _t('Ishlab chiqarish navbati', 'Production queue', 'Очередь производства');
+
   String get adminWorkMapNavTitle =>
       _t('Ish xaritasi', 'Work map', 'Карта работ');
 

@@ -589,7 +589,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
 
   @override
   Widget build(BuildContext context) => AppShell(
-        title: context.l10n.adminWorkMapNavTitle,
+        title: context.l10n.preparationQueueTitle,
         subtitle: '',
         nativeTopBar: true,
         automaticallyImplyNativeLeading: false,

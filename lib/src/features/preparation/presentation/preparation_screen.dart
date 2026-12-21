@@ -39,6 +39,7 @@ import 'preparation_order_formula_screen.dart';
 import 'preparation_formula_variants_screen.dart'
     show showPreparationFormulaCreateDialog, showPreparationFormulaRenameDialog;
 import 'preparation_formula_shares_sheet.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/urdu_aware_text.dart';
 
 part 'preparation_screen_forms.dart';
@@ -452,7 +453,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
                             ),
                           (
                             M3SegmentVerticalSlot.middle,
-                            'Ish xaritasi',
+                            context.l10n.preparationQueueTitle,
                             () => Navigator.of(context)
                                 .pushNamed(AppRoutes.preparationWorkMap)
                           ),

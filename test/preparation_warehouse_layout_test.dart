@@ -71,7 +71,7 @@ void main() {
         'Seriyolarim',
         'Transfer va tarix',
         'Buyurtmalar',
-        'Ish xaritasi',
+        'Ishlab chiqarish navbati',
         'Ishlab chiqarish jurnali',
         'Formulalar',
       ]) {

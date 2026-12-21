@@ -176,6 +176,7 @@ class UrduUiTextTranslations {
     'Ilovani yangilash': 'ایپ اپ ڈیٹ',
     'Iltimos internetga ulaning.': 'براہِ کرم انٹرنیٹ سے منسلک ہوں۔',
     'Invite linkni ulashish': 'دعوت کا لنک شیئر کریں',
+    'Ishlab chiqarish navbati': 'پیداوار کی قطار',
     'Ish xaritasi': 'کام کا نقشہ',
     'Ish xaritasi testi': 'کام کے نقشے کا ٹیسٹ',
     'Ishchilar': 'کارکنان',

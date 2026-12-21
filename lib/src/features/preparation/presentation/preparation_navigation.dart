@@ -363,7 +363,7 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
           ),
         if (RouteAccess.canOpen(AppRoutes.preparationWorkMap))
           RoleNavigationDrawerDestination(
-            label: l10n.adminWorkMapNavTitle,
+            label: l10n.preparationQueueTitle,
             icon: Icons.account_tree_outlined,
             selectedIcon: Icons.account_tree_rounded,
             routeName: AppRoutes.preparationWorkMap,
