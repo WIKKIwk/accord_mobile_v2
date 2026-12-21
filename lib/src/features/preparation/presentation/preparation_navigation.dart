@@ -257,7 +257,7 @@ List<RoleNavigationDrawerDestination> preparationDestinations(
 ) {
   return [
     RoleNavigationDrawerDestination(
-      label: l10n.uiText('Buyurtmalar'),
+      label: l10n.uiText('Buyurtmalar va bichim'),
       icon: Icons.format_list_numbered_outlined,
       selectedIcon: Icons.format_list_numbered_rounded,
       routeName: AppRoutes.supplySequence,

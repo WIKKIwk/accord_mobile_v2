@@ -787,7 +787,7 @@ void main() {
       expect(routes['Ishlab chiqarish jurnali'], AppRoutes.preparationProduction);
       expect(routes['Xomashyo katalogi'], AppRoutes.preparationMaterials);
       expect(routes['Paddonlar'], AppRoutes.preparationPaddons);
-      expect(routes['Buyurtmalar'], AppRoutes.supplySequence);
+      expect(routes['Buyurtmalar va bichim'], AppRoutes.supplySequence);
       expect(tester.takeException(), isNull);
     },
         (request) => request.url.path.endsWith('/preparation/snapshot')

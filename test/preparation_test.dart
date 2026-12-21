@@ -313,7 +313,7 @@ void main() {
         )).height,
         inInclusiveRange(48.0, 56.0),
       );
-      expect(find.text('Buyurtmalar'), findsOneWidget);
+      expect(find.text('Buyurtmalar va bichim'), findsOneWidget);
       expect(find.text('Xomashyo kirimi'), findsNothing);
       await tester.tap(
         find.byKey(const ValueKey('app-primary-navigation-button')),
@@ -348,7 +348,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Saqlash'));
       await tester.pumpAndSettle();
       expect(requests.single['kg'], '12.500000');
-      await tester.tap(find.text('Buyurtmalar'));
+      await tester.tap(find.text('Buyurtmalar va bichim'));
       await tester.pumpAndSettle();
       expect(find.text('Ketma-ketlik'), findsOneWidget);
       expect(find.text('Order tanlang'), findsNothing);

@@ -189,6 +189,7 @@ class UrduUiTextTranslations {
     'Buyurtma natijalari': 'آرڈر کے نتائج',
     'Rulon partiyalari': 'رول کے بیچ',
     'Alohida rulonlar': 'انفرادی رول',
+    'Buyurtmalar va bichim': 'آرڈرز اور کٹنگ',
     'Rejasiz': 'غیر منصوبہ بند',
     'Qalinlik': 'موٹائی',
     'Tayyor': 'تیار',

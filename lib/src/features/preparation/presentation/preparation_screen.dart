@@ -505,7 +505,8 @@ class _PreparationScreenState extends State<PreparationScreen> {
                               padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
                               leading: Icon(entry.icon, size: 22, color: scheme.onSurfaceVariant),
                               title: entry.label,
-                              titleMaxLines: 2,
+                              titleMaxLines:
+                                  entry.routeName == AppRoutes.supplySequence ? 3 : 2,
                               value: _countLabel(entry.routeName),
                               valueStyle: theme.textTheme.labelMedium?.copyWith(color: scheme.primary),
                               showChevron: false,

@@ -801,7 +801,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       for (var index = 0; index < _rows.length; index++)
         ValueKey('preparation-order-${_rows[index].id}'): index,
     };
-    const pageTitle = 'Buyurtmalar';
+    const pageTitle = 'Buyurtmalar va bichim';
     return AppShell(
       drawer: PreparationDrawer(
         selectedRouteName: AppRoutes.supplySequence,

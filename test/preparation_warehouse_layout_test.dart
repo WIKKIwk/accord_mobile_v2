@@ -70,7 +70,7 @@ void main() {
         expect(find.text(heading), findsNothing);
       }
       const titles = [
-        'Buyurtmalar',
+        'Buyurtmalar va bichim',
         'Ishlab chiqarish navbati',
         'Ishlab chiqarish jurnali',
         'Ombor qoldiqlari',
@@ -227,7 +227,7 @@ void main() {
               findsOneWidget);
           expect(find.text('Ombor tanlang'), findsNothing);
           final label =
-              tester.renderObject<RenderParagraph>(find.text('Buyurtmalar'));
+              tester.renderObject<RenderParagraph>(find.text('Buyurtmalar va bichim'));
           final boxes = label.getBoxesForSelection(
             const TextSelection(baseOffset: 0, extentOffset: 8),
           );
@@ -236,7 +236,7 @@ void main() {
               lessThanOrEqualTo(textScale == 1 ? 1 : 2));
           expect(label.didExceedMaxLines, isFalse);
 
-          final orders = find.text('Buyurtmalar');
+          final orders = find.text('Buyurtmalar va bichim');
           await tester.ensureVisible(orders);
           await tester.pumpAndSettle();
           await tester.tap(orders);
