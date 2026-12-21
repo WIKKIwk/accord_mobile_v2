@@ -320,7 +320,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Amallar'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Shnek formulasi qo‘shish').last);
+      await tester.tap(find.text('Formula yaratish').last);
       await tester.pumpAndSettle();
       expect(find.text('Shnek formulasiga nom bering'), findsOneWidget);
       expect(find.text('Buyurtmani tanlang'), findsNothing);
@@ -509,7 +509,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Amallar'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Shnek formulasi qo‘shish').last);
+      await tester.tap(find.text('Formula yaratish').last);
       await tester.pumpAndSettle();
       expect(find.text('Xomashyoni tanlang'), findsOneWidget);
       await tester.tap(find.text('CPP'));

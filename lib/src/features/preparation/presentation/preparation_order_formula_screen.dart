@@ -951,7 +951,7 @@ class _PreparationOrderFormulaScreenState
                             UrduAwareText(
                               widget.manageSavedFormula && widget.variantCode.isNotEmpty
                                   ? 'Formula kodi: ${widget.variantCode}'
-                                  : '${widget.manageSavedFormula ? 'Komplekt kodi' : 'Buyurtma kodi'}: ${widget.orderCode.isEmpty ? '-' : widget.orderCode}',
+                                  : '${widget.manageSavedFormula ? 'To‘plam kodi' : 'Buyurtma kodi'}: ${widget.orderCode.isEmpty ? '-' : widget.orderCode}',
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),
@@ -1065,7 +1065,7 @@ class _PreparationOrderFormulaScreenState
                                     : () => setState(
                                         () => _rows.add(_FormulaRow())),
                                 icon: Icons.add_rounded,
-                                label: 'Seriyo qo‘shish',
+                                label: 'Xomashyo qo‘shish',
                                 localizeLabel: true,
                               ),
                               const SizedBox(height: 8),

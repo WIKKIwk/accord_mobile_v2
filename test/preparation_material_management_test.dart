@@ -147,7 +147,7 @@ void main() {
           find.byKey(const ValueKey('app-primary-navigation-button')),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Seriyo qo‘shish'));
+        await tester.tap(find.text('Xomashyo qo‘shish'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'Test seriyo');
         final picker = find.byType(DropdownButtonFormField<String>);

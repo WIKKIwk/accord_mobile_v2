@@ -186,8 +186,8 @@ class _PreparationFormulaOrdersScreenState
     final name = await showDialog<String>(
       context: context,
       builder: (_) => PreparationInputDialog(
-        title: 'Komplekt nomini o‘zgartirish',
-        label: 'Komplekt nomi',
+        title: 'Formulalar to‘plami nomini o‘zgartirish',
+        label: 'To‘plam nomi',
         initialValue: formulaSet.name,
       ),
     );
@@ -207,7 +207,7 @@ class _PreparationFormulaOrdersScreenState
       if (!mounted || !_sameScope) return;
       _library.renamedSet(formulaSet.id, savedName);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: UrduAwareText('Komplekt nomi o‘zgartirildi')),
+        const SnackBar(content: UrduAwareText('To‘plam nomi o‘zgartirildi')),
       );
     } catch (error) {
       if (mounted) {
@@ -374,7 +374,7 @@ class _PreparationFormulaOrdersScreenState
       contentPadding: EdgeInsets.zero,
       bottom: PreparationDock(primaryFabActions: [
         FabMenuAction(
-          title: 'Shnek formulasi qo‘shish',
+          title: 'Formula yaratish',
           icon: Icons.functions_rounded,
           onTap: _createFormula,
         ),
@@ -414,7 +414,7 @@ class _PreparationFormulaOrdersScreenState
                                     child: UrduAwareText(
                                         query.isEmpty && _materialId == null
                                             ? 'Saqlangan formulalar yo‘q.'
-                                            : 'Formula komplekti topilmadi.')),
+                                            : 'Formulalar to‘plami topilmadi.')),
                               for (final (index, entry) in sets.indexed)
                                 CatalogListRow(
                                   key: ValueKey(
@@ -422,7 +422,9 @@ class _PreparationFormulaOrdersScreenState
                                   slot: M3SegmentedListGeometry
                                       .standaloneListSlotForIndex(
                                           index, sets.length),
-                                  icon: Icons.functions_rounded,
+                                  icon: Icons.more_vert,
+                                  iconTooltip: 'Formula amallari',
+                                  onIconTap: _busy ? null : () => _actions(entry.set),
                                   title: entry.set.name,
                                   subtitle: entry.set.orderCodes.isEmpty
                                       ? '${entry.set.id}\nMos buyurtma yo‘q'
@@ -505,7 +507,9 @@ class _PreparationFormulaOrdersScreenState
             key: ValueKey('preparation-catalog-formula-${entry.id}'),
             slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                 index - 1, entries.length),
-            icon: Icons.functions_rounded,
+            icon: Icons.more_vert,
+            iconTooltip: 'Formula amallari',
+            onIconTap: _busy ? null : () => _rename(entry),
             title: entry.name,
             subtitle: [
               if (entry.code.isNotEmpty) entry.code,
@@ -728,14 +732,16 @@ class _PreparationFormulaSetDetailsState
                 Padding(
                     padding: const EdgeInsets.all(16),
                     child: UrduAwareText(widget.materialId == null
-                        ? 'Bu komplektda formula qolmadi.'
+                        ? 'Bu to‘plamda formula qolmadi.'
                         : 'Tanlangan xomashyo bo‘yicha formula qolmadi.')),
               for (final (index, entry) in recipes.indexed)
                 CatalogListRow(
                   key: ValueKey('preparation-product-recipe-${entry.id}'),
                   slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                       index, rowCount),
-                  icon: Icons.functions_rounded,
+                  icon: Icons.more_vert,
+                  iconTooltip: 'Formula amallari',
+                  onIconTap: _busy ? null : () => _renameRecipe(entry),
                   title: entry.name,
                   subtitle: [entry.code, entry.materialName]
                       .where((part) => part.isNotEmpty)

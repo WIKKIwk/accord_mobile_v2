@@ -429,8 +429,8 @@ void main() {
       await tester.tap(find.text('O‘chirish'));
       await tester.pumpAndSettle();
       expect(formulaCard(), findsNothing);
-      expect(find.text('Bu komplektda formula qolmadi.'), findsOneWidget);
-      Navigator.of(tester.element(find.text('Bu komplektda formula qolmadi.')))
+      expect(find.text('Bu to‘plamda formula qolmadi.'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Bu to‘plamda formula qolmadi.')))
           .pop();
       await tester.pumpAndSettle();
       expect(find.text('Saqlangan formulalar yo‘q.'), findsOneWidget);
@@ -555,8 +555,8 @@ void main() {
               findsOneWidget);
         }
       }
-      expect(find.text('Bu komplektda formula qolmadi.'), findsOneWidget);
-      Navigator.of(tester.element(find.text('Bu komplektda formula qolmadi.')))
+      expect(find.text('Bu to‘plamda formula qolmadi.'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Bu to‘plamda formula qolmadi.')))
           .pop();
       await tester.pumpAndSettle();
       expect(find.text('Saqlangan formulalar yo‘q.'), findsOneWidget);
@@ -626,7 +626,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'absent');
       await tester.pumpAndSettle();
-      expect(find.text('Formula komplekti topilmadi.'), findsOneWidget);
+      expect(find.text('Formulalar to‘plami topilmadi.'), findsOneWidget);
     },
         () => legacyClient((_) async => ++count == 1
             ? http.Response('Bad gateway', 502)

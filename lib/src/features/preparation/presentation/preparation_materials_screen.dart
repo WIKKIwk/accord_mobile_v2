@@ -78,7 +78,7 @@ class _PreparationMaterialsScreenState
       final name = await showDialog<String>(
         context: context,
         builder: (_) => PreparationInputDialog(
-          title: localizeUrduUiText('Seriyo qo‘shish'),
+          title: localizeUrduUiText('Xomashyo qo‘shish'),
           label: localizeUrduUiText('Seriyo nomi'),
           additionalField: DropdownButtonFormField<String>(
             isExpanded: true,
@@ -347,7 +347,7 @@ class _PreparationMaterialsScreenState
         primaryFabActions: [
           if (_current && !_saving && !_loading && !_refreshing)
             FabMenuAction(
-              title: 'Seriyo qo‘shish',
+              title: 'Xomashyo qo‘shish',
               icon: Icons.add_rounded,
               onTap: _createMaterial,
             ),
