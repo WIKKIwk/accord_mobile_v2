@@ -813,6 +813,17 @@ void main() {
       expect(sent, findsOneWidget);
       expect(both, findsOneWidget);
       expect(finished, findsNothing);
+      await tester.tap(find.text('Mendan amal kerak'));
+      await tester.pumpAndSettle();
+      expect(seriyo, findsOneWidget);
+      expect(sent, findsNothing);
+      expect(both, findsNothing);
+      await tester.tap(find.text('Kutilmoqda'));
+      await tester.pumpAndSettle();
+      expect(seriyo, findsNothing);
+      expect(sent, findsOneWidget);
+      await tester.tap(find.text('Barchasi'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Jo‘natish kutilmoqda · Tayyorlov ombori'), findsOneWidget);
       expect(find.textContaining('Qabul qilish kutilmoqda · Ikkinchi ombor'), findsOneWidget);
       expect(find.textContaining('Tayyorlovga qabul qilish kutilmoqda · Tayyorlov ombori'), findsOneWidget);

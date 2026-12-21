@@ -61,8 +61,16 @@ extension __InventoryMovementsScreenStateAstPart03
         byId[transfer.id] = transfer;
       }
     }
+    final incomingIds = _incoming.map((transfer) => transfer.id).toSet();
+    bool canAccept(InventoryTransfer transfer) =>
+        transfer.needsPreparationAcceptance && incomingIds.contains(transfer.id);
     final transfers = byId.values
         .where((transfer) => !_isPreparationTransferInHistory(transfer))
+        .where((transfer) => switch (_actionFilter) {
+          _PreparationActionFilter.all => true,
+          _PreparationActionFilter.mine => canAccept(transfer),
+          _PreparationActionFilter.waiting => !canAccept(transfer),
+        })
         .toList()
       ..sort((a, b) {
         final byTime = b.createdAtUnix.compareTo(a.createdAtUnix);
@@ -82,8 +90,34 @@ extension __InventoryMovementsScreenStateAstPart03
 
     return _TransferList(
       transfers: transfers,
-      emptyMessage: localizeUrduUiText('Kutilayotgan o‘tkazma yo‘q'),
-      header: _warehouseFilter(),
+      emptyMessage: localizeUrduUiText(switch (_actionFilter) {
+        _PreparationActionFilter.all => 'Kutilayotgan o‘tkazma yo‘q',
+        _PreparationActionFilter.mine => 'Qabul qilishingiz kerak bo‘lgan o‘tkazma yo‘q',
+        _PreparationActionFilter.waiting => 'Boshqalardan kutilayotgan o‘tkazma yo‘q',
+      }),
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _warehouseFilter(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Wrap(
+              spacing: 6,
+              children: [
+                for (final option in _PreparationActionFilter.values)
+                  ChoiceChip(
+                    label: UrduAwareText(option.label),
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: EdgeInsets.zero,
+                    selected: option == _actionFilter,
+                    showCheckmark: false,
+                    onSelected: (_) => _updateInventory(() => _actionFilter = option),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
       busyKeys: _busyKeys,
       enteringTransferIds: _enteringTransferIds,
       pendingDescription: _pendingPreparationTransferDescription,
@@ -92,12 +126,7 @@ extension __InventoryMovementsScreenStateAstPart03
           : _InventoryErrorState(message: error, onRetry: refresh),
       onTransferTap: (transfer) => _showTransferDetails(
         transfer,
-        [
-          if (transfer.status == InventoryTransferStatus.received &&
-              transfer.pendingPreparationLots > 0 &&
-              _incoming.any((incoming) => incoming.id == transfer.id))
-            'accept_preparation',
-        ],
+        [if (canAccept(transfer)) 'accept_preparation'],
       ),
       onRefresh: refresh,
     );

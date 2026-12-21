@@ -83,6 +83,15 @@ String _actionLabel(String action) => switch (action) {
       _ => action,
     };
 
+enum _PreparationActionFilter {
+  all('Barchasi'),
+  mine('Mendan amal kerak'),
+  waiting('Kutilmoqda');
+
+  const _PreparationActionFilter(this.label);
+  final String label;
+}
+
 bool _isPreparationTransferInHistory(InventoryTransfer transfer) =>
     switch (transfer.status) {
       InventoryTransferStatus.received => transfer.pendingPreparationLots == 0,

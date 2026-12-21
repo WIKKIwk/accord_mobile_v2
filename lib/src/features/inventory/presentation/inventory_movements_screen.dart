@@ -111,6 +111,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
   int _selectedStateAssetCount = 0;
   bool _inventoryFabOpen = false;
   bool _pendingPaddonAttachment = false;
+  _PreparationActionFilter _actionFilter = _PreparationActionFilter.all;
   bool _qrLookupOpen = false;
   int _qrLookupGeneration = 0;
   String _qrLookupStatus = 'QR kodni ramkaga keltiring';

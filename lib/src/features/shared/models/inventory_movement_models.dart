@@ -435,6 +435,9 @@ class InventoryTransfer {
   final List<InventoryTransferLine> lines;
   final int pendingPreparationLots;
 
+  bool get needsPreparationAcceptance =>
+      status == InventoryTransferStatus.received && pendingPreparationLots > 0;
+
   factory InventoryTransfer.fromJson(Map<String, dynamic> json) {
     final rawLines = json['lines'];
     return InventoryTransfer(
