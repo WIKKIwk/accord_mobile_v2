@@ -10,6 +10,7 @@ class AppSearchField extends StatelessWidget {
     required this.hintText,
     required this.onChanged,
     required this.onClear,
+    this.pageTitle,
     this.onActivate,
     this.onBack,
     this.onBackWithContext,
@@ -24,6 +25,9 @@ class AppSearchField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final String hintText;
+
+  /// Show a title and search button until the field receives focus or a query.
+  final String? pageTitle;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
   final VoidCallback? onActivate;
@@ -169,6 +173,11 @@ class AppSearchField extends StatelessWidget {
             ],
           ),
         );
+        final input = Transform.translate(
+          offset: const Offset(0, -1),
+          child: field,
+        );
+        final title = pageTitle;
         return SizedBox(
           width: MediaQuery.sizeOf(context).width - 20,
           height: AppTheme.appBarHeight,
@@ -206,10 +215,39 @@ class AppSearchField extends StatelessWidget {
                     curve: Curves.easeOut,
                   ),
                 Expanded(
-                  child: Transform.translate(
-                    offset: const Offset(0, -1),
-                    child: field,
-                  ),
+                  child: title == null
+                      ? input
+                      : Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Offstage(offstage: showHint, child: input),
+                            if (showHint)
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      context.l10n.uiText(title),
+                                      maxLines: 2,
+                                      softWrap: true,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    key: const ValueKey('app-search-open'),
+                                    tooltip: context.l10n.adminText('action.search'),
+                                    onPressed: enabled
+                                        ? () {
+                                            onActivate?.call();
+                                            focusNode.requestFocus();
+                                          }
+                                        : null,
+                                    icon: const Icon(Icons.search_rounded),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
                 ),
               ],
             ),

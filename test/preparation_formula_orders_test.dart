@@ -622,6 +622,8 @@ void main() {
       await tester.tap(find.text('Qayta urinish'));
       await tester.pumpAndSettle();
       expect(find.text('950200000001'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'absent');
       await tester.pumpAndSettle();
       expect(find.text('Formula komplekti topilmadi.'), findsOneWidget);
@@ -663,6 +665,8 @@ void main() {
       expect(find.text('Qurt maxsus'), findsOneWidget);
       expect(find.text(id), findsOneWidget);
       expect(find.text('1 ta formula'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       for (final query in [id, 'Qurt maxsus', 'Test product', 'O-1']) {
         await tester.enterText(find.byType(EditableText), query);
         await tester.pumpAndSettle();

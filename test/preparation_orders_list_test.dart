@@ -745,6 +745,8 @@ void main() {
       expect(find.byType(SequenceApparatusFilter), findsNothing);
       expect(find.text('Master product 1'), findsOneWidget);
       expect(find.text('Master product 2'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(
           find.byType(EditableText).first, 'master product 2');
       await tester.pump(const Duration(milliseconds: 400));
@@ -840,6 +842,8 @@ void main() {
       expect(api.listQueries.last['material_id'], 'mcp');
       expect(find.text('Master product 3'), findsOneWidget);
 
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText).first, 'master product 3');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
@@ -1794,6 +1798,8 @@ void main() {
       expect(api.listQueries.last['micron'], '14');
       expect(find.text('Master product 2'), findsNothing);
       expect(find.text('Master product 3'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText).first, 'master product 3');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();

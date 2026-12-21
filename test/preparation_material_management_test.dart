@@ -101,6 +101,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Kley'), findsOneWidget);
       expect(find.text('Shared catalog item'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'un');
       await tester.pumpAndSettle();
       expect(find.text('Un'), findsOneWidget);

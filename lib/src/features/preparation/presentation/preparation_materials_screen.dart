@@ -321,8 +321,9 @@ class _PreparationMaterialsScreenState
                 .toLowerCase()
                 .contains(_query.trim().toLowerCase()))
         .toList();
+    const pageTitle = 'Xomashyo katalogi';
     return AppShell(
-      title: 'Xomashyo katalogi',
+      title: pageTitle,
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
@@ -330,6 +331,7 @@ class _PreparationMaterialsScreenState
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
       titleWidget: AppSearchField(
+        pageTitle: pageTitle,
         fallbackRoute: AppRoutes.preparation,
         controller: _search,
         focusNode: _searchFocus,

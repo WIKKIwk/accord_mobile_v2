@@ -9,7 +9,7 @@ Avval vazifa bo‘yicha nomni qidiring. Masalan, «Brigader sahifasida kunlik ja
 | Admin va tayyorlov masterida apparat uchun ketma-ket yoki erkin rejim | [ApparatusQueuePolicyTile](../lib/src/features/admin/presentation/admin_queue_policy_screen.dart) |
 | Jami yoki asosiy ko‘rsatkich | [SummaryCard](../lib/src/core/widgets/cards/summary_card.dart) |
 | Katalog qatori | [CatalogListRow](../lib/src/core/widgets/lists/catalog_list_row.dart) |
-| Matn bo‘yicha qidirish | [AppSearchField](../lib/src/core/widgets/forms/app_search_field.dart) |
+| Matn bo‘yicha qidirish | [AppSearchField](../lib/src/core/widgets/forms/app_search_field.dart) uchun `pageTitle` berilsa, bo‘sh qidiruv o‘rnida sahifa nomi va qidirish tugmasi ko‘rinadi. |
 | Filtrni ochish va tanlash | [ExpandableFilterChip](../lib/src/core/widgets/filters/expandable_filter_chip.dart) |
 | Telefon raqamini kiritish | [InlinePhoneField](../lib/src/core/widgets/forms/inline_phone_field.dart) |
 | Mahalliy ro‘yxat yoki serverdan tanlash | [M3PickerSheet va M3AsyncPickerSheet](../lib/src/core/widgets/pickers/m3_picker_sheet.dart) |

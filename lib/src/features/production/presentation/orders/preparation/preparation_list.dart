@@ -748,13 +748,14 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       for (var index = 0; index < _rows.length; index++)
         ValueKey('preparation-order-${_rows[index].id}'): index,
     };
+    const pageTitle = 'Buyurtmalar';
     return AppShell(
       drawer: PreparationDrawer(
         selectedRouteName: AppRoutes.supplySequence,
         onNavigate: (route) =>
             Navigator.of(context).pushReplacementNamed(route),
       ),
-      title: 'Buyurtmalar',
+      title: pageTitle,
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
@@ -762,6 +763,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
       titleWidget: AppSearchField(
+        pageTitle: pageTitle,
         controller: _searchController,
         focusNode: _searchFocus,
         hintText: 'Buyurtmalar navbatidan qidirish',

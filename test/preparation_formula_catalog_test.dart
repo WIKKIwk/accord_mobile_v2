@@ -85,6 +85,8 @@ void main() {
       expect(find.text('PE formulalari: 1 ta'), findsOneWidget);
       expect(find.text('PE formula'), findsOneWidget);
       expect(find.text('PET formula'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'PET');
       await tester.pumpAndSettle();
       expect(find.text('Formula topilmadi.'), findsOneWidget);
@@ -232,6 +234,8 @@ void main() {
                 of: row, matching: find.textContaining('95040000000$i')),
             findsOneWidget);
       }
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'O-2');
       await tester.pumpAndSettle();
       expect(find.text('Variant 2'), findsOneWidget);

@@ -340,11 +340,12 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
           ),
         ),
     ];
+    final pageTitle = _preparationScoped
+        ? (_preparationStock ? 'Barcha qoldiqlar' : 'Ombor harakatlari')
+        : null;
     return AppShell(
       animateOnEnter: false,
-      title: _preparationScoped
-          ? localizeUrduUiText(_preparationStock ? 'Barcha qoldiqlar' : 'Ombor harakatlari')
-          : '',
+      title: pageTitle == null ? '' : localizeUrduUiText(pageTitle),
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
@@ -404,7 +405,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
                     ),
                   ],
                 )
-              : _buildInventorySearch(showPaddons),
+              : _buildInventorySearch(showPaddons, pageTitle),
       drawer: _preparationScoped
           ? PreparationDrawer(
               selectedRouteName: _preparationStock
@@ -521,10 +522,11 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
         ),
       ];
 
-  Widget _buildInventorySearch(bool showPaddons) {
+  Widget _buildInventorySearch(bool showPaddons, String? pageTitle) {
     final controller =
         showPaddons ? _paddonsSearchController : _searchController;
     return AppSearchField(
+      pageTitle: pageTitle,
       controller: controller,
       focusNode: _searchFocusNode,
       hintText: showPaddons

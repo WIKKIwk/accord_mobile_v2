@@ -343,8 +343,9 @@ class _PreparationWarehouseScreenState
           )
         : null;
 
+    const pageTitle = 'Ombor qoldiqlari';
     return AppShell(
-      title: 'Ombor qoldiqlari',
+      title: pageTitle,
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
@@ -352,6 +353,7 @@ class _PreparationWarehouseScreenState
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
       titleWidget: AppSearchField(
+        pageTitle: pageTitle,
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: showPreparedRolls ? 'Ombordan rulon qidirish' : 'Ombordan seriyo qidirish',

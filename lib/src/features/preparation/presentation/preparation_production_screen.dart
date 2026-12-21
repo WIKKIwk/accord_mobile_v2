@@ -754,15 +754,16 @@ class PreparationProductionScreenState
     if (widget.materialPaddonsOnly) {
       return _buildJournalContent();
     }
+    final pageTitle = widget.showPaddons ? 'Paddonlar' : 'Ishlab chiqarish jurnali';
     return AppShell(
-      title: widget.showPaddons ? 'Paddonlar' : 'Ishlab chiqarish jurnali',
+      title: pageTitle,
       subtitle: '',
       nativeTopBar: true,
       actions: const [WasteOperatorAction()],
       automaticallyImplyNativeLeading: false,
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
-      titleWidget: _buildJournalSearch(),
+      titleWidget: _buildJournalSearch(pageTitle),
       contentPadding: EdgeInsets.zero,
       drawer: PreparationDrawer(
         selectedRouteName: widget.showPaddons
@@ -774,10 +775,11 @@ class PreparationProductionScreenState
     );
   }
 
-  Widget _buildJournalSearch() => IgnorePointer(
+  Widget _buildJournalSearch(String pageTitle) => IgnorePointer(
       ignoring: !currentAccount,
       child: AppSearchField(
         key: const ValueKey('production-search'),
+        pageTitle: pageTitle,
         controller: _search,
         focusNode: _searchFocus,
         hintText: _showPaddons

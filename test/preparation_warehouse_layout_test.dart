@@ -252,7 +252,7 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(history);
           await tester.pumpAndSettle();
-          expect(find.text('Mahsulot, kod yoki QR qidirish'), findsOneWidget);
+          expect(find.text('Ombor harakatlari'), findsOneWidget);
           expect(find.text('Tarixda yozuv topilmadi'), findsOneWidget);
           final transferTabHeight = tester.getSize(find.byType(TabBar)).height;
           await tester.tap(find.byIcon(Icons.arrow_back_rounded));
@@ -279,7 +279,15 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text('Ombor: Tayyorlov ombori'), findsOneWidget);
           expect(tester.takeException(), isNull);
+          expect(find.text('Ombor qoldiqlari'), findsOneWidget);
+          await tester.tap(find.byKey(const ValueKey('app-search-open')));
+          await tester.pumpAndSettle();
           expect(find.text('Ombordan seriyo qidirish'), findsOneWidget);
+          expect(tester.widget<EditableText>(find.byType(EditableText))
+              .focusNode.hasFocus, isTrue);
+          await tester.tap(find.byIcon(Icons.close_rounded).first);
+          await tester.pumpAndSettle();
+          expect(find.text('Ombor qoldiqlari'), findsOneWidget);
           expect(find.text('Bu omborda hali kirim yo‘q.'), findsOneWidget);
           expect(tester.getSize(find.byType(TabBar)).height, transferTabHeight);
           for (final shortcut in ['Transferlar', 'Katalog', 'Tarix']) {

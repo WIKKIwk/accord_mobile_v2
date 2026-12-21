@@ -341,8 +341,9 @@ class _PreparationFormulaOrdersScreenState
         .map((set) => (set: set, count: _recipeCount(set)))
         .where((entry) => _materialId == null || entry.count > 0)
         .toList();
+    const pageTitle = 'Formulalar';
     return AppShell(
-      title: 'Formulalar',
+      title: pageTitle,
       subtitle: '',
       nativeTopBar: true,
       automaticallyImplyNativeLeading: false,
@@ -350,6 +351,7 @@ class _PreparationFormulaOrdersScreenState
       profileActionListenable: _searchFocus,
       showProfileActionResolver: () => !_searchFocus.hasFocus,
       titleWidget: AppSearchField(
+        pageTitle: pageTitle,
         controller: _search,
         focusNode: _searchFocus,
         hintText: _saved

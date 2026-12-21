@@ -971,7 +971,8 @@ void main() {
       expect(find.text('+12 kg'), findsOneWidget);
       expect(find.byType(ChoiceChip), findsNothing);
       expect(older, findsNothing);
-      expect(find.byType(EditableText), findsOneWidget);
+      expect(find.text('Ombor harakatlari'), findsOneWidget);
+      expect(find.byType(EditableText), findsNothing);
       expect(find.byKey(const ValueKey('inventory-movements-fab')), findsNothing);
       final historyFilterPosition = tester.getTopLeft(find.byKey(
         const ValueKey('preparation-transfer-history-warehouse'),
@@ -1015,6 +1016,8 @@ void main() {
       expect(usage, findsOneWidget);
       expect(find.text('Ishlatildi · 0317 Choy'), findsOneWidget);
       expect(find.text('−13 kg'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText), 'QR-EXAMPLE');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));

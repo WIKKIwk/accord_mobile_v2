@@ -808,9 +808,19 @@ void main() {
       (tester) async {
     await _withApp(tester, () async {
       tester.view.physicalSize = const Size(320, 800);
+      await tester.runAsync(() async {
+        final fonts = FontLoader(AppTheme.fontFamily)
+          ..addFont(rootBundle.load('assets/fonts/google_sans/GoogleSans-Regular.ttf'))
+          ..addFont(rootBundle.load('assets/fonts/google_sans/GoogleSans-Medium.ttf'));
+        await fonts.load();
+      });
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
       await tester.pumpAndSettle();
 
+      final title = find.text('Ishlab chiqarish jurnali');
+      expect(title, findsOneWidget);
+      expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines, isFalse,
+          reason: 'Journal title size: ${tester.getSize(title)}');
       final tabs = tester.widget<TabBar>(find.descendant(
         of: find.byKey(const ValueKey('production-view-tabs')),
         matching: find.byType(TabBar),
@@ -3533,6 +3543,8 @@ void main() {
       expect(find.byKey(const ValueKey('production-order:zakaz-0318')),
           findsOneWidget,
           reason: 'live refresh must retain loaded history pages');
+      await tester.tap(find.byKey(const ValueKey('app-search-open')));
+      await tester.pumpAndSettle();
       await tester.enterText(
           find.byKey(const ValueKey('production-search')), '0317');
       await tester.pump(const Duration(milliseconds: 500));
