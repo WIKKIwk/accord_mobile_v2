@@ -1355,7 +1355,7 @@ extension _AdminProductionMapOrdersLiveState
   }
 
   Future<void> _refreshCompletionRequests() async {
-    if (widget.workerMode) {
+    if (widget.workerMode || widget.report != null) {
       return;
     }
     final generation = ++_completionRequestsGeneration;

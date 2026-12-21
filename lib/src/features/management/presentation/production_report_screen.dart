@@ -14,7 +14,7 @@ import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
-import '../../production/presentation/widgets/opened_order_list.dart';
+import '../../production/presentation/orders/production_orders_screen.dart';
 import '../../shared/models/app_models.dart';
 import '../logic/report_condition.dart';
 import '../logic/report_data.dart';
@@ -48,22 +48,11 @@ class _OrdersReportState extends State<_OrdersReport> {
   final _scope = currentSessionReadScope();
   final _selected = <String>{};
   final _scroll = ScrollController();
-  final _rows = <String, AdminOrderListRow>{};
-  final _pending = <String, AdminPendingOrderListRow>{};
-  List<AdminApparatus> _catalog = const [];
-  AdminProductionOrderPage? _last;
+  Set<String>? _matchingIds;
   bool _loading = false;
   bool _failed = false;
   bool _exporting = false;
   int _revision = 0;
-  bool _useReport = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_loadMore);
-    _load();
-  }
 
   @override
   void dispose() {
@@ -71,102 +60,48 @@ class _OrdersReportState extends State<_OrdersReport> {
     super.dispose();
   }
 
-  void _loadMore() {
-    if (_scroll.hasClients &&
-        _scroll.position.extentAfter < 240 &&
-        !_loading &&
-        !_failed &&
-        _last?.nextCursor != null) {
-      _load(append: true);
-    }
+  Future<ReportData> _data(ReportPeriod period,
+      List<ReportCondition> conditions, Set<String> selection) async {
+    final api = MobileApi.instance;
+    final (raw, catalog) = await (
+      api.productionReport(period.dates.start, period.dates.end),
+      api.adminApparatus(limit: 10000),
+    ).wait;
+    return ReportData(raw, conditions, catalog, selection);
   }
 
-  Future<void> _load({bool append = false}) async {
-    if (_loading || _scope != currentSessionReadScope()) return;
+  Future<void> _loadFilter() async {
+    if (!mounted || _scope != currentSessionReadScope()) return;
+    final revision = ++_revision;
+    if (_conditions.isEmpty && _period.kind == ReportPeriodKind.today) {
+      setState(() {
+        _matchingIds = null;
+        _loading = _failed = false;
+      });
+      return;
+    }
     setState(() {
       _loading = true;
       _failed = false;
     });
-    final revision = _revision;
-    final previous = append ? _last : null;
     try {
-      final api = MobileApi.instance;
-      if (_useReport) {
-        final (data, catalog) = await (
-          api.productionReport(_period.dates.start, _period.dates.end),
-          _catalog.isEmpty
-              ? api.adminApparatus(limit: 10000)
-              : Future.value(_catalog),
-        ).wait;
-        if (!mounted ||
-            revision != _revision ||
-            _scope != currentSessionReadScope()) {
-          return;
-        }
-        _catalog = catalog;
-        final report = ReportData(data, _conditions, catalog, {});
-        _rows.clear();
-        for (final o in report.orders.values) {
-          final id = value(o, 'oid');
-          final state = value(o, 'status');
-          _rows[id] = AdminOrderListRow(
-              id: id,
-              code: value(o, 'code').isEmpty
-                  ? value(o, 'number')
-                  : value(o, 'code'),
-              documentOrderNumber: value(o, 'number'),
-              title: value(o, 'product'),
-              customerName: value(o, 'customer'),
-              imageId: value(o, 'image_id'),
-              displayState: adminSequenceListDisplayStates.contains(state)
-                  ? state
-                  : 'pending');
-        }
-        _selected.retainWhere(_rows.containsKey);
-        return;
-      }
-      final (page, catalog) = await (
-        api.adminProductionOrderPage(AdminProductionOrderPageRequest(
-            view: 'orders', cursor: previous?.nextCursor)),
-        append ? Future.value(_catalog) : api.adminApparatus(limit: 10000),
-      ).wait;
+      final report = await _data(_period, List.of(_conditions), {});
       if (!mounted ||
           revision != _revision ||
           _scope != currentSessionReadScope()) {
         return;
       }
-      if (page == null ||
-          !page.isOrdersList ||
-          page.offset != (append ? _rows.length + _pending.length : 0) ||
-          (previous != null &&
-              (previous.version != page.version ||
-                  previous.epoch != page.epoch ||
-                  previous.scope != page.scope ||
-                  [...page.orderIds, ...page.pendingIds].any((id) =>
-                      _rows.containsKey(id) || _pending.containsKey(id))))) {
-        throw const FormatException('Inconsistent order page');
-      }
-      if (!append) {
-        _rows.clear();
-        _pending.clear();
-      }
-      _catalog = catalog;
-      _last = page;
-      for (final id in page.orderIds) {
-        _rows[id] = page.orderRows[id]!;
-      }
-      for (final id in page.pendingIds) {
-        _pending[id] = page.pendingRows[id]!;
-      }
-      _selected.retainWhere(
-          (id) => _rows.containsKey(id) || _pending.containsKey(id));
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _loadMore();
+      setState(() {
+        _matchingIds = report.orders.keys.toSet();
+        _selected.retainAll(_matchingIds!);
+        _loading = false;
       });
     } catch (_) {
-      if (revision == _revision) _failed = true;
-    } finally {
-      if (mounted && revision == _revision) setState(() => _loading = false);
+      if (!mounted || revision != _revision) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
     }
   }
 
@@ -177,14 +112,9 @@ class _OrdersReportState extends State<_OrdersReport> {
   }
 
   void _filtersChanged() {
-    _revision++;
-    _useReport = true;
-    _loading = false;
-    _last = null;
     _selected.clear();
-    _rows.clear();
-    _pending.clear();
-    _load();
+    _matchingIds = {};
+    _loadFilter();
   }
 
   Future<void> _format(String format) async {
@@ -220,10 +150,8 @@ class _OrdersReportState extends State<_OrdersReport> {
 
     setState(() => _exporting = true);
     try {
-      final raw =
-          await MobileApi.instance.productionReport(dates.start, dates.end);
+      final report = await _data(_period, conditions, selection);
       if (!active()) return;
-      final report = ReportData(raw, conditions, _catalog, selection);
       if (report.empty) {
         message('noData');
         return;
@@ -343,6 +271,10 @@ class _OrdersReportState extends State<_OrdersReport> {
                 : '$filter (${_conditions.length})'),
           ),
         ]),
+        if (_loading) const AppLoadingIndicator(),
+        if (_failed)
+          AppRetryState(
+              message: l10n.reportText('error'), onRetry: _loadFilter),
         for (final condition in _conditions)
           ListTile(
             dense: true,
@@ -365,30 +297,6 @@ class _OrdersReportState extends State<_OrdersReport> {
     ));
   }
 
-  Widget _orderList() => SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        sliver: OpenedOrderList(
-          asSliver: true,
-          orders: [for (final row in _rows.values) row.toPresentationOrder()],
-          orderRows: _rows,
-          pendingRows: _pending.values.toList(),
-          apparatusCatalog: _catalog,
-          customerNameByMapId: const {},
-          orderStatusesByOrderId: const {},
-          orderControlsByOrderId: const {},
-          queueStatesByApparatus: const {},
-          stageStatesByOrderId: const {},
-          queueActionControlsByApparatus: const {},
-          visibleOrderIdsByApparatus: const {},
-          selectedOrderIds: _selected,
-          onInfoOrder:
-              _selected.isEmpty ? null : (order) => _toggle(order.map.id),
-          onLongPressOrder: (order) => _toggle(order.map.id),
-          onPendingRow: _selected.isEmpty ? null : (row) => _toggle(row.id),
-          onLongPressPendingRow: (row) => _toggle(row.id),
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -409,59 +317,43 @@ class _OrdersReportState extends State<_OrdersReport> {
         length: 1,
         child: Builder(
             builder: (context) => Column(children: [
-                  SurfaceTabBar(
-                    controller: DefaultTabController.of(context),
-                    tabs: [Tab(text: l10n.adminText('production.orders'))],
-                  ),
+                  Stack(children: [
+                    SurfaceTabBar(
+                      controller: DefaultTabController.of(context),
+                      tabs: [
+                        Tab(
+                            text: _selected.isEmpty
+                                ? l10n.adminText('production.orders')
+                                : l10n.reportSelected(_selected.length))
+                      ],
+                    ),
+                    if (_selected.isNotEmpty)
+                      PositionedDirectional(
+                          end: 4,
+                          top: 0,
+                          bottom: 0,
+                          child: IconButton(
+                            tooltip: l10n.clearTitle,
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () => setState(_selected.clear),
+                          )),
+                  ]),
                   if (_exporting)
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       const AppLoadingIndicator(),
-                      Text(l10n.reportText('preparing'))
+                      Flexible(child: Text(l10n.reportText('preparing')))
                     ]),
-                  if (_selected.isNotEmpty)
-                    Padding(
-                      padding:
-                          const EdgeInsetsDirectional.only(start: 16, end: 4),
-                      child: Row(children: [
-                        Expanded(
-                            child: Text(l10n.reportSelected(_selected.length))),
-                        IconButton(
-                          tooltip: l10n.clearTitle,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () => setState(_selected.clear),
-                        ),
-                      ]),
-                    ),
                   Expanded(
                       child: Material(
                     type: MaterialType.transparency,
-                    child: RefreshIndicator(
-                      onRefresh: _load,
-                      child: CustomScrollView(
-                        controller: _scroll,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        slivers: [
-                          _filters(),
-                          if (_rows.isNotEmpty || _pending.isNotEmpty)
-                            _orderList(),
-                          if (_loading)
-                            const SliverToBoxAdapter(
-                                child: Center(child: AppLoadingIndicator()))
-                          else if (_failed)
-                            SliverToBoxAdapter(
-                                child: AppRetryState(
-                                    message: l10n.reportText('error'),
-                                    onRetry: _load))
-                          else if (_rows.isEmpty && _pending.isEmpty)
-                            SliverToBoxAdapter(
-                                child: EmptyOpenedOrders(
-                                    message: l10n
-                                        .adminText('production.open_empty'))),
-                          const SliverToBoxAdapter(
-                              child: SizedBox(height: 112)),
-                        ],
-                      ),
-                    ),
+                    child: ProductionOrdersScreen(report: (
+                      filterSliver: _filters(),
+                      matchingIds: _matchingIds,
+                      selectedIds: _selected,
+                      toggle: _toggle,
+                      refresh: _loadFilter,
+                      scroll: _scroll,
+                    )),
                   )),
                 ])),
       ),

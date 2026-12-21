@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/production/production_day.dart';
+import 'package:accord_mobile_v2/src/features/production/state/sequence_warm_store.dart';
+import 'package:accord_mobile_v2/src/features/production/state/order_page_cache.dart';
+import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -51,7 +54,10 @@ Map<String, Object?> reportPage(
             'customer_name': 'Customer $id',
             'image_id': '',
             'display_state': 'pending',
-            'watermarks': [],
+            'watermarks': [
+              if (id == 'A')
+                {'kind': 'paused', 'apparatus_id': 'apparatus:print:1'}
+            ],
           },
       },
       'pending_ids': [if (draft) 'draft'],
@@ -72,6 +78,14 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     signInToAdminRoutes();
+    ProductionOrderPageCache.debugOverride = ProductionOrderPageCache();
+    ProductionSequenceWarmStore.debugOverride = ProductionSequenceWarmStore();
+    addTearDown(() {
+      ProductionSequenceWarmStore.debugOverride?.dispose();
+      ProductionSequenceWarmStore.debugOverride = null;
+      ProductionOrderPageCache.instance.clear();
+      ProductionOrderPageCache.debugOverride = null;
+    });
   });
 
   Future<void> open(WidgetTester tester) async {
@@ -84,6 +98,9 @@ void main() {
         AppRouter.onGenerateRoute(
             const RouteSettings(name: AppRoutes.adminReport)));
     await tester.pumpAndSettle();
+    expect(find.byType(ProductionOrdersScreen), findsOneWidget);
+    expect(find.byKey(const PageStorageKey('admin-opened-orders')),
+        findsOneWidget);
     expect(find.text('Buyurtmalar'), findsOneWidget);
     expect(find.text('Filtr').hitTestable(), findsOneWidget);
   }
@@ -117,8 +134,19 @@ void main() {
         Finder row(String id) => find.byKey(ValueKey('opened-order-$id'));
         Finder check(String id) =>
             find.byKey(ValueKey('opened-order-selected-$id'));
+        final firstBounds = tester.getRect(row('A'));
+        final secondBounds = tester.getRect(row('B'));
+        final draft = find.byKey(const ValueKey('pending-order-draft'));
+        final draftBounds = tester.getRect(draft);
+        void expectStableList() {
+          expect(tester.getRect(row('A')), firstBounds);
+          expect(tester.getRect(row('B')), secondBounds);
+          expect(tester.getRect(draft), draftBounds);
+        }
+
         await tester.longPress(row('A'));
         await tester.pumpAndSettle();
+        expectStableList();
         expect(check('A'), findsOneWidget);
         expect(find.text('1 ta tanlandi'), findsOneWidget);
         await tester.tap(row('B'));
@@ -132,6 +160,7 @@ void main() {
         await tester
             .longPress(find.byKey(const ValueKey('pending-order-draft')));
         await tester.pumpAndSettle();
+        expectStableList();
         expect(check('draft'), findsOneWidget);
         await tester.tap(find.byIcon(Icons.add_rounded));
         await tester.pumpAndSettle();
@@ -150,6 +179,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Tozalash'));
         await tester.pumpAndSettle();
+        expectStableList();
         expect(check('draft'), findsNothing);
         expect(check('B'), findsNothing);
         await tester.tap(find.byIcon(Icons.add_rounded));
@@ -169,8 +199,12 @@ void main() {
                 }
                 if (request.url.path.endsWith('/order-page')) {
                   final query = request.url.queryParameters;
-                  expect(query['view'], 'orders');
+                  if (query['view'] != 'orders') return http.Response('', 404);
                   expect(query['projection'], 'orders_list_v1');
+                  if (query['if_version'] != null) {
+                    expect(query['if_version'], 'v1');
+                    return http.Response('', 304);
+                  }
                   reads.add(query['cursor']);
                   return http.Response(
                       jsonEncode(query['cursor'] == null
@@ -185,6 +219,80 @@ void main() {
               }));
     });
   }
+
+  testWidgets('long press and deselect keep a scrolled work map in place',
+      (tester) async {
+    final ids = List.generate(20, (i) => 'Order-$i');
+    await http.runWithClient(() async {
+      await open(tester);
+      final scroll = find.byKey(const PageStorageKey('admin-opened-orders'));
+      await tester.drag(scroll, const Offset(0, -440));
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('opened-order-Order-10'));
+      final rect = tester.getRect(row);
+      expect(row.hitTestable(), findsOneWidget);
+      await tester.longPress(row);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(row), rect);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(row), rect);
+      expect(find.text('Buyurtmalar'), findsOneWidget);
+    },
+        () => MockClient((request) async => http.Response(
+            jsonEncode(request.url.path.endsWith('/order-page')
+                ? reportPage(ids: ids)
+                : []),
+            200)));
+  });
+
+  testWidgets('date filter can find a work map row beyond a fully hidden page',
+      (tester) async {
+    final first = List.generate(20, (i) => 'skip-$i');
+    final cursors = <String?>[];
+    await http.runWithClient(() async {
+      await open(tester);
+      expect(cursors, [null]);
+      await tester.tap(find.text('Bugun'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+          find.widgetWithText(CheckedPopupMenuItem<ReportPeriodKind>, 'Kecha'));
+      await tester.pumpAndSettle();
+      expect(cursors, [null, 'next']);
+      expect(find.byKey(const ValueKey('opened-order-target')), findsOneWidget);
+      expect(find.byKey(const ValueKey('opened-order-skip-0')), findsNothing);
+    },
+        () => MockClient((request) async {
+              final uri = request.url;
+              if (uri.path.endsWith('/order-page')) {
+                if (uri.queryParameters['view'] != 'orders') {
+                  return http.Response('', 404);
+                }
+                if (uri.queryParameters.containsKey('if_version')) {
+                  return http.Response('', 304);
+                }
+                final cursor = uri.queryParameters['cursor'];
+                cursors.add(cursor);
+                return http.Response(
+                    jsonEncode(cursor == null
+                        ? reportPage(ids: first, next: 'next')
+                        : reportPage(ids: ['target'], offset: 20)),
+                    200);
+              }
+              if (uri.path.endsWith('/production-report')) {
+                return http.Response(
+                    jsonEncode({
+                      'version': 1,
+                      'orders': [
+                        {'oid': 'target'}
+                      ],
+                      'batches': []
+                    }),
+                    200);
+              }
+              return http.Response('[]', 200);
+            }));
+  });
 
   testWidgets('report combines two stages, filters machines and discards edits',
       (tester) async {
@@ -224,6 +332,11 @@ void main() {
       expect(find.text('Laminatsiya · Boshlanmagan'), findsOneWidget);
       expect(find.byKey(const ValueKey('opened-order-A')), findsOneWidget);
       expect(find.byKey(const ValueKey('opened-order-B')), findsNothing);
+      expect(
+          find.textContaining('Order A', findRichText: true), findsOneWidget);
+      expect(find.textContaining('Filtered', findRichText: true), findsNothing);
+      expect(find.byKey(const ValueKey('opened-order-active-watermark-A')),
+          findsOneWidget);
       await tap('Filtr (2)');
       await tap('Jarayon: Bosma');
       await tap('Laminatsiya');
@@ -236,10 +349,14 @@ void main() {
       await tap('Qo‘llash');
       expect(find.text('Filtr'), findsOneWidget);
       expect(find.text('Laminatsiya · Boshlanmagan'), findsNothing);
+      expect(find.byKey(const ValueKey('opened-order-B')), findsOneWidget);
+      ProductionSequenceWarmStore.instance
+          .configure(scope: null, foreground: false);
     },
         () => MockClient((request) async {
               final data = switch (request.url.path) {
-                '/v1/mobile/admin/production-maps/order-page' => reportPage(),
+                '/v1/mobile/admin/production-maps/order-page' =>
+                  reportPage(ids: ['B', 'A']),
                 '/v1/mobile/admin/production-maps/production-report' => {
                     'version': 1,
                     'orders': [

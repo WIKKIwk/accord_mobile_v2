@@ -242,6 +242,7 @@ class _ProductionOrdersScreenState
   @override
   void initState() {
     super.initState();
+    if (widget.report != null) _module = _OpenedOrderModule.orders;
     _canonicalCacheOwner = _canonicalCacheRuntimeScope;
     _adminPaging = _adminPagingCandidate;
     _restoreAdminPageCache();
@@ -383,6 +384,7 @@ class _ProductionOrdersScreenState
       AppSession.instance.profile?.role == UserRole.salesManager;
 
   List<_OpenedOrderModule> get _modules {
+    if (widget.report != null) return const [_OpenedOrderModule.orders];
     return widget.workerMode || widget.supplyViewerMode
         ? const [_OpenedOrderModule.sequence]
         : _OpenedOrderModule.values
@@ -478,7 +480,17 @@ class _ProductionOrdersScreenState
       UserRole.tayyorlovMasteri => const PreparationDock(),
       _ => null,
     };
-    return ProductionQueuePage(
+    Widget shell(Widget body) {
+      final report = widget.report;
+      if (report != null) {
+        return RefreshIndicator(
+          onRefresh: () async {
+            await Future.wait([_refreshLive(), report.refresh()]);
+          },
+          child: body,
+        );
+      }
+      return ProductionQueuePage(
       drawer: widget.supplyViewerMode
           ? supplyDrawer
           : widget.workerMode
@@ -543,7 +555,12 @@ class _ProductionOrdersScreenState
                   showPrimaryFab: _module != _OpenedOrderModule.sequence &&
                       _module != _OpenedOrderModule.move,
                 ),
-      child: !_hasRezkaOrdersTab &&
+      child: body,
+      );
+    }
+
+    return shell(
+      !_hasRezkaOrdersTab &&
               ((_loading && !_adminPaging) ||
               (_loadError != null &&
                   _reconnectingOrderReads.contains(_OrdersReadSection.initial)))
@@ -685,6 +702,7 @@ class _ProductionOrdersScreenState
                           : widget.qolipTasksMode || widget.materialTasksMode
                               ? _buildQolipTasks(bottomPadding)
                               : _AdminModulesBody(
+                                  report: widget.report,
                                   pageLoading: _adminPaging &&
                                       _adminModuleWindows(_module)
                                           .any((window) => window.inFlight != null),

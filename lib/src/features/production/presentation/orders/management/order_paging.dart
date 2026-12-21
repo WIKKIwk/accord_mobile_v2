@@ -772,6 +772,26 @@ extension _AdminOrdersPaging on _ProductionOrdersScreenState {
   Widget _wrapAdminModule(_OpenedOrderModule module, Widget child) {
     if (!_adminPaging || module == _OpenedOrderModule.move) return child;
     final windows = _adminModuleWindows(module);
+    final report = widget.report;
+    if (report != null && windows.isNotEmpty) {
+      final window = windows.single;
+      // A filter can hide a whole page. Keep reading the same validated
+      // cursor until there is something to scroll or the window is complete.
+      if (window.cursor != null && window.inFlight == null &&
+          window.error == null && (report.matchingIds?.isNotEmpty ?? true)) {
+        final cursor = window.cursor;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || widget.report != report || window.cursor != cursor ||
+              window.inFlight != null || window.error != null ||
+              !report.scroll.hasClients) {
+            return;
+          }
+          if (report.scroll.position.maxScrollExtent == 0) {
+            unawaited(_loadAdminWindow(window, append: true));
+          }
+        });
+      }
+    }
     return windows.isEmpty ? child : _adminWindowWidget(windows.single, child);
   }
 
@@ -787,6 +807,7 @@ extension _AdminOrdersPaging on _ProductionOrdersScreenState {
       _AdminOrderPageViewport(
         key: ValueKey(window),
         window: window,
+        loadingHeader: widget.report?.filterSliver,
         child: child,
         onMore: () => unawaited(_loadAdminWindow(window, append: true)),
         onRetry: () => unawaited(_loadAdminWindow(window, force: true)),
@@ -799,10 +820,12 @@ class _AdminOrderPageViewport extends StatefulWidget {
   const _AdminOrderPageViewport(
       {super.key,
       required this.window,
+      this.loadingHeader,
       required this.child,
       required this.onMore,
       required this.onRetry});
   final _AdminOrderWindow window;
+  final Widget? loadingHeader;
   final Widget child;
   final VoidCallback onMore;
   final VoidCallback onRetry;
@@ -843,7 +866,9 @@ class _AdminOrderPageViewportState extends State<_AdminOrderPageViewport> {
       child: Column(children: [
         Expanded(
             child: !window.loaded
-                ? const SizedBox.expand()
+                ? widget.loadingHeader == null
+                    ? const SizedBox.expand()
+                    : CustomScrollView(slivers: [widget.loadingHeader!])
                 : PageStorage(
                     bucket: window.storage,
                     child: KeyedSubtree(

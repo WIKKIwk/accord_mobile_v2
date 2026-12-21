@@ -30,6 +30,27 @@ class PendingOrderCard extends StatelessWidget {
       onTap: onTap);
 }
 
+/// An overlay keeps the cover, text width and row height stable during selection.
+class OrderSelectionMark extends StatelessWidget {
+  const OrderSelectionMark({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Positioned(
+      left: 0, top: 0, bottom: 0, width: kOrderCoverWidth,
+      child: IgnorePointer(child: ColoredBox(
+        color: scheme.primaryContainer.withValues(alpha: 0.88),
+        child: Icon(Icons.check_circle_rounded,
+          key: ValueKey('opened-order-selected-$id'),
+          color: scheme.onPrimaryContainer),
+      )),
+    );
+  }
+}
+
 class PendingOrderSummaryCard extends StatelessWidget {
   const PendingOrderSummaryCard(
       {super.key,
@@ -113,6 +134,7 @@ class _PendingOrderCardContent extends StatelessWidget {
               heroTag: 'pending-order-cover-$id',
             ),
           ),
+          if (selected) OrderSelectionMark(id: id),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
                 kOrderCoverWidth + 12, 8, 4, 8),
@@ -156,22 +178,14 @@ class _PendingOrderCardContent extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (selected)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Icon(Icons.check_circle_rounded,
-                        key: ValueKey('opened-order-selected-$id'),
-                        color: scheme.primary),
-                  )
-                else if (onLongPress == null)
-                  IconButton(
-                    tooltip: context.l10n.productionText('worker.order.info'),
-                    onPressed: onTap,
-                    icon: Icon(
-                      Icons.info_outline_rounded,
-                      color: scheme.onSurfaceVariant,
-                    ),
+                IconButton(
+                  tooltip: context.l10n.productionText('worker.order.info'),
+                  onPressed: onTap,
+                  icon: Icon(
+                    Icons.info_outline_rounded,
+                    color: scheme.onSurfaceVariant,
                   ),
+                ),
               ],
             ),
           ),

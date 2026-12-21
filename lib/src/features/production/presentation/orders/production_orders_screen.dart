@@ -237,9 +237,20 @@ const double _openedOrderPanelCardGap = 4;
 const double _openedOrderPanelTopGap = 8;
 const ShapeBorder _orderDetailSheetShape = workerOrderDetailSheetShape;
 
+/// Report-specific controls around the work map's existing Orders module.
+typedef ProductionOrderReport = ({
+  Widget filterSliver,
+  Set<String>? matchingIds,
+  Set<String> selectedIds,
+  ValueChanged<String> toggle,
+  Future<void> Function() refresh,
+  ScrollController scroll,
+});
+
 class ProductionOrdersScreen extends StatefulWidget {
   const ProductionOrdersScreen({
     super.key,
+    this.report,
     this.readOnly = false,
     this.workerMode = false,
     this.initialWorkerQrPayload = '',
@@ -290,6 +301,7 @@ class ProductionOrdersScreen extends StatefulWidget {
           materialTasksMode: true,
         );
 
+  final ProductionOrderReport? report;
   final bool readOnly;
   final bool workerMode;
   final String initialWorkerQrPayload;

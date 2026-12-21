@@ -2,6 +2,7 @@ part of 'production_orders_screen.dart';
 
 class _OrdersModulePage extends StatelessWidget {
   const _OrdersModulePage({
+    this.report,
     this.pendingOrders = const [],
     this.orderRows = const {},
     this.pendingRows = const [],
@@ -24,6 +25,7 @@ class _OrdersModulePage extends StatelessWidget {
     required this.onInfoOrder,
     required this.onLongPressOrder,
   });
+  final ProductionOrderReport? report;
   final double bottomPadding;
   final ScrollPhysics? physics;
   final List<PendingOrder> pendingOrders;
@@ -49,10 +51,15 @@ class _OrdersModulePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selection = report;
+    final selecting = selection != null && selection.selectedIds.isNotEmpty;
     return CustomScrollView(
       key: const PageStorageKey('admin-opened-orders'),
-      physics: physics,
-      slivers: [SliverPadding(
+      controller: selection?.scroll,
+      physics: selection == null ? physics : const AlwaysScrollableScrollPhysics(),
+      slivers: [
+      if (selection != null) selection.filterSliver,
+      SliverPadding(
       padding: EdgeInsets.fromLTRB(
         _openedOrderPanelCardGap,
         _openedOrderPanelTopGap,
@@ -80,7 +87,9 @@ class _OrdersModulePage extends StatelessWidget {
             pendingOrders: pendingOrders,
             orderRows: orderRows,
             pendingRows: pendingRows,
-            onPendingRow: onPendingRow,
+            selectedOrderIds: selection?.selectedIds ?? const {},
+            onPendingRow: selecting ? (row) => selection.toggle(row.id) : onPendingRow,
+            onLongPressPendingRow: selection == null ? null : (row) => selection.toggle(row.id),
             onPendingOrder: onPendingOrder,
             orders: visibleOrders,
             apparatusCatalog: apparatusCatalog,
@@ -91,8 +100,10 @@ class _OrdersModulePage extends StatelessWidget {
             stageStatesByOrderId: stageStatesByOrderId,
             queueActionControlsByApparatus: queueActionControlsByApparatus,
             visibleOrderIdsByApparatus: visibleOrderIdsByApparatus,
-            onInfoOrder: onInfoOrder,
-            onLongPressOrder: onLongPressOrder,
+            onInfoOrder: selecting ? (order) => selection.toggle(order.map.id) : onInfoOrder,
+            onLongPressOrder: selection == null
+                ? onLongPressOrder
+                : (order) => selection.toggle(order.map.id),
           ),
       ]))],
     );
@@ -100,7 +111,10 @@ class _OrdersModulePage extends StatelessWidget {
 }
 
 class _AdminModulesBody extends StatelessWidget {
+  final ProductionOrderReport? report;
+
   const _AdminModulesBody({
+    this.report,
     this.pageLoading = false,
     this.pageWrapper,
     this.movePageWrapper,
@@ -266,6 +280,12 @@ class _AdminModulesBody extends StatelessWidget {
             orderStatusesByOrderId: orderStatusesByOrderId,
             queueStatesByApparatus: queueStatesByApparatus,
           );
+    final matches = report?.matchingIds;
+    final visibleOrders = filterProductionOrders(
+      orders: activeOrders,
+      query: searchQuery,
+      customerNameByMapId: customerNameByMapId,
+    );
     final sequenceOrders = selectedApparatus == null
         ? const <ProductionMapSaved>[]
         : ordersForApparatus(selectedApparatus!);
@@ -326,13 +346,16 @@ class _AdminModulesBody extends StatelessWidget {
                       },
                     ),
                   _OpenedOrderModule.orders => _OrdersModulePage(
+                      report: report,
                       queueActionControlsByApparatus:
                           queueActionControlsByApparatus,
                       orderRows: orderRows,
-                      pendingRows: pendingRows,
+                      pendingRows: matches == null
+                          ? pendingRows
+                          : pendingRows.where((row) => matches.contains(row.id)).toList(),
                       onPendingRow: onPendingRow,
                       pendingOrders: pendingOrders
-                          .where((o) => o.matches(searchQuery))
+                          .where((o) => o.matches(searchQuery) && (matches == null || matches.contains(o.id)))
                           .toList(),
                       pendingOrdersError: pendingOrdersError,
                       onPendingOrder: onPendingOrder,
@@ -340,11 +363,9 @@ class _AdminModulesBody extends StatelessWidget {
                       bottomPadding: bottomPadding,
                       orders: activeOrders,
                       apparatusCatalog: apparatus,
-                      visibleOrders: filterProductionOrders(
-                        orders: activeOrders,
-                        query: searchQuery,
-                        customerNameByMapId: customerNameByMapId,
-                      ),
+                      visibleOrders: matches == null
+                          ? visibleOrders
+                          : visibleOrders.where((order) => matches.contains(order.map.id)).toList(),
                       customerNameByMapId: customerNameByMapId,
                       orderStatusesByOrderId: orderStatusesByOrderId,
                       orderControlsByOrderId: orderControlsByOrderId,

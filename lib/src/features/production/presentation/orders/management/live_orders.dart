@@ -121,6 +121,7 @@ extension _AdminOrdersPagedLive on _ProductionOrdersScreenState {
 
   void _startAdminNotifications() {
     _stopAdminNotifications();
+    if (widget.report != null) return;
     if (widget.liveEventsLoader != null && widget.notificationEventsLoader == null) return;
     unawaited(_runAdminNotifications(_adminNotificationGeneration));
   }

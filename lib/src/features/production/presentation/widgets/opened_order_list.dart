@@ -150,8 +150,8 @@ class OpenedOrderList extends StatelessWidget {
                 l10n: l10n,
               ),
         tone: tone,
-        selected:
-            orderId == selectedOrderId || selectedOrderIds.contains(orderId),
+        selected: orderId == selectedOrderId,
+        marked: selectedOrderIds.contains(orderId),
         onInfo: onInfoOrder == null ? null : () => onInfoOrder!(order),
         onLongPress: () => onLongPressOrder(order),
       );
@@ -189,6 +189,7 @@ class _OpenedOrderRow extends StatelessWidget {
     required this.watermarks,
     required this.tone,
     this.selected = false,
+    this.marked = false,
     this.includeApparatusCount = true,
     required this.onInfo,
     required this.onLongPress,
@@ -199,6 +200,7 @@ class _OpenedOrderRow extends StatelessWidget {
   final List<_OrderWatermarkData> watermarks;
   final OrderCardTone tone;
   final bool selected;
+  final bool marked;
   final bool includeApparatusCount;
   final VoidCallback? onInfo;
   final VoidCallback onLongPress;
@@ -256,6 +258,7 @@ class _OpenedOrderRow extends StatelessWidget {
               width: kOrderCoverWidth,
               child: ProductionOrderCoverImage(map: map),
             ),
+            if (marked) OrderSelectionMark(id: map.id.trim()),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 kOrderCoverWidth + 12,
