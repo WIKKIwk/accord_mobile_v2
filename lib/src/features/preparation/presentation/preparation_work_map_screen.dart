@@ -605,11 +605,7 @@ class _PreparationWorkMapScreenState extends State<PreparationWorkMapScreen>
             _search.clear();
             _searchChanged('');
           },
-          onBackWithContext: (context) =>
-              AppShellDrawerScope.maybeOf(context)?.openDrawer(),
-          leadingIcon: Icons.menu_rounded,
-          leadingTooltip:
-              MaterialLocalizations.of(context).openAppDrawerTooltip,
+          fallbackRoute: AppRoutes.preparation,
         ),
         contentPadding: EdgeInsets.zero,
         drawer: const PreparationDrawer(

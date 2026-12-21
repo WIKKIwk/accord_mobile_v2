@@ -559,6 +559,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Amalda ishlab chiqarilgan rulonlar'), findsOneWidget);
       expect(find.text('Jami astatka: 50 m'), findsOneWidget);
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+      expect(find.byType(PreparationWorkMapScreen), findsNothing);
+      expect(navigator.currentState!.canPop(), isFalse);
       await tester.pumpWidget(const SizedBox.shrink());
     },
         () => MockClient((request) async {
