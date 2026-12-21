@@ -9,7 +9,9 @@ String? _flag(dynamic v) => v == null
 // Reversals carry the opposite stock delta. Reservations are not consumption.
 num? _used(RecordRow row) {
   if (!const {'consumption_posted', 'consumption_reversed'}
-      .contains(row['kind'])) return null;
+      .contains(row['kind'])) {
+    return null;
+  }
   final delta = _number(row['delta']);
   return delta == null ? null : -delta;
 }

@@ -168,8 +168,9 @@ class ReportData {
     if (requested.isNotEmpty && !requested.containsKey(r['worker'])) {
       return false;
     }
-    if (!filtered || conditions.any((c) => _workerOnly(c) && accepts(r, c)))
+    if (!filtered || conditions.any((c) => _workerOnly(c) && accepts(r, c))) {
       return true;
+    }
     if (value(r, 'node').isNotEmpty) {
       return matchedStages[stageKey(r)]?.any((c) => accepts(r, c)) ?? false;
     }
