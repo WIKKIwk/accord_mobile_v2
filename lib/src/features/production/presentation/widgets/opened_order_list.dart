@@ -27,6 +27,7 @@ class OpenedOrderList extends StatelessWidget {
   const OpenedOrderList({
     super.key,
     this.asSliver = false,
+    this.rowGap = 4,
     this.pendingOrders = const [],
     this.orderRows = const {},
     this.pendingRows = const [],
@@ -52,6 +53,7 @@ class OpenedOrderList extends StatelessWidget {
   final List<AdminPendingOrderListRow> pendingRows;
   final ValueChanged<AdminPendingOrderListRow>? onPendingRow;
   final bool asSliver;
+  final double rowGap;
   final ValueChanged<PendingOrder>? onPendingOrder;
   final List<ProductionMapSaved> orders;
   final List<AdminApparatus> apparatusCatalog;
@@ -166,7 +168,7 @@ class OpenedOrderList extends StatelessWidget {
               : index < pendingCount
                   ? 'pending-${pendingOrders[index - pendingRows.length].id}'
                   : 'order-${orders[index - pendingCount].map.id}'),
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: EdgeInsets.only(bottom: rowGap),
           child: buildChild(index),
         ),
         childCount: totalCount,

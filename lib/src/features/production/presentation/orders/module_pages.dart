@@ -84,6 +84,7 @@ class _OrdersModulePage extends StatelessWidget {
         else
           OpenedOrderList(
             asSliver: true,
+            rowGap: selection == null ? 4 : 2,
             pendingOrders: pendingOrders,
             orderRows: orderRows,
             pendingRows: pendingRows,

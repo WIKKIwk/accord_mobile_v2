@@ -138,6 +138,8 @@ void main() {
         final secondBounds = tester.getRect(row('B'));
         final draft = find.byKey(const ValueKey('pending-order-draft'));
         final draftBounds = tester.getRect(draft);
+        expect(firstBounds.top - draftBounds.bottom, 2);
+        expect(secondBounds.top - firstBounds.bottom, 2);
         void expectStableList() {
           expect(tester.getRect(row('A')), firstBounds);
           expect(tester.getRect(row('B')), secondBounds);
