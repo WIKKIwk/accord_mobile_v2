@@ -110,6 +110,7 @@ void main() {
             capabilities: ['brigader.access']);
       }
       final reads = <String?>[];
+      final reports = <Uri>[];
       await http.runWithClient(() async {
         await open(tester);
         expect(reads, [null, 'more']);
@@ -140,6 +141,11 @@ void main() {
         await tester.tap(find.text('PDF'));
         await tester.pumpAndSettle();
         expect(find.textContaining('PDF · 2 ta tanlandi'), findsOneWidget);
+        expect(find.textContaining('ma’lumot yo‘q'), findsOneWidget);
+        expect(reports.single.queryParameters, {
+          'from': productionToday().toIso8601String().split('T').first,
+          'to': productionToday().toIso8601String().split('T').first
+        });
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Tozalash'));
@@ -151,8 +157,16 @@ void main() {
         await tester.tap(find.text('Excel'));
         await tester.pumpAndSettle();
         expect(find.textContaining('Excel · Barchasi'), findsOneWidget);
+        expect(reports.length, 2);
       },
           () => MockClient((request) async {
+                if (request.url.path.endsWith('/production-report')) {
+                  reports.add(request.url);
+                  expect(request.method, 'GET');
+                  return http.Response(
+                      jsonEncode({'version': 1, 'orders': [], 'batches': []}),
+                      200);
+                }
                 if (request.url.path.endsWith('/order-page')) {
                   final query = request.url.queryParameters;
                   expect(query['view'], 'orders');
@@ -208,6 +222,8 @@ void main() {
       await tap('Qo‘llash');
       expect(find.text('Bosma · B1, B2 · Vali · Tugallangan'), findsOneWidget);
       expect(find.text('Laminatsiya · Boshlanmagan'), findsOneWidget);
+      expect(find.byKey(const ValueKey('opened-order-A')), findsOneWidget);
+      expect(find.byKey(const ValueKey('opened-order-B')), findsNothing);
       await tap('Filtr (2)');
       await tap('Jarayon: Bosma');
       await tap('Laminatsiya');
@@ -224,6 +240,37 @@ void main() {
         () => MockClient((request) async {
               final data = switch (request.url.path) {
                 '/v1/mobile/admin/production-maps/order-page' => reportPage(),
+                '/v1/mobile/admin/production-maps/production-report' => {
+                    'version': 1,
+                    'orders': [
+                      {
+                        'oid': 'A',
+                        'number': 'A',
+                        'product': 'Filtered',
+                        'stages': [
+                          {'machine': 'apparatus:print:1', 'node': 'first'},
+                          {'machine': 'apparatus:laminate:3', 'node': 'second'}
+                        ]
+                      },
+                      {'oid': 'B', 'number': 'B', 'product': 'Excluded'}
+                    ],
+                    'states': [
+                      {
+                        'oid': 'A',
+                        'machine': 'apparatus:print:1',
+                        'node': 'first',
+                        'state': 'completed'
+                      }
+                    ],
+                    'batches': [
+                      {
+                        'oid': 'A',
+                        'worker': 'w1',
+                        'machine': 'apparatus:print:1',
+                        'node': 'first'
+                      }
+                    ]
+                  },
                 '/v1/mobile/admin/apparatus' => [
                     machine('print', 'B1', 1),
                     machine('print', 'B2', 2),

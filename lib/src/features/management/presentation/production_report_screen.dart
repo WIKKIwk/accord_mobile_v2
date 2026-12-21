@@ -1,3 +1,6 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/services.dart' show rootBundle, Uint8List;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
@@ -6,6 +9,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/buttons/app_action_button_styles.dart';
+import '../../../core/widgets/feedback/dialog_title_row.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
@@ -13,6 +17,8 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../production/presentation/widgets/opened_order_list.dart';
 import '../../shared/models/app_models.dart';
 import '../logic/report_condition.dart';
+import '../logic/report_data.dart';
+import '../logic/report_export.dart';
 import 'widgets/management_shell.dart';
 import 'widgets/report_filter_sheet.dart';
 import 'widgets/report_period_picker.dart';
@@ -48,6 +54,9 @@ class _OrdersReportState extends State<_OrdersReport> {
   AdminProductionOrderPage? _last;
   bool _loading = false;
   bool _failed = false;
+  bool _exporting = false;
+  int _revision = 0;
+  bool _useReport = false;
 
   @override
   void initState() {
@@ -78,15 +87,54 @@ class _OrdersReportState extends State<_OrdersReport> {
       _loading = true;
       _failed = false;
     });
+    final revision = _revision;
     final previous = append ? _last : null;
     try {
       final api = MobileApi.instance;
+      if (_useReport) {
+        final (data, catalog) = await (
+          api.productionReport(_period.dates.start, _period.dates.end),
+          _catalog.isEmpty
+              ? api.adminApparatus(limit: 10000)
+              : Future.value(_catalog),
+        ).wait;
+        if (!mounted ||
+            revision != _revision ||
+            _scope != currentSessionReadScope()) {
+          return;
+        }
+        _catalog = catalog;
+        final report = ReportData(data, _conditions, catalog, {});
+        _rows.clear();
+        for (final o in report.orders.values) {
+          final id = value(o, 'oid');
+          final state = value(o, 'status');
+          _rows[id] = AdminOrderListRow(
+              id: id,
+              code: value(o, 'code').isEmpty
+                  ? value(o, 'number')
+                  : value(o, 'code'),
+              documentOrderNumber: value(o, 'number'),
+              title: value(o, 'product'),
+              customerName: value(o, 'customer'),
+              imageId: value(o, 'image_id'),
+              displayState: adminSequenceListDisplayStates.contains(state)
+                  ? state
+                  : 'pending');
+        }
+        _selected.retainWhere(_rows.containsKey);
+        return;
+      }
       final (page, catalog) = await (
         api.adminProductionOrderPage(AdminProductionOrderPageRequest(
             view: 'orders', cursor: previous?.nextCursor)),
         append ? Future.value(_catalog) : api.adminApparatus(limit: 10000),
       ).wait;
-      if (!mounted || _scope != currentSessionReadScope()) return;
+      if (!mounted ||
+          revision != _revision ||
+          _scope != currentSessionReadScope()) {
+        return;
+      }
       if (page == null ||
           !page.isOrdersList ||
           page.offset != (append ? _rows.length + _pending.length : 0) ||
@@ -116,9 +164,9 @@ class _OrdersReportState extends State<_OrdersReport> {
         if (mounted) _loadMore();
       });
     } catch (_) {
-      _failed = true;
+      if (revision == _revision) _failed = true;
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && revision == _revision) setState(() => _loading = false);
     }
   }
 
@@ -128,16 +176,117 @@ class _OrdersReportState extends State<_OrdersReport> {
     });
   }
 
-  void _format(String format) {
-    if (!mounted || _scope != currentSessionReadScope()) return;
+  void _filtersChanged() {
+    _revision++;
+    _useReport = true;
+    _loading = false;
+    _last = null;
+    _selected.clear();
+    _rows.clear();
+    _pending.clear();
+    _load();
+  }
+
+  Future<void> _format(String format) async {
+    if (!mounted || _exporting || _scope != currentSessionReadScope()) return;
     final l10n = context.l10n;
     final target = _selected.isEmpty
         ? l10n.reportText('all')
         : l10n.reportSelected(_selected.length);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-          content: Text('$format · $target\n${l10n.reportExportUnavailable}')));
+    final title = '$format · $target';
+    final selection = Set<String>.of(_selected);
+    final conditions = _conditions.map(ReportCondition.copy).toList();
+    final dates = _period.dates;
+    final revision = _revision;
+    String day(DateTime d) => d.toIso8601String().split('T').first;
+    final period = day(dates.start) == day(dates.end)
+        ? day(dates.start)
+        : '${day(dates.start)} – ${day(dates.end)}';
+    final filters = [
+      target,
+      ...conditions
+          .map((c) => _summary(c, includeWorkers: false))
+          .where((s) => s.isNotEmpty)
+    ].join(' / ');
+    bool active() =>
+        mounted && revision == _revision && _scope == currentSessionReadScope();
+    void message(String key) {
+      if (!active()) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+            SnackBar(content: Text('$title\n${l10n.reportText(key)}')));
+    }
+
+    setState(() => _exporting = true);
+    try {
+      final raw =
+          await MobileApi.instance.productionReport(dates.start, dates.end);
+      if (!active()) return;
+      final report = ReportData(raw, conditions, _catalog, selection);
+      if (report.empty) {
+        message('noData');
+        return;
+      }
+      final assets = <Uint8List>[];
+      if (format == 'PDF') {
+        for (final path in const [
+          'assets/fonts/google_sans/GoogleSans-Regular.ttf',
+          'assets/fonts/google_sans/GoogleSans-Bold.ttf',
+          'assets/fonts/noto_naskh_arabic/NotoNaskhArabic.ttf',
+          'assets/branding/accord_pdf_wordmark.png'
+        ]) {
+          final asset = await rootBundle.load(path);
+          assets.add(asset.buffer
+              .asUint8List(asset.offsetInBytes, asset.lengthInBytes));
+        }
+      }
+      if (!active()) return;
+      final files = await compute(_makeFiles,
+          ReportExport(report, format, period, filters, assets: assets));
+      if (!mounted || !active()) return;
+      await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+              title: DialogTitleRow(
+                  title: title,
+                  onClose: () => Navigator.pop(ctx),
+                  closeTooltip: l10n.closeAction),
+              content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(period),
+                    for (final (i, f) in files.indexed)
+                      ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(i == 0
+                              ? Icons.description_outlined
+                              : Icons.folder_zip_outlined),
+                          title: Text(report.single
+                              ? report.workers.values.single
+                              : l10n.reportText(
+                                  i == 0 ? 'general' : 'workersZip')),
+                          subtitle: Text(
+                              '${f.filename.split('.').last.toUpperCase()} · ${(f.bytes.length / 1024).toStringAsFixed(1)} KB'),
+                          trailing: const Icon(Icons.download_rounded),
+                          onTap: () async {
+                            if (!active()) return;
+                            try {
+                              await FilePicker.platform.saveFile(
+                                  fileName: f.filename,
+                                  bytes: Uint8List.fromList(f.bytes));
+                            } catch (_) {
+                              if (ctx.mounted) Navigator.pop(ctx);
+                              message('saveError');
+                            }
+                          })
+                  ])));
+    } catch (_) {
+      message('exportError');
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
   }
 
   Future<void> _edit() async {
@@ -154,16 +303,17 @@ class _OrdersReportState extends State<_OrdersReport> {
     }
     setState(() {
       _conditions = result;
-      _selected.clear();
+      _filtersChanged();
     });
   }
 
-  String _summary(ReportCondition condition) {
+  String _summary(ReportCondition condition, {bool includeWorkers = true}) {
     final text = context.l10n.reportText;
     return [
       if (condition.family != null) text(condition.family!),
       if (condition.machines.isNotEmpty) condition.machines.values.join(', '),
-      if (condition.workers.isNotEmpty) condition.workers.values.join(', '),
+      if (includeWorkers && condition.workers.isNotEmpty)
+        condition.workers.values.join(', '),
       if (condition.statuses.isNotEmpty)
         condition.statuses.map((s) => text(s.name)).join(', '),
     ].join(' · ');
@@ -182,7 +332,7 @@ class _OrdersReportState extends State<_OrdersReport> {
                   value: _period,
                   onChanged: (value) => setState(() {
                         _period = value;
-                        _selected.clear();
+                        _filtersChanged();
                       }))),
           FilledButton.tonalIcon(
             style: appCompactActionButtonStyle(Theme.of(context).textTheme),
@@ -207,7 +357,7 @@ class _OrdersReportState extends State<_OrdersReport> {
               icon: const Icon(Icons.close_rounded),
               onPressed: () => setState(() {
                 _conditions.remove(condition);
-                _selected.clear();
+                _filtersChanged();
               }),
             ),
           ),
@@ -263,6 +413,11 @@ class _OrdersReportState extends State<_OrdersReport> {
                     controller: DefaultTabController.of(context),
                     tabs: [Tab(text: l10n.adminText('production.orders'))],
                   ),
+                  if (_exporting)
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      const AppLoadingIndicator(),
+                      Text(l10n.reportText('preparing'))
+                    ]),
                   if (_selected.isNotEmpty)
                     Padding(
                       padding:
@@ -313,3 +468,6 @@ class _OrdersReportState extends State<_OrdersReport> {
     );
   }
 }
+
+Future<List<DownloadedFile>> _makeFiles(ReportExport request) =>
+    request.create();

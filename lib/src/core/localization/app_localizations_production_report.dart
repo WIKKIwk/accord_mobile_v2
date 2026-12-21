@@ -4,13 +4,25 @@ extension ProductionReportLabels on AppLocalizations {
   String get reportTitle => _t('Hisobot', 'Report', 'Отчёт', 'رپورٹ');
   String reportSelected(int count) => _t('$count ta tanlandi',
       '$count selected', 'Выбрано: $count', '$count منتخب کیے گئے');
-  String get reportExportUnavailable => _t(
-      'Faylni yuklab olish hozircha mavjud emas',
-      'File download is not available yet',
-      'Скачивание файла пока недоступно',
-      'فائل ڈاؤن لوڈ ابھی دستیاب نہیں ہے');
-
   String reportText(String key) => switch (key) {
+        'preparing' => _t('Fayllar tayyorlanmoqda…', 'Preparing files…',
+            'Подготовка файлов…', 'فائلیں تیار ہو رہی ہیں…'),
+        'general' => _t('Umumiy hisobot', 'Combined report', 'Сводный отчёт',
+            'مشترکہ رپورٹ'),
+        'workersZip' => _t('Ishchilar bo‘yicha ZIP', 'Individual reports ZIP',
+            'Архив по сотрудникам', 'کارکنوں کی الگ رپورٹس'),
+        'noData' => _t(
+            'Tanlangan davr va filtrlar bo‘yicha ma’lumot yo‘q',
+            'No data for this period and filters',
+            'Нет данных за период с этими фильтрами',
+            'منتخب مدت اور فلٹرز کے لیے کوئی ڈیٹا نہیں'),
+        'exportError' => _t(
+            'Hisobotni tayyorlab bo‘lmadi. Davrni tekshirib, qayta urining.',
+            'Report failed. Check the dates and retry.',
+            'Не удалось создать отчёт. Проверьте даты и повторите.',
+            'رپورٹ تیار نہیں ہوئی۔ تاریخیں چیک کریں اور دوبارہ کوشش کریں۔'),
+        'saveError' => _t('Faylni saqlab bo‘lmadi', 'Could not save file',
+            'Не удалось сохранить файл', 'فائل محفوظ نہیں ہو سکی'),
         'filter' => _t('Filtr', 'Filter', 'Фильтр', 'فلٹر'),
         'today' => _t('Bugun', 'Today', 'Сегодня', 'آج'),
         'yesterday' => _t('Kecha', 'Yesterday', 'Вчера', 'کل'),
