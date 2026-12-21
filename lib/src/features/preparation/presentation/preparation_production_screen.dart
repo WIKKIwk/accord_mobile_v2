@@ -41,7 +41,13 @@ part 'preparation_production_notes.dart';
 part 'preparation_production_sync.dart';
 
 class PreparationProductionScreen extends StatefulWidget {
-  const PreparationProductionScreen({super.key})
+  const PreparationProductionScreen({Key? key})
+      : this._(key: key, showPaddons: false);
+
+  const PreparationProductionScreen.paddons({Key? key})
+      : this._(key: key, showPaddons: true);
+
+  const PreparationProductionScreen._({super.key, required this.showPaddons})
       : materialPaddonsOnly = false,
         paddonsTabActive = true,
         paddonsRevision = 0,
@@ -54,7 +60,10 @@ class PreparationProductionScreen extends StatefulWidget {
     required this.paddonsRevision,
     required TextEditingController this.paddonsSearchController,
     required this.onPaddonsChanged,
-  }) : materialPaddonsOnly = true;
+  })  : showPaddons = true,
+        materialPaddonsOnly = true;
+
+  final bool showPaddons;
 
   final bool materialPaddonsOnly;
   final bool paddonsTabActive;
@@ -386,7 +395,7 @@ class PreparationProductionScreenState
   String _paddonStatus = 'all';
   final _selectedBatches = <String, _ProductionNoteTarget>{};
   bool _statusExpanded = false;
-  late _ProductionView _view = widget.materialPaddonsOnly
+  late _ProductionView _view = widget.showPaddons
       ? _ProductionView.paddons
       : _ProductionView.batches;
   bool get _showPaddons => _view == _ProductionView.paddons;
@@ -399,14 +408,19 @@ class PreparationProductionScreenState
         status: view == _ProductionView.paddons ? _paddonStatus : _status,
       );
 
+  static const _journalViews = [
+    _ProductionView.orders,
+    _ProductionView.batches,
+    _ProductionView.rolls,
+  ];
   late final _tabs = TabController(
-    length: _ProductionView.values.length,
+    length: _journalViews.length,
     initialIndex: _ProductionView.batches.index,
     vsync: this,
   )..addListener(_syncViewFromTab);
 
   void _syncViewFromTab() {
-    final view = _ProductionView.values[_tabs.index];
+    final view = _journalViews[_tabs.index];
     if (view != _view) _filter(view: view);
   }
 
@@ -679,7 +693,7 @@ class PreparationProductionScreenState
       _search.dispose();
     }
     _searchFocus.dispose();
-    if (!widget.materialPaddonsOnly) {
+    if (!widget.showPaddons) {
       _tabs
         ..removeListener(_syncViewFromTab)
         ..dispose();
@@ -741,7 +755,7 @@ class PreparationProductionScreenState
       return _buildJournalContent();
     }
     return AppShell(
-      title: 'Ishlab chiqarish jurnali',
+      title: widget.showPaddons ? 'Paddonlar' : 'Ishlab chiqarish jurnali',
       subtitle: '',
       nativeTopBar: true,
       actions: const [WasteOperatorAction()],
@@ -750,8 +764,10 @@ class PreparationProductionScreenState
       showProfileActionResolver: () => !_searchFocus.hasFocus,
       titleWidget: _buildJournalSearch(),
       contentPadding: EdgeInsets.zero,
-      drawer: const PreparationDrawer(
-        selectedRouteName: AppRoutes.preparationProduction,
+      drawer: PreparationDrawer(
+        selectedRouteName: widget.showPaddons
+            ? AppRoutes.preparationPaddons
+            : AppRoutes.preparationProduction,
       ),
       bottom: PreparationDock(primaryFabActions: _journalFabActions),
       child: _buildJournalContent(),
@@ -785,7 +801,7 @@ class PreparationProductionScreenState
 
   Widget _buildJournalContent() => Column(
     children: [
-      if (!widget.materialPaddonsOnly)
+      if (!widget.showPaddons)
         IgnorePointer(
           ignoring: !currentAccount,
           child: SurfaceTabBar(
@@ -804,10 +820,6 @@ class PreparationProductionScreenState
               Tab(
                 key: ValueKey('production-view-rolls'),
                 child: UrduAwareText('Rulonlar', textAlign: TextAlign.center),
-              ),
-              Tab(
-                key: ValueKey('production-view-paddons'),
-                child: UrduAwareText('Paddonlar', textAlign: TextAlign.center),
               ),
             ],
           ),
@@ -861,7 +873,7 @@ class PreparationProductionScreenState
         ),
       ),
       Expanded(
-        child: widget.materialPaddonsOnly
+        child: widget.showPaddons
             ? _journalTab(_ProductionView.paddons)
             : TabBarView(
                 key: const ValueKey('production-view-pages'),
@@ -870,7 +882,7 @@ class PreparationProductionScreenState
                     ? null
                     : const NeverScrollableScrollPhysics(),
                 children: [
-                  for (final view in _ProductionView.values) _journalTab(view),
+                  for (final view in _journalViews) _journalTab(view),
                 ],
               ),
       ),

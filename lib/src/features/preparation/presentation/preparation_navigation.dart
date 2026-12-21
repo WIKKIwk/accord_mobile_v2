@@ -375,6 +375,13 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
             selectedIcon: Icons.precision_manufacturing,
             routeName: AppRoutes.preparationProduction,
           ),
+        if (RouteAccess.canOpen(AppRoutes.preparationPaddons))
+          RoleNavigationDrawerDestination(
+            label: l10n.uiText('Paddonlar'),
+            icon: Icons.inventory_2_outlined,
+            selectedIcon: Icons.inventory_2,
+            routeName: AppRoutes.preparationPaddons,
+          ),
         const RoleNavigationDrawerDestination(
           label: 'Formulalar',
           icon: Icons.functions_outlined,

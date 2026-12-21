@@ -65,7 +65,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byType(SummaryCard), findsNWidgets(7));
+      expect(find.byType(SummaryCard), findsNWidgets(8));
       for (final title in [
         'Ombor',
         'Seriyolarim',
@@ -73,6 +73,7 @@ void main() {
         'Buyurtmalar',
         'Ishlab chiqarish navbati',
         'Ishlab chiqarish jurnali',
+        'Paddonlar',
         'Formulalar',
       ]) {
         final finder = find.ancestor(
@@ -258,6 +259,10 @@ void main() {
           warehouses = ['Tayyorlov ombori'];
           expect(find.byIcon(Icons.refresh), findsNothing);
           final homeList = find.byType(ListView).first;
+          tester.state<ScrollableState>(find.descendant(
+            of: homeList, matching: find.byType(Scrollable),
+          ).first).position.jumpTo(0);
+          await tester.pumpAndSettle();
           await tester.fling(homeList, const Offset(0, 600), 1000);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);

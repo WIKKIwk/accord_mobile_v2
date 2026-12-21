@@ -256,10 +256,13 @@ void main() {
   test('production route requires the master role and its workspace capability',
       () {
     expect(AppRouter.canOpenRoute(AppRoutes.preparationProduction), isTrue);
+    expect(AppRouter.canOpenRoute(AppRoutes.preparationPaddons), isTrue);
     AppSession.instance.profile = _profile(role: UserRole.admin);
     expect(AppRouter.canOpenRoute(AppRoutes.preparationProduction), isFalse);
+    expect(AppRouter.canOpenRoute(AppRoutes.preparationPaddons), isFalse);
     AppSession.instance.profile = _profile(capabilities: const []);
     expect(AppRouter.canOpenRoute(AppRoutes.preparationProduction), isFalse);
+    expect(AppRouter.canOpenRoute(AppRoutes.preparationPaddons), isFalse);
   });
 
   testWidgets('order detail separates the planned lanes, shared parent and measured child', (tester) async {
@@ -779,6 +782,7 @@ void main() {
       };
       expect(drawer.selectedRouteName, AppRoutes.preparationProduction);
       expect(routes['Ishlab chiqarish jurnali'], AppRoutes.preparationProduction);
+      expect(routes['Paddonlar'], AppRoutes.preparationPaddons);
       expect(routes['Buyurtmalar'], AppRoutes.supplySequence);
       expect(tester.takeException(), isNull);
     },
@@ -813,7 +817,6 @@ void main() {
         ('orders', 'Buyurtmalar'),
         ('batches', 'Partiyalar'),
         ('rolls', 'Rulonlar'),
-        ('paddons', 'Paddonlar'),
       ]) {
         final tab = find.byKey(ValueKey('production-view-$key'));
         final tabRect = tester.getRect(tab);
@@ -852,10 +855,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('production-status-active')));
       await tester.pumpAndSettle();
 
-      final paddons = find.byKey(const ValueKey('production-view-paddons'));
-      await tester.ensureVisible(paddons);
-      await tester.pumpAndSettle();
-      await tester.tap(paddons);
+      Navigator.of(tester.element(find.byType(PreparationProductionScreen)))
+          .pushNamed(AppRoutes.preparationPaddons);
       await tester.pumpAndSettle();
       expect(requests.last.path, endsWith('/raw-material-paddons'));
       expect(requests.last.queryParameters['status'], 'all');
@@ -903,11 +904,9 @@ void main() {
       expect(find.byKey(const ValueKey('preparation-paddon:p1')), findsNothing);
       expect(find.text('Xomashyo paddonlari topilmadi.'), findsOneWidget);
 
-      final batches = find.byKey(const ValueKey('production-view-batches'));
-      await tester.ensureVisible(batches);
-      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('production-view-tabs')), findsNothing);
       final readsBeforeReturning = requests.length;
-      await tester.tap(batches);
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
       expect(requests.length, readsBeforeReturning);
       expect(requests.lastWhere((uri) => uri.path.endsWith('/production/batches'))
@@ -996,16 +995,9 @@ void main() {
           await tester.pumpWidget(_app(
             materialRole
                 ? const InventoryMovementsScreen(openMaterialPaddons: true)
-                : const PreparationProductionScreen(),
+                : const PreparationProductionScreen.paddons(),
           ));
           await tester.pumpAndSettle();
-          if (!materialRole) {
-            final tab = find.byKey(const ValueKey('production-view-paddons'));
-            await tester.ensureVisible(tab);
-            await tester.pumpAndSettle();
-            await tester.tap(tab);
-            await tester.pumpAndSettle();
-          }
           final row = find.byKey(const ValueKey('preparation-paddon:p1'));
           expect(find.descendant(of: row, matching: find.textContaining('0 kg')),
               findsOneWidget);
@@ -1073,7 +1065,7 @@ void main() {
       await _withApp(tester, () async {
         await tester.pumpWidget(_app(materialRole
             ? const InventoryMovementsScreen()
-            : const PreparationProductionScreen()));
+            : const PreparationProductionScreen.paddons()));
         await tester.pumpAndSettle();
         if (materialRole) {
           expect(
@@ -1088,11 +1080,6 @@ void main() {
           expect(find.text('Kiruvchi'), findsNothing);
         } else {
           expect(find.byIcon(Icons.add_rounded), findsOneWidget);
-          final paddons = find.byKey(const ValueKey('production-view-paddons'));
-          await tester.ensureVisible(paddons);
-          await tester.pumpAndSettle();
-          await tester.tap(paddons);
-          await tester.pumpAndSettle();
         }
         final primary = find.byKey(const ValueKey('app-primary-navigation-button'));
         await tester.tap(materialRole ? _paddonsFabButton() : primary);
@@ -1235,10 +1222,8 @@ void main() {
     await _withApp(tester, () async {
       await tester.pumpWidget(_app(const PreparationProductionScreen()));
       await tester.pumpAndSettle();
-      final paddons = find.byKey(const ValueKey('production-view-paddons'));
-      await tester.ensureVisible(paddons);
-      await tester.pumpAndSettle();
-      await tester.tap(paddons);
+      Navigator.of(tester.element(find.byType(PreparationProductionScreen)))
+          .pushNamed(AppRoutes.preparationPaddons);
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
@@ -1290,6 +1275,8 @@ void main() {
           findsOneWidget);
       expect(find.byKey(const ValueKey('paddon-open-issue')), findsNothing);
       Navigator.of(tester.element(qr)).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('production-view-rolls')));
@@ -1855,7 +1842,7 @@ void main() {
               _app(
                 viaScan
                     ? const InventoryMovementsScreen(openMaterialPaddons: true)
-                    : const PreparationProductionScreen(),
+                    : const PreparationProductionScreen.paddons(),
               ),
             );
             await tester.pumpAndSettle();
@@ -1874,11 +1861,6 @@ void main() {
               await tester.pumpAndSettle();
               expect(lookedUp, [code]);
             } else {
-              final tab = find.byKey(const ValueKey('production-view-paddons'));
-              await tester.ensureVisible(tab);
-              await tester.pumpAndSettle();
-              await tester.tap(tab);
-              await tester.pumpAndSettle();
               await tester.tap(
                 find.byKey(const ValueKey('preparation-paddon:p1')),
               );
@@ -2408,9 +2390,8 @@ void main() {
       await tester.pumpAndSettle();
       Navigator.of(tester.element(find.byType(PreparationProductionOrderScreen))).pop();
       await tester.pumpAndSettle();
-      final paddons = find.byKey(const ValueKey('production-view-paddons'));
-      await tester.ensureVisible(paddons);
-      await tester.tap(paddons);
+      Navigator.of(tester.element(find.byType(PreparationProductionScreen)))
+          .pushNamed(AppRoutes.preparationPaddons);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('preparation-paddon:p1')));
       await tester.pumpAndSettle();

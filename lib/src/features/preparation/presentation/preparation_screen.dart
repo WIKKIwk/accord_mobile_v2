@@ -463,6 +463,13 @@ class _PreparationScreenState extends State<PreparationScreen> {
                             () => Navigator.of(context)
                                 .pushNamed(AppRoutes.preparationProduction)
                           ),
+                          if (RouteAccess.canOpen(AppRoutes.preparationPaddons))
+                            (
+                              M3SegmentVerticalSlot.middle,
+                              'Paddonlar',
+                              () => Navigator.of(context)
+                                  .pushNamed(AppRoutes.preparationPaddons)
+                            ),
                           (
                             M3SegmentVerticalSlot.bottom,
                             'Formulalar',

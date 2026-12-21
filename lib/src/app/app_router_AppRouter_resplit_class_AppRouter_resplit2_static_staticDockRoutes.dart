@@ -74,6 +74,7 @@ const _appRouterStaticDockRoutes =
   AppRoutes.preparationWarehouse,
   AppRoutes.preparationFormulas,
   AppRoutes.preparationProduction,
+  AppRoutes.preparationPaddons,
   AppRoutes.preparationWorkMap,
   AppRoutes.preparationApparatusWorkers,
   AppRoutes.preparationAdditionalSettings,
