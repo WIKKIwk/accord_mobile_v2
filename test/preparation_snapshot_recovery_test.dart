@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
@@ -67,6 +69,57 @@ void main() {
                       '{"assigned_warehouses":["Sex ombori"],"materials":[],"orders":[],"history":[]}',
                       200);
             }));
+  });
+
+  testWidgets('home counts only unplanned orders and runnable pending plans',
+      (tester) async {
+    await http.runWithClient(() async {
+      await tester.pumpWidget(_app);
+      await tester.pumpAndSettle();
+      expect(find.text('2 rejasiz'), findsOneWidget);
+      expect(find.text('1 navbatda'), findsOneWidget);
+      expect(find.textContaining('qabul qilish'), findsNothing);
+    }, () => MockClient((request) async {
+      final body = switch (request.url.pathSegments.last) {
+        'snapshot' => {
+          'materials': [], 'orders': [], 'history': [],
+          'responsibilities': [{'material_id': 'pe', 'material_name': 'PE'}],
+        },
+        'orders' => {
+          'ok': true, 'projection': 'preparation_order_list_v1',
+          'scope': 'master|all', 'epoch': 'test', 'rev': 1,
+          'version': '1' * 64, 'phase': request.url.queryParameters['phase'],
+          'all_apparatus': true, 'apparatus_id': '', 'apparatus': [],
+          'limit': 30, 'search': '', 'total': 2, 'next_cursor': null,
+          'rows': [
+            for (final id in [1, 2])
+              {'id': 'id-$id', 'code': '0$id', 'order_number': 'N$id',
+                'title': 'Product', 'customer_name': '', 'image_id': '', 'position': id},
+          ],
+        },
+        'work-map' => {
+          'sequence_version': 'v1',
+          'jobs': [
+            for (final id in [1, 2, 3])
+              {
+                'id': id, 'revision': 0, 'submitted_at': 1700000000,
+                'status': id == 1 ? 'in_progress' : 'pending',
+                'reported_remainder_m': 0,
+                'plan': {
+                  'material_name': 'PE', 'micron': 60, 'width_mm': 2100,
+                  'parent_metres': 5000, 'extra_width_mm': 0,
+                  if (id != 3) 'preparation_formula': {
+                    'variant_name': 'Asosiy', 'variant_code': 'C-1', 'formulas': [],
+                  },
+                  'orders': [], 'variants': [],
+                },
+              },
+          ],
+        },
+        _ => throw StateError(request.url.path),
+      };
+      return http.Response(jsonEncode(body), 200);
+    }));
   });
 
   testWidgets('a forbidden snapshot does not start automatic recovery',

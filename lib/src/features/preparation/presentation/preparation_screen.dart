@@ -8,6 +8,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/inventory/inventory_view_store.dart';
 import '../../../core/network/resilient_api_read.dart';
+import '../../../core/production/preparation_orders_warm_store.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/theme/app_theme.dart';
@@ -85,6 +86,59 @@ class _PreparationScreenState extends State<PreparationScreen> {
   final _scope = currentSessionReadScope();
   bool get _current => mounted && _scope == currentSessionReadScope();
   PreparationSnapshot? _snapshot;
+  final _counts = <String, int>{};
+  int _countRevision = 0;
+
+  String _countLabel(String route) {
+    final count = _counts[route];
+    if (count == null || count == 0) return '';
+    return switch (route) {
+      AppRoutes.supplySequence => '$count rejasiz',
+      AppRoutes.preparationWorkMap => '$count navbatda',
+      AppRoutes.preparationTransfers => '$count qabul qilish',
+      _ => '',
+    };
+  }
+
+  void _refreshCounts(PreparationSnapshot data) {
+    if (widget.warehouseOnly || !_current) return;
+    final revision = ++_countRevision;
+    _counts.clear();
+    Future<void> load(String route, Future<int> Function() read) async {
+      if (!RouteAccess.canOpen(route)) return;
+      try {
+        final count = await read();
+        if (_current && revision == _countRevision && RouteAccess.canOpen(route)) {
+          setState(() => _counts[route] = count);
+        }
+      } catch (_) {
+        // Optional counts must never block the menu or imply a zero on failure.
+      }
+    }
+
+    if (data.responsibilities.isNotEmpty) {
+      unawaited(load(AppRoutes.supplySequence, () async {
+        final store = PreparationOrdersWarmStore.instance;
+        return (await store.read(fresh: true, baseline: store.peek())).total;
+      }));
+      unawaited(load(AppRoutes.preparationWorkMap, () async {
+        final map = await MobileApi.instance.preparationWorkMap();
+        return map.jobs.where((job) => job.status == 'pending' && job.canReorder).length;
+      }));
+    }
+    if (data.assignedWarehouseIds.isNotEmpty) {
+      unawaited(load(AppRoutes.preparationTransfers, () async {
+        final view = InventoryViewStore.instance.transfers(direction: 'incoming');
+        try {
+          await view.ready;
+          return view.rows!.where((transfer) => transfer.needsPreparationAcceptance).length;
+        } finally {
+          view.dispose();
+        }
+      }));
+    }
+  }
+
   PreparationPendingCommand? _pending;
   String? _warehouse, _error;
   bool _loading = false, _saving = false;
@@ -159,6 +213,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
               : null;
         }
       });
+      _refreshCounts(snapshot);
     } catch (e) {
       if (!_current) return;
       final transient = isTransientApiReadFailure(e) ||
@@ -249,6 +304,9 @@ class _PreparationScreenState extends State<PreparationScreen> {
         await _openAndReload(const PreparationFormulaOrdersScreen());
       default:
         await Navigator.of(context).pushNamed(route);
+        if (_current && _snapshot != null) {
+          setState(() => _refreshCounts(_snapshot!));
+        }
     }
   }
 
@@ -448,7 +506,8 @@ class _PreparationScreenState extends State<PreparationScreen> {
                               leading: Icon(entry.icon, size: 22, color: scheme.onSurfaceVariant),
                               title: entry.label,
                               titleMaxLines: 2,
-                              value: '',
+                              value: _countLabel(entry.routeName),
+                              valueStyle: theme.textTheme.labelMedium?.copyWith(color: scheme.primary),
                               showChevron: false,
                               onTap: () => _openSection(entry.routeName, data),
                             ),

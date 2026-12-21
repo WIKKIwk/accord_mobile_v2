@@ -804,6 +804,7 @@ void main() {
         onGenerateRoute: AppRouter.onGenerateRoute,
       ));
       await tester.pumpAndSettle();
+      expect(find.text('1 qabul qilish'), findsOneWidget);
       await tester.tap(transfersCard);
       await tester.pumpAndSettle();
       expect(find.byType(InventoryMovementsScreen), findsOneWidget);
