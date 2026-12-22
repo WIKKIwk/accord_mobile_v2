@@ -2858,6 +2858,88 @@ void main() {
     }));
   });
 
+  test('Hadavoy tails need no order and reprints keep one stock label', () {
+    const lane = {
+      'code': 'Hadavoy',
+      'width_mm': '550',
+      'astatka': {'after_m': '3000', 'metres': '2000'},
+    };
+    final roll = RawSplitRoll.fromJson({
+      ..._source,
+      'width_mm': '550',
+      'barcode': '300000000000000000000055',
+      'lanes': [lane],
+      'guidance': {
+        'status': 'ready',
+        'cut': {
+          'apparatus_id': 'small',
+          'stage': 'small',
+          'trim_mm': '0',
+          'cut_positions_mm': ['550'],
+          'outputs': [
+            {'width_mm': '550', 'lanes': [lane]},
+            {'width_mm': '550', 'lanes': [{...lane, 'order_id': null}]},
+          ],
+        },
+      },
+    });
+    expect(roll.overruns.keys.single.orderId, isNull);
+    expect(roll.overruns.keys.single.metres, '2000');
+    expect(roll.guide!.cut!.overruns.values.single, 2);
+    final label = rawMaterialSplitPrintRequest(roll);
+    expect(label.itemName, 'Hadavoy · Film 550/20');
+    final zpl = utf8.decode(ZebraRpsRenderer.render(label));
+    expect(zpl, contains('Hadavoy'));
+    expect(zpl, contains('Film 550/20'));
+    final saved = RawSplitRoll.fromJson({...roll.wire, 'item_name': roll.labelName});
+    expect(rawMaterialSplitPrintRequest(saved).itemName, roll.labelName);
+    final order = {...lane, 'order_id': 'real-order'};
+    for (final lanes in [[order], [lane, order], [{'code': 'Variant 1', 'width_mm': '550'}]]) {
+      final other = RawSplitRoll.fromJson({..._source, 'lanes': lanes});
+      expect(rawMaterialSplitPrintRequest(other).itemName, 'Film 1000/20');
+    }
+  });
+
+  testWidgets('Hadavoy appears in green without a customer order number',
+      (tester) async {
+    final rolls = _result['outputs'] as List;
+    final result = RawSplitResult.fromJson({
+      ..._result,
+      'outputs': [
+        {
+          ...rolls.first as Map,
+          'lanes': [
+            {'code': 'Hadavoy', 'width_mm': '400'},
+          ],
+          'astatka': {'code': 'Hadavoy', 'metres': '200'},
+        },
+        {
+          ...rolls.last as Map,
+          'lanes': [
+            {'code': '0126', 'order_id': 'order', 'width_mm': '600'},
+          ],
+        },
+      ],
+    });
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('uz'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: RawSplitDetailsSheet.readOnly(result: result)),
+    ));
+    expect(find.text('Buyurtma №Hadavoy'), findsNothing);
+    expect(find.text('Buyurtma №0126'), findsOneWidget);
+    expect(find.text('800 m'), findsOneWidget);
+    expect(find.text('200 m'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Hadavoy')).style?.color,
+        Colors.green.shade900);
+  });
+
   testWidgets('cut diagram shows each lane inside its output roll', (tester) async {
     final cut = RawSplitGuidedCut.fromJson({
       'apparatus_id': 'large',

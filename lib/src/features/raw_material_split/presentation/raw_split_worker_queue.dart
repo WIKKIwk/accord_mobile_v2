@@ -23,6 +23,7 @@ import '../../production/presentation/widgets/worker_queue_limit_filter.dart';
 import '../../production/presentation/widgets/worker_queue_list.dart';
 import '../../shared/presentation/widgets/order_image_thumb.dart';
 import '../logic/history_labels.dart';
+import '../../preparation/presentation/widgets/preparation_cut_layout.dart';
 import '../models/raw_material_split_models.dart';
 import 'raw_material_split_navigation.dart';
 import 'raw_material_split_result_view.dart';
@@ -370,6 +371,8 @@ class RawSplitSequenceRow extends StatelessWidget {
     final result = this.result;
     final theme = Theme.of(context);
     final id = 'split-${roll.stockId}';
+    final hasHadavoy = roll.lanes.any((lane) => lane.hadavoy) ||
+        (result?.outputs.any((o) => o.lanes.any((lane) => lane.hadavoy)) ?? false);
     return ProductionSequenceRow(
       dragHandle: dragHandle,
       identity: id,
@@ -382,11 +385,13 @@ class RawSplitSequenceRow extends StatelessWidget {
       title: TransferItemTitle(
         code: '',
         title: roll.labelName,
+        titleColor: hasHadavoy ? theme.hadavoyText : null,
         identity: id,
         theme: theme,
         scheme: theme.colorScheme,
       ),
       subtitle: [
+        if (hasHadavoy && !roll.isHadavoy) 'Hadavoy',
         if (result == null && roll.startedAt != null)
           roll.paused ? 'Rulon yechilgan' : 'Ishda',
         if (result == null && roll.overruns.isNotEmpty) 'Astatka',

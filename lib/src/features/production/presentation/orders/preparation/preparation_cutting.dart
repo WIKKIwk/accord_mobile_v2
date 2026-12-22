@@ -721,7 +721,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
                 Text('${material ?? formula?.materialName ?? 'Aralash xomashyo'} · ${cut.micron} µm'),
                 Text('${cut.run.lanes.length} ta buyurtma · $lanes ta kadr'),
                 for (final lane in cut.run.hadavoy)
-                  Text('Hadavoy · ${_cutNumber(lane.width)} mm · ${_cutNumber(lane.metres)} m'),
+                  Text('Hadavoy · ${_cutNumber(lane.width)} mm · ${_cutNumber(lane.metres)} m',
+                      style: TextStyle(color: Theme.of(ctx).hadavoyText, fontWeight: FontWeight.w600)),
                 Text('Jami ${_cutNumber(cut.run.metres)} m'),
                 Text(cut.run.rolls?.label(_cutNumber) ??
                     'Rulon soni belgilanmagan. Bu qalinlik uchun maksimal metraj kiritilmagan.'),

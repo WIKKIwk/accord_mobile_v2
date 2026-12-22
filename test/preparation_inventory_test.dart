@@ -7,6 +7,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
+import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
 import 'package:accord_mobile_v2/src/core/widgets/lists/m3_segmented_list.dart';
 import 'package:accord_mobile_v2/src/core/widgets/cards/summary_card.dart';
 import 'package:accord_mobile_v2/src/features/inventory/presentation/inventory_movements_screen.dart';
@@ -133,10 +134,12 @@ void main() {
           of: firstRoll, matching: find.byIcon(Icons.check_circle));
       expect(selector, findsNothing);
       final splitRoll = find.byKey(const ValueKey('warehouse-roll-split-roll'));
+      expect(tester.widget<CatalogListRow>(splitRoll).backgroundColor, Colors.green.shade100);
+      expect(tester.widget<CatalogListRow>(otherRoll).backgroundColor, isNull);
       expect(find.descendant(of: splitRoll, matching: find.text(splitQr)),
           findsOneWidget);
       expect(find.text('QR kodisiz kirim'), findsOneWidget);
-      await tester.tap(find.text('PE PR 545/30'));
+      await tester.tap(find.text('Hadavoy · PE PR 545/30'));
       await tester.pumpAndSettle();
       expect(tester.widget<RpsQrPreview>(find.byType(RpsQrPreview)).payload, splitQr);
       expect(rollLookups, isEmpty);
@@ -207,7 +210,7 @@ void main() {
       await tester.tap(firstTitle);
       await tester.pumpAndSettle();
 
-      final splitTitle = find.text('PE PR 545/30');
+      final splitTitle = find.text('Hadavoy · PE PR 545/30');
       final splitPosition = tester.getTopLeft(splitTitle).dx;
       final splitMarker = find.descendant(
           of: splitRoll, matching: find.byIcon(Icons.check_circle));
@@ -333,7 +336,7 @@ void main() {
                   'asset_ref': 'split-roll',
                   'identifier': splitQr,
                   'custody_warehouse_id': 'shared',
-                  'item_name': 'PE PR 545/30',
+                  'item_name': 'Hadavoy · PE PR 545/30',
                   'preparation_qr': false,
                   'split_output_qr': true,
                   'status': 'available',

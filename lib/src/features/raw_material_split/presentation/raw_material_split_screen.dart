@@ -30,6 +30,7 @@ import '../models/raw_material_split_width_plan.dart';
 import '../../preparation/presentation/widgets/preparation_cutting_order_picker.dart';
 import '../../preparation/presentation/widgets/preparation_cutting_warehouse_picker.dart';
 import '../../../core/formatters/quantity_formatters.dart';
+import '../../preparation/presentation/widgets/preparation_cut_layout.dart';
 import '../../preparation/presentation/widgets/rezka_mode_options.dart';
 import 'raw_split_cut_plan_card.dart';
 import 'raw_split_worker_queue.dart';
@@ -1634,7 +1635,10 @@ class _RawMaterialSplitScreenState extends State<RawMaterialSplitScreen>
         ]),
         if (_cut case final cut?)
           Text(rawSplitLaneSummary(cut.outputs[i].lanes),
-              style: Theme.of(context).textTheme.bodySmall),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: cut.outputs[i].lanes.any((lane) => lane.hadavoy)
+                    ? Theme.of(context).hadavoyText : null,
+              )),
         const SizedBox(height: 8),
         if (_source!.guide == null && _source!.cuttingOrders.isNotEmpty) ...[
           PreparationCuttingOrderPicker(

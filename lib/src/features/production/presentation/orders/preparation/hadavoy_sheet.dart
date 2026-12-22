@@ -69,6 +69,9 @@ extension _HadavoyEditor on _PreparationOrdersListState {
                 EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
             child: DetailSheet(children: [
               DetailSheetHeader(
+                icon: Icons.straighten,
+                iconColor: Theme.of(ctx).hadavoyText,
+                iconBackground: Theme.of(ctx).hadavoySurface,
                 title: old == null
                     ? 'Hadavoy kadr qo‘shish'
                     : 'Hadavoy kadrni tahrirlash',

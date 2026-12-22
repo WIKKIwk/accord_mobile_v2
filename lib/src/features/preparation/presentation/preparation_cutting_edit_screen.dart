@@ -14,6 +14,7 @@ import '../logic/preparation_cutting.dart';
 import '../models/preparation_cutting_work.dart';
 import '../models/preparation_models.dart';
 import 'preparation_cutting_job_sheet.dart';
+import 'widgets/preparation_cut_layout.dart';
 import 'widgets/preparation_cutting_formula_picker.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 
@@ -457,18 +458,25 @@ class _PreparationCuttingEditScreenState
                       KeyedSubtree(
                           key: ObjectKey(variant),
                           child: variant.hadavoy
-                              ? Row(children: [
-                                  Expanded(child: _number('Hadavoy eni (mm)', variant.width,
-                                      (value) => variant.width = value)),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: _number('Metraji (m)', variant.metres,
-                                      (value) => variant.metres = value)),
-                                  IconButton(
-                                    tooltip: 'Hadavoy kadrni o‘chirish',
-                                    onPressed: _saving ? null : () => _change(() => _variants.remove(variant)),
-                                    icon: const Icon(Icons.close_rounded),
+                              ? Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).hadavoySurface,
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                ])
+                                  child: Row(children: [
+                                    Expanded(child: _number('Hadavoy eni (mm)', variant.width,
+                                        (value) => variant.width = value)),
+                                    const SizedBox(width: 8),
+                                    Expanded(child: _number('Metraji (m)', variant.metres,
+                                        (value) => variant.metres = value)),
+                                    IconButton(
+                                      tooltip: 'Hadavoy kadrni o‘chirish',
+                                      onPressed: _saving ? null : () => _change(() => _variants.remove(variant)),
+                                      icon: const Icon(Icons.close_rounded),
+                                    ),
+                                  ]),
+                                )
                               : _variantFields(variant)),
                     TextButton.icon(
                       onPressed: _saving

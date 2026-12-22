@@ -793,7 +793,7 @@ class _CuttingJobOrdersCard extends StatelessWidget {
           if (readOnly && plan.variants.isNotEmpty) ...[
             const Divider(height: 16),
             Text('Variantlar', style: text.titleSmall),
-            for (final (index, _) in plan.variants.indexed) _variantRow(index),
+            for (final (index, _) in plan.variants.indexed) _variantRow(context, index),
           ],
           if (actions case final actions?) ...[
             const Divider(height: 20),
@@ -814,7 +814,7 @@ class _CuttingJobOrdersCard extends StatelessWidget {
     return '${variant.lanePrefix}${n(start)} m dan keyin · $lanes${n(variant.metresPerLane)} m astatka';
   }
 
-  Widget _variantRow(int index) {
+  Widget _variantRow(BuildContext context, int index) {
     final variant = plan.variants[index];
     final n = preparationCuttingNumber;
     return Padding(
@@ -823,6 +823,9 @@ class _CuttingJobOrdersCard extends StatelessWidget {
         '${variant.lanePrefix}${_variantLabel(plan, index)}'
         ' · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
         '${variant.orderId == null ? '' : ' · ${n(plan.parentMetres - variant.metresPerLane)} m dan keyin astatka'}',
+        style: variant.hadavoy
+            ? TextStyle(color: Theme.of(context).hadavoyText, fontWeight: FontWeight.w600)
+            : null,
       ),
     );
   }

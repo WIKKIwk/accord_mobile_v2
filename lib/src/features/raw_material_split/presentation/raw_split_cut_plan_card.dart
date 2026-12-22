@@ -13,11 +13,13 @@ Iterable<Widget> rawSplitOverrunNotes(Map<RawSplitOverrun, int> overruns,
     {Map<String, String> orderTitles = const {}}) sync* {
   for (final entry in overruns.entries) {
     final tail = entry.key;
-    final title = orderTitles[tail.code]?.trim() ?? '';
+    final hadavoy = tail.code == 'Hadavoy' && (tail.orderId ?? '').isEmpty;
+    final title = hadavoy ? '' : orderTitles[tail.code]?.trim() ?? '';
     final count = entry.value > 1 ? '${entry.value} × ' : '';
     final start = tail.after == '0' ? 'To‘liq' : '${tail.after} m dan keyin';
     yield PreparationOverrunNote(
       '${tail.code}${title.isEmpty ? '' : ' · $title'} · $start',
+      hadavoy: hadavoy,
       detail: '$count${tail.metres} m astatka',
     );
   }
@@ -161,7 +163,10 @@ class _CutOrderDetailsState extends State<_CutOrderDetails> {
                             Text(
                                 rawSplitLaneSummary(output.lanes,
                                     orderTitles: widget.orderTitles),
-                                style: text.bodySmall),
+                                style: text.bodySmall?.copyWith(
+                                  color: output.lanes.any((lane) => lane.hadavoy)
+                                      ? Theme.of(context).hadavoyText : null,
+                                )),
                           ],
                         ),
                       ),
@@ -192,12 +197,14 @@ class _CutStrip extends StatelessWidget {
     final labels = [
       for (final (i, output) in cut.outputs.indexed)
         (
+          stock: output.lanes.isNotEmpty && output.lanes.every((lane) => lane.hadavoy),
           title: '${i + 1}-rulon',
           width: '${rawSplitDisplay(output.width)} mm',
           count: '${output.lanes.length} ta kadr',
           lanes: [
             for (final lane in output.lanes)
               (
+                stock: lane.hadavoy,
                 flex: rawSplitQuantity(lane.width).toInt(),
                 width: '${rawSplitDisplay(lane.width)} mm',
               ),
@@ -266,7 +273,9 @@ class _CutStrip extends StatelessWidget {
                         flex: widths[i],
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: i.isEven
+                            color: label.stock
+                                ? theme.hadavoySurface
+                                : i.isEven
                                 ? colors.primaryContainer
                                 : colors.secondaryContainer,
                             border: i == 0
@@ -276,81 +285,98 @@ class _CutStrip extends StatelessWidget {
                                         color: colors.primary, width: 2),
                                   ),
                           ),
-                          child: LayoutBuilder(
-                            builder: (context, box) {
-                              final style = labelStyle.copyWith(
-                                color: i.isEven
-                                    ? colors.onPrimaryContainer
-                                    : colors.onSecondaryContainer,
-                              );
-                              final laneWidths = [
-                                for (final lane in label.lanes) lane.flex,
-                              ];
-                              final dividerColor =
-                                  style.color!.withValues(alpha: 0.55);
-                              if (showInside) {
-                                return Column(
-                                  children: [
-                                    const SizedBox(height: 5),
-                                    UrduAwareText(label.title, style: style),
-                                    if (label.lanes.length > 1)
-                                      Text(label.width, style: style),
+                          child: Stack(fit: StackFit.expand, children: [
+                            if (!label.stock && label.lanes.any((lane) => lane.stock))
+                              Row(
+                                textDirection: TextDirection.ltr,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final lane in label.lanes)
                                     Expanded(
-                                      child: CustomPaint(
-                                        painter: CutLaneDividers(
-                                            laneWidths, dividerColor),
-                                        child: Row(
-                                          textDirection: TextDirection.ltr,
-                                          children: [
-                                            for (final lane in label.lanes)
-                                              Expanded(
-                                                flex: lane.flex,
-                                                child: Center(
-                                                  child: Text(lane.width,
-                                                      style: style),
+                                      flex: lane.flex,
+                                      child: ColoredBox(color: lane.stock
+                                          ? theme.hadavoySurface : Colors.transparent),
+                                    ),
+                                ],
+                              ),
+                            LayoutBuilder(
+                              builder: (context, box) {
+                                final style = labelStyle.copyWith(
+                                  color: label.stock
+                                      ? theme.hadavoyText
+                                      : i.isEven
+                                      ? colors.onPrimaryContainer
+                                      : colors.onSecondaryContainer,
+                                );
+                                final laneWidths = [
+                                  for (final lane in label.lanes) lane.flex,
+                                ];
+                                final dividerColor =
+                                    style.color!.withValues(alpha: 0.55);
+                                if (showInside) {
+                                  return Column(
+                                    children: [
+                                      const SizedBox(height: 5),
+                                      UrduAwareText(label.title, style: style),
+                                      if (label.lanes.length > 1)
+                                        Text(label.width, style: style),
+                                      Expanded(
+                                        child: CustomPaint(
+                                          painter: CutLaneDividers(
+                                              laneWidths, dividerColor),
+                                          child: Row(
+                                            textDirection: TextDirection.ltr,
+                                            children: [
+                                              for (final lane in label.lanes)
+                                                Expanded(
+                                                  flex: lane.flex,
+                                                  child: Center(
+                                                    child: Text(lane.width,
+                                                        style: style),
+                                                  ),
                                                 ),
-                                              ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
+                                      const SizedBox(height: 4),
+                                    ],
+                                  );
+                                }
+                                if (showLaneDetails) {
+                                  return CustomPaint(
+                                    painter:
+                                        CutLaneDividers(laneWidths, dividerColor),
+                                    child: Align(
+                                      alignment: Alignment.topCenter,
+                                      child: box.maxWidth < scaler.scale(24)
+                                          ? const SizedBox.shrink()
+                                          : Text('${i + 1}', style: style),
                                     ),
-                                    const SizedBox(height: 4),
-                                  ],
-                                );
-                              }
-                              if (showLaneDetails) {
-                                return CustomPaint(
-                                  painter:
-                                      CutLaneDividers(laneWidths, dividerColor),
-                                  child: Align(
-                                    alignment: Alignment.topCenter,
-                                    child: box.maxWidth < scaler.scale(24)
-                                        ? const SizedBox.shrink()
-                                        : Text('${i + 1}', style: style),
+                                  );
+                                }
+                                if (box.maxWidth < scaler.scale(68)) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          UrduAwareText(label.title,
+                                              style: style),
+                                          Text(label.width, style: style),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 );
-                              }
-                              if (box.maxWidth < scaler.scale(68)) {
-                                return const SizedBox.shrink();
-                              }
-                              return Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(6),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        UrduAwareText(label.title,
-                                            style: style),
-                                        Text(label.width, style: style),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                              },
+                            ),
+                          ]),
                         ),
                       ),
                   ],
@@ -380,22 +406,23 @@ class _CutStrip extends StatelessWidget {
 }
 
 String rawSplitLaneSummary(
-  List<({String code, String width})> lanes, {
+  List<RawSplitLane> lanes, {
   Map<String, String> orderTitles = const {},
 }) {
-  final groups = <({String code, String width, int count})>[];
+  final groups = <({RawSplitLane lane, int count})>[];
   for (final lane in lanes) {
     final last = groups.lastOrNull;
-    if (last != null && last.code == lane.code && last.width == lane.width) {
+    if (last != null && last.lane == lane) {
       groups[groups.length - 1] =
-          (code: lane.code, width: lane.width, count: last.count + 1);
+          (lane: lane, count: last.count + 1);
     } else {
-      groups.add((code: lane.code, width: lane.width, count: 1));
+      groups.add((lane: lane, count: 1));
     }
   }
-  return groups.map((lane) {
-    final count = lane.count > 1 ? '${lane.count} × ' : '';
-    final title = orderTitles[lane.code]?.trim() ?? '';
+  return groups.map((group) {
+    final lane = group.lane;
+    final count = group.count > 1 ? '${group.count} × ' : '';
+    final title = lane.hadavoy ? '' : orderTitles[lane.code]?.trim() ?? '';
     return [
       lane.code,
       if (title.isNotEmpty) title,

@@ -6,6 +6,7 @@ import '../../../production/presentation/widgets/production_sequence_row.dart';
 import '../../../shared/presentation/widgets/order_image_thumb.dart';
 import '../../models/preparation_cutting_work.dart';
 import '../preparation_cutting_job_sheet.dart';
+import 'preparation_cut_layout.dart';
 import 'preparation_cutting_order_summary.dart';
 
 String preparationCuttingWorkMapSubtitle(PreparationCuttingJob job) {
@@ -73,6 +74,7 @@ class PreparationCuttingJobRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hasHadavoy = job.plan.variants.any((v) => v.hadavoy);
     final accent = _cuttingJobAccent(job, history: history);
     return ProductionSequenceRow(
       slot: slot,
@@ -85,12 +87,13 @@ class PreparationCuttingJobRow extends StatelessWidget {
       title: TransferItemTitle(
         code: '',
         title: cuttingJobTitle(job),
+        titleColor: hasHadavoy ? theme.hadavoyText : null,
         identity: identity,
         theme: theme,
         scheme: theme.colorScheme,
         titleFontWeight: FontWeight.w500,
       ),
-      subtitle: subtitle,
+      subtitle: hasHadavoy ? 'Hadavoy · $subtitle' : subtitle,
       statusLabel: statusLabel,
       backgroundColor:
           accent == null ? null : productionSequenceTint(context, accent),

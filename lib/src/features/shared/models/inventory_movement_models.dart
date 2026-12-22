@@ -249,6 +249,8 @@ class InventoryAsset {
   final InventoryStockUse? stockUse;
   final bool? preparationQr;
   final bool splitOutputQr;
+
+  bool get isHadavoy => splitOutputQr && itemName.startsWith('Hadavoy · ');
   final String? paddonCode;
   final PreparationOutputNote? batchNote;
   final PreparationOutputNote? rollNote;

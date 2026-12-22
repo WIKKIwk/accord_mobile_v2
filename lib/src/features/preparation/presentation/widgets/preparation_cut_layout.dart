@@ -5,6 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/presentation/widgets/cut_lane_dividers.dart';
 import 'preparation_cutting_order_summary.dart';
 
+extension HadavoyColors on ThemeData {
+  Color get hadavoyText =>
+      brightness == Brightness.dark ? Colors.green.shade100 : Colors.green.shade900;
+
+  Color get hadavoySurface =>
+      brightness == Brightness.dark ? Colors.green.shade900 : Colors.green.shade100;
+}
+
 /// One group spans adjacent lanes of an order or a standalone variant.
 /// Metres exclude planned overruns on the order's lanes.
 typedef PreparationCutGroup = ({
@@ -43,7 +51,6 @@ class PreparationCutStrip extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     int flex(double width) => max(1, (width * 1000).round());
-    final dark = theme.brightness == Brightness.dark;
     final available = free > 1e-7 && onHadavoy != null;
     final freeText = '${preparationCuttingNumber(free)} mm';
     Widget strip(bool smallGap) => SizedBox(
@@ -62,7 +69,7 @@ class PreparationCutStrip extends StatelessWidget {
                   child: LayoutBuilder(builder: (context, box) {
                     final stock = group.hadavoyIndex != null;
                     final foreground = stock && !over
-                        ? (dark ? Colors.green.shade100 : Colors.green.shade900)
+                        ? theme.hadavoyText
                         : over
                         ? colors.onErrorContainer
                         : index.isEven
@@ -71,7 +78,7 @@ class PreparationCutStrip extends StatelessWidget {
                     final width = '${preparationCuttingNumber(group.width)} mm';
                     final individual = lengths.isNotEmpty || box.maxWidth / group.count >= 54;
                     final background = stock && !over
-                        ? (dark ? Colors.green.shade900 : Colors.green.shade100)
+                        ? theme.hadavoySurface
                         : over
                         ? colors.errorContainer
                         : index.isEven
@@ -294,14 +301,17 @@ class PreparationCutTable extends StatelessWidget {
                     [group.label, group.title]
                         .where((part) => part.isNotEmpty)
                         .join(' · '),
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(fontWeight: FontWeight.w600))
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: group.hadavoyIndex != null ? theme.hadavoyText : null,
+                      fontWeight: FontWeight.w600,
+                    ))
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                         Text(group.label,
                             style: theme.textTheme.titleSmall
-                                ?.copyWith(color: colors.primary)),
+                                ?.copyWith(color: group.hadavoyIndex != null
+                                    ? theme.hadavoyText : colors.primary)),
                         if (group.title.isNotEmpty)
                           Text(group.title, style: theme.textTheme.bodyMedium),
                       ]),
@@ -325,7 +335,9 @@ class PreparationCutTable extends StatelessWidget {
 }
 
 class PreparationOverrunNote extends StatelessWidget {
-  const PreparationOverrunNote(this.label, {super.key, this.detail});
+  const PreparationOverrunNote(this.label, {super.key, this.detail, this.hadavoy = false});
+
+  final bool hadavoy;
 
   final String label;
   final String? detail;
@@ -339,14 +351,16 @@ class PreparationOverrunNote extends StatelessWidget {
       padding: EdgeInsets.symmetric(
           horizontal: 10, vertical: detail == null ? 4 : 7),
       decoration: BoxDecoration(
-        color:
-            dark ? Colors.amber.withValues(alpha: .15) : Colors.amber.shade100,
+        color: hadavoy
+            ? theme.hadavoySurface
+            : dark ? Colors.amber.withValues(alpha: .15) : Colors.amber.shade100,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, children: [
         Text(label,
             style: theme.textTheme.labelLarge?.copyWith(
-                color: dark ? Colors.amber.shade100 : Colors.brown.shade900)),
+                color: hadavoy ? theme.hadavoyText
+                    : dark ? Colors.amber.shade100 : Colors.brown.shade900)),
         if (detail != null) Text(detail!, style: theme.textTheme.bodySmall),
       ]),
     );

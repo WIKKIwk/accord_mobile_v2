@@ -58,6 +58,15 @@ String _required(Map<String, dynamic> json, String key) {
   return value;
 }
 
+typedef RawSplitLane = ({String code, String width, bool hadavoy});
+
+RawSplitLane _readLane(Map lane) => (
+      code: lane['code'] as String,
+      width: lane['width_mm'] as String,
+      hadavoy: lane['code'] == 'Hadavoy' &&
+          (lane['order_id'] as String? ?? '').isEmpty,
+    );
+
 class RawSplitRoll {
   final Map<String, dynamic> wire;
   final MetalayzerMaterial? material;
@@ -102,7 +111,7 @@ class RawSplitRoll {
         stockId = _required(json, 'stock_id'),
         lanes = [
           for (final lane in json['lanes'] as List? ?? const [])
-            (code: lane['code'] as String, width: lane['width_mm'] as String),
+            _readLane(lane),
         ],
         guide = switch (json['guidance']) {
           final Map<String, dynamic> value => RawSplitGuide.fromJson(value),
@@ -151,17 +160,20 @@ class RawSplitRoll {
 
   late final overruns = _laneOverruns(wire['lanes'] as List? ?? const []);
   final List<PreparationCuttingOrder> cuttingOrders;
-  final List<({String code, String width})> lanes;
+  final List<RawSplitLane> lanes;
   final RawSplitGuide? guide;
   final DateTime? startedAt;
   final String? revision, diameterMm;
   final bool paused, diameterEnabled;
   final String? grossKg, bobinaKg, lengthM;
+  bool get isHadavoy => lanes.isNotEmpty && lanes.every((lane) => lane.hadavoy);
+
   String get labelName {
     if (material != null) return itemName;
     final base = itemName.trim().replaceFirst(
         RegExp(r'\s*\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?\s*$'), '');
-    return '${base.trim()} ${rawSplitDisplay(widthMm)}/${rawSplitDisplay(micron)}'
+    final prefix = isHadavoy && !base.startsWith('Hadavoy · ') ? 'Hadavoy · ' : '';
+    return '$prefix${base.trim()} ${rawSplitDisplay(widthMm)}/${rawSplitDisplay(micron)}'
         .trim();
   }
 
@@ -198,7 +210,7 @@ class RawSplitGuide {
 }
 
 typedef RawSplitOverrun = ({
-  String orderId,
+  String? orderId,
   String code,
   String after,
   String metres,
@@ -209,7 +221,7 @@ Map<RawSplitOverrun, int> _laneOverruns(Iterable<dynamic> lanes) {
   for (final lane in lanes) {
     if (lane['astatka'] case final Map tail) {
       final overrun = (
-        orderId: lane['order_id'] as String,
+        orderId: lane['order_id'] as String?,
         code: lane['code'] as String,
         after: rawSplitDisplay(tail['after_m'] as String),
         metres: rawSplitDisplay(tail['metres'] as String),
@@ -236,7 +248,7 @@ class RawSplitGuidedCut {
               orderId: output['order_id'] as String?,
               lanes: [
                 for (final lane in output['lanes'] as List)
-                  (code: lane['code'] as String, width: lane['width_mm'] as String),
+                  _readLane(lane),
               ],
             ),
         ];
@@ -245,7 +257,7 @@ class RawSplitGuidedCut {
   final String? mode;
   final String apparatusId, stage, trim;
   final List<String> cutPositions;
-  final List<({String width, String? orderId, List<({String code, String width})> lanes})> outputs;
+  final List<({String width, String? orderId, List<RawSplitLane> lanes})> outputs;
   bool get allowsZeroWaste => rawSplitQuantity(trim, allowZero: true) == BigInt.zero;
 }
 

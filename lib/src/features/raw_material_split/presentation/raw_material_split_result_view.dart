@@ -279,6 +279,8 @@ class _SplitRollSummary extends StatelessWidget {
     final length = output.lengthM?.trim() ?? '';
     final lanes = output.lanes;
     final actual = output.astatka;
+    final hadavoy = output.isHadavoy;
+    final hasHadavoy = lanes.any((lane) => lane.hadavoy);
     final code = actual?.code ?? lanes.singleOrNull?.code;
     final orderMetres = rawSplitOrderMetres(output);
     final titles = {
@@ -299,11 +301,16 @@ class _SplitRollSummary extends StatelessWidget {
             if (output.diameterMm case final mm?) 'Ø ${rawSplitDisplay(mm)} mm',
           ].join(' · '),
           style: text.titleSmall?.copyWith(
-              color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
+              color: hadavoy ? theme.hadavoyText : theme.colorScheme.primary,
+              fontWeight: FontWeight.w700),
         ),
         if (showTotal)
           _metric(context, 'Jami metraj', '${groupCuttingDigits(rawSplitDisplay(length))} m'),
-        if (code != null)
+        if (hadavoy && lanes.length == 1)
+          _metric(context, 'Hadavoy',
+              orderMetres == null ? '' : '${groupCuttingDigits(orderMetres)} m',
+              color: theme.hadavoyText)
+        else if (code != null)
           _metric(context, [
             'Buyurtma №$code',
             if (orderTitle.isNotEmpty) orderTitle,
@@ -312,13 +319,15 @@ class _SplitRollSummary extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: UrduAwareText(
-              'Buyurtmalar · ${rawSplitLaneSummary(lanes, orderTitles: titles)}',
-              style: text.bodySmall,
+              '${hasHadavoy ? 'Kadrlar' : 'Buyurtmalar'} · ${rawSplitLaneSummary(lanes, orderTitles: titles)}',
+              style: text.bodySmall?.copyWith(
+                  color: hasHadavoy ? theme.hadavoyText : null),
             ),
           ),
         if (actual != null)
           PreparationOverrunNote(
             'Astatka',
+            hadavoy: hadavoy,
             detail: '${groupCuttingDigits(rawSplitDisplay(actual.metres))} m',
           ),
         _metric(context, 'Sof vazn', '${groupCuttingDigits(rawSplitDisplay(output.kg))} kg'),
@@ -332,7 +341,7 @@ class _SplitRollSummary extends StatelessWidget {
     );
   }
 
-  Widget _metric(BuildContext context, String label, String value) {
+  Widget _metric(BuildContext context, String label, String value, {Color? color}) {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 4),
@@ -341,9 +350,10 @@ class _SplitRollSummary extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
-          UrduAwareText(label, style: theme.textTheme.bodySmall),
+          UrduAwareText(label, style: theme.textTheme.bodySmall?.copyWith(
+              color: color, fontWeight: color == null ? null : FontWeight.bold)),
           if (value.isNotEmpty)
-            UrduAwareText(value, style: theme.textTheme.labelLarge),
+            UrduAwareText(value, style: theme.textTheme.labelLarge?.copyWith(color: color)),
         ],
       ),
     );

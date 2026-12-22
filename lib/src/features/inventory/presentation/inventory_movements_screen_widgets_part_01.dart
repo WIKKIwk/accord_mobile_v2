@@ -77,7 +77,9 @@ class _InventoryAssetListRow extends StatelessWidget {
             ? const Color(0xFF81D4FA)
             : const Color(0xFF0288D1))
         : assignedGreen;
-    final tint = highlightPaddon && asset.paddonCode != null
+    final tint = asset.isHadavoy
+        ? assignedGreen
+        : highlightPaddon && asset.paddonCode != null
         ? scheme.paddonMaterialTint
         : assigned
             ? assignedColor
@@ -209,6 +211,8 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
           title: title,
           code: asset.itemCode,
           icon: _assetIcon(asset.kind),
+          iconColor: asset.isHadavoy ? Colors.green.shade800 : null,
+          iconBackground: asset.isHadavoy ? Colors.green.shade100 : null,
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

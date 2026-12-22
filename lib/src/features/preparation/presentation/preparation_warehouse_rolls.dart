@@ -348,6 +348,7 @@ class _PreparationWarehouseRollsState
                       index, count),
                   key: ValueKey('warehouse-roll-${roll.assetRef}'),
                   title: roll.itemName,
+                  iconTint: roll.isHadavoy ? Theme.of(context).hadavoyText : null,
                   onTap: widget.selectionMode
                       ? toggle
                       : () {
@@ -358,7 +359,7 @@ class _PreparationWarehouseRollsState
                   onLongPress: toggle,
                   backgroundColor: selected
                       ? Theme.of(context).colorScheme.primaryContainer
-                      : null,
+                      : roll.isHadavoy ? Theme.of(context).hadavoySurface : null,
                   subtitle: roll.paddonCode != null
                       ? 'Paddonda · ${roll.paddonCode}'
                       : roll.isPreparationReceiptWithoutQr
