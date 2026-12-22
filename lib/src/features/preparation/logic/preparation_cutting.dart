@@ -168,25 +168,22 @@ class CuttingRun {
     return true;
   }
 
-  CuttingRun? editLane(CutOrder order, int index, double value,
-      Map<String, double> widths, {required bool redistribute, required bool lock}) {
+  CuttingRun? editLanes(CutOrder order, List<double> lengths,
+      Map<String, double> widths,
+      {required Set<int> locked, bool distribute = false}) {
     final id = order.id;
-    if (index < 0 || index >= (lanes[id] ?? 0) || !value.isFinite ||
-        value <= 0 || value > order.metres) {
+    if (lengths.length != lanes[id] ||
+        lengths.isEmpty ||
+        locked.any((i) => i < 0 || i >= lengths.length) ||
+        lengths.any((m) => !m.isFinite || m <= 0 || m > order.metres)) {
       return null;
     }
-    final values = laneMetres(id)..[index] = value;
-    final fixed = {...?locks[id]};
-    if (lock) {
-      fixed.add(index);
-    } else {
-      fixed.remove(index);
-    }
-    if (redistribute && !_spread(values, {...fixed, index}, order.metres)) {
+    final values = List.of(lengths);
+    if (distribute && !_spread(values, locked, order.metres)) {
       return null;
     }
     if (values.reduce((a, b) => a + b) > order.metres + 1e-7) return null;
-    return _withLengths({id: values}, widths, {...locks, id: fixed});
+    return _withLengths({id: values}, widths, {...locks, id: Set.of(locked)});
   }
 
   CuttingRun? restoreLocks(CuttingRun previous, List<CutOrder> orders) {

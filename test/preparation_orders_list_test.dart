@@ -1791,7 +1791,7 @@ void main() {
     }));
   });
 
-  testWidgets('individual lanes lock and redistribute on either strip and keep the remainder selectable',
+  testWidgets('both strips distribute only on request and keep the remainder selectable',
       (tester) async {
     final api = _OrdersApi()..rowCount = 1;
     Map<String, dynamic>? submitted;
@@ -1827,6 +1827,8 @@ void main() {
       }
       final field = find.byKey(const ValueKey('cut-order-metres'));
       final confirm = find.widgetWithText(FilledButton, 'Tasdiqlash');
+      final distribute = find.text('Teng taqsimlash');
+      Finder lane(int index) => find.byKey(ValueKey('cut-edit-lane-$index'));
       Future<void> open(Finder parent, int index, String expected) async {
         final lanes = find.descendant(of: parent, matching: find.byKey(ValueKey('cut-lane-zakaz-1-$index')));
         await tester.longPress(lanes.last);
@@ -1847,23 +1849,34 @@ void main() {
         expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       }
       await enter('5000');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      expect(find.descendant(of: lane(1), matching: find.text('3\u202f625 m')), findsOneWidget);
+      await tap(distribute);
       expect(find.text('5\u202f500 m'), findsOneWidget);
+      await tap(lane(1));
+      expect(tester.widget<TextFormField>(field).initialValue, '3167');
+      await tap(lane(0));
+      expect(tester.widget<TextFormField>(field).initialValue, '5000');
       await tap(confirm);
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
       expect(find.text('Jami astatka · 5\u202f500 m'), findsOneWidget);
       await tap(find.byTooltip('Bichim tafsilotlari'));
       final sheet = find.byType(BottomSheet);
       await open(sheet, 3, '3166');
-      await tap(find.text('Ochiq kadrlarni qayta taqsimlash'));
       await enter('3167');
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       await enter('2166');
       expect(find.text('1\u202f000 m'), findsOneWidget);
+      await tap(distribute);
+      expect(find.descendant(of: lane(1), matching: find.text('3\u202f667 m')), findsOneWidget);
+      await tap(find.text('Bekor qilish'));
+      await open(sheet, 3, '3166');
+      await enter('2166');
       await tap(confirm);
       expect(find.text('13\u202f500 m'), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.byIcon(Icons.lock_outline)), findsNWidgets(2));
       await open(sheet, 0, '5000');
-      await tap(find.text('Kadrni qulflash'));
+      await tap(find.byTooltip('1-kadr qulfini ochish'));
       await tap(confirm);
       expect(find.descendant(of: sheet, matching: find.byIcon(Icons.lock_outline)), findsOneWidget);
       await tester.binding.handlePopRoute();
@@ -1876,6 +1889,9 @@ void main() {
       expect(submitted?['orders'].single['metres'], 13500);
       expect([for (final v in submitted!['variants']) v['lane_index']], [1,2,3]);
       expect(find.textContaining('Qoldiq 1\u202f000 m'), findsOneWidget);
+      // Let the submission snackbar clear before checking the lock warning.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
       await tap(find.byTooltip('Bichishni yopish'));
       await tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tap(find.text('Qo‘lda bichish').last);
@@ -1885,7 +1901,10 @@ void main() {
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       await enter('1000');
       await tap(confirm);
-      await tap(find.byTooltip('ORDER-1 kadrini oshirish'));
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      await tester.tap(find.byTooltip('ORDER-1 kadrini oshirish'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.textContaining('Yangi kadrga metraj qolmadi'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
       await open(panel, 0, '1000');
@@ -1896,6 +1915,7 @@ void main() {
       }
       await open(panel, 2, '200');
       await enter('300');
+      await tap(distribute);
       await tap(confirm);
       await open(panel, 0, '400');
       await tap(find.text('Bekor qilish'));

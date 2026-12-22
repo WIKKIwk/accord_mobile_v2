@@ -54,16 +54,13 @@ extension _CutMetresEditor on _PreparationOrdersListState {
       for (final group in _manualGroups(run))
         if (group.orderId case final key?) key: group.width
     };
-    final lanes = run.lanes[id]!;
-    final initial = run.laneMetres(id)[index];
-    final wasLocked = run.locks[id]?.contains(index) == true;
-    final canSpread =
-        lanes > 1 + (run.locks[id]?.where((i) => i != index).length ?? 0);
-    var redistribute = canSpread;
-    var lock = wasLocked;
-    final initialText =
-        initial.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '');
-    var input = initialText;
+    final original = run.laneMetres(id);
+    final locked = {...?run.locks[id]};
+    var lengths = List.of(original);
+    var selected = index;
+    var fieldVersion = 0;
+    String inputText(double value) =>
+        value.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '');
     final result = await showModalBottomSheet<CuttingRun>(
       context: context,
       useSafeArea: true,
@@ -73,97 +70,194 @@ extension _CutMetresEditor on _PreparationOrdersListState {
         valueListenable: _listRevision,
         builder: (_, __, ___) => StatefulBuilder(builder: (ctx, update) {
           final valid = current();
-          final raw = input.trim().replaceAll(',', '.');
-          final value = raw == initialText
-              ? initial
-              : RegExp(r'^\d+(\.\d{1,6})?$').hasMatch(raw)
-                  ? double.tryParse(raw)
-                  : null;
-          final preview = valid && value != null
-              ? run.editLane(order, index, value, widths,
-                  redistribute: redistribute && value != initial, lock: lock)
+          final value = lengths[selected];
+          final preview = valid
+              ? run.editLanes(order, lengths, widths, locked: locked)
               : null;
+          final spread =
+              valid && locked.length < lengths.length && lengths.length > 1
+                  ? run.editLanes(order, lengths, widths,
+                      locked: locked, distribute: true)
+                  : null;
           final error = !valid
               ? 'Bichim yangilandi. Metrajni qayta tekshiring.'
-              : value == null || value <= 0
+              : !value.isFinite || value <= 0
                   ? 'Musbat metraj kiriting.'
                   : value > order.metres
                       ? 'Ko‘pi bilan ${_cutNumber(order.metres)} m kiritish mumkin.'
                       : preview == null
-                          ? 'Kadrlar jami ${_cutNumber(order.metres)} m dan oshmasin. Har bir kadrga metraj qoldiring.'
+                          ? spread != null
+                              ? 'Jami metraj oshdi. Kamaytiring yoki teng taqsimlang.'
+                              : 'Kadrlar jami ${_cutNumber(order.metres)} m dan oshmasin.'
                           : null;
           final theme = Theme.of(ctx);
-          Widget metric(String label, double metres) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
+          final colors = theme.colorScheme;
+          Widget metric(String label, double metres, {bool warning = false}) =>
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
                   Expanded(child: Text(label)),
                   Text('${_cutNumber(metres)} m',
-                      style: theme.textTheme.titleSmall),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: warning
+                            ? (theme.brightness == Brightness.dark
+                                ? Colors.amber.shade300
+                                : Colors.amber.shade900)
+                            : null,
+                        fontWeight: FontWeight.bold,
+                      )),
                 ]),
               );
+
+          Widget lane(int i, double width) {
+            final active = i == selected;
+            final fixed = locked.contains(i);
+            final number = '${i + 1}-kadr';
+            return SizedBox(
+              width: width,
+              child: Material(
+                color: active ? colors.primaryContainer : colors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(
+                    color: active ? colors.primary : colors.outlineVariant,
+                    width: active ? 1.5 : 1,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(children: [
+                  Semantics(
+                    selected: active,
+                    button: true,
+                    child: InkWell(
+                      key: ValueKey('cut-edit-lane-$i'),
+                      onTap: !valid ||
+                              active ||
+                              value <= 0 ||
+                              !value.isFinite ||
+                              value > order.metres
+                          ? null
+                          : () => update(() {
+                                selected = i;
+                                fieldVersion++;
+                              }),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 9, 4, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(number,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                    color: active
+                                        ? colors.onPrimaryContainer
+                                        : colors.onSurfaceVariant)),
+                            const SizedBox(height: 3),
+                            FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  lengths[i].isFinite && lengths[i] > 0
+                                      ? '${_cutNumber(lengths[i])} m'
+                                      : '—',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: active
+                                        ? colors.onPrimaryContainer
+                                        : colors.onSurface,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: fixed
+                        ? '$number qulfini ochish'
+                        : '${number}ni qulflash',
+                    iconSize: 19,
+                    visualDensity: VisualDensity.compact,
+                    color: fixed ? colors.primary : colors.onSurfaceVariant,
+                    icon: Icon(
+                        fixed ? Icons.lock_outline : Icons.lock_open_outlined),
+                    onPressed: !valid
+                        ? null
+                        : () => update(() {
+                              if (!locked.remove(i)) locked.add(i);
+                            }),
+                  ),
+                ]),
+              ),
+            );
+          }
+
           return Padding(
             padding:
                 EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
             child: DetailSheet(children: [
               DetailSheetHeader(
                 title: _cutOrderLabel(row),
-                subtitle:
-                    '${index + 1}-kadr / $lanes · ${cut.micron} µm · ${_cutNumber(order.width)} mm',
+                subtitle: 'Mavjud metraj · ${_cutNumber(order.metres)} m',
               ),
-              if (row.cuttingLengthM case final length?)
-                metric('Buyurtma metraji', length),
-              metric('Bichish mumkin', order.metres),
-              const SizedBox(height: 14),
-              TextFormField(
-                key: const ValueKey('cut-order-metres'),
-                autofocus: true,
-                initialValue: initialText,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: 'Kadr metraji',
-                  suffixText: 'm',
-                  border: const OutlineInputBorder(),
-                  errorText: error,
-                  errorMaxLines: 2,
+              LayoutBuilder(builder: (_, box) {
+                const gap = 6.0;
+                final columns = min(lengths.length,
+                    max(1, ((box.maxWidth + gap) / 80).floor()));
+                final width = (box.maxWidth - gap * (columns - 1)) / columns;
+                return Wrap(spacing: gap, runSpacing: gap, children: [
+                  for (var i = 0; i < lengths.length; i++) lane(i, width),
+                ]);
+              }),
+              const SizedBox(height: 18),
+              KeyedSubtree(
+                key: ValueKey(fieldVersion),
+                child: TextFormField(
+                  key: const ValueKey('cut-order-metres'),
+                  initialValue: inputText(value),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: '${selected + 1}-kadr metraji',
+                    suffixText: 'm',
+                    border: const OutlineInputBorder(),
+                    errorText: error,
+                    errorMaxLines: 2,
+                  ),
+                  onChanged: (text) => update(() {
+                    final raw = text.trim().replaceAll(',', '.');
+                    lengths[selected] =
+                        RegExp(r'^\d+(\.\d{1,6})?$').hasMatch(raw)
+                            ? double.tryParse(raw) ?? 0
+                            : 0;
+                    locked.add(selected);
+                  }),
                 ),
-                onChanged: (text) => update(() {
-                  input = text;
-                  lock = true;
-                }),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Kadrni qulflash'),
-                value: lock,
-                onChanged: (enabled) => update(() => lock = enabled),
-              ),
-              if (canSpread)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Ochiq kadrlarni qayta taqsimlash'),
-                  value: redistribute,
-                  onChanged: (enabled) =>
-                      update(() => redistribute = enabled == true),
+              if (lengths.length > 1) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.balance_outlined, size: 19),
+                  label: const Text('Teng taqsimlash'),
+                  onPressed: spread == null
+                      ? null
+                      : () => update(() {
+                            lengths = spread.laneMetres(id);
+                            fieldVersion++;
+                          }),
                 ),
+              ],
               if (preview != null) ...[
-                if (lanes > 1)
-                  Wrap(spacing: 10, runSpacing: 4, children: [
-                    for (final (i, m) in preview.laneMetres(id).indexed)
-                      Text('${i + 1}-kadr · ${_cutNumber(m)} m',
-                          style: theme.textTheme.labelMedium),
-                  ]),
-                const Divider(),
-                metric('Buyurtmaga jami', preview.output(id)),
-                metric('Bichilmay qoladi',
+                const Divider(height: 22),
+                metric('Bichimga olinadi', preview.output(id)),
+                metric('Buyurtmada qoladi',
                     max(0.0, order.metres - preview.output(id))),
-                metric('Keng rulon', preview.metres),
-                metric('Jami astatka', preview.overrunMetres),
+                metric('Astatka', preview.overrunMetres,
+                    warning: preview.overrunMetres > 0),
                 if (_overVariantLimit(preview))
                   Text(
                       'Variant limiti ${_cutNumber(preparationVariantLimit(_cutSettings))} m. Topshirish uchun kadrlar metrajini moslang.',
                       style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.error)),
+                          ?.copyWith(color: colors.error)),
               ],
               const SizedBox(height: 14),
               Row(children: [
@@ -187,8 +281,8 @@ extension _CutMetresEditor on _PreparationOrdersListState {
     );
     if (result == null ||
         !current() ||
-        (input.trim().replaceAll(',', '.') == initialText &&
-            lock == wasLocked)) {
+        (listEquals(lengths, original) &&
+            setEquals(locked, run.locks[id] ?? const <int>{}))) {
       return;
     }
     _updateCut(() {
