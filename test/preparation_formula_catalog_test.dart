@@ -545,8 +545,11 @@ void main() {
       var writes = 0;
       final row = find.byKey(const ValueKey('preparation-catalog-formula-v1'));
       Future<void> confirm() async {
+        final title = find.descendant(of: row, matching: find.text('Variant 1'));
+        final before = tester.getTopLeft(title).dx;
         await tester.longPress(row);
         await tester.pumpAndSettle();
+        expect(tester.getTopLeft(title).dx, before);
         await tester.tap(find.text('O‘chirish'));
         await tester.pumpAndSettle();
         expect(find.textContaining('Joriy ishlar va tarix o‘zgarmaydi'), findsOneWidget);

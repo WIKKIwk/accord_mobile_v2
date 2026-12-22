@@ -78,7 +78,8 @@ class CatalogListRow extends StatelessWidget {
           color: scheme.onSurfaceVariant,
         ),
         showChevron: false,
-        leading: onIconTap == null
+        // Keep the action button's width while its callback is disabled.
+        leading: onIconTap == null && iconTooltip == null
             ? badge
             : IconButton(
                 tooltip: iconTooltip,
