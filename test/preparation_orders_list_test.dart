@@ -156,8 +156,8 @@ class _OrdersApi {
         return legacyMaterialResponse ?? _response({}, 404);
       }
       listQueries.add(query);
-      expect(query['all_apparatus'], 'true');
-      expect(query.containsKey('apparatus'), isFalse);
+      expectSync(query['all_apparatus'], 'true');
+      expectSync(query.containsKey('apparatus'), isFalse);
       if (failLists > 0) {
         failLists--;
         return _response({'code': 'store_failed', 'message': 'Offline'}, 503);
@@ -268,6 +268,18 @@ class _ListSnapshotBackend implements ProductionSnapshotBackend {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  void resume(WidgetTester tester, {bool fromBackground = false}) {
+    final change = tester.binding.handleAppLifecycleStateChanged;
+    change(AppLifecycleState.inactive);
+    if (fromBackground) {
+      change(AppLifecycleState.hidden);
+      change(AppLifecycleState.paused);
+      change(AppLifecycleState.hidden);
+      change(AppLifecycleState.inactive);
+    }
+    change(AppLifecycleState.resumed);
+  }
+
   var serial = 0;
   late ProductionSnapshotStore snapshots;
 
@@ -1845,6 +1857,10 @@ void main() {
       }
       await tester.enterText(width, '700');
       await tester.pumpAndSettle();
+      resume(tester, fromBackground: true);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bichim yangilandi'), findsNothing);
+      expect(tester.widget<FilledButton>(add).onPressed, isNotNull);
       await tap(add);
       expect(find.text('Minimumga 20 mm kerak'), findsOneWidget);
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
@@ -1921,7 +1937,10 @@ void main() {
       (tester) async {
     final api = _OrdersApi()..rowCount = 1;
     Map<String, dynamic>? submitted;
+    Completer<void>? refreshing;
+    var remaining = 1000;
     api.listResponse = (request) async {
+      if (refreshing != null) await refreshing!.future;
       final material = request.url.queryParameters['material_id'];
       return _response({
         ...api.window(),
@@ -1936,7 +1955,7 @@ void main() {
           ...api.row(1),
           if (material != null) 'cutting': {
             'width_mm': 575, 'length_m': 14500, 'microns': [50],
-            'remaining_m': {'50': submitted == null ? 14500 : 1000},
+            'remaining_m': {'50': submitted == null ? 14500 : remaining},
             'last_job': submitted == null ? 0 : 42,
           },
         }],
@@ -1971,6 +1990,9 @@ void main() {
       await tap(find.text('Avtomatik bichish').last);
       final panel = find.byKey(const ValueKey('preparation-cut-summary'));
       await open(panel, 0, '3625');
+      resume(tester);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bichim yangilandi'), findsNothing);
       final cancel = find.widgetWithText(OutlinedButton, 'Bekor qilish');
       expect(tester.getSize(cancel), tester.getSize(confirm));
       expect(tester.getRect(cancel).right, lessThan(tester.getRect(confirm).left));
@@ -1986,6 +2008,20 @@ void main() {
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       await enter('3500');
       expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      final reads = api.listQueries.length;
+      refreshing = Completer<void>();
+      resume(tester, fromBackground: true);
+      await tester.pump();
+      expect(api.listQueries.length, greaterThan(reads));
+      expect(find.textContaining('Bichim yangilandi'), findsNothing);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      refreshing!.complete();
+      refreshing = null;
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bichim yangilandi'), findsNothing);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      expect(find.byTooltip('1-kadr qulfini ochish'), findsOneWidget);
+      expect(find.descendant(of: lane(0), matching: find.text('3\u202f500 m')), findsOneWidget);
       await enter('3625,0');
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       for (final value in ['15000', '0', '-1', '']) {
@@ -2016,6 +2052,9 @@ void main() {
       await tap(find.text('Bekor qilish'));
       await open(sheet, 3, '3166');
       await enter('2166');
+      resume(tester, fromBackground: true);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bichim yangilandi'), findsNothing);
       await tap(confirm);
       expect(find.text('13\u202f500 m'), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.byIcon(Icons.lock_outline)), findsNWidgets(2));
@@ -2066,6 +2105,14 @@ void main() {
       await open(panel, 0, '400');
       await tap(find.text('Bekor qilish'));
       await open(panel, 3, '150');
+      await enter('140');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      remaining = 800;
+      api.revision++;
+      resume(tester, fromBackground: true);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bichim yangilandi'), findsOneWidget);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       await tap(find.text('Bekor qilish'));
       await api.close(tester);
     }, () => MockClient((request) async {

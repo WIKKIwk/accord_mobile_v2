@@ -30,11 +30,11 @@ extension _ManualCutPanel on _PreparationOrdersListState {
       builder: (_) => ValueListenableBuilder<int>(
         valueListenable: _listRevision,
         builder: (context, _, __) {
-          final cut = _activeCut ?? _manualCutDraft;
+          final cut = _cutForEditor;
           final limits = cut == null
               ? null
               : CuttingLimits.fromSettings(_cutSettings, cut.micron);
-          if (!_current || cut == null || limits == null || !_cutDataReady) {
+          if (!_current || cut == null || limits == null) {
             return const DetailSheet(children: [Text('Bichim yangilanmoqda…')]);
           }
           final run = cut.run;
@@ -44,8 +44,8 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             groups: groups,
             limits: limits,
             width: _manualWidth(Theme.of(context), run, limits),
-            onEdit: _metreEditor(cut),
-            onHadavoy: _hadavoyEditor(cut, limits),
+            onEdit: _loading ? null : _metreEditor(cut),
+            onHadavoy: _loading ? null : _hadavoyEditor(cut, limits),
           );
         },
       ),

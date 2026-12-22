@@ -44,12 +44,6 @@ extension _CutMetresEditor on _PreparationOrdersListState {
     );
     final run = cut.run;
     final revision = _cutRevision;
-    bool current() =>
-        _current &&
-        _cutDataReady &&
-        revision == _cutRevision &&
-        _submittingCutId == null &&
-        (_activeCut ?? _manualCutDraft) == cut;
     final widths = {
       for (final group in _manualGroups(run))
         if (group.orderId case final key?) key: group.width
@@ -76,7 +70,7 @@ extension _CutMetresEditor on _PreparationOrdersListState {
       builder: (sheet) => ValueListenableBuilder<int>(
         valueListenable: _listRevision,
         builder: (_, __, ___) => StatefulBuilder(builder: (ctx, update) {
-          final valid = current();
+          final valid = _cutEditorCurrent(cut, revision);
           final value = lengths[selected];
           final preview = valid
               ? run.editLanes(order, lengths, widths, locked: locked)
@@ -295,7 +289,7 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                 cancelLabel: 'Bekor qilish',
                 confirmLabel: 'Tasdiqlash',
                 onCancel: () => Navigator.pop(sheet),
-                onConfirm: preview == null || !changed()
+                onConfirm: _loading || preview == null || !changed()
                     ? null
                     : () => Navigator.pop(sheet, preview),
               ),
@@ -304,7 +298,7 @@ extension _CutMetresEditor on _PreparationOrdersListState {
         }),
       ),
     );
-    if (result == null || !current()) return;
+    if (result == null || _loading || !_cutEditorCurrent(cut, revision)) return;
     _applyCutEdit(cut, result);
   }
 

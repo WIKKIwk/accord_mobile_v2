@@ -14,13 +14,7 @@ extension _HadavoyEditor on _PreparationOrdersListState {
     final available = limits.maximum - occupied;
     final shortage = limits.minimum - occupied;
     final revision = _cutRevision;
-    bool current() =>
-        _current &&
-        _cutDataReady &&
-        revision == _cutRevision &&
-        _submittingCutId == null &&
-        (_activeCut ?? _manualCutDraft) == cut;
-    if (!current()) return;
+    if (_loading || !_cutEditorCurrent(cut, revision)) return;
     final widths = {
       for (final group in _manualGroups(run))
         if (group.orderId case final key?) key: group.width
@@ -57,7 +51,7 @@ extension _HadavoyEditor on _PreparationOrdersListState {
       builder: (sheet) => ValueListenableBuilder<int>(
         valueListenable: _listRevision,
         builder: (_, __, ___) => StatefulBuilder(builder: (ctx, update) {
-          final valid = current();
+          final valid = _cutEditorCurrent(cut, revision);
           final w = positive(width);
           final m = metres == number(initial) ? initial : positive(metres);
           final tooWide = w != null && w > available + 1e-7;
@@ -133,8 +127,9 @@ extension _HadavoyEditor on _PreparationOrdersListState {
                   IconButton(
                     tooltip: 'Hadavoy kadrni o‘chirish',
                     color: Theme.of(ctx).colorScheme.error,
-                    onPressed:
-                        valid ? () => Navigator.pop(sheet, change(null)) : null,
+                    onPressed: valid && !_loading
+                        ? () => Navigator.pop(sheet, change(null))
+                        : null,
                     icon: const Icon(Icons.delete_outline_rounded),
                   ),
                 Expanded(
@@ -142,7 +137,7 @@ extension _HadavoyEditor on _PreparationOrdersListState {
                     cancelLabel: 'Bekor qilish',
                     confirmLabel: old == null ? 'Qo‘shish' : 'Saqlash',
                     onCancel: () => Navigator.pop(sheet),
-                    onConfirm: preview == null || !changed
+                    onConfirm: _loading || preview == null || !changed
                         ? null
                         : () => Navigator.pop(sheet, preview),
                   ),
@@ -153,6 +148,7 @@ extension _HadavoyEditor on _PreparationOrdersListState {
         }),
       ),
     );
-    if (result != null && current()) _applyCutEdit(cut, result);
+    if (result == null || _loading || !_cutEditorCurrent(cut, revision)) return;
+    _applyCutEdit(cut, result);
   }
 }

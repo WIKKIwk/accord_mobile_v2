@@ -239,11 +239,15 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       }
       _loading = keepLoading;
       _error = null;
-      // A label or progress update must not undo an edited layout while
-      // the available metres and physical dimensions are unchanged.
-      final edited = _shownCutRuns.any((cut) => cut.run.hasEdits) ||
-          _manualCutDraft?.run.hasEdits == true;
-      if (!edited || !_cutDataReady || previous.length != next.rows.length ||
+      // An open editor owns a draft even before its first confirmed edit.
+      // Keep its run and revision across a refresh of the same cutting inputs.
+      if (!_cutDataReady ||
+          _cutForEditor == null ||
+          before?.mixedCutting != next.mixedCutting ||
+          (_micron == null &&
+              !setEquals(before?.micronCounts.keys.toSet(),
+                  next.micronCounts.keys.toSet())) ||
+          previous.length != next.rows.length ||
           next.rows.any((row) {
             final old = previous[row.id];
             return old == null || old.lastJob != row.lastJob ||
@@ -393,10 +397,12 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     final retainedLength = append ? 0 : _rows.length;
     final cursor = append ? previous?.nextCursor : null;
     _stopLive();
+    final refreshingCut = _cutForEditor != null;
     setState(() {
       _loading = true;
       _error = null;
     });
+    if (refreshingCut) _listRevision.value++;
     late final Future<void> pending;
     pending = () async {
       try {

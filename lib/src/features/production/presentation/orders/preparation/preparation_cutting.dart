@@ -149,13 +149,14 @@ extension _PreparationCutting on _PreparationOrdersListState {
     return (id: row.id, width: width, metres: metres);
   }
 
-  bool get _cutDataReady =>
+  bool get _cutDataReady => !_loading && _cutSnapshotReady;
+
+  bool get _cutSnapshotReady =>
       _window != null &&
       (_materialId != null || _mixedCutting) &&
       _window!.nextCursor == null &&
       _window!.total == _rows.length &&
       _error == null &&
-      !_loading &&
       !_cutSettingsLoading &&
       _cutSettingsError == null;
 
@@ -248,6 +249,19 @@ extension _PreparationCutting on _PreparationOrdersListState {
 
   _MicronRun? get _activeCut =>
       !_cutDataReady || _shownCutRuns.isEmpty ? null : _shownCutRuns[_runIndex];
+
+  // A refresh blocks confirmation, but the last complete layout is still
+  // available for local edits until the response replaces it.
+  _MicronRun? get _cutForEditor {
+    if (!_cutSnapshotReady) return null;
+    return _shownCutRuns.isEmpty ? _manualCutDraft : _shownCutRuns[_runIndex];
+  }
+
+  bool _cutEditorCurrent(_MicronRun cut, int revision) =>
+      _current &&
+      revision == _cutRevision &&
+      _submittingCutId == null &&
+      _cutForEditor == cut;
 
   String _variantDescription(CuttingRun run, CuttingVariant variant) {
     final start = run.metres - variant.metres;
