@@ -55,6 +55,11 @@ void _registerAdminProductionMapTestScreenCases07() {
 
       await tester.tap(find.text('Buyurtmalar'));
       await tester.pumpAndSettle();
+      final bounds = [
+        for (final id in ['a', 'b'])
+          tester.getRect(find.byKey(ValueKey('opened-order-zakaz-rounded-$id'))),
+      ]..sort((a, b) => a.top.compareTo(b.top));
+      expect(bounds.last.top - bounds.first.bottom, 2);
       await tester.tap(find.byKey(const ValueKey('opened-order-zakaz-rounded-b')));
       await tester.pumpAndSettle();
       final detailBottomSheet = tester.widget<BottomSheet>(
