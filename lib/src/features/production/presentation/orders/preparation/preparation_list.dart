@@ -11,6 +11,10 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   static const _phases = ['free', 'active', 'ready'];
   late final _phaseTabs = TabController(length: _phases.length, vsync: this);
   String _phase = _phases.first;
+  bool _readyFilterExpanded = false;
+  bool get _isReadyTab => _phase == 'ready' || _phase == 'marked';
+  bool get _canChangeMark => _phase == 'free' || _phase == 'marked';
+  String get _markAction => _phase == 'marked' ? 'Rejasizga qaytarish' : 'Bichilgan';
   TabController? _materialTabs;
   List<PreparationResponsibility> _materials = const [];
   ({String epoch, String scope})? _legacyMaterialRead;
@@ -99,7 +103,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   }
 
   bool _canSelectCut(PreparationOrderListRow row) =>
-      _current && _phase == 'free' && _cutMode == null &&
+      _current && _canChangeMark && _cutMode == null &&
       !_confirmingCut && !_loading && _error == null && row.cutKey.isNotEmpty;
 
   void _toggleAlreadyCut(PreparationOrderListRow row) {
@@ -114,11 +118,13 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     });
   }
 
-  Future<void> _confirmAlreadyCut() async {
+  Future<void> _confirmCutChange() async {
     if (!_current || _confirmingCut || _cutSelection.isEmpty ||
-        _phase != 'free' || _loading || _error != null) {
+        !_canChangeMark || _loading || _error != null) {
       return;
     }
+    final phase = _phase;
+    final undo = phase == 'marked';
     final selection = Map.of(_cutSelection);
     final material = _materialId == null ? null : _window?.selectedMaterialId;
     if (_materialId != null && (material == null || material.isEmpty)) return;
@@ -127,18 +133,21 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     try {
       final yes = await showM3ConfirmDialog(
         context: context,
-        title: 'Bichilgan',
-        message: 'Rostdan ham bichilgan deb tasdiqlaysizmi?',
+        title: _markAction,
+        message: undo
+            ? 'Rostdan ham rejasizga qaytarasizmi?'
+            : 'Rostdan ham bichilgan deb tasdiqlaysizmi?',
         confirmLabel: 'Ha',
         cancelLabel: 'Yo‘q',
       );
       if (yes != true || !mounted || !_current || _window?.scope != scope ||
-          !mapEquals(selection, _cutSelection) || _error != null ||
+          _phase != phase || !mapEquals(selection, _cutSelection) || _error != null ||
           ModalRoute.of(context)?.isCurrent != true) {
         return;
       }
       final store = _store;
-      await MobileApi.instance.markPreparationOrdersCut(selection, materialId: material);
+      await MobileApi.instance.markPreparationOrdersCut(
+          selection, materialId: material, undo: undo);
       if (_scope != currentSessionReadScope()) return;
       // The store synchronously retires old reads and serializes disk writes.
       // Invalidate even if the user left this page during the request.
@@ -701,7 +710,10 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
           ),
       ],
       expanded: _micronExpanded,
-      onToggle: () => setState(() => _micronExpanded = !_micronExpanded),
+      onToggle: () => setState(() {
+        _readyFilterExpanded = false;
+        _micronExpanded = !_micronExpanded;
+      }),
       onSelect: (value) {
         final micron = value == 0 ? null : value;
         setState(() => _micronExpanded = false);
@@ -712,8 +724,28 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     );
   }
 
-  void _changePhase(int index) {
-    final phase = _phases[index];
+  Widget _buildReadyFilter() => ExpandableFilterChip<String>(
+        chipKey: const ValueKey('preparation-ready-filter'),
+        label: 'Holat',
+        emptyLabel: 'Bichilgan',
+        icon: Icons.filter_alt_outlined,
+        selectedValue: _phase,
+        options: const [
+          FilterChipOption(value: 'ready', label: 'Bichilgan'),
+          FilterChipOption(value: 'marked', label: 'Belgilangan'),
+        ],
+        expanded: _readyFilterExpanded,
+        onToggle: () => setState(() {
+          _micronExpanded = false;
+          _readyFilterExpanded = !_readyFilterExpanded;
+        }),
+        onSelect: _setPhase,
+      );
+
+  void _changePhase(int index) => _setPhase(_phases[index]);
+
+  void _setPhase(String phase) {
+    if (_readyFilterExpanded) setState(() => _readyFilterExpanded = false);
     if (_phase == phase) return;
     _phase = phase;
     _cutMode = null;
@@ -754,7 +786,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
             },
           ),
         if (controller != null && _materialId == null && !_mixedCutting &&
-            _phase != 'ready' && _window != null && _materials.isNotEmpty)
+            !_isReadyTab && _window != null && _materials.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Text('Bichish uchun yuqoridan xomashyoni tanlang.',
@@ -891,7 +923,9 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       ),
       bottom: PreparationDock(
         showPrimaryFab: !showCutSummary,
-        primaryFabActions: _current && _phase != 'ready' ? _cutActions : null,
+        primaryFabActions: _current && (!_isReadyTab || _cutSelection.isNotEmpty)
+            ? _cutActions
+            : null,
       ),
       bottomDockFadeStrength: null,
       contentPadding: EdgeInsets.zero,
@@ -908,6 +942,8 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                       controller: _scrollController,
                       physics: const TopRefreshScrollPhysics(),
                       slivers: [
+                        if (_isReadyTab)
+                          SliverToBoxAdapter(child: _buildReadyFilter()),
                         if (_materialTabs != null &&
                             (_micronCounts.isNotEmpty || _micron != null))
                           SliverToBoxAdapter(child: _buildMicronFilter()),

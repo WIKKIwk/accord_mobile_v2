@@ -418,6 +418,105 @@ void main() {
     }));
   });
 
+  testWidgets('Tayyor restores only selected marked materials after confirmation',
+      (tester) async {
+    final api = _OrdersApi();
+    final writes = <Map<String, dynamic>>[];
+    api.listResponse = (request) async {
+      final query = request.url.queryParameters;
+      final phase = query['phase'];
+      final material = query['material_id'];
+      final rows = [
+        if (phase == 'ready') api.row(3),
+        if ((phase == 'marked' && writes.isEmpty) ||
+            (phase == 'free' && writes.isNotEmpty))
+          for (final i in [1, 2]) {...api.row(i), 'cut_key': '$i' * 64},
+      ];
+      return _response({
+        ...api.window(),
+        'phase': phase,
+        'materials': [{'material_id': 'film', 'material_name': 'Film'}],
+        if (material != null) ...{'material_id': material, 'selected_material_id': material},
+        'total': rows.length,
+        'rows': rows,
+      });
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      Future<void> tap(String label) async {
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+      }
+      await tap('Tayyor');
+      await tap('Film');
+      expect(find.text('Holat: Bichilgan'), findsOneWidget);
+      expect(find.text('Master product 3'), findsOneWidget);
+      await tap('Holat: Bichilgan');
+      await tap('Belgilangan');
+      expect(api.listQueries.last['phase'], 'marked');
+      expect(find.text('Master product 3'), findsNothing);
+      final reads = api.listQueries.length;
+      api.events.add({
+        ...api.window(),
+        'type': 'list_delta',
+        'phase': 'marked',
+        'material_id': 'film',
+        'selected_material_id': 'film',
+        'materials': [{'material_id': 'film', 'material_name': 'Film'}],
+        'rev': 8,
+        'version': 'f' * 64,
+        'base_version': api.window()['version'],
+        'same_order': true,
+        'removed_ids': [],
+        'upserts': [],
+        'patches': [
+          {'id': 'zakaz-1', 'ops': [
+            {'op': 'set', 'path': ['cut_key'], 'value': 'a' * 64},
+          ]},
+        ],
+      }..remove('rows'));
+      await tester.pumpAndSettle();
+      expect(api.listQueries, hasLength(reads));
+      await tester.longPress(find.text('Master product 1'));
+      await tester.pumpAndSettle();
+      await tap('Master product 2');
+      Future<void> confirm() async {
+        await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+        await tester.pumpAndSettle();
+        expect(find.text('Avtomatik bichish'), findsNothing);
+        await tap('Rejasizga qaytarish');
+        expect(find.text('Rostdan ham rejasizga qaytarasizmi?'), findsOneWidget);
+      }
+      await confirm();
+      await tap('Yo‘q');
+      expect(writes, isEmpty);
+      await confirm();
+      await tap('Ha');
+      expect(writes.single['material_id'], 'film');
+      expect(writes.single['orders'], {'zakaz-1': 'a' * 64, 'zakaz-2': '2' * 64});
+      expect(api.listQueries.last['phase'], 'marked');
+      expect(find.text('Master product 1'), findsNothing);
+      expect(find.text('Holat: Belgilangan'), findsOneWidget);
+      await tap('Rejasiz');
+      expect(find.text('Master product 1'), findsOneWidget);
+      expect(find.text('Master product 2'), findsOneWidget);
+      await tap('Tayyor');
+      expect(find.text('Holat: Bichilgan'), findsOneWidget);
+      expect(api.detailReads, isEmpty);
+      await tester.longPress(find.text('Master product 3'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Checkbox), findsNothing);
+      expect(api.detailReads, ['zakaz-3']);
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      if (request.url.path != '$_ordersPath/unmark-cut') return api.respond(request);
+      expect(request.method, 'POST');
+      writes.add(jsonDecode(request.body) as Map<String, dynamic>);
+      return _response({'ok': true, 'restored_order_ids': ['zakaz-1', 'zakaz-2']});
+    }));
+  });
+
   testWidgets('order list keeps the standard space below the top bar',
       (tester) async {
     final api = _OrdersApi();

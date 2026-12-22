@@ -335,7 +335,7 @@ class PreparationOrderListWindow {
       }
     }
     final phase = json['phase'] ?? 'free';
-    if (phase is! String || !const {'free', 'active', 'ready'}.contains(phase)) {
+    if (phase is! String || !const {'free', 'active', 'ready', 'marked'}.contains(phase)) {
       throw _invalidPreparationOrderList();
     }
     return PreparationOrderListWindow(
@@ -542,10 +542,11 @@ MobileApiException _invalidPreparationOrderList() => const MobileApiException(
 
 extension MobileApiPreparationOrders on MobileApi {
   Future<void> markPreparationOrdersCut(
-    Map<String, String> orders, {String? materialId}
+    Map<String, String> orders, {String? materialId, bool undo = false}
   ) async {
     final owner = _preparationStorageKey();
     final scope = currentSessionReadScope();
+    final action = undo ? 'unmark-cut' : 'mark-cut';
     final ids = orders.keys.toList()..sort();
     final payload = {
       if (materialId != null) 'material_id': materialId,
@@ -563,13 +564,13 @@ extension MobileApiPreparationOrders on MobileApi {
     }
     final response = await _sendAuthorized(() {
       checkSession();
-      return _post(Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/orders/mark-cut'),
+      return _post(Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/orders/$action'),
           headers: _headers(requireToken())..['Content-Type'] = 'application/json',
           body: jsonEncode({...payload, 'request_id': requestId}));
     });
     checkSession();
     final result = _preparationResponse(response);
-    final confirmed = result['confirmed_order_ids'];
+    final confirmed = result[undo ? 'restored_order_ids' : 'confirmed_order_ids'];
     if (result['ok'] != true || confirmed is! List ||
         confirmed.length != ids.length || !confirmed.toSet().containsAll(ids)) {
       throw _invalidPreparationOrderList();

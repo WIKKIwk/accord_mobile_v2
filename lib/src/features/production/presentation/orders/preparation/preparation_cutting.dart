@@ -59,16 +59,17 @@ extension _PreparationCutting on _PreparationOrdersListState {
   bool get _mixedCutting => _materialId == null && _window?.mixedCutting == true;
 
   List<FabMenuAction> get _cutActions => [
-        if (_cutSelection.isNotEmpty && _phase == 'free')
+        if (_cutSelection.isNotEmpty && _canChangeMark)
           FabMenuAction(
-            title: 'Bichilgan',
-            icon: Icons.done_all_rounded,
+            title: _markAction,
+            icon: _phase == 'marked' ? Icons.undo_rounded : Icons.done_all_rounded,
             enabled: !_confirmingCut && !_loading && _error == null,
-            onTap: _confirmAlreadyCut,
+            onTap: _confirmCutChange,
           ),
-        for (final mode in _CutMode.values)
-          FabMenuAction(
-              title: mode.title, icon: mode.icon, onTap: () => _startCut(mode)),
+        if (!_isReadyTab)
+          for (final mode in _CutMode.values)
+            FabMenuAction(
+                title: mode.title, icon: mode.icon, onTap: () => _startCut(mode)),
       ];
 
   void _clearCutSelection({bool keepOrders = false}) {
@@ -89,7 +90,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
   }
 
   Future<void> _startCut(_CutMode mode) async {
-    if (!_current) return;
+    if (!_current || _isReadyTab) return;
     if (_materialId == null && !_mixedCutting) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Bichish uchun xomashyo tabini tanlang.')),
@@ -350,6 +351,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
         ),
         onTap: enabled ? () => _toggleAlreadyCut(row) : null,
       );
+    }
+    if (mode == null && _phase == 'marked') {
+      return (trailing: null, onTap: _canSelectCut(row) ? () => _toggleAlreadyCut(row) : null);
     }
     if (mode == null) return (trailing: null, onTap: () => _showDetail(row));
 
