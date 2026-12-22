@@ -335,6 +335,7 @@ class _M3AsyncPickerSheetState<T> extends State<M3AsyncPickerSheet<T>> {
         if (widget.onMultiSelected != null &&
             (_selectedItems.isNotEmpty || widget.multiSelectOnTap))
           IconButton.filled(
+            style: IconButton.styleFrom(foregroundColor: scheme.onPrimary),
             onPressed: _confirmMultiSelection,
             tooltip: widget.confirmSelectionTooltip,
             icon: const Icon(Icons.check_rounded),

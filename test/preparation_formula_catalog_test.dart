@@ -648,6 +648,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(Checkbox), findsNWidgets(2));
       expect(find.textContaining('Asosiy xomashyo: PE'), findsOneWidget);
+      final confirm = find.byTooltip('Xomashyolarni saqlash');
+      final button = tester.widget<IconButton>(find.ancestor(
+          of: confirm, matching: find.byType(IconButton)).first);
+      expect(button.style?.foregroundColor?.resolve({}),
+          Theme.of(tester.element(confirm)).colorScheme.onPrimary);
     }
 
     await http.runWithClient(() async {
