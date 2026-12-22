@@ -31,7 +31,7 @@ class AppDialogActionRow extends StatelessWidget {
   final String cancelLabel;
   final String confirmLabel;
   final VoidCallback onCancel;
-  final VoidCallback onConfirm;
+  final VoidCallback? onConfirm;
   final double buttonRadius;
   final double gap;
   final bool vertical;

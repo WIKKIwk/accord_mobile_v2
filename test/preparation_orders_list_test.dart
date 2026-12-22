@@ -1835,6 +1835,9 @@ void main() {
       await tap(find.byTooltip('ORDER-1 kadrini oshirish'));
       await tap(free);
       expect(tester.widget<TextFormField>(metres).initialValue, '19000');
+      final cancel = find.widgetWithText(OutlinedButton, 'Bekor qilish');
+      expect(tester.getSize(cancel), tester.getSize(add));
+      expect(tester.getRect(cancel).right, lessThan(tester.getRect(add).left));
       for (final value in ['0', '-1', '1051']) {
         await tester.enterText(width, value);
         await tester.pumpAndSettle();
@@ -1846,6 +1849,9 @@ void main() {
       expect(find.text('Minimumga 20 mm kerak'), findsOneWidget);
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
       await tap(find.text('Hadavoy'));
+      final save = find.widgetWithText(FilledButton, 'Saqlash');
+      expect(tester.widget<FilledButton>(save).onPressed, isNull);
+      expect(tester.getSize(cancel), tester.getSize(save));
       await tester.enterText(width, '550');
       await tester.enterText(metres, '18000');
       await tester.pumpAndSettle();
@@ -1954,6 +1960,7 @@ void main() {
         await tester.longPress(lanes.last);
         await tester.pumpAndSettle();
         expect(tester.widget<TextFormField>(field).initialValue, expected);
+        expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       }
       Future<void> enter(String text) async {
         await tester.enterText(field, text);
@@ -1964,6 +1971,23 @@ void main() {
       await tap(find.text('Avtomatik bichish').last);
       final panel = find.byKey(const ValueKey('preparation-cut-summary'));
       await open(panel, 0, '3625');
+      final cancel = find.widgetWithText(OutlinedButton, 'Bekor qilish');
+      expect(tester.getSize(cancel), tester.getSize(confirm));
+      expect(tester.getRect(cancel).right, lessThan(tester.getRect(confirm).left));
+      final first = tester.getRect(lane(0));
+      expect(tester.getRect(lane(1)).left - first.right, inInclusiveRange(2, 4));
+      expect(tester.getRect(lane(3)).top, first.top);
+      await tap(lane(1));
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tap(lane(0));
+      await tap(find.byTooltip('1-kadrni qulflash'));
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      await tap(find.byTooltip('1-kadr qulfini ochish'));
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await enter('3500');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      await enter('3625,0');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       for (final value in ['15000', '0', '-1', '']) {
         await enter(value);
         expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
@@ -2020,6 +2044,8 @@ void main() {
       await enter('1001');
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       await enter('1000');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tap(find.byTooltip('1-kadrni qulflash'));
       await tap(confirm);
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
       await tester.tap(find.byTooltip('ORDER-1 kadrini oshirish'));

@@ -61,6 +61,7 @@ extension _HadavoyEditor on _PreparationOrdersListState {
           final w = positive(width);
           final m = metres == number(initial) ? initial : positive(metres);
           final tooWide = w != null && w > available + 1e-7;
+          final changed = old == null || w != old.width || m != old.metres;
           final preview = !valid || w == null || m == null || tooWide
               ? null
               : change(CuttingVariant.hadavoy(w, m));
@@ -137,17 +138,15 @@ extension _HadavoyEditor on _PreparationOrdersListState {
                     icon: const Icon(Icons.delete_outline_rounded),
                   ),
                 Expanded(
-                    child: TextButton(
-                  onPressed: () => Navigator.pop(sheet),
-                  child: const Text('Bekor qilish'),
-                )),
-                Expanded(
-                    child: FilledButton(
-                  onPressed: preview == null
-                      ? null
-                      : () => Navigator.pop(sheet, preview),
-                  child: Text(old == null ? 'Qo‘shish' : 'Saqlash'),
-                )),
+                  child: AppDialogActionRow(
+                    cancelLabel: 'Bekor qilish',
+                    confirmLabel: old == null ? 'Qo‘shish' : 'Saqlash',
+                    onCancel: () => Navigator.pop(sheet),
+                    onConfirm: preview == null || !changed
+                        ? null
+                        : () => Navigator.pop(sheet, preview),
+                  ),
+                ),
               ]),
             ]),
           );

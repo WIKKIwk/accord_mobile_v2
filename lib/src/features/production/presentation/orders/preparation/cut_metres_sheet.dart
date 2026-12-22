@@ -55,12 +55,19 @@ extension _CutMetresEditor on _PreparationOrdersListState {
         if (group.orderId case final key?) key: group.width
     };
     final original = run.laneMetres(id);
-    final locked = {...?run.locks[id]};
+    final originalLocks = run.locks[id] ?? const <int>{};
+    final locked = {...originalLocks};
+    final autoLocked = <int>{};
+    bool revealInitialLane = true;
     var lengths = List.of(original);
     var selected = index;
     var fieldVersion = 0;
     String inputText(double value) =>
         value.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '');
+    bool changed() =>
+        !setEquals(locked, originalLocks) ||
+        lengths.indexed
+            .any((e) => inputText(e.$2) != inputText(original[e.$1]));
     final result = await showModalBottomSheet<CuttingRun>(
       context: context,
       useSafeArea: true,
@@ -113,16 +120,16 @@ extension _CutMetresEditor on _PreparationOrdersListState {
             final active = i == selected;
             final fixed = locked.contains(i);
             final number = '${i + 1}-kadr';
+            final foreground =
+                active ? colors.onPrimary : colors.onPrimaryContainer;
+            const edge = Radius.circular(10);
             return SizedBox(
               width: width,
               child: Material(
-                color: active ? colors.primaryContainer : colors.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(
-                    color: active ? colors.primary : colors.outlineVariant,
-                    width: active ? 1.5 : 1,
-                  ),
+                color: active ? colors.primary : colors.primaryContainer,
+                borderRadius: BorderRadius.horizontal(
+                  left: i == 0 ? edge : Radius.zero,
+                  right: i == lengths.length - 1 ? edge : Radius.zero,
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(children: [
@@ -148,10 +155,8 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                           children: [
                             Text(number,
                                 textAlign: TextAlign.center,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                    color: active
-                                        ? colors.onPrimaryContainer
-                                        : colors.onSurfaceVariant)),
+                                style: theme.textTheme.labelMedium
+                                    ?.copyWith(color: foreground)),
                             const SizedBox(height: 3),
                             FittedBox(
                                 fit: BoxFit.scaleDown,
@@ -160,9 +165,7 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                                       ? '${_cutNumber(lengths[i])} m'
                                       : '—',
                                   style: theme.textTheme.titleSmall?.copyWith(
-                                    color: active
-                                        ? colors.onPrimaryContainer
-                                        : colors.onSurface,
+                                    color: foreground,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 )),
@@ -177,12 +180,13 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                         : '${number}ni qulflash',
                     iconSize: 19,
                     visualDensity: VisualDensity.compact,
-                    color: fixed ? colors.primary : colors.onSurfaceVariant,
+                    color: foreground,
                     icon: Icon(
                         fixed ? Icons.lock_outline : Icons.lock_open_outlined),
                     onPressed: !valid
                         ? null
                         : () => update(() {
+                              autoLocked.remove(i);
                               if (!locked.remove(i)) locked.add(i);
                             }),
                   ),
@@ -200,13 +204,34 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                 subtitle: 'Mavjud metraj · ${_cutNumber(order.metres)} m',
               ),
               LayoutBuilder(builder: (_, box) {
-                const gap = 6.0;
-                final columns = min(lengths.length,
-                    max(1, ((box.maxWidth + gap) / 80).floor()));
-                final width = (box.maxWidth - gap * (columns - 1)) / columns;
-                return Wrap(spacing: gap, runSpacing: gap, children: [
-                  for (var i = 0; i < lengths.length; i++) lane(i, width),
-                ]);
+                const gap = M3SegmentedListGeometry.gap;
+                final width =
+                    max(72.0, (box.maxWidth + gap) / lengths.length - gap);
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < lengths.length; i++) ...[
+                          if (i > 0) const SizedBox(width: gap),
+                          Builder(builder: (context) {
+                            if (revealInitialLane && i == index) {
+                              revealInitialLane = false;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (context.mounted) {
+                                  Scrollable.ensureVisible(context,
+                                      alignment: 0.5);
+                                }
+                              });
+                            }
+                            return lane(i, width);
+                          }),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
               }),
               const SizedBox(height: 18),
               KeyedSubtree(
@@ -229,7 +254,13 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                         RegExp(r'^\d+(\.\d{1,6})?$').hasMatch(raw)
                             ? double.tryParse(raw) ?? 0
                             : 0;
-                    locked.add(selected);
+                    if (inputText(lengths[selected]) ==
+                        inputText(original[selected])) {
+                      lengths[selected] = original[selected];
+                      if (autoLocked.remove(selected)) locked.remove(selected);
+                    } else if (locked.add(selected)) {
+                      autoLocked.add(selected);
+                    }
                   }),
                 ),
               ),
@@ -260,31 +291,20 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                           ?.copyWith(color: colors.error)),
               ],
               const SizedBox(height: 14),
-              Row(children: [
-                Expanded(
-                    child: TextButton(
-                  onPressed: () => Navigator.pop(sheet),
-                  child: const Text('Bekor qilish'),
-                )),
-                Expanded(
-                    child: FilledButton(
-                  onPressed: preview == null
-                      ? null
-                      : () => Navigator.pop(sheet, preview),
-                  child: const Text('Tasdiqlash'),
-                )),
-              ]),
+              AppDialogActionRow(
+                cancelLabel: 'Bekor qilish',
+                confirmLabel: 'Tasdiqlash',
+                onCancel: () => Navigator.pop(sheet),
+                onConfirm: preview == null || !changed()
+                    ? null
+                    : () => Navigator.pop(sheet, preview),
+              ),
             ]),
           );
         }),
       ),
     );
-    if (result == null ||
-        !current() ||
-        (listEquals(lengths, original) &&
-            setEquals(locked, run.locks[id] ?? const <int>{}))) {
-      return;
-    }
+    if (result == null || !current()) return;
     _applyCutEdit(cut, result);
   }
 
