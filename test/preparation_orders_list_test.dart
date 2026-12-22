@@ -574,6 +574,37 @@ void main() {
     }, () => MockClient(api.respond));
   });
 
+  testWidgets('master field patch reuses the live connection and loaded page',
+      (tester) async {
+    final api = _OrdersApi();
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      final listeners = api.liveListens;
+      api.events.add({
+        ...api.window(),
+        'type': 'list_delta',
+        'rev': 8,
+        'version': 'f' * 64,
+        'base_version': api.window()['version'],
+        'same_order': true,
+        'removed_ids': [],
+        'upserts': [],
+        'patches': [
+          {'id': 'zakaz-1', 'ops': [
+            {'op': 'set', 'path': ['title'], 'value': 'Changed title'},
+          ]},
+        ],
+      }..remove('rows'));
+      await tester.pumpAndSettle();
+      expect(find.text('Changed title'), findsOneWidget);
+      expect(find.text('Master product 2'), findsOneWidget);
+      expect(api.listQueries, hasLength(1));
+      expect(api.liveListens, listeners);
+      await api.close(tester);
+    }, () => MockClient(api.respond));
+  });
+
   testWidgets(
       'master delta adds, removes and reorders without another HTTP read',
       (tester) async {

@@ -327,6 +327,52 @@ void main() {
     expect(store.peek(), isNull);
   });
 
+  test('field deltas patch the exact row and reject unknown or stale targets', () {
+    final original = _window();
+    final baseline = original.copyWith(rows: [
+      PreparationOrderListRow.fromJson({
+        ...original.rows.first.toJson(),
+        'cut_key': 'old',
+        'cutting': {
+          'microns': [12],
+          'remaining_m': {'12': 5500.0},
+          'last_job': 12,
+        },
+      }),
+      original.rows.last,
+    ]);
+    final delta = {
+      ..._window(version: 'v8', revision: 8).toJson(),
+      'base_version': baseline.version,
+      'same_order': true,
+      'upserts': [],
+      'removed_ids': [],
+      'patches': [
+        {
+          'id': 'zakaz-1',
+          'ops': [
+            {'op': 'remove', 'path': ['cut_key']},
+            {'op': 'set', 'path': ['cutting', 'remaining_m', '12'], 'value': 2500.0},
+          ],
+        },
+      ],
+    }..remove('rows');
+    final updated = baseline.applyLiveDelta(delta);
+    expect(updated.rows.first.cutKey, isEmpty);
+    expect(updated.rows.first.metresFor(12), 2500);
+    expect(baseline.rows.first.metresFor(12), 5500);
+    expect(updated.rows.last, same(baseline.rows.last));
+    expect(() => updated.applyLiveDelta(delta), throwsA(isA<MobileApiException>()));
+    for (final id in ['zakaz-1', 'unknown']) {
+      expect(() => baseline.applyLiveDelta({
+        ...delta,
+        'patches': [
+          {'id': id, 'ops': [{'op': 'set', 'path': ['id'], 'value': 'zakaz-2'}]},
+        ],
+      }), throwsA(isA<MobileApiException>()));
+    }
+  });
+
   test('live delta changes only its exact baseline and validates prefix rows',
       () {
     final baseline = _window();

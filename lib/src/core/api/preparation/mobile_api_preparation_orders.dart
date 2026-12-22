@@ -171,7 +171,8 @@ class PreparationOrderListRow {
           'document_order_number': documentOrderNumber,
         if (cuttingWidthMm != null ||
             cuttingLengthM != null ||
-            cuttingMicrons.isNotEmpty)
+            cuttingMicrons.isNotEmpty ||
+            remainingMetres != null)
           'cutting': {
             'width_mm': cuttingWidthMm,
             'length_m': cuttingLengthM,
@@ -441,7 +442,10 @@ class PreparationOrderListWindow {
         event['apparatus_id'] != '' ||
         event['rev'] is! int ||
         (event['rev'] as int) < revision ||
-        event['order_ids'] is! List ||
+        (event['same_order'] == true
+            ? event.containsKey('order_ids')
+            : event['order_ids'] is! List) ||
+        (event.containsKey('patches') && event['patches'] is! List) ||
         event['upserts'] is! List ||
         event['removed_ids'] is! List) {
       throw _preparationOrdersResync();
@@ -457,7 +461,9 @@ class PreparationOrderListWindow {
       return result;
     }
 
-    final orderIds = ids(event['order_ids']);
+    final orderIds = event['same_order'] == true
+        ? rows.map((row) => row.id).toList()
+        : ids(event['order_ids']);
     final removed = ids(event['removed_ids']);
     final orderIdSet = orderIds.toSet();
     final removedSet = removed.toSet();
@@ -478,6 +484,32 @@ class PreparationOrderListWindow {
         throw _preparationOrdersResync();
       }
       byId[row.id] = row;
+    }
+    for (final patch in (event['patches'] as List?) ?? const []) {
+      if (patch is! Map || patch['id'] is! String || patch['ops'] is! List) {
+        throw _preparationOrdersResync();
+      }
+      final id = patch['id'] as String;
+      final before = byId[id];
+      if (before == null || !upserts.add(id) || (patch['ops'] as List).isEmpty) {
+        throw _preparationOrdersResync();
+      }
+      // Use the admin page patcher on a copy. Never mutate a cached baseline.
+      Object? wire = before.toJson();
+      for (final op in patch['ops'] as List) {
+        if (op is! Map || op['path'] is! List ||
+            (op['path'] as List).isEmpty || (op['path'] as List).first == 'id' ||
+            !const {'set', 'remove'}.contains(op['op']) ||
+            (op['op'] == 'set' && !op.containsKey('value'))) {
+          throw _preparationOrdersResync();
+        }
+        wire = _patchOrderPageValue(
+            wire, op['path'], 0, op['op'] as String, op['value']);
+      }
+      if (wire is! Map<String, dynamic> || wire['id'] != id) {
+        throw _preparationOrdersResync();
+      }
+      byId[id] = PreparationOrderListRow.fromJson(wire);
     }
     if (orderIds.any((id) => !byId.containsKey(id))) {
       throw _preparationOrdersResync();
@@ -660,6 +692,7 @@ extension MobileApiPreparationOrders on MobileApi {
         return privateLiveUri('/v1/mobile/preparation/orders/live', {
             'all_apparatus': 'true',
             'phase': window.phase,
+            'field_delta': 'true',
             if (watchOrderId != null) 'watch_order_id': watchOrderId,
             if (window.materialId case final materialId?) 'material_id': materialId,
             if (window.materialId == null) 'cpp_cutting': 'true',
