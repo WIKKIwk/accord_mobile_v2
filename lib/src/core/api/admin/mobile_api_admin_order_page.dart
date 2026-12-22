@@ -688,28 +688,6 @@ typedef AdminProductionOrderPageLoader = Future<AdminProductionOrderPage?>
     Function(AdminProductionOrderPageRequest request);
 
 extension MobileApiAdminOrderPage on MobileApi {
-  Future<Map<String, dynamic>> productionReport(
-      DateTime start, DateTime end) async {
-    String day(DateTime value) => value.toIso8601String().split('T').first;
-    final response = await _sendAuthorized(() => _get(
-          Uri.parse(
-                  '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/production-report')
-              .replace(queryParameters: {'from': day(start), 'to': day(end)}),
-          headers: _headers(requireToken()),
-        ));
-    if (response.statusCode != 200) {
-      throw _adminProductionMapException(response, 'production_report_failed');
-    }
-    final data =
-        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-    if (data['version'] != 1 ||
-        data['orders'] is! List ||
-        data['batches'] is! List) {
-      throw const FormatException('production_report_invalid');
-    }
-    return data;
-  }
-
   /// Null means that a conditional first-page read is unchanged.
   Future<AdminProductionOrderPage?> adminProductionOrderPage(
     AdminProductionOrderPageRequest request,

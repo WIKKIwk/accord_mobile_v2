@@ -7,6 +7,8 @@ extension ProductionReportLabels on AppLocalizations {
   String reportText(String key) => switch (key) {
         'preparing' => _t('Fayl tayyorlanmoqda…', 'Preparing file…',
             'Подготовка файла…', 'فائل تیار ہو رہی ہے…'),
+        'busy' => _t('Server band. Birozdan so‘ng qayta urining.', 'Server busy. Try again shortly.', 'Сервер занят. Повторите чуть позже.', 'سرور مصروف ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔'),
+        'expired' => _t('Fayl muddati tugadi. Hisobotni qayta tayyorlang.', 'File expired. Generate the report again.', 'Срок хранения истёк. Создайте отчёт снова.', 'فائل کی میعاد ختم ہوگئی۔ رپورٹ دوبارہ بنائیں۔'),
         'general' => _t('Umumiy hisobot', 'Combined report', 'Сводный отчёт',
             'مشترکہ رپورٹ'),
         'workersZip' => _t('Ishchilar bo‘yicha ZIP', 'Individual reports ZIP',

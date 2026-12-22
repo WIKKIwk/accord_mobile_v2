@@ -1,6 +1,4 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show compute;
-import 'package:flutter/services.dart' show rootBundle, Uint8List;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_routes.dart';
@@ -15,10 +13,7 @@ import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../production/presentation/orders/production_orders_screen.dart';
-import '../../shared/models/app_models.dart';
 import '../logic/report_condition.dart';
-import '../logic/report_data.dart';
-import '../logic/report_export.dart';
 import 'widgets/management_shell.dart';
 import 'widgets/report_filter_sheet.dart';
 import 'widgets/report_period_picker.dart';
@@ -60,14 +55,13 @@ class _OrdersReportState extends State<_OrdersReport> {
     super.dispose();
   }
 
-  Future<ReportData> _data(ReportPeriod period,
-      List<ReportCondition> conditions, Set<String> selection) async {
-    final api = MobileApi.instance;
-    final (raw, catalog) = await (
-      api.productionReport(period.dates.start, period.dates.end),
-      api.adminApparatus(limit: 10000),
-    ).wait;
-    return ReportData(raw, conditions, catalog, selection);
+  Map<String, Object> _criteria() {
+    String day(DateTime d) => d.toIso8601String().split('T').first;
+    return {
+      'from': day(_period.dates.start),
+      'to': day(_period.dates.end),
+      'conditions': [for (final c in _conditions) c.toJson()],
+    };
   }
 
   Future<void> _loadFilter() async {
@@ -85,14 +79,15 @@ class _OrdersReportState extends State<_OrdersReport> {
       _failed = false;
     });
     try {
-      final report = await _data(_period, List.of(_conditions), {});
+      final ids =
+          await MobileApi.instance.productionReportOrderIds(_criteria());
       if (!mounted ||
           revision != _revision ||
           _scope != currentSessionReadScope()) {
         return;
       }
       setState(() {
-        _matchingIds = report.orders.keys.toSet();
+        _matchingIds = ids;
         _selected.retainAll(_matchingIds!);
         _loading = false;
       });
@@ -124,54 +119,17 @@ class _OrdersReportState extends State<_OrdersReport> {
         ? l10n.reportText('all')
         : l10n.reportSelected(_selected.length);
     final title = '$format · $target';
-    final selection = Set<String>.of(_selected);
-    final conditions = _conditions.map(ReportCondition.copy).toList();
-    final dates = _period.dates;
+    final request = {
+      ..._criteria(),
+      'order_ids': _selected.toList(),
+      'format': format
+    };
     final revision = _revision;
-    String day(DateTime d) => d.toIso8601String().split('T').first;
-    final period = day(dates.start) == day(dates.end)
-        ? day(dates.start)
-        : '${day(dates.start)} – ${day(dates.end)}';
-    final filters = [
-      target,
-      ...conditions
-          .map((c) => _summary(c, includeWorkers: false))
-          .where((s) => s.isNotEmpty)
-    ].join(' / ');
+    final period = request['from'] == request['to']
+        ? request['from'] as String
+        : "${request['from']} – ${request['to']}";
     bool active() =>
         mounted && revision == _revision && _scope == currentSessionReadScope();
-    final requestedPeriod = _period;
-    Future<List<(String, DownloadedFile)>> prepare(BuildContext dialog) async {
-      await WidgetsBinding.instance.endOfFrame;
-      if (!dialog.mounted || !active()) return [];
-      final report = await _data(requestedPeriod, conditions, selection);
-      if (!dialog.mounted || !active() || report.empty) return [];
-      final assets = <Uint8List>[];
-      if (format == 'PDF') {
-        for (final path in const [
-          'assets/fonts/google_sans/GoogleSans-Regular.ttf',
-          'assets/fonts/google_sans/GoogleSans-Bold.ttf',
-          'assets/fonts/noto_naskh_arabic/NotoNaskhArabic.ttf',
-          'assets/branding/accord_pdf_wordmark.png'
-        ]) {
-          final asset = await rootBundle.load(path);
-          assets.add(asset.buffer
-              .asUint8List(asset.offsetInBytes, asset.lengthInBytes));
-        }
-      }
-      if (!dialog.mounted || !active()) return [];
-      final files = await compute(_makeFiles,
-          ReportExport(report, format, period, filters, assets: assets));
-      return [
-        for (final (i, file) in files.indexed)
-          (
-            report.single
-                ? report.workers.values.single
-                : l10n.reportText(i == 0 ? 'general' : 'workersZip'),
-            file
-          )
-      ];
-    }
 
     _exporting = true;
     try {
@@ -182,7 +140,7 @@ class _OrdersReportState extends State<_OrdersReport> {
           title: title,
           period: period,
           active: active,
-          prepare: prepare,
+          request: request,
         ),
       );
     } finally {
@@ -208,13 +166,12 @@ class _OrdersReportState extends State<_OrdersReport> {
     });
   }
 
-  String _summary(ReportCondition condition, {bool includeWorkers = true}) {
+  String _summary(ReportCondition condition) {
     final text = context.l10n.reportText;
     return [
       if (condition.family != null) text(condition.family!),
       if (condition.machines.isNotEmpty) condition.machines.values.join(', '),
-      if (includeWorkers && condition.workers.isNotEmpty)
-        condition.workers.values.join(', '),
+      if (condition.workers.isNotEmpty) condition.workers.values.join(', '),
       if (condition.statuses.isNotEmpty)
         condition.statuses.map((s) => text(s.name)).join(', '),
     ].join(' · ');
@@ -329,41 +286,57 @@ class _OrdersReportState extends State<_OrdersReport> {
   }
 }
 
-Future<List<DownloadedFile>> _makeFiles(ReportExport request) =>
-    request.create();
-
 class _ReportFilesDialog extends StatefulWidget {
   const _ReportFilesDialog({
     required this.title,
     required this.period,
     required this.active,
-    required this.prepare,
+    required this.request,
   });
 
   final String title, period;
   final bool Function() active;
-  final Future<List<(String, DownloadedFile)>> Function(BuildContext) prepare;
+  final Map<String, Object> request;
 
   @override
   State<_ReportFilesDialog> createState() => _ReportFilesDialogState();
 }
 
 class _ReportFilesDialogState extends State<_ReportFilesDialog> {
-  late final _files = widget.prepare(context);
-  DownloadedFile? _saving;
+  late Future<List<ProductionReportFile>> _files = _prepare();
+
+  Future<List<ProductionReportFile>> _prepare() =>
+      MobileApi.instance.prepareProductionReport(widget.request,
+          active: () => mounted && widget.active());
+
+  void _retry() {
+    if (!widget.active()) return;
+    setState(() {
+      _expired = false;
+      _saveFailed = false;
+      _files = _prepare();
+    });
+  }
+
+  bool _expired = false;
+  ProductionReportFile? _saving;
   bool _saveFailed = false;
 
-  Future<void> _download(DownloadedFile file) async {
+  Future<void> _download(ProductionReportFile file) async {
     if (!widget.active() || _saving != null) return;
     setState(() {
       _saving = file;
       _saveFailed = false;
     });
     try {
+      final bytes = await MobileApi.instance.downloadProductionReport(file);
+      if (!mounted || !widget.active()) return;
       await FilePicker.platform.saveFile(
         fileName: file.filename,
-        bytes: Uint8List.fromList(file.bytes),
+        bytes: bytes,
       );
+    } on ProductionReportExpired {
+      _expired = true;
     } catch (_) {
       _saveFailed = true;
     } finally {
@@ -398,9 +371,18 @@ class _ReportFilesDialogState extends State<_ReportFilesDialog> {
                 children: [
                   Text(widget.period, style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 12),
-                  if (!widget.active() || snapshot.hasError)
+                  if (!widget.active())
                     Text(l10n.reportText('exportError'))
-                  else if (!ready)
+                  else if (_expired || snapshot.hasError) ...[
+                    Text(l10n.reportText(_expired
+                        ? 'expired'
+                        : snapshot.error is ProductionReportBusy
+                            ? 'busy'
+                            : 'exportError')),
+                    TextButton(
+                        onPressed: _retry,
+                        child: Text(l10n.adminText('action.retry'))),
+                  ] else if (!ready)
                     Row(children: [
                       const AppLoadingIndicator(size: 32, glyphSize: 24),
                       const SizedBox(width: 12),
@@ -412,15 +394,19 @@ class _ReportFilesDialogState extends State<_ReportFilesDialog> {
                     Text(l10n.adminText('server.status.ready'),
                         style: theme.textTheme.labelLarge
                             ?.copyWith(color: theme.colorScheme.primary)),
-                    for (final (label, file) in files) ...[
+                    for (final (i, file) in files.indexed) ...[
                       const Divider(height: 20),
-                      Text(label, style: theme.textTheme.titleSmall),
+                      Text(
+                          file.worker ??
+                              l10n.reportText(
+                                  i == 0 ? 'general' : 'workersZip'),
+                          style: theme.textTheme.titleSmall),
                       const SizedBox(height: 4),
                       Text(file.filename, style: theme.textTheme.bodySmall),
                       Row(children: [
                         Expanded(
                             child: Text(
-                                '${(file.bytes.length / 1024).toStringAsFixed(1)} KB',
+                                '${(file.size / 1024).toStringAsFixed(1)} KB',
                                 style: theme.textTheme.bodySmall)),
                         FilledButton.tonalIcon(
                           style: appCompactActionButtonStyle(theme.textTheme),

@@ -19,6 +19,13 @@ class ReportCondition {
   final workers = <String, String>{};
   final statuses = <ReportStatus>{};
 
+  Map<String, Object> toJson() => {
+        if (family != null) 'family': family!,
+        'machines': machines.keys.toList(),
+        'workers': workers.keys.toList(),
+        'statuses': statuses.map((s) => s.name).toList(),
+      };
+
   bool get isEmpty =>
       family == null && machines.isEmpty && workers.isEmpty && statuses.isEmpty;
 

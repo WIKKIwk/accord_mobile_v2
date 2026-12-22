@@ -94,6 +94,7 @@ part 'admin/mobile_api_admin_sequence_move.dart';
 part 'admin/mobile_api_worker_order_list.dart';
 part 'admin/mobile_api_supply_tasks.dart';
 part 'admin/mobile_api_admin_order_page.dart';
+part 'admin/mobile_api_production_report.dart';
 part 'admin/mobile_api_admin_stage_participants.dart';
 part 'admin/mobile_api_admin_queue_action_models.dart';
 part 'admin/mobile_api_admin_queue_work_activity.dart';
@@ -367,6 +368,7 @@ class MobileApi {
   Future<http.Response> _get(Uri uri, {
     Map<String, String>? headers,
     bool retryTransient = false,
+    Duration timeout = _requestTimeout,
   }) {
     if (!retryTransient) {
       if (NativeIrohTransport.canUseFor(uri)) {
@@ -375,9 +377,9 @@ class MobileApi {
           fallbackClient: _httpClient,
           uri: uri,
           headers: headers,
-        ).timeout(_requestTimeout);
+        ).timeout(timeout);
       }
-      return _httpClient.get(uri, headers: headers).timeout(_requestTimeout);
+      return _httpClient.get(uri, headers: headers).timeout(timeout);
     }
     return resilientApiRead(uri, (abortTrigger) async {
       if (NativeIrohTransport.canUseFor(uri)) {
@@ -391,7 +393,7 @@ class MobileApi {
       final request = http.AbortableRequest('GET', uri, abortTrigger: abortTrigger)
         ..headers.addAll(headers ?? const {});
       return http.Response.fromStream(await _httpClient.send(request));
-    }, attemptTimeout: _requestTimeout);
+    }, attemptTimeout: timeout);
   }
 
   Future<http.Response> _post(

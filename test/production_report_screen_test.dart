@@ -100,6 +100,7 @@ class _ReportPicker extends FilePicker {
   }
 }
 
+const job = '1234567890abcdef1234567890abcdef';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -144,6 +145,7 @@ void main() {
     FilePicker.platform = picker;
     final response = Completer<http.Response>();
     var requests = 0;
+    final downloads = <String>[];
     await http.runWithClient(() async {
       await open(tester);
       final row = find.byKey(const ValueKey('opened-order-A'));
@@ -161,34 +163,10 @@ void main() {
           findsOneWidget);
       expect(find.byIcon(Icons.download_rounded), findsNothing);
       expect(tester.getRect(row), bounds);
-      response.complete(http.Response(
-          jsonEncode({
-            'version': 1,
-            'orders': [
-              {'oid': 'A', 'number': '01'}
-            ],
-            'batches': [
-              {
-                'oid': 'A',
-                'worker': '1',
-                'person': 'Worker',
-                'machine': 'a',
-                'batch': 'b',
-                'finished': '2026-12-21T02:00:00Z',
-                'meters': 5,
-                'net': 1
-              }
-            ]
-          }),
-          200));
-      await tester.pump();
-      for (var i = 0;
-          i < 100 && find.byIcon(Icons.download_rounded).evaluate().isEmpty;
-          i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 20));
-      }
+      response.complete(
+          http.Response(jsonEncode({'id': job, 'status': 'preparing'}), 202));
+      await tester.pumpAndSettle();
+      expect(downloads, isEmpty);
       expect(tester.element(dialog), same(card));
       expect(find.text('Fayl tayyorlanmoqda…'), findsNothing);
       expect(find.text('Umumiy hisobot'), findsOneWidget);
@@ -207,15 +185,38 @@ void main() {
       expect(picker.saved.keys.map((s) => s.split('.').last), ['xlsx', 'zip']);
       expect(picker.saved.values.every((bytes) => bytes.isNotEmpty), isTrue);
       expect(requests, 1);
+      expect(downloads, ['0', '0', '1']);
+      expect(picker.saved['report.xlsx'], [80, 75, 0]);
+      expect(picker.saved['workers.zip'], [80, 75, 1]);
       await tester.tap(find.descendant(
           of: dialog, matching: find.byIcon(Icons.close_rounded)));
       await tester.pumpAndSettle();
       expect(tester.getRect(row), bounds);
     },
         () => MockClient((request) async {
-              if (request.url.path.endsWith('/production-report')) {
+              if (request.url.path.endsWith('/production-report/exports')) {
                 requests++;
+                expect(request.method, 'POST');
+                expect(jsonDecode(request.body)['format'], 'Excel');
                 return response.future;
+              }
+              if (request.url.path.endsWith('/exports/$job')) {
+                return http.Response(
+                    jsonEncode({
+                      'id': job,
+                      'status': 'ready',
+                      'files': [
+                        {'index': 0, 'name': 'report.xlsx', 'size': 3},
+                        {'index': 1, 'name': 'workers.zip', 'size': 3},
+                      ]
+                    }),
+                    200);
+              }
+              if (request.url.path.contains('/exports/$job/files/')) {
+                expect(request.method, 'GET');
+                final index = request.url.pathSegments.last;
+                downloads.add(index);
+                return http.Response.bytes([80, 75, int.parse(index)], 200);
               }
               return http.Response(
                   jsonEncode(request.url.path.endsWith('/order-page')
@@ -240,7 +241,7 @@ void main() {
             capabilities: ['brigader.access']);
       }
       final reads = <String?>[];
-      final reports = <Uri>[];
+      final reports = <Map<String, dynamic>>[];
       await http.runWithClient(() async {
         await open(tester);
         expect(reads, [null, 'more']);
@@ -286,7 +287,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('PDF · 2 ta tanlandi'), findsOneWidget);
         expect(find.textContaining('ma’lumot yo‘q'), findsOneWidget);
-        expect(reports.single.queryParameters, {
+        expect(reports.single, {
+          'order_ids': ['B', 'draft'],
+          'conditions': [],
+          'format': 'PDF',
           'from': productionToday().toIso8601String().split('T').first,
           'to': productionToday().toIso8601String().split('T').first
         });
@@ -305,13 +309,15 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('Excel · Barchasi'), findsOneWidget);
         expect(reports.length, 2);
+        expect(reports.last['format'], 'Excel');
+        expect(reports.last['order_ids'], isEmpty);
       },
           () => MockClient((request) async {
-                if (request.url.path.endsWith('/production-report')) {
-                  reports.add(request.url);
-                  expect(request.method, 'GET');
+                if (request.url.path.endsWith('/production-report/exports')) {
+                  reports.add(jsonDecode(request.body) as Map<String, dynamic>);
+                  expect(request.method, 'POST');
                   return http.Response(
-                      jsonEncode({'version': 1, 'orders': [], 'batches': []}),
+                      jsonEncode({'id': job, 'status': 'ready', 'files': []}),
                       200);
                 }
                 if (request.url.path.endsWith('/order-page')) {
@@ -396,14 +402,10 @@ void main() {
                         : reportPage(ids: ['target'], offset: 20)),
                     200);
               }
-              if (uri.path.endsWith('/production-report')) {
+              if (uri.path.endsWith('/production-report/matches')) {
                 return http.Response(
                     jsonEncode({
-                      'version': 1,
-                      'orders': [
-                        {'oid': 'target'}
-                      ],
-                      'batches': []
+                      'order_ids': ['target']
                     }),
                     200);
               }
@@ -471,39 +473,29 @@ void main() {
           .configure(scope: null, foreground: false);
     },
         () => MockClient((request) async {
+              if (request.url.path.endsWith('/matches')) {
+                expect(request.method, 'POST');
+                expect(jsonDecode(request.body)['conditions'], [
+                  {
+                    'family': 'pechat',
+                    'machines': ['apparatus:print:1', 'apparatus:print:2'],
+                    'workers': ['w1'],
+                    'statuses': ['completed']
+                  },
+                  {
+                    'family': 'laminatsiya',
+                    'machines': [],
+                    'workers': [],
+                    'statuses': ['pending']
+                  }
+                ]);
+              }
               final data = switch (request.url.path) {
                 '/v1/mobile/admin/production-maps/order-page' =>
                   reportPage(ids: ['B', 'A']),
-                '/v1/mobile/admin/production-maps/production-report' => {
-                    'version': 1,
-                    'orders': [
-                      {
-                        'oid': 'A',
-                        'number': 'A',
-                        'product': 'Filtered',
-                        'stages': [
-                          {'machine': 'apparatus:print:1', 'node': 'first'},
-                          {'machine': 'apparatus:laminate:3', 'node': 'second'}
-                        ]
-                      },
-                      {'oid': 'B', 'number': 'B', 'product': 'Excluded'}
-                    ],
-                    'states': [
-                      {
-                        'oid': 'A',
-                        'machine': 'apparatus:print:1',
-                        'node': 'first',
-                        'state': 'completed'
-                      }
-                    ],
-                    'batches': [
-                      {
-                        'oid': 'A',
-                        'worker': 'w1',
-                        'machine': 'apparatus:print:1',
-                        'node': 'first'
-                      }
-                    ]
+                '/v1/mobile/admin/production-maps/production-report/matches' =>
+                  {
+                    'order_ids': ['A']
                   },
                 '/v1/mobile/admin/apparatus' => [
                     machine('print', 'B1', 1),
