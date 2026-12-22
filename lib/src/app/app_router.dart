@@ -21,6 +21,7 @@ import '../features/preparation/presentation/preparation_apparatus_workers_scree
 import '../features/preparation/presentation/preparation_worker_workspace.dart';
 import '../features/preparation/presentation/preparation_work_map_screen.dart';
 import '../features/preparation/presentation/preparation_screen.dart';
+import '../features/preparation/presentation/preparation_opening_wip_screen.dart';
 import '../features/preparation/presentation/preparation_production_screen.dart';
 import '../features/raw_material_split/presentation/raw_material_split_screen.dart';
 import '../features/metalayzer/presentation/metalayzer_materials_screen.dart';

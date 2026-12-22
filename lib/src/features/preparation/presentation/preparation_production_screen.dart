@@ -1227,7 +1227,10 @@ Widget _productionBatchRow(
       subtitle: [
         if (showOrder && batch.orderId.isNotEmpty)
           _orderLabel(batch.orderCode, batch.orderId, batch.orderTitle),
-        batch.formulaName,
+        if (batch.id.startsWith('receipt:') && batch.batchCode == 'Opening WIP')
+          batch.batchCode
+        else
+          batch.formulaName,
         '${batch.active ? 'Davom etmoqda' : 'Yakunlangan'} • ${batch.warehouse} • ${_date(batch.lastActivityAt)}',
       ].join('\n'),
       metrics:

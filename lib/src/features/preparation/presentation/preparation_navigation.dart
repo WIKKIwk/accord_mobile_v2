@@ -268,6 +268,12 @@ List<RoleNavigationDrawerDestination> preparationDestinations(
       selectedIcon: Icons.precision_manufacturing_rounded,
       routeName: AppRoutes.preparationWorkMap,
     ),
+    const RoleNavigationDrawerDestination(
+      label: 'Opening WIP',
+      icon: Icons.add_box_outlined,
+      selectedIcon: Icons.add_box_rounded,
+      routeName: AppRoutes.preparationOpeningWip,
+    ),
     RoleNavigationDrawerDestination(
       label: l10n.uiText('Ishlab chiqarish jurnali'),
       icon: Icons.menu_book_outlined,

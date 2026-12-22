@@ -624,6 +624,8 @@ Route<dynamic> _appRouterOnGenerateRoute(
     case AppRoutes.preparationFormulas:
       return AppRouter._buildRoute(
           settings, const PreparationFormulaOrdersScreen());
+    case AppRoutes.preparationOpeningWip:
+      return AppRouter._buildRoute(settings, const PreparationOpeningWipScreen());
     case AppRoutes.preparationProduction:
       return AppRouter._buildRoute(settings, const PreparationProductionScreen());
     case AppRoutes.preparationPaddons:

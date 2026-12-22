@@ -24,6 +24,54 @@ extension MobileApiPreparation on MobileApi {
             Map<String, dynamic>.from(jsonDecode(raw) as Map));
   }
 
+  String _openingKey() => '${_preparationStorageKey()}:opening-wip';
+
+  Future<Map<String, dynamic>?> pendingOpeningRoll() async {
+    final key = _openingKey();
+    final raw = (await SharedPreferences.getInstance()).getString(key);
+    if (key != _openingKey()) throw StateError('Akkaunt o‘zgargan');
+    if (raw == null) return null;
+    return PreparationPendingCommand.fromJson(
+      Map<String, dynamic>.from(jsonDecode(raw) as Map),
+    ).payload;
+  }
+
+  Future<Map<String, dynamic>> preparationOpeningWip() =>
+      _preparationSettingsRequest('opening-wip');
+
+  Future<String> receiveOpeningRoll(Map<String, dynamic> payload) async {
+    final account = _openingKey();
+    final result = await _submitPreparationCommand(
+      kind: 'opening_wip',
+      path: 'preparation/opening-wip',
+      payload: payload,
+      storageKey: () {
+        if (account != _openingKey()) throw StateError('Akkaunt o‘zgargan');
+        return account;
+      },
+      validateResult: (data) {
+        if ((data['barcode'] as String?)?.isNotEmpty != true) {
+          throw const FormatException('Rulon QR kodi olinmadi');
+        }
+      },
+    );
+    return result['barcode'] as String;
+  }
+
+  Future<void> cancelOpeningRoll(String barcode) async {
+    await _preparationSettingsRequest('opening-wip/cancel',
+        method: 'POST', settings: {'barcode': barcode});
+  }
+
+  Future<GScaleMaterialReceiptPrintResponse> openingRollLabel(
+    String barcode, String printer, String printMode,
+  ) async => GScaleMaterialReceiptPrintResponse.fromJson(
+    await _preparationSettingsRequest('opening-wip/label',
+        method: 'POST', settings: {
+          'barcode': barcode, 'printer': printer, 'print_mode': printMode,
+        }),
+  );
+
   Future<PreparationSnapshot> preparationSnapshot() async {
     final key = _preparationStorageKey();
     final response = await _sendAuthorized(() {
