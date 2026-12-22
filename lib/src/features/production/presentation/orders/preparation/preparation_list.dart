@@ -712,37 +712,6 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     );
   }
 
-  Widget _withLayerProgress(PreparationOrderListRow row, Widget tile,
-      VoidCallback? onTap) {
-    final layers = row.materialLayers.where((layer) => layer.progress != null);
-    if (layers.isEmpty || _cutMode != null) return tile;
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        tile,
-        for (final layer in layers)
-          InkWell(
-            onTap: onTap,
-            onLongPress: _canSelectCut(row) ? () => _toggleAlreadyCut(row) : null,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-              child: Text(
-                [
-                  layer.materialName,
-                  if (layer.micron != null) '${layer.micron} µm',
-                  'Tayyor ${_cutNumber(layer.progress!.ready)} m',
-                  'Navbatda ${_cutNumber(layer.progress!.queued)} m',
-                  'Qoldiq ${_cutNumber(layer.progress!.remaining)} m',
-                ].join(' · '),
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
   void _changePhase(int index) {
     final phase = _phases[index];
     if (_phase == phase) return;
@@ -988,7 +957,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                                 key: ValueKey('preparation-order-${row.id}'),
                                 padding: const EdgeInsets.only(
                                     bottom: M3SegmentedListGeometry.gap),
-                                child: _withLayerProgress(row, tile, controls.onTap),
+                                child: tile,
                               );
                             },
                           ),

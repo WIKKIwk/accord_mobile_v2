@@ -1098,7 +1098,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.listQueries.last['material_id'], 'cpp');
       expect(find.text('Master product 4'), findsNothing);
-      expect(find.textContaining('Tayyor 100 m · Navbatda 200 m · Qoldiq'), findsNWidgets(2));
+      expect(find.textContaining('Navbatda 200 m'), findsNothing);
       expect(find.text('Master product 1'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tester.pumpAndSettle();
