@@ -13,7 +13,7 @@ class _ManualCutDetails extends StatelessWidget {
   final List<PreparationCutGroup> groups;
   final CuttingLimits limits;
   final _ManualWidth width;
-  final ValueChanged<String>? onEdit;
+  final void Function(String, int)? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -93,8 +93,9 @@ class _ManualCutDetails extends StatelessWidget {
             const SizedBox(height: 12),
             PreparationCutStrip(groups,
                 key: const ValueKey('manual-cut-strip'),
-                onOrderLongPress: onEdit,
-                editedOrders: run.editedOrders,
+                onLaneLongPress: onEdit,
+                locks: run.locks,
+                lengths: {for (final id in run.lanes.keys) id: run.laneMetres(id)},
                 extra: limits.extra,
                 free: max(0.0, limits.maximum - run.width),
                 over: width.over),
@@ -111,6 +112,8 @@ class _ManualCutDetails extends StatelessWidget {
                     Text('+${_cutNumber(limits.extra)} mm qo‘shimcha',
                         style: caption),
                 ]),
+            if (run.overrunMetres > 0)
+              Text('Jami astatka · ${_cutNumber(run.overrunMetres)} m', style: numeric),
             if (run.rolls case final rolls?) ...[
               const Divider(height: 20),
               Text(rolls.label(_cutNumber), style: numeric),
@@ -138,6 +141,6 @@ class _ManualCutDetails extends StatelessWidget {
         ? ' · ${variant.lanes} × ${_cutNumber(variant.metres)} m'
         : '';
     return PreparationOverrunNote('Astatka · ${_cutNumber(variant.total)} m',
-        detail: '$start m dan keyin$perLane');
+        detail: '${variant.laneIndex == null ? '' : '${variant.laneIndex! + 1}-kadr · '}$start m dan keyin$perLane');
   }
 }

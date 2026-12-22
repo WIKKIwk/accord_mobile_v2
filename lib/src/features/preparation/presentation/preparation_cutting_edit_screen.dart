@@ -72,6 +72,7 @@ class _PreparationCuttingEditScreenState
       for (final variant in plan.variants)
         _EditVariant(
           orderId: variant.orderId,
+          laneIndex: variant.laneIndex,
           width: _editNumber(variant.width),
           lanes: '${variant.lanes}',
           metres: _editNumber(variant.metresPerLane),
@@ -216,7 +217,7 @@ class _PreparationCuttingEditScreenState
       width += entry.value.width * count;
     }
 
-    final usedOrders = <String>{};
+    final usedOrders = <String, Set<int?>>{};
     final variants = <CuttingVariant>[];
     for (final variant in _variants) {
       final orderId = variant.orderId;
@@ -231,7 +232,11 @@ class _PreparationCuttingEditScreenState
         continue;
       }
       final metres = _positiveNumber(variant.metres);
-      if (metres == null || metres >= parent || !usedOrders.add(orderId)) {
+      final index = variant.laneIndex;
+      final used = usedOrders.putIfAbsent(orderId, () => {});
+      if (metres == null || metres >= parent ||
+          (index == null ? used.isNotEmpty : index >= lanes[orderId]! || used.contains(null)) ||
+          !used.add(index)) {
         return (
           run: null,
           error:
@@ -239,8 +244,8 @@ class _PreparationCuttingEditScreenState
         );
       }
       variants.add(CuttingVariant(
-          _orders[orderId]!.width, lanes[orderId]!, metres,
-          orderId: orderId));
+          _orders[orderId]!.width, index == null ? lanes[orderId]! : 1, metres,
+          orderId: orderId, laneIndex: index));
     }
 
     final run = CuttingRun(lanes, width, parent, variants: variants, rollLimit: limits.rollLimit);
@@ -458,6 +463,8 @@ class _PreparationCuttingEditScreenState
                           lanes: run.lanes[entry.key]!,
                           width: entry.value.width,
                           metres: run.output(entry.key),
+                          lengths: run.variants.any((v) => v.orderId == entry.key && v.laneIndex != null)
+                              ? run.laneMetres(entry.key) : null,
                         ),
                     ],
                     if ((_saveError ?? error) case final message?)
@@ -512,7 +519,10 @@ class _PreparationCuttingEditScreenState
               onChanged: _saving
                   ? null
                   : (value) => _change(
-                      () => variant.orderId = value == '' ? null : value),
+                      () {
+                        variant.orderId = value == '' ? null : value;
+                        variant.laneIndex = null;
+                      }),
             )),
             IconButton(
               tooltip: 'Variantni olib tashlash',
@@ -534,9 +544,10 @@ class _PreparationCuttingEditScreenState
                       whole: true)),
             ])
           else
-            _number('Bitta kadr metraji (m)', variant.metres,
+            _number(variant.laneIndex == null ? 'Bitta kadr metraji (m)' :
+                '${variant.laneIndex! + 1}-kadr astatkasi (m)', variant.metres,
                 (value) => variant.metres = value,
-                key: const ValueKey('variant-metres')),
+                key: variant.laneIndex == null ? const ValueKey('variant-metres') : ObjectKey(variant)),
         ],
       );
 
@@ -574,7 +585,8 @@ class _EditOrder {
 
 class _EditVariant {
   _EditVariant(
-      {this.orderId, this.width = '', this.lanes = '1', this.metres = ''});
+      {this.orderId, this.laneIndex, this.width = '', this.lanes = '1', this.metres = ''});
   String? orderId;
+  int? laneIndex;
   String width, lanes, metres;
 }

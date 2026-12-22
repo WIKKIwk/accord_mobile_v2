@@ -729,6 +729,7 @@ class _CuttingJobOrdersCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final n = preparationCuttingNumber;
     final overrun = plan.plannedOverrunMetres;
+    final lengths = plan.individualLengths;
     final remaining = job.remainingParentMetres;
     final targets = plan.fullLengthOrders.map((order) => order.label).join(', ');
     final groups =
@@ -750,16 +751,18 @@ class _CuttingJobOrdersCard extends StatelessWidget {
                 width: order.width,
                 metres: order.metres,
                 detailed: true,
+                lengths: lengths[order.id],
               ),
             ],
           ] else ...[
             Text('Buyurtmalar (${plan.orders.length}) · $lanes ta kadr',
                 style: text.titleMedium),
             const SizedBox(height: 8),
-            PreparationCutStrip(groups, extra: plan.extraWidth),
+            PreparationCutStrip(groups, extra: plan.extraWidth, lengths: lengths),
             const SizedBox(height: 8),
             PreparationCutTable(
               groups,
+              lengths: lengths,
               compact: true,
               notes: (id) => [
                 if (job.completion == null)
@@ -798,9 +801,9 @@ class _CuttingJobOrdersCard extends StatelessWidget {
     final start = plan.parentMetres - variant.metresPerLane;
     final lanes = variant.lanes > 1 ? '${variant.lanes} × ' : '';
     if (remaining != null && remaining > 0 && remaining <= variant.metresPerLane) {
-      return 'Qolgan $lanes${n(remaining)} m astatka bo‘ladi.';
+      return '${variant.lanePrefix}Qolgan $lanes${n(remaining)} m astatka bo‘ladi.';
     }
-    return '${n(start)} m dan keyin · $lanes${n(variant.metresPerLane)} m astatka';
+    return '${variant.lanePrefix}${n(start)} m dan keyin · $lanes${n(variant.metresPerLane)} m astatka';
   }
 
   Widget _variantRow(int index) {
@@ -809,7 +812,7 @@ class _CuttingJobOrdersCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Text(
-        '${_variantLabel(plan, index)}'
+        '${variant.lanePrefix}${_variantLabel(plan, index)}'
         ' · ${n(variant.lanes)} × ${n(variant.metresPerLane)} m'
         '${variant.orderId == null ? '' : ' · ${n(plan.parentMetres - variant.metresPerLane)} m dan keyin astatka'}',
       ),

@@ -1791,7 +1791,7 @@ void main() {
     }));
   });
 
-  testWidgets('partial order edits use one total on either strip and keep the remainder selectable',
+  testWidgets('individual lanes lock and redistribute on either strip and keep the remainder selectable',
       (tester) async {
     final api = _OrdersApi()..rowCount = 1;
     Map<String, dynamic>? submitted;
@@ -1809,8 +1809,8 @@ void main() {
         'rows': [{
           ...api.row(1),
           if (material != null) 'cutting': {
-            'width_mm': 575, 'length_m': 10000, 'microns': [50],
-            'remaining_m': {'50': submitted == null ? 10000 : 4000},
+            'width_mm': 575, 'length_m': 14500, 'microns': [50],
+            'remaining_m': {'50': submitted == null ? 14500 : 1000},
             'last_job': submitted == null ? 0 : 42,
           },
         }],
@@ -1827,8 +1827,8 @@ void main() {
       }
       final field = find.byKey(const ValueKey('cut-order-metres'));
       final confirm = find.widgetWithText(FilledButton, 'Tasdiqlash');
-      Future<void> open(Finder parent, String expected) async {
-        final lanes = find.descendant(of: parent, matching: find.text('575 mm'));
+      Future<void> open(Finder parent, int index, String expected) async {
+        final lanes = find.descendant(of: parent, matching: find.byKey(ValueKey('cut-lane-zakaz-1-$index')));
         await tester.longPress(lanes.last);
         await tester.pumpAndSettle();
         expect(tester.widget<TextFormField>(field).initialValue, expected);
@@ -1841,54 +1841,72 @@ void main() {
       await tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tap(find.text('Avtomatik bichish').last);
       final panel = find.byKey(const ValueKey('preparation-cut-summary'));
-      await open(panel, '10000');
-      for (final value in ['11000', '0', '-1', '']) {
+      await open(panel, 0, '3625');
+      for (final value in ['15000', '0', '-1', '']) {
         await enter(value);
         expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       }
-      await enter('8000');
+      await enter('5000');
+      expect(find.text('5\u202f500 m'), findsOneWidget);
       await tap(confirm);
-      expect(find.textContaining('2\u202f000\u00a0m'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.text('Jami astatka · 5\u202f500 m'), findsOneWidget);
       await tap(find.byTooltip('Bichim tafsilotlari'));
-      await open(find.byType(BottomSheet), '8000');
-      await enter('6000');
-      expect(find.text('4\u202f000 m'), findsOneWidget);
+      final sheet = find.byType(BottomSheet);
+      await open(sheet, 3, '3166');
+      await tap(find.text('Ochiq kadrlarni qayta taqsimlash'));
+      await enter('3167');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await enter('2166');
+      expect(find.text('1\u202f000 m'), findsOneWidget);
       await tap(confirm);
-      expect(find.text('6\u202f000 m'), findsOneWidget);
-      expect(find.text('1\u202f500 m'), findsOneWidget);
+      expect(find.text('13\u202f500 m'), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.byIcon(Icons.lock_outline)), findsNWidgets(2));
+      await open(sheet, 0, '5000');
+      await tap(find.text('Kadrni qulflash'));
+      await tap(confirm);
+      expect(find.descendant(of: sheet, matching: find.byIcon(Icons.lock_outline)), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tap(find.byKey(const ValueKey('preparation-cut-submit')));
       await tap(find.text('Formula tanlang'));
       await tap(find.text('Asosiy'));
       await tap(find.widgetWithText(FilledButton, 'Navbatga topshirish'));
-      expect(submitted?['parent_metres'], 1500);
-      expect(submitted?['orders'].single['metres'], 6000);
-      expect(submitted?['variants'], isEmpty);
-      expect(find.textContaining('Qoldiq 4\u202f000 m'), findsOneWidget);
+      expect(submitted?['parent_metres'], 5000);
+      expect(submitted?['orders'].single['metres'], 13500);
+      expect([for (final v in submitted!['variants']) v['lane_index']], [1,2,3]);
+      expect(find.textContaining('Qoldiq 1\u202f000 m'), findsOneWidget);
       await tap(find.byTooltip('Bichishni yopish'));
       await tap(find.byKey(const ValueKey('app-primary-navigation-button')));
       await tap(find.text('Qo‘lda bichish').last);
       await tap(find.text('Kadr'));
-      await open(panel, '4000');
-      await enter('4001');
+      await open(panel, 0, '1000');
+      await enter('1001');
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
-      await enter('3000');
+      await enter('1000');
       await tap(confirm);
-      expect(find.textContaining('3\u202f000\u00a0m'), findsOneWidget);
+      await tap(find.byTooltip('ORDER-1 kadrini oshirish'));
+      expect(find.textContaining('Yangi kadrga metraj qolmadi'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      await open(panel, 0, '1000');
+      await enter('400');
+      await tap(confirm);
       for (var i = 0; i < 3; i++) {
         await tap(find.byTooltip('ORDER-1 kadrini oshirish'));
       }
-      expect(find.textContaining('750\u00a0m'), findsOneWidget);
-      await open(panel, '3000');
+      await open(panel, 2, '200');
+      await enter('300');
+      await tap(confirm);
+      await open(panel, 0, '400');
       await tap(find.text('Bekor qilish'));
-      expect(find.textContaining('750\u00a0m'), findsOneWidget);
+      await open(panel, 3, '150');
+      await tap(find.text('Bekor qilish'));
       await api.close(tester);
     }, () => MockClient((request) async {
       final path = request.url.path;
       if (path.endsWith('/apparatus-settings')) {
         return _response({'settings': {
-          'mouth_width_min_m': 2.2, 'mouth_width_max_m': 2.5,
+          'variant_limit_m': 7000, 'mouth_width_min_m': 2.2, 'mouth_width_max_m': 2.5,
         }});
       }
       if (path.endsWith('/preparation/snapshot')) {

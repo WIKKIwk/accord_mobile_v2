@@ -23,23 +23,25 @@ class PreparationCutStrip extends StatelessWidget {
     required this.extra,
     this.free = 0,
     this.over = false,
-    this.onOrderLongPress,
-    this.editedOrders = const {},
+    this.onLaneLongPress,
+    this.locks = const {},
+    this.lengths = const {},
   });
 
   final List<PreparationCutGroup> groups;
   final double extra, free;
   final bool over;
-  final ValueChanged<String>? onOrderLongPress;
-  final Set<String> editedOrders;
+  final void Function(String, int)? onLaneLongPress;
+  final Map<String,Set<int>> locks;
+  final Map<String,List<double>> lengths;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     int flex(double width) => max(1, (width * 1000).round());
-    return SizedBox(
-      height: 46,
+    final strip = SizedBox(
+      height: lengths.isEmpty ? 46 : 62,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(9),
         child: ColoredBox(
@@ -58,22 +60,52 @@ class PreparationCutStrip extends StatelessWidget {
                             ? colors.onPrimaryContainer
                             : colors.onSecondaryContainer;
                     final width = '${preparationCuttingNumber(group.width)} mm';
-                    final individual = box.maxWidth / group.count >= 54;
+                    final individual = lengths.isNotEmpty || box.maxWidth / group.count >= 54;
                     final background = over
                         ? colors.errorContainer
                         : index.isEven
                             ? colors.primaryContainer
                             : colors.secondaryContainer;
                     final id = group.orderId;
-                    final edit = id == null || onOrderLongPress == null
-                        ? null
-                        : () => onOrderLongPress!(id);
-                    final lane = Semantics(
-                      label: '${group.label} · ${group.count} × $width',
-                      onLongPress: edit,
-                      hint: edit == null ? null : 'Metrajni o‘zgartirish uchun bosib turing',
-                      excludeSemantics: true,
-                      child: DecoratedBox(
+                    Widget cell(int i) {
+                      final edit = id == null || onLaneLongPress == null
+                          ? null : () => onLaneLongPress!(id, i);
+                      final locked = locks[id]?.contains(i) == true;
+                      final metres = lengths[id]?[i];
+                      final label = group.label.isEmpty ? group.title : group.label;
+                      final length = metres == null ? null : '${preparationCuttingNumber(metres)} m';
+                      return GestureDetector(
+                        key: id == null ? null : ValueKey('cut-lane-$id-$i'),
+                        behavior: HitTestBehavior.opaque,
+                        onLongPress: edit,
+                        child: Semantics(
+                          excludeSemantics: true,
+                          label: [
+                            label, if (individual) '${i+1}-kadr',
+                            individual ? width : '${group.count} × $width',
+                            if (length != null) length, if (locked) 'Qulflangan',
+                          ].join(' · '),
+                          hint: edit == null ? null : 'Metrajni o‘zgartirish uchun bosib turing',
+                          child: Center(child: FittedBox(fit: BoxFit.scaleDown,
+                            child: ColoredBox(color: background,
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                                  if (locked) Icon(Icons.lock_outline, size: 13, color: foreground),
+                                  Text(label, style: theme.textTheme.labelMedium?.copyWith(
+                                      color: foreground, fontWeight: FontWeight.bold)),
+                                ]),
+                                Text(individual || group.count == 1 ? width : '${group.count} × $width',
+                                    style: theme.textTheme.labelSmall?.copyWith(color: foreground)),
+                                if (length != null)
+                                  Text(length, style: theme.textTheme.labelSmall?.copyWith(
+                                      color: foreground, fontWeight: FontWeight.w600)),
+                              ]),
+                            ),
+                          )),
+                        ),
+                      );
+                    }
+                    return DecoratedBox(
                         decoration: BoxDecoration(
                           color: background,
                           border: index == 0
@@ -91,55 +123,11 @@ class PreparationCutStrip extends StatelessWidget {
                               for (var i = 0;
                                   i < (individual ? group.count : 1);
                                   i++)
-                                Expanded(
-                                    child: Center(
-                                        child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: ColoredBox(
-                                      color: background,
-                                      child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                if (editedOrders.contains(id))
-                                                  Icon(Icons.edit_outlined,
-                                                      size: 12, color: foreground),
-                                                Text(
-                                                  group.label.isEmpty
-                                                      ? group.title
-                                                      : group.label,
-                                                  style: theme.textTheme.labelMedium
-                                                      ?.copyWith(
-                                                        color: foreground,
-                                                        fontWeight: FontWeight.bold,
-                                                      ),
-                                                ),
-                                              ],
-                                            ),
-                                            Text(
-                                                individual || group.count == 1
-                                                    ? width
-                                                    : '${group.count} × $width',
-                                                style: theme
-                                                    .textTheme.labelSmall
-                                                    ?.copyWith(
-                                                        color: foreground)),
-                                          ])),
-                                ))),
+                                Expanded(child: cell(i)),
                             ],
                           ),
                         ),
-                      ),
-                    );
-                    if (edit == null) return lane;
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      excludeFromSemantics: true,
-                      onLongPress: edit,
-                      child: lane,
-                    );
+                      );
                   }),
                 ),
               if (extra > 0)
@@ -152,6 +140,15 @@ class PreparationCutStrip extends StatelessWidget {
         ),
       ),
     );
+    if (lengths.isEmpty) return strip;
+    return LayoutBuilder(builder: (context, box) {
+      final width = groups.fold(extra + free, (sum,g) => sum + g.width*g.count);
+      final needed = groups.fold(box.maxWidth, (w,g) =>
+        g.width > 0 ? max(w, 50 * width / g.width) : w);
+      if (needed <= box.maxWidth) return strip;
+      return SingleChildScrollView(scrollDirection: Axis.horizontal,
+          child: SizedBox(width: needed, child: strip));
+    });
   }
 }
 
@@ -160,7 +157,9 @@ class PreparationCutTable extends StatelessWidget {
       {super.key,
       required this.notes,
       this.compact = false,
-      this.twoLine = false});
+      this.twoLine = false, this.lengths = const {}});
+
+  final Map<String, List<double>> lengths;
 
   final List<PreparationCutGroup> groups;
   final Iterable<Widget> Function(String orderId) notes;
@@ -275,7 +274,9 @@ class PreparationCutTable extends StatelessWidget {
                 ? notes(group.orderId!)
                 : const [],
           ),
-          if (compact && group.count > 1)
+          if (lengths[group.orderId] case final values?)
+            Text(values.map((m) => '${preparationCuttingNumber(m)} m').join(' · '), style: caption)
+          else if (compact && group.count > 1)
             Text(
                 'Har biri ${preparationCuttingNumber(group.metres / group.count)} m',
                 style: caption),

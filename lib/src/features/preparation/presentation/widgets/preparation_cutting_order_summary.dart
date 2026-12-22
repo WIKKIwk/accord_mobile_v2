@@ -20,6 +20,7 @@ class PreparationCuttingOrderSummary extends StatelessWidget {
     required this.width,
     required this.metres,
     this.detailed = false,
+    this.lengths,
     this.showTotal = true,
   });
 
@@ -27,12 +28,14 @@ class PreparationCuttingOrderSummary extends StatelessWidget {
   final int lanes;
   final double width, metres;
   final bool detailed, showTotal;
+  final List<double>? lengths;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final n = preparationCuttingNumber;
-    final metresPerRoll = '${n(metres / lanes)} m';
+    final metresPerRoll = lengths?.map((m) => '${n(m)} m').join(' · ') ??
+        '${n(metres / lanes)} m';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -50,7 +53,7 @@ class PreparationCuttingOrderSummary extends StatelessWidget {
                 for (final (caption, value) in [
                   ('Rulon soni', '${n(lanes)} ta'),
                   ('Rulon eni', '${n(width)} mm'),
-                  ('Har bir rulon', metresPerRoll),
+                  (lengths == null ? 'Har bir rulon' : 'Kadrlar', metresPerRoll),
                 ])
                   Expanded(
                     child: Padding(
@@ -69,7 +72,7 @@ class PreparationCuttingOrderSummary extends StatelessWidget {
           ] else
             Text(
                 '${n(lanes)} ta rulon · ${n(width)} mm'
-                ' · ${lanes > 1 ? 'har biri ' : ''}$metresPerRoll',
+                ' · ${lanes > 1 && lengths == null ? 'har biri ' : ''}$metresPerRoll',
                 style: theme.textTheme.labelMedium),
           if (showTotal && lanes > 1) ...[
             if (detailed) const SizedBox(height: 4),

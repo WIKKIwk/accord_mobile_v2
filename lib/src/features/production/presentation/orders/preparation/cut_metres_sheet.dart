@@ -24,15 +24,15 @@ extension _CutMetresEditor on _PreparationOrdersListState {
   bool _overVariantLimit(CuttingRun run) =>
       run.variantMetres > preparationVariantLimit(_cutSettings) + 1e-7;
 
-  ValueChanged<String>? _metreEditor(_MicronRun cut) {
+  void Function(String, int)? _metreEditor(_MicronRun cut) {
     if (_submittingCutId != null ||
         _submittedCutIds.contains(_cutSubmission(cut)['request_id'])) {
       return null;
     }
-    return (id) => _editCutMetres(cut, id);
+    return (id, index) => _editCutMetres(cut, id, index);
   }
 
-  Future<void> _editCutMetres(_MicronRun cut, String id) async {
+  Future<void> _editCutMetres(_MicronRun cut, String id, int index) async {
     final row = _rows.where((r) => r.id == id).firstOrNull;
     if (!_current || !_cutDataReady || row == null) return;
     final available = _dimensions(row, cut.micron);
@@ -55,7 +55,12 @@ extension _CutMetresEditor on _PreparationOrdersListState {
         if (group.orderId case final key?) key: group.width
     };
     final lanes = run.lanes[id]!;
-    final initial = run.output(id);
+    final initial = run.laneMetres(id)[index];
+    final wasLocked = run.locks[id]?.contains(index) == true;
+    final canSpread =
+        lanes > 1 + (run.locks[id]?.where((i) => i != index).length ?? 0);
+    var redistribute = canSpread;
+    var lock = wasLocked;
     final initialText =
         initial.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '');
     var input = initialText;
@@ -75,7 +80,8 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                   ? double.tryParse(raw)
                   : null;
           final preview = valid && value != null
-              ? run.editOrderMetres(order, value, widths)
+              ? run.editLane(order, index, value, widths,
+                  redistribute: redistribute && value != initial, lock: lock)
               : null;
           final error = !valid
               ? 'Bichim yangilandi. Metrajni qayta tekshiring.'
@@ -83,7 +89,9 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                   ? 'Musbat metraj kiriting.'
                   : value > order.metres
                       ? 'Ko‘pi bilan ${_cutNumber(order.metres)} m kiritish mumkin.'
-                      : null;
+                      : preview == null
+                          ? 'Kadrlar jami ${_cutNumber(order.metres)} m dan oshmasin. Har bir kadrga metraj qoldiring.'
+                          : null;
           final theme = Theme.of(ctx);
           Widget metric(String label, double metres) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
@@ -100,7 +108,7 @@ extension _CutMetresEditor on _PreparationOrdersListState {
               DetailSheetHeader(
                 title: _cutOrderLabel(row),
                 subtitle:
-                    '${cut.micron} µm · $lanes kadr × ${_cutNumber(order.width)} mm',
+                    '${index + 1}-kadr / $lanes · ${cut.micron} µm · ${_cutNumber(order.width)} mm',
               ),
               if (row.cuttingLengthM case final length?)
                 metric('Buyurtma metraji', length),
@@ -113,24 +121,44 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: 'Bichimga olinadigan jami metraj',
+                  labelText: 'Kadr metraji',
                   suffixText: 'm',
                   border: const OutlineInputBorder(),
                   errorText: error,
                   errorMaxLines: 2,
                 ),
-                onChanged: (text) => update(() => input = text),
+                onChanged: (text) => update(() {
+                  input = text;
+                  lock = true;
+                }),
               ),
-              const SizedBox(height: 10),
-              if (preview != null && value != null) ...[
-                if (lanes > 1) metric('Har bir kadrga', value / lanes),
-                metric('Bichilmay qoladi', order.metres - value),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Kadrni qulflash'),
+                value: lock,
+                onChanged: (enabled) => update(() => lock = enabled),
+              ),
+              if (canSpread)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Ochiq kadrlarni qayta taqsimlash'),
+                  value: redistribute,
+                  onChanged: (enabled) =>
+                      update(() => redistribute = enabled == true),
+                ),
+              if (preview != null) ...[
+                if (lanes > 1)
+                  Wrap(spacing: 10, runSpacing: 4, children: [
+                    for (final (i, m) in preview.laneMetres(id).indexed)
+                      Text('${i + 1}-kadr · ${_cutNumber(m)} m',
+                          style: theme.textTheme.labelMedium),
+                  ]),
+                const Divider(),
+                metric('Buyurtmaga jami', preview.output(id)),
+                metric('Bichilmay qoladi',
+                    max(0.0, order.metres - preview.output(id))),
                 metric('Keng rulon', preview.metres),
-                metric(
-                    'Jami astatka',
-                    preview.variants
-                        .where((v) => v.orderId != null)
-                        .fold<double>(0, (sum, v) => sum + v.total)),
+                metric('Jami astatka', preview.overrunMetres),
                 if (_overVariantLimit(preview))
                   Text(
                       'Variant limiti ${_cutNumber(preparationVariantLimit(_cutSettings))} m. Topshirish uchun kadrlar metrajini moslang.',
@@ -159,7 +187,8 @@ extension _CutMetresEditor on _PreparationOrdersListState {
     );
     if (result == null ||
         !current() ||
-        input.trim().replaceAll(',', '.') == initialText) {
+        (input.trim().replaceAll(',', '.') == initialText &&
+            lock == wasLocked)) {
       return;
     }
     _updateCut(() {

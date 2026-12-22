@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:accord_mobile_v2/src/features/preparation/logic/preparation_cutting.dart';
+import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cutting_work.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -56,42 +57,61 @@ void main() {
           CuttingVariant(750, 1, 800, orderId: 'A'),
           CuttingVariant(800, 1, 800, orderId: 'B'),
         ]);
-    final equal = run.editOrderMetres(order, 1200, widths)!;
+    final equal = run.editLane(order, 0, 1200, widths, redistribute: true, lock: true)!;
     expect(equal.metres, 1200);
     expect(equal.variants, isEmpty);
     expect(order.metres - equal.output('C'), 800);
     expect(equal.rolls!.tail, 200);
-    final shorter = equal.editOrderMetres(order, 1000, widths)!;
+    final shorter = equal.editLane(order, 0, 1000, widths, redistribute: true, lock: true)!;
     expect(shorter.metres, 1200);
     expect(shorter.variants.single.orderId, 'C');
     expect(shorter.variantMetres, 200);
     expect(shorter.output('C'), 1000);
-    final longer = shorter.editOrderMetres(order, 1500, widths)!;
+    final longer = shorter.editLane(order, 0, 1500, widths, redistribute: true, lock: true)!;
     expect(longer.metres, 1500);
     expect(longer.variantMetres, 600);
     expect(longer.output('A'), 1200);
     expect(longer.output('B'), 1200);
     for (final invalid in [0.0, -1.0, 2001.0, double.nan]) {
-      expect(run.editOrderMetres(order, invalid, widths), isNull);
+      expect(run.editLane(order, 0, invalid, widths, redistribute: true, lock: true), isNull);
     }
   });
 
-  test('a total is shared across frames and full filler lanes follow the roll', () {
-    const run = CuttingRun({'A': 4}, 2500, 2500,
-        variants: [CuttingVariant(200, 1, 2500)]);
-    final edited = run.editOrderMetres(
-        (id: 'A', width: 575, metres: 10000), 6000, {'A': 575})!;
-    expect(edited.metres, 1500);
-    expect(edited.output('A'), 6000);
-    expect(edited.variants.single.metres, 1500);
-    expect(edited.variants.single.orderId, isNull);
-    final narrow = const CuttingRun({'A': 4}, 2300, 2500).editOrderMetres(
-        (id: 'A', width: 575, metres: 10000), 6000, {'A': 575})!;
-    final filled = proposeCuttingVariant(
-        [(id: 'A', width: 575, metres: 10000)], narrow, limits,
-        variantWidths: [200], budget: 1500, allowLonger: true)!;
-    expect(filled.output('A'), 6000);
-    expect(filled.variantMetres, 1500);
+  test('locks are independent, preserve the order cap and survive the API round trip', () {
+    const order = (id: 'zakaz-A', width: 575.0, metres: 14500.0);
+    const widths = {'zakaz-A': 575.0};
+    const run = CuttingRun({'zakaz-A': 4}, 2300, 3625);
+    final first = run.editLane(order, 0, 5000, widths, redistribute: true, lock: true)!;
+    expect(first.laneMetres(order.id), [5000, 3167, 3167, 3166]);
+    expect(first.overrunMetres, 5500);
+    expect(first.output(order.id), 14500);
+    expect(first.editLane(order, 1, 9500, widths, redistribute: true, lock: true), isNull);
+    expect(first.editLane(order, 1, 4000, widths, redistribute: false, lock: true), isNull);
+    final second = first.editLane(order, 1, 4000, widths, redistribute: true, lock: true)!;
+    expect(second.laneMetres(order.id), [5000, 4000, 2750, 2750]);
+    final unlocked = second.editLane(order, 0, 5000, widths, redistribute: false, lock: false)!;
+    final next = unlocked.editLane(order, 3, 2500, widths, redistribute: true, lock: true)!;
+    expect(next.laneMetres(order.id), [4000, 4000, 4000, 2500]);
+    final raw = preparationCuttingPlanPayload(materialId: 'pe', micron: 55, run: first, widths: widths);
+    final plan = PreparationCuttingPlan.fromJson({
+      ...raw, 'material_name': 'PE', 'extra_width_mm': 0,
+      'orders': [{...(raw['orders'] as List).single as Map, 'code':'0270','title':'Film'}],
+    });
+    expect(plan.individualLengths[order.id], [5000, 3167, 3167, 3166]);
+    expect(plan.plannedOverrunMetres, 5500);
+    expect(plan.fullLengthOrders.single.id, order.id);
+  });
+
+  test('full filler lanes follow the edited parent without counting as astatka', () {
+    const order = (id: 'A', width: 575.0, metres: 10000.0);
+    const run = CuttingRun({'A': 4}, 2300, 2500);
+    final narrow = run.editLane(order, 0, 4000, {'A':575}, redistribute: true, lock: true)!;
+    final filled = proposeCuttingVariant([order], narrow, limits,
+        variantWidths: [200], budget: 10000, allowLonger: true)!;
+    expect(filled.output('A'), 10000);
+    expect(filled.variantMetres, 10000);
+    expect(filled.overrunMetres, 6000);
+    expect(filled.locks['A'], {0});
   });
 
   const a = (id: 'A', width: 795.0, metres: 66000.0);

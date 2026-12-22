@@ -168,9 +168,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
             if (_dimensions(row, micron) case final order?) order,
       ];
 
-  void _replan({bool keepManualMetres = false}) {
+  void _replan({CuttingRun? manualRun}) {
     if (_cutMode == null) return;
-    final previous = keepManualMetres ? _manualCutDraft?.run : null;
     final revision = ++_cutRevision;
     _cutRuns = [];
     _manualCutDraft = null;
@@ -208,15 +207,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
     if (_cutMode == _CutMode.manual) {
       if (groups.length == 1) {
         final group = groups.single;
-        var run = manualCuttingRun(group.orders, _manualLanes, group.limits);
-        if (previous != null && previous.editedOrders.isNotEmpty) {
-          final widths = {for (final o in group.orders) o.id: o.width};
-          for (final order in group.orders) {
-            if (previous.editedOrders.contains(order.id) && run.lanes.containsKey(order.id)) {
-              run = run.editOrderMetres(order, previous.output(order.id), widths) ?? run;
-            }
-          }
-        }
+        final run = manualRun ??
+            manualCuttingRun(group.orders, _manualLanes, group.limits);
         final draft = (micron: group.micron, run: run);
         _manualCutDraft = draft;
         if (run.lanes.isNotEmpty && group.limits.allows(run.width)) {
@@ -337,13 +329,32 @@ extension _PreparationCutting on _PreparationOrdersListState {
       _closeCut();
       return;
     }
+    final next = Map.of(_manualLanes);
+    if (count > 0) {
+      next[id] = count;
+    } else {
+      next.remove(id);
+    }
+    _setManualLanes(next);
+  }
+
+  void _setManualLanes(Map<String, int> next) {
+    final draft = _manualCutDraft;
+    if (draft == null) return;
+    final limits = CuttingLimits.fromSettings(_cutSettings, draft.micron);
+    if (limits == null) return;
+    final orders = _cutOrders(draft.micron);
+    final run = manualCuttingRun(orders, next, limits)
+        .restoreLocks(draft.run, orders);
+    if (run == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Yangi kadrga metraj qolmadi. Avval qulfni oching.'),
+      ));
+      return;
+    }
     _updateCut(() {
-      if (count > 0) {
-        _manualLanes[id] = count;
-      } else {
-        _manualLanes.remove(id);
-      }
-      _replan(keepManualMetres: true);
+      _manualLanes = next;
+      _replan(manualRun: run);
     });
   }
 
@@ -650,14 +661,11 @@ extension _PreparationCutting on _PreparationOrdersListState {
           .any((order) => order.width <= limits.maximum - cut.run.width);
 
   Widget _fillCutWidthButton(int micron, CuttingLimits limits) => TextButton(
-        onPressed: () => _updateCut(() {
-          _manualLanes = fillCuttingLanes(
-            _cutOrders(micron),
-            limits,
-            pinned: _manualLanes,
-          );
-          _replan(keepManualMetres: true);
-        }),
+        onPressed: () => _setManualLanes(fillCuttingLanes(
+          _cutOrders(micron),
+          limits,
+          pinned: _manualLanes,
+        )),
         child: const Text('Enni to‘ldirish'),
       );
 

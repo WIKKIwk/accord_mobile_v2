@@ -152,8 +152,22 @@ class PreparationCuttingPlan {
       .where((v) => v.orderId != null)
       .fold(0.0, (sum, v) => sum + v.lanes * v.metresPerLane);
 
+  Map<String, List<double>> get individualLengths {
+    final result = <String, List<double>>{};
+    for (final variant in variants) {
+      final index = variant.laneIndex;
+      if (index == null) continue;
+      final order = orders.firstWhere((o) => o.id == variant.orderId);
+      final lengths = result.putIfAbsent(order.id,
+          () => List.filled(order.lanes, parentMetres));
+      lengths[index] = parentMetres - variant.metresPerLane;
+    }
+    return result;
+  }
+
   Iterable<PreparationCuttingOrder> get fullLengthOrders =>
-      orders.where((order) => !variants.any((v) => v.orderId == order.id));
+      orders.where((order) => variants.where((v) => v.orderId == order.id)
+          .fold<int>(0, (sum, v) => sum + v.lanes) < order.lanes);
 }
 
 class PreparationCuttingFormula {
@@ -188,6 +202,7 @@ class PreparationCuttingOrder {
 class PreparationCuttingVariant {
   PreparationCuttingVariant.fromJson(Map<String, dynamic> json)
       : orderId = json['order_id'] as String?,
+        laneIndex = json['lane_index'] as int?,
         lanes = json['lanes'] as int,
         width = (json['width_mm'] as num).toDouble(),
         metresPerLane = (json['metres_per_lane'] as num).toDouble();
@@ -195,6 +210,8 @@ class PreparationCuttingVariant {
   final String? orderId;
   final int lanes;
   final double width, metresPerLane;
+  final int? laneIndex;
+  String get lanePrefix => laneIndex == null ? '' : '${laneIndex! + 1}-kadr · ';
 }
 
 class PreparationCuttingCompletion {

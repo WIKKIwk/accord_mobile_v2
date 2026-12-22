@@ -184,13 +184,14 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             const SizedBox(height: 6),
             PreparationCutStrip(groups,
                 key: const ValueKey('manual-cut-strip'),
-                onOrderLongPress: _metreEditor(cut),
-                editedOrders: run.editedOrders,
+                onLaneLongPress: _metreEditor(cut),
+                locks: run.locks,
+                lengths: {for (final id in run.lanes.keys) id: run.laneMetres(id)},
                 extra: limits.extra,
                 free: max(0.0, limits.maximum - run.width),
                 over: width.over),
-            if (run.editedOrders.isNotEmpty && run.variantMetres > 0)
-              Text('Jami variant · ${_cutNumber(run.variantMetres)} m'
+            if (run.overrunMetres > 0 || _overVariantLimit(run))
+              Text('Jami astatka · ${_cutNumber(run.overrunMetres)} m'
                   '${_overVariantLimit(run) ? ' · Limitdan oshdi' : ''}',
                   style: theme.textTheme.bodySmall?.copyWith(
                       color: _overVariantLimit(run) ? colors.error : null)),

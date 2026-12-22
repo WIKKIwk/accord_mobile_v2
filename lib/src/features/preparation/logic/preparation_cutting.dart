@@ -115,8 +115,9 @@ class CuttingLimits {
 class CuttingRun {
   const CuttingRun(this.lanes, this.width, this.metres,
       {this.limitingOrderId, this.variants = const [], this.rollLimit,
-      this.editedOrders = const {}});
-  final Set<String> editedOrders;
+      this.locks = const {}});
+  final Map<String, Set<int>> locks;
+  Iterable<String> get editedOrders => locks.keys;
   final double? rollLimit;
   CuttingRollPlan? get rolls => (rollLimit ?? 0) > 0 && metres > 0
       ? CuttingRollPlan(metres, rollLimit!)
@@ -136,36 +137,106 @@ class CuttingRun {
   double get variantMetres =>
       variants.fold(0.0, (sum, variant) => sum + variant.total);
 
-  /// Keep the physical lanes and other order allocations fixed. Only the
-  /// part after an order's requested output is an overrun on that lane.
-  CuttingRun? editOrderMetres(CutOrder order, double total,
-      Map<String, double> widths) {
-    if (!lanes.containsKey(order.id) || !total.isFinite ||
-        total <= 0 || total > order.metres) {
+  double get overrunMetres => variants.where((v) => v.orderId != null)
+      .fold(0.0, (sum, v) => sum + v.total);
+
+  List<double> laneMetres(String id) {
+    final lengths = List.filled(lanes[id]!, metres);
+    for (final v in variants.where((v) => v.orderId == id)) {
+      if (v.laneIndex case final i?) {
+        lengths[i] -= v.metres;
+      } else {
+        lengths.fillRange(0, lengths.length, metres - v.metres);
+      }
+    }
+    return lengths;
+  }
+
+  // Use whole metres when possible. Assign the rounding remainder from the
+  // left so independent edits never increase the total.
+  static bool _spread(List<double> values, Set<int> fixed, double target) {
+    final free = [for (var i = 0; i < values.length; i++) if (!fixed.contains(i)) i];
+    final left = fixed.fold(target, (sum, i) => sum - values[i]);
+    if (free.isEmpty) return left >= -1e-7;
+    if (left <= 0) return false;
+    final scale = left >= free.length && left == left.roundToDouble() ? 1 : 1000000;
+    final units = (left * scale).round();
+    if (units < free.length) return false;
+    for (final (n, i) in free.indexed) {
+      values[i] = (units ~/ free.length + (n < units % free.length ? 1 : 0)) / scale;
+    }
+    return true;
+  }
+
+  CuttingRun? editLane(CutOrder order, int index, double value,
+      Map<String, double> widths, {required bool redistribute, required bool lock}) {
+    final id = order.id;
+    if (index < 0 || index >= (lanes[id] ?? 0) || !value.isFinite ||
+        value <= 0 || value > order.metres) {
       return null;
     }
-    final lengths = {
-      for (final lane in lanes.entries)
-        lane.key: (lane.key == order.id ? total : output(lane.key)) / lane.value,
-    };
-    final parent = lengths.values.reduce(max);
+    final values = laneMetres(id)..[index] = value;
+    final fixed = {...?locks[id]};
+    if (lock) {
+      fixed.add(index);
+    } else {
+      fixed.remove(index);
+    }
+    if (redistribute && !_spread(values, {...fixed, index}, order.metres)) {
+      return null;
+    }
+    if (values.reduce((a, b) => a + b) > order.metres + 1e-7) return null;
+    return _withLengths({id: values}, widths, {...locks, id: fixed});
+  }
+
+  CuttingRun? restoreLocks(CuttingRun previous, List<CutOrder> orders) {
+    final lengths = <String, List<double>>{};
+    final kept = <String, Set<int>>{};
+    for (final order in orders) {
+      final id = order.id;
+      final count = lanes[id];
+      if (count == null || !previous.locks.containsKey(id)) continue;
+      final old = previous.laneMetres(id);
+      final fixed = previous.locks[id]!.where((i) => i < count).toSet();
+      final values = List.generate(count, (i) => i < old.length ? old[i] : 0.0);
+      if (old.length != count && !_spread(values, fixed, order.metres)) {
+        return null;
+      }
+      lengths[id] = values;
+      kept[id] = fixed;
+    }
+    if (kept.isEmpty) return this;
+    return _withLengths(lengths, {for (final o in orders) o.id: o.width}, kept);
+  }
+
+  CuttingRun _withLengths(Map<String, List<double>> changes,
+      Map<String, double> widths, Map<String, Set<int>> fixed) {
+    final lengths = {for (final id in lanes.keys) id: changes[id] ?? laneMetres(id)};
+    final parent = lengths.values.expand((v) => v).reduce(max);
+    final tails = <CuttingVariant>[
+      for (final v in variants)
+        if (v.orderId == null) CuttingVariant(v.width, v.lanes, parent),
+    ];
+    for (final entry in lengths.entries) {
+      final id = entry.key;
+      final values = entry.value;
+      final uniform = values.every((m) => m == values.first);
+      for (final (i, m) in values.indexed) {
+        if (parent - m > 1e-7) {
+          tails.add(CuttingVariant(widths[id]!, uniform ? values.length : 1,
+              parent - m, orderId: id, laneIndex: uniform ? null : i));
+        }
+        if (uniform) break;
+      }
+    }
     return CuttingRun(lanes, width, parent,
-        rollLimit: rollLimit,
-        editedOrders: {...editedOrders, order.id},
-        variants: [
-          for (final filler in variants)
-            if (filler.orderId == null)
-              CuttingVariant(filler.width, filler.lanes, parent),
-          for (final lane in lanes.entries)
-            if (parent - lengths[lane.key]! > 0)
-              CuttingVariant(widths[lane.key]!, lane.value,
-                  parent - lengths[lane.key]!, orderId: lane.key),
-        ]);
+        rollLimit: rollLimit, locks: fixed, variants: tails);
   }
 }
 
 class CuttingVariant {
-  const CuttingVariant(this.width, this.lanes, this.metres, {this.orderId});
+  const CuttingVariant(this.width, this.lanes, this.metres, {this.orderId, this.laneIndex});
+  final int? laneIndex;
 
   final double width;
   final int lanes;
@@ -203,6 +274,7 @@ Map<String, Object?> preparationCuttingPlanPayload({
         for (final variant in run.variants)
           {
             'order_id': variant.orderId,
+            if (variant.laneIndex != null) 'lane_index': variant.laneIndex,
             'width_mm': variant.width,
             'lanes': variant.lanes,
             'metres_per_lane': variant.metres,
@@ -452,7 +524,7 @@ CuttingRun? proposeCuttingVariant(
   if (run.editedOrders.isNotEmpty) {
     if (extraLanes.isEmpty) return null;
     final filled = CuttingRun(run.lanes, width, run.metres,
-        editedOrders: run.editedOrders,
+        locks: run.locks,
         rollLimit: run.rollLimit,
         variants: [
           ...run.variants,

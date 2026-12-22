@@ -147,11 +147,12 @@ Widget _planCard(
               preparationCutGroups(plan),
               compact: true,
               twoLine: true,
+              lengths: plan.individualLengths,
               notes: (id) => [
                 for (final variant in plan.variants)
                   if (variant.orderId == id)
                     Text(
-                        'Rejadagi astatka · ${preparationCuttingNumber(variant.metresPerLane * variant.lanes)} m',
+                        '${variant.lanePrefix}Rejadagi astatka · ${preparationCuttingNumber(variant.metresPerLane * variant.lanes)} m',
                         style: caption),
               ],
             ),
