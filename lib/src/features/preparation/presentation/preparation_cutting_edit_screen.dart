@@ -71,6 +71,7 @@ class _PreparationCuttingEditScreenState
     _variants = [
       for (final variant in plan.variants)
         _EditVariant(
+          hadavoy: variant.hadavoy,
           orderId: variant.orderId,
           laneIndex: variant.laneIndex,
           width: _editNumber(variant.width),
@@ -227,7 +228,15 @@ class _PreparationCuttingEditScreenState
         if (variantWidth == null || count == null || count < 1) {
           return (run: null, error: 'Variant eni va kadr sonini kiriting.');
         }
-        variants.add(CuttingVariant(variantWidth, count, parent));
+        if (variant.hadavoy) {
+          final length = _positiveNumber(variant.metres);
+          if (length == null || length > parent) {
+            return (run: null, error: 'Hadavoy metraji keng rulon metrajidan oshmasin.');
+          }
+          variants.add(CuttingVariant.hadavoy(variantWidth, length));
+        } else {
+          variants.add(CuttingVariant(variantWidth, count, parent));
+        }
         width += variantWidth * count;
         continue;
       }
@@ -249,6 +258,11 @@ class _PreparationCuttingEditScreenState
     }
 
     final run = CuttingRun(lanes, width, parent, variants: variants, rollLimit: limits.rollLimit);
+    if (run.hadavoy.isNotEmpty &&
+        run.hadavoy.every((v) => v.metres < parent) &&
+        lanes.keys.every((id) => run.laneMetres(id).every((m) => m < parent))) {
+      return (run: run, error: 'Keng rulon metrajini eng uzun kadrga moslang.');
+    }
     if (!limits.allows(width)) {
       return (
         run: run,
@@ -442,7 +456,20 @@ class _PreparationCuttingEditScreenState
                     for (final variant in _variants)
                       KeyedSubtree(
                           key: ObjectKey(variant),
-                          child: _variantFields(variant)),
+                          child: variant.hadavoy
+                              ? Row(children: [
+                                  Expanded(child: _number('Hadavoy eni (mm)', variant.width,
+                                      (value) => variant.width = value)),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: _number('Metraji (m)', variant.metres,
+                                      (value) => variant.metres = value)),
+                                  IconButton(
+                                    tooltip: 'Hadavoy kadrni o‘chirish',
+                                    onPressed: _saving ? null : () => _change(() => _variants.remove(variant)),
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
+                                ])
+                              : _variantFields(variant)),
                     TextButton.icon(
                       onPressed: _saving
                           ? null
@@ -585,7 +612,8 @@ class _EditOrder {
 
 class _EditVariant {
   _EditVariant(
-      {this.orderId, this.laneIndex, this.width = '', this.lanes = '1', this.metres = ''});
+      {this.hadavoy = false, this.orderId, this.laneIndex, this.width = '', this.lanes = '1', this.metres = ''});
+  final bool hadavoy;
   String? orderId;
   int? laneIndex;
   String width, lanes, metres;

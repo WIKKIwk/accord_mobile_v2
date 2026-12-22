@@ -285,12 +285,19 @@ extension _CutMetresEditor on _PreparationOrdersListState {
             setEquals(locked, run.locks[id] ?? const <int>{}))) {
       return;
     }
+    _applyCutEdit(cut, result);
+  }
+
+  void _applyCutEdit(_MicronRun cut, CuttingRun result) {
     _updateCut(() {
+      if (_cutMode == _CutMode.manual) {
+        _replan(manualRun: result);
+        return;
+      }
       final edited = (micron: cut.micron, run: result);
       if (_activeCut != null) {
         _cutRuns = [..._shownCutRuns]..[_runIndex] = edited;
       }
-      if (_cutMode == _CutMode.manual) _manualCutDraft = edited;
       _variantCutRuns = [];
       _variantCutApproved = false;
       _cutRevision++;

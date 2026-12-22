@@ -1791,6 +1791,126 @@ void main() {
     }));
   });
 
+  testWidgets('free strip space adds, edits, removes and submits unassigned hadavoy lanes',
+      (tester) async {
+    final api = _OrdersApi()..rowCount = 1;
+    Map<String, dynamic>? submitted;
+    api.listResponse = (request) async {
+      final material = request.url.queryParameters['material_id'];
+      return _response({
+        ...api.window(),
+        'scope': 'stock|$material',
+        'phase': 'free',
+        if (material != null) ...{
+          'material_id': material, 'selected_material_id': material,
+          'micron_counts': {'60': 1},
+        },
+        'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}],
+        'rows': [{
+          ...api.row(1),
+          if (material != null) 'cutting': {
+            'width_mm': 735, 'length_m': 38000, 'microns': [60],
+          },
+        }],
+      });
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      tester.view.physicalSize = const Size(390, 815);
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+      final free = find.byKey(const ValueKey('cut-add-hadavoy'));
+      final width = find.byKey(const ValueKey('hadavoy-width'));
+      final metres = find.byKey(const ValueKey('hadavoy-metres'));
+      final add = find.widgetWithText(FilledButton, 'Qo‘shish');
+      final submit = find.byKey(const ValueKey('preparation-cut-submit'));
+      await tap(find.text('CPP'));
+      await tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tap(find.text('Qo‘lda bichish').last);
+      await tap(find.text('Kadr'));
+      await tap(find.byTooltip('ORDER-1 kadrini oshirish'));
+      await tap(free);
+      expect(tester.widget<TextFormField>(metres).initialValue, '19000');
+      for (final value in ['0', '-1', '1051']) {
+        await tester.enterText(width, value);
+        await tester.pumpAndSettle();
+        expect(tester.widget<FilledButton>(add).onPressed, isNull);
+      }
+      await tester.enterText(width, '700');
+      await tester.pumpAndSettle();
+      await tap(add);
+      expect(find.text('Minimumga 20 mm kerak'), findsOneWidget);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      await tap(find.text('Hadavoy'));
+      await tester.enterText(width, '550');
+      await tester.enterText(metres, '18000');
+      await tester.pumpAndSettle();
+      await tap(find.widgetWithText(FilledButton, 'Saqlash'));
+      await tap(free);
+      await tester.enterText(width, '500');
+      await tester.pumpAndSettle();
+      await tap(add);
+      expect(free, findsNothing);
+      await tap(find.text('Hadavoy').last);
+      await tap(find.byTooltip('Hadavoy kadrni o‘chirish'));
+      await tap(free);
+      await tester.enterText(width, '500');
+      await tester.enterText(metres, '20000');
+      await tester.pumpAndSettle();
+      await tap(add);
+      expect(find.text('Jami astatka · 4\u202f000 m'), findsOneWidget);
+      await tap(submit);
+      await tap(find.text('Formula tanlang'));
+      await tap(find.text('Asosiy'));
+      await tap(find.widgetWithText(FilledButton, 'Navbatga topshirish'));
+      expect(submitted?['parent_metres'], 20000);
+      expect(submitted?['width_mm'], 2530);
+      expect(submitted?['orders'].single['metres'], 38000);
+      final stock = (submitted!['variants'] as List).where((v) => v['hadavoy'] == true);
+      expect(stock.map((v) => v['width_mm']), [550, 500]);
+      expect(stock.map((v) => v['metres_per_lane']), [18000, 20000]);
+      expect(stock.every((v) => v['order_id'] == null), isTrue);
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      final path = request.url.path;
+      if (path.endsWith('/apparatus-settings')) {
+        return _response({'settings': {
+          'variant_limit_m': 4000, 'mouth_width_min_m': 2.2, 'mouth_width_max_m': 2.53,
+          'width_rules': [{'from_micron': 60, 'to_micron': 60, 'extra_mm': 10}],
+        }});
+      }
+      if (path.endsWith('/preparation/snapshot')) {
+        return _response({'assigned_warehouses': ['Tayyor'], 'materials': [], 'orders': [], 'history': []});
+      }
+      if (path.endsWith('/formula-catalog')) {
+        return _response({'formulas': [{
+          'id': 'fv-cutting', 'name': 'Asosiy', 'formula_code': '950400000003',
+          'product_code': 'product-1', 'product_title': 'Master product 1',
+          'material_id': 'cpp', 'material_name': 'CPP',
+          'order_codes': ['ORDER-1'], 'shares_complete': true,
+        }]});
+      }
+      if (path.endsWith('/cutting/submit')) {
+        submitted = jsonDecode(request.body) as Map<String, dynamic>;
+        api.revision++;
+        return _response({'job': {
+          'id': 42, 'revision': 0, 'status': 'pending', 'submitted_at': 1700000000,
+          'reported_remainder_m': 0,
+          'plan': {
+            ...submitted!, 'material_name': 'CPP', 'extra_width_mm': 0,
+            'orders': [for (final order in submitted!['orders'] as List)
+              {...order as Map, 'code': '01', 'title': 'Master product'}],
+          },
+        }});
+      }
+      return api.respond(request);
+    }));
+  });
+
   testWidgets('both strips distribute only on request and keep the remainder selectable',
       (tester) async {
     final api = _OrdersApi()..rowCount = 1;

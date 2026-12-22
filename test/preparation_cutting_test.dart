@@ -5,6 +5,38 @@ import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cut
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('hadavoy drives the web without increasing demand or consuming the variant budget', () {
+    const widths = {'A': 735.0};
+    const limits = CuttingLimits(2200, 2530, extra: 10);
+    const order = (id: 'A', width: 735.0, metres: 38000.0);
+    final original = manualCuttingRun([order], {'A': 2}, limits);
+    final stock = original.withHadavoy([const CuttingVariant.hadavoy(700, 19000)], widths);
+    expect(stock.width, 2180);
+    expect(stock.variantMetres, 0);
+    expect(limits.allows(stock.width), isFalse);
+    final mixed = stock.withHadavoy([
+      const CuttingVariant.hadavoy(550, 17000),
+      const CuttingVariant.hadavoy(500, 20000),
+    ], widths);
+    expect(mixed.width, 2530);
+    expect(mixed.metres, 20000);
+    expect(mixed.overrunMetres, 5000);
+    expect(mixed.variantMetres, 5000);
+    expect(mixed.output('A'), 38000);
+    final edited = mixed.editLanes(order, [18000,19000], widths, locked: {0})!;
+    expect(edited.metres, 20000);
+    expect(edited.overrunMetres, 6000);
+    final restored = edited.withHadavoy([], widths);
+    expect(restored.width, 1480);
+    expect(restored.metres, 19000);
+    expect(restored.overrunMetres, 1000);
+    expect(restored.locks['A'], {0});
+    final payload = preparationCuttingPlanPayload(materialId: 'film', micron: 60,
+        run: mixed, widths: widths);
+    expect((payload['orders'] as List).single['metres'], 38000);
+    expect((payload['variants'] as List).where((v) => v['hadavoy'] == true).length, 2);
+  });
+
   test('micron caps each physical roll after lane planning', () {
     final settings = {
       'mouth_width_min_m': 2.0,

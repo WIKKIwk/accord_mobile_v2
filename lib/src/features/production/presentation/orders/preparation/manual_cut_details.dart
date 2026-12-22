@@ -7,6 +7,7 @@ class _ManualCutDetails extends StatelessWidget {
     required this.limits,
     required this.width,
     required this.onEdit,
+    required this.onHadavoy,
   });
 
   final _MicronRun cut;
@@ -14,6 +15,7 @@ class _ManualCutDetails extends StatelessWidget {
   final CuttingLimits limits;
   final _ManualWidth width;
   final void Function(String, int)? onEdit;
+  final ValueChanged<int?>? onHadavoy;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +96,7 @@ class _ManualCutDetails extends StatelessWidget {
             PreparationCutStrip(groups,
                 key: const ValueKey('manual-cut-strip'),
                 onLaneLongPress: onEdit,
+                onHadavoy: onHadavoy,
                 locks: run.locks,
                 lengths: {for (final id in run.lanes.keys) id: run.laneMetres(id)},
                 extra: limits.extra,

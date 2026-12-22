@@ -9,6 +9,7 @@ import 'preparation_cutting_order_summary.dart';
 /// Metres exclude planned overruns on the order's lanes.
 typedef PreparationCutGroup = ({
   String? orderId,
+  int? hadavoyIndex,
   String label,
   String title,
   double width,
@@ -24,6 +25,7 @@ class PreparationCutStrip extends StatelessWidget {
     this.free = 0,
     this.over = false,
     this.onLaneLongPress,
+    this.onHadavoy,
     this.locks = const {},
     this.lengths = const {},
   });
@@ -32,6 +34,7 @@ class PreparationCutStrip extends StatelessWidget {
   final double extra, free;
   final bool over;
   final void Function(String, int)? onLaneLongPress;
+  final ValueChanged<int?>? onHadavoy;
   final Map<String,Set<int>> locks;
   final Map<String,List<double>> lengths;
 
@@ -40,7 +43,10 @@ class PreparationCutStrip extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     int flex(double width) => max(1, (width * 1000).round());
-    final strip = SizedBox(
+    final dark = theme.brightness == Brightness.dark;
+    final available = free > 1e-7 && onHadavoy != null;
+    final freeText = '${preparationCuttingNumber(free)} mm';
+    Widget strip(bool smallGap) => SizedBox(
       height: lengths.isEmpty ? 46 : 62,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(9),
@@ -54,14 +60,19 @@ class PreparationCutStrip extends StatelessWidget {
                 Expanded(
                   flex: flex(group.width * group.count),
                   child: LayoutBuilder(builder: (context, box) {
-                    final foreground = over
+                    final stock = group.hadavoyIndex != null;
+                    final foreground = stock && !over
+                        ? (dark ? Colors.green.shade100 : Colors.green.shade900)
+                        : over
                         ? colors.onErrorContainer
                         : index.isEven
                             ? colors.onPrimaryContainer
                             : colors.onSecondaryContainer;
                     final width = '${preparationCuttingNumber(group.width)} mm';
                     final individual = lengths.isNotEmpty || box.maxWidth / group.count >= 54;
-                    final background = over
+                    final background = stock && !over
+                        ? (dark ? Colors.green.shade900 : Colors.green.shade100)
+                        : over
                         ? colors.errorContainer
                         : index.isEven
                             ? colors.primaryContainer
@@ -71,11 +82,13 @@ class PreparationCutStrip extends StatelessWidget {
                       final edit = id == null || onLaneLongPress == null
                           ? null : () => onLaneLongPress!(id, i);
                       final locked = locks[id]?.contains(i) == true;
-                      final metres = lengths[id]?[i];
+                      final metres = stock ? group.metres : lengths[id]?[i];
                       final label = group.label.isEmpty ? group.title : group.label;
                       final length = metres == null ? null : '${preparationCuttingNumber(metres)} m';
                       return GestureDetector(
-                        key: id == null ? null : ValueKey('cut-lane-$id-$i'),
+                        key: stock ? ValueKey('cut-hadavoy-${group.hadavoyIndex}')
+                            : id == null ? null : ValueKey('cut-lane-$id-$i'),
+                        onTap: stock && onHadavoy != null ? () => onHadavoy!(group.hadavoyIndex) : null,
                         behavior: HitTestBehavior.opaque,
                         onLongPress: edit,
                         child: Semantics(
@@ -134,20 +147,44 @@ class PreparationCutStrip extends StatelessWidget {
                 Expanded(
                     flex: flex(extra),
                     child: ColoredBox(color: colors.outline)),
-              if (free > 0) Spacer(flex: flex(free)),
+              if (available)
+                Flexible(
+                  flex: smallGap ? 0 : flex(free),
+                  fit: FlexFit.tight,
+                  child: SizedBox(
+                    width: smallGap ? 48 : null,
+                    child: Semantics(
+                      button: true,
+                      label: 'Hadavoy kadr qo‘shish · $freeText bo‘sh',
+                      child: GestureDetector(
+                        key: const ValueKey('cut-add-hadavoy'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onHadavoy!(null),
+                        child: Center(child: FittedBox(fit: BoxFit.scaleDown,
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(Icons.add_circle_outline_rounded, color: colors.primary, size: 21),
+                            Text(freeText, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                          ]),
+                        )),
+                      ),
+                    ),
+                  ),
+                )
+              else if (free > 0) Spacer(flex: flex(free)),
             ],
           ),
         ),
       ),
     );
-    if (lengths.isEmpty) return strip;
+    if (lengths.isEmpty && !available) return strip(false);
     return LayoutBuilder(builder: (context, box) {
       final width = groups.fold(extra + free, (sum,g) => sum + g.width*g.count);
       final needed = groups.fold(box.maxWidth, (w,g) =>
         g.width > 0 ? max(w, 50 * width / g.width) : w);
-      if (needed <= box.maxWidth) return strip;
+      final smallGap = available && needed * free / width < 48;
+      if (needed <= box.maxWidth) return strip(smallGap);
       return SingleChildScrollView(scrollDirection: Axis.horizontal,
-          child: SizedBox(width: needed, child: strip));
+          child: SizedBox(width: needed, child: strip(smallGap)));
     });
   }
 }

@@ -146,11 +146,10 @@ class PreparationCuttingPlan {
 
   double get rollWidth => width - extraWidth;
 
-  // Only excess on an order's existing lanes is a planned overrun.
-  // Independent filler lanes and the worker's reported remainder stay separate.
   double get plannedOverrunMetres => variants
-      .where((v) => v.orderId != null)
-      .fold(0.0, (sum, v) => sum + v.lanes * v.metresPerLane);
+      .where((v) => v.orderId != null || v.hadavoy)
+      .fold(0.0, (sum, v) => sum + (v.hadavoy
+          ? parentMetres - v.metresPerLane : v.lanes * v.metresPerLane));
 
   Map<String, List<double>> get individualLengths {
     final result = <String, List<double>>{};
@@ -202,6 +201,7 @@ class PreparationCuttingOrder {
 class PreparationCuttingVariant {
   PreparationCuttingVariant.fromJson(Map<String, dynamic> json)
       : orderId = json['order_id'] as String?,
+        hadavoy = json['hadavoy'] == true,
         laneIndex = json['lane_index'] as int?,
         lanes = json['lanes'] as int,
         width = (json['width_mm'] as num).toDouble(),
@@ -211,6 +211,7 @@ class PreparationCuttingVariant {
   final int lanes;
   final double width, metresPerLane;
   final int? laneIndex;
+  final bool hadavoy;
   String get lanePrefix => laneIndex == null ? '' : '${laneIndex! + 1}-kadr · ';
 }
 

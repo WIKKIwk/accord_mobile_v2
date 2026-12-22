@@ -241,8 +241,8 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       _error = null;
       // A label or progress update must not undo an edited layout while
       // the available metres and physical dimensions are unchanged.
-      final edited = _shownCutRuns.any((cut) => cut.run.editedOrders.isNotEmpty) ||
-          _manualCutDraft?.run.editedOrders.isNotEmpty == true;
+      final edited = _shownCutRuns.any((cut) => cut.run.hasEdits) ||
+          _manualCutDraft?.run.hasEdits == true;
       if (!edited || !_cutDataReady || previous.length != next.rows.length ||
           next.rows.any((row) {
             final old = previous[row.id];

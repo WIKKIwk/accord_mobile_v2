@@ -206,6 +206,7 @@ part 'preparation/preparation_cutting.dart';
 part 'preparation/manual_cut_panel.dart';
 part 'preparation/manual_cut_details.dart';
 part 'preparation/cut_metres_sheet.dart';
+part 'preparation/hadavoy_sheet.dart';
 part 'transfer/move_module.dart';
 part 'worker/progress_qty.dart';
 part 'module_pages.dart';

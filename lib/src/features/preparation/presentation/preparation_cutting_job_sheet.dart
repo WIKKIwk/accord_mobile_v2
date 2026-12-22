@@ -694,6 +694,7 @@ List<PreparationCutGroup> preparationCutGroups(PreparationCuttingPlan plan) => [
   for (final order in plan.orders)
     (
       orderId: order.id,
+      hadavoyIndex: null,
       label: order.code,
       title: order.title,
       count: order.lanes,
@@ -704,8 +705,10 @@ List<PreparationCutGroup> preparationCutGroups(PreparationCuttingPlan plan) => [
     if (variant.orderId == null)
       (
         orderId: null,
-        label: 'Variant ${index + 1}',
-        title: '',
+        hadavoyIndex: variant.hadavoy ? index : null,
+        label: variant.hadavoy ? 'Hadavoy' : 'Variant ${index + 1}',
+        title: variant.hadavoy && variant.metresPerLane < plan.parentMetres
+            ? 'Astatka · ${preparationCuttingNumber(plan.parentMetres - variant.metresPerLane)} m' : '',
         count: variant.lanes,
         width: variant.width,
         metres: variant.lanes * variant.metresPerLane,
@@ -731,7 +734,12 @@ class _CuttingJobOrdersCard extends StatelessWidget {
     final overrun = plan.plannedOverrunMetres;
     final lengths = plan.individualLengths;
     final remaining = job.remainingParentMetres;
-    final targets = plan.fullLengthOrders.map((order) => order.label).join(', ');
+    final targets = [
+      for (final order in plan.fullLengthOrders) order.label,
+      for (final v in plan.variants)
+        if (v.hadavoy && v.metresPerLane == plan.parentMetres)
+          'Hadavoy ${preparationCuttingNumber(v.width)} mm',
+    ].join(', ');
     final groups =
         readOnly ? const <PreparationCutGroup>[] : preparationCutGroups(plan);
     final lanes = groups.fold<int>(0, (sum, group) => sum + group.count);
@@ -822,6 +830,7 @@ class _CuttingJobOrdersCard extends StatelessWidget {
 
 String _variantLabel(PreparationCuttingPlan plan, int index) {
   final variant = plan.variants[index];
+  if (variant.hadavoy) return 'Hadavoy · ${preparationCuttingNumber(variant.width)} mm';
   final label = variant.orderId == null
       ? ''
       : ' · ${plan.orders.firstWhere((order) => order.id == variant.orderId).label}';

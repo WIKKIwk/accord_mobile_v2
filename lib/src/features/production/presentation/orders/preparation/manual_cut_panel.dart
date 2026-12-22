@@ -45,6 +45,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             limits: limits,
             width: _manualWidth(Theme.of(context), run, limits),
             onEdit: _metreEditor(cut),
+            onHadavoy: _hadavoyEditor(cut, limits),
           );
         },
       ),
@@ -62,6 +63,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
       for (final id in run.lanes.keys.toList()..sort())
         (
           orderId: id,
+          hadavoyIndex: null,
           title: rows[id]!.title,
           metres: run.output(id),
           label:
@@ -69,13 +71,15 @@ extension _ManualCutPanel on _PreparationOrdersListState {
           width: rows[id]!.cuttingWidthMm!,
           count: run.lanes[id]!,
         ),
-      for (final variant in run.variants)
+      for (final (index, variant) in run.variants.indexed)
         if (variant.orderId == null)
           (
             orderId: null,
-            title: '',
+            hadavoyIndex: variant.hadavoy ? index : null,
+            title: variant.hadavoy && run.metres > variant.metres
+                ? 'Astatka · ${_cutNumber(run.metres - variant.metres)} m' : '',
             metres: variant.total,
-            label: 'Variant',
+            label: variant.hadavoy ? 'Hadavoy' : 'Variant',
             width: variant.width,
             count: variant.lanes
           ),
@@ -185,6 +189,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             PreparationCutStrip(groups,
                 key: const ValueKey('manual-cut-strip'),
                 onLaneLongPress: _metreEditor(cut),
+                onHadavoy: _hadavoyEditor(cut, limits),
                 locks: run.locks,
                 lengths: {for (final id in run.lanes.keys) id: run.laneMetres(id)},
                 extra: limits.extra,

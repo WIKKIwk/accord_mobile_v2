@@ -665,6 +665,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
           _cutOrders(micron),
           limits,
           pinned: _manualLanes,
+          reservedWidth: _manualCutDraft?.run.hadavoyWidth ?? 0,
         )),
         child: const Text('Enni to‘ldirish'),
       );
@@ -701,7 +702,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
     final material = _materials
         .where((item) => item.materialId == materialId)
         .firstOrNull?.materialName;
-    final lanes = cut.run.lanes.values.fold(0, (sum, count) => sum + count);
+    final lanes = _manualGroups(cut.run).fold<int>(0, (sum, group) => sum + group.count);
     return showModalBottomSheet<({String warehouse, PreparationCuttingFormulaChoice formula})>(
       context: context,
       isScrollControlled: true,
@@ -719,6 +720,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
                 const SizedBox(height: 12),
                 Text('${material ?? formula?.materialName ?? 'Aralash xomashyo'} · ${cut.micron} µm'),
                 Text('${cut.run.lanes.length} ta buyurtma · $lanes ta kadr'),
+                for (final lane in cut.run.hadavoy)
+                  Text('Hadavoy · ${_cutNumber(lane.width)} mm · ${_cutNumber(lane.metres)} m'),
                 Text('Jami ${_cutNumber(cut.run.metres)} m'),
                 Text(cut.run.rolls?.label(_cutNumber) ??
                     'Rulon soni belgilanmagan. Bu qalinlik uchun maksimal metraj kiritilmagan.'),

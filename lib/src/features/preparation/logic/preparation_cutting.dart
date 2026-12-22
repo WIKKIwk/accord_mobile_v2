@@ -134,11 +134,19 @@ class CuttingRun {
       .where((variant) => variant.orderId == id)
       .fold((lanes[id] ?? 0) * metres, (sum, variant) => sum - variant.total);
 
-  double get variantMetres =>
-      variants.fold(0.0, (sum, variant) => sum + variant.total);
+  Iterable<CuttingVariant> get hadavoy => variants.where((v) => v.hadavoy);
+  bool get hasEdits => locks.isNotEmpty || hadavoy.isNotEmpty;
+  double get hadavoyWidth => hadavoy.fold(0.0, (sum, v) => sum + v.width);
 
-  double get overrunMetres => variants.where((v) => v.orderId != null)
-      .fold(0.0, (sum, v) => sum + v.total);
+  // Stock is intentional output. Only the unused tail counts against the limit.
+  double get variantMetres => variants.fold(0.0, (sum, v) =>
+      sum + (v.hadavoy ? metres - v.metres : v.total));
+
+  double get overrunMetres => variants.where((v) => v.orderId != null || v.hadavoy)
+      .fold(0.0, (sum, v) => sum + (v.hadavoy ? metres - v.metres : v.total));
+
+  CuttingRun withHadavoy(List<CuttingVariant> stock, Map<String, double> widths) =>
+      _withLengths(const {}, widths, locks, stock: stock);
 
   List<double> laneMetres(String id) {
     final lengths = List.filled(lanes[id]!, metres);
@@ -202,17 +210,23 @@ class CuttingRun {
       lengths[id] = values;
       kept[id] = fixed;
     }
-    if (kept.isEmpty) return this;
-    return _withLengths(lengths, {for (final o in orders) o.id: o.width}, kept);
+    if (kept.isEmpty && previous.hadavoy.isEmpty) return this;
+    return _withLengths(lengths, {for (final o in orders) o.id: o.width}, kept,
+        stock: previous.hadavoy.toList());
   }
 
   CuttingRun _withLengths(Map<String, List<double>> changes,
-      Map<String, double> widths, Map<String, Set<int>> fixed) {
+      Map<String, double> widths, Map<String, Set<int>> fixed,
+      {List<CuttingVariant>? stock}) {
     final lengths = {for (final id in lanes.keys) id: changes[id] ?? laneMetres(id)};
-    final parent = lengths.values.expand((v) => v).reduce(max);
+    final stockLanes = stock ?? hadavoy;
+    final parent = stockLanes.fold(lengths.values.expand((v) => v).reduce(max),
+        (m, lane) => max(m, lane.metres));
+    final occupied = stockLanes.fold(width - hadavoyWidth, (w, lane) => w + lane.width);
     final tails = <CuttingVariant>[
       for (final v in variants)
-        if (v.orderId == null) CuttingVariant(v.width, v.lanes, parent),
+        if (v.orderId == null && !v.hadavoy) CuttingVariant(v.width, v.lanes, parent),
+      ...stockLanes,
     ];
     for (final entry in lengths.entries) {
       final id = entry.key;
@@ -226,13 +240,17 @@ class CuttingRun {
         if (uniform) break;
       }
     }
-    return CuttingRun(lanes, width, parent,
+    return CuttingRun(lanes, occupied, parent,
         rollLimit: rollLimit, locks: fixed, variants: tails);
   }
 }
 
 class CuttingVariant {
-  const CuttingVariant(this.width, this.lanes, this.metres, {this.orderId, this.laneIndex});
+  const CuttingVariant(this.width, this.lanes, this.metres, {this.orderId, this.laneIndex})
+      : hadavoy = false;
+  const CuttingVariant.hadavoy(this.width, this.metres)
+      : hadavoy = true, lanes = 1, orderId = null, laneIndex = null;
+  final bool hadavoy;
   final int? laneIndex;
 
   final double width;
@@ -271,6 +289,7 @@ Map<String, Object?> preparationCuttingPlanPayload({
         for (final variant in run.variants)
           {
             'order_id': variant.orderId,
+            if (variant.hadavoy) 'hadavoy': true,
             if (variant.laneIndex != null) 'lane_index': variant.laneIndex,
             'width_mm': variant.width,
             'lanes': variant.lanes,
@@ -306,11 +325,11 @@ CuttingRun manualCuttingRun(
 // unit for an exact knapsack on ordinary order sizes. For high-precision
 // dimensions round bins conservatively and fill the actual residual below.
 Map<String, int> fillCuttingLanes(List<CutOrder> orders, CuttingLimits limits,
-    {Map<String, int> pinned = const {}}) {
+    {Map<String, int> pinned = const {}, double reservedWidth = 0}) {
   final counts = Map.of(pinned);
   final fixed = manualCuttingRun(orders, counts, limits);
   final space =
-      limits.maximum - (fixed.lanes.isEmpty ? limits.extra : fixed.width);
+      limits.maximum - reservedWidth - (fixed.lanes.isEmpty ? limits.extra : fixed.width);
   final groups = <double, List<CutOrder>>{};
   for (final order in orders) {
     if (order.width > 0 && order.width <= space && order.metres > 0) {
@@ -518,7 +537,7 @@ CuttingRun? proposeCuttingVariant(
   final width = extraLanes.entries
       .fold(run.width, (sum, lane) => sum + lane.key * lane.value);
   if (!limits.allows(width)) return null;
-  if (run.editedOrders.isNotEmpty) {
+  if (run.hasEdits) {
     if (extraLanes.isEmpty) return null;
     final filled = CuttingRun(run.lanes, width, run.metres,
         locks: run.locks,
