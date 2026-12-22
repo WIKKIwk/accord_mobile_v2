@@ -423,7 +423,7 @@ class _PreparationFormulaOrdersScreenState
                                   slot: M3SegmentedListGeometry
                                       .standaloneListSlotForIndex(
                                           index, sets.length),
-                                  icon: Icons.more_vert,
+                                  icon: Icons.functions_rounded,
                                   iconTooltip: 'Formula amallari',
                                   onIconTap: _busy ? null : () => _actions(entry.set),
                                   title: entry.set.name,
@@ -508,7 +508,7 @@ class _PreparationFormulaOrdersScreenState
             key: ValueKey('preparation-catalog-formula-${entry.id}'),
             slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                 index - 1, entries.length),
-            icon: Icons.more_vert,
+            icon: Icons.functions_rounded,
             iconTooltip: 'Formula amallari',
             onIconTap: _busy ? null : () => _recipeActions(entry),
             title: entry.name,
@@ -735,7 +735,7 @@ class _PreparationFormulaSetDetailsState
                   key: ValueKey('preparation-product-recipe-${entry.id}'),
                   slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                       index, rowCount),
-                  icon: Icons.more_vert,
+                  icon: Icons.functions_rounded,
                   iconTooltip: 'Formula amallari',
                   onIconTap: _busy ? null : () => _recipeActions(entry),
                   title: entry.name,
