@@ -66,6 +66,7 @@ class PreparationOrderListRow {
     this.cuttingMicrons = const [],
     this.remainingMetres,
     this.lastJob = 0,
+    this.cutKey = '',
     this.materialLayers = const [],
   });
 
@@ -81,6 +82,7 @@ class PreparationOrderListRow {
   final List<int> cuttingMicrons;
   final Map<int, double>? remainingMetres;
   final int lastJob;
+  final String cutKey;
   final List<PreparationOrderMaterialLayer> materialLayers;
 
   double? metresFor(int micron) =>
@@ -126,6 +128,7 @@ class PreparationOrderListRow {
     return PreparationOrderListRow(
       materialLayers: parsePreparationOrderMaterialLayers(json['material_layers']),
       remainingMetres: remaining == null ? null : Map.unmodifiable(metres),
+      cutKey: json['cut_key'] as String? ?? '',
       lastJob: cutting?['last_job'] as int? ?? 0,
       id: json['id'] as String,
       code: json['code'] as String,
@@ -143,6 +146,7 @@ class PreparationOrderListRow {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        if (cutKey.isNotEmpty) 'cut_key': cutKey,
         'code': code,
         'order_number': orderNumber,
         'title': title,
@@ -505,6 +509,41 @@ MobileApiException _invalidPreparationOrderList() => const MobileApiException(
     message: 'Buyurtmalar yuklanmadi. Qayta urinib ko‘ring.');
 
 extension MobileApiPreparationOrders on MobileApi {
+  Future<void> markPreparationOrdersCut(
+    Map<String, String> orders, {String? materialId}
+  ) async {
+    final owner = _preparationStorageKey();
+    final scope = currentSessionReadScope();
+    final ids = orders.keys.toList()..sort();
+    final payload = {
+      if (materialId != null) 'material_id': materialId,
+      'orders': {for (final id in ids) id: orders[id]},
+    };
+    // The same confirmed specifications produce the same retry after a lost response.
+    final requestId = sha256.convert(utf8.encode(jsonEncode(payload))).toString();
+    void checkSession() {
+      if (scope != currentSessionReadScope() || owner != _preparationStorageKey()) {
+        throw _invalidPreparationOrderList();
+      }
+    }
+    if (await TestModeController.instance.isEnabled()) {
+      throw const MobileApiException(code: 'test_mode', message: 'Haqiqiy akkaunt kerak');
+    }
+    final response = await _sendAuthorized(() {
+      checkSession();
+      return _post(Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/orders/mark-cut'),
+          headers: _headers(requireToken())..['Content-Type'] = 'application/json',
+          body: jsonEncode({...payload, 'request_id': requestId}));
+    });
+    checkSession();
+    final result = _preparationResponse(response);
+    final confirmed = result['confirmed_order_ids'];
+    if (result['ok'] != true || confirmed is! List ||
+        confirmed.length != ids.length || !confirmed.toSet().containsAll(ids)) {
+      throw _invalidPreparationOrderList();
+    }
+  }
+
   Future<PreparationOrderListWindow> preparationOrders({
     String? phase,
     String search = '',

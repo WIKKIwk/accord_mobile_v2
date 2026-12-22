@@ -133,7 +133,15 @@ class PreparationOrdersWarmStore {
             search: normalizedSearch, materialId: materialId, micron: micron, phase: phase);
       }
       if (saved == null) return null;
+      final marker = await _snapshots.read(scope: scope, key: _cutMarker);
+      if (!_current(owner, generation) || _denied) return null;
+      if (_serverSerial != serverSerial) {
+        return peek(search: normalizedSearch, materialId: materialId, micron: micron, phase: phase);
+      }
       try {
+        if (marker != null && (saved['saved_us'] as int? ?? 0) <= (marker['cut_us'] as int)) {
+          return null;
+        }
         if (saved['schema'] != 1 ||
             saved['search'] != normalizedSearch ||
             saved['window'] is! Map) {
@@ -303,13 +311,29 @@ class PreparationOrdersWarmStore {
       unawaited(_snapshots.write(
           scope: currentSessionReadScope(),
           key: key,
-          value: {'schema': 1, 'search': search, 'window': window.toJson()}));
+          value: {
+            'schema': 1,
+            'saved_us': DateTime.now().microsecondsSinceEpoch,
+            'search': search,
+            'window': window.toJson(),
+          }));
     }
     while (_windows.length > 8) {
       final oldest = _windows.keys.first;
       _windows.remove(oldest);
       _readSerials.remove(oldest);
     }
+  }
+
+  // A filtered disk prefix may have been evicted from the eight in-memory
+  // windows. Invalidate those older snapshots as well as in-flight reads.
+  static const _cutMarker = 'preparation-cut-confirmation-v1';
+
+  Future<void> invalidateAfterCut() {
+    final scope = currentSessionReadScope();
+    reset();
+    return _snapshots.write(scope: scope, key: _cutMarker,
+        value: {'cut_us': DateTime.now().microsecondsSinceEpoch});
   }
 
   /// Withdraw all current preparation baselines after an authorization error.

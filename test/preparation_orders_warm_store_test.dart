@@ -188,6 +188,20 @@ void main() {
     expect(restored!.version, 'v9');
   });
 
+  test('cut confirmation invalidates old disk prefixes but permits fresh orders', () async {
+    final snapshots = ProductionSnapshotStore(backend: _MemoryBackend());
+    final store = PreparationOrdersWarmStore(snapshots: snapshots);
+    store.remember(_window());
+    await snapshots.flush();
+    await store.invalidateAfterCut();
+    expect(store.peek(), isNull);
+    final reopened = PreparationOrdersWarmStore(snapshots: snapshots);
+    expect(await reopened.restore(), isNull);
+    reopened.remember(_window(version: 'next'));
+    await snapshots.flush();
+    expect((await PreparationOrdersWarmStore(snapshots: snapshots).restore())?.version, 'next');
+  });
+
   test('permission scope changes and account switches isolate cached labels',
       () async {
     final snapshots = ProductionSnapshotStore(backend: _MemoryBackend());

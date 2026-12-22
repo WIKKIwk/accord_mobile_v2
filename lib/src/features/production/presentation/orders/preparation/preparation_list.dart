@@ -34,6 +34,8 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
   String? _cutSettingsError;
   int _cutRequest = 0, _cutRevision = 0, _runIndex = 0;
   final _chosenOrders = <String>{};
+  final _cutSelection = <String, String>{};
+  bool _confirmingCut = false;
   Map<String, int> _manualLanes = {};
   bool _cutDetailsExpanded = false;
   bool _manualCutCollapsed = false;
@@ -96,6 +98,73 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     _applyWindow(cached, persist: false, keepLoading: _read != null);
   }
 
+  bool _canSelectCut(PreparationOrderListRow row) =>
+      _current && _phase == 'free' && _cutMode == null &&
+      !_confirmingCut && !_loading && _error == null && row.cutKey.isNotEmpty;
+
+  void _toggleAlreadyCut(PreparationOrderListRow row) {
+    if (!_canSelectCut(row)) return;
+    if (_cutSelection.length >= 200 && !_cutSelection.containsKey(row.id)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('200 tagacha buyurtma tanlang.')));
+      return;
+    }
+    setState(() {
+      if (_cutSelection.remove(row.id) == null) _cutSelection[row.id] = row.cutKey;
+    });
+  }
+
+  Future<void> _confirmAlreadyCut() async {
+    if (!_current || _confirmingCut || _cutSelection.isEmpty ||
+        _phase != 'free' || _loading || _error != null) {
+      return;
+    }
+    final selection = Map.of(_cutSelection);
+    final material = _materialId == null ? null : _window?.selectedMaterialId;
+    if (_materialId != null && (material == null || material.isEmpty)) return;
+    final scope = _window?.scope;
+    setState(() => _confirmingCut = true);
+    try {
+      final yes = await showM3ConfirmDialog(
+        context: context,
+        title: 'Bichilgan',
+        message: 'Rostdan ham bichilgan deb tasdiqlaysizmi?',
+        confirmLabel: 'Ha',
+        cancelLabel: 'Yo‘q',
+      );
+      if (yes != true || !mounted || !_current || _window?.scope != scope ||
+          !mapEquals(selection, _cutSelection) || _error != null ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      final store = _store;
+      await MobileApi.instance.markPreparationOrdersCut(selection, materialId: material);
+      if (_scope != currentSessionReadScope()) return;
+      // The store synchronously retires old reads and serializes disk writes.
+      // Invalidate even if the user left this page during the request.
+      unawaited(store.invalidateAfterCut());
+      if (!mounted) return;
+      _generation++;
+      _stopLive();
+      _read = null;
+      _reloadQueued = false;
+      _forceReloadQueued = false;
+      setState(() {
+        _cutSelection.clear();
+        _rows.clear();
+        _window = null;
+      });
+      await _reload(force: true);
+    } catch (error) {
+      if (!mounted || !_current) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+          error is MobileApiException ? error.message : 'Tasdiqlab bo‘lmadi. Qayta urinib ko‘ring.')));
+      await _reload(force: true);
+    } finally {
+      if (mounted) setState(() => _confirmingCut = false);
+    }
+  }
+
   bool _sameRow(PreparationOrderListRow a, PreparationOrderListRow b) =>
       a.id == b.id &&
       a.code == b.code &&
@@ -121,11 +190,15 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     final previous = {for (final row in _rows) row.id: row};
     final ids = next.rows.map((row) => row.id).toSet();
     setState(() {
+      if (_window != null && _window!.scope != next.scope) {
+        unawaited(_store.invalidateAfterCut());
+      }
       if (_window != null &&
           (_window!.selectedMaterialId != next.selectedMaterialId ||
               _window!.scope != next.scope ||
               _window!.epoch != next.epoch)) {
         _clearCutSelection();
+        _cutSelection.clear();
       }
       if (next.materialId == null && !next.mixedCutting && _cutMode != null) {
         _cutMode = null;
@@ -136,6 +209,10 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
           !setEquals(
               _micronCounts.keys.toSet(), next.micronCounts.keys.toSet())) {
         _manualLanes.clear();
+      }
+      if (_cutSelection.isNotEmpty) {
+        final keys = {for (final row in next.rows) row.id: row.cutKey};
+        _cutSelection.removeWhere((id, key) => keys[id] != key);
       }
       _setMaterialTabs(next.materials, next.selectedMaterialId);
       _micronCounts = next.micronCounts;
@@ -230,6 +307,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     _stopLive();
     if (!mounted) return;
     setState(() {
+      _cutSelection.clear();
       _setMaterialTabs(const [], '');
       _window = null;
       _rows.clear();
@@ -379,6 +457,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                 (error.statusCode == 401 || error.statusCode == 403)) {
               _setMaterialTabs(const [], '');
               _window = null;
+              _cutSelection.clear();
               _rows.clear();
               _presentationOrders.clear();
               _imagesEnabled.clear();
@@ -450,6 +529,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         setState(() {
           _setMaterialTabs(const [], '');
           _window = null;
+          _cutSelection.clear();
           _rows.clear();
           _presentationOrders.clear();
           _imagesEnabled.clear();
@@ -566,6 +646,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     _forceReloadQueued = false;
     _stopLive();
     setState(() {
+      _cutSelection.clear();
       _clearCutSelection(keepOrders: compatible);
       if (materialId == null && (_materialId != null || !_mixedCutting)) {
         _cutMode = null;
@@ -643,6 +724,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         for (final layer in layers)
           InkWell(
             onTap: onTap,
+            onLongPress: _canSelectCut(row) ? () => _toggleAlreadyCut(row) : null,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
               child: Text(
@@ -802,7 +884,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
         ValueKey('preparation-order-${_rows[index].id}'): index,
     };
     const pageTitle = 'Buyurtmalar va bichim';
-    return AppShell(
+    final page = AppShell(
       drawer: PreparationDrawer(
         selectedRouteName: AppRoutes.supplySequence,
         onNavigate: (route) =>
@@ -826,6 +908,10 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
           _searchChanged('');
         },
         onBack: () {
+          if (_cutSelection.isNotEmpty) {
+            setState(_cutSelection.clear);
+            return;
+          }
           final navigator = Navigator.of(context);
           if (navigator.canPop()) {
             navigator.pop();
@@ -894,6 +980,8 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                                     ? '${_cutNumber(row.cuttingWidthMm!)} mm'
                                     : '',
                                 onTap: controls.onTap,
+                                onLongPress: _canSelectCut(row)
+                                    ? () => _toggleAlreadyCut(row) : null,
                                 trailing: controls.trailing,
                               );
                               return Padding(
@@ -920,6 +1008,13 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                       ],
                     ),
                   ))),
+    );
+    return PopScope(
+      canPop: _cutSelection.isEmpty,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && _cutSelection.isNotEmpty) setState(_cutSelection.clear);
+      },
+      child: page,
     );
   }
 

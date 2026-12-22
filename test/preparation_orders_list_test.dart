@@ -302,6 +302,122 @@ void main() {
     AppSession.instance.profile = null;
   });
 
+  testWidgets('Bichilgan confirms only selected free orders and Yo‘q keeps selection',
+      (tester) async {
+    final api = _OrdersApi()..rowCount = 3;
+    final writes = <Map<String, dynamic>>[];
+    api.listResponse = (request) async {
+      final phase = request.url.queryParameters['phase'];
+      return _response({
+        ...api.window(),
+        'phase': phase,
+        'total': writes.isEmpty ? 3 : 1,
+        'rows': [
+          for (var i = writes.isEmpty ? 1 : 3; i <= 3; i++)
+            {...api.row(i), 'cut_key': '$i' * 64},
+        ],
+      });
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      final first = find.text('Master product 1');
+      final second = find.text('Master product 2');
+      final fab = find.byKey(const ValueKey('app-primary-navigation-button'));
+      Future<void> confirm() async {
+        await tester.tap(fab);
+        await tester.pumpAndSettle();
+        expect(find.text('Tanlanganlardan bichish'), findsWidgets);
+        await tester.tap(find.text('Bichilgan').last);
+        await tester.pumpAndSettle();
+        expect(find.text('Rostdan ham bichilgan deb tasdiqlaysizmi?'), findsOneWidget);
+      }
+      await tester.longPress(first);
+      await tester.pumpAndSettle();
+      await tester.tap(second);
+      await tester.pumpAndSettle();
+      await confirm();
+      await tester.tap(find.text('Yo‘q'));
+      await tester.pumpAndSettle();
+      expect(writes, isEmpty);
+      expect(first, findsOneWidget);
+      await confirm();
+      await tester.tap(find.text('Ha'));
+      await tester.pumpAndSettle();
+      expect(writes.single['orders'], {'zakaz-1': '1' * 64, 'zakaz-2': '2' * 64});
+      expect(writes.single['material_id'], isNull);
+      expect(first, findsNothing);
+      expect(second, findsNothing);
+      expect(api.listQueries.last['refresh'], 'true');
+      expect(find.text('Master product 3'), findsOneWidget);
+      expect(api.detailReads, isEmpty);
+      await tester.tap(find.text('Jarayonda'));
+      await tester.pumpAndSettle();
+      await tester.tap(fab);
+      await tester.pumpAndSettle();
+      expect(find.text('Avtomatik bichish'), findsWidgets);
+      expect(find.text('Bichilgan'), findsNothing);
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      if (request.url.path != '$_ordersPath/mark-cut') return api.respond(request);
+      expect(request.method, 'POST');
+      writes.add(jsonDecode(request.body) as Map<String, dynamic>);
+      return _response({'ok': true, 'confirmed_order_ids': ['zakaz-1','zakaz-2']});
+    }));
+  });
+
+  testWidgets('Bichilgan uses the active material and drops a stale confirmation',
+      (tester) async {
+    final api = _OrdersApi();
+    final writes = <Map<String, dynamic>>[];
+    Map<String, dynamic> list(String? material, String key) => {
+      ...api.window(),
+      'phase': 'free',
+      'materials': [{'material_id': 'film', 'material_name': 'Film'}],
+      if (material != null) ...{'material_id': material, 'selected_material_id': material},
+      'rows': [
+        for (final i in [1, 2])
+          if (i == 2 || writes.isEmpty) {...api.row(i), 'cut_key': key},
+      ],
+      'total': writes.isEmpty ? 2 : 1,
+    };
+    api.listResponse = (request) async =>
+        _response(list(request.url.queryParameters['material_id'], 'a' * 64));
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Film'));
+      await tester.pumpAndSettle();
+      Future<void> select() async {
+        await tester.longPress(find.text('Master product 1'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Bichilgan').last);
+        await tester.pumpAndSettle();
+      }
+      await select();
+      api.events.add({...list('film', 'b' * 64), 'type': 'list_snapshot', 'version': 'e' * 64});
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ha'));
+      await tester.pumpAndSettle();
+      expect(writes, isEmpty);
+      await select();
+      await tester.tap(find.text('Ha'));
+      await tester.pumpAndSettle();
+      expect(writes.single['material_id'], 'film');
+      expect(writes.single['orders'], {'zakaz-1': 'b' * 64});
+      expect(find.text('Master product 2'), findsOneWidget);
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      if (request.url.path != '$_ordersPath/mark-cut') return api.respond(request);
+      writes.add(jsonDecode(request.body) as Map<String, dynamic>);
+      return _response({'ok': true, 'confirmed_order_ids': ['zakaz-1']});
+    }));
+  });
+
   testWidgets('order list keeps the standard space below the top bar',
       (tester) async {
     final api = _OrdersApi();

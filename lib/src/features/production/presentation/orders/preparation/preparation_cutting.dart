@@ -59,6 +59,13 @@ extension _PreparationCutting on _PreparationOrdersListState {
   bool get _mixedCutting => _materialId == null && _window?.mixedCutting == true;
 
   List<FabMenuAction> get _cutActions => [
+        if (_cutSelection.isNotEmpty && _phase == 'free')
+          FabMenuAction(
+            title: 'Bichilgan',
+            icon: Icons.done_all_rounded,
+            enabled: !_confirmingCut && !_loading && _error == null,
+            onTap: _confirmAlreadyCut,
+          ),
         for (final mode in _CutMode.values)
           FabMenuAction(
               title: mode.title, icon: mode.icon, onTap: () => _startCut(mode)),
@@ -89,6 +96,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
       );
       return;
     }
+    _cutSelection.clear();
     _searchFocus.unfocus();
     final request = ++_cutRequest;
     _updateCut(() {
@@ -332,6 +340,17 @@ extension _PreparationCutting on _PreparationOrdersListState {
   ({Widget? trailing, VoidCallback? onTap}) _cutControls(
       PreparationOrderListRow row) {
     final mode = _cutMode;
+    if (mode == null && _cutSelection.isNotEmpty) {
+      final enabled = _canSelectCut(row);
+      return (
+        trailing: Checkbox(
+          value: _cutSelection.containsKey(row.id),
+          semanticLabel: '${row.orderNumber} buyurtmasini tanlash',
+          onChanged: enabled ? (_) => _toggleAlreadyCut(row) : null,
+        ),
+        onTap: enabled ? () => _toggleAlreadyCut(row) : null,
+      );
+    }
     if (mode == null) return (trailing: null, onTap: () => _showDetail(row));
 
     final lanes = mode == _CutMode.manual
