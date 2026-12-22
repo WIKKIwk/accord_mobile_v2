@@ -44,6 +44,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             groups: groups,
             limits: limits,
             width: _manualWidth(Theme.of(context), run, limits),
+            onEdit: _metreEditor(cut),
           );
         },
       ),
@@ -183,9 +184,16 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             const SizedBox(height: 6),
             PreparationCutStrip(groups,
                 key: const ValueKey('manual-cut-strip'),
+                onOrderLongPress: _metreEditor(cut),
+                editedOrders: run.editedOrders,
                 extra: limits.extra,
                 free: max(0.0, limits.maximum - run.width),
                 over: width.over),
+            if (run.editedOrders.isNotEmpty && run.variantMetres > 0)
+              Text('Jami variant · ${_cutNumber(run.variantMetres)} m'
+                  '${_overVariantLimit(run) ? ' · Limitdan oshdi' : ''}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                      color: _overVariantLimit(run) ? colors.error : null)),
             if (!_manualCutCollapsed) ...[
               if (!manual && _shownCutRuns.length > 1)
                 Row(children: [
@@ -259,7 +267,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                     child: ConstrainedBox(
                       constraints:
                           const BoxConstraints(minWidth: 120, minHeight: 46),
-                      child: _cutSubmitButton(width.fits ? cut : null),
+                      child: _cutSubmitButton(width.fits && !_overVariantLimit(run) ? cut : null),
                     )),
               ]),
             ],

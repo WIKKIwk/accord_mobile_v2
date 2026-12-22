@@ -6,12 +6,14 @@ class _ManualCutDetails extends StatelessWidget {
     required this.groups,
     required this.limits,
     required this.width,
+    required this.onEdit,
   });
 
   final _MicronRun cut;
   final List<PreparationCutGroup> groups;
   final CuttingLimits limits;
   final _ManualWidth width;
+  final ValueChanged<String>? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +93,8 @@ class _ManualCutDetails extends StatelessWidget {
             const SizedBox(height: 12),
             PreparationCutStrip(groups,
                 key: const ValueKey('manual-cut-strip'),
+                onOrderLongPress: onEdit,
+                editedOrders: run.editedOrders,
                 extra: limits.extra,
                 free: max(0.0, limits.maximum - run.width),
                 over: width.over),

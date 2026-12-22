@@ -23,11 +23,15 @@ class PreparationCutStrip extends StatelessWidget {
     required this.extra,
     this.free = 0,
     this.over = false,
+    this.onOrderLongPress,
+    this.editedOrders = const {},
   });
 
   final List<PreparationCutGroup> groups;
   final double extra, free;
   final bool over;
+  final ValueChanged<String>? onOrderLongPress;
+  final Set<String> editedOrders;
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +64,14 @@ class PreparationCutStrip extends StatelessWidget {
                         : index.isEven
                             ? colors.primaryContainer
                             : colors.secondaryContainer;
-                    return Semantics(
+                    final id = group.orderId;
+                    final edit = id == null || onOrderLongPress == null
+                        ? null
+                        : () => onOrderLongPress!(id);
+                    final lane = Semantics(
                       label: '${group.label} · ${group.count} × $width',
+                      onLongPress: edit,
+                      hint: edit == null ? null : 'Metrajni o‘zgartirish uchun bosib turing',
                       excludeSemantics: true,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
@@ -90,16 +100,24 @@ class PreparationCutStrip extends StatelessWidget {
                                       child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Text(
-                                                group.label.isEmpty
-                                                    ? group.title
-                                                    : group.label,
-                                                style: theme
-                                                    .textTheme.labelMedium
-                                                    ?.copyWith(
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                if (editedOrders.contains(id))
+                                                  Icon(Icons.edit_outlined,
+                                                      size: 12, color: foreground),
+                                                Text(
+                                                  group.label.isEmpty
+                                                      ? group.title
+                                                      : group.label,
+                                                  style: theme.textTheme.labelMedium
+                                                      ?.copyWith(
                                                         color: foreground,
-                                                        fontWeight:
-                                                            FontWeight.bold)),
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
                                             Text(
                                                 individual || group.count == 1
                                                     ? width
@@ -114,6 +132,13 @@ class PreparationCutStrip extends StatelessWidget {
                           ),
                         ),
                       ),
+                    );
+                    if (edit == null) return lane;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onLongPress: edit,
+                      child: lane,
                     );
                   }),
                 ),

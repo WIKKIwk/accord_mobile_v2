@@ -114,7 +114,9 @@ class CuttingLimits {
 
 class CuttingRun {
   const CuttingRun(this.lanes, this.width, this.metres,
-      {this.limitingOrderId, this.variants = const [], this.rollLimit});
+      {this.limitingOrderId, this.variants = const [], this.rollLimit,
+      this.editedOrders = const {}});
+  final Set<String> editedOrders;
   final double? rollLimit;
   CuttingRollPlan? get rolls => (rollLimit ?? 0) > 0 && metres > 0
       ? CuttingRollPlan(metres, rollLimit!)
@@ -133,6 +135,33 @@ class CuttingRun {
 
   double get variantMetres =>
       variants.fold(0.0, (sum, variant) => sum + variant.total);
+
+  /// Keep the physical lanes and other order allocations fixed. Only the
+  /// part after an order's requested output is an overrun on that lane.
+  CuttingRun? editOrderMetres(CutOrder order, double total,
+      Map<String, double> widths) {
+    if (!lanes.containsKey(order.id) || !total.isFinite ||
+        total <= 0 || total > order.metres) {
+      return null;
+    }
+    final lengths = {
+      for (final lane in lanes.entries)
+        lane.key: (lane.key == order.id ? total : output(lane.key)) / lane.value,
+    };
+    final parent = lengths.values.reduce(max);
+    return CuttingRun(lanes, width, parent,
+        rollLimit: rollLimit,
+        editedOrders: {...editedOrders, order.id},
+        variants: [
+          for (final filler in variants)
+            if (filler.orderId == null)
+              CuttingVariant(filler.width, filler.lanes, parent),
+          for (final lane in lanes.entries)
+            if (parent - lengths[lane.key]! > 0)
+              CuttingVariant(widths[lane.key]!, lane.value,
+                  parent - lengths[lane.key]!, orderId: lane.key),
+        ]);
+  }
 }
 
 class CuttingVariant {
@@ -420,6 +449,18 @@ CuttingRun? proposeCuttingVariant(
   final width = extraLanes.entries
       .fold(run.width, (sum, lane) => sum + lane.key * lane.value);
   if (!limits.allows(width)) return null;
+  if (run.editedOrders.isNotEmpty) {
+    if (extraLanes.isEmpty) return null;
+    final filled = CuttingRun(run.lanes, width, run.metres,
+        editedOrders: run.editedOrders,
+        rollLimit: run.rollLimit,
+        variants: [
+          ...run.variants,
+          for (final lane in extraLanes.entries)
+            CuttingVariant(lane.key, lane.value, run.metres),
+        ]);
+    return filled.variantMetres <= budget + 1e-7 ? filled : null;
+  }
 
   for (final metres in [
     if (allowLonger && longest - run.metres > 1e-7) longest,

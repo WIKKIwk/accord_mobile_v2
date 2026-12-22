@@ -239,7 +239,21 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
       }
       _loading = keepLoading;
       _error = null;
-      _replan();
+      // A label or progress update must not undo an edited layout while
+      // the available metres and physical dimensions are unchanged.
+      final edited = _shownCutRuns.any((cut) => cut.run.editedOrders.isNotEmpty) ||
+          _manualCutDraft?.run.editedOrders.isNotEmpty == true;
+      if (!edited || !_cutDataReady || previous.length != next.rows.length ||
+          next.rows.any((row) {
+            final old = previous[row.id];
+            return old == null || old.lastJob != row.lastJob ||
+                old.cuttingWidthMm != row.cuttingWidthMm ||
+                old.cuttingLengthM != row.cuttingLengthM ||
+                !listEquals(old.cuttingMicrons, row.cuttingMicrons) ||
+                !mapEquals(old.remainingMetres, row.remainingMetres);
+          })) {
+        _replan();
+      }
     });
     _listRevision.value++;
     _notifyRemovedSelections(selected);
@@ -981,9 +995,7 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                                 readOnly: true,
                                 canReorder: false,
                                 customerName: row.customerName,
-                                apparatusLabel: manual && row.cuttingWidthMm != null
-                                    ? '${_cutNumber(row.cuttingWidthMm!)} mm'
-                                    : '',
+                                apparatusLabel: _cutRowLabel(row, manual),
                                 onTap: controls.onTap,
                                 onLongPress: _canSelectCut(row)
                                     ? () => _toggleAlreadyCut(row) : null,

@@ -48,6 +48,52 @@ void main() {
   });
 
   const limits = CuttingLimits(2400, 2520);
+  test('partial cut separates unplanned demand from tails on the same lanes', () {
+    const order = (id: 'C', width: 850.0, metres: 2000.0);
+    const widths = {'A': 750.0, 'B': 800.0, 'C': 850.0};
+    const run = CuttingRun({'A': 1, 'B': 1, 'C': 1}, 2400, 2000,
+        rollLimit: 1000, variants: [
+          CuttingVariant(750, 1, 800, orderId: 'A'),
+          CuttingVariant(800, 1, 800, orderId: 'B'),
+        ]);
+    final equal = run.editOrderMetres(order, 1200, widths)!;
+    expect(equal.metres, 1200);
+    expect(equal.variants, isEmpty);
+    expect(order.metres - equal.output('C'), 800);
+    expect(equal.rolls!.tail, 200);
+    final shorter = equal.editOrderMetres(order, 1000, widths)!;
+    expect(shorter.metres, 1200);
+    expect(shorter.variants.single.orderId, 'C');
+    expect(shorter.variantMetres, 200);
+    expect(shorter.output('C'), 1000);
+    final longer = shorter.editOrderMetres(order, 1500, widths)!;
+    expect(longer.metres, 1500);
+    expect(longer.variantMetres, 600);
+    expect(longer.output('A'), 1200);
+    expect(longer.output('B'), 1200);
+    for (final invalid in [0.0, -1.0, 2001.0, double.nan]) {
+      expect(run.editOrderMetres(order, invalid, widths), isNull);
+    }
+  });
+
+  test('a total is shared across frames and full filler lanes follow the roll', () {
+    const run = CuttingRun({'A': 4}, 2500, 2500,
+        variants: [CuttingVariant(200, 1, 2500)]);
+    final edited = run.editOrderMetres(
+        (id: 'A', width: 575, metres: 10000), 6000, {'A': 575})!;
+    expect(edited.metres, 1500);
+    expect(edited.output('A'), 6000);
+    expect(edited.variants.single.metres, 1500);
+    expect(edited.variants.single.orderId, isNull);
+    final narrow = const CuttingRun({'A': 4}, 2300, 2500).editOrderMetres(
+        (id: 'A', width: 575, metres: 10000), 6000, {'A': 575})!;
+    final filled = proposeCuttingVariant(
+        [(id: 'A', width: 575, metres: 10000)], narrow, limits,
+        variantWidths: [200], budget: 1500, allowLonger: true)!;
+    expect(filled.output('A'), 6000);
+    expect(filled.variantMetres, 1500);
+  });
+
   const a = (id: 'A', width: 795.0, metres: 66000.0);
   test('two adjacent lanes deliver the order with half the parent length', () {
     final run = manualCuttingRun([a], {'A': 2}, limits);

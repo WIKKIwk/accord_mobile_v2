@@ -168,8 +168,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
             if (_dimensions(row, micron) case final order?) order,
       ];
 
-  void _replan() {
+  void _replan({bool keepManualMetres = false}) {
     if (_cutMode == null) return;
+    final previous = keepManualMetres ? _manualCutDraft?.run : null;
     final revision = ++_cutRevision;
     _cutRuns = [];
     _manualCutDraft = null;
@@ -207,7 +208,15 @@ extension _PreparationCutting on _PreparationOrdersListState {
     if (_cutMode == _CutMode.manual) {
       if (groups.length == 1) {
         final group = groups.single;
-        final run = manualCuttingRun(group.orders, _manualLanes, group.limits);
+        var run = manualCuttingRun(group.orders, _manualLanes, group.limits);
+        if (previous != null && previous.editedOrders.isNotEmpty) {
+          final widths = {for (final o in group.orders) o.id: o.width};
+          for (final order in group.orders) {
+            if (previous.editedOrders.contains(order.id) && run.lanes.containsKey(order.id)) {
+              run = run.editOrderMetres(order, previous.output(order.id), widths) ?? run;
+            }
+          }
+        }
         final draft = (micron: group.micron, run: run);
         _manualCutDraft = draft;
         if (run.lanes.isNotEmpty && group.limits.allows(run.width)) {
@@ -334,7 +343,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
       } else {
         _manualLanes.remove(id);
       }
-      _replan();
+      _replan(keepManualMetres: true);
     });
   }
 
@@ -647,7 +656,7 @@ extension _PreparationCutting on _PreparationOrdersListState {
             limits,
             pinned: _manualLanes,
           );
-          _replan();
+          _replan(keepManualMetres: true);
         }),
         child: const Text('Enni to‘ldirish'),
       );
@@ -781,6 +790,8 @@ extension _PreparationCutting on _PreparationOrdersListState {
       });
       if (!mounted || !_current) return;
       _updateCut(() => _submittedCutIds.add(id));
+      unawaited(_store.invalidateAfterCut());
+      unawaited(_reload(force: true));
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Bichim ishchilar navbatiga topshirildi.')));
     } catch (error) {

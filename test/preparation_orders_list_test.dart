@@ -1791,6 +1791,134 @@ void main() {
     }));
   });
 
+  testWidgets('partial order edits use one total on either strip and keep the remainder selectable',
+      (tester) async {
+    final api = _OrdersApi()..rowCount = 1;
+    Map<String, dynamic>? submitted;
+    api.listResponse = (request) async {
+      final material = request.url.queryParameters['material_id'];
+      return _response({
+        ...api.window(),
+        'scope': 'partial|$material',
+        'phase': 'free',
+        if (material != null) ...{
+          'material_id': material, 'selected_material_id': material,
+          'micron_counts': {'50': 1},
+        },
+        'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}],
+        'rows': [{
+          ...api.row(1),
+          if (material != null) 'cutting': {
+            'width_mm': 575, 'length_m': 10000, 'microns': [50],
+            'remaining_m': {'50': submitted == null ? 10000 : 4000},
+            'last_job': submitted == null ? 0 : 42,
+          },
+        }],
+      });
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      tester.view.physicalSize = const Size(390, 815);
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+      final field = find.byKey(const ValueKey('cut-order-metres'));
+      final confirm = find.widgetWithText(FilledButton, 'Tasdiqlash');
+      Future<void> open(Finder parent, String expected) async {
+        final lanes = find.descendant(of: parent, matching: find.text('575 mm'));
+        await tester.longPress(lanes.last);
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextFormField>(field).initialValue, expected);
+      }
+      Future<void> enter(String text) async {
+        await tester.enterText(field, text);
+        await tester.pumpAndSettle();
+      }
+      await tap(find.text('CPP'));
+      await tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tap(find.text('Avtomatik bichish').last);
+      final panel = find.byKey(const ValueKey('preparation-cut-summary'));
+      await open(panel, '10000');
+      for (final value in ['11000', '0', '-1', '']) {
+        await enter(value);
+        expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      }
+      await enter('8000');
+      await tap(confirm);
+      expect(find.textContaining('2\u202f000\u00a0m'), findsOneWidget);
+      await tap(find.byTooltip('Bichim tafsilotlari'));
+      await open(find.byType(BottomSheet), '8000');
+      await enter('6000');
+      expect(find.text('4\u202f000 m'), findsOneWidget);
+      await tap(confirm);
+      expect(find.text('6\u202f000 m'), findsOneWidget);
+      expect(find.text('1\u202f500 m'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tap(find.byKey(const ValueKey('preparation-cut-submit')));
+      await tap(find.text('Formula tanlang'));
+      await tap(find.text('Asosiy'));
+      await tap(find.widgetWithText(FilledButton, 'Navbatga topshirish'));
+      expect(submitted?['parent_metres'], 1500);
+      expect(submitted?['orders'].single['metres'], 6000);
+      expect(submitted?['variants'], isEmpty);
+      expect(find.textContaining('Qoldiq 4\u202f000 m'), findsOneWidget);
+      await tap(find.byTooltip('Bichishni yopish'));
+      await tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tap(find.text('Qo‘lda bichish').last);
+      await tap(find.text('Kadr'));
+      await open(panel, '4000');
+      await enter('4001');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await enter('3000');
+      await tap(confirm);
+      expect(find.textContaining('3\u202f000\u00a0m'), findsOneWidget);
+      for (var i = 0; i < 3; i++) {
+        await tap(find.byTooltip('ORDER-1 kadrini oshirish'));
+      }
+      expect(find.textContaining('750\u00a0m'), findsOneWidget);
+      await open(panel, '3000');
+      await tap(find.text('Bekor qilish'));
+      expect(find.textContaining('750\u00a0m'), findsOneWidget);
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      final path = request.url.path;
+      if (path.endsWith('/apparatus-settings')) {
+        return _response({'settings': {
+          'mouth_width_min_m': 2.2, 'mouth_width_max_m': 2.5,
+        }});
+      }
+      if (path.endsWith('/preparation/snapshot')) {
+        return _response({'assigned_warehouses': ['Tayyor'], 'materials': [], 'orders': [], 'history': []});
+      }
+      if (path.endsWith('/formula-catalog')) {
+        return _response({'formulas': [{
+          'id': 'fv-cutting', 'name': 'Asosiy', 'formula_code': '950400000003',
+          'product_code': 'product-1', 'product_title': 'Master product 1',
+          'material_id': 'cpp', 'material_name': 'CPP',
+          'order_codes': ['ORDER-1'], 'shares_complete': true,
+        }]});
+      }
+      if (path.endsWith('/cutting/submit')) {
+        submitted = jsonDecode(request.body) as Map<String, dynamic>;
+        api.revision++;
+        return _response({'job': {
+          'id': 42, 'revision': 0, 'status': 'pending', 'submitted_at': 1700000000,
+          'reported_remainder_m': 0,
+          'plan': {
+            ...submitted!, 'material_name': 'CPP', 'extra_width_mm': 0,
+            'orders': [for (final order in submitted!['orders'] as List)
+              {...order as Map, 'code': '01', 'title': 'Master product'}],
+          },
+        }});
+      }
+      return api.respond(request);
+    }));
+  });
+
   testWidgets('automatic cutting navigates multiple layouts and their details',
       (tester) async {
     final api = _OrdersApi();
