@@ -112,6 +112,7 @@ class _WorkerWipHistorySheet extends StatefulWidget {
     this.workerMode = false,
     this.progressDriverUrlPicker,
     this.sourceApparatusId = '',
+    this.sourceNode,
     this.apparatusTitle = '',
     this.assignedApparatusOutputOnly = false,
     this.allowReactivation = false,
@@ -124,6 +125,7 @@ class _WorkerWipHistorySheet extends StatefulWidget {
   final bool workerMode;
   final Future<String?> Function(BuildContext context)? progressDriverUrlPicker;
   final String sourceApparatusId;
+  final ProductionMapNode? sourceNode;
   final String apparatusTitle;
   final bool assignedApparatusOutputOnly;
   final bool allowReactivation;
@@ -137,6 +139,8 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
   late Future<List<AdminProgressBatch>> _future;
   late final String _historyReadScope;
   bool _reactivationInFlight = false;
+  bool get _showOutputHistory =>
+      widget.assignedApparatusOutputOnly || widget.sourceNode != null;
   bool get _historyScopeCurrent =>
       !widget.assignedApparatusOutputOnly ||
       _historyReadScope == currentSessionReadScope();
@@ -208,17 +212,26 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
           limit: 500,
         ),
       ]);
+      final node = widget.sourceNode;
+      bool belongsToStage(AdminProgressBatch batch) =>
+          node == null ||
+          productionMapStageProducedBatch(
+            map: widget.order.map,
+            node: node,
+            batch: batch,
+          );
       return _mergeWorkerWipBatches(
         _wipBatchesProducedByApparatus(
           results[0] as List<AdminProgressBatch>,
           orderId: orderId,
           apparatusId: sourceApparatusId,
-        ),
+        ).where(belongsToStage),
         _openingWipBatchesProducedByApparatus(
           results[1] as List<AdminOpeningWipRecord>,
           order: widget.order,
           apparatusId: sourceApparatusId,
-        ),
+        ).where(belongsToStage),
+        oldestFirst: _showOutputHistory,
       );
     }
 
@@ -446,14 +459,14 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
           ].join(' • '),
           items: batches,
           placeholder: placeholder,
-          newestFirst: widget.assignedApparatusOutputOnly,
+          newestFirst: _showOutputHistory,
           qrFor: widget.workerMode ? (batch) => batch.qrPayload : null,
           summary: _WorkerWipHistorySummary(
             count: batches.length,
             waitingCount: waitingCount,
             inUseCount: inUseCount,
             processedCount: processedCount,
-            outputTotals: widget.assignedApparatusOutputOnly
+            outputTotals: _showOutputHistory
                 ? _WorkerWipHistoryTotals.fromBatches(batches)
                 : null,
           ),

@@ -36,16 +36,7 @@ ProductionMapStageWipFacts productionMapStageWipFacts({
         ? batch.batchId.trim()
         : batch.qrPayload.trim();
     if (key.isEmpty || !seen.add(key)) continue;
-    final sourceNodeId =
-        batch.payloadJson['stage_node_id']?.toString().trim() ?? '';
-    // The same occurrence resolver handles alternative apparatuses. With no
-    // node id, a repeated machine is ambiguous and must not label every step.
-    if (productionMapWipConsumerIds(
-      map: map,
-      nextApparatus: batch.apparatus,
-      nextStageNodeId: sourceNodeId,
-      consumerStageNodeId: node.id,
-    ).contains(node.apparatusId.trim())) {
+    if (productionMapStageProducedBatch(map: map, node: node, batch: batch)) {
       produced++;
     }
     if (!productionMapWipConsumerIds(
@@ -71,4 +62,23 @@ ProductionMapStageWipFacts productionMapStageWipFacts({
       waitingInput: waiting,
       inUseInput: inUse,
       processedInput: processed);
+}
+
+/// Both the map counter and the tapped stage must resolve the same occurrence.
+/// A roll stays with its producer even after it moves to a downstream station.
+bool productionMapStageProducedBatch({
+  required ProductionMapDefinition map,
+  required ProductionMapNode node,
+  required AdminProgressBatch batch,
+}) {
+  if (batch.orderId.trim() != map.id.trim() ||
+      batch.wipStatus.trim().toLowerCase() == 'void') {
+    return false;
+  }
+  return productionMapWipConsumerIds(
+    map: map,
+    nextApparatus: batch.apparatus,
+    nextStageNodeId: batch.payloadJson['stage_node_id']?.toString() ?? '',
+    consumerStageNodeId: node.id,
+  ).contains(node.apparatusId.trim());
 }

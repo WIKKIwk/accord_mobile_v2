@@ -211,6 +211,12 @@ void _registerAdminProductionMapTestScreenCases07() {
       );
       expect(find.text('3 ta WIP yaratilgan'), findsOneWidget);
       expect(find.text('Kutmoqda: 3'), findsOneWidget);
+      expect(find.text('Jami metraj: 45 m'), findsOneWidget);
+      expect(find.text('Jami brutto: 5 kg'), findsOneWidget);
+      expect(find.text('Jami netto: 3 kg'), findsOneWidget);
+      final newest = find.byKey(const ValueKey('worker-wip-item-2'));
+      expect(find.descendant(of: newest, matching: find.text('12 m')),
+          findsOneWidget);
       expect(find.text('12 m'), findsOneWidget);
       final wipHistory = find.byKey(
         const ValueKey('worker-wip-history-sheet'),

@@ -3794,6 +3794,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           workerMode: widget.workerMode,
           progressDriverUrlPicker: widget.progressDriverUrlPicker,
           sourceApparatusId: apparatusId,
+          sourceNode: node,
           apparatusTitle: node.title,
         ),
       ),

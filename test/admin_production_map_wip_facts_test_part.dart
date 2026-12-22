@@ -178,6 +178,18 @@ void _registerAdminMapWipFactsTests() {
                     const ValueKey('production-map-apparatus-$_rezkaId')),
                 findsNothing);
           }
+          if (scenario == 'completed') {
+            await tester.ensureVisible(lam);
+            await tester.tap(lam);
+            await tester.pumpAndSettle();
+            expect(find.text('8 ta WIP yaratilgan'), findsOneWidget);
+            expect(find.text('Jami metraj: 72000 m'), findsOneWidget);
+            expect(find.text('Kutmoqda: 6'), findsOneWidget);
+            expect(find.text('Ish jarayonida: 1'), findsOneWidget);
+            expect(find.text('Ishlatilgan: 1'), findsOneWidget);
+            expect(requests.lastWhere((r) => r.url.path.endsWith('/wip-batches'))
+                .url.queryParameters['producer_apparatus'], _lamination1Id);
+          }
           if (scenario == 'refresh') {
             rollCount = 9;
             await tester.pump(const Duration(seconds: 15));
@@ -210,6 +222,19 @@ void _registerAdminMapWipFactsTests() {
                   return http.Response(
                       jsonEncode({
                         'batches': [
+                          if (scenario == 'completed')
+                            for (final stage in ['other', 'void'])
+                              {
+                                'batch_id': 'excluded-$stage',
+                                'order_id': orderId,
+                                'apparatus': _lamination1Id,
+                                'wip_status': stage == 'void' ? 'void' : 'waiting',
+                                'produced_qty': 100,
+                                'uom': 'm',
+                                'payload_json': {
+                                  'stage_node_id': stage == 'void' ? 'lam' : stage,
+                                },
+                              },
                           for (var i = 0; i < rollCount; i++)
                             {
                               'batch_id': 'roll-$i',
