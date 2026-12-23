@@ -168,10 +168,8 @@ class PreparationCutStrip extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onHadavoy!(null),
                         child: Center(child: FittedBox(fit: BoxFit.scaleDown,
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(Icons.add_circle_outline_rounded, color: colors.primary, size: 21),
-                            Text(freeText, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
-                          ]),
+                          child: Text(freeText, style: theme.textTheme.labelSmall
+                              ?.copyWith(color: colors.onSurfaceVariant)),
                         )),
                       ),
                     ),

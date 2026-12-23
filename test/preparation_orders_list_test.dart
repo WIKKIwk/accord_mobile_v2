@@ -1836,6 +1836,10 @@ void main() {
         await tester.pumpAndSettle();
       }
       final free = find.byKey(const ValueKey('cut-add-hadavoy'));
+      void expectFreeWidth(Finder gap) {
+        expect(find.descendant(of: gap, matching: find.byType(Icon)), findsNothing);
+        expect(find.descendant(of: gap, matching: find.textContaining('mm')), findsOneWidget);
+      }
       final width = find.byKey(const ValueKey('hadavoy-width'));
       final metres = find.byKey(const ValueKey('hadavoy-metres'));
       final add = find.widgetWithText(FilledButton, 'Qo‘shish');
@@ -1845,6 +1849,15 @@ void main() {
       await tap(find.text('Qo‘lda bichish').last);
       await tap(find.text('Kadr'));
       await tap(find.byTooltip('ORDER-1 kadrini oshirish'));
+      expectFreeWidth(free);
+      await tap(find.byTooltip('Bichim tafsilotlari'));
+      final detailsGap = find.descendant(of: find.byType(BottomSheet), matching: free);
+      expectFreeWidth(detailsGap);
+      await tap(detailsGap);
+      expect(tester.widget<TextFormField>(metres).initialValue, '19000');
+      await tap(find.widgetWithText(OutlinedButton, 'Bekor qilish'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tap(free);
       expect(tester.widget<TextFormField>(metres).initialValue, '19000');
       final cancel = find.widgetWithText(OutlinedButton, 'Bekor qilish');
