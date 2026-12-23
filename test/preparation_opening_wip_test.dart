@@ -176,7 +176,12 @@ void main() {
       final warehouse = find.byType(DropdownButton<String>);
       final printer = find.widgetWithText(TextButton, 'Printer tanlash');
       final controls = [order, warehouse, printer].map(tester.getRect).toList();
-      for (final rect in controls) {
+      expect(controls.first.height, greaterThanOrEqualTo(64));
+      expect(
+        tester.widget<FilledButton>(order).style?.shape?.resolve({}),
+        isA<StadiumBorder>(),
+      );
+      for (final rect in controls.skip(1)) {
         expect(rect.height, inInclusiveRange(48, 52));
         expect(rect.width, controls.first.width);
       }

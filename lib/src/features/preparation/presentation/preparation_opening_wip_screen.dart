@@ -11,6 +11,7 @@ import '../../../core/production/preparation_orders_warm_store.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/buttons/app_action_button_styles.dart';
+import '../../../core/widgets/buttons/switcher_add_button.dart';
 import '../../../core/widgets/feedback/inline_error_message.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
@@ -558,11 +559,14 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     if (order == null) {
-      return FilledButton.tonalIcon(
-          onPressed: _busy ? null : _pick,
-          icon: const Icon(Icons.search_rounded, size: 20),
-          style: _actionStyle,
-          label: const Text('Buyurtma va material tanlang'));
+      return SwitcherAddButton(
+        buttonKey: const ValueKey('preparation-opening-wip-order'),
+        padding: EdgeInsets.zero,
+        side: BorderSide.none,
+        onPressed: _busy ? null : _pick,
+        icon: Icons.search_rounded,
+        label: 'Buyurtma va material tanlang',
+      );
     }
     final total = order['total_m'] as num;
     final left = order['remaining_m'] as num;
@@ -717,10 +721,14 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
           const SizedBox(height: 6),
           _printerButton(),
           const SizedBox(height: 6),
-          FilledButton(
-              style: _actionStyle,
-              onPressed: _busy || !_confirmed ? null : _save,
-              child: const Text('Kirimni qayta tekshirish')),
+          SwitcherAddButton(
+            buttonKey: const ValueKey('preparation-opening-wip-retry'),
+            padding: EdgeInsets.zero,
+            side: BorderSide.none,
+            onPressed: _busy || !_confirmed ? null : _save,
+            icon: Icons.refresh_rounded,
+            label: 'Kirimni qayta tekshirish',
+          ),
         ] else if (_warehouses.isEmpty)
           const Text('Tayyor rulon uchun biriktirilgan ombor yo‘q.')
         else if (_orders.isEmpty)
@@ -772,15 +780,16 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
           _printerButton(),
           if (order != null) ...[
             const SizedBox(height: 6),
-            FilledButton.icon(
+            SwitcherAddButton(
+              buttonKey: const ValueKey('preparation-opening-wip-save'),
+              padding: EdgeInsets.zero,
+              side: BorderSide.none,
               onPressed:
                   _busy || !_confirmed || _warehouse == null ? null : _save,
-              style: _actionStyle,
-              icon: Icon(
-                  _printer == null ? Icons.add_rounded : Icons.print_rounded),
-              label: Text(_printer == null
+              icon: _printer == null ? Icons.add_rounded : Icons.print_rounded,
+              label: _printer == null
                   ? 'Rulonni kiritish'
-                  : 'Kiritish va chop etish'),
+                  : 'Kiritish va chop etish',
             ),
           ],
         ],
