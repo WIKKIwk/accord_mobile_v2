@@ -19,6 +19,7 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../gscale/material_receipt_defaults.dart';
 import '../../shared/presentation/progress_printer_picker.dart';
 import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
+import '../logic/preparation_opening_sync.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_navigation.dart';
 import 'widgets/preparation_cut_layout.dart';
@@ -27,7 +28,9 @@ import 'widgets/preparation_cutting_order_summary.dart';
 typedef _Row = Map<String, dynamic>;
 
 class PreparationOpeningWipScreen extends StatefulWidget {
-  const PreparationOpeningWipScreen({super.key});
+  const PreparationOpeningWipScreen({super.key, this.live});
+
+  final OpeningFeed? live;
 
   @override
   State<PreparationOpeningWipScreen> createState() => _OpeningState();
@@ -50,9 +53,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
   _Row? _order, _pending;
   String? _warehouse, _error;
   bool _busy = false;
-  late final Timer _timer;
-  bool _visible = false, _syncing = false;
-  int _revision = 0;
+  final _live = OpeningWipSync();
+  bool _visible = false, _confirmed = false, _legacy = false;
   String? _syncError;
 
   bool get _current =>
@@ -64,7 +66,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _sync());
+    AppSession.instance.revision.addListener(_sessionChanged);
     _load();
   }
 
@@ -74,17 +76,18 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     final visible = ModalRoute.isCurrentOf(context) ?? true;
     if (visible == _visible) return;
     _visible = visible;
-    if (visible) unawaited(_sync());
+    _follow();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(_sync());
+    _follow();
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _live.stop();
+    AppSession.instance.revision.removeListener(_sessionChanged);
     WidgetsBinding.instance.removeObserver(this);
     _width.dispose();
     _metres.dispose();
@@ -94,57 +97,109 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     super.dispose();
   }
 
-  bool get _canSync {
+  void _sessionChanged() {
+    _live.stop();
+    if (_current) _follow();
+  }
+
+  bool get _foreground {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     return _current &&
         _visible &&
-        !_busy &&
         (lifecycle == null || lifecycle == AppLifecycleState.resumed);
   }
 
-  // Keep the form editable. A save or cancellation supersedes any older GET.
-  Future<void> _sync() async {
-    if (_syncing || !_canSync) return;
-    _syncing = true;
-    final revision = _revision;
-    try {
-      await _read(syncRevision: revision);
-    } catch (e) {
-      if (_canSync && revision == _revision) {
-        setState(() => _syncError = cuttingWorkError(e));
-      }
-    } finally {
-      _syncing = false;
+  void _follow() {
+    if (!_foreground || _legacy) {
+      _live.stop();
+      return;
     }
+    if (_busy) return;
+    _live.follow(
+      source: widget.live ?? _api.preparationOpeningLive,
+      active: () => _foreground,
+      apply: _apply,
+      disconnected: _disconnected,
+    );
+  }
+
+  void _disconnected(bool denied) {
+    if (!_current) return;
+    setState(() {
+      _confirmed = false;
+      _syncError = denied
+          ? 'Opening WIP uchun ruxsat yo‘q.'
+          : 'Aloqa uzildi. Qayta ulanmoqda…';
+      if (denied) {
+        _live.discard();
+        _order = _pending = null;
+        _orders = [];
+        _rolls = [];
+        _warehouses = [];
+        _warehouse = null;
+      }
+    });
+  }
+
+  void _finish() {
+    if (!_current) return;
+    setState(() => _busy = false);
+    _follow();
   }
 
   Future<void> _load() async {
     if (!_current || _busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    setState(() => _busy = true);
     try {
-      await _read();
+      final cached = await _live.restore();
+      if (!_current) return;
+      if (cached != null) {
+        final pending = await _api.pendingOpeningRoll();
+        if (!_current) return;
+        _pending = pending;
+        _apply(cached, confirmed: false);
+      } else {
+        await _read();
+      }
     } catch (e) {
-      if (_current) setState(() => _syncError = cuttingWorkError(e));
+      if (!_current) return;
+      if (e is MobileApiException &&
+          (e.statusCode == 401 || e.statusCode == 403)) {
+        _disconnected(true);
+      } else {
+        setState(() => _syncError = cuttingWorkError(e));
+      }
     } finally {
-      if (_current) setState(() => _busy = false);
+      _finish();
     }
   }
 
-  Future<void> _read({int? syncRevision}) async {
-    bool valid() =>
-        syncRevision == null ? _current : _canSync && syncRevision == _revision;
+  Future<void> _read() async {
     final pending = await _api.pendingOpeningRoll();
-    if (!valid()) return;
+    if (!_current) return;
     if (pending != _pending) setState(() => _pending = pending);
-    final page = await _api.preparationOpeningWip();
-    if (!valid()) return;
+    final frame = await _api.preparationOpeningWip(cursor: _live.cursor);
+    if (!_current) return;
+    _legacy = !frame.containsKey('type') && !frame.containsKey('cursor');
+    if (_legacy) {
+      _apply(frame);
+      return;
+    }
+    try {
+      _apply(_live.accept(frame));
+    } on FormatException {
+      _live.discard();
+      rethrow;
+    }
+  }
+
+  void _apply(_Row page, {bool confirmed = true}) {
+    if (!_current) return;
     final targets = (page['orders'] as List).cast<_Row>();
     final previous = _order;
     setState(() {
-      _syncError = null;
+      _confirmed = confirmed;
+      _syncError = confirmed ? null : 'Ma’lumotlar tekshirilmoqda…';
       _orders = targets;
       _astatkaLimit = page['astatka_limit_m'] as num?;
       _rolls = (page['rolls'] as List).cast<_Row>();
@@ -164,7 +219,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
   }
 
   Future<void> _save() async {
-    if (!_current || _busy) return;
+    if (!_current || _busy || !_confirmed) return;
     final order = _order;
     if (_pending == null &&
         (order == null ||
@@ -184,7 +239,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
         };
     FocusScope.of(context).unfocus();
     final printer = _printer;
-    _revision++;
+    _live.stop();
     setState(() {
       _busy = true;
       _error = null;
@@ -192,6 +247,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     try {
       final barcode = await _api.receiveOpeningRoll(input);
       if (!_current) return;
+      _confirmed = false;
       _pending = null;
       // Start the next roll with untouched fields, keeping the actual width.
       _form = GlobalKey<FormState>();
@@ -217,7 +273,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
         }
       }
     } finally {
-      if (_current) setState(() => _busy = false);
+      _finish();
     }
   }
 
@@ -232,7 +288,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     } catch (_) {
       if (_current) _notice('Printerga ulanib bo‘lmadi.');
     } finally {
-      if (_current) setState(() => _busy = false);
+      _finish();
     }
   }
 
@@ -305,7 +361,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
   }
 
   Future<void> _cancel(_Row roll) async {
-    if (!_current || _busy || roll['can_cancel'] != true) return;
+    if (!_current || _busy || !_confirmed || roll['can_cancel'] != true) return;
     final yes = await showM3ConfirmDialog(
         context: context,
         title: 'Kirimni bekor qilish',
@@ -313,8 +369,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
             '${_title(roll)} · ${_n(roll['metres'])} m\n${roll['barcode']}\nRulon ombordan chiqarilib, metraj qaytariladi.',
         confirmLabel: 'Kirimni bekor qilish',
         cancelLabel: 'Ortga');
-    if (!_current || yes != true || _busy) return;
-    _revision++;
+    if (!_current || yes != true || _busy || !_confirmed) return;
+    _live.stop();
     setState(() {
       _busy = true;
       _error = null;
@@ -322,12 +378,13 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     try {
       await _api.cancelOpeningRoll(roll['barcode'] as String);
       if (!_current) return;
+      _confirmed = false;
       await PreparationOrdersWarmStore.instance.invalidateAfterCut();
       if (_current) await _read();
     } catch (e) {
       if (_current) setState(() => _error = cuttingWorkError(e));
     } finally {
-      if (_current) setState(() => _busy = false);
+      _finish();
     }
   }
 
@@ -592,7 +649,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
           const SizedBox(height: 12),
           _printerButton(),
           FilledButton(
-              onPressed: _busy ? null : _save,
+              onPressed: _busy || !_confirmed ? null : _save,
               child: const Text('Kirimni qayta tekshirish')),
         ] else if (_warehouses.isEmpty)
           const Text('Tayyor rulon uchun biriktirilgan ombor yo‘q.')
@@ -665,7 +722,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
           if (order != null) ...[
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: _busy || _warehouse == null ? null : _save,
+              onPressed:
+                  _busy || !_confirmed || _warehouse == null ? null : _save,
               style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 56),
                   textStyle: theme.textTheme.titleMedium),
@@ -718,12 +776,14 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
                         subtitle: Text(
                             '${_film(r)}\n${_n(r['metres'])} m · ${_n(r['kg'])} kg · ${r['warehouse']}'
                             '${_tail(r) > 0 ? '\nBuyurtmaga ${_n(r['metres'] - _tail(r))} m · Astatka ${_n(_tail(r))} m' : ''}'),
-                        onTap: _busy ? null : () => _qr(r),
+                        onTap: _busy || !_confirmed ? null : () => _qr(r),
                         trailing: r['can_cancel'] != true
                             ? null
                             : IconButton(
                                 tooltip: 'Kirimni bekor qilish',
-                                onPressed: _busy ? null : () => _cancel(r),
+                                onPressed: _busy || !_confirmed
+                                    ? null
+                                    : () => _cancel(r),
                                 icon:
                                     const Icon(Icons.delete_outline_rounded)));
                   })),

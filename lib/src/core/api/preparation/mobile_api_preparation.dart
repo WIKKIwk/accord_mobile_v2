@@ -36,8 +36,14 @@ extension MobileApiPreparation on MobileApi {
     ).payload;
   }
 
-  Future<Map<String, dynamic>> preparationOpeningWip() =>
-      _preparationSettingsRequest('opening-wip');
+  Future<Map<String, dynamic>> preparationOpeningWip({String? cursor}) =>
+      _preparationSettingsRequest('opening-wip',
+          query: cursor == null ? null : {'cursor': cursor});
+
+  Stream<Map<String, dynamic>> preparationOpeningLive(String? cursor) =>
+      _productionMapDecodedLive(() => privateLiveUri(
+          '/v1/mobile/preparation/opening-wip/live',
+          {if (cursor != null) 'cursor': cursor}), (frame) => frame);
 
   Future<String> receiveOpeningRoll(Map<String, dynamic> payload) async {
     final account = _openingKey();

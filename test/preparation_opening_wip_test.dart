@@ -5,12 +5,14 @@ import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/cache/production_snapshot_store.dart';
 import 'package:accord_mobile_v2/src/core/printing/session_bluetooth_printer.dart';
+import 'package:accord_mobile_v2/src/core/realtime/sequence_delta.dart';
 import 'package:accord_mobile_v2/src/core/production/preparation_orders_warm_store.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/features/gscale/material_receipt_defaults.dart';
+import 'package:accord_mobile_v2/src/features/preparation/logic/preparation_opening_sync.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_opening_wip_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,16 +57,16 @@ const input = {
 http.Response reply(Object data) => http.Response(jsonEncode(data), 200,
     headers: {'content-type': 'application/json; charset=utf-8'});
 
-const openingApp = MaterialApp(
-    locale: Locale('uz'),
+Widget openingApp({OpeningFeed? live}) => MaterialApp(
+    locale: const Locale('uz'),
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: [
+    localizationsDelegates: const [
       AppLocalizations.delegate,
       GlobalMaterialLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate
     ],
-    home: PreparationOpeningWipScreen());
+    home: PreparationOpeningWipScreen(live: live));
 
 void main() {
   setUp(() async {
@@ -153,17 +155,43 @@ void main() {
     }
   });
 
-  testWidgets(
-      'Opening WIP refreshes limits, balances and history without losing input',
+  testWidgets('Opening WIP replays the cursor, updates limits and never polls',
       (tester) async {
-    var left = 14400;
-    int? limit;
-    final requests = <String>[];
-    var offline = false;
-    final change = tester.binding.handleAppLifecycleStateChanged;
-    const interval = Duration(seconds: 15);
+    final snapshots =
+        ProductionSnapshotStore(backend: MemoryProductionSnapshotBackend());
+    ProductionSnapshotStore.debugOverride = snapshots;
+    addTearDown(() => ProductionSnapshotStore.debugOverride = null);
+    final cursors = <String?>[];
+    late StreamController<Map<String, dynamic>> socket;
+    Stream<Map<String, dynamic>> live(String? cursor) {
+      cursors.add(cursor);
+      socket = StreamController<Map<String, dynamic>>();
+      if (cursor != null) socket.add({'type': 'unchanged', 'cursor': cursor});
+      return socket.stream;
+    }
+
+    var gets = 0;
+    Map<String, dynamic> order(String id, int limit, int left) => {
+          ...input,
+          'sync_id': id,
+          'code': '0313',
+          'title': 'Film',
+          'material': 'PE',
+          'micron': 50,
+          'total_m': 42500,
+          'remaining_m': left,
+          'roll_limit_m': limit
+        };
+    final initial = {
+      'type': 'snapshot',
+      'cursor': 'a',
+      'orders': [order('one', 14400, 14400)],
+      'rolls': [],
+      'warehouses': ['Rolls'],
+      'astatka_limit_m': 40000
+    };
     await http.runWithClient(() async {
-      await tester.pumpWidget(openingApp);
+      await tester.pumpWidget(openingApp(live: live));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Yangilash'), findsNothing);
       await tester.tap(find.text('Buyurtma va material tanlang'));
@@ -175,34 +203,64 @@ void main() {
       await tester.enterText(kg, '25');
       await tester.enterText(metres, '7000');
       await tester.pumpAndSettle();
-      expect(find.textContaining('Ko‘pi bilan'), findsNothing);
-      limit = 6000;
-      await tester.pump(interval);
+      final beforeIdle = cursors.length;
+      await tester.pump(const Duration(minutes: 2));
+      expect(cursors, hasLength(beforeIdle));
+      expect(gets, 1);
+      final limit = {
+        'type': 'delta',
+        'base_cursor': 'a',
+        'cursor': 'b',
+        'orders': {
+          'ids': ['two'],
+          'upserts': [order('two', 6000, 14400)]
+        }
+      };
+      socket.add(limit);
+      socket.add(limit);
       await tester.pumpAndSettle();
       expect(find.text('Ko‘pi bilan 6\u202f000 m'), findsOneWidget);
       expect(tester.widget<TextFormField>(metres).controller!.text, '7000');
       expect(tester.widget<TextFormField>(kg).controller!.text, '25');
       await tester.enterText(metres, '6000');
-      final beforePause = requests.length;
+      await socket.close();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(cursors.last, 'b');
+      socket.add({
+        'type': 'delta',
+        'base_cursor': 'b',
+        'cursor': 'c',
+        'orders': {
+          'ids': ['three'],
+          'upserts': [order('three', 6000, 500)]
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Astatka 5\u202f500 m'), findsOneWidget);
+      final change = tester.binding.handleAppLifecycleStateChanged;
       change(AppLifecycleState.inactive);
       change(AppLifecycleState.hidden);
       change(AppLifecycleState.paused);
-      left = 500;
-      await tester.pump(interval);
-      expect(requests, hasLength(beforePause));
+      await tester.pump();
+      expect(socket.hasListener, isFalse);
       change(AppLifecycleState.hidden);
       change(AppLifecycleState.inactive);
       change(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
-      expect(requests, hasLength(beforePause + 1));
-      expect(find.text('Astatka 5\u202f500 m'), findsOneWidget);
-      offline = true;
-      await tester.pump(interval);
-      await tester.pumpAndSettle();
-      expect(find.text('Astatka 5\u202f500 m'), findsOneWidget);
-      offline = false;
-      left = 0;
-      await tester.pump(interval);
+      expect(cursors.last, 'c');
+      socket.add({
+        'type': 'delta',
+        'base_cursor': 'c',
+        'cursor': 'd',
+        'orders': {'ids': [], 'upserts': []},
+        'rolls': {
+          'ids': ['roll'],
+          'upserts': [
+            {...order('roll', 6000, 0), 'barcode': barcode}
+          ]
+        }
+      });
       await tester.pumpAndSettle();
       expect(metres, findsNothing);
       expect(find.text('Qolgan metraji bor buyurtmalar topilmadi.'),
@@ -210,34 +268,77 @@ void main() {
       await tester.tap(find.text('Rulonlar'));
       await tester.pumpAndSettle();
       expect(find.textContaining('0313'), findsOneWidget);
+      await snapshots.flush();
       await tester.pumpWidget(const SizedBox.shrink());
-      final afterDispose = requests.length;
-      await tester.pump(interval);
-      expect(requests, hasLength(afterDispose));
-      expect(requests, everyElement('GET'));
+      await tester.pumpAndSettle();
+      expect(socket.hasListener, isFalse);
+      await tester.pumpWidget(openingApp(live: live));
+      await tester.pumpAndSettle();
+      expect(cursors.last, 'd');
+      expect(gets, 1);
+      socket.add({'type': 'delta', 'cursor': 'gap', 'base_cursor': 'wrong'});
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(cursors.last, isNull);
+      socket.add(initial);
+      await tester.pumpAndSettle();
+      expect(find.text('Buyurtma va material tanlang'), findsOneWidget);
+      socket.add({'type': 'error', 'status': 403});
+      await tester.pumpAndSettle();
+      expect(find.text('Buyurtma va material tanlang'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
     },
         () => MockClient((r) async {
               if (r.url.path != path) return reply({});
-              requests.add(r.method);
-              if (offline) return http.Response('offline', 503);
-              final order = {
-                ...input,
-                'code': '0313',
-                'title': 'Film',
-                'material': 'PE',
-                'micron': 50,
-                'total_m': 42500,
-                'remaining_m': left,
-                if (limit != null) 'roll_limit_m': limit
-              };
-              return reply({
-                'orders': [if (left > 0) order],
-                'warehouses': ['Rolls'],
-                'rolls': [
-                  if (left == 0) {...order, 'barcode': barcode}
-                ],
-              });
+              gets++;
+              return reply(initial);
             }));
+  });
+
+  test('compact sequence edit is atomic and missing rows require recovery', () {
+    final before = openingWindow(null, {
+      'type': 'snapshot',
+      'cursor': 'a',
+      'orders': [],
+      'warehouses': ['A'],
+      'astatka_limit_m': 40000,
+      'rolls': [
+        for (final id in ['x', 'y']) {...input, 'sync_id': id, 'barcode': id}
+      ]
+    });
+    final frame = {
+      'type': 'delta',
+      'base_cursor': 'a',
+      'cursor': 'b',
+      'warehouses': ['B'],
+      'rolls': {
+        'upserts': [],
+        'edit': {
+          'base_len': 2,
+          'base_hash': sequenceFingerprint(['x', 'y']),
+          'len': 1,
+          'hash': sequenceFingerprint(['y']),
+          'ops': [
+            [0, 1, 1]
+          ],
+        }
+      }
+    };
+    final next = openingWindow(before, frame);
+    expect(next['warehouses'], ['B']);
+    expect(next['rolls'].single['barcode'], 'y');
+    expect(identical(openingWindow(next, frame), next), isTrue);
+    expect(
+        () => openingWindow(before, {
+              ...frame,
+              'orders': {
+                'ids': ['missing'],
+                'upserts': []
+              }
+            }),
+        throwsFormatException);
+    expect(before['cursor'], 'a');
+    expect(before['warehouses'], ['A']);
   });
 
   for (final mode in ['manual', 'auto', 'failed']) {
@@ -252,6 +353,9 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final backend = MemoryProductionSnapshotBackend();
+      ProductionSnapshotStore.debugOverride =
+          ProductionSnapshotStore(backend: MemoryProductionSnapshotBackend());
+      addTearDown(() => ProductionSnapshotStore.debugOverride = null);
       PreparationOrdersWarmStore.debugOverride = PreparationOrdersWarmStore(
           snapshots: ProductionSnapshotStore(backend: backend));
       addTearDown(() => PreparationOrdersWarmStore.debugOverride = null);
@@ -278,8 +382,6 @@ void main() {
         messenger.setMockMethodCallHandler(channel, null);
       });
       var writes = 0;
-      Completer<void>? delayed;
-      var delayedReads = 0;
       final lastRoll = mode == 'manual';
       final remaining = lastRoll ? 500 : 12000;
       final order = {
@@ -292,7 +394,11 @@ void main() {
         'total_m': 12000
       };
       await http.runWithClient(() async {
-        await tester.pumpWidget(openingApp);
+        await tester.pumpWidget(openingApp(live: (cursor) {
+          final feed = StreamController<Map<String, dynamic>>();
+          feed.add({'type': 'unchanged', 'cursor': cursor});
+          return feed.stream;
+        }));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Buyurtma va material tanlang'));
         await tester.pumpAndSettle();
@@ -357,18 +463,7 @@ void main() {
         await tap(save);
         expect(writes, 0);
         await tester.enterText(width, '815,5');
-        if (mode == 'auto') {
-          delayed = Completer<void>();
-          await tester.pump(const Duration(seconds: 15));
-          tester.binding
-              .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-          tester.binding
-              .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-          await tester.pump();
-          expect(delayedReads, 1);
-        }
         await tap(save);
-        delayed?.complete();
         await tester.pumpAndSettle();
         expect(writes, 1);
         expect(backend.writeCount, greaterThan(0));
@@ -462,29 +557,49 @@ void main() {
                   writes++;
                   return reply({'barcode': barcode});
                 }
-                final page = reply({
-                  'warehouses': ['Rolls'],
-                  'astatka_limit_m': 40000,
-                  'orders': [
-                    if (!lastRoll || writes == 0)
-                      {...order, 'remaining_m': remaining - writes * 3000}
-                  ],
-                  'rolls': [
-                    if (writes > 0)
+                if (writes == 0) {
+                  expect(r.url.queryParameters.containsKey('cursor'), isFalse);
+                  return reply({
+                    'type': 'snapshot',
+                    'cursor': 'start',
+                    'warehouses': ['Rolls'],
+                    'astatka_limit_m': 40000,
+                    'orders': [
+                      {...order, 'sync_id': 'first', 'remaining_m': remaining}
+                    ],
+                    'rolls': [],
+                  });
+                }
+                expect(r.url.queryParameters['cursor'], 'start');
+                return reply({
+                  'type': 'delta',
+                  'base_cursor': 'start',
+                  'cursor': 'posted',
+                  'orders': {
+                    'ids': [if (!lastRoll) 'second'],
+                    'upserts': [
+                      if (!lastRoll)
+                        {
+                          ...order,
+                          'sync_id': 'second',
+                          'remaining_m': remaining - 3000
+                        }
+                    ],
+                  },
+                  'rolls': {
+                    'ids': ['roll'],
+                    'upserts': [
                       {
                         ...order,
+                        'sync_id': 'roll',
                         'width_mm': 815.5,
                         'barcode': barcode,
                         'astatka_m': lastRoll ? 2500 : 0,
                         'can_cancel': true
                       }
-                  ]
+                    ]
+                  },
                 });
-                if (delayed != null && writes == 0) {
-                  delayedReads++;
-                  await delayed!.future;
-                }
-                return page;
               }));
     });
   }
