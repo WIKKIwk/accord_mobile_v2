@@ -1883,8 +1883,14 @@ void main() {
       await tester.enterText(width, '500');
       await tester.enterText(metres, '20000');
       await tester.pumpAndSettle();
+      expect(find.text('Hadavoy 1 · 550 mm × 2\u202f000 m'), findsOneWidget);
+      expect(find.text('01 · 1-kadr · 735 mm × 1\u202f000 m'), findsOneWidget);
+      expect(find.textContaining('Jami astatka'), findsNothing);
       await tap(add);
-      expect(find.text('Jami astatka · 4\u202f000 m'), findsOneWidget);
+      expect(find.textContaining('Jami astatka'), findsNothing);
+      expect(find.text('01 · 1-kadr · 735 mm × 1\u202f000 m'), findsOneWidget);
+      expect(find.text('01 · 2-kadr · 735 mm × 1\u202f000 m'), findsOneWidget);
+      expect(find.text('Hadavoy 1 · 550 mm × 2\u202f000 m'), findsOneWidget);
       await tap(submit);
       await tap(find.text('Formula tanlang'));
       await tap(find.text('Asosiy'));
@@ -2032,14 +2038,18 @@ void main() {
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
       expect(find.descendant(of: lane(1), matching: find.text('3\u202f625 m')), findsOneWidget);
       await tap(distribute);
-      expect(find.text('5\u202f500 m'), findsOneWidget);
+      expect(find.text('5\u202f500 m'), findsNothing);
+      expect(find.text('01 · 2-kadr · 575 mm × 1\u202f833 m'), findsOneWidget);
+      expect(find.text('01 · 3-kadr · 575 mm × 1\u202f833 m'), findsOneWidget);
+      expect(find.text('01 · 4-kadr · 575 mm × 1\u202f834 m'), findsOneWidget);
       await tap(lane(1));
       expect(tester.widget<TextFormField>(field).initialValue, '3167');
       await tap(lane(0));
       expect(tester.widget<TextFormField>(field).initialValue, '5000');
       await tap(confirm);
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
-      expect(find.text('Jami astatka · 5\u202f500 m'), findsOneWidget);
+      expect(find.textContaining('Jami astatka'), findsNothing);
+      expect(find.text('01 · 4-kadr · 575 mm × 1\u202f834 m'), findsOneWidget);
       await tap(find.byTooltip('Bichim tafsilotlari'));
       final sheet = find.byType(BottomSheet);
       await open(sheet, 3, '3166');
@@ -2210,6 +2220,64 @@ void main() {
     }));
   });
 
+  testWidgets('manual cut keeps the tails of distinct orders separate',
+      (tester) async {
+    final api = _OrdersApi()..rowCount = 3;
+    api.listResponse = (request) async {
+      final material = request.url.queryParameters['material_id'];
+      return _response({
+        ...api.window(),
+        if (material != null) ...{
+          'material_id': material,
+          'selected_material_id': material,
+          'micron_counts': {'65': 3},
+        },
+        'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}],
+        'rows': [
+          for (final i in [1, 2, 3])
+            {
+              ...api.row(i),
+              'code': '0${188 + i}',
+              if (material != null) 'cutting': {
+                'width_mm': 775, 'length_m': 10000 - 2500 * i, 'microns': [65],
+              },
+            },
+        ],
+      });
+    };
+    await http.runWithClient(() async {
+      await api.mount(tester);
+      Future<void> tap(Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+      await tap(find.text('CPP'));
+      await tap(find.byKey(const ValueKey('app-primary-navigation-button')));
+      await tap(find.text('Qo‘lda bichish').last);
+      for (var i = 0; i < 3; i++) {
+        await tap(find.text('Kadr').first);
+      }
+      await tap(find.text('Variantlar'));
+      await tap(find.text('Tasdiqlash'));
+      expect(find.text('0190 · 1-kadr · 775 mm × 2\u202f500 m'), findsOneWidget);
+      expect(find.text('0191 · 1-kadr · 775 mm × 5\u202f000 m'), findsOneWidget);
+      await tap(find.byTooltip('Bichim tafsilotlari'));
+      expect(find.text('Astatka · 2\u202f500 m'), findsOneWidget);
+      expect(find.text('Astatka · 5\u202f000 m'), findsOneWidget);
+      expect(find.textContaining('Jami astatka'), findsNothing);
+      await api.close(tester);
+    }, () => MockClient((request) async {
+      if (request.url.path.endsWith('/apparatus-settings')) {
+        return _response({'settings': {
+          'mouth_width_min_m': 2.2, 'mouth_width_max_m': 2.53,
+          'variant_limit_m': 7500,
+        }});
+      }
+      return api.respond(request);
+    }));
+  });
+
   testWidgets('variants produce in-range automatic and manual runs after approval',
       (tester) async {
     final api = _OrdersApi();
@@ -2266,7 +2334,8 @@ void main() {
       expect(find.textContaining('7\u202f000\u00a0m'), findsOneWidget);
       await tester.tap(find.byTooltip('Bichim tafsilotlari'));
       await tester.pumpAndSettle();
-      expect(find.text('Astatka · 7\u202f000 m'), findsOneWidget);
+      expect(find.text('Astatka · 7\u202f000 m'), findsNothing);
+      expect(find.text('Astatka · 3\u202f500 m'), findsNWidgets(2));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Variantsiz rejaga qaytish'));
@@ -2322,11 +2391,12 @@ void main() {
       await tester.tap(find.text('Tasdiqlash'));
       await tester.pumpAndSettle();
       await showDetails();
-      final astatka = find.text('Astatka · 7\u202f000 m');
-      expect(astatka, findsOneWidget);
-      expect(find.text('3\u202f500 m dan keyin · 2 × 3\u202f500 m'), findsOneWidget);
+      final astatka = find.text('Astatka · 3\u202f500 m');
+      expect(astatka, findsNWidgets(2));
+      expect(find.text('1-kadr · 3\u202f500 m dan keyin'), findsOneWidget);
+      expect(find.text('2-kadr · 3\u202f500 m dan keyin'), findsOneWidget);
       expect(find.text('12 µm · 2 ta buyurtma · 3 ta kadr'), findsOneWidget);
-      expect(tester.getTopLeft(astatka).dy,
+      expect(tester.getTopLeft(astatka.last).dy,
           lessThan(tester.getTopLeft(find.text('1 × 900 mm')).dy));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

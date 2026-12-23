@@ -86,6 +86,44 @@ extension _ManualCutPanel on _PreparationOrdersListState {
     ];
   }
 
+  Widget _cutOverruns(CuttingRun run, {bool compact = false}) {
+    final theme = Theme.of(context);
+    final lines = <String>[];
+    var stock = 0;
+    for (final group in _manualGroups(run)) {
+      final id = group.orderId;
+      if (id == null && group.hadavoyIndex == null) continue;
+      final lengths = id == null ? [group.metres] : run.laneMetres(id);
+      if (id == null) stock++;
+      for (final (index, length) in lengths.indexed) {
+        final tail = run.metres - length;
+        if (tail <= 1e-7) continue;
+        final source = id == null
+            ? 'Hadavoy $stock'
+            : '${group.label} · ${index + 1}-kadr';
+        lines.add('$source · ${_cutNumber(group.width)} mm × ${_cutNumber(tail)} m');
+      }
+    }
+    if (lines.isEmpty) {
+      return compact ? const SizedBox.shrink() : const Text('Astatka yo‘q');
+    }
+    final style = compact ? theme.textTheme.bodySmall : theme.textTheme.bodyMedium;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Astatka', style: style?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: theme.brightness == Brightness.dark
+                ? Colors.amber.shade300 : Colors.amber.shade900,
+          )),
+          for (final line in lines) Text(line, style: style),
+        ],
+      ),
+    );
+  }
+
   _ManualWidth _manualWidth(
       ThemeData theme, CuttingRun run, CuttingLimits limits) {
     final colors = theme.colorScheme;
@@ -195,11 +233,10 @@ extension _ManualCutPanel on _PreparationOrdersListState {
                 extra: limits.extra,
                 free: max(0.0, limits.maximum - run.width),
                 over: width.over),
-            if (run.overrunMetres > 0 || _overVariantLimit(run))
-              Text('Jami astatka · ${_cutNumber(run.overrunMetres)} m'
-                  '${_overVariantLimit(run) ? ' · Limitdan oshdi' : ''}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                      color: _overVariantLimit(run) ? colors.error : null)),
+            if (run.overrunMetres > 0) _cutOverruns(run, compact: true),
+            if (_overVariantLimit(run))
+              Text('Variant limitidan oshdi',
+                  style: theme.textTheme.bodySmall?.copyWith(color: colors.error)),
             if (!_manualCutCollapsed) ...[
               if (!manual && _shownCutRuns.length > 1)
                 Row(children: [

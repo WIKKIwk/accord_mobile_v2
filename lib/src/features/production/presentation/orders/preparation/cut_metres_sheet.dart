@@ -93,18 +93,13 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                           : null;
           final theme = Theme.of(ctx);
           final colors = theme.colorScheme;
-          Widget metric(String label, double metres, {bool warning = false}) =>
+          Widget metric(String label, double metres) =>
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
                   Expanded(child: Text(label)),
                   Text('${_cutNumber(metres)} m',
                       style: theme.textTheme.titleSmall?.copyWith(
-                        color: warning
-                            ? (theme.brightness == Brightness.dark
-                                ? Colors.amber.shade300
-                                : Colors.amber.shade900)
-                            : null,
                         fontWeight: FontWeight.bold,
                       )),
                 ]),
@@ -276,8 +271,7 @@ extension _CutMetresEditor on _PreparationOrdersListState {
                 metric('Bichimga olinadi', preview.output(id)),
                 metric('Buyurtmada qoladi',
                     max(0.0, order.metres - preview.output(id))),
-                metric('Astatka', preview.overrunMetres,
-                    warning: preview.overrunMetres > 0),
+                _cutOverruns(preview),
                 if (_overVariantLimit(preview))
                   Text(
                       'Variant limiti ${_cutNumber(preparationVariantLimit(_cutSettings))} m. Topshirish uchun kadrlar metrajini moslang.',

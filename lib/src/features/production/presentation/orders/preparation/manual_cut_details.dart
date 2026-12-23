@@ -115,8 +115,6 @@ class _ManualCutDetails extends StatelessWidget {
                     Text('+${_cutNumber(limits.extra)} mm qo‘shimcha',
                         style: caption),
                 ]),
-            if (run.overrunMetres > 0)
-              Text('Jami astatka · ${_cutNumber(run.overrunMetres)} m', style: numeric),
             if (run.rolls case final rolls?) ...[
               const Divider(height: 20),
               Text(rolls.label(_cutNumber), style: numeric),
@@ -128,7 +126,9 @@ class _ManualCutDetails extends StatelessWidget {
       PreparationCutTable(groups,
           notes: (id) => [
                 for (final variant in run.variants)
-                  if (variant.orderId == id) _astatka(variant),
+                  if (variant.orderId == id)
+                    for (var i = 0; i < variant.lanes; i++)
+                      _astatka(variant, variant.laneIndex ?? i),
               ]),
       if (limiting != null && run.lanes.length > 1) ...[
         const Divider(height: 22),
@@ -138,12 +138,9 @@ class _ManualCutDetails extends StatelessWidget {
     ]);
   }
 
-  Widget _astatka(CuttingVariant variant) {
+  Widget _astatka(CuttingVariant variant, int index) {
     final start = _cutNumber(cut.run.metres - variant.metres);
-    final perLane = variant.lanes > 1
-        ? ' · ${variant.lanes} × ${_cutNumber(variant.metres)} m'
-        : '';
-    return PreparationOverrunNote('Astatka · ${_cutNumber(variant.total)} m',
-        detail: '${variant.laneIndex == null ? '' : '${variant.laneIndex! + 1}-kadr · '}$start m dan keyin$perLane');
+    return PreparationOverrunNote('Astatka · ${_cutNumber(variant.metres)} m',
+        detail: '${index + 1}-kadr · $start m dan keyin');
   }
 }

@@ -115,7 +115,7 @@ extension _HadavoyEditor on _PreparationOrdersListState {
                 const Text('Bichim yangilandi. Kadrni qayta tekshiring.'),
               if (preview != null) ...[
                 Text('Keng rulon · ${_cutNumber(preview.metres)} m'),
-                Text('Jami astatka · ${_cutNumber(preview.overrunMetres)} m'),
+                _cutOverruns(preview),
                 if (_overVariantLimit(preview))
                   Text(
                       'Variant limiti ${_cutNumber(preparationVariantLimit(_cutSettings))} m. Topshirish uchun metrajni moslang.',
