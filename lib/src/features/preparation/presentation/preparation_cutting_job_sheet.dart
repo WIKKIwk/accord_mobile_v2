@@ -65,7 +65,7 @@ Future<void> printPreparationCuttingLabel(
 ) async {
   if (!label.ok) throw StateError('Etiketka ma’lumoti olinmadi.');
   final result = await PrintService.printRps(
-    label.toUsbPrintRequest(labelKind: 'material_product'),
+    label.toRollLabelPrintRequest(),
     bluetoothPrinter: printer,
     transport: PrintTransport.bluetooth,
   );

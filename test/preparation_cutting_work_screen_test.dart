@@ -597,6 +597,7 @@ void main() {
       expect(prints.single, containsPair('label_kind', 'material_product'));
       expect(prints.single, containsPair('item_name', 'PE PR 2485/60'));
       expect(prints.single, containsPair('warehouse', 'OMBOR B'));
+      expect(prints.single, containsPair('manufacturer_name', '-'));
       expect(prints.single, containsPair('progress_qty', 750));
       expect(prints.single, containsPair('gross_qty', 23.4));
       expect(prints.single, containsPair('print_count', 1));

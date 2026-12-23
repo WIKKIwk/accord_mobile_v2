@@ -313,6 +313,19 @@ class GScaleMaterialReceiptPrintResponse {
     );
   }
 
+  // Measured rolls use one layout for opening stock, production and receipts.
+  // Without metres the native printer would select the generic product label.
+  UsbRpsPrintRequest toRollLabelPrintRequest({String manufacturerName = ''}) {
+    final metres = lengthM;
+    if (metres == null || !metres.isFinite || metres <= 0) {
+      throw StateError('Rulon metraji yo‘q. Yorliq chop etilmadi.');
+    }
+    return toUsbPrintRequest(
+      labelKind: 'material_product',
+      manufacturerName: manufacturerName.trim().isEmpty ? '-' : manufacturerName.trim(),
+    );
+  }
+
   UsbRpsPrintRequest toUsbPrintRequest({
     String labelKind = '',
     String manufacturerName = '',

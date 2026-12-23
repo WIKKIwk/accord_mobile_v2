@@ -113,6 +113,7 @@ UsbRpsPrintRequest buildMaterialReceiptReprintRequest({
     tareKg: tareKg,
     printCount: 1,
     labelKind: 'material_product',
+    manufacturerName: lengthM == null ? '' : '-',
     progressQty: lengthM,
     progressUnit: lengthM == null ? '' : 'm',
   );

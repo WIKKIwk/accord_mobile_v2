@@ -40,6 +40,34 @@ void main() {
     expect(printers.single.printMode, 'label');
   });
 
+  test('measured roll labels keep the same fields with and without a manufacturer', () {
+    const fields = {
+      'ok': true,
+      'epc': '30D650E44AA9E6886EC5599D',
+      'item_code': 'BOPP-120-12',
+      'item_name': 'BOPP 120/12',
+      'warehouse': 'Stores',
+      'gross_qty': 100,
+      'net_qty': 95,
+      'unit': 'kg',
+    };
+    final receipt = GScaleMaterialReceiptPrintResponse.fromJson(
+        {...fields, 'length_m': 125});
+    final opening = receipt.toRollLabelPrintRequest().toJson();
+    final supplier = receipt.toRollLabelPrintRequest(manufacturerName: 'Xitoy').toJson();
+    expect(opening['manufacturer_name'], '-');
+    expect(supplier['manufacturer_name'], 'Xitoy');
+    expect(supplier, {...opening, 'manufacturer_name': 'Xitoy'});
+    expect(opening['progress_unit'], 'm');
+    expect(opening['progress_qty'], 125);
+    expect(opening['tare_kg'], 5);
+    for (final length in [null, 0, -1]) {
+      final invalid = GScaleMaterialReceiptPrintResponse.fromJson(
+          {...fields, 'length_m': length});
+      expect(() => invalid.toRollLabelPrintRequest(), throwsStateError);
+    }
+  });
+
   for (final supplier in ['', 'Xitoy', 'Sirdaryo']) {
     test('receipt sends the optional manufacturer to Bluetooth: $supplier',
         () async {

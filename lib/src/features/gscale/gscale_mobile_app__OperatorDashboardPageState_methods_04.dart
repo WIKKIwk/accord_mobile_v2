@@ -54,10 +54,14 @@ extension __OperatorDashboardPageStateAstPart04 on _OperatorDashboardPageState {
                 .gscaleRpsBatchClientPrintPrepare(singleRequest)
                 .timeout(const Duration(seconds: 15));
             final printResult = await PrintService.printRps(
-              prepared.toUsbPrintRequest(
-                labelKind: 'material_product',
-                manufacturerName: manufacturerName,
-              ),
+              prepared.lengthM == null && batch.lengthM == null
+                  ? prepared.toUsbPrintRequest(
+                      labelKind: 'material_product',
+                      manufacturerName: manufacturerName,
+                    )
+                  : prepared.toRollLabelPrintRequest(
+                      manufacturerName: manufacturerName,
+                    ),
               printerProfile: widget.offlinePrinter,
               bluetoothPrinter: widget.bluetoothPrinter,
               transport: widget.printTransport,
