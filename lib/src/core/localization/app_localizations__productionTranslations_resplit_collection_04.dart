@@ -463,13 +463,13 @@ const _productionTranslationsPart04 = {
     'ru': 'Ширина сырья',
   },
   'worker.summary.preparation_width': {
-    'uz': 'O‘lcham',
+    'uz': 'Buyurtma eni',
     'en': 'Width',
     'ru': 'Ширина',
   },
   'worker.summary.preparation_meters': {
-    'uz': 'Metr',
-    'en': 'Length',
+    'uz': 'Jami metraj',
+    'en': 'Total length',
     'ru': 'Метраж',
   },
   'worker.summary.preparation_meters_value': {

@@ -257,17 +257,16 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
             apparatusCatalog: apparatusCatalog,
           )
         : null;
-    return WorkerOrderDetailViewport(
-      surfaceKey: noticeAnchorKey,
-      builder: (context, controller) {
+    Widget content(BuildContext context, ScrollController? controller) {
         return Stack(
             children: [
               ListView(
                 controller: controller,
+                shrinkWrap: summaryOnlyMode,
                 padding: workerMode
                     ? WorkerOrderDetailViewport.listPadding
                     : summaryOnlyMode
-                        ? const EdgeInsets.fromLTRB(8, 56, 8, 8)
+                        ? const EdgeInsets.fromLTRB(18, 56, 18, 12)
                         : const EdgeInsets.fromLTRB(4, 56, 4, 24),
                 children: [
                   if (detailError != null)
@@ -287,14 +286,14 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                   if (summaryOnlyMode)
                     _TayyorlovSummaryOrderHeader(
                       map: map,
-                      openedAt: createdAtValue,
+                      openedAt: detailPending ? '' : createdAt,
                       documentOrderNumber: order.documentOrderNumber,
                       orderImageBytes: orderImageBytes,
                       orderImageLoading: orderImageLoading,
                       onViewOrderImage: onViewOrderImage,
                       customerName: customerName,
                     ),
-                  if (summaryOnlyMode) const SizedBox(height: 6),
+                  if (summaryOnlyMode) const Divider(height: 22),
                   if (!summaryOnlyMode && workerMode)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
@@ -661,6 +660,8 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                   ],
+                  if (summaryOnlyMode && detailPending && detailError == null)
+                    const LinearProgressIndicator(),
                   _OrderSummaryCard(
                     detailPending: detailPending,
                     map: map,
@@ -672,7 +673,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                     expanded: !detailPending && summaryExpanded,
                     onToggleExpanded: onToggleSummaryExpanded,
                   ),
-                  if (summaryOnlyMode) const SizedBox(height: 6),
+                  if (summaryOnlyMode) const SizedBox(height: 14),
                   if (summaryOnlyMode)
                     _TayyorlovFormulaButton(
                       map: map,
@@ -730,7 +731,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                   end: 0,
                   height: 56,
                   child: ColoredBox(
-                    color: scheme.surfaceContainerHighest,
+                    color: scheme.surface,
                     child: Padding(
                       padding: const EdgeInsetsDirectional.only(start: 18, end: 56),
                       child: Row(children: [
@@ -761,7 +762,18 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                 ),
             ],
         );
-      },
+    }
+
+    if (summaryOnlyMode) {
+      return Material(
+        key: noticeAnchorKey,
+        color: scheme.surface,
+        child: SafeArea(top: false, child: content(context, null)),
+      );
+    }
+    return WorkerOrderDetailViewport(
+      surfaceKey: noticeAnchorKey,
+      builder: content,
     );
   }
 }
@@ -928,33 +940,33 @@ class _TayyorlovSummaryOrderHeader extends StatelessWidget {
     final scheme = theme.colorScheme;
     final customer = customerName?.trim() ?? '';
     final product = openedOrderPrimaryTitle(map, l10n: context.l10n).trim();
-    return _orderDetailSurfaceCard(
-      context: context,
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          _productionMapOrderImageThumbnail(
-            context: context,
-            imageBytes: orderImageBytes,
-            loading: orderImageLoading,
-            onTap: onViewOrderImage,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (product.isNotEmpty)
-                  Text(product, style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700)),
-                if (customer.isNotEmpty && customer != product)
-                  Text(customer, style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
-                if (documentOrderNumber.isNotEmpty)
-                  OrderDocumentNumberLabel(
-                    number: documentOrderNumber,
-                    showFullNumber: true,
-                  ),
+    return Row(
+      children: [
+        _productionMapOrderImageThumbnail(
+          context: context,
+          imageBytes: orderImageBytes,
+          loading: orderImageLoading,
+          onTap: onViewOrderImage,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (product.isNotEmpty)
+                Text(product,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+              if (customer.isNotEmpty && customer != product)
+                Text(customer,
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: scheme.onSurfaceVariant)),
+              if (documentOrderNumber.isNotEmpty)
+                OrderDocumentNumberLabel(
+                  number: documentOrderNumber,
+                  showFullNumber: true,
+                ),
+              if (openedAt.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Row(children: [
                   Icon(Icons.schedule_rounded, size: 16, color: scheme.primary),
@@ -963,21 +975,21 @@ class _TayyorlovSummaryOrderHeader extends StatelessWidget {
                     child: Wrap(spacing: 6, children: [
                       Text(context.l10n.productionText('worker.order.opened'),
                           style: theme.textTheme.bodySmall),
-                      Text(openedAt, style: theme.textTheme.labelMedium
-                          ?.copyWith(color: scheme.primary)),
+                      Text(openedAt,
+                          style: theme.textTheme.labelMedium
+                              ?.copyWith(color: scheme.primary)),
                     ]),
                   ),
                 ]),
               ],
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// Tayyorlov masteri bottom sheet'dagi ikki card tagidagi
 /// "Formulalar" tugmasi. Avval bu orderning qaysi homashyosi so'raladi
 /// (user'ga biriktirilganlar ichidan), keyin shu homashyo formulasi
 /// sahifasi ochiladi. Formula shu (mahsulot, homashyo) scope'ga saqlanadi.
@@ -1052,15 +1064,12 @@ class _TayyorlovFormulaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton.tonalIcon(
+    return OutlinedButton.icon(
       key: const ValueKey('tayyorlov-formula-button'),
       onPressed: () => _openForOrder(context),
       icon: const Icon(Icons.functions_rounded),
       label: const UrduAwareText('Shnek formulalar'),
-      style: appPillActionButtonStyle.copyWith(
-        backgroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.surface),
-        foregroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.primary),
-      ),
+      style: appPillActionButtonStyle,
     );
   }
 }
@@ -1259,39 +1268,40 @@ class _OrderSummaryCard extends StatelessWidget {
     return rows;
   }
 
-  Widget _metrics(BuildContext context, List<(String, String)> items,
-      {bool highlightLast = false}) {
+  Widget _metresLine(BuildContext context, String label, double metres,
+      {bool emphasis = false}) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return LayoutBuilder(builder: (context, constraints) {
-      final stacked = constraints.maxWidth <
-          items.length * MediaQuery.textScalerOf(context).scale(88);
-      final cells = <Widget>[];
-      for (final (index, item) in items.indexed) {
-        final label = Text(item.$1, style: theme.textTheme.bodySmall
-            ?.copyWith(color: colors.onSurfaceVariant));
-        final value = Text(item.$2, style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: highlightLast && index == items.length - 1
-              ? colors.primary
-              : colors.onSurface,
-        ));
-        cells.add(stacked
-            ? Row(children: [
-                Expanded(child: label),
-                Flexible(child: value),
-              ])
-            : Expanded(child: Column(children: [label, value])));
-      }
-      return stacked ? Column(children: cells) : Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: cells,
-      );
-    });
+    final color =
+        emphasis ? theme.colorScheme.primary : theme.colorScheme.onSurface;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Text(label,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: emphasis ? color : theme.colorScheme.onSurfaceVariant,
+                  fontWeight: emphasis ? FontWeight.w600 : null,
+                )),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: Text('${_cutNumber(metres)} m',
+                textAlign: TextAlign.end,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: color,
+                  fontWeight: emphasis ? FontWeight.bold : FontWeight.w600,
+                )),
+          ),
+        ],
+      ),
+    );
   }
 
-  Widget _layerSummary(BuildContext context, String title,
-      PreparationLayerProgress? progress) {
+  Widget _layerSummary(
+      BuildContext context, String title, PreparationLayerProgress? progress) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final status = switch (progress?.status) {
@@ -1303,47 +1313,36 @@ class _OrderSummaryCard extends StatelessWidget {
       'free' => 'Bichilmagan',
       _ => 'Ma’lumot yetarli emas',
     };
-    final complete = progress?.status == 'ready';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
           alignment: WrapAlignment.spaceBetween,
-          spacing: 8,
-          runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 2,
           children: [
-            Text(title, style: theme.textTheme.titleSmall),
-            AppStatusChip(
-              label: status,
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              background: complete ? colors.tertiaryContainer : colors.secondaryContainer,
-              foreground: complete ? colors.onTertiaryContainer : colors.onSecondaryContainer,
-            ),
+            Text(title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                )),
+            Text(status,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.primary,
+                )),
           ],
         ),
         if (progress != null) ...[
-          const SizedBox(height: 8),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.surfaceContainer,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              child: _metrics(context, [
-                ('Tayyor', '${_cutNumber(progress.ready)} m'),
-                ('Navbatda', '${_cutNumber(progress.queued)} m'),
-                ('Qoldiq', '${_cutNumber(progress.remaining)} m'),
-              ], highlightLast: progress.remaining > 0),
-            ),
-          ),
+          _metresLine(context, 'Tayyor', progress.ready),
+          _metresLine(context, 'Ishda yoki navbatda', progress.queued),
+          _metresLine(context, 'Rejalashtirilmagan', progress.remaining,
+              emphasis: progress.remaining > 0),
         ],
       ],
     );
   }
 
-  List<Widget> _preparationRows(BuildContext context,
+  Widget _preparationSummary(BuildContext context,
       List<PreparationOrderMaterialLayer> layers, int? plannedMeters) {
     final l10n = context.l10n;
     final widthMm = map.widthMm;
@@ -1354,36 +1353,70 @@ class _OrderSummaryCard extends StatelessWidget {
       final thickness = micron == null
           ? ''
           : ' — ${l10n.productionText('worker.summary.micron_value', values: {
-              'value': micron.toString(),
-            })}';
+                  'value': micron.toString(),
+                })}';
       materials.add('$prefix${layer.materialName}$thickness');
     }
-    return [
-      _metrics(context, [
-        (l10n.productionText('worker.summary.preparation_width'),
-          widthMm != null && widthMm > 0
-              ? l10n.adminText('training.width_value',
-                  values: {'value': formatRawQuantity(widthMm)})
-              : '—'),
-        (l10n.productionText('worker.summary.preparation_meters'),
-          plannedMeters == null
-              ? '—'
-              : l10n.productionText('worker.summary.preparation_meters_value',
-                  values: {'value': _cutNumber(plannedMeters)})),
-      ]),
-      const Divider(height: 16),
-      if (layers.any((layer) => layer.progress != null))
-        for (final (index, layer) in layers.indexed) ...[
-          if (index > 0) const Divider(height: 16),
-          _layerSummary(context, materials[index], layer.progress),
-        ]
-      else
-        AppInfoRow(
-          label: l10n.adminText('label.raw_material'),
-          value: materials.join('\n'),
-          icon: Icons.layers_outlined,
+    final theme = Theme.of(context);
+    Widget dimension(String label, String value) => Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  )),
+              Text(value,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  )),
+            ],
+          ),
+        );
+    if (detailPending) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          onTap: onToggleExpanded,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(children: [
+              dimension(
+                  l10n.productionText('worker.summary.preparation_width'),
+                  widthMm != null && widthMm > 0
+                      ? l10n.adminText('training.width_value',
+                          values: {'value': formatRawQuantity(widthMm)})
+                      : '—'),
+              dimension(
+                  l10n.productionText('worker.summary.preparation_meters'),
+                  plannedMeters == null
+                      ? '—'
+                      : l10n.productionText(
+                          'worker.summary.preparation_meters_value',
+                          values: {'value': _cutNumber(plannedMeters)})),
+              Icon(expanded
+                  ? Icons.expand_less_rounded
+                  : Icons.expand_more_rounded),
+            ]),
+          ),
         ),
-    ];
+        if (expanded) ...[
+          const Divider(height: 20),
+          if (layers.any((layer) => layer.progress != null))
+            for (final (index, layer) in layers.indexed) ...[
+              if (index > 0) const Divider(height: 20),
+              _layerSummary(context, materials[index], layer.progress),
+            ]
+          else
+            AppInfoRow(
+              label: l10n.adminText('label.raw_material'),
+              value: materials.join('\n'),
+              icon: Icons.layers_outlined,
+            ),
+        ],
+      ],
+    );
   }
 
   @override
@@ -1391,13 +1424,14 @@ class _OrderSummaryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final layers = preparationMaterialLayers;
-    final showCalculationDetails = layers == null &&
-        !workerMode &&
-        AppSession.instance.profile?.isAdminOrBrigader == true;
-    final plannedMeters = _workerOrderPlannedMeters(baseMetraj ?? map.baseLength);
-    final rows = layers == null
-        ? _standardRows(context, showCalculationDetails, plannedMeters)
-        : _preparationRows(context, layers, plannedMeters);
+    final plannedMeters =
+        _workerOrderPlannedMeters(baseMetraj ?? map.baseLength);
+    if (layers != null) {
+      return _preparationSummary(context, layers, plannedMeters);
+    }
+    final showCalculationDetails =
+        !workerMode && AppSession.instance.profile?.isAdminOrBrigader == true;
+    final rows = _standardRows(context, showCalculationDetails, plannedMeters);
     if (!detailPending && rows.isEmpty && !showCalculationDetails) {
       return const SizedBox.shrink();
     }
@@ -1418,10 +1452,10 @@ class _OrderSummaryCard extends StatelessWidget {
             titleStyle: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w500,
             ),
-            padding: layers == null ? null : const EdgeInsets.fromLTRB(14, 10, 10, 10),
-            subtitle: showCalculationDetails || layers != null
+            subtitle: showCalculationDetails
                 ? null
-                : context.l10n.productionText('worker.summary.expected.subtitle'),
+                : context.l10n
+                    .productionText('worker.summary.expected.subtitle'),
             subtitleStyle: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
               fontWeight: FontWeight.w400,
@@ -1433,9 +1467,7 @@ class _OrderSummaryCard extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: expanded
                 ? Padding(
-                    padding: layers == null
-                        ? const EdgeInsets.fromLTRB(14, 0, 14, 14)
-                        : const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

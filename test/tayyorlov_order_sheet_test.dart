@@ -176,12 +176,12 @@ void main() {
       expect(find.text('Buyurtma kodi'), findsOneWidget);
       expect(
         find.text('Kutilayotgan buyurtma ko‘rsatkichlari'),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(find.text('O‘lcham'), findsOneWidget);
+      expect(find.text('Buyurtma eni'), findsOneWidget);
       expect(find.text('1265 mm'), findsOneWidget);
       expect(find.text('Xomashyo'), findsOneWidget);
-      expect(find.text('Metr'), findsOneWidget);
+      expect(find.text('Jami metraj'), findsOneWidget);
       expect(find.text('8\u202f000 m'), findsOneWidget);
       expect(find.text('Og‘irlik'), findsNothing);
       expect(find.text('Val'), findsNothing);

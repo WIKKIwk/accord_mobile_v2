@@ -12,6 +12,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_sheet.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/widgets/preparation_cut_layout.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/sequence_apparatus_filter.dart';
@@ -854,6 +855,8 @@ void main() {
       api.pendingDetail = null;
       await tester.pumpAndSettle();
       expect(find.textContaining('Full master product 1'), findsOneWidget);
+      expect(find.byType(WorkerOrderDetailCard), findsNothing);
+      expect(tester.getSize(find.byType(BottomSheet)).height, lessThan(600));
       expect(find.text('Ochilgan'), findsOneWidget);
       expect(find.text('03.12.2026 09:05'), findsOneWidget);
       final width = find.text('384 mm');
@@ -917,29 +920,25 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Master product 1'));
       await tester.pumpAndSettle();
-      expect(find.text('Sana mavjud emas'), findsOneWidget);
+      expect(find.text('Sana mavjud emas'), findsNothing);
+      expect(find.text('Ochilgan'), findsNothing);
       expect(find.text('Qisman tayyor'), findsOneWidget);
-      Finder metric(String label, String value) => find.byWidgetPredicate(
-            (widget) => widget is Column &&
-                widget.children.length == 2 &&
-                widget.children.first is Text &&
-                (widget.children.first as Text).data == label &&
-                widget.children.last is Text &&
-                (widget.children.last as Text).data == value,
-            description: '$label $value',
+      Finder metric(String label, String value) => find.descendant(
+            of: find.widgetWithText(Row, label),
+            matching: find.text(value),
           );
       expect(find.text('Bichilmagan'), findsOneWidget);
       expect(metric('Tayyor', '400 m'), findsOneWidget);
-      expect(metric('Navbatda', '300 m'), findsOneWidget);
-      expect(metric('Qoldiq', '300 m'), findsOneWidget);
-      expect(metric('Qoldiq', '1\u202f000 m'), findsOneWidget);
+      expect(metric('Ishda yoki navbatda', '300 m'), findsOneWidget);
+      expect(metric('Rejalashtirilmagan', '300 m'), findsOneWidget);
+      expect(metric('Rejalashtirilmagan', '1\u202f000 m'), findsOneWidget);
       final ready = tester.getRect(metric('Tayyor', '400 m'));
-      final queued = tester.getRect(metric('Navbatda', '300 m'));
-      final remaining = tester.getRect(metric('Qoldiq', '300 m'));
-      expect(ready.top, queued.top);
-      expect(queued.top, remaining.top);
-      expect(ready.right, closeTo(queued.left, 0.01));
-      expect(queued.right, closeTo(remaining.left, 0.01));
+      final queued = tester.getRect(metric('Ishda yoki navbatda', '300 m'));
+      final remaining = tester.getRect(metric('Rejalashtirilmagan', '300 m'));
+      expect(ready.bottom, lessThan(queued.top));
+      expect(queued.bottom, lessThan(remaining.top));
+      expect(ready.right, queued.right);
+      expect(queued.right, remaining.right);
       final reads = api.listQueries.length;
       api.events.add({
         ...api.window(), 'type': 'checkpoint',
@@ -950,7 +949,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.text('Rezkada'), findsOneWidget);
-      expect(metric('Navbatda', '1\u202f000 m'), findsOneWidget);
+      expect(metric('Ishda yoki navbatda', '1\u202f000 m'), findsOneWidget);
       expect(metric('Tayyor', '1\u202f000 m'), findsOneWidget);
       expect(find.text('Qisman tayyor'), findsNothing);
       api.events.add({
@@ -963,7 +962,7 @@ void main() {
       }..remove('rows'));
       await tester.pumpAndSettle();
       expect(metric('Tayyor', '1\u202f000 m'), findsNWidgets(2));
-      expect(metric('Qoldiq', '0 m'), findsNWidgets(2));
+      expect(metric('Rejalashtirilmagan', '0 m'), findsNWidgets(2));
       expect(api.detailReads, ['zakaz-1']);
       expect(api.listQueries, hasLength(reads));
       api.events.add({
