@@ -861,14 +861,12 @@ void main() {
       expect(find.text('03.12.2026 09:05'), findsOneWidget);
       final width = find.text('384 mm');
       final materials = find.text('1. CPP — 12 mikron\n2. MPC — 14 mikron');
-      final length = find.text('1\u202f000 m');
       expect(width, findsOneWidget);
       expect(materials, findsOneWidget);
-      expect(length, findsOneWidget);
+      expect(find.text('Bichilmagan metraj'), findsOneWidget);
+      expect(find.text('1\u202f000 m'), findsNothing);
       expect(
           tester.getTopLeft(width).dy, lessThan(tester.getTopLeft(materials).dy));
-      expect(
-          tester.getTopLeft(width).dy, tester.getTopLeft(length).dy);
       expect(find.text('120 kg'), findsNothing);
       expect(find.text('Val'), findsNothing);
       expect(find.text('Taraf'), findsNothing);
@@ -903,6 +901,54 @@ void main() {
     }, () => MockClient(api.respond));
   });
 
+  for (final (tab, label, value) in const [
+    ('Rejasiz', 'Bichilmagan metraj', '8\u202f400 m'),
+    ('Jarayonda', 'Jarayondagi metraj', '8\u202f000 m'),
+    ('Tayyor', 'Tayyor metraj', '26\u202f100 m'),
+  ]) {
+    testWidgets('0313 shows only $tab metres in the list and sheet', (tester) async {
+      final api = _OrdersApi()
+        ..detailMaterialLayers = [
+          {
+            'material_name': 'PE PR', 'micron': 50, 'status': 'partial',
+            'ready_m': 26100, 'queued_m': 8000, 'remaining_m': 8400,
+          },
+        ];
+      api.listResponse = (request) async {
+        final phase = request.url.queryParameters['phase'];
+        return _response({
+          ...api.window(),
+          'phase': phase, 'scope': 'phase|$phase', 'total': 1,
+          'rows': [
+            {...api.row(1), 'code': '0313', 'material_layers': api.detailMaterialLayers},
+          ],
+        });
+      };
+      await http.runWithClient(() async {
+        await api.mount(tester);
+        tester.view.physicalSize = const Size(390, 844);
+        await tester.pumpAndSettle();
+        if (tab != 'Rejasiz') {
+          await tester.tap(find.text(tab));
+          await tester.pumpAndSettle();
+        }
+        expect(find.textContaining(value), findsOneWidget);
+        await tester.tap(find.text('Master product 1'));
+        await tester.pumpAndSettle();
+        expect(find.text(label), findsOneWidget);
+        expect(find.text(value), findsOneWidget);
+        expect(find.textContaining('PE PR — 50 mikron'), findsOneWidget);
+        for (final other in ['8\u202f400 m', '8\u202f000 m', '26\u202f100 m']) {
+          if (other != value) expect(find.textContaining(other), findsNothing);
+        }
+        expect(find.text('Jami metraj'), findsNothing);
+        expect(find.text('1\u202f000 m'), findsNothing);
+        expect(find.text('Qisman tayyor'), findsNothing);
+        await api.close(tester);
+      }, () => MockClient(api.respond));
+    });
+  }
+
   testWidgets('open layer metres follow the existing feed across tab changes',
       (tester) async {
     Map<String, dynamic> layer(String name, String status, int ready, int queued) => {
@@ -922,23 +968,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sana mavjud emas'), findsNothing);
       expect(find.text('Ochilgan'), findsNothing);
-      expect(find.text('Qisman tayyor'), findsOneWidget);
+      expect(find.text('Qisman tayyor'), findsNothing);
+      expect(find.text('Ishda yoki navbatda'), findsNothing);
+      expect(find.text('400 m'), findsNothing);
+      expect(find.text('Bichilmagan metraj'), findsOneWidget);
       Finder metric(String label, String value) => find.descendant(
             of: find.widgetWithText(Row, label),
             matching: find.text(value),
           );
-      expect(find.text('Bichilmagan'), findsOneWidget);
-      expect(metric('Tayyor', '400 m'), findsOneWidget);
-      expect(metric('Ishda yoki navbatda', '300 m'), findsOneWidget);
-      expect(metric('Rejalashtirilmagan', '300 m'), findsOneWidget);
-      expect(metric('Rejalashtirilmagan', '1\u202f000 m'), findsOneWidget);
-      final ready = tester.getRect(metric('Tayyor', '400 m'));
-      final queued = tester.getRect(metric('Ishda yoki navbatda', '300 m'));
-      final remaining = tester.getRect(metric('Rejalashtirilmagan', '300 m'));
-      expect(ready.bottom, lessThan(queued.top));
-      expect(queued.bottom, lessThan(remaining.top));
-      expect(ready.right, queued.right);
-      expect(queued.right, remaining.right);
+      final cpp = metric('1. CPP — 20 mikron', '300 m');
+      final pe = metric('2. PE — 20 mikron', '1\u202f000 m');
+      expect(cpp, findsOneWidget);
+      expect(pe, findsOneWidget);
+      expect(tester.getRect(cpp).right, tester.getRect(pe).right);
       final reads = api.listQueries.length;
       api.events.add({
         ...api.window(), 'type': 'checkpoint',
@@ -948,10 +990,9 @@ void main() {
         ],
       });
       await tester.pumpAndSettle();
-      expect(find.text('Rezkada'), findsOneWidget);
-      expect(metric('Ishda yoki navbatda', '1\u202f000 m'), findsOneWidget);
-      expect(metric('Tayyor', '1\u202f000 m'), findsOneWidget);
-      expect(find.text('Qisman tayyor'), findsNothing);
+      expect(find.text('Rezkada'), findsNothing);
+      expect(find.text('1\u202f000 m'), findsNothing);
+      expect(find.text('0 m'), findsOneWidget);
       api.events.add({
         ...api.window(), 'type':'list_delta', 'base_version':api.window()['version'],
         'version':'e' * 64, 'order_ids':['zakaz-2'], 'total':1,
@@ -961,8 +1002,8 @@ void main() {
         ],
       }..remove('rows'));
       await tester.pumpAndSettle();
-      expect(metric('Tayyor', '1\u202f000 m'), findsNWidgets(2));
-      expect(metric('Rejalashtirilmagan', '0 m'), findsNWidgets(2));
+      expect(find.text('1\u202f000 m'), findsNothing);
+      expect(find.text('0 m'), findsOneWidget);
       expect(api.detailReads, ['zakaz-1']);
       expect(api.listQueries, hasLength(reads));
       api.events.add({
@@ -970,7 +1011,7 @@ void main() {
         'watch_order_id':'zakaz-1', 'watched_layers': null,
       });
       await tester.pumpAndSettle();
-      expect(metric('Tayyor', '1\u202f000 m'), findsNothing);
+      expect(find.text('0 m'), findsNothing);
       await api.close(tester);
     }, () => MockClient(api.respond));
   });
@@ -998,7 +1039,7 @@ void main() {
       await tester.tap(find.text('Master product 1'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Full master product 1'), findsOneWidget);
-      expect(find.text('1\u202f000 m'), findsOneWidget);
+      expect(find.text('1\u202f000 m'), findsNothing);
       expect(find.byKey(const ValueKey('production-order-combo:zakaz-1')),
           findsNothing);
       expect(find.byKey(const ValueKey('production-order-combo-toggle')),

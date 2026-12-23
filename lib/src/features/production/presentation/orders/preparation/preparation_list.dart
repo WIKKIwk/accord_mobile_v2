@@ -1,5 +1,21 @@
 part of '../production_orders_screen.dart';
 
+enum _PreparationMetric {
+  remaining('Bichilmagan metraj', 'Qoldiq'),
+  queued('Jarayondagi metraj', 'Jarayonda'),
+  ready('Tayyor metraj', 'Tayyor');
+
+  const _PreparationMetric(this.label, this.shortLabel);
+  final String label;
+  final String shortLabel;
+
+  double metres(PreparationLayerProgress progress) => switch (this) {
+        remaining => progress.remaining,
+        queued => progress.queued,
+        ready => progress.ready,
+      };
+}
+
 /// Material-scoped order list for the preparation master.
 class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     with WidgetsBindingObserver, TickerProviderStateMixin {
@@ -817,6 +833,26 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
     );
   }
 
+  _PreparationMetric? get _metric => switch (_phase) {
+        'free' => _PreparationMetric.remaining,
+        'active' => _PreparationMetric.queued,
+        'ready' => _PreparationMetric.ready,
+        _ => null,
+      };
+
+  List<PreparationOrderMaterialLayer> _selectedLayers(
+      List<PreparationOrderMaterialLayer> layers) {
+    final material = _materials
+        .where((item) => item.materialId == _window?.selectedMaterialId)
+        .firstOrNull;
+    return [
+      for (final layer in layers)
+        if ((_micron == null || layer.micron == _micron) &&
+            (material == null || layer.materialName == material.materialName))
+          layer,
+    ];
+  }
+
   Future<void> _showDetail(PreparationOrderListRow row) async {
     if (!_current || _watchOrderId != null) return;
     _watchOrderId = row.id;
@@ -870,8 +906,13 @@ class _PreparationOrdersListState extends State<ProductionOrdersScreen>
                 onRetryDetail: retry,
                 baseMetraj: baseMetraj ?? saved.map.baseLength,
                 orderKg: orderKg ?? saved.map.orderKg,
-                preparationMaterialLayers:
-                    _watchedLayers ?? detail?.preparationMaterialLayers ?? const [],
+                preparationMetric: _metric,
+                preparationMaterialLayers: _selectedLayers(
+                  _watchedLayers ??
+                      (detail?.preparationMaterialLayers.isNotEmpty == true
+                          ? detail!.preparationMaterialLayers
+                          : row.materialLayers),
+                ),
                 customerName:
                     detail?.orderCustomers[row.id] ?? row.customerName,
                 queueStatesByApparatus: detail?.queueStates ?? const {},

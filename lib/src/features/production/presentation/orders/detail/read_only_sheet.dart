@@ -724,6 +724,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         // "Kutilayotgan buyurtma ko'rsatkichlari" ko'rinadi.
         summaryOnlyMode: !widget.workerMode &&
             AppSession.instance.profile?.role == UserRole.tayyorlovMasteri,
+        preparationMetric: widget.preparationMetric,
         preparationMaterialLayers: widget.preparationMaterialLayers,
         apparatusCatalog: widget.apparatusCatalog,
         baseMetraj: widget.baseMetraj,
@@ -3974,6 +3975,7 @@ class _ReadOnlyOrderDetailSheet extends StatefulWidget {
     this.apparatusCatalog = const [],
     this.baseMetraj,
     this.orderKg,
+    this.preparationMetric,
     this.preparationMaterialLayers = const [],
     this.customerName,
     AdminApparatus? apparatus,
@@ -4025,6 +4027,7 @@ class _ReadOnlyOrderDetailSheet extends StatefulWidget {
   final List<AdminApparatus> apparatusCatalog;
   final double? baseMetraj;
   final double? orderKg;
+  final _PreparationMetric? preparationMetric;
   final List<PreparationOrderMaterialLayer> preparationMaterialLayers;
   final String? customerName;
   final AdminApparatus? apparatus;

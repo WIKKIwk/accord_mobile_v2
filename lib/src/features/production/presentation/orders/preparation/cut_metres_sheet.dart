@@ -2,20 +2,27 @@ part of '../production_orders_screen.dart';
 
 extension _CutMetresEditor on _PreparationOrdersListState {
   String _cutRowLabel(PreparationOrderListRow row, bool manual) {
-    final left = <double>{
-      for (final m in row.cuttingMicrons)
-        if (_micron == null || _micron == m)
-          if (row.metresFor(m) case final metres?
-              when metres > 0 && metres < (row.cuttingLengthM ?? 0))
-            metres,
-      if (row.remainingMetres == null)
-        for (final layer in row.materialLayers)
-          if (layer.progress case final p?
-              when p.remaining > 0 && p.ready + p.queued > 0)
-            p.remaining,
-    };
+    final metric = _metric;
+    final metres = <double>{};
+    if (metric != null) {
+      for (final layer in _selectedLayers(row.materialLayers)) {
+        if (layer.progress case final progress?) {
+          final value = metric.metres(progress);
+          if (value > 1e-7) metres.add(value);
+        }
+      }
+      if (metric == _PreparationMetric.remaining &&
+          metres.isEmpty && row.remainingMetres != null) {
+        for (final m in row.cuttingMicrons) {
+          if (_micron != null && _micron != m) continue;
+          final left = row.metresFor(m);
+          if (left != null && left > 1e-7) metres.add(left);
+        }
+      }
+    }
     return [
-      if (left.isNotEmpty) 'Qoldiq ${left.map(_cutNumber).join(' / ')} m',
+      if (metric != null && metres.isNotEmpty)
+        '${metric.shortLabel} ${metres.map(_cutNumber).join(' / ')} m',
       if (manual && row.cuttingWidthMm != null)
         '${_cutNumber(row.cuttingWidthMm!)} mm',
     ].join(' · ');

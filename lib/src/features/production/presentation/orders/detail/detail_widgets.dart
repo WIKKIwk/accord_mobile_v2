@@ -93,6 +93,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
     required this.onUnlinkMaterial,
     required this.unlinkingMaterialBarcode,
     this.summaryOnlyMode = false,
+    this.preparationMetric,
     this.preparationMaterialLayers = const [],
     this.onMaterialsLinked,
     this.onWorkerMaterialUsed,
@@ -195,6 +196,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
   // "Kutilayotgan buyurtma ko'rsatkichlari" ko'rinadi.
   // Boshqa rollar uchun false bo'lib qoladi — ularga ta'sir qilmaydi.
   final bool summaryOnlyMode;
+  final _PreparationMetric? preparationMetric;
   final List<PreparationOrderMaterialLayer> preparationMaterialLayers;
   final Widget? outputProgress;
   final VoidCallback? onMaterialsLinked;
@@ -668,6 +670,7 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                     workerMode: workerMode,
                     baseMetraj: baseMetraj,
                     orderKg: orderKg,
+                    preparationMetric: preparationMetric,
                     preparationMaterialLayers:
                         summaryOnlyMode ? preparationMaterialLayers : null,
                     expanded: !detailPending && summaryExpanded,
@@ -1201,6 +1204,7 @@ class _OrderSummaryCard extends StatelessWidget {
     required this.workerMode,
     this.baseMetraj,
     this.orderKg,
+    this.preparationMetric,
     this.preparationMaterialLayers,
     required this.expanded,
     required this.onToggleExpanded,
@@ -1210,6 +1214,7 @@ class _OrderSummaryCard extends StatelessWidget {
   final bool workerMode;
   final double? baseMetraj;
   final double? orderKg;
+  final _PreparationMetric? preparationMetric;
   final List<PreparationOrderMaterialLayer>? preparationMaterialLayers;
   final bool expanded;
   final VoidCallback onToggleExpanded;
@@ -1268,84 +1273,31 @@ class _OrderSummaryCard extends StatelessWidget {
     return rows;
   }
 
-  Widget _metresLine(BuildContext context, String label, double metres,
-      {bool emphasis = false}) {
-    final theme = Theme.of(context);
-    final color =
-        emphasis ? theme.colorScheme.primary : theme.colorScheme.onSurface;
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Text(label,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: emphasis ? color : theme.colorScheme.onSurfaceVariant,
-                  fontWeight: emphasis ? FontWeight.w600 : null,
-                )),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: Text('${_cutNumber(metres)} m',
-                textAlign: TextAlign.end,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: color,
-                  fontWeight: emphasis ? FontWeight.bold : FontWeight.w600,
-                )),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _layerSummary(
-      BuildContext context, String title, PreparationLayerProgress? progress) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final status = switch (progress?.status) {
-      'ready' => 'Tayyor',
-      'partial' => 'Qisman tayyor',
-      'running' => 'Ishlab chiqarilmoqda',
-      'cutting' => 'Rezkada',
-      'queued' => 'Navbatda',
-      'free' => 'Bichilmagan',
-      _ => 'Ma’lumot yetarli emas',
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          runSpacing: 2,
-          children: [
-            Text(title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                )),
-            Text(status,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colors.primary,
-                )),
-          ],
-        ),
-        if (progress != null) ...[
-          _metresLine(context, 'Tayyor', progress.ready),
-          _metresLine(context, 'Ishda yoki navbatda', progress.queued),
-          _metresLine(context, 'Rejalashtirilmagan', progress.remaining,
-              emphasis: progress.remaining > 0),
-        ],
-      ],
-    );
-  }
-
   Widget _preparationSummary(BuildContext context,
-      List<PreparationOrderMaterialLayer> layers, int? plannedMeters) {
+      List<PreparationOrderMaterialLayer> allLayers, int? plannedMeters) {
+    if (detailPending) return const SizedBox.shrink();
     final l10n = context.l10n;
     final widthMm = map.widthMm;
+    final metric = preparationMetric;
+    final layers = <PreparationOrderMaterialLayer>[];
+    final values = <double?>[];
+    for (final layer in allLayers) {
+      final progress = layer.progress;
+      final value = progress == null ? null : metric?.metres(progress);
+      if (value != null && value <= 1e-7) continue;
+      layers.add(layer);
+      values.add(value);
+    }
+    final perLayer = values.toSet().length > 1;
+    final metres = metric == null
+        ? plannedMeters
+        : layers.isEmpty && allLayers.isNotEmpty
+            ? 0
+            : values.firstOrNull;
+    String formatMetres(num? value) => value == null
+        ? '—'
+        : l10n.productionText('worker.summary.preparation_meters_value',
+            values: {'value': _cutNumber(value)});
     final materials = <String>[];
     for (final (index, layer) in layers.indexed) {
       final prefix = layers.length > 1 ? '${index + 1}. ' : '';
@@ -1373,7 +1325,6 @@ class _OrderSummaryCard extends StatelessWidget {
             ],
           ),
         );
-    if (detailPending) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1388,26 +1339,33 @@ class _OrderSummaryCard extends StatelessWidget {
                       ? l10n.adminText('training.width_value',
                           values: {'value': formatRawQuantity(widthMm)})
                       : '—'),
-              dimension(
-                  l10n.productionText('worker.summary.preparation_meters'),
-                  plannedMeters == null
-                      ? '—'
-                      : l10n.productionText(
-                          'worker.summary.preparation_meters_value',
-                          values: {'value': _cutNumber(plannedMeters)})),
+              if (perLayer)
+                Text(metric!.label, style: theme.textTheme.labelLarge)
+              else
+                dimension(
+                    metric?.label ??
+                        l10n.productionText('worker.summary.preparation_meters'),
+                    formatMetres(metres)),
               Icon(expanded
                   ? Icons.expand_less_rounded
                   : Icons.expand_more_rounded),
             ]),
           ),
         ),
-        if (expanded) ...[
+        if (expanded && (metric == null || layers.isNotEmpty)) ...[
           const Divider(height: 20),
-          if (layers.any((layer) => layer.progress != null))
-            for (final (index, layer) in layers.indexed) ...[
-              if (index > 0) const Divider(height: 20),
-              _layerSummary(context, materials[index], layer.progress),
-            ]
+          if (perLayer)
+            for (final (index, material) in materials.indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(material)),
+                    Text(formatMetres(values[index]),
+                        style: theme.textTheme.titleMedium),
+                  ],
+                ),
+              )
           else
             AppInfoRow(
               label: l10n.adminText('label.raw_material'),
