@@ -89,7 +89,7 @@ class _OrdersApi {
         ],
       };
 
-  Map<String, dynamic> detail(String id) => {
+  Map<String, dynamic> detail(String id, {DateTime? opened}) => {
         'ok': true,
         'epoch': 'preparation-orders-test',
         'rev': 7,
@@ -98,6 +98,8 @@ class _OrdersApi {
           'preparation_material_layers': detailMaterialLayers,
         'maps': [
           {
+            if (opened != null)
+              'created_at_unix': opened.millisecondsSinceEpoch ~/ 1000,
             'map': {
               'id': id,
               'code': '01',
@@ -847,20 +849,23 @@ void main() {
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(api.detailReads, ['zakaz-1']);
       expect(find.textContaining('Full master product 1'), findsNothing);
-      api.pendingDetail!.complete(_response(api.detail('zakaz-1')));
+      api.pendingDetail!.complete(_response(
+          api.detail('zakaz-1', opened: DateTime(2026, 12, 3, 9, 5))));
       api.pendingDetail = null;
       await tester.pumpAndSettle();
       expect(find.textContaining('Full master product 1'), findsOneWidget);
+      expect(find.text('Ochilgan'), findsOneWidget);
+      expect(find.text('03.12.2026 09:05'), findsOneWidget);
       final width = find.text('384 mm');
       final materials = find.text('1. CPP — 12 mikron\n2. MPC — 14 mikron');
-      final length = find.text('1000 m');
+      final length = find.text('1\u202f000 m');
       expect(width, findsOneWidget);
       expect(materials, findsOneWidget);
       expect(length, findsOneWidget);
       expect(
           tester.getTopLeft(width).dy, lessThan(tester.getTopLeft(materials).dy));
       expect(
-          tester.getTopLeft(materials).dy, lessThan(tester.getTopLeft(length).dy));
+          tester.getTopLeft(width).dy, tester.getTopLeft(length).dy);
       expect(find.text('120 kg'), findsNothing);
       expect(find.text('Val'), findsNothing);
       expect(find.text('Taraf'), findsNothing);
@@ -875,7 +880,7 @@ void main() {
       expect(tester.getSize(receiptButton).height, greaterThanOrEqualTo(50));
       expect(
         tester.getTopLeft(receiptButton).dy - tester.getBottomLeft(formulaCard).dy,
-        10,
+        6,
       );
       expect(tester.getRect(receiptButton).left, tester.getRect(formulaCard).left);
       expect(tester.getRect(receiptButton).right, tester.getRect(formulaCard).right);
@@ -912,12 +917,29 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Master product 1'));
       await tester.pumpAndSettle();
+      expect(find.text('Sana mavjud emas'), findsOneWidget);
       expect(find.text('Qisman tayyor'), findsOneWidget);
+      Finder metric(String label, String value) => find.byWidgetPredicate(
+            (widget) => widget is Column &&
+                widget.children.length == 2 &&
+                widget.children.first is Text &&
+                (widget.children.first as Text).data == label &&
+                widget.children.last is Text &&
+                (widget.children.last as Text).data == value,
+            description: '$label $value',
+          );
       expect(find.text('Bichilmagan'), findsOneWidget);
-      expect(find.text('Tayyor: 400 m'), findsOneWidget);
-      expect(find.text('Navbatda: 300 m'), findsOneWidget);
-      expect(find.text('Qoldiq: 300 m'), findsOneWidget);
-      expect(find.text('Qoldiq: 1\u202f000 m'), findsOneWidget);
+      expect(metric('Tayyor', '400 m'), findsOneWidget);
+      expect(metric('Navbatda', '300 m'), findsOneWidget);
+      expect(metric('Qoldiq', '300 m'), findsOneWidget);
+      expect(metric('Qoldiq', '1\u202f000 m'), findsOneWidget);
+      final ready = tester.getRect(metric('Tayyor', '400 m'));
+      final queued = tester.getRect(metric('Navbatda', '300 m'));
+      final remaining = tester.getRect(metric('Qoldiq', '300 m'));
+      expect(ready.top, queued.top);
+      expect(queued.top, remaining.top);
+      expect(ready.right, closeTo(queued.left, 0.01));
+      expect(queued.right, closeTo(remaining.left, 0.01));
       final reads = api.listQueries.length;
       api.events.add({
         ...api.window(), 'type': 'checkpoint',
@@ -928,8 +950,8 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.text('Rezkada'), findsOneWidget);
-      expect(find.text('Navbatda: 1\u202f000 m'), findsOneWidget);
-      expect(find.text('Tayyor: 1\u202f000 m'), findsOneWidget);
+      expect(metric('Navbatda', '1\u202f000 m'), findsOneWidget);
+      expect(metric('Tayyor', '1\u202f000 m'), findsOneWidget);
       expect(find.text('Qisman tayyor'), findsNothing);
       api.events.add({
         ...api.window(), 'type':'list_delta', 'base_version':api.window()['version'],
@@ -940,8 +962,8 @@ void main() {
         ],
       }..remove('rows'));
       await tester.pumpAndSettle();
-      expect(find.text('Tayyor: 1\u202f000 m'), findsNWidgets(2));
-      expect(find.text('Qoldiq: 0 m'), findsNWidgets(2));
+      expect(metric('Tayyor', '1\u202f000 m'), findsNWidgets(2));
+      expect(metric('Qoldiq', '0 m'), findsNWidgets(2));
       expect(api.detailReads, ['zakaz-1']);
       expect(api.listQueries, hasLength(reads));
       api.events.add({
@@ -949,7 +971,7 @@ void main() {
         'watch_order_id':'zakaz-1', 'watched_layers': null,
       });
       await tester.pumpAndSettle();
-      expect(find.text('Tayyor: 1\u202f000 m'), findsNothing);
+      expect(metric('Tayyor', '1\u202f000 m'), findsNothing);
       await api.close(tester);
     }, () => MockClient(api.respond));
   });
@@ -977,7 +999,7 @@ void main() {
       await tester.tap(find.text('Master product 1'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Full master product 1'), findsOneWidget);
-      expect(find.text('1000 m'), findsOneWidget);
+      expect(find.text('1\u202f000 m'), findsOneWidget);
       expect(find.byKey(const ValueKey('production-order-combo:zakaz-1')),
           findsNothing);
       expect(find.byKey(const ValueKey('production-order-combo-toggle')),

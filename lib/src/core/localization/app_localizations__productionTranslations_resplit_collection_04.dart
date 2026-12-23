@@ -377,6 +377,11 @@ const _productionTranslationsPart04 = {
     'en': 'Order code',
     'ru': 'Код заказа',
   },
+  'worker.order.opened': {
+    'uz': 'Ochilgan',
+    'en': 'Opened',
+    'ru': 'Открыт',
+  },
   'worker.summary.expected.title': {
     'uz': 'Kutilayotgan buyurtma ko‘rsatkichlari',
     'en': 'Expected order metrics',

@@ -182,7 +182,7 @@ void main() {
       expect(find.text('1265 mm'), findsOneWidget);
       expect(find.text('Xomashyo'), findsOneWidget);
       expect(find.text('Metr'), findsOneWidget);
-      expect(find.text('8000 m'), findsOneWidget);
+      expect(find.text('8\u202f000 m'), findsOneWidget);
       expect(find.text('Og‘irlik'), findsNothing);
       expect(find.text('Val'), findsNothing);
 
