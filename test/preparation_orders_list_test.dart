@@ -12,6 +12,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_retry_state.dart';
+import 'package:accord_mobile_v2/src/features/preparation/presentation/widgets/preparation_cut_layout.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/orders/production_orders_screen.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/sequence_apparatus_filter.dart';
 import 'package:accord_mobile_v2/src/features/production/state/sequence_apparatus_store.dart';
@@ -1801,6 +1802,46 @@ void main() {
       }
       return api.respond(request);
     }));
+  });
+
+  testWidgets('narrow Hadavoy fits beside all four lanes and the free width',
+      (tester) async {
+    const groups = <PreparationCutGroup>[
+      (orderId: 'a', hadavoyIndex: null, label: '0126', title: 'Shakar',
+          width: 505, count: 4, metres: 156000),
+      (orderId: null, hadavoyIndex: 0, label: 'Hadavoy', title: 'Hadavoy',
+          width: 123, count: 1, metres: 39000),
+    ];
+    final stock = find.byKey(const ValueKey('cut-hadavoy-0'));
+    final free = find.byKey(const ValueKey('cut-add-hadavoy'));
+    Finder lane(int i) => find.byKey(ValueKey('cut-lane-a-$i'));
+    for (final width in [354.0, 328.0, 268.0]) {
+      (int, int)? moved;
+      int? edited;
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(
+        child: SizedBox(width: width, child: PreparationCutStrip(groups,
+          extra: 10, free: 377, laneOrder: const ['a', 'a', 'a', 'a', '@0'],
+          lengths: const {'a': [39000, 39000, 39000, 39000]},
+          onHadavoy: (_) {},
+          onMove: (from, to) => moved = (from, to),
+          onLaneLongPress: (_, i) => edited = i,
+        )),
+      ))));
+      final bounds = tester.getRect(find.byType(PreparationCutStrip));
+      expect(find.text('377 mm'), findsOneWidget);
+      for (final cell in [...List.generate(4, lane), stock, free]) {
+        final rect = tester.getRect(cell);
+        expect(rect.left, greaterThanOrEqualTo(bounds.left - .01));
+        expect(rect.right, lessThanOrEqualTo(bounds.right + .01));
+        expect(rect.width, greaterThanOrEqualTo(width >= 328 ? 47.9 : 40));
+        expect(cell.hitTestable(), findsOneWidget);
+      }
+      await tester.drag(stock, tester.getCenter(lane(1)) - tester.getCenter(stock));
+      await tester.pumpAndSettle();
+      expect(moved, (4, 1));
+      await tester.longPress(lane(3));
+      expect(edited, 3);
+    }
   });
 
   testWidgets('free strip space adds, edits, removes and submits unassigned hadavoy lanes',

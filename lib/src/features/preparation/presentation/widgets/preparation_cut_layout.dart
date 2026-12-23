@@ -1,5 +1,4 @@
-import 'dart:async';
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -146,7 +145,7 @@ class PreparationCutStrip extends StatelessWidget {
       });
     }
 
-    Widget strip(bool smallGap, {bool scrollable = false}) => SizedBox(
+    Widget strip(double gap) => SizedBox(
       height: lengths.isEmpty ? 46 : 62,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(9),
@@ -156,12 +155,11 @@ class PreparationCutStrip extends StatelessWidget {
             textDirection: TextDirection.ltr,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (laneOrder.isNotEmpty)
+              if (laneOrder.isNotEmpty || lengths.isNotEmpty)
                 Expanded(
                   flex: flex(groups.fold(0.0, (w, g) => w + g.width * g.count)),
                   child: _OrderedLanes(
                     key: ValueKey(laneOrder.join('|')),
-                    scrollable: scrollable,
                     groups: groups,
                     order: laneOrder,
                     onMove: onMove,
@@ -180,23 +178,19 @@ class PreparationCutStrip extends StatelessWidget {
                     flex: flex(extra),
                     child: ColoredBox(color: colors.outline)),
               if (available)
-                Flexible(
-                  flex: smallGap ? 0 : flex(free),
-                  fit: FlexFit.tight,
-                  child: SizedBox(
-                    width: smallGap ? 48 : null,
-                    child: Semantics(
-                      button: true,
-                      label: 'Hadavoy kadr qo‘shish · $freeText bo‘sh',
-                      child: GestureDetector(
-                        key: const ValueKey('cut-add-hadavoy'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onHadavoy!(null),
-                        child: Center(child: FittedBox(fit: BoxFit.scaleDown,
-                          child: Text(freeText, style: theme.textTheme.labelSmall
-                              ?.copyWith(color: colors.onSurfaceVariant)),
-                        )),
-                      ),
+                SizedBox(
+                  width: gap,
+                  child: Semantics(
+                    button: true,
+                    label: 'Hadavoy kadr qo‘shish · $freeText bo‘sh',
+                    child: GestureDetector(
+                      key: const ValueKey('cut-add-hadavoy'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onHadavoy!(null),
+                      child: Center(child: FittedBox(fit: BoxFit.scaleDown,
+                        child: Text(freeText, style: theme.textTheme.labelSmall
+                            ?.copyWith(color: colors.onSurfaceVariant)),
+                      )),
                     ),
                   ),
                 )
@@ -206,15 +200,13 @@ class PreparationCutStrip extends StatelessWidget {
         ),
       ),
     );
-    if (lengths.isEmpty && !available && laneOrder.isEmpty) return strip(false);
+    if (!available) return strip(0);
     return LayoutBuilder(builder: (context, box) {
-      final width = groups.fold(extra + free, (sum,g) => sum + g.width*g.count);
-      final needed = groups.fold(box.maxWidth, (w,g) =>
-        g.width > 0 ? max(w, 50 * width / g.width) : w);
-      final smallGap = available && needed * free / width < 48;
-      if (needed <= box.maxWidth) return strip(smallGap);
-      return SingleChildScrollView(scrollDirection: Axis.horizontal,
-          child: SizedBox(width: needed, child: strip(smallGap, scrollable: true)));
+      final width = groups.fold(extra + free, (sum, g) => sum + g.width * g.count);
+      final count = groups.fold(0, (n, g) => n + g.count);
+      final minimum = min(48.0, box.maxWidth / (count + 1));
+      final maximum = max(minimum, box.maxWidth - count * 50);
+      return strip((box.maxWidth * free / width).clamp(minimum, maximum));
     });
   }
 }
@@ -222,7 +214,6 @@ class PreparationCutStrip extends StatelessWidget {
 class _OrderedLanes extends StatefulWidget {
   const _OrderedLanes({
     super.key,
-    required this.scrollable,
     required this.groups,
     required this.order,
     required this.tile,
@@ -231,7 +222,6 @@ class _OrderedLanes extends StatefulWidget {
 
   final List<PreparationCutGroup> groups;
   final List<String> order;
-  final bool scrollable;
   final Widget Function(int, int, bool, bool) tile;
   final void Function(int, int)? onMove;
 
@@ -242,36 +232,11 @@ class _OrderedLanes extends StatefulWidget {
 class _OrderedLanesState extends State<_OrderedLanes> {
   int? _from;
   double _down = 0, _pointer = 0;
-  Timer? _scroll;
-
-  @override
-  void dispose() {
-    _scroll?.cancel();
-    super.dispose();
-  }
 
   double _localX(Offset global) =>
       (context.findRenderObject()! as RenderBox).globalToLocal(global).dx;
 
-  void _drag(Offset global) {
-    _scroll?.cancel();
-    setState(() => _pointer = _localX(global));
-    if (!widget.scrollable) return;
-    final scroll = Scrollable.maybeOf(context, axis: Axis.horizontal);
-    if (scroll == null) return;
-    final box = scroll.context.findRenderObject()! as RenderBox;
-    final x = box.globalToLocal(global).dx;
-    final step = x < 28 ? -5.0 : x > box.size.width - 28 ? 5.0 : 0.0;
-    if (step == 0) return;
-    _scroll = Timer.periodic(const Duration(milliseconds: 20), (timer) {
-      if (!mounted || !scroll.mounted || _from == null) return timer.cancel();
-      final p = scroll.position;
-      final next = (p.pixels + step).clamp(p.minScrollExtent, p.maxScrollExtent);
-      if (next == p.pixels) return timer.cancel();
-      p.jumpTo(next);
-      setState(() => _pointer = _localX(global));
-    });
-  }
+  void _drag(Offset global) => setState(() => _pointer = _localX(global));
 
   @override
   Widget build(BuildContext context) {
@@ -288,12 +253,22 @@ class _OrderedLanesState extends State<_OrderedLanes> {
       if (i >= 0) ordered.add(slots.removeAt(i));
     }
     ordered.addAll(slots);
-    final total = ordered.fold(0.0, (sum, s) => sum + widget.groups[s.group].width);
+    final mm = [for (final s in ordered) widget.groups[s.group].width];
+    final narrowestFirst = List.generate(mm.length, (i) => i)
+      ..sort((a, b) => mm[a].compareTo(mm[b]));
     final canMove = widget.onMove != null && ordered.length > 1;
     return LayoutBuilder(builder: (context, box) {
-      final widths = [
-        for (final s in ordered) box.maxWidth * widget.groups[s.group].width / total,
-      ];
+      // Give narrow lanes a readable label, then share the remaining space
+      // proportionally. Painting and drag hit testing use the same widths.
+      final widths = List.filled(mm.length, 0.0);
+      final minimum = min(50.0, box.maxWidth / mm.length);
+      var pixels = box.maxWidth;
+      var remaining = mm.fold(0.0, (sum, width) => sum + width);
+      for (final i in narrowestFirst) {
+        widths[i] = remaining > 0 ? max(minimum, pixels * mm[i] / remaining) : minimum;
+        pixels -= widths[i];
+        remaining -= mm[i];
+      }
       int hit(double x) {
         for (final (i, width) in widths.indexed) {
           x -= width;
@@ -329,7 +304,6 @@ class _OrderedLanesState extends State<_OrderedLanes> {
         left += widths[i];
       }
       void finish(bool commit) {
-        _scroll?.cancel();
         final source = _from;
         if (source == null) return;
         final target = hit(_pointer);
