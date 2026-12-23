@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' show max;
 
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +33,8 @@ class PreparationCutStrip extends StatelessWidget {
     required this.extra,
     this.free = 0,
     this.over = false,
+    this.laneOrder = const [],
+    this.onMove,
     this.onLaneLongPress,
     this.onHadavoy,
     this.locks = const {},
@@ -41,6 +44,8 @@ class PreparationCutStrip extends StatelessWidget {
   final List<PreparationCutGroup> groups;
   final double extra, free;
   final bool over;
+  final List<String> laneOrder;
+  final void Function(int, int)? onMove;
   final void Function(String, int)? onLaneLongPress;
   final ValueChanged<int?>? onHadavoy;
   final Map<String,Set<int>> locks;
@@ -53,7 +58,95 @@ class PreparationCutStrip extends StatelessWidget {
     int flex(double width) => max(1, (width * 1000).round());
     final available = free > 1e-7 && onHadavoy != null;
     final freeText = '${preparationCuttingNumber(free)} mm';
-    Widget strip(bool smallGap) => SizedBox(
+    Widget tile(int index, {int? lane, bool first = false, bool same = false}) {
+      final group = groups[index];
+      return LayoutBuilder(builder: (context, box) {
+        final stock = group.hadavoyIndex != null;
+        final foreground = stock && !over
+            ? theme.hadavoyText
+            : over
+            ? colors.onErrorContainer
+            : index.isEven
+                ? colors.onPrimaryContainer
+                : colors.onSecondaryContainer;
+        final width = '${preparationCuttingNumber(group.width)} mm';
+        final individual = lane != null || lengths.isNotEmpty || box.maxWidth / group.count >= 54;
+        final background = stock && !over
+            ? theme.hadavoySurface
+            : over
+            ? colors.errorContainer
+            : index.isEven
+                ? colors.primaryContainer
+                : colors.secondaryContainer;
+        final id = group.orderId;
+        Widget cell(int i) {
+          final edit = id == null || onLaneLongPress == null
+              ? null : () => onLaneLongPress!(id, i);
+          final locked = locks[id]?.contains(i) == true;
+          final metres = stock ? group.metres : lengths[id]?[i];
+          final label = group.label.isEmpty ? group.title : group.label;
+          final length = metres == null ? null : '${preparationCuttingNumber(metres)} m';
+          return GestureDetector(
+            key: stock ? ValueKey('cut-hadavoy-${group.hadavoyIndex}')
+                : id == null ? null : ValueKey('cut-lane-$id-$i'),
+            onTap: stock && onHadavoy != null ? () => onHadavoy!(group.hadavoyIndex) : null,
+            behavior: HitTestBehavior.opaque,
+            onLongPress: edit,
+            child: Semantics(
+              excludeSemantics: true,
+              label: [
+                label, if (individual) '${i+1}-kadr',
+                individual ? width : '${group.count} × $width',
+                if (length != null) length, if (locked) 'Qulflangan',
+              ].join(' · '),
+              hint: edit == null ? null : onMove == null
+                  ? 'Metrajni o‘zgartirish uchun bosib turing'
+                  : 'Joyini almashtirish uchun yonga suring, metraj uchun bosib turing',
+              child: Center(child: FittedBox(fit: BoxFit.scaleDown,
+                child: ColoredBox(color: background,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (locked) Icon(Icons.lock_outline, size: 13, color: foreground),
+                      Text(label, style: theme.textTheme.labelMedium?.copyWith(
+                          color: foreground, fontWeight: FontWeight.bold)),
+                    ]),
+                    Text(individual || group.count == 1 ? width : '${group.count} × $width',
+                        style: theme.textTheme.labelSmall?.copyWith(color: foreground)),
+                    if (length != null)
+                      Text(length, style: theme.textTheme.labelSmall?.copyWith(
+                          color: foreground, fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+              )),
+            ),
+          );
+        }
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: background,
+            border: first || same ? null : Border(
+              left: BorderSide(color: foreground, width: 1.5),
+            ),
+          ),
+          child: CustomPaint(
+            painter: CutLaneDividers(
+              lane == null ? List.filled(group.count, 1) : const [1],
+              foreground.withValues(alpha: .5),
+              leading: same,
+            ),
+            child: lane != null ? cell(lane) : Row(
+              textDirection: TextDirection.ltr,
+              children: [
+                for (var i = 0; i < (individual ? group.count : 1); i++)
+                  Expanded(child: cell(i)),
+              ],
+            ),
+          ),
+        );
+      });
+    }
+
+    Widget strip(bool smallGap, {bool scrollable = false}) => SizedBox(
       height: lengths.isEmpty ? 46 : 62,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(9),
@@ -63,93 +156,25 @@ class PreparationCutStrip extends StatelessWidget {
             textDirection: TextDirection.ltr,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (index, group) in groups.indexed)
+              if (laneOrder.isNotEmpty)
                 Expanded(
-                  flex: flex(group.width * group.count),
-                  child: LayoutBuilder(builder: (context, box) {
-                    final stock = group.hadavoyIndex != null;
-                    final foreground = stock && !over
-                        ? theme.hadavoyText
-                        : over
-                        ? colors.onErrorContainer
-                        : index.isEven
-                            ? colors.onPrimaryContainer
-                            : colors.onSecondaryContainer;
-                    final width = '${preparationCuttingNumber(group.width)} mm';
-                    final individual = lengths.isNotEmpty || box.maxWidth / group.count >= 54;
-                    final background = stock && !over
-                        ? theme.hadavoySurface
-                        : over
-                        ? colors.errorContainer
-                        : index.isEven
-                            ? colors.primaryContainer
-                            : colors.secondaryContainer;
-                    final id = group.orderId;
-                    Widget cell(int i) {
-                      final edit = id == null || onLaneLongPress == null
-                          ? null : () => onLaneLongPress!(id, i);
-                      final locked = locks[id]?.contains(i) == true;
-                      final metres = stock ? group.metres : lengths[id]?[i];
-                      final label = group.label.isEmpty ? group.title : group.label;
-                      final length = metres == null ? null : '${preparationCuttingNumber(metres)} m';
-                      return GestureDetector(
-                        key: stock ? ValueKey('cut-hadavoy-${group.hadavoyIndex}')
-                            : id == null ? null : ValueKey('cut-lane-$id-$i'),
-                        onTap: stock && onHadavoy != null ? () => onHadavoy!(group.hadavoyIndex) : null,
-                        behavior: HitTestBehavior.opaque,
-                        onLongPress: edit,
-                        child: Semantics(
-                          excludeSemantics: true,
-                          label: [
-                            label, if (individual) '${i+1}-kadr',
-                            individual ? width : '${group.count} × $width',
-                            if (length != null) length, if (locked) 'Qulflangan',
-                          ].join(' · '),
-                          hint: edit == null ? null : 'Metrajni o‘zgartirish uchun bosib turing',
-                          child: Center(child: FittedBox(fit: BoxFit.scaleDown,
-                            child: ColoredBox(color: background,
-                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                                  if (locked) Icon(Icons.lock_outline, size: 13, color: foreground),
-                                  Text(label, style: theme.textTheme.labelMedium?.copyWith(
-                                      color: foreground, fontWeight: FontWeight.bold)),
-                                ]),
-                                Text(individual || group.count == 1 ? width : '${group.count} × $width',
-                                    style: theme.textTheme.labelSmall?.copyWith(color: foreground)),
-                                if (length != null)
-                                  Text(length, style: theme.textTheme.labelSmall?.copyWith(
-                                      color: foreground, fontWeight: FontWeight.w600)),
-                              ]),
-                            ),
-                          )),
-                        ),
-                      );
-                    }
-                    return DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: background,
-                          border: index == 0
-                              ? null
-                              : Border(
-                                  left: BorderSide(
-                                      color: foreground, width: 1.5)),
-                        ),
-                        child: CustomPaint(
-                          painter: CutLaneDividers(List.filled(group.count, 1),
-                              foreground.withValues(alpha: .5)),
-                          child: Row(
-                            textDirection: TextDirection.ltr,
-                            children: [
-                              for (var i = 0;
-                                  i < (individual ? group.count : 1);
-                                  i++)
-                                Expanded(child: cell(i)),
-                            ],
-                          ),
-                        ),
-                      );
-                  }),
-                ),
+                  flex: flex(groups.fold(0.0, (w, g) => w + g.width * g.count)),
+                  child: _OrderedLanes(
+                    key: ValueKey(laneOrder.join('|')),
+                    scrollable: scrollable,
+                    groups: groups,
+                    order: laneOrder,
+                    onMove: onMove,
+                    tile: (group, lane, first, same) =>
+                        tile(group, lane: lane, first: first, same: same),
+                  ),
+                )
+              else
+                for (final (index, group) in groups.indexed)
+                  Expanded(
+                    flex: flex(group.width * group.count),
+                    child: tile(index, first: index == 0),
+                  ),
               if (extra > 0)
                 Expanded(
                     flex: flex(extra),
@@ -181,7 +206,7 @@ class PreparationCutStrip extends StatelessWidget {
         ),
       ),
     );
-    if (lengths.isEmpty && !available) return strip(false);
+    if (lengths.isEmpty && !available && laneOrder.isEmpty) return strip(false);
     return LayoutBuilder(builder: (context, box) {
       final width = groups.fold(extra + free, (sum,g) => sum + g.width*g.count);
       final needed = groups.fold(box.maxWidth, (w,g) =>
@@ -189,7 +214,140 @@ class PreparationCutStrip extends StatelessWidget {
       final smallGap = available && needed * free / width < 48;
       if (needed <= box.maxWidth) return strip(smallGap);
       return SingleChildScrollView(scrollDirection: Axis.horizontal,
-          child: SizedBox(width: needed, child: strip(smallGap)));
+          child: SizedBox(width: needed, child: strip(smallGap, scrollable: true)));
+    });
+  }
+}
+
+class _OrderedLanes extends StatefulWidget {
+  const _OrderedLanes({
+    super.key,
+    required this.scrollable,
+    required this.groups,
+    required this.order,
+    required this.tile,
+    required this.onMove,
+  });
+
+  final List<PreparationCutGroup> groups;
+  final List<String> order;
+  final bool scrollable;
+  final Widget Function(int, int, bool, bool) tile;
+  final void Function(int, int)? onMove;
+
+  @override
+  State<_OrderedLanes> createState() => _OrderedLanesState();
+}
+
+class _OrderedLanesState extends State<_OrderedLanes> {
+  int? _from;
+  double _down = 0, _pointer = 0;
+  Timer? _scroll;
+
+  @override
+  void dispose() {
+    _scroll?.cancel();
+    super.dispose();
+  }
+
+  double _localX(Offset global) =>
+      (context.findRenderObject()! as RenderBox).globalToLocal(global).dx;
+
+  void _drag(Offset global) {
+    _scroll?.cancel();
+    setState(() => _pointer = _localX(global));
+    if (!widget.scrollable) return;
+    final scroll = Scrollable.maybeOf(context, axis: Axis.horizontal);
+    if (scroll == null) return;
+    final box = scroll.context.findRenderObject()! as RenderBox;
+    final x = box.globalToLocal(global).dx;
+    final step = x < 28 ? -5.0 : x > box.size.width - 28 ? 5.0 : 0.0;
+    if (step == 0) return;
+    _scroll = Timer.periodic(const Duration(milliseconds: 20), (timer) {
+      if (!mounted || !scroll.mounted || _from == null) return timer.cancel();
+      final p = scroll.position;
+      final next = (p.pixels + step).clamp(p.minScrollExtent, p.maxScrollExtent);
+      if (next == p.pixels) return timer.cancel();
+      p.jumpTo(next);
+      setState(() => _pointer = _localX(global));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final slots = <({int group, int lane, String id})>[];
+    var stock = 0;
+    for (final (group, g) in widget.groups.indexed) {
+      for (var i = 0; i < g.count; i++) {
+        slots.add((group: group, lane: i, id: g.orderId ?? '@${stock++}'));
+      }
+    }
+    final ordered = <({int group, int lane, String id})>[];
+    for (final id in widget.order) {
+      final i = slots.indexWhere((slot) => slot.id == id);
+      if (i >= 0) ordered.add(slots.removeAt(i));
+    }
+    ordered.addAll(slots);
+    final total = ordered.fold(0.0, (sum, s) => sum + widget.groups[s.group].width);
+    final canMove = widget.onMove != null && ordered.length > 1;
+    return LayoutBuilder(builder: (context, box) {
+      final widths = [
+        for (final s in ordered) box.maxWidth * widget.groups[s.group].width / total,
+      ];
+      int hit(double x) {
+        for (final (i, width) in widths.indexed) {
+          x -= width;
+          if (x < 0) return i;
+        }
+        return widths.length - 1;
+      }
+      final from = _from;
+      final positions = List.generate(ordered.length, (i) => i);
+      if (from != null) positions.insert(hit(_pointer), positions.removeAt(from));
+      var left = 0.0;
+      final children = <Widget>[];
+      Widget? lifted;
+      for (final (index, i) in positions.indexed) {
+        final s = ordered[i];
+        final active = i == from;
+        final same = index > 0 && ordered[positions[index - 1]].group == s.group;
+        final tile = widget.tile(s.group, s.lane, index == 0, same);
+        final origin = widths.take(i).fold(0.0, (sum, w) => sum + w);
+        final item = AnimatedPositioned(
+          key: ValueKey(i),
+          duration: from == null || active ? Duration.zero : const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          left: active ? (origin + _pointer - _down).clamp(0.0, max(0.0, box.maxWidth - widths[i])) : left,
+          width: widths[i], top: 0, bottom: 0,
+          child: active ? Material(elevation: 5, child: tile) : tile,
+        );
+        if (active) {
+          lifted = item;
+        } else {
+          children.add(item);
+        }
+        left += widths[i];
+      }
+      void finish(bool commit) {
+        _scroll?.cancel();
+        final source = _from;
+        if (source == null) return;
+        final target = hit(_pointer);
+        setState(() => _from = null);
+        if (commit && source != target) widget.onMove?.call(source, target);
+      }
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragDown: !canMove ? null : (d) => _down = _localX(d.globalPosition),
+        onHorizontalDragStart: !canMove ? null : (d) {
+          _from = hit(_down);
+          _drag(d.globalPosition);
+        },
+        onHorizontalDragUpdate: !canMove ? null : (d) => _drag(d.globalPosition),
+        onHorizontalDragCancel: !canMove ? null : () => finish(false),
+        onHorizontalDragEnd: !canMove ? null : (_) => finish(true),
+        child: Stack(children: [...children, if (lifted != null) lifted]),
+      );
     });
   }
 }

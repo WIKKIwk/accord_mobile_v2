@@ -113,6 +113,7 @@ class PreparationCuttingJob {
 class PreparationCuttingPlan {
   PreparationCuttingPlan.fromJson(Map<String, dynamic> json)
       : manualCut = json['manual_cut'] == true,
+        laneOrder = (json['lane_order'] as List? ?? const []).cast<String>(),
         materialId = json['material_id'] as String? ?? '',
         material = json['material_name'] as String,
         mixedMaterials = json['mixed_materials'] == true,
@@ -135,6 +136,7 @@ class PreparationCuttingPlan {
 
   final String materialId, material;
   final bool manualCut;
+  final List<String> laneOrder;
   final bool mixedMaterials;
   final int micron;
   final String? warehouse;

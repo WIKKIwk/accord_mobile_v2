@@ -768,7 +768,8 @@ class _CuttingJobOrdersCard extends StatelessWidget {
             Text('Buyurtmalar (${plan.orders.length}) · $lanes ta kadr',
                 style: text.titleMedium),
             const SizedBox(height: 8),
-            PreparationCutStrip(groups, extra: plan.extraWidth, lengths: lengths),
+            PreparationCutStrip(groups, extra: plan.extraWidth, lengths: lengths,
+                laneOrder: plan.laneOrder),
             const SizedBox(height: 8),
             PreparationCutTable(
               groups,

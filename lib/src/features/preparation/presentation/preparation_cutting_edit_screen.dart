@@ -259,6 +259,7 @@ class _PreparationCuttingEditScreenState
     }
 
     final run = CuttingRun(lanes, width, parent, manualCut: widget.source.plan.manualCut,
+        laneOrder: widget.source.plan.laneOrder,
         variants: variants, rollLimit: limits.rollLimit);
     if ((run.manualCut || run.hadavoy.isNotEmpty) &&
         run.hadavoy.every((v) => v.metres < parent) &&

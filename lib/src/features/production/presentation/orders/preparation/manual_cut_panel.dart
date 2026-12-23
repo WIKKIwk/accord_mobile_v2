@@ -1,6 +1,15 @@
 part of '../production_orders_screen.dart';
 
 extension _ManualCutPanel on _PreparationOrdersListState {
+  void Function(int, int)? _laneMover(_MicronRun cut) {
+    if (_loading || _metreEditor(cut) == null) return null;
+    final revision = _cutRevision;
+    return (from, to) {
+      if (_loading || !_cutEditorCurrent(cut, revision)) return;
+      _applyCutEdit(cut, cut.run.moveLane(from, to));
+    };
+  }
+
   Widget _cutLayout(bool manual, bool visible, Widget content) => LayoutBuilder(
         builder: (context, box) => Column(
           children: [
@@ -45,6 +54,7 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             limits: limits,
             width: _manualWidth(Theme.of(context), run, limits),
             onEdit: _loading ? null : _metreEditor(cut),
+            onMove: _laneMover(cut),
             onHadavoy: _loading ? null : _hadavoyEditor(cut, limits),
           );
         },
@@ -226,6 +236,8 @@ extension _ManualCutPanel on _PreparationOrdersListState {
             const SizedBox(height: 6),
             PreparationCutStrip(groups,
                 key: const ValueKey('manual-cut-strip'),
+                laneOrder: run.physicalLanes,
+                onMove: _laneMover(cut),
                 onLaneLongPress: _metreEditor(cut),
                 onHadavoy: _hadavoyEditor(cut, limits),
                 locks: run.locks,

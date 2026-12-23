@@ -149,7 +149,8 @@ class CuttingLimits {
 class CuttingRun {
   const CuttingRun(this.lanes, this.width, this.metres,
       {this.limitingOrderId, this.variants = const [], this.rollLimit, this.manualCut = false,
-      this.locks = const {}});
+      this.locks = const {}, this.laneOrder = const []});
+  final List<String> laneOrder;
   final bool manualCut;
   final Map<String, Set<int>> locks;
   Iterable<String> get editedOrders => locks.keys;
@@ -181,6 +182,57 @@ class CuttingRun {
 
   double get overrunMetres => variants.where((v) => v.orderId != null || v.hadavoy)
       .fold(0.0, (sum, v) => sum + (v.hadavoy ? metres - v.metres : v.total));
+
+  // Order occurrences are indexed left to right. @N addresses stock only,
+  // so adding an order tail never changes a Hadavoy lane's identity.
+  List<String> get physicalLanes {
+    final stock = variants.where((v) => v.orderId == null)
+        .fold(0, (total, v) => total + v.lanes);
+    final left = {
+      for (final id in lanes.keys.toList()..sort()) id: lanes[id]!,
+      for (var i = 0; i < stock; i++) '@$i': 1,
+    };
+    final result = <String>[];
+    for (final id in laneOrder) {
+      if ((left[id] ?? 0) == 0) continue;
+      left[id] = left[id]! - 1;
+      result.add(id);
+    }
+    for (final entry in left.entries) {
+      result.addAll(List.filled(entry.value, entry.key));
+    }
+    return result;
+  }
+
+  CuttingRun moveLane(int from, int to) {
+    if (from == to) return this;
+    final order = physicalLanes;
+    final id = order[from];
+    int occurrence(int position) => order.take(position).where((s) => s == id).length;
+    final oldIndex = occurrence(from);
+    order.insert(to, order.removeAt(from));
+    final newIndex = occurrence(to);
+    int moved(int i) {
+      if (i == oldIndex) return newIndex;
+      if (i > oldIndex && i <= newIndex) return i - 1;
+      if (i < oldIndex && i >= newIndex) return i + 1;
+      return i;
+    }
+
+    return CuttingRun(lanes, width, metres, manualCut: manualCut,
+        limitingOrderId: limitingOrderId, rollLimit: rollLimit, laneOrder: order,
+        locks: {
+          ...locks,
+          if (locks[id] case final fixed?) id: fixed.map(moved).toSet(),
+        },
+        variants: [
+          for (final v in variants)
+            if (v.orderId == id && v.laneIndex != null)
+              CuttingVariant(v.width, v.lanes, v.metres, orderId: id,
+                  laneIndex: moved(v.laneIndex!))
+            else v,
+        ]);
+  }
 
   CuttingRun withHadavoy(List<CuttingVariant> stock, Map<String, double> widths) =>
       _withLengths(const {}, widths, locks, stock: stock);
@@ -247,16 +299,35 @@ class CuttingRun {
       lengths[id] = values;
       kept[id] = fixed;
     }
-    if (kept.isEmpty && previous.hadavoy.isEmpty) return this;
+    if (kept.isEmpty && previous.hadavoy.isEmpty && previous.laneOrder.isEmpty) return this;
     return _withLengths(lengths, {for (final o in orders) o.id: o.width}, kept,
-        stock: previous.hadavoy.toList());
+        stock: previous.hadavoy.toList(), previousOrder: previous.laneOrder);
   }
 
   CuttingRun _withLengths(Map<String, List<double>> changes,
       Map<String, double> widths, Map<String, Set<int>> fixed,
-      {List<CuttingVariant>? stock}) {
+      {List<CuttingVariant>? stock, List<String>? previousOrder}) {
     final lengths = {for (final id in lanes.keys) id: changes[id] ?? laneMetres(id)};
-    final stockLanes = stock ?? hadavoy;
+    final stockLanes = stock ?? hadavoy.toList();
+    final order = previousOrder ?? laneOrder;
+    final nextStock = <String, String>{};
+    if (order.isNotEmpty && previousOrder == null) {
+      final fillers = variants.where((v) => v.orderId == null && !v.hadavoy)
+          .fold(0, (n, v) => n + v.lanes);
+      var old = 0, filler = 0, h = 0;
+      for (final v in variants.where((v) => v.orderId == null)) {
+        if (v.hadavoy) {
+          final index = stockLanes.length == hadavoy.length ? h : stockLanes.indexOf(v);
+          if (index >= 0) nextStock['@$old'] = '@${fillers + index}';
+          h++;
+          old++;
+        } else {
+          for (var i = 0; i < v.lanes; i++) {
+            nextStock['@${old++}'] = '@${filler++}';
+          }
+        }
+      }
+    }
     final parent = stockLanes.fold(lengths.values.expand((v) => v).reduce(max),
         (m, lane) => max(m, lane.metres));
     final occupied = stockLanes.fold(width - hadavoyWidth, (w, lane) => w + lane.width);
@@ -278,6 +349,11 @@ class CuttingRun {
       }
     }
     return CuttingRun(lanes, occupied, parent,
+        laneOrder: previousOrder ?? [
+          for (final id in order)
+            if (!id.startsWith('@')) id
+            else if (nextStock[id] case final key?) key,
+        ],
         manualCut: manualCut, rollLimit: rollLimit, locks: fixed, variants: tails);
   }
 }
@@ -308,6 +384,8 @@ Map<String, Object?> preparationCuttingPlanPayload({
 }) =>
     {
       'material_id': materialId,
+      if (run.laneOrder.isNotEmpty && run.physicalLanes.length > 1)
+        'lane_order': run.physicalLanes,
       if (run.manualCut) 'manual_cut': true,
       if (mixedMaterials) 'mixed_materials': true,
       'micron': micron,
@@ -611,6 +689,7 @@ CuttingRun? proposeCuttingVariant(
   if (run.manualCut || run.hasEdits || run.variants.isNotEmpty) {
     if (extraLanes.isEmpty) return null;
     final filled = CuttingRun(run.lanes, width, run.metres,
+        laneOrder: run.laneOrder,
         manualCut: run.manualCut,
         locks: run.locks,
         rollLimit: run.rollLimit,

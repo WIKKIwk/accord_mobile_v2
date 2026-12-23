@@ -5,6 +5,33 @@ import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cut
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('interleaved lanes keep indexed tails, lengths and locks when moved', () {
+    const a = (id: 'zakaz-a', width: 750.0, metres: 9000.0);
+    const b = (id: 'zakaz-b', width: 900.0, metres: 5000.0);
+    const widths = {'zakaz-a': 750.0, 'zakaz-b': 900.0};
+    const limits = CuttingLimits(2200, 2530);
+    final first = manualCuttingRun([a,b], {a.id: 2, b.id: 1}, limits)
+        .editLanes(a, [4000, 5000], widths, locked: {0})!;
+    final moved = first.moveLane(0, 2);
+    expect(moved.physicalLanes, [a.id, b.id, a.id]);
+    expect(moved.locks[a.id], {1});
+    expect(moved.laneMetres(a.id), [5000, 4000]);
+    expect(moved.output(a.id), 9000);
+    expect(moved.metres, first.metres);
+    expect(moved.width, first.width);
+    final data = preparationCuttingPlanPayload(materialId: 'film',
+        micron: 65, run: moved, widths: widths);
+    expect(data['lane_order'], [a.id, b.id, a.id]);
+    expect((data['variants'] as List).single['lane_index'], 1);
+    expect((data['variants'] as List).single['metres_per_lane'], 1000);
+    final more = manualCuttingRun([a,b], {a.id: 3, b.id: 1}, limits)
+        .restoreLocks(moved, [a,b])!;
+    expect(more.physicalLanes, [a.id, b.id, a.id, a.id]);
+    expect(more.laneMetres(a.id)[1], 4000);
+    expect(moved.moveLane(2, 0).laneMetres(a.id), [4000, 5000]);
+    expect(moved.moveLane(2, 0).locks[a.id], {0});
+  });
+
   test('manual 12 micron rolls keep the 14000 m order on four 5000 m rolls', () {
     final limits = CuttingLimits.fromSettings({
       'mouth_width_min_m': 2.2,

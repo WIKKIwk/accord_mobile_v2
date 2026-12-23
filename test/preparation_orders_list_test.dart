@@ -1904,11 +1904,16 @@ void main() {
       expect(find.text('01 · 1-kadr · 735 mm × 1\u202f000 m'), findsOneWidget);
       expect(find.text('01 · 2-kadr · 735 mm × 1\u202f000 m'), findsOneWidget);
       expect(find.text('Hadavoy 1 · 550 mm × 2\u202f000 m'), findsOneWidget);
+      final lastStock = find.text('Hadavoy').last;
+      final secondLane = find.byKey(const ValueKey('cut-lane-zakaz-1-1'));
+      await tester.drag(lastStock, tester.getCenter(secondLane) - tester.getCenter(lastStock));
+      await tester.pumpAndSettle();
       await tap(submit);
       await tap(find.text('Formula tanlang'));
       await tap(find.text('Asosiy'));
       await tap(find.widgetWithText(FilledButton, 'Navbatga topshirish'));
       expect(submitted?['parent_metres'], 20000);
+      expect(submitted?['lane_order'], ['zakaz-1', '@1', 'zakaz-1', '@0']);
       expect(submitted?['width_mm'], 2530);
       expect(submitted?['orders'].single['metres'], 38000);
       final stock = (submitted!['variants'] as List).where((v) => v['hadavoy'] == true);
@@ -2085,15 +2090,23 @@ void main() {
       await tap(find.byTooltip('1-kadr qulfini ochish'));
       await tap(confirm);
       expect(find.descendant(of: sheet, matching: find.byIcon(Icons.lock_outline)), findsOneWidget);
+      Finder frame(int i) => find.byKey(ValueKey('cut-lane-zakaz-1-$i')).last;
+      await tester.drag(frame(3), tester.getCenter(frame(0)) - tester.getCenter(frame(3)));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: frame(0), matching: find.byIcon(Icons.lock_outline)), findsOneWidget);
+      await open(sheet, 0, '2166');
+      await tap(find.text('Bekor qilish'));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      expect(find.descendant(of: frame(0), matching: find.text('2\u202f166 m')), findsOneWidget);
       await tap(find.byKey(const ValueKey('preparation-cut-submit')));
       await tap(find.text('Formula tanlang'));
       await tap(find.text('Asosiy'));
       await tap(find.widgetWithText(FilledButton, 'Navbatga topshirish'));
       expect(submitted?['parent_metres'], 5000);
       expect(submitted?['orders'].single['metres'], 13500);
-      expect([for (final v in submitted!['variants']) v['lane_index']], [1,2,3]);
+      expect({for (final v in submitted!['variants']) v['lane_index']: v['metres_per_lane']},
+          {0: 2834, 2: 1833, 3: 1833});
       expect(find.textContaining('Qoldiq 1\u202f000 m'), findsOneWidget);
       // Let the submission snackbar clear before checking the lock warning.
       await tester.pump(const Duration(seconds: 5));
@@ -2274,10 +2287,28 @@ void main() {
       expect(find.text('Variantlar'), findsNothing);
       expect(find.text('0190 · 1-kadr · 775 mm × 2\u202f500 m'), findsOneWidget);
       expect(find.text('0191 · 1-kadr · 775 mm × 5\u202f000 m'), findsOneWidget);
+      Finder lane(int id) => find.byKey(ValueKey('cut-lane-zakaz-$id-0')).last;
+      List<int> displayed() => [1, 2, 3]..sort((a, b) =>
+          tester.getCenter(lane(a)).dx.compareTo(tester.getCenter(lane(b)).dx));
+      Future<void> move(int id, int target) async {
+        await tester.drag(lane(id), tester.getCenter(lane(target)) - tester.getCenter(lane(id)));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('cut-order-metres')), findsNothing);
+      }
+      await move(1, 3);
+      expect(displayed(), [2, 3, 1]);
       final send = find.byKey(const ValueKey('preparation-cut-submit'));
       expect(find.text('Variant limitidan oshdi'), findsNothing);
       expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
       await tap(find.byTooltip('Bichim tafsilotlari'));
+      expect(displayed(), [2, 3, 1]);
+      await move(1, 3);
+      expect(displayed(), [2, 1, 3]);
+      await tester.longPress(lane(1));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(find.byKey(
+          const ValueKey('cut-order-metres'))).initialValue, '7500');
+      await tap(find.widgetWithText(OutlinedButton, 'Bekor qilish'));
       expect(find.textContaining('1-rulon · Buyurtmaga 5\u202f000 m · Astatka 0 m'),
           findsOneWidget);
       expect(find.textContaining('1-rulon · Buyurtmaga 2\u202f500 m · Astatka 2\u202f500 m'),
@@ -2287,6 +2318,7 @@ void main() {
       expect(find.textContaining('Jami astatka'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      expect(displayed(), [2, 1, 3]);
       await tester.longPress(find.byKey(const ValueKey('cut-lane-zakaz-1-0')));
       await tester.pumpAndSettle();
       final field = find.byKey(const ValueKey('cut-order-metres'));
@@ -2298,6 +2330,7 @@ void main() {
       expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
       expect(find.text('0190 · 1-kadr · 775 mm × 2\u202f500 m'), findsNothing);
       expect(find.text('0191 · 1-kadr · 775 mm × 2\u202f500 m'), findsOneWidget);
+      expect(displayed(), [2, 1, 3]);
       await api.close(tester);
     }, () => MockClient((request) async {
       if (request.url.path.endsWith('/apparatus-settings')) {

@@ -7,6 +7,7 @@ class _ManualCutDetails extends StatelessWidget {
     required this.limits,
     required this.width,
     required this.onEdit,
+    required this.onMove,
     required this.onHadavoy,
   });
 
@@ -15,6 +16,7 @@ class _ManualCutDetails extends StatelessWidget {
   final CuttingLimits limits;
   final _ManualWidth width;
   final void Function(String, int)? onEdit;
+  final void Function(int, int)? onMove;
   final ValueChanged<int?>? onHadavoy;
 
   @override
@@ -95,6 +97,8 @@ class _ManualCutDetails extends StatelessWidget {
             const SizedBox(height: 12),
             PreparationCutStrip(groups,
                 key: const ValueKey('manual-cut-strip'),
+                laneOrder: run.physicalLanes,
+                onMove: onMove,
                 onLaneLongPress: onEdit,
                 onHadavoy: onHadavoy,
                 locks: run.locks,
