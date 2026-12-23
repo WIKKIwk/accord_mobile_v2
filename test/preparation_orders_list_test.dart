@@ -878,7 +878,12 @@ void main() {
         tester.widget<FilledButton>(receiptButton).style?.shape?.resolve({}),
         isA<StadiumBorder>(),
       );
-      expect(tester.getSize(receiptButton).height, greaterThanOrEqualTo(50));
+      expect(tester.getSize(receiptButton).height, greaterThanOrEqualTo(64));
+      expect(tester.getSize(formulaCard), tester.getSize(receiptButton));
+      expect(
+        tester.widget<OutlinedButton>(formulaCard).style?.shape?.resolve({}),
+        isA<StadiumBorder>(),
+      );
       expect(
         tester.getTopLeft(receiptButton).dy - tester.getBottomLeft(formulaCard).dy,
         6,
@@ -937,7 +942,17 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(label), findsOneWidget);
         expect(find.text(value), findsOneWidget);
-        expect(find.textContaining('PE PR — 50 mikron'), findsOneWidget);
+        final material = find.textContaining('PE PR — 50 mikron');
+        expect(material, findsOneWidget);
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(material, findsOneWidget);
+        for (final icon in [Icons.expand_more_rounded, Icons.expand_less_rounded]) {
+          expect(
+            find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(icon)),
+            findsNothing,
+          );
+        }
         for (final other in ['8\u202f400 m', '8\u202f000 m', '26\u202f100 m']) {
           if (other != value) expect(find.textContaining(other), findsNothing);
         }

@@ -691,14 +691,13 @@ class _ReadOnlyOrderDetailContent extends StatelessWidget {
                       RouteAccess.canOpen(AppRoutes.gscaleMode))
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: SpringPressable(
-                        child: FilledButton.icon(
-                          onPressed: () =>
-                              _openMaterialOrderReceipt(context, order),
-                          icon: const Icon(Icons.scale_outlined),
-                          label: const UrduAwareText('Homashyo kirimi'),
-                          style: appPillActionButtonStyle,
-                        ),
+                      child: SwitcherAddButton(
+                        buttonKey: const ValueKey('tayyorlov-receipt-button'),
+                        padding: EdgeInsets.zero,
+                        onPressed: () => _openMaterialOrderReceipt(context, order),
+                        icon: Icons.scale_outlined,
+                        label: context.l10n.uiText('Homashyo kirimi'),
+                        side: BorderSide.none,
                       ),
                     ),
                   if (!summaryOnlyMode && (!workerMode || summaryExpanded))
@@ -1067,12 +1066,13 @@ class _TayyorlovFormulaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      key: const ValueKey('tayyorlov-formula-button'),
+    return SwitcherAddButton(
+      buttonKey: const ValueKey('tayyorlov-formula-button'),
+      padding: EdgeInsets.zero,
+      outlined: true,
       onPressed: () => _openForOrder(context),
-      icon: const Icon(Icons.functions_rounded),
-      label: const UrduAwareText('Shnek formulalar'),
-      style: appPillActionButtonStyle,
+      icon: Icons.functions_rounded,
+      label: context.l10n.uiText('Shnek formulalar'),
     );
   }
 }
@@ -1328,31 +1328,22 @@ class _OrderSummaryCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        InkWell(
-          onTap: onToggleExpanded,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Row(children: [
-              dimension(
-                  l10n.productionText('worker.summary.preparation_width'),
-                  widthMm != null && widthMm > 0
-                      ? l10n.adminText('training.width_value',
-                          values: {'value': formatRawQuantity(widthMm)})
-                      : '—'),
-              if (perLayer)
-                Text(metric!.label, style: theme.textTheme.labelLarge)
-              else
-                dimension(
-                    metric?.label ??
-                        l10n.productionText('worker.summary.preparation_meters'),
-                    formatMetres(metres)),
-              Icon(expanded
-                  ? Icons.expand_less_rounded
-                  : Icons.expand_more_rounded),
-            ]),
-          ),
-        ),
-        if (expanded && (metric == null || layers.isNotEmpty)) ...[
+        Row(children: [
+          dimension(
+              l10n.productionText('worker.summary.preparation_width'),
+              widthMm != null && widthMm > 0
+                  ? l10n.adminText('training.width_value',
+                      values: {'value': formatRawQuantity(widthMm)})
+                  : '—'),
+          if (perLayer)
+            Text(metric!.label, style: theme.textTheme.labelLarge)
+          else
+            dimension(
+                metric?.label ??
+                    l10n.productionText('worker.summary.preparation_meters'),
+                formatMetres(metres)),
+        ]),
+        if (metric == null || layers.isNotEmpty) ...[
           const Divider(height: 20),
           if (perLayer)
             for (final (index, material) in materials.indexed)

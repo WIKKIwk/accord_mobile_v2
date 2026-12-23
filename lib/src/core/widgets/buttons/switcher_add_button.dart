@@ -10,6 +10,8 @@ class SwitcherAddButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.side,
+    this.outlined = false,
+    this.padding = const EdgeInsets.symmetric(horizontal: 8),
   });
 
   final Key buttonKey;
@@ -17,15 +19,18 @@ class SwitcherAddButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   final BorderSide? side;
+  final bool outlined;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final button = outlined ? OutlinedButton.icon : FilledButton.icon;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: padding,
       child: SpringPressable(
         enabled: onPressed != null,
-        child: FilledButton.icon(
+        child: button(
           key: buttonKey,
           onPressed: onPressed,
           style: FilledButton.styleFrom(
