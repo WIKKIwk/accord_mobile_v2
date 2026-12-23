@@ -10,6 +10,7 @@ import '../../../core/printing/progress_printer_option.dart';
 import '../../../core/production/preparation_orders_warm_store.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
+import '../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../core/widgets/feedback/inline_error_message.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
@@ -510,7 +511,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
       textInputAction:
           unit == 'kg' ? TextInputAction.done : TextInputAction.next,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      style: Theme.of(context).textTheme.titleLarge,
+      style: Theme.of(context).textTheme.titleMedium,
       onTap: () {
         if (width != null) {
           controller.selection = TextSelection(
@@ -518,6 +519,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
         }
       },
       decoration: InputDecoration(
+        isDense: true,
         labelText: label,
         floatingLabelBehavior: FloatingLabelBehavior.always,
         suffixText: unit,
@@ -546,14 +548,20 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     );
   }
 
+  static final _actionStyle = appPillActionButtonStyle.copyWith(
+    minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+    visualDensity: VisualDensity.standard,
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+  );
+
   Widget _orderCard(_Row? order) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     if (order == null) {
       return FilledButton.tonalIcon(
           onPressed: _busy ? null : _pick,
-          icon: const Icon(Icons.search),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 60)),
+          icon: const Icon(Icons.search_rounded, size: 20),
+          style: _actionStyle,
           label: const Text('Buyurtma va material tanlang'));
     }
     final total = order['total_m'] as num;
@@ -565,7 +573,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
       child: InkWell(
         onTap: _busy ? null : _pick,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -583,10 +591,10 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
             Text(
                 '${_film(order)}${order['closed'] == true ? ' · Yopilgan' : ''}',
                 style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
             Wrap(
                 alignment: WrapAlignment.spaceBetween,
-                spacing: 20,
+                spacing: 12,
                 runSpacing: 8,
                 children: [
                   for (final item in [
@@ -600,11 +608,11 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
                               style: theme.textTheme.bodyMedium
                                   ?.copyWith(color: colors.onSurfaceVariant)),
                           Text('${_n(item.$2)} m',
-                              style: theme.textTheme.titleLarge?.copyWith(
+                              style: theme.textTheme.titleMedium?.copyWith(
                                   color: item.$3, fontWeight: FontWeight.bold)),
                         ]),
                 ]),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             LinearProgressIndicator(
                 value: (1 - left / total).clamp(0.0, 1.0),
                 minHeight: 6,
@@ -615,23 +623,83 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     );
   }
 
+  Widget _choiceLabel(IconData icon, String label) {
+    final theme = Theme.of(context);
+    return Row(children: [
+      Icon(icon, size: 20, color: theme.colorScheme.primary),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(label,
+            style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
+      ),
+    ]);
+  }
+
+  Widget _warehousePicker() {
+    final colors = Theme.of(context).colorScheme;
+    Widget label(String name) => _choiceLabel(Icons.warehouse_outlined, name);
+    return Material(
+      color: colors.surfaceContainerLowest,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: _warehouses.length == 1
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: label(_warehouse!)),
+            )
+          : DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: _warehouse,
+                isExpanded: true,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                borderRadius: BorderRadius.circular(20),
+                icon: const Icon(Icons.expand_more_rounded, size: 20),
+                hint: label('Tayyor rulon ombori'),
+                selectedItemBuilder: (_) => _warehouses.map(label).toList(),
+                items: [
+                  for (final warehouse in _warehouses)
+                    DropdownMenuItem(
+                      value: warehouse,
+                      child: Text(warehouse, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: _busy ? null : (w) => setState(() => _warehouse = w),
+              ),
+            ),
+    );
+  }
+
   Widget _printerButton() {
     final printer = _printer;
+    final colors = Theme.of(context).colorScheme;
     return Row(children: [
       Expanded(
-          child: OutlinedButton.icon(
-        onPressed: _busy ? null : _choosePrinter,
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-        icon: const Icon(Icons.print_outlined),
-        label: Text(printer == null ? 'Printer tanlash' : printer.printerLabel,
-            overflow: TextOverflow.ellipsis),
-      )),
-      if (printer != null)
-        IconButton(
+        child: TextButton(
+          onPressed: _busy ? null : _choosePrinter,
+          style: _actionStyle.copyWith(
+            backgroundColor:
+                WidgetStatePropertyAll(colors.surfaceContainerLowest),
+          ),
+          child: Row(children: [
+            Expanded(
+              child: _choiceLabel(Icons.print_outlined,
+                  printer?.printerLabel ?? 'Printer tanlash'),
+            ),
+            Icon(Icons.chevron_right_rounded,
+                size: 20, color: colors.onSurfaceVariant),
+          ]),
+        ),
+      ),
+      if (printer != null) ...[
+        const SizedBox(width: 6),
+        IconButton.filledTonal(
           tooltip: 'Avtomatik chop etishni o‘chirish',
           onPressed: _busy ? null : () => setState(() => _printer = null),
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.close_rounded),
         ),
+      ],
     ]);
   }
 
@@ -641,14 +709,16 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     final theme = Theme.of(context);
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 132),
+      padding: const EdgeInsets.all(8),
       children: [
         if (retry != null) ...[
           Text(
               'Tasdiqlanmagan kirim · ${retry['order_id']} · ${retry['width_mm']} mm · ${retry['metres']} m · ${retry['kg']} kg'),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
           _printerButton(),
+          const SizedBox(height: 6),
           FilledButton(
+              style: _actionStyle,
               onPressed: _busy || !_confirmed ? null : _save,
               child: const Text('Kirimni qayta tekshirish')),
         ] else if (_warehouses.isEmpty)
@@ -657,39 +727,20 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
           const Text('Qolgan metraji bor buyurtmalar topilmadi.')
         else ...[
           _orderCard(order),
-          const SizedBox(height: 14),
-          if (_warehouses.length == 1)
-            Row(children: [
-              const Icon(Icons.warehouse_outlined, size: 22),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: Text(_warehouse!, style: theme.textTheme.titleSmall)),
-            ])
-          else
-            DropdownButtonFormField<String>(
-              key: ValueKey(_warehouse),
-              initialValue: _warehouse,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                  labelText: 'Tayyor rulon ombori',
-                  border: OutlineInputBorder()),
-              items: [
-                for (final warehouse in _warehouses)
-                  DropdownMenuItem(value: warehouse, child: Text(warehouse))
-              ],
-              onChanged: _busy ? null : (w) => setState(() => _warehouse = w),
-            ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 6),
+          _warehousePicker(),
+          const SizedBox(height: 6),
           if (order != null)
             Form(
               key: _form,
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const SizedBox(height: 6),
                     _metric(_width, 'Rulon eni', 'mm',
                         width: ReceiptRollWidth(
                             (order['width_mm'] as num).toDouble())),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 10),
                     if (order['roll_limit_m'] case final num max) ...[
                       Text(
                           '${_n(order['micron'])} µm · Bir rulon ${_n(max)} m gacha',
@@ -704,29 +755,27 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
                       if (constraints.maxWidth < 325 ||
                           MediaQuery.textScalerOf(context).scale(16) > 19) {
                         return Column(
-                            children: [metres, const SizedBox(height: 16), kg]);
+                            children: [metres, const SizedBox(height: 12), kg]);
                       }
                       return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(child: metres),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 8),
                             Expanded(child: kg),
                           ]);
                     }),
                     _allocation(order),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 10),
                   ]),
             ),
           _printerButton(),
           if (order != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
             FilledButton.icon(
               onPressed:
                   _busy || !_confirmed || _warehouse == null ? null : _save,
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 56),
-                  textStyle: theme.textTheme.titleMedium),
+              style: _actionStyle,
               icon: Icon(
                   _printer == null ? Icons.add_rounded : Icons.print_rounded),
               label: Text(_printer == null
@@ -749,7 +798,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
         .toList();
     return Column(children: [
       Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(8),
           child: AppSearchField(
               controller: _search,
               focusNode: _focus,
@@ -759,14 +808,14 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
               onClear: () => setState(_search.clear))),
       if (_rolls.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
           child: _printerButton(),
         ),
       Expanded(
           child: rolls.isEmpty
               ? const Center(child: Text('Rulonlar topilmadi'))
               : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 144),
+                  padding: const EdgeInsets.only(bottom: 8),
                   itemCount: rolls.length,
                   itemBuilder: (context, i) {
                     final r = rolls[i];

@@ -10,6 +10,7 @@ import 'package:accord_mobile_v2/src/core/production/preparation_orders_warm_sto
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:accord_mobile_v2/src/core/theme/app_theme.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import 'package:accord_mobile_v2/src/features/gscale/material_receipt_defaults.dart';
 import 'package:accord_mobile_v2/src/features/preparation/logic/preparation_opening_sync.dart';
@@ -57,7 +58,8 @@ const input = {
 http.Response reply(Object data) => http.Response(jsonEncode(data), 200,
     headers: {'content-type': 'application/json; charset=utf-8'});
 
-Widget openingApp({OpeningFeed? live}) => MaterialApp(
+Widget openingApp({OpeningFeed? live, ThemeData? theme}) => MaterialApp(
+    theme: theme,
     locale: const Locale('uz'),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
@@ -153,6 +155,56 @@ void main() {
     for (final value in [479.999999, 530.000001, double.nan]) {
       expect(range.allows(value), isFalse);
     }
+  });
+
+  testWidgets(
+      'compact receipt controls fit a small phone and allow warehouse selection',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    ProductionSnapshotStore.debugOverride =
+        ProductionSnapshotStore(backend: MemoryProductionSnapshotBackend());
+    addTearDown(() => ProductionSnapshotStore.debugOverride = null);
+    await http.runWithClient(() async {
+      await tester.pumpWidget(openingApp(theme: AppTheme.light()));
+      await tester.pumpAndSettle();
+      final order = find.ancestor(
+          of: find.text('Buyurtma va material tanlang'),
+          matching: find.bySubtype<FilledButton>());
+      final warehouse = find.byType(DropdownButton<String>);
+      final printer = find.widgetWithText(TextButton, 'Printer tanlash');
+      final controls = [order, warehouse, printer].map(tester.getRect).toList();
+      for (final rect in controls) {
+        expect(rect.height, inInclusiveRange(48, 52));
+        expect(rect.width, controls.first.width);
+      }
+      for (var i = 1; i < controls.length; i++) {
+        expect(
+            controls[i].top - controls[i - 1].bottom, inInclusiveRange(4, 8));
+      }
+      await tester.tap(warehouse);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ombor B').last);
+      await tester.pumpAndSettle();
+      expect(tester.widget<DropdownButton<String>>(warehouse).value, 'Ombor B');
+      expect(tester.takeException(), isNull);
+    },
+        () => MockClient((_) async => reply({
+              'warehouses': ['Ombor A', 'Ombor B'],
+              'orders': [
+                {
+                  ...input,
+                  'code': '001',
+                  'title': 'Film',
+                  'material': 'PE',
+                  'total_m': 12000,
+                  'remaining_m': 6000
+                }
+              ],
+              'rolls': [],
+            })));
   });
 
   testWidgets('Opening WIP replays the cursor, updates limits and never polls',
