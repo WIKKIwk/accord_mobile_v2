@@ -5,6 +5,36 @@ import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cut
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('manual 12 micron rolls keep the 14000 m order on four 5000 m rolls', () {
+    final limits = CuttingLimits.fromSettings({
+      'mouth_width_min_m': 2.2,
+      'mouth_width_max_m': 2.53,
+      'variant_limit_m': 0,
+      'roll_limits': [{'micron': 12, 'max_metres': 5000}],
+    }, 12)!;
+    const orders = [
+      (id: 'zakaz-a', width: 1200.0, metres: 14000.0),
+      (id: 'zakaz-b', width: 1200.0, metres: 20000.0),
+    ];
+    final run = manualCuttingRun(orders, {'zakaz-a': 1, 'zakaz-b': 1}, limits);
+    expect(run.variantMetres, 0);
+    expect(run.rolls!.count, 4);
+    expect(run.rolls!.laneRolls(run.output('zakaz-a')), [
+      (first: 1, last: 2, order: 5000.0, astatka: 0.0),
+      (first: 3, last: 3, order: 4000.0, astatka: 1000.0),
+      (first: 4, last: 4, order: 0.0, astatka: 5000.0),
+    ]);
+    expect(run.rolls!.laneRolls(run.output('zakaz-b')).single.astatka, 0);
+    expect(CuttingRollPlan(16500, 5000).laneRolls(15500).last,
+        (first: 4, last: 4, order: 500.0, astatka: 1000.0));
+    final payload = preparationCuttingPlanPayload(materialId: 'film',
+        micron: 12, run: run, widths: {'zakaz-a': 1200, 'zakaz-b': 1200});
+    expect(payload['manual_cut'], true);
+    expect(payload['roll_limit_m'], 5000);
+    expect((payload['orders'] as List).first['metres'], 14000);
+    expect((payload['variants'] as List).single['metres_per_lane'], 6000);
+  });
+
   test('hadavoy drives the web without increasing demand or consuming the variant budget', () {
     const widths = {'A': 735.0};
     const limits = CuttingLimits(2200, 2530, extra: 10);
@@ -21,7 +51,7 @@ void main() {
     expect(mixed.width, 2530);
     expect(mixed.metres, 20000);
     expect(mixed.overrunMetres, 5000);
-    expect(mixed.variantMetres, 5000);
+    expect(mixed.variantMetres, 3000);
     expect(mixed.output('A'), 38000);
     final edited = mixed.editLanes(order, [18000,19000], widths, locked: {0})!;
     expect(edited.metres, 20000);
@@ -299,11 +329,13 @@ void main() {
     expect(run.variants.single.orderId, 'A');
     expect(run.variants.single.lanes, 2);
     expect(run.variants.single.metres, 2000);
+    expect(run.variantMetres, 0);
     expect(proposeCuttingVariant(orders, run, range,
         variantWidths: [795, 800], budget: 4000, allowLonger: true), isNull);
     final plan = preparationCuttingPlanPayload(materialId: 'film', micron: 65,
         run: run, widths: {'A': 795, 'B': 800});
     expect(plan['parent_metres'], 9000);
+    expect(plan['manual_cut'], true);
     expect((plan['orders'] as List).map((o) => o['metres']), [14000, 9000]);
   });
 

@@ -258,8 +258,9 @@ class _PreparationCuttingEditScreenState
           orderId: orderId, laneIndex: index));
     }
 
-    final run = CuttingRun(lanes, width, parent, variants: variants, rollLimit: limits.rollLimit);
-    if (run.hadavoy.isNotEmpty &&
+    final run = CuttingRun(lanes, width, parent, manualCut: widget.source.plan.manualCut,
+        variants: variants, rollLimit: limits.rollLimit);
+    if ((run.manualCut || run.hadavoy.isNotEmpty) &&
         run.hadavoy.every((v) => v.metres < parent) &&
         lanes.keys.every((id) => run.laneMetres(id).every((m) => m < parent))) {
       return (run: run, error: 'Keng rulon metrajini eng uzun kadrga moslang.');

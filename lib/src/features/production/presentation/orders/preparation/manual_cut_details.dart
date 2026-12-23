@@ -139,7 +139,13 @@ class _ManualCutDetails extends StatelessWidget {
   }
 
   Widget _astatka(CuttingVariant variant, int index) {
-    final start = _cutNumber(cut.run.metres - variant.metres);
+    final target = cut.run.metres - variant.metres;
+    final rolls = cut.run.rolls;
+    if (cut.run.manualCut && rolls != null && rolls.count > 1) {
+      return PreparationOverrunNote('${index + 1}-kadr',
+          detail: rolls.laneDetails(target, _cutNumber));
+    }
+    final start = _cutNumber(target);
     return PreparationOverrunNote('Astatka · ${_cutNumber(variant.metres)} m',
         detail: '${index + 1}-kadr · $start m dan keyin');
   }

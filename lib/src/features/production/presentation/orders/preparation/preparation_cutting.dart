@@ -701,7 +701,9 @@ extension _PreparationCutting on _PreparationOrdersListState {
       for (final row in _rows)
         if (run.lanes.containsKey(row.id) && row.lastJob > 0) row.id: row.lastJob,
     };
-    final identity = previous.isEmpty ? plan : [plan, previous];
+    // The same physical cut can be selected in either planning mode.
+    final layout = Map.of(plan)..remove('manual_cut');
+    final identity = previous.isEmpty ? layout : [layout, previous];
     return {...plan, 'request_id': 'cut-${sha256.convert(utf8.encode(jsonEncode(identity)))}'};
   }
 

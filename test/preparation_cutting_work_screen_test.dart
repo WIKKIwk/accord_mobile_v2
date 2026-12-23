@@ -13,6 +13,7 @@ import 'package:accord_mobile_v2/src/core/widgets/feedback/worker_order_detail_s
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/production_sequence_row.dart';
 import 'package:accord_mobile_v2/src/features/production/presentation/widgets/worker_queue_list.dart';
 import 'package:accord_mobile_v2/src/features/preparation/models/preparation_cutting_work.dart';
+import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_history_sheet.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_cutting_work_screen.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/widgets/preparation_cut_layout.dart';
 import 'package:accord_mobile_v2/src/features/raw_material_split/presentation/raw_material_split_screen.dart';
@@ -29,6 +30,75 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('manual history keeps measured weights and lane tails on the original QR',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(480, 1500));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final job = PreparationCuttingJob.fromJson({
+      'id': 72, 'revision': 5, 'status': 'completed', 'submitted_at': 1800000000,
+      'reported_remainder_m': 0,
+      'plan': {
+        'manual_cut': true, 'material_name': 'Film', 'micron': 12,
+        'width_mm': 2400, 'extra_width_mm': 0,
+        'parent_metres': 20000, 'roll_limit_m': 5000,
+        'orders': [
+          {'order_id': 'zakaz-a', 'code': '01', 'title': 'A',
+           'lanes': 1, 'width_mm': 1200, 'metres': 14000},
+          {'order_id': 'zakaz-b', 'code': '02', 'title': 'B',
+           'lanes': 1, 'width_mm': 1200, 'metres': 20000},
+        ],
+        'variants': [
+          {'order_id': 'zakaz-a', 'lanes': 1, 'width_mm': 1200, 'metres_per_lane': 6000},
+        ],
+      },
+      'completion': {
+        'remainder_m': 0, 'note': '',
+        'rolls': [
+          for (var i = 1; i <= 4; i++) {
+            'width_mm': 2400, 'metres': 5000, 'kg': 80 + i,
+            'barcode': '30000000000000000000000$i',
+            'lane_astatka': [
+              if (i >= 3) {'order_id': 'zakaz-a', 'code': '01', 'lanes': 1,
+                'metres': i == 3 ? '1000.000000' : '5000.000000'},
+            ],
+          },
+        ],
+      },
+    });
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('uz'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate, GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(builder: (context) => TextButton(
+        onPressed: () => showPreparationCuttingHistory(context, job, isCurrent: () => true),
+        child: const Text('Tarix'),
+      )),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tarix'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('3-rulon · Buyurtmaga 4\u202f000 m · Astatka 1\u202f000 m'), findsOneWidget);
+    expect(find.textContaining('Qayd etilgan astatka'), findsNothing);
+    expect(find.text('01 · 1-kadr · 5\u202f000 m'), findsOneWidget);
+    final third = find.text('01 · 1-kadr · 1\u202f000 m');
+    await tester.scrollUntilVisible(third, 150, scrollable: find.descendant(
+      of: find.byKey(const ValueKey('worker-wip-history-sheet')),
+      matching: find.byType(Scrollable),
+    ).first);
+    await tester.pumpAndSettle();
+    expect(find.text('5\u202f000 m · 83 kg'), findsOneWidget);
+    await tester.tap(third);
+    await tester.pumpAndSettle();
+    expect(tester.widget<RpsQrPreview>(find.byType(RpsQrPreview)).payload,
+        '300000000000000000000003');
+    final qr = tester.widget<RpsQrReprintSheet>(find.byType(RpsQrReprintSheet));
+    expect(qr.details.any((d) => d.label == 'Astatka' &&
+        d.value == '01 · 1-kadr · 1\u202f000 m'), isTrue);
+  });
+
   testWidgets('a worker opens Rezka from their assigned workspace',
       (tester) async {
     SharedPreferences.setMockInitialValues({});

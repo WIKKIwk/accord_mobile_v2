@@ -2262,11 +2262,15 @@ void main() {
       expect(find.text('0190 · 1-kadr · 775 mm × 2\u202f500 m'), findsOneWidget);
       expect(find.text('0191 · 1-kadr · 775 mm × 5\u202f000 m'), findsOneWidget);
       final send = find.byKey(const ValueKey('preparation-cut-submit'));
-      expect(find.text('Variant limitidan oshdi'), findsOneWidget);
-      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      expect(find.text('Variant limitidan oshdi'), findsNothing);
+      expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
       await tap(find.byTooltip('Bichim tafsilotlari'));
-      expect(find.text('Astatka · 2\u202f500 m'), findsOneWidget);
-      expect(find.text('Astatka · 5\u202f000 m'), findsOneWidget);
+      expect(find.textContaining('1-rulon · Buyurtmaga 5\u202f000 m · Astatka 0 m'),
+          findsOneWidget);
+      expect(find.textContaining('1-rulon · Buyurtmaga 2\u202f500 m · Astatka 2\u202f500 m'),
+          findsOneWidget);
+      expect(find.textContaining('2-rulon · Buyurtmaga 0 m · Astatka 2\u202f500 m'),
+          findsNWidgets(2));
       expect(find.textContaining('Jami astatka'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -2286,7 +2290,8 @@ void main() {
       if (request.url.path.endsWith('/apparatus-settings')) {
         return _response({'settings': {
           'mouth_width_min_m': 2.2, 'mouth_width_max_m': 2.53,
-          'variant_limit_m': 7499,
+          'variant_limit_m': 0,
+          'roll_limits': [{'micron': 65, 'max_metres': 5000}],
         }});
       }
       return api.respond(request);

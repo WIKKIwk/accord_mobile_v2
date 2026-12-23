@@ -53,6 +53,40 @@ class CuttingRollPlan {
   int get count => full + (tail > 0 ? 1 : 0);
   double get next => full > 0 ? limit : tail;
 
+  // Equal consecutive rolls share a row, even for very large orders.
+  Iterable<({int first, int last, double order, double astatka})>
+      laneRolls(double target) sync* {
+    const scale = 1000000;
+    final capacity = (limit * scale).round();
+    final units = (target * scale).round();
+    final whole = min(full, units ~/ capacity);
+    if (whole > 0) {
+      yield (first: 1, last: whole, order: limit, astatka: 0.0);
+    }
+    var done = whole;
+    final part = units % capacity;
+    if (whole < full && part > 0) {
+      done++;
+      yield (first: done, last: done, order: part / scale,
+          astatka: (capacity - part) / scale);
+    }
+    if (done < full) {
+      yield (first: done + 1, last: full, order: 0.0, astatka: limit);
+    }
+    if (tail > 0) {
+      final length = (tail * scale).round();
+      final used = (units - full * capacity).clamp(0, length);
+      yield (first: count, last: count, order: used / scale,
+          astatka: (length - used) / scale);
+    }
+  }
+
+  String laneDetails(double target, String Function(double) number) =>
+      laneRolls(target).map((row) {
+        final index = row.first == row.last ? '${row.first}' : '${row.first}–${row.last}';
+        return '$index-rulon · Buyurtmaga ${number(row.order)} m · Astatka ${number(row.astatka)} m';
+      }).join('\n');
+
   String label(String Function(double) number) {
     if (count == 1) return '1 ta rulon · ${number(next)} m';
     final parts = [
@@ -114,8 +148,9 @@ class CuttingLimits {
 
 class CuttingRun {
   const CuttingRun(this.lanes, this.width, this.metres,
-      {this.limitingOrderId, this.variants = const [], this.rollLimit,
+      {this.limitingOrderId, this.variants = const [], this.rollLimit, this.manualCut = false,
       this.locks = const {}});
+  final bool manualCut;
   final Map<String, Set<int>> locks;
   Iterable<String> get editedOrders => locks.keys;
   final double? rollLimit;
@@ -138,8 +173,10 @@ class CuttingRun {
   bool get hasEdits => locks.isNotEmpty || hadavoy.isNotEmpty;
   double get hadavoyWidth => hadavoy.fold(0.0, (sum, v) => sum + v.width);
 
-  // Stock is intentional output. Only the unused tail counts against the limit.
-  double get variantMetres => variants.fold(0.0, (sum, v) =>
+  // Manual order remainders belong to their rolls. Stock and filler rules stay separate.
+  double get variantMetres => variants
+      .where((v) => !manualCut || v.orderId == null)
+      .fold(0.0, (sum, v) =>
       sum + (v.hadavoy ? metres - v.metres : v.total));
 
   double get overrunMetres => variants.where((v) => v.orderId != null || v.hadavoy)
@@ -241,7 +278,7 @@ class CuttingRun {
       }
     }
     return CuttingRun(lanes, occupied, parent,
-        rollLimit: rollLimit, locks: fixed, variants: tails);
+        manualCut: manualCut, rollLimit: rollLimit, locks: fixed, variants: tails);
   }
 }
 
@@ -271,6 +308,7 @@ Map<String, Object?> preparationCuttingPlanPayload({
 }) =>
     {
       'material_id': materialId,
+      if (run.manualCut) 'manual_cut': true,
       if (mixedMaterials) 'mixed_materials': true,
       'micron': micron,
       'width_mm': run.width,
@@ -314,6 +352,7 @@ CuttingRun manualCuttingRun(
   }
   if (used.isEmpty) return const CuttingRun({}, 0, 0);
   return CuttingRun(used, width + limits.extra, parent,
+      manualCut: true,
       variants: _orderTails(active, used, parent), rollLimit: limits.rollLimit);
 }
 
@@ -569,9 +608,10 @@ CuttingRun? proposeCuttingVariant(
   final width = extraLanes.entries
       .fold(run.width, (sum, lane) => sum + lane.key * lane.value);
   if (!limits.allows(width)) return null;
-  if (run.hasEdits || run.variants.isNotEmpty) {
+  if (run.manualCut || run.hasEdits || run.variants.isNotEmpty) {
     if (extraLanes.isEmpty) return null;
     final filled = CuttingRun(run.lanes, width, run.metres,
+        manualCut: run.manualCut,
         locks: run.locks,
         rollLimit: run.rollLimit,
         variants: [

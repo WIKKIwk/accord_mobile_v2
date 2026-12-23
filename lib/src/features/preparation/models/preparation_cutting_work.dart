@@ -112,7 +112,8 @@ class PreparationCuttingJob {
 
 class PreparationCuttingPlan {
   PreparationCuttingPlan.fromJson(Map<String, dynamic> json)
-      : materialId = json['material_id'] as String? ?? '',
+      : manualCut = json['manual_cut'] == true,
+        materialId = json['material_id'] as String? ?? '',
         material = json['material_name'] as String,
         mixedMaterials = json['mixed_materials'] == true,
         micron = json['micron'] as int,
@@ -133,6 +134,7 @@ class PreparationCuttingPlan {
             .toList(growable: false);
 
   final String materialId, material;
+  final bool manualCut;
   final bool mixedMaterials;
   final int micron;
   final String? warehouse;
@@ -143,6 +145,18 @@ class PreparationCuttingPlan {
   final PreparationCuttingFormula? formula;
   final List<PreparationCuttingOrder> orders;
   final List<PreparationCuttingVariant> variants;
+
+  String? laneDetails(PreparationCuttingVariant variant,
+      String Function(double) number) {
+    final split = rolls;
+    if (!manualCut || variant.orderId == null || split == null || split.count <= 1) {
+      return null;
+    }
+    final lane = variant.lanes == 1
+        ? '${(variant.laneIndex ?? 0) + 1}-kadr'
+        : '${variant.lanes} ta kadrning har birida';
+    return '$lane\n${split.laneDetails(parentMetres - variant.metresPerLane, number)}';
+  }
 
   double get rollWidth => width - extraWidth;
 
@@ -232,6 +246,7 @@ typedef PreparationCuttingRoll = ({
   String? orderId,
   int? variantIndex,
   double astatka,
+  List<({String orderId, String code, int? index, int count, double metres})>? laneTails,
   double metres,
   double? width,
   double? kg,
@@ -245,6 +260,16 @@ List<PreparationCuttingRoll> _readRolls(Object? value) {
             orderId: roll['order_id'] as String?,
             variantIndex: roll['variant_index'] as int?,
             astatka: double.tryParse(roll['astatka']?['metres'] as String? ?? '') ?? 0,
+            laneTails: roll['lane_astatka'] == null ? null : [
+              for (final tail in _objects(roll['lane_astatka']))
+                (
+                  orderId: tail['order_id'] as String,
+                  code: tail['code'] as String,
+                  index: tail['lane_index'] as int?,
+                  count: tail['lanes'] as int,
+                  metres: double.parse(tail['metres'] as String),
+                ),
+            ],
             metres: (roll['metres'] as num).toDouble(),
             width: (roll['width_mm'] as num?)?.toDouble(),
             kg: (roll['kg'] as num?)?.toDouble(),

@@ -473,7 +473,8 @@ class _PreparationCuttingJobSheetState
                   style: Theme.of(context).textTheme.titleMedium),
               for (final roll in completion.rolls)
                 preparationCuttingRollRow(_job.plan, roll),
-              Text('Jami astatka: ${n(_job.actualRemainder)} m'),
+              if (!_job.plan.manualCut)
+                Text('Jami astatka: ${n(_job.actualRemainder)} m'),
               ...preparationRemainderRows(_job),
               if (completion.note.isNotEmpty) Text(completion.note),
             ] else ...[
@@ -486,7 +487,8 @@ class _PreparationCuttingJobSheetState
                 const Text('Navbat boshidagi bichim tugagach boshlash mumkin.'),
               if (_job.actualRemainder > 0) ...[
                 ...preparationRemainderRows(_job),
-                Text('Topshirilgan astatka: ${n(_job.actualRemainder)} m'),
+                if (!_job.plan.manualCut)
+                  Text('Topshirilgan astatka: ${n(_job.actualRemainder)} m'),
               ],
               if (!widget.readOnly && _job.status != 'pending' && !owner)
                 const Text('Bu bichimni boshqa ishchi boshlagan.'),
@@ -776,13 +778,15 @@ class _CuttingJobOrdersCard extends StatelessWidget {
                 if (job.completion == null)
                   for (final variant in plan.variants)
                     if (variant.orderId == id)
-                      PreparationOverrunNote(_overrunLabel(variant, remaining)),
+                      PreparationOverrunNote(plan.laneDetails(variant, n) ??
+                          _overrunLabel(variant, remaining)),
               ],
             ),
           ],
           if (!readOnly && job.completion == null && overrun > 0) ...[
             const Divider(height: 16),
-            Text('Rejadagi astatka · ${n(overrun)} m', style: text.titleSmall),
+            if (!plan.manualCut)
+              Text('Rejadagi astatka · ${n(overrun)} m', style: text.titleSmall),
             if (remaining != null && remaining > 0 && targets.isNotEmpty)
               Text(
                 '$targets uchun '
@@ -817,6 +821,11 @@ class _CuttingJobOrdersCard extends StatelessWidget {
   Widget _variantRow(BuildContext context, int index) {
     final variant = plan.variants[index];
     final n = preparationCuttingNumber;
+    final details = plan.laneDetails(variant, n);
+    if (details != null) {
+      final order = plan.orders.firstWhere((o) => o.id == variant.orderId);
+      return PreparationOverrunNote(order.label, detail: details);
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Text(
@@ -865,6 +874,25 @@ Iterable<Widget> preparationRemainderRows(PreparationCuttingJob job) sync* {
   }
 }
 
+Iterable<String> preparationRollTails(PreparationCuttingRoll roll) sync* {
+  final n = preparationCuttingNumber;
+  final tails = roll.laneTails;
+  if (tails == null) {
+    if (roll.orderId != null || roll.astatka > 0) {
+      yield '${n(roll.astatka)} m';
+    }
+    return;
+  }
+  if (tails.isEmpty) yield '0 m';
+  for (final tail in tails) {
+    final lane = tail.count == 1
+        ? '${(tail.index ?? 0) + 1}-kadr'
+        : '${tail.count} ta kadrning har birida';
+    final code = tail.code.isEmpty ? tail.orderId : tail.code;
+    yield '$code · $lane · ${n(tail.metres)} m';
+  }
+}
+
 Widget preparationCuttingRollRow(
   PreparationCuttingPlan plan,
   PreparationCuttingRoll roll,
@@ -872,7 +900,11 @@ Widget preparationCuttingRollRow(
   dense: true,
   contentPadding: EdgeInsets.zero,
   title: Text(preparationCuttingRollTitle(plan, roll)),
-  subtitle: Text(preparationRollMeasurements(roll)),
+  subtitle: Text([
+    preparationRollMeasurements(roll),
+    if (plan.manualCut)
+      for (final tail in preparationRollTails(roll)) 'Astatka · $tail',
+  ].join('\n')),
 );
 
 String preparationRollMeasurements(PreparationCuttingRoll roll) => [

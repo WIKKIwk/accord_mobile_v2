@@ -84,10 +84,11 @@ Future<void> showPreparationCuttingHistory(
                           .productionText('worker.wip.history.total_meters'),
                       value: '${n(total)} m',
                     ),
-                  WorkerOutputTotalLine(
-                    label: 'Qayd etilgan astatka',
-                    value: '${n(job.actualRemainder)} m',
-                  ),
+                  if (!plan.manualCut)
+                    WorkerOutputTotalLine(
+                      label: 'Qayd etilgan astatka',
+                      value: '${n(job.actualRemainder)} m',
+                    ),
                   ...preparationRemainderRows(job),
                 ],
               ),
@@ -112,6 +113,9 @@ Future<void> showPreparationCuttingHistory(
                           .join(', '),
                       padding: const EdgeInsets.only(top: 6),
                     ),
+                  if (plan.manualCut && roll.astatka == 0)
+                    for (final tail in preparationRollTails(roll))
+                      PreparationOverrunNote('Astatka', detail: tail),
                   if (roll.astatka > 0) ...[
                     if (roll.orderId != null && roll.astatka <= roll.metres)
                       DetailInfoRow(
@@ -152,7 +156,8 @@ Widget _planCard(
                 for (final variant in plan.variants)
                   if (variant.orderId == id)
                     Text(
-                        '${variant.lanePrefix}Rejadagi astatka · ${preparationCuttingNumber(variant.metresPerLane * variant.lanes)} m',
+                        plan.laneDetails(variant, preparationCuttingNumber) ??
+                            '${variant.lanePrefix}Rejadagi astatka · ${preparationCuttingNumber(variant.metresPerLane * variant.lanes)} m',
                         style: caption),
               ],
             ),
@@ -222,6 +227,9 @@ Future<void> _showRollQr(
                 if (roll.width case final width?)
                   RpsQrDetail('Eni', '${n(width)} mm'),
                 RpsQrDetail('Metraj', '${n(roll.metres)} m'),
+                if (job.plan.manualCut)
+                  for (final tail in preparationRollTails(roll))
+                    RpsQrDetail('Astatka', tail),
                 if (roll.kg case final kg?) RpsQrDetail('Vazni', '${n(kg)} kg'),
               ],
               reprintButtonKey: const ValueKey('preparation-cutting-reprint'),
