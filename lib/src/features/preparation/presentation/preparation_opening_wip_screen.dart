@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
@@ -31,7 +33,8 @@ class PreparationOpeningWipScreen extends StatefulWidget {
   State<PreparationOpeningWipScreen> createState() => _OpeningState();
 }
 
-class _OpeningState extends State<PreparationOpeningWipScreen> {
+class _OpeningState extends State<PreparationOpeningWipScreen>
+    with WidgetsBindingObserver {
   final _scope = currentSessionReadScope();
   final _api = MobileApi.instance;
   final _width = TextEditingController();
@@ -47,6 +50,10 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
   _Row? _order, _pending;
   String? _warehouse, _error;
   bool _busy = false;
+  late final Timer _timer;
+  bool _visible = false, _syncing = false;
+  int _revision = 0;
+  String? _syncError;
 
   bool get _current =>
       mounted &&
@@ -56,17 +63,59 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _sync());
     _load();
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = ModalRoute.isCurrentOf(context) ?? true;
+    if (visible == _visible) return;
+    _visible = visible;
+    if (visible) unawaited(_sync());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_sync());
+  }
+
+  @override
   void dispose() {
+    _timer.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _width.dispose();
     _metres.dispose();
     _kg.dispose();
     _search.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  bool get _canSync {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return _current &&
+        _visible &&
+        !_busy &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
+  }
+
+  // Keep the form editable. A save or cancellation supersedes any older GET.
+  Future<void> _sync() async {
+    if (_syncing || !_canSync) return;
+    _syncing = true;
+    final revision = _revision;
+    try {
+      await _read(syncRevision: revision);
+    } catch (e) {
+      if (_canSync && revision == _revision) {
+        setState(() => _syncError = cuttingWorkError(e));
+      }
+    } finally {
+      _syncing = false;
+    }
   }
 
   Future<void> _load() async {
@@ -78,21 +127,24 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
     try {
       await _read();
     } catch (e) {
-      if (_current) setState(() => _error = cuttingWorkError(e));
+      if (_current) setState(() => _syncError = cuttingWorkError(e));
     } finally {
       if (_current) setState(() => _busy = false);
     }
   }
 
-  Future<void> _read() async {
+  Future<void> _read({int? syncRevision}) async {
+    bool valid() =>
+        syncRevision == null ? _current : _canSync && syncRevision == _revision;
     final pending = await _api.pendingOpeningRoll();
-    if (!_current) return;
-    setState(() => _pending = pending);
+    if (!valid()) return;
+    if (pending != _pending) setState(() => _pending = pending);
     final page = await _api.preparationOpeningWip();
-    if (!_current) return;
+    if (!valid()) return;
     final targets = (page['orders'] as List).cast<_Row>();
     final previous = _order;
     setState(() {
+      _syncError = null;
       _orders = targets;
       _astatkaLimit = page['astatka_limit_m'] as num?;
       _rolls = (page['rolls'] as List).cast<_Row>();
@@ -132,6 +184,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
         };
     FocusScope.of(context).unfocus();
     final printer = _printer;
+    _revision++;
     setState(() {
       _busy = true;
       _error = null;
@@ -160,7 +213,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
       } catch (_) {
         if (_current) {
           setState(
-              () => _error = 'Kirimni tekshirish uchun sahifani yangilang.');
+              () => _syncError = 'Kirim holati avtomatik qayta tekshiriladi.');
         }
       }
     } finally {
@@ -234,7 +287,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
       setState(() {
         _order = null;
         _orders = [];
-        _error = 'Rulon saqlandi. Qoldiqni ko‘rish uchun sahifani yangilang.';
+        _syncError = 'Rulon saqlandi. Qoldiq avtomatik yangilanadi.';
       });
     }
     if (!_current) return;
@@ -261,6 +314,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
         confirmLabel: 'Kirimni bekor qilish',
         cancelLabel: 'Ortga');
     if (!_current || yes != true || _busy) return;
+    _revision++;
     setState(() {
       _busy = true;
       _error = null;
@@ -685,12 +739,6 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
               title: 'Opening WIP',
               subtitle: '',
               nativeTopBar: true,
-              actions: [
-                IconButton(
-                    tooltip: 'Yangilash',
-                    onPressed: _busy ? null : _load,
-                    icon: const Icon(Icons.refresh))
-              ],
               contentPadding: EdgeInsets.zero,
               drawer: const PreparationDrawer(
                   selectedRouteName: AppRoutes.preparationOpeningWip),
@@ -702,7 +750,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
                     const TabBar(
                         tabs: [Tab(text: 'Kirim'), Tab(text: 'Rulonlar')]),
                     if (_busy) const LinearProgressIndicator(),
-                    if (_error != null) InlineErrorMessage(message: _error!),
+                    if (_error ?? _syncError case final String message)
+                      InlineErrorMessage(message: message),
                     Expanded(
                         child: _busy && _orders.isEmpty && _rolls.isEmpty
                             ? const SizedBox.shrink()
