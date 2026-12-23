@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
+import '../../../core/formatters/quantity_formatters.dart';
 import '../../../core/print_service.dart';
 import '../../../core/printing/progress_printer_option.dart';
 import '../../../core/production/preparation_orders_warm_store.dart';
@@ -18,6 +19,7 @@ import '../../shared/presentation/progress_printer_picker.dart';
 import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_navigation.dart';
+import 'widgets/preparation_cut_layout.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
 
 typedef _Row = Map<String, dynamic>;
@@ -38,7 +40,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
   final _kg = TextEditingController();
   final _search = TextEditingController();
   final _focus = FocusNode();
-  final _form = GlobalKey<FormState>();
+  var _form = GlobalKey<FormState>();
+  num? _astatkaLimit;
   List<_Row> _orders = [], _rolls = [];
   List<String> _warehouses = [];
   _Row? _order, _pending;
@@ -91,6 +94,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
     final previous = _order;
     setState(() {
       _orders = targets;
+      _astatkaLimit = page['astatka_limit_m'] as num?;
       _rolls = (page['rolls'] as List).cast<_Row>();
       _warehouses = (page['warehouses'] as List).cast<String>();
       if (!_warehouses.contains(_warehouse)) {
@@ -122,6 +126,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
           'width_mm': _parse(_width.text),
           'warehouse': _warehouse,
           'metres': _parse(_metres.text),
+          if (order!.containsKey('roll_limit_m'))
+            'expected_remaining_m': order['remaining_m'],
           'kg': _parse(_kg.text),
         };
     FocusScope.of(context).unfocus();
@@ -134,6 +140,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
       final barcode = await _api.receiveOpeningRoll(input);
       if (!_current) return;
       _pending = null;
+      // Start the next roll with untouched fields, keeping the actual width.
+      _form = GlobalKey<FormState>();
       _metres.clear();
       _kg.clear();
       await _afterReceipt(barcode, printer);
@@ -293,13 +301,20 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
                       RpsQrDetail('Material', _film(roll)),
                       RpsQrDetail('Ombor', roll['warehouse'] as String),
                       RpsQrDetail('Metraj', '${_n(roll['metres'])} m'),
+                      if (_tail(roll) > 0) ...[
+                        RpsQrDetail('Buyurtmaga',
+                            '${_n(roll['metres'] - _tail(roll))} m'),
+                        RpsQrDetail('Astatka', '${_n(_tail(roll))} m'),
+                      ],
                       RpsQrDetail('Vazn', '${_n(roll['kg'])} kg')
                     ],
                     errorMessage: workerOutputPrintError,
                     onReprint: reprint)));
   }
 
-  String _n(num v) => preparationCuttingNumber(v);
+  String _n(num v) => groupCuttingDigits(
+      formatQuantity(v.toDouble(), decimalPlaces: 6, trimTrailingZeros: true));
+  num _tail(_Row roll) => (roll['astatka_m'] as num?) ?? 0;
   String _title(_Row item) => '${item['code']} · ${item['title']}';
   String _film(_Row item) =>
       '${item['material']} · ${_n(item['micron'])} µm · ${_n(item['width_mm'])} mm';
@@ -335,17 +350,55 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
     });
   }
 
+  // Older servers accept only the unfilled order length. A null limit on
+  // newer servers means the master has no rule for this micron.
+  num? _rollLimit(_Row order) => (order.containsKey('roll_limit_m')
+      ? order['roll_limit_m']
+      : order['remaining_m']) as num?;
+
+  String? _metresError(_Row order, double value) {
+    final limit = _rollLimit(order);
+    if (limit != null && value > limit) {
+      return 'Ko‘pi bilan ${_n(limit)} m';
+    }
+    final cap = _astatkaLimit;
+    final left = order['remaining_m'] as num;
+    if (cap != null && value > left + cap) {
+      return 'Astatka ko‘pi bilan ${_n(cap)} m';
+    }
+    return null;
+  }
+
+  Widget _allocation(_Row order) {
+    final left = order['remaining_m'] as num;
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _metres,
+      builder: (context, edit, _) {
+        final value = _parse(edit.text);
+        if (value == null ||
+            !value.isFinite ||
+            value <= left ||
+            !_decimal.hasMatch(edit.text.trim()) ||
+            _metresError(order, value) != null) {
+          return const SizedBox.shrink();
+        }
+        return PreparationOverrunNote('Buyurtmaga ${_n(left)} m',
+            detail: 'Astatka ${_n(value - left)} m');
+      },
+    );
+  }
+
+  static final _decimal = RegExp(r'^\d+([.,]\d{1,6})?$');
+
   Widget _metric(TextEditingController controller, String label, String unit,
-      {double? limit, ReceiptRollWidth? width}) {
+      {double? limit, ReceiptRollWidth? width, _Row? order}) {
     return TextFormField(
       controller: controller,
       enabled: !_busy,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction:
           unit == 'kg' ? TextInputAction.done : TextInputAction.next,
-      autovalidateMode: width == null
-          ? AutovalidateMode.disabled
-          : AutovalidateMode.onUserInteraction,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       style: Theme.of(context).textTheme.titleLarge,
       onTap: () {
         if (width != null) {
@@ -366,12 +419,13 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
         if (value == null ||
             !value.isFinite ||
             value <= 0 ||
-            !RegExp(r'^\d+([.,]\d{1,6})?$').hasMatch(text!.trim())) {
+            !_decimal.hasMatch(text!.trim())) {
           return 'Musbat son kiriting';
         }
         if (width != null && !width.allows(value)) {
           return '${width.label} oralig‘ida kiriting';
         }
+        if (order != null) return _metresError(order, value);
         if (unit == 'kg' && value < 0.1) return 'Kamida 0,1 kg';
         if (limit != null && value > limit) {
           return 'Ko‘pi bilan ${_n(limit)} $unit';
@@ -525,9 +579,15 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
                         width: ReceiptRollWidth(
                             (order['width_mm'] as num).toDouble())),
                     const SizedBox(height: 18),
+                    if (order['roll_limit_m'] case final num max) ...[
+                      Text(
+                          '${_n(order['micron'])} µm · Bir rulon ${_n(max)} m gacha',
+                          style: theme.textTheme.labelLarge),
+                      const SizedBox(height: 10),
+                    ],
                     LayoutBuilder(builder: (context, constraints) {
-                      final metres = _metric(_metres, 'Rulon metraji', 'm',
-                          limit: (order['remaining_m'] as num).toDouble());
+                      final metres =
+                          _metric(_metres, 'Rulon metraji', 'm', order: order);
                       final kg =
                           _metric(_kg, 'Netto vazn', 'kg', limit: 999999999999);
                       if (constraints.maxWidth < 325 ||
@@ -543,6 +603,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
                             Expanded(child: kg),
                           ]);
                     }),
+                    _allocation(order),
                     const SizedBox(height: 18),
                   ]),
             ),
@@ -601,7 +662,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
                         leading: const Icon(Icons.qr_code_rounded),
                         title: Text(_title(r)),
                         subtitle: Text(
-                            '${_film(r)}\n${_n(r['metres'])} m · ${_n(r['kg'])} kg · ${r['warehouse']}'),
+                            '${_film(r)}\n${_n(r['metres'])} m · ${_n(r['kg'])} kg · ${r['warehouse']}'
+                            '${_tail(r) > 0 ? '\nBuyurtmaga ${_n(r['metres'] - _tail(r))} m · Astatka ${_n(_tail(r))} m' : ''}'),
                         onTap: _busy ? null : () => _qr(r),
                         trailing: r['can_cancel'] != true
                             ? null

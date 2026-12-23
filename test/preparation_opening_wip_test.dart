@@ -179,7 +179,10 @@ void main() {
         messenger.setMockMethodCallHandler(channel, null);
       });
       var writes = 0;
-      const order = {
+      final lastRoll = mode == 'manual';
+      final remaining = lastRoll ? 500 : 12000;
+      final order = {
+        'roll_limit_m': mode == 'failed' ? null : 6000,
         ...input,
         'code': '001',
         'title': 'Film',
@@ -224,14 +227,40 @@ void main() {
         }
         final save = find.text(
             mode == 'manual' ? 'Rulonni kiritish' : 'Kiritish va chop etish');
+        if (mode != 'failed') {
+          expect(find.textContaining('Bir rulon 6\u202f000 m gacha'),
+              findsOneWidget);
+          await tester.enterText(metres, '6000');
+          await tester.pump();
+          expect(find.textContaining('Ko‘pi bilan'), findsNothing);
+          await tester.enterText(metres, '6000,000001');
+          await tester.pump();
+          expect(find.text('Ko‘pi bilan 6\u202f000 m'), findsOneWidget);
+        }
+        await tester.enterText(metres, '100000');
+        await tester.pump();
+        expect(
+            find.text(mode == 'failed'
+                ? 'Astatka ko‘pi bilan 40\u202f000 m'
+                : 'Ko‘pi bilan 6\u202f000 m'),
+            findsOneWidget);
+        expect(writes, 0);
         await tester.enterText(width, '789');
-        await tester.enterText(metres, '13000');
         await tester.enterText(kg, '25');
+        await tester.drag(find.byType(ListView).first, const Offset(0, -180));
+        await tester.pumpAndSettle();
         await tap(save);
         expect(writes, 0);
         expect(labels, isEmpty);
-        expect(find.textContaining('Ko‘pi bilan'), findsOneWidget);
         await tester.enterText(metres, '3000');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('ko‘pi bilan', findRichText: true),
+            findsNothing);
+        expect(find.textContaining('Ko‘pi bilan'), findsNothing);
+        if (lastRoll) {
+          expect(find.text('Buyurtmaga 500 m'), findsOneWidget);
+          expect(find.text('Astatka 2\u202f500 m'), findsOneWidget);
+        }
         await tester.enterText(width, '841');
         await tap(save);
         expect(writes, 0);
@@ -239,9 +268,17 @@ void main() {
         await tap(save);
         expect(writes, 1);
         expect(backend.writeCount, greaterThan(0));
-        expect(tester.widget<TextFormField>(width).controller!.text, '815,5');
-        expect(tester.widget<TextFormField>(metres).controller!.text, isEmpty);
-        expect(find.textContaining('9\u202f000'), findsOneWidget);
+        if (lastRoll) {
+          expect(metres, findsNothing);
+          expect(find.text('Astatka'), findsOneWidget);
+          expect(find.text('2\u202f500 m'), findsOneWidget);
+        } else {
+          expect(tester.widget<TextFormField>(width).controller!.text, '815,5');
+          expect(
+              tester.widget<TextFormField>(metres).controller!.text, isEmpty);
+          expect(find.textContaining('9\u202f000'), findsOneWidget);
+          expect(find.text('Musbat son kiriting'), findsNothing);
+        }
         if (mode == 'auto') {
           expect(find.byType(RpsQrReprintSheet), findsNothing);
           expect(find.text('Kiritish va chop etish'), findsOneWidget);
@@ -271,7 +308,15 @@ void main() {
         expect(label['manufacturer_name'], '-');
         expect(label['material_data_matrix'], true);
         expect(label['print_count'], 1);
+        if (lastRoll) {
+          expect(find.text('Qolgan metraji bor buyurtmalar topilmadi.'),
+              findsOneWidget);
+        }
         await tap(find.text('Rulonlar'));
+        if (lastRoll) {
+          expect(find.textContaining('Buyurtmaga 500 m · Astatka 2\u202f500 m'),
+              findsOneWidget);
+        }
         await tap(find.textContaining('001').first);
         await tap(find.byKey(const ValueKey('rps-qr-reprint')));
         expect(labels, List.filled(mode == 'failed' ? 3 : 2, label));
@@ -305,14 +350,20 @@ void main() {
                 if (r.method == 'POST') {
                   final body = jsonDecode(r.body) as Map;
                   expect(body.remove('request_id'), isNotEmpty);
-                  expect(body, {...input, 'width_mm': 815.5});
+                  expect(body, {
+                    ...input,
+                    'width_mm': 815.5,
+                    'expected_remaining_m': remaining
+                  });
                   writes++;
                   return reply({'barcode': barcode});
                 }
                 return reply({
                   'warehouses': ['Rolls'],
+                  'astatka_limit_m': 40000,
                   'orders': [
-                    {...order, 'remaining_m': 12000 - writes * 3000}
+                    if (!lastRoll || writes == 0)
+                      {...order, 'remaining_m': remaining - writes * 3000}
                   ],
                   'rolls': [
                     if (writes > 0)
@@ -320,6 +371,7 @@ void main() {
                         ...order,
                         'width_mm': 815.5,
                         'barcode': barcode,
+                        'astatka_m': lastRoll ? 2500 : 0,
                         'can_cancel': true
                       }
                   ]
