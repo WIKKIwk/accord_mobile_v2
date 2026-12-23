@@ -9,6 +9,7 @@ Future<ProgressPrinterOption?> pickProgressPrinter(
   BuildContext context, {
   Future<String?> Function(BuildContext context)? driverUrlPicker,
   bool bluetoothOnly = false,
+  bool useCachedBluetooth = true,
 }) async {
   if (driverUrlPicker != null) {
     final driverUrl = await driverUrlPicker(context);
@@ -22,7 +23,9 @@ Future<ProgressPrinterOption?> pickProgressPrinter(
     );
   }
 
-  final sessionBluetooth = await SessionBluetoothPrinter.resolveCached();
+  final sessionBluetooth = useCachedBluetooth
+      ? await SessionBluetoothPrinter.resolveCached()
+      : null;
   if (sessionBluetooth != null) {
     return ProgressPrinterOption.bluetooth(sessionBluetooth);
   }

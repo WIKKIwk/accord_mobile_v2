@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
+import '../../../core/print_service.dart';
+import '../../../core/printing/progress_printer_option.dart';
 import '../../../core/production/preparation_orders_warm_store.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
@@ -11,6 +13,8 @@ import '../../../core/widgets/feedback/rps_qr_reprint_sheet.dart';
 import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+import '../../gscale/material_receipt_defaults.dart';
+import '../../shared/presentation/progress_printer_picker.dart';
 import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import 'preparation_cutting_job_sheet.dart';
 import 'preparation_navigation.dart';
@@ -28,6 +32,8 @@ class PreparationOpeningWipScreen extends StatefulWidget {
 class _OpeningState extends State<PreparationOpeningWipScreen> {
   final _scope = currentSessionReadScope();
   final _api = MobileApi.instance;
+  final _width = TextEditingController();
+  ProgressPrinterOption? _printer;
   final _metres = TextEditingController();
   final _kg = TextEditingController();
   final _search = TextEditingController();
@@ -52,6 +58,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
 
   @override
   void dispose() {
+    _width.dispose();
     _metres.dispose();
     _kg.dispose();
     _search.dispose();
@@ -111,12 +118,14 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
     }
     final input = _pending ??
         <String, dynamic>{
-          for (final k in ['order_id', 'material_id', 'micron', 'width_mm'])
-            k: order![k],
+          for (final k in ['order_id', 'material_id', 'micron']) k: order![k],
+          'width_mm': _parse(_width.text),
           'warehouse': _warehouse,
           'metres': _parse(_metres.text),
           'kg': _parse(_kg.text),
         };
+    FocusScope.of(context).unfocus();
+    final printer = _printer;
     setState(() {
       _busy = true;
       _error = null;
@@ -127,18 +136,7 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
       _pending = null;
       _metres.clear();
       _kg.clear();
-      _form.currentState?.reset();
-      await PreparationOrdersWarmStore.instance.invalidateAfterCut();
-      if (!mounted || !_current) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Rulon omborga kiritildi')));
-      await _read();
-      if (!_current) return;
-      final saved = _rolls.where((r) => r['barcode'] == barcode).firstOrNull;
-      if (saved != null) {
-        setState(() => _busy = false);
-        await _qr(saved);
-      }
+      await _afterReceipt(barcode, printer);
     } catch (e) {
       if (!_current) return;
       setState(() => _error = cuttingWorkError(e));
@@ -160,6 +158,89 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
     } finally {
       if (_current) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _choosePrinter() async {
+    if (!_current || _busy) return;
+    setState(() => _busy = true);
+    try {
+      final selected =
+          await pickProgressPrinter(context, useCachedBluetooth: false);
+      if (!_current || selected == null) return;
+      setState(() => _printer = selected);
+    } catch (_) {
+      if (_current) _notice('Printerga ulanib bo‘lmadi.');
+    } finally {
+      if (_current) setState(() => _busy = false);
+    }
+  }
+
+  void _notice(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<String?> _print(
+      String barcode, ProgressPrinterOption selection) async {
+    if (!_current) throw const RpsQrReprintCancelled();
+    final label = await _api.openingRollLabel(
+        barcode, selection.printer, selection.printMode,
+        driverUrl: selection.transport.isLocal ? null : selection.driverUrl);
+    if (!_current) throw const RpsQrReprintCancelled();
+    if (!label.ok || label.epc.toUpperCase() != barcode.toUpperCase()) {
+      throw StateError('Yorliq ma’lumoti mos kelmadi');
+    }
+    final bluetooth = selection.bluetoothPrinter;
+    if (bluetooth != null) {
+      await printPreparationCuttingLabel(label, bluetooth);
+    } else if (selection.transport.isOffline) {
+      final result = await PrintService.printRps(
+          label.toRollLabelPrintRequest(),
+          printerProfile: selection.offlinePrinter,
+          transport: selection.transport);
+      if (!result.ok) throw StateError('Yorliq chop etilmadi');
+    }
+    return null;
+  }
+
+  // Stock has already been posted. A print or refresh failure must never
+  // turn a retry into another receipt.
+  Future<void> _afterReceipt(
+      String barcode, ProgressPrinterOption? printer) async {
+    var printFailed = false;
+    if (printer != null) {
+      try {
+        await _print(barcode, printer);
+      } catch (_) {
+        printFailed = true;
+      }
+    }
+    if (!_current) return;
+    try {
+      await PreparationOrdersWarmStore.instance.invalidateAfterCut();
+      if (!_current) return;
+      await _read();
+    } catch (_) {
+      if (!_current) return;
+      setState(() {
+        _order = null;
+        _orders = [];
+        _error = 'Rulon saqlandi. Qoldiqni ko‘rish uchun sahifani yangilang.';
+      });
+    }
+    if (!_current) return;
+    if (printer != null && !printFailed) {
+      _notice('Rulon saqlandi va yorliq chop etildi');
+      return;
+    }
+    final saved = _rolls.where((r) => r['barcode'] == barcode).firstOrNull;
+    if (saved == null) {
+      _notice('Rulon saqlandi. Yorliqni Rulonlar bo‘limidan chiqaring.');
+      return;
+    }
+    setState(() => _busy = false);
+    await _qr(saved, printFailed: printFailed);
   }
 
   Future<void> _cancel(_Row roll) async {
@@ -188,32 +269,24 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
     }
   }
 
-  Future<void> _qr(_Row roll) async {
+  Future<void> _qr(_Row roll, {bool printFailed = false}) async {
     if (!_current) return;
     final barcode = roll['barcode'] as String;
     await showWorkerOutputQr(
         context: context,
         payload: barcode,
-        bluetoothOnly: true,
+        selectedPrinter: _printer,
+        bluetoothOnly: _printer == null,
         canReprint: () => _current,
-        printLabel: (selection) async {
-          final printer = selection.bluetoothPrinter;
-          if (printer == null || !_current) throw const RpsQrReprintCancelled();
-          final label = await _api.openingRollLabel(
-              barcode, printer.printer, printer.printMode);
-          if (!_current) throw const RpsQrReprintCancelled();
-          if (label.epc.toUpperCase() != barcode.toUpperCase()) {
-            throw StateError('QR kodi mos kelmadi');
-          }
-          await printPreparationCuttingLabel(label, printer);
-          return null;
-        },
+        printLabel: (selection) => _print(barcode, selection),
         builder: (reprint) => ListenableBuilder(
             listenable: AppSession.instance.revision,
             builder: (context, _) => !_current
                 ? const SizedBox.shrink()
                 : RpsQrReprintSheet(
-                    title: 'Opening WIP',
+                    title: printFailed
+                        ? 'Rulon saqlandi. Yorliq chop etilmadi'
+                        : 'Opening WIP',
                     payload: barcode,
                     itemName: _title(roll),
                     details: [
@@ -253,6 +326,9 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
             onSelected: (r) => Navigator.pop(sheet, r)));
     if (!_current || row == null) return;
     _form.currentState?.reset();
+    _width.text = ReceiptRollWidth.format((row['width_mm'] as num).toDouble());
+    _metres.clear();
+    _kg.clear();
     setState(() {
       _order = row;
       _error = null;
@@ -260,101 +336,234 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
   }
 
   Widget _metric(TextEditingController controller, String label, String unit,
-          double limit) =>
-      TextFormField(
-          controller: controller,
-          enabled: !_busy,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-              labelText: label,
-              suffixText: unit,
-              border: const OutlineInputBorder()),
-          validator: (text) {
-            final value = _parse(text);
-            if (value == null ||
-                !value.isFinite ||
-                value <= 0 ||
-                !RegExp(r'^\d+([.,]\d{1,6})?$').hasMatch(text!.trim())) {
-              return 'Musbat son kiriting';
-            }
-            if (unit == 'kg' && value < 0.1) return 'Kamida 0,1 kg';
-            if (value > limit) return 'Ko‘pi bilan ${_n(limit)} $unit';
-            return null;
-          });
+      {double? limit, ReceiptRollWidth? width}) {
+    return TextFormField(
+      controller: controller,
+      enabled: !_busy,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction:
+          unit == 'kg' ? TextInputAction.done : TextInputAction.next,
+      autovalidateMode: width == null
+          ? AutovalidateMode.disabled
+          : AutovalidateMode.onUserInteraction,
+      style: Theme.of(context).textTheme.titleLarge,
+      onTap: () {
+        if (width != null) {
+          controller.selection = TextSelection(
+              baseOffset: 0, extentOffset: controller.text.length);
+        }
+      },
+      decoration: InputDecoration(
+        labelText: label,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        suffixText: unit,
+        helperText: width == null ? null : 'Ruxsat etilgan en  ${width.label}',
+        errorMaxLines: 2,
+        border: const OutlineInputBorder(),
+      ),
+      validator: (text) {
+        final value = _parse(text);
+        if (value == null ||
+            !value.isFinite ||
+            value <= 0 ||
+            !RegExp(r'^\d+([.,]\d{1,6})?$').hasMatch(text!.trim())) {
+          return 'Musbat son kiriting';
+        }
+        if (width != null && !width.allows(value)) {
+          return '${width.label} oralig‘ida kiriting';
+        }
+        if (unit == 'kg' && value < 0.1) return 'Kamida 0,1 kg';
+        if (limit != null && value > limit) {
+          return 'Ko‘pi bilan ${_n(limit)} $unit';
+        }
+        return null;
+      },
+    );
+  }
+
+  Widget _orderCard(_Row? order) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    if (order == null) {
+      return FilledButton.tonalIcon(
+          onPressed: _busy ? null : _pick,
+          icon: const Icon(Icons.search),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 60)),
+          label: const Text('Buyurtma va material tanlang'));
+    }
+    final total = order['total_m'] as num;
+    final left = order['remaining_m'] as num;
+    return Material(
+      color: colors.surfaceContainerLowest,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _busy ? null : _pick,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                  child: Text(_title(order),
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold))),
+              const SizedBox(width: 8),
+              Text('Almashtirish',
+                  style: theme.textTheme.labelLarge
+                      ?.copyWith(color: colors.primary)),
+              Icon(Icons.expand_more, color: colors.primary),
+            ]),
+            const SizedBox(height: 4),
+            Text(
+                '${_film(order)}${order['closed'] == true ? ' · Yopilgan' : ''}',
+                style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 14),
+            Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 20,
+                runSpacing: 8,
+                children: [
+                  for (final item in [
+                    ('Qolgan metraj', left, colors.primary),
+                    ('Buyurtma jami', total, colors.onSurface)
+                  ])
+                    Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.$1,
+                              style: theme.textTheme.bodyMedium
+                                  ?.copyWith(color: colors.onSurfaceVariant)),
+                          Text('${_n(item.$2)} m',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                  color: item.$3, fontWeight: FontWeight.bold)),
+                        ]),
+                ]),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+                value: (1 - left / total).clamp(0.0, 1.0),
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(8)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _printerButton() {
+    final printer = _printer;
+    return Row(children: [
+      Expanded(
+          child: OutlinedButton.icon(
+        onPressed: _busy ? null : _choosePrinter,
+        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
+        icon: const Icon(Icons.print_outlined),
+        label: Text(printer == null ? 'Printer tanlash' : printer.printerLabel,
+            overflow: TextOverflow.ellipsis),
+      )),
+      if (printer != null)
+        IconButton(
+          tooltip: 'Avtomatik chop etishni o‘chirish',
+          onPressed: _busy ? null : () => setState(() => _printer = null),
+          icon: const Icon(Icons.close),
+        ),
+    ]);
+  }
 
   Widget _entry() {
     final order = _order;
     final retry = _pending;
+    final theme = Theme.of(context);
     return ListView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 144),
-        children: [
-          if (retry != null) ...[
-            Text(
-                'Tasdiqlanmagan kirim · ${retry['order_id']} · ${retry['metres']} m · ${retry['kg']} kg'),
-            FilledButton(
-                onPressed: _busy ? null : _save,
-                child: const Text('Kirimni qayta tekshirish')),
-          ] else if (_warehouses.isEmpty) ...[
-            const Text('Tayyor rulon uchun biriktirilgan ombor yo‘q.'),
-          ] else if (_orders.isEmpty) ...[
-            const Text('Qolgan metraji bor buyurtmalar topilmadi.'),
-          ] else ...[
-            ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(order == null
-                    ? 'Buyurtma va material tanlang'
-                    : _title(order)),
-                subtitle: order == null
-                    ? null
-                    : Text(
-                        '${_film(order)}${order['closed'] == true ? ' · Yopilgan' : ''}'),
-                trailing: const Icon(Icons.search),
-                onTap: _busy ? null : _pick),
-            if (order != null) ...[
-              Text(
-                  'Qoldiq  ${_n(order['remaining_m'])} / ${_n(order['total_m'])} m',
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 10),
-              LinearProgressIndicator(
-                  value: (1 -
-                          (order['remaining_m'] as num) /
-                              (order['total_m'] as num))
-                      .clamp(0.0, 1.0)),
-            ],
-            const SizedBox(height: 20),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 132),
+      children: [
+        if (retry != null) ...[
+          Text(
+              'Tasdiqlanmagan kirim · ${retry['order_id']} · ${retry['width_mm']} mm · ${retry['metres']} m · ${retry['kg']} kg'),
+          const SizedBox(height: 12),
+          _printerButton(),
+          FilledButton(
+              onPressed: _busy ? null : _save,
+              child: const Text('Kirimni qayta tekshirish')),
+        ] else if (_warehouses.isEmpty)
+          const Text('Tayyor rulon uchun biriktirilgan ombor yo‘q.')
+        else if (_orders.isEmpty)
+          const Text('Qolgan metraji bor buyurtmalar topilmadi.')
+        else ...[
+          _orderCard(order),
+          const SizedBox(height: 14),
+          if (_warehouses.length == 1)
+            Row(children: [
+              const Icon(Icons.warehouse_outlined, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: Text(_warehouse!, style: theme.textTheme.titleSmall)),
+            ])
+          else
             DropdownButtonFormField<String>(
-                key: ValueKey(_warehouse),
-                initialValue: _warehouse,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                    labelText: 'Tayyor rulon ombori',
-                    border: OutlineInputBorder()),
-                items: [
-                  for (final warehouse in _warehouses)
-                    DropdownMenuItem(value: warehouse, child: Text(warehouse))
-                ],
-                onChanged:
-                    _busy ? null : (w) => setState(() => _warehouse = w)),
-            if (order != null)
-              Form(
-                  key: _form,
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 16),
-                        _metric(_metres, 'Rulon metraji', 'm',
-                            (order['remaining_m'] as num).toDouble()),
-                        const SizedBox(height: 16),
-                        _metric(_kg, 'Netto vazn', 'kg', 999999999999),
-                        const SizedBox(height: 24),
-                        FilledButton.icon(
-                            onPressed:
-                                _busy || _warehouse == null ? null : _save,
-                            icon: const Icon(Icons.qr_code_rounded),
-                            label: const Text('Rulonni kiritish')),
-                      ])),
+              key: ValueKey(_warehouse),
+              initialValue: _warehouse,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                  labelText: 'Tayyor rulon ombori',
+                  border: OutlineInputBorder()),
+              items: [
+                for (final warehouse in _warehouses)
+                  DropdownMenuItem(value: warehouse, child: Text(warehouse))
+              ],
+              onChanged: _busy ? null : (w) => setState(() => _warehouse = w),
+            ),
+          const SizedBox(height: 20),
+          if (order != null)
+            Form(
+              key: _form,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _metric(_width, 'Rulon eni', 'mm',
+                        width: ReceiptRollWidth(
+                            (order['width_mm'] as num).toDouble())),
+                    const SizedBox(height: 18),
+                    LayoutBuilder(builder: (context, constraints) {
+                      final metres = _metric(_metres, 'Rulon metraji', 'm',
+                          limit: (order['remaining_m'] as num).toDouble());
+                      final kg =
+                          _metric(_kg, 'Netto vazn', 'kg', limit: 999999999999);
+                      if (constraints.maxWidth < 325 ||
+                          MediaQuery.textScalerOf(context).scale(16) > 19) {
+                        return Column(
+                            children: [metres, const SizedBox(height: 16), kg]);
+                      }
+                      return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: metres),
+                            const SizedBox(width: 12),
+                            Expanded(child: kg),
+                          ]);
+                    }),
+                    const SizedBox(height: 18),
+                  ]),
+            ),
+          _printerButton(),
+          if (order != null) ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _busy || _warehouse == null ? null : _save,
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 56),
+                  textStyle: theme.textTheme.titleMedium),
+              icon: Icon(
+                  _printer == null ? Icons.add_rounded : Icons.print_rounded),
+              label: Text(_printer == null
+                  ? 'Rulonni kiritish'
+                  : 'Kiritish va chop etish'),
+            ),
           ],
-        ]);
+        ],
+      ],
+    );
   }
 
   Widget _history() {
@@ -375,6 +584,11 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
               showLeading: false,
               onChanged: (_) => setState(() {}),
               onClear: () => setState(_search.clear))),
+      if (_rolls.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: _printerButton(),
+        ),
       Expanded(
           child: rolls.isEmpty
               ? const Center(child: Text('Rulonlar topilmadi'))
@@ -432,7 +646,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen> {
                             ? const SizedBox.shrink()
                             : Material(
                                 type: MaterialType.transparency,
-                                child: TabBarView(children: [_entry(), _history()]))),
+                                child: TabBarView(
+                                    children: [_entry(), _history()]))),
                   ])),
             ));
 }

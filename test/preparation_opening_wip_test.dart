@@ -9,6 +9,7 @@ import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
+import 'package:accord_mobile_v2/src/features/gscale/material_receipt_defaults.dart';
 import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_opening_wip_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,95 +101,167 @@ void main() {
             }));
   });
 
-  testWidgets(
-      'partial opening roll on a closed order prints the same label from history',
-      (tester) async {
-    tester.view.physicalSize = const Size(430, 1050);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final backend = MemoryProductionSnapshotBackend();
-    PreparationOrdersWarmStore.debugOverride = PreparationOrdersWarmStore(
-        snapshots: ProductionSnapshotStore(backend: backend));
-    addTearDown(() => PreparationOrdersWarmStore.debugOverride = null);
-    const channel = MethodChannel('accord/bluetooth_printer');
-    const discovery = EventChannel('accord/bluetooth_printer/discovery');
-    final messenger = tester.binding.defaultBinaryMessenger;
-    final labels = <Map>[];
-    SessionBluetoothPrinter.forget();
-    messenger.setMockStreamHandler(discovery,
-        MockStreamHandler.inline(onListen: (_, sink) {
-      sink.success(
-          {'type': 'printer', 'name': 'XP-P323B', 'address': 'test-printer'});
-      sink.success({'type': 'complete'});
-    }));
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      expect(call.method, 'printLabel');
-      labels.add(call.arguments as Map);
-      return {'ok': true, 'status': 'done'};
-    });
-    addTearDown(() {
-      SessionBluetoothPrinter.forget();
-      messenger.setMockStreamHandler(discovery, null);
-      messenger.setMockMethodCallHandler(channel, null);
-    });
-    var writes = 0;
-    const order = {
-      ...input,
-      'code': '001',
-      'title': 'Film',
-      'closed': true,
-      'material': 'PE',
-      'total_m': 12000
-    };
+  test('Wi-Fi printing requests one saved label from the selected driver',
+      () async {
+    const driverUrl = 'https://printer.test';
+    var calls = 0;
     await http.runWithClient(() async {
-      await tester.pumpWidget(const MaterialApp(
-          locale: Locale('uz'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate
-          ],
-          home: PreparationOpeningWipScreen()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Buyurtma va material tanlang'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Yopilgan').first);
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).first, '13000');
-      await tester.enterText(find.byType(TextFormField).last, '25');
-      await tester.tap(find.text('Rulonni kiritish'));
-      await tester.pumpAndSettle();
-      expect(writes, 0);
-      expect(find.textContaining('Ko‘pi bilan'), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField).first, '3000');
-      await tester.tap(find.text('Rulonni kiritish'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(writes, 1);
-      expect(backend.writeCount, greaterThan(0));
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.byType(RpsQrReprintSheet), findsOneWidget);
-      expect(find.textContaining('9\u202f000'), findsOneWidget);
+      final result = await MobileApi.instance.openingRollLabel(
+        barcode,
+        'godex',
+        'label',
+        driverUrl: driverUrl,
+      );
+      expect(result.ok, isTrue);
+      expect(result.epc, barcode);
+    },
+        () => MockClient((request) async {
+              calls++;
+              expect(request.url.path, '$path/label');
+              expect(request.method, 'POST');
+              expect(jsonDecode(request.body), {
+                'barcode': barcode,
+                'printer': 'godex',
+                'print_mode': 'label',
+                'driver_url': driverUrl,
+              });
+              return reply({'ok': true, 'epc': barcode, 'status': 'printed'});
+            }));
+    expect(calls, 1);
+  });
+
+  test('opening and linked Kirim use the same inclusive width limits', () {
+    const range = ReceiptRollWidth(490);
+    expect(range.label, '480–530 mm');
+    for (final value in [480.0, 490.0, 515.5, 530.0]) {
+      expect(range.allows(value), isTrue);
+    }
+    for (final value in [479.999999, 530.000001, double.nan]) {
+      expect(range.allows(value), isFalse);
+    }
+  });
+
+  for (final mode in ['manual', 'auto', 'failed']) {
+    testWidgets(
+        'closed order accepts actual roll width and preserves one receipt on $mode print',
+        (tester) async {
       final platform = debugDefaultTargetPlatformOverride;
-      try {
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-        Future<void> printRoll() async {
-          await tester.tap(find.byKey(const ValueKey('rps-qr-reprint')));
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = platform);
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final backend = MemoryProductionSnapshotBackend();
+      PreparationOrdersWarmStore.debugOverride = PreparationOrdersWarmStore(
+          snapshots: ProductionSnapshotStore(backend: backend));
+      addTearDown(() => PreparationOrdersWarmStore.debugOverride = null);
+      const channel = MethodChannel('accord/bluetooth_printer');
+      const discovery = EventChannel('accord/bluetooth_printer/discovery');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final labels = <Map>[];
+      SessionBluetoothPrinter.forget();
+      messenger.setMockStreamHandler(discovery,
+          MockStreamHandler.inline(onListen: (_, sink) {
+        sink.success(
+            {'type': 'printer', 'name': 'XP-P323B', 'address': 'test-printer'});
+        sink.success({'type': 'complete'});
+      }));
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'printLabel');
+        labels.add(call.arguments as Map);
+        if (mode == 'failed' && labels.length == 1) return {'ok': false};
+        return {'ok': true, 'status': 'done'};
+      });
+      addTearDown(() {
+        SessionBluetoothPrinter.forget();
+        messenger.setMockStreamHandler(discovery, null);
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+      var writes = 0;
+      const order = {
+        ...input,
+        'code': '001',
+        'title': 'Film',
+        'closed': true,
+        'material': 'PE',
+        'total_m': 12000
+      };
+      await http.runWithClient(() async {
+        await tester.pumpWidget(const MaterialApp(
+            locale: Locale('uz'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate
+            ],
+            home: PreparationOpeningWipScreen()));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Buyurtma va material tanlang'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Yopilgan').first);
+        await tester.pumpAndSettle();
+        final width = find.widgetWithText(TextFormField, 'Rulon eni');
+        final metres = find.widgetWithText(TextFormField, 'Rulon metraji');
+        final kg = find.widgetWithText(TextFormField, 'Netto vazn');
+        expect(tester.widget<TextFormField>(width).controller!.text, '800');
+        expect(find.textContaining('790–840 mm'), findsOneWidget);
+        Future<void> tap(Finder target) async {
+          await tester.ensureVisible(target);
+          await tester.pump();
+          await tester.tap(target);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 500));
-          if (find.text('XP-P323B').evaluate().isNotEmpty) {
-            await tester.tap(find.text('XP-P323B'));
-            await tester.pump();
-            await tester.pump(const Duration(milliseconds: 500));
-          }
         }
 
-        await printRoll();
-        expect(labels, hasLength(1));
-        final label = labels.single;
+        if (mode != 'manual') {
+          await tap(find.text('Printer tanlash'));
+          await tap(find.byIcon(Icons.bluetooth_rounded));
+          await tester.pump(const Duration(milliseconds: 400));
+          await tap(find.text('XP-P323B'));
+        }
+        final save = find.text(
+            mode == 'manual' ? 'Rulonni kiritish' : 'Kiritish va chop etish');
+        await tester.enterText(width, '789');
+        await tester.enterText(metres, '13000');
+        await tester.enterText(kg, '25');
+        await tap(save);
+        expect(writes, 0);
+        expect(labels, isEmpty);
+        expect(find.textContaining('Ko‘pi bilan'), findsOneWidget);
+        await tester.enterText(metres, '3000');
+        await tester.enterText(width, '841');
+        await tap(save);
+        expect(writes, 0);
+        await tester.enterText(width, '815,5');
+        await tap(save);
+        expect(writes, 1);
+        expect(backend.writeCount, greaterThan(0));
+        expect(tester.widget<TextFormField>(width).controller!.text, '815,5');
+        expect(tester.widget<TextFormField>(metres).controller!.text, isEmpty);
+        expect(find.textContaining('9\u202f000'), findsOneWidget);
+        if (mode == 'auto') {
+          expect(find.byType(RpsQrReprintSheet), findsNothing);
+          expect(find.text('Kiritish va chop etish'), findsOneWidget);
+        } else {
+          expect(find.byType(RpsQrReprintSheet), findsOneWidget);
+          if (mode == 'manual') {
+            expect(labels, isEmpty);
+          } else {
+            expect(labels, hasLength(1));
+            expect(find.textContaining('chop etilmadi'), findsWidgets);
+          }
+          await tap(find.byKey(const ValueKey('rps-qr-reprint')));
+          if (mode == 'manual') {
+            await tap(find.text('XP-P323B').last);
+          }
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        }
+        expect(labels, hasLength(mode == 'failed' ? 2 : 1));
+        final label = labels.first;
         expect(label['epc'], barcode);
         expect(label['label_kind'], 'material_product');
         expect(label['material_name_lines'], ['HOMASHYO: PE']);
@@ -198,60 +271,60 @@ void main() {
         expect(label['manufacturer_name'], '-');
         expect(label['material_data_matrix'], true);
         expect(label['print_count'], 1);
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Rulonlar'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.textContaining('001').first);
-        await tester.pumpAndSettle();
-        await printRoll();
-        expect(labels, [label, label]);
+        await tap(find.text('Rulonlar'));
+        await tap(find.textContaining('001').first);
+        await tap(find.byKey(const ValueKey('rps-qr-reprint')));
+        expect(labels, List.filled(mode == 'failed' ? 3 : 2, label));
         expect(writes, 1);
-      } finally {
         debugDefaultTargetPlatformOverride = platform;
-      }
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
-    },
-        () => MockClient((r) async {
-              if (r.url.path == '$path/label') {
-                expect(r.method, 'POST');
-                expect(jsonDecode(r.body), {
-                  'barcode': barcode,
-                  'printer': 'xp-p323b',
-                  'print_mode': 'label',
-                });
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+      },
+          () => MockClient((r) async {
+                if (r.url.path == '$path/label') {
+                  expect(r.method, 'POST');
+                  expect(jsonDecode(r.body), {
+                    'barcode': barcode,
+                    'printer': 'xp-p323b',
+                    'print_mode': 'label',
+                  });
+                  return reply({
+                    'ok': true,
+                    'epc': barcode,
+                    'item_code': 'pe',
+                    'item_name': 'PE',
+                    'warehouse': 'Rolls',
+                    'length_m': 3000,
+                    'gross_qty': 25,
+                    'net_qty': 25,
+                    'unit': 'kg',
+                    'print_count': 1,
+                  });
+                }
+                if (r.url.path != path) return reply({});
+                if (r.method == 'POST') {
+                  final body = jsonDecode(r.body) as Map;
+                  expect(body.remove('request_id'), isNotEmpty);
+                  expect(body, {...input, 'width_mm': 815.5});
+                  writes++;
+                  return reply({'barcode': barcode});
+                }
                 return reply({
-                  'ok': true,
-                  'epc': barcode,
-                  'item_code': 'pe',
-                  'item_name': 'PE',
-                  'warehouse': 'Rolls',
-                  'length_m': 3000,
-                  'gross_qty': 25,
-                  'net_qty': 25,
-                  'unit': 'kg',
-                  'print_count': 1,
+                  'warehouses': ['Rolls'],
+                  'orders': [
+                    {...order, 'remaining_m': 12000 - writes * 3000}
+                  ],
+                  'rolls': [
+                    if (writes > 0)
+                      {
+                        ...order,
+                        'width_mm': 815.5,
+                        'barcode': barcode,
+                        'can_cancel': true
+                      }
+                  ]
                 });
-              }
-              if (r.url.path != path) return reply({});
-              if (r.method == 'POST') {
-                final body = jsonDecode(r.body) as Map;
-                expect(body.remove('request_id'), isNotEmpty);
-                expect(body, input);
-                writes++;
-                return reply({'barcode': barcode});
-              }
-              return reply({
-                'warehouses': ['Rolls'],
-                'orders': [
-                  {...order, 'remaining_m': 12000 - writes * 3000}
-                ],
-                'rolls': [
-                  if (writes > 0)
-                    {...order, 'barcode': barcode, 'can_cancel': true}
-                ]
-              });
-            }));
-  });
+              }));
+    });
+  }
 }

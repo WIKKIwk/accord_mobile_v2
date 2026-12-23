@@ -4,6 +4,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../shared/models/app_models.dart';
 
+/// Inclusive width limits for a roll received against an order (millimetres).
+class ReceiptRollWidth {
+  const ReceiptRollWidth(this.order);
+  final double order;
+
+  static String format(double mm) =>
+      mm.toStringAsFixed(6).replaceFirst(RegExp(r'\.?0+$'), '');
+
+  double get minimum => double.parse(format(order - 10));
+  double get maximum => double.parse(format(order + 40));
+  bool allows(double value) => value >= minimum && value <= maximum;
+  String get label => '${format(minimum)}–${format(maximum)} mm';
+}
+
 /// A material can occur in several order layers with different thicknesses.
 class MaterialReceiptChoice {
   const MaterialReceiptChoice(this.item, this.micron);

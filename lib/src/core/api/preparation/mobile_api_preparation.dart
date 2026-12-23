@@ -64,11 +64,13 @@ extension MobileApiPreparation on MobileApi {
   }
 
   Future<GScaleMaterialReceiptPrintResponse> openingRollLabel(
-    String barcode, String printer, String printMode,
-  ) async => GScaleMaterialReceiptPrintResponse.fromJson(
+    String barcode, String printer, String printMode, {
+    String? driverUrl,
+  }) async => GScaleMaterialReceiptPrintResponse.fromJson(
     await _preparationSettingsRequest('opening-wip/label',
         method: 'POST', settings: {
           'barcode': barcode, 'printer': printer, 'print_mode': printMode,
+          if (driverUrl != null) 'driver_url': driverUrl,
         }),
   );
 
