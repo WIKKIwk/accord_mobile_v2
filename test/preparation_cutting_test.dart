@@ -285,24 +285,47 @@ void main() {
     }
   });
 
-  test('manual mixed lengths separate variant metres from order output', () {
+  test('manual lanes use full demand per order before any variant offer', () {
     const orders = [
       (id: 'A', width: 795.0, metres: 14000.0),
       (id: 'B', width: 800.0, metres: 9000.0),
     ];
     const range = CuttingLimits(2200, 2500);
     final run = manualCuttingRun(orders, {'A': 2, 'B': 1}, range);
-    CuttingRun? offer(double limit) => proposeCuttingVariant(orders, run, range,
-        variantWidths: [795, 800], budget: limit, allowLonger: true);
-    expect(offer(3999), isNull);
-    final extra = offer(4000)!;
-    expect(extra.metres, 9000);
-    expect(extra.width, 2390);
-    expect(extra.output('A'), 14000);
-    expect(extra.output('B'), 9000);
-    expect(extra.variants.single.lanes, 2);
-    expect(extra.variants.single.metres, 2000);
-    expect(extra.variantMetres, 4000);
+    expect(run.metres, 9000);
+    expect(run.width, 2390);
+    expect(run.laneMetres('A'), [7000, 7000]);
+    expect(run.laneMetres('B'), [9000]);
+    expect(run.variants.single.orderId, 'A');
+    expect(run.variants.single.lanes, 2);
+    expect(run.variants.single.metres, 2000);
+    expect(proposeCuttingVariant(orders, run, range,
+        variantWidths: [795, 800], budget: 4000, allowLonger: true), isNull);
+    final plan = preparationCuttingPlanPayload(materialId: 'film', micron: 65,
+        run: run, widths: {'A': 795, 'B': 800});
+    expect(plan['parent_metres'], 9000);
+    expect((plan['orders'] as List).map((o) => o['metres']), [14000, 9000]);
+  });
+
+  test('adding an order preserves only intentional partial cuts and locks', () {
+    const orders = [
+      (id: 'A', width: 600.0, metres: 2000.0),
+      (id: 'B', width: 750.0, metres: 1200.0),
+      (id: 'C', width: 800.0, metres: 1500.0),
+    ];
+    const range = CuttingLimits(2200, 2500);
+    final first = manualCuttingRun(orders, {'A': 1, 'B': 1}, range);
+    final partial = first.editLanes(orders.first, [1000],
+        {'A': 600, 'B': 750}, locked: {0})!;
+    final next = manualCuttingRun(orders, {'A': 1, 'B': 1, 'C': 1}, range)
+        .restoreLocks(partial, orders)!;
+    expect(next.locks['A'], {0});
+    expect(next.metres, 1500);
+    expect(next.output('A'), 1000);
+    expect(next.output('B'), 1200);
+    expect(next.output('C'), 1500);
+    expect({for (final v in next.variants) v.orderId: v.metres},
+        {'A': 500, 'B': 300});
   });
 
   test('a narrow manual layout can add a full variant lane', () {

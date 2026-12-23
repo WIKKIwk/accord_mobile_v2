@@ -299,7 +299,39 @@ Map<String, Object?> preparationCuttingPlanPayload({
       if (formulaId != null) 'formula_variant_id': formulaId,
     };
 
+/// Manual cuts reserve each order's remaining demand across its own lanes.
 CuttingRun manualCuttingRun(
+    List<CutOrder> orders, Map<String, int> lanes, CuttingLimits limits) {
+  final active = orders.where((order) => (lanes[order.id] ?? 0) > 0);
+  final used = <String, int>{};
+  var width = 0.0;
+  var parent = 0.0;
+  for (final order in active) {
+    final count = lanes[order.id]!;
+    used[order.id] = count;
+    width += order.width * count;
+    parent = max(parent, order.metres / count);
+  }
+  if (used.isEmpty) return const CuttingRun({}, 0, 0);
+  return CuttingRun(used, width + limits.extra, parent,
+      variants: _orderTails(active, used, parent), rollLimit: limits.rollLimit);
+}
+
+List<CuttingVariant> _orderTails(
+    Iterable<CutOrder> active, Map<String, int> lanes, double parent) {
+  final tails = <CuttingVariant>[];
+  for (final order in active) {
+    final count = lanes[order.id]!;
+    final tail = parent - order.metres / count;
+    if (tail > 1e-7) {
+      tails.add(CuttingVariant(order.width, count, tail, orderId: order.id));
+    }
+  }
+  return tails;
+}
+
+// Automatic layouts stop at the first completed order and replan the rest.
+CuttingRun _commonLengthRun(
     List<CutOrder> orders, Map<String, int> lanes, CuttingLimits limits) {
   var width = 0.0;
   var metres = double.infinity;
@@ -327,7 +359,7 @@ CuttingRun manualCuttingRun(
 Map<String, int> fillCuttingLanes(List<CutOrder> orders, CuttingLimits limits,
     {Map<String, int> pinned = const {}, double reservedWidth = 0}) {
   final counts = Map.of(pinned);
-  final fixed = manualCuttingRun(orders, counts, limits);
+  final fixed = _commonLengthRun(orders, counts, limits);
   final space =
       limits.maximum - reservedWidth - (fixed.lanes.isEmpty ? limits.extra : fixed.width);
   final groups = <double, List<CutOrder>>{};
@@ -465,7 +497,7 @@ List<CuttingRun> _draftCuttingLayouts(
         }
       }
       final lanes = fillCuttingLanes(remaining, limits, pinned: pinned);
-      final run = manualCuttingRun(remaining, lanes, limits);
+      final run = _commonLengthRun(remaining, lanes, limits);
       if (run.lanes.isEmpty) break;
       runs.add(run);
       remaining = _remainingOrders(remaining, run);
@@ -537,7 +569,7 @@ CuttingRun? proposeCuttingVariant(
   final width = extraLanes.entries
       .fold(run.width, (sum, lane) => sum + lane.key * lane.value);
   if (!limits.allows(width)) return null;
-  if (run.hasEdits) {
+  if (run.hasEdits || run.variants.isNotEmpty) {
     if (extraLanes.isEmpty) return null;
     final filled = CuttingRun(run.lanes, width, run.metres,
         locks: run.locks,
@@ -557,11 +589,7 @@ CuttingRun? proposeCuttingVariant(
     final variants = [
       for (final lane in extraLanes.entries)
         CuttingVariant(lane.key, lane.value, metres),
-      for (final order in active)
-        if (metres - order.metres / run.lanes[order.id]! > 1e-7)
-          CuttingVariant(order.width, run.lanes[order.id]!,
-              metres - order.metres / run.lanes[order.id]!,
-              orderId: order.id),
+      ..._orderTails(active, run.lanes, metres),
     ];
     final candidate = CuttingRun(run.lanes, width, metres,
         variants: variants, rollLimit: limits.rollLimit);

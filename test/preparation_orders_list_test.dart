@@ -2258,20 +2258,35 @@ void main() {
       for (var i = 0; i < 3; i++) {
         await tap(find.text('Kadr').first);
       }
-      await tap(find.text('Variantlar'));
-      await tap(find.text('Tasdiqlash'));
+      expect(find.text('Variantlar'), findsNothing);
       expect(find.text('0190 · 1-kadr · 775 mm × 2\u202f500 m'), findsOneWidget);
       expect(find.text('0191 · 1-kadr · 775 mm × 5\u202f000 m'), findsOneWidget);
+      final send = find.byKey(const ValueKey('preparation-cut-submit'));
+      expect(find.text('Variant limitidan oshdi'), findsOneWidget);
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
       await tap(find.byTooltip('Bichim tafsilotlari'));
       expect(find.text('Astatka · 2\u202f500 m'), findsOneWidget);
       expect(find.text('Astatka · 5\u202f000 m'), findsOneWidget);
       expect(find.textContaining('Jami astatka'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.longPress(find.byKey(const ValueKey('cut-lane-zakaz-1-0')));
+      await tester.pumpAndSettle();
+      final field = find.byKey(const ValueKey('cut-order-metres'));
+      expect(tester.widget<TextFormField>(field).initialValue, '7500');
+      await tester.enterText(field, '5000');
+      await tester.pumpAndSettle();
+      await tap(find.text('Tasdiqlash'));
+      expect(find.text('Variant limitidan oshdi'), findsNothing);
+      expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
+      expect(find.text('0190 · 1-kadr · 775 mm × 2\u202f500 m'), findsNothing);
+      expect(find.text('0191 · 1-kadr · 775 mm × 2\u202f500 m'), findsOneWidget);
       await api.close(tester);
     }, () => MockClient((request) async {
       if (request.url.path.endsWith('/apparatus-settings')) {
         return _response({'settings': {
           'mouth_width_min_m': 2.2, 'mouth_width_max_m': 2.53,
-          'variant_limit_m': 7500,
+          'variant_limit_m': 7499,
         }});
       }
       return api.respond(request);
@@ -2386,10 +2401,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kadr').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Variantlar'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Tasdiqlash'));
-      await tester.pumpAndSettle();
+      expect(find.text('Variantlar'), findsNothing);
       await showDetails();
       final astatka = find.text('Astatka · 3\u202f500 m');
       expect(astatka, findsNWidgets(2));
