@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
-import '../../../../core/widgets/cards/summary_card.dart';
+import '../../../../core/widgets/cards/home_shortcut_card.dart';
 import '../../../../core/widgets/lists/menu_action_row.dart';
 import '../../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../logic/management_home_access.dart';
@@ -229,26 +229,17 @@ class HomeShortcutList extends StatelessWidget {
         routeName: AppRoutes.adminProductionMapOrders,
       ),
     ].where((s) => access.canOpenRoute(s.routeName)).toList(growable: false);
-    final scheme = Theme.of(context).colorScheme;
     return M3SegmentSpacedColumn(
       padding: const EdgeInsets.symmetric(
         horizontal: kHomeMenuInset,
       ),
       children: [
         for (var i = 0; i < shortcuts.length; i++)
-          SummaryCard(
-            slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-              i,
-              shortcuts.length,
-            ),
-            cornerRadius: (i == 0 || i == shortcuts.length - 1)
-                ? M3SegmentedListGeometry.cornerLarge
-                : M3SegmentedListGeometry.cornerMiddle,
-            backgroundColor: scheme.surfaceContainerLowest,
+          HomeShortcutCard(
+            index: i,
+            count: shortcuts.length,
             title: shortcuts[i].title,
-            value: '',
             onTap: () => onOpenRoute(shortcuts[i].routeName),
-            elevation: 4,
           ),
       ],
     );

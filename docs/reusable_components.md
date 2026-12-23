@@ -7,6 +7,7 @@ Avval vazifa bo‘yicha nomni qidiring. Masalan, «Brigader sahifasida kunlik ja
 | Vazifa | Import uchun fayl |
 | --- | --- |
 | Admin va tayyorlov masterida apparat uchun ketma-ket yoki erkin rejim | [ApparatusQueuePolicyTile](../lib/src/features/admin/presentation/admin_queue_policy_screen.dart) |
+| Home sahifasidagi tezkor yo‘l kartasi | [HomeShortcutCard](../lib/src/core/widgets/cards/home_shortcut_card.dart) admin va tayyorlov masteri uchun bir xil ko‘rinish va o‘lcham beradi. |
 | Jami yoki asosiy ko‘rsatkich | [SummaryCard](../lib/src/core/widgets/cards/summary_card.dart) |
 | Katalog qatori | [CatalogListRow](../lib/src/core/widgets/lists/catalog_list_row.dart) |
 | Matn bo‘yicha qidirish | [AppSearchField](../lib/src/core/widgets/forms/app_search_field.dart) uchun `pageTitle` berilsa, bo‘sh qidiruv o‘rnida sahifa nomi va qidirish tugmasi ko‘rinadi. |

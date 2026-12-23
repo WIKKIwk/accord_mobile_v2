@@ -45,7 +45,7 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  testWidgets('home cards hide arrows, warehouse prompt and counts',
+  testWidgets('home cards match admin shortcuts and hide counts',
       (tester) async {
     tester.view.physicalSize = const Size(390, 1000);
     tester.view.devicePixelRatio = 1;
@@ -65,13 +65,14 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byType(SummaryCard), findsNWidgets(8));
+      expect(find.byType(SummaryCard), findsNWidgets(9));
       for (final heading in ['Ishlab chiqarish', 'Ombor', 'Ma’lumotnomalar']) {
         expect(find.text(heading), findsNothing);
       }
       const titles = [
         'Buyurtmalar va bichim',
         'Ishlab chiqarish navbati',
+        'Opening WIP',
         'Ishlab chiqarish jurnali',
         'Ombor qoldiqlari',
         'Ombor harakatlari',
@@ -87,13 +88,16 @@ void main() {
           matching: find.byType(SummaryCard),
         );
         final card = tester.widget<SummaryCard>(finder);
-        expect(card.showChevron, isFalse, reason: title);
+        expect(card.showChevron, isTrue, reason: title);
+        expect(card.leading, isNull, reason: title);
+        expect(card.padding, isNull, reason: title);
+        expect(card.elevation, 4, reason: title);
         expect(card.value, isEmpty, reason: title);
         expect(card.onTap, isNotNull, reason: title);
         expect(
           find.descendant(
               of: finder, matching: find.byIcon(Icons.chevron_right_rounded)),
-          findsNothing,
+          findsOneWidget,
           reason: title,
         );
       }
