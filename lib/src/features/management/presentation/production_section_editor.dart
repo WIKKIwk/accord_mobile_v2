@@ -157,11 +157,11 @@ class _SectionEditorState extends State<_SectionEditor> {
       Set<String> selected,
       {bool multiple = false}) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      MenuActionRow.withSubtitle(
-          slot: M3SegmentedListGeometry.standaloneListSlotForIndex(0, 1),
+      ListTile(
           leading: Icon(icon),
-          title: label,
-          subtitle: '${selected.length} ta tanlangan',
+          title: Text(label),
+          subtitle: Text('${selected.length} ta tanlangan'),
+          trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => _pick(label, options, selected, multiple: multiple)),
       if (selected.isNotEmpty)
         Padding(
@@ -212,18 +212,26 @@ class _SectionEditorState extends State<_SectionEditor> {
                     child: ListView(
                         padding: const EdgeInsets.fromLTRB(6, 12, 6, 40),
                         children: [
-                          TextField(
-                              controller: name,
-                              maxLength: 100,
-                              onChanged: (_) => setState(() {}),
-                              decoration: const InputDecoration(
-                                  labelText: 'Bo‘lim nomi',
-                                  prefixIcon: Icon(Icons.factory_outlined))),
-                          _selection('Masterlar', Icons.groups_outlined,
-                              data.masters, masters),
-                          _selection('Xomashyolar', Icons.layers_outlined,
-                              data.materials, materials,
-                              multiple: true),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                              child: Column(children: [
+                                TextField(
+                                    controller: name,
+                                    maxLength: 100,
+                                    onChanged: (_) => setState(() {}),
+                                    decoration: const InputDecoration(
+                                        labelText: 'Bo‘lim nomi',
+                                        prefixIcon:
+                                            Icon(Icons.factory_outlined))),
+                                _selection('Masterlar', Icons.groups_outlined,
+                                    data.masters, masters),
+                                _selection('Xomashyolar', Icons.layers_outlined,
+                                    data.materials, materials,
+                                    multiple: true),
+                              ]),
+                            ),
+                          ),
                           const Text(
                               'Tanlangan xomashyolar bo‘limdagi har bir masterga biriktiriladi.'),
                           SwitchListTile(
