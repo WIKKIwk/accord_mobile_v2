@@ -18,6 +18,7 @@ const List<AdminUserKind> _directoryTabKinds = [
   AdminUserKind.brigader,
   AdminUserKind.rezkaMaster,
   AdminUserKind.metalayzer,
+  AdminUserKind.director,
   AdminUserKind.chiqindiQabulchi,
 ];
 
@@ -36,6 +37,7 @@ String _directoryKindLabel(AppLocalizations l10n, AdminUserKind kind) {
     AdminUserKind.brigader => 'Brigader',
     AdminUserKind.rezkaMaster => 'Rezka master',
     AdminUserKind.metalayzer => 'Metalayzer',
+    AdminUserKind.director => 'Director',
     AdminUserKind.chiqindiQabulchi => 'Chiqindi qabul qiluvchi',
     AdminUserKind.salesManager => 'Sotuv manageri',
   };

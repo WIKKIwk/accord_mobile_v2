@@ -1,5 +1,12 @@
 import '../app_routes.dart';
 
+const directorRoutes = {
+  AppRoutes.directorHome,
+  AppRoutes.profile,
+  AppRoutes.pinSetupEntry,
+  AppRoutes.pinSetupConfirm,
+};
+
 const rezkaMasterRoutes = {
   AppRoutes.apparatusQueue,
   AppRoutes.adminProgressQrScan,

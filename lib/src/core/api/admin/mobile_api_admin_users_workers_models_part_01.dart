@@ -28,6 +28,8 @@ void resetMobileApiTestModeWorkerSettingsData() {
 
 String _adminWarehouseRoleToJson(UserRole role) {
   switch (role) {
+    case UserRole.director:
+      return 'director';
     case UserRole.chiqindiQabulchi:
       return 'chiqindi_qabulchi';
     case UserRole.metalayzer:

@@ -172,6 +172,9 @@ List<UserCreationChoice> userCreationChoices(
   required SessionProfile? profile,
 }) {
   final assignableRoles = roles.where(_isAssignableRole).where((role) {
+    if (role.baseRole == UserRole.director) {
+      return role.system && profile?.role == UserRole.admin;
+    }
     return profile == null ||
         profile.role != UserRole.brigader ||
         brigaderCanAssignRole(profile, role);
@@ -205,6 +208,7 @@ List<UserCreationChoice> userCreationChoices(
 /// The base role takes precedence over a legacy role id.
 UserRole? systemRoleForCreation(AdminRoleDefinition role) {
   switch (role.baseRole) {
+    case UserRole.director:
     case UserRole.chiqindiQabulchi:
     case UserRole.metalayzer:
     case UserRole.rezkaMaster:

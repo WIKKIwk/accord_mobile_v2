@@ -103,6 +103,7 @@ class SessionProfile {
           'boyoqchi.access',
           'preparation.access',
           'raw_material.split',
+          'director.access',
           'sales.access',
           'brigader.access',
           'rezka.master.access',
@@ -118,6 +119,7 @@ class SessionProfile {
   }
 
   UserRole? get accessRole {
+    if (role == UserRole.director) return UserRole.director;
     if (role == UserRole.chiqindiQabulchi && hasCapability('waste.receive')) {
       return UserRole.chiqindiQabulchi;
     }

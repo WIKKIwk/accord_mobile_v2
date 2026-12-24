@@ -73,6 +73,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
       widget.entry.kind == AdminUserKind.boyoqchi ||
       widget.entry.kind == AdminUserKind.tayyorlovMasteri ||
       widget.entry.kind == AdminUserKind.homashyoRezkachi ||
+      widget.entry.kind == AdminUserKind.director ||
       widget.entry.kind == AdminUserKind.salesManager ||
       widget.entry.kind == AdminUserKind.brigader ||
       widget.entry.kind == AdminUserKind.rezkaMaster ||

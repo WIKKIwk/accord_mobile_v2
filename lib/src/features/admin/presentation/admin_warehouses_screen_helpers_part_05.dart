@@ -87,6 +87,8 @@ UserRole _roleForUser(AdminUserListEntry user) {
     return UserRole.boyoqchi;
   }
   switch (user.kind) {
+    case AdminUserKind.director:
+      return UserRole.director;
     case AdminUserKind.chiqindiQabulchi:
       return UserRole.chiqindiQabulchi;
     case AdminUserKind.metalayzer:

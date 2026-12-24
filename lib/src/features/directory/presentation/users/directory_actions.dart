@@ -254,7 +254,7 @@ extension _DirectoryActions on _UserDirectoryScreenState {
     bool changed = false;
     if (item.kind == AdminUserKind.worker ||
         item.kind == AdminUserKind.qolipchi ||
-        item.kind == AdminUserKind.boyoqchi || item.kind == AdminUserKind.tayyorlovMasteri || item.kind == AdminUserKind.homashyoRezkachi || item.kind == AdminUserKind.salesManager || item.kind == AdminUserKind.brigader || item.kind == AdminUserKind.rezkaMaster || item.kind == AdminUserKind.metalayzer ||
+        item.kind == AdminUserKind.boyoqchi || item.kind == AdminUserKind.tayyorlovMasteri || item.kind == AdminUserKind.homashyoRezkachi || item.kind == AdminUserKind.director || item.kind == AdminUserKind.salesManager || item.kind == AdminUserKind.brigader || item.kind == AdminUserKind.rezkaMaster || item.kind == AdminUserKind.metalayzer ||
         item.kind == AdminUserKind.chiqindiQabulchi) {
       final result = await Navigator.of(
         context,

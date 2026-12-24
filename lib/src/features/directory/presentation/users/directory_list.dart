@@ -139,6 +139,7 @@ extension _DirectoryList on _UserDirectoryScreenState {
         kind != AdminUserKind.brigader &&
         kind != AdminUserKind.rezkaMaster &&
         kind != AdminUserKind.metalayzer &&
+        kind != AdminUserKind.director &&
         kind != AdminUserKind.chiqindiQabulchi &&
         visibleItems.isNotEmpty &&
         (_loadingMore || _hasMore);

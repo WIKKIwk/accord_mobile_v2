@@ -159,6 +159,7 @@ enum AdminUserKind {
   brigader,
   rezkaMaster,
   metalayzer,
+  director,
   chiqindiQabulchi,
 }
 
@@ -192,7 +193,9 @@ class AdminUserListEntry {
     final principalRole = userRoleFromJson(
       json['principal_role'] as String? ?? source,
     );
-    final kind = principalRole == UserRole.chiqindiQabulchi
+    final kind = principalRole == UserRole.director
+        ? AdminUserKind.director
+        : principalRole == UserRole.chiqindiQabulchi
         ? AdminUserKind.chiqindiQabulchi
         : principalRole == UserRole.metalayzer
         ? AdminUserKind.metalayzer
@@ -237,6 +240,7 @@ class AdminUserListEntry {
   }
 
   String get roleLabel {
+    if (kind == AdminUserKind.director) return 'Director';
     if (kind == AdminUserKind.chiqindiQabulchi) return 'Chiqindi qabul qiluvchi';
     if (kind == AdminUserKind.metalayzer) return 'Metalayzer';
     if (kind == AdminUserKind.rezkaMaster) return 'Rezka master';

@@ -22,6 +22,11 @@ abstract final class RouteAccess {
     if (Uri.tryParse(routeName ?? '')?.path == AppRoutes.apparatusPaddons) {
       routeName = AppRoutes.apparatusPaddons;
     }
+    if (profile?.role == UserRole.director) {
+      if (routeName == null || routeName == AppRoutes.login) return true;
+      return isLoggedIn && profile!.hasCapability('director.access') &&
+          directorRoutes.contains(routeName);
+    }
     if (profile?.role == UserRole.tayyorlovIshchisi) {
       return routeName == null ||
           routeName == AppRoutes.login ||
