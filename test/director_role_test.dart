@@ -1,6 +1,8 @@
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/director_menu.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,6 +55,19 @@ void main() {
     expect(entry.roleLabel, 'Director');
   });
 
+
+  testWidgets('Director opens a single branch and returns to the two divisions', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: Scaffold(
+      body: DirectorMenu(onNavigate: (_) => fail('Unexpected navigation')),
+    )));
+    expect(find.text('Polimer'), findsOneWidget);
+    await tester.tap(find.text('Qadoq'));
+    await tester.pumpAndSettle();
+    expect(find.text('Polimer'), findsNothing);
+    await tester.tap(find.text('Qadoq'));
+    await tester.pumpAndSettle();
+    expect(find.text('Polimer'), findsOneWidget);
+  });
 
   test('director requires a current grant and cannot reuse admin grants', () {
     AppSession.instance.profile = _profile(['admin.access']);

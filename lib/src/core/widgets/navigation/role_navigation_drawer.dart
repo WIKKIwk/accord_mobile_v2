@@ -27,6 +27,7 @@ class RoleNavigationDrawer extends StatelessWidget {
     required this.onNavigate,
     this.selectedRouteName,
     this.headerLabel,
+    this.onSelectGroup,
   });
 
   final int selectedIndex;
@@ -34,6 +35,7 @@ class RoleNavigationDrawer extends StatelessWidget {
   final ValueChanged<String> onNavigate;
   final String? selectedRouteName;
   final String? headerLabel;
+  final bool Function(String route)? onSelectGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +64,7 @@ class RoleNavigationDrawer extends StatelessWidget {
                 return;
               }
               final destination = destinations[index];
+              if (onSelectGroup?.call(destination.routeName) == true) return;
               if (index == effectiveSelectedIndex) {
                 Navigator.of(context).pop();
                 return;

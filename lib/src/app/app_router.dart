@@ -40,6 +40,7 @@ import '../features/admin/presentation/admin_create_hub_screen.dart';
 import '../features/admin/presentation/admin_factory_map_screen.dart';
 import '../features/admin/presentation/admin_factory_locations_screen.dart';
 import '../features/management/presentation/management_home_screen.dart';
+import '../features/management/presentation/director_menu.dart';
 import '../features/management/presentation/production_report_screen.dart';
 import '../features/admin/presentation/admin_inactive_suppliers_screen.dart';
 import '../features/catalog/presentation/item_catalog_screen.dart';

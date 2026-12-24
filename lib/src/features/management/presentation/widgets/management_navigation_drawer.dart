@@ -1,4 +1,5 @@
 import '../../../../app/access/route_access.dart';
+import '../director_menu.dart';
 import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session.dart';
@@ -20,6 +21,9 @@ class ManagementNavigationDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppSession.instance.profile?.role == UserRole.director) {
+      return DirectorMenu(drawer: true, onNavigate: onNavigate);
+    }
     final l10n = context.l10n;
     final destinations = _visibleManagementDrawerDestinations(context);
     final selectedRoute =
