@@ -226,7 +226,7 @@ void main() {
             }));
   });
 
-  for (final role in [UserRole.admin, UserRole.brigader]) {
+  for (final role in [UserRole.admin, UserRole.brigader, UserRole.director]) {
     testWidgets(
         'report ${role.name} selects orders across pages and offers export formats',
         (tester) async {
@@ -240,11 +240,21 @@ void main() {
             avatarUrl: '',
             capabilities: ['brigader.access']);
       }
+      if (role == UserRole.director) {
+        AppSession.instance.profile = SessionProfile.fromJson({
+          'role': 'director', 'ref': 'director_1',
+          'capabilities': ['director.access'],
+        });
+      }
       final reads = <String?>[];
       final reports = <Map<String, dynamic>>[];
       await http.runWithClient(() async {
         await open(tester);
         expect(reads, [null, 'more']);
+        Finder exportButton() => role == UserRole.director
+            ? find.ancestor(of: find.byIcon(Icons.download_outlined),
+                matching: find.byType(InkWell)).first
+            : find.byIcon(Icons.add_rounded);
         Finder row(String id) => find.byKey(ValueKey('opened-order-$id'));
         Finder check(String id) =>
             find.byKey(ValueKey('opened-order-selected-$id'));
@@ -278,7 +288,7 @@ void main() {
         await tester.pumpAndSettle();
         expectStableList();
         expect(check('draft'), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.add_rounded));
+        await tester.tap(exportButton());
         await tester.pumpAndSettle();
         for (final format in ['Excel', 'CSV', 'PDF']) {
           expect(find.text(format), findsOneWidget);
@@ -303,7 +313,7 @@ void main() {
         expectStableList();
         expect(check('draft'), findsNothing);
         expect(check('B'), findsNothing);
-        await tester.tap(find.byIcon(Icons.add_rounded));
+        await tester.tap(exportButton());
         await tester.pumpAndSettle();
         await tester.tap(find.text('Excel'));
         await tester.pumpAndSettle();
