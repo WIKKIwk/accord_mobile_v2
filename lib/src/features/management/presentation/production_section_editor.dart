@@ -250,7 +250,10 @@ class _SectionEditorState extends State<_SectionEditor> {
                             Text(
                                 'Bir nechta bo‘limda ishlaydi: ${shared.map((id) => data.masters[id]).join(", ")}. Apparat sozlamalari umumiy. Bir bo‘limdagi blok boshqalarida ham amal qiladi.'),
                           const SizedBox(height: 12),
-                          AppPillButton(
+                          SwitcherAddButton(
+                              buttonKey:
+                                  const ValueKey('production-section-save'),
+                              padding: EdgeInsets.zero,
                               label: archived ? 'Tiklash' : 'Saqlash',
                               icon: Icons.check_rounded,
                               onPressed: busy || name.text.trim().isEmpty

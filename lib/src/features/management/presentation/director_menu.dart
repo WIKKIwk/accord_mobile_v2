@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/api/mobile_api.dart';
-import '../../../core/widgets/buttons/app_pill_button.dart';
+import '../../../core/widgets/buttons/switcher_add_button.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../preparation/presentation/preparation_apparatus_workers_screen.dart';
