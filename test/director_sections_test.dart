@@ -105,7 +105,7 @@ void main() {
       await tap('Anvar');
       await t.tap(find.byTooltip('Tanlovni saqlash'));
       await t.pumpAndSettle();
-      await tap('Master sozlamalarini bloklash');
+      await tap('Sozlamalarni qulflash');
       await tap('Saqlash');
       expect(section?['masters'], ['m']);
       expect(section?['locked'], true);

@@ -225,19 +225,19 @@ class _SectionEditorState extends State<_SectionEditor> {
                                 _selection('Xomashyolar', Icons.layers_outlined,
                                     data.materials, materials,
                                     multiple: true),
+                                const Text(
+                                    'Xomashyo barcha masterlarga biriktiriladi.'),
+                                SwitchListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: const Text('Sozlamalarni qulflash'),
+                                    subtitle:
+                                        const Text('Master faqat ko‘radi'),
+                                    value: locked,
+                                    onChanged: (v) =>
+                                        setState(() => locked = v)),
                               ]),
                             ),
                           ),
-                          const Text(
-                              'Tanlangan xomashyolar bo‘limdagi har bir masterga biriktiriladi.'),
-                          SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title:
-                                  const Text('Master sozlamalarini bloklash'),
-                              subtitle: const Text(
-                                  'Master apparat va qo‘shimcha sozlamalarni faqat ko‘radi.'),
-                              value: locked,
-                              onChanged: (v) => setState(() => locked = v)),
                           if (shared.isNotEmpty)
                             Text(
                                 'Bir nechta bo‘limda ishlaydi: ${shared.map((id) => data.masters[id]).join(", ")}. Apparat sozlamalari umumiy. Bir bo‘limdagi blok boshqalarida ham amal qiladi.'),
