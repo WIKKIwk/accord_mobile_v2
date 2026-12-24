@@ -641,10 +641,11 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
   }
 
   Widget _warehousePicker() {
-    final colors = Theme.of(context).colorScheme;
-    return TextButton(
-      key: const ValueKey('opening-wip-warehouse'),
-      onPressed: _busy || _warehouses.length == 1
+    return SwitcherAddButton(
+      buttonKey: const ValueKey('opening-wip-warehouse'),
+      padding: EdgeInsets.zero,
+      side: BorderSide.none,
+      onPressed: _busy
           ? null
           : () async {
               final selected = await pickPreparationCuttingWarehouse(
@@ -655,18 +656,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
               }
               setState(() => _warehouse = selected);
             },
-      style: _actionStyle.copyWith(
-        backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerLowest),
-      ),
-      child: Row(children: [
-        Expanded(
-          child: _choiceLabel(
-              Icons.warehouse_outlined, _warehouse ?? 'Tayyor rulon ombori'),
-        ),
-        if (_warehouses.length > 1)
-          Icon(Icons.expand_more_rounded,
-              size: 20, color: colors.onSurfaceVariant),
-      ]),
+      icon: Icons.warehouse_outlined,
+      label: _warehouse ?? 'Tayyor rulon ombori',
     );
   }
 

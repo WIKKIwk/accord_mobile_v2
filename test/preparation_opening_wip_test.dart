@@ -181,10 +181,18 @@ void main() {
         tester.widget<FilledButton>(order).style?.shape?.resolve({}),
         isA<StadiumBorder>(),
       );
-      for (final rect in controls.skip(1)) {
-        expect(rect.height, inInclusiveRange(48, 52));
-        expect(rect.width, controls.first.width);
-      }
+      expect(controls[1].height, greaterThanOrEqualTo(64));
+      expect(controls[1].width, controls.first.width);
+      expect(
+        tester.widget<FilledButton>(warehouse).style?.minimumSize?.resolve({}),
+        tester.widget<FilledButton>(order).style?.minimumSize?.resolve({}),
+      );
+      expect(
+        tester.widget<FilledButton>(warehouse).style?.shape?.resolve({}),
+        isA<StadiumBorder>(),
+      );
+      expect(controls[2].height, inInclusiveRange(48, 52));
+      expect(controls[2].width, controls.first.width);
       for (var i = 1; i < controls.length; i++) {
         expect(
             controls[i].top - controls[i - 1].bottom, inInclusiveRange(4, 8));
