@@ -201,6 +201,8 @@ class _SectionEditorState extends State<_SectionEditor> {
         canPop: !busy,
         child: AppShell(
             nativeTopBar: true,
+            nativeTopBarBottomInset: 0,
+            contentPadding: EdgeInsets.zero,
             title:
                 widget.section == null ? 'Yangi bo‘lim' : 'Bo‘lim sozlamalari',
             subtitle: '',
@@ -210,9 +212,11 @@ class _SectionEditorState extends State<_SectionEditor> {
                 child: AbsorbPointer(
                     absorbing: busy,
                     child: ListView(
-                        padding: const EdgeInsets.fromLTRB(6, 12, 6, 40),
+                        padding: const EdgeInsets.fromLTRB(2, 2, 2, 40),
                         children: [
                           Card(
+                            color: Colors.white,
+                            margin: EdgeInsets.zero,
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                               child: Column(children: [
