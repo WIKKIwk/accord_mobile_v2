@@ -18,36 +18,6 @@ String _quantity(Map<String, num> totals) => totals.isEmpty
       ]);
 
 extension _Stats on _ViewState {
-  Widget masters(int index) {
-    final rows = staff.where(isMaster).toList();
-    final names =
-        (widget.productionData!['materials'] as Map).values.join(', ');
-    return Column(children: [
-      if (names.isNotEmpty)
-        ListTile(
-            leading: const Icon(Icons.layers_outlined),
-            title: Text(names),
-            subtitle: const Text('Bo‘lim xomashyolari')),
-      Expanded(
-          child: _list(rows.length, (i, slot) {
-        final r = rows[i];
-        return MenuActionRow.withSubtitle(
-            slot: slot,
-            leading: _avatar(r),
-            title: _name(r),
-            subtitle: _join([title, _dept(r), _presence(r)]),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => DirectorPreparationScreen(
-                    master: AdminUserListEntry(
-                        id: r['id'],
-                        name: _name(r),
-                        phone: r['phone'],
-                        kind: AdminUserKind.tayyorlovMasteri),
-                    initialIndex: index))));
-      }, empty: 'Yo‘nalishga usta biriktirilmagan')),
-    ]);
-  }
-
   Widget reports() => ListView(children: [
         MenuActionRow(
             slot: _slot(0, 2),
@@ -106,24 +76,6 @@ extension _Stats on _ViewState {
                       : '${entry.$3.length} ta yozuv',
                   value: entry.$4,
                   onTap: () => _open(context, entry.$1, sources(entry.$3)))),
-        if (production) ...[
-          const SizedBox(height: 16),
-          Text('Ishlab chiqarish jurnali',
-              style: Theme.of(context).textTheme.titleMedium),
-          for (final row in staff.where(isMaster))
-            ListTile(
-                leading: _avatar(row),
-                title: Text(_name(row)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => DirectorPreparationScreen(
-                        master: AdminUserListEntry(
-                            id: row['id'],
-                            name: _name(row),
-                            phone: row['phone'],
-                            kind: AdminUserKind.tayyorlovMasteri),
-                        initialIndex: 1)))),
-        ],
       ])),
     ]);
   }

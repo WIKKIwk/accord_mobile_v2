@@ -32,9 +32,9 @@ class _InventoryLiveRuntimeState extends State<InventoryLiveRuntime>
   void _synchronize() {
     final session = AppSession.instance;
     if (session.isLoggedIn &&
-        (session.can('inventory.movement.manage') ||
-            (session.profile?.role == UserRole.tayyorlovMasteri &&
-                session.can('preparation.access')))) {
+        (session.operationalCan('inventory.movement.manage') ||
+            (session.operationalProfile?.role == UserRole.tayyorlovMasteri &&
+                session.operationalCan('preparation.access')))) {
       InventoryViewStore.instance.configure(foreground: _foreground);
     } else {
       InventoryViewStore.instance.reset();

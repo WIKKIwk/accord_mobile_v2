@@ -5,8 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 
 class LocalizedTestApp extends StatelessWidget {
-  const LocalizedTestApp({super.key, required this.home, this.theme});
+  const LocalizedTestApp({super.key, required this.home, this.theme, this.onGenerateRoute});
 
+  final RouteFactory? onGenerateRoute;
   final Widget home;
   final ThemeData? theme;
 
@@ -22,5 +23,6 @@ class LocalizedTestApp extends StatelessWidget {
         supportedLocales: AppLocalizations.supportedLocales,
         theme: theme,
         home: home,
+        onGenerateRoute: onGenerateRoute,
       );
 }

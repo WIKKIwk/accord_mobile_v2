@@ -1153,7 +1153,7 @@ void _showAssignedMaterialReprintSheet(
           assignment.stockStatus,
         ),
       ],
-      onReprint: const {UserRole.salesManager, UserRole.director}.contains(AppSession.instance.profile?.role)
+      onReprint: const {UserRole.salesManager, UserRole.director}.contains(AppSession.instance.operationalProfile?.role)
           ? null
           : () => _reprintAssignedMaterialStock(sheetContext, barcode,
               orderId: assignment.orderId),
@@ -1451,8 +1451,8 @@ void _showAttachedQolipQrSheet(BuildContext context, QolipProduct product) {
           ),
       ],
       onReprint:
-          (AppSession.instance.profile?.role == UserRole.materialTaminotchi ||
-                  const {UserRole.salesManager, UserRole.director}.contains(AppSession.instance.profile?.role))
+          (AppSession.instance.operationalProfile?.role == UserRole.materialTaminotchi ||
+                  const {UserRole.salesManager, UserRole.director}.contains(AppSession.instance.operationalProfile?.role))
               ? null
               : () => _reprintAttachedQolipCodeQr(sheetContext, product),
       errorMessage: (error) => qolipErrorMessage(

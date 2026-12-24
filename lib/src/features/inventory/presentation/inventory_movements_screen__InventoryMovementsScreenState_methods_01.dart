@@ -4,7 +4,7 @@ part of 'inventory_movements_screen.dart';
 extension __InventoryMovementsScreenStateAstPart01
     on _InventoryMovementsScreenState {
   String get _warehouseFilterPreferenceKey {
-    final profileRef = AppSession.instance.profile?.ref.trim() ?? '';
+    final profileRef = AppSession.instance.operationalProfile?.ref.trim() ?? '';
     final area = _preparationStock ? 'preparation_stock' : 'inventory_movements';
     return '$area.selected_warehouse.${profileRef.isEmpty ? 'default' : profileRef}';
   }
@@ -181,7 +181,7 @@ extension __InventoryMovementsScreenStateAstPart01
 
   bool get _includeAssignmentSummary =>
       _preparationScoped ||
-      (_materialScoped && AppSession.instance.can('raw_material.assign'));
+      (_materialScoped && AppSession.instance.operationalCan('raw_material.assign'));
 
   void _rememberAssetAssignments(List<InventoryAsset> assets) {
     final next =

@@ -277,7 +277,7 @@ void main() {
     });
   });
   testWidgets(
-      'production section uses assigned masters independently of HR labels',
+      'section statistics use only the selected section without a second master picker',
       (t) async {
     await show(
         t,
@@ -287,10 +287,9 @@ void main() {
           'masters': ['u1'],
           'materials': {'pe': 'PE'}
         }), () async {
-      expect(find.text('PE usta'), findsOneWidget);
+      expect(find.text('PE usta'), findsNothing);
       expect(find.text('CPP usta'), findsNothing);
-      await t.tap(find.text('Tarix'));
-      await t.pumpAndSettle();
+      expect(find.text('Ish rejalari'), findsNothing);
       expect(find.text('102 kg'), findsOneWidget);
       expect(find.text('25 kg'), findsNothing);
     });

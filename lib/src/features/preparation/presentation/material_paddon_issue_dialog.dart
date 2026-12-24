@@ -68,11 +68,11 @@ class _MaterialPaddonIssueDialogState
   Future<List<InventoryLocation>> _loadDestinations() async {
     final session = AppSession.instance;
     final canMoveToState =
-        session.profile?.role == UserRole.materialTaminotchi &&
-            session.can('inventory.movement.manage');
+        session.operationalProfile?.role == UserRole.materialTaminotchi &&
+            session.operationalCan('inventory.movement.manage');
     final masterCanTransfer =
-        session.profile?.role == UserRole.tayyorlovMasteri &&
-            session.can('preparation.access');
+        session.operationalProfile?.role == UserRole.tayyorlovMasteri &&
+            session.operationalCan('preparation.access');
     if (!masterCanTransfer && !canMoveToState) {
       return [];
     }

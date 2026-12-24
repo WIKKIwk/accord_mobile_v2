@@ -56,7 +56,7 @@ class GScaleModeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = AppSession.instance.profile?.role;
+    final role = AppSession.instance.operationalProfile?.role;
     if (role == UserRole.materialTaminotchi) {
       return _MaterialGScaleControlScreen(
         drawer: MaterialTaminotchiNavigationDrawer(

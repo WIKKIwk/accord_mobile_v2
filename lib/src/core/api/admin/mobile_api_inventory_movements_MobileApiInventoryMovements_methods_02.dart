@@ -76,7 +76,7 @@ extension MobileApiInventoryMovementsAstPart02 on MobileApi {
         _testModeInventoryAssets[entry.key] = updated;
         _testModeInventoryPlacementOwnerRefs[
                 _inventoryAssetKey(updated.kind, updated.assetRef)] =
-            AppSession.instance.profile?.ref.trim() ?? '';
+            AppSession.instance.operationalProfile?.ref.trim() ?? '';
         updatedAssets.add(updated);
       }
       return updatedAssets;
@@ -122,7 +122,7 @@ extension MobileApiInventoryMovementsAstPart02 on MobileApi {
     int offset = 0,
   }) async {
     if (await TestModeController.instance.isEnabled()) {
-      final assigned = AppSession.instance.profile?.assignedWarehouses
+      final assigned = AppSession.instance.operationalProfile?.assignedWarehouses
               .map((item) => item.trim().toLowerCase())
               .toSet() ??
           const <String>{};
@@ -251,7 +251,7 @@ extension MobileApiInventoryMovementsAstPart02 on MobileApi {
         );
       }
       final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-      final actorName = AppSession.instance.profile?.displayName ?? '';
+      final actorName = AppSession.instance.operationalProfile?.displayName ?? '';
       var transfer = InventoryTransfer(
         id: transferId,
         sourceWarehouseId: sourceWarehouseId.trim(),

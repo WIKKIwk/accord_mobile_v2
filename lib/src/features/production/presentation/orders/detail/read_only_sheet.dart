@@ -147,7 +147,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       ) ==
       true;
   bool get _allowMaterialUnlink =>
-      AppSession.instance.profile?.role == UserRole.materialTaminotchi;
+      AppSession.instance.operationalProfile?.role == UserRole.materialTaminotchi;
 
   @override
   void initState() {
@@ -162,7 +162,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     }
     _sharedQueueActionInFlight = _sharedQueueActionPending;
     widget.queueActionsInFlight?.addListener(_onSharedQueueActionChanged);
-    if (AppSession.instance.profile?.role == UserRole.tayyorlovMasteri) {
+    if (AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri) {
       // Tayyorlov masteri ko'rsatkichlarni darhol ko'radi (bosmasdan).
       _summaryExpanded = true;
     }
@@ -704,7 +704,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           unawaited(_loadInteractionContractAndSections());
         },
         onReceiveMaterial: !widget.workerMode &&
-                AppSession.instance.profile?.role ==
+                AppSession.instance.operationalProfile?.role ==
                     UserRole.materialTaminotchi &&
                 !_openingMaterialReceipt
             ? () => unawaited(_receiveMaterial())
@@ -723,7 +723,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         // Faqat tayyorlov masteri: sheet'da faqat
         // "Kutilayotgan buyurtma ko'rsatkichlari" ko'rinadi.
         summaryOnlyMode: !widget.workerMode &&
-            AppSession.instance.profile?.role == UserRole.tayyorlovMasteri,
+            AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri,
         preparationMetric: widget.preparationMetric,
         preparationMaterialLayers: widget.preparationMaterialLayers,
         apparatusCatalog: widget.apparatusCatalog,
@@ -1018,7 +1018,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     // Preparation displays only the order summary and formulas. Hidden worker
     // controls, WIP, materials and molds are not part of that sheet.
     if (!widget.workerMode &&
-        AppSession.instance.profile?.role == UserRole.tayyorlovMasteri) {
+        AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri) {
       return;
     }
     _detailSectionsNeedReload = false;
@@ -1110,7 +1110,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       });
     }
     try {
-      final products = AppSession.instance.profile?.role ==
+      final products = AppSession.instance.operationalProfile?.role ==
               UserRole.materialTaminotchi
           ? (await MobileApi.instance.qolipOrderProducts([widget.order.map.id]))
               .values
@@ -1153,7 +1153,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     List<AdminRawMaterialAssignment>? preparedAssignments,
   }) async {
     final isMaterialTaminotchi =
-        AppSession.instance.profile?.role == UserRole.materialTaminotchi;
+        AppSession.instance.operationalProfile?.role == UserRole.materialTaminotchi;
     late final List<AdminRawMaterialAssignment> assignments;
     var startAssignments = const <AdminRawMaterialAssignment>[];
     var intakeCandidates = const <AdminRawMaterialAssignment>[];
@@ -1882,7 +1882,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         }
       }
       if (states != null && action == 'start' && widget.workerMode &&
-          AppSession.instance.profile?.role == UserRole.aparatchi &&
+          AppSession.instance.operationalProfile?.role == UserRole.aparatchi &&
           !_isTrainingOrder && prepared.scannedMaterialBarcodes.length > 1) {
         unawaited(showMixedRollJournalAfterStart(context,
           order: actionOrderId, apparatus: actionApparatus,
@@ -2814,7 +2814,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     final station = widget.apparatus?.id.trim() ?? '';
     final orderId = widget.order.map.id.trim();
     final scope = currentSessionReadScope();
-    final actorRef = AppSession.instance.profile?.ref ?? '';
+    final actorRef = AppSession.instance.operationalProfile?.ref ?? '';
     bool current() =>
         scope == currentSessionReadScope() &&
         _materialContextIsCurrent(orderId, station);
@@ -2923,7 +2923,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
   }) async {
     final station = widget.apparatus!.id.trim();
     final orderId = widget.order.map.id.trim();
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.operationalProfile;
     final pendingKey =
         'rezka_astatka_pending:${MobileApi.baseUrl}:'
         '${profile?.role.name}:${profile?.ref}:$station:$orderId';
@@ -3241,7 +3241,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       return _ProgressActionOutcome.failed;
     }
     final scope = returnedPaintWorkerDraftScope(
-      actorRef: AppSession.instance.profile?.ref ?? '',
+      actorRef: AppSession.instance.operationalProfile?.ref ?? '',
       orderId: widget.order.map.id,
       apparatus: widget.apparatus?.id ?? '',
     );

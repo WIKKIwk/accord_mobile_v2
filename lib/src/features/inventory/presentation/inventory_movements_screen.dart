@@ -131,9 +131,9 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
     if (_preparationStock) _searchController.text = widget.initialStockSearch;
     final preparationTransfers = widget.preparationTransfers;
     _hasPaddonTab =
-        _materialScoped && AppSession.instance.can('gscale.catalog.read');
+        _materialScoped && AppSession.instance.operationalCan('gscale.catalog.read');
     _hasMovementTabs = !_materialScoped ||
-        AppSession.instance.can('inventory.movement.manage');
+        AppSession.instance.operationalCan('inventory.movement.manage');
     final movementTabCount = _preparationScoped
         ? (_preparationStock ? 1 : 2)
         : (_hasMovementTabs ? (_materialScoped ? 4 : 3) : 0);
@@ -191,7 +191,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
       .toList(growable: false);
 
   Set<String> get _assignedWarehouseNames =>
-      (AppSession.instance.profile?.assignedWarehouses ?? const <String>[])
+      (AppSession.instance.operationalProfile?.assignedWarehouses ?? const <String>[])
           .map((name) => name.trim().toLowerCase())
           .where((name) => name.isNotEmpty)
           .toSet();
@@ -200,9 +200,9 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
       !_preparationScoped && AppSession.instance.canUseAdminComponents;
 
   bool get _materialScoped =>
-      AppSession.instance.profile?.role == UserRole.materialTaminotchi;
+      AppSession.instance.operationalProfile?.role == UserRole.materialTaminotchi;
   bool get _preparationScoped =>
-      AppSession.instance.profile?.role == UserRole.tayyorlovMasteri;
+      AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri;
 
   bool get _preparationStock =>
       _preparationScoped && widget.preparationTransfers == null;
@@ -521,7 +521,7 @@ class _InventoryMovementsScreenState extends State<InventoryMovementsScreen>
   }
 
   List<FabMenuAction> _materialPaddonActions() => [
-        if (AppSession.instance.can('gscale.print'))
+        if (AppSession.instance.operationalCan('gscale.print'))
           FabMenuAction(
             title: 'Paddon qo‘shish',
             icon: Icons.inventory_2_outlined,

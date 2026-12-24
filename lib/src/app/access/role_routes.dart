@@ -85,6 +85,17 @@ const brigaderRoutes = {
   AppRoutes.inventoryMovements,
 };
 
+const directorPreparationCards = {
+  AppRoutes.supplySequence,
+  AppRoutes.preparationWorkMap,
+  AppRoutes.preparationProduction,
+  AppRoutes.preparationWarehouse,
+  AppRoutes.preparationTransfers,
+  AppRoutes.preparationPaddons,
+  AppRoutes.preparationMaterials,
+  AppRoutes.preparationFormulas,
+};
+
 const preparationManagementRoutes = {
   AppRoutes.preparationOpeningWip,
   AppRoutes.preparationProduction,

@@ -32,7 +32,7 @@ bool _testModeActorManagesTransferInternally(
   String sourceWarehouse,
   String destinationWarehouse,
 ) {
-  final assigned = AppSession.instance.profile?.assignedWarehouses
+  final assigned = AppSession.instance.operationalProfile?.assignedWarehouses
           .map((warehouse) => warehouse.trim().toLowerCase())
           .where((warehouse) => warehouse.isNotEmpty)
           .toSet() ??

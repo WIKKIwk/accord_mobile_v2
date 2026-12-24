@@ -345,7 +345,7 @@ class _PreparationWarehouseScreenState extends State<PreparationWarehouseScreen>
       _WarehouseView.materials,
       if (_hasStockViews) _WarehouseView.rolls,
       if (_scope == currentSessionReadScope() &&
-          AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
+          AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri &&
           RouteAccess.canOpen(AppRoutes.inventoryMovements))
         _WarehouseView.all,
     ];

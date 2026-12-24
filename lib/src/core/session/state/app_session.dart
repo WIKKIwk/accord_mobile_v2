@@ -19,6 +19,13 @@ class AppSessionSnapshot {
   final WerkaHomeData? werkaHomeBootstrap;
 }
 
+/// Temporary operational identity. Never persisted as an account or login.
+class PreparationWorkspace {
+  const PreparationWorkspace(this.sectionId, this.master);
+  final String sectionId;
+  final SessionProfile master;
+}
+
 class AppSession {
   AppSession._();
 
@@ -30,6 +37,55 @@ class AppSession {
   String? token;
   SessionProfile? profile;
   WerkaHomeData? werkaHomeBootstrap;
+  ({String owner, String server, PreparationWorkspace target})? _workspace;
+
+  PreparationWorkspace? get preparationWorkspace {
+    final active = _workspace;
+    if (active == null ||
+        !isLoggedIn ||
+        profile?.role != UserRole.director ||
+        !can('director.access') ||
+        active.owner != profile?.ref ||
+        active.server != ServerEndpointStore.instance.baseUrl) {
+      return null;
+    }
+    return active.target;
+  }
+
+  SessionProfile? get operationalProfile =>
+      preparationWorkspace?.master ?? profile;
+  bool operationalCan(String capability) =>
+      operationalProfile?.hasCapability(capability) ?? false;
+
+  String get preparationOwnerSuffix {
+    final target = preparationWorkspace;
+    return target == null ? '' : ':director:${profile!.ref}:${target.sectionId}';
+  }
+
+  void enterPreparation(PreparationWorkspace target) {
+    if (!isLoggedIn ||
+        profile?.role != UserRole.director ||
+        !can('director.access') ||
+        preparationWorkspace != null ||
+        target.sectionId.isEmpty ||
+        target.master.role != UserRole.tayyorlovMasteri ||
+        target.master.ref.isEmpty ||
+        !target.master.hasCapability('preparation.access')) {
+      throw StateError('Tayyorlov bo‘limiga kirib bo‘lmadi');
+    }
+    _workspace = (
+      owner: profile!.ref,
+      server: ServerEndpointStore.instance.baseUrl,
+      target: target,
+    );
+    revision.value++;
+  }
+
+  void leavePreparation(PreparationWorkspace target) {
+    if (!identical(_workspace?.target, target)) return;
+    _workspace = null;
+    revision.value++;
+  }
 
   bool get isLoggedIn {
     final currentToken = token?.trim();
@@ -181,6 +237,7 @@ class AppSession {
   }
 
   Future<void> load() async {
+    _workspace = null;
     final prefs = await SharedPreferences.getInstance();
     final savedAccounts = SavedAccountRuntime.instance;
     if (savedAccounts.hasInitializationFailure) {
@@ -259,6 +316,7 @@ class AppSession {
     final nextKey = '${profile.accessRole?.name ?? 'custom'}:${profile.ref}';
     if (forceResetSessionScopedState ||
         (previousKey.isNotEmpty && previousKey != nextKey)) {
+      _workspace = null;
       await AppRuntimeReset.instance.resetSessionScopedState(
         previousProfile: previousProfile,
       );
@@ -280,6 +338,7 @@ class AppSession {
   Future<void> clear() async {
     final previousProfile = profile;
     token = null;
+    _workspace = null;
     profile = null;
     werkaHomeBootstrap = null;
     final prefs = await SharedPreferences.getInstance();
@@ -323,6 +382,7 @@ class AppSession {
   Future<void> _clearMemoryPreservingLegacySession() async {
     final previousProfile = profile;
     token = null;
+    _workspace = null;
     profile = null;
     werkaHomeBootstrap = null;
     await AppRuntimeReset.instance.resetSessionScopedState(

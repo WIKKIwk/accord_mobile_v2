@@ -114,7 +114,7 @@ Future<List<GScaleCatalogWarehouse>> fetchGScaleItemWarehouses({
   UserRole? role,
 }) async {
   final client = api ?? MobileApi.instance;
-  final profile = AppSession.instance.profile;
+  final profile = AppSession.instance.operationalProfile;
   final canReadAdminCatalog = role == UserRole.admin ||
       role == UserRole.brigader ||
       (role == null && profile?.hasCapability('catalog.item.read') == true);
@@ -194,7 +194,7 @@ Future<List<GScaleCatalogWarehouse>> fetchGScaleDefaultWarehouses({
   UserRole? role,
 }) async {
   final client = api ?? MobileApi.instance;
-  final profile = AppSession.instance.profile;
+  final profile = AppSession.instance.operationalProfile;
   if ((role ?? profile?.role) == UserRole.tayyorlovMasteri) {
     // The intake destination must stay within this user's warehouse assignment.
     // The snapshot is authoritative so a stale login profile cannot widen it.

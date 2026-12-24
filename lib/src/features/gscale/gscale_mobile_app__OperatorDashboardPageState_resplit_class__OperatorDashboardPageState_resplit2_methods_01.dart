@@ -12,7 +12,7 @@ extension _OperatorDashboardPageStatePart01
   }
 
   bool get _warehouseIndependentOfItem {
-    final role = AppSession.instance.profile?.role;
+    final role = AppSession.instance.operationalProfile?.role;
     return role == UserRole.materialTaminotchi ||
         role == UserRole.tayyorlovMasteri;
   }

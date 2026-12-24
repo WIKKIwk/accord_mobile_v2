@@ -164,7 +164,7 @@ mixin _ProductionRollNotes<W extends StatefulWidget, T> on _JournalState<W, T> {
     final selecting = _selectedRolls.isNotEmpty;
     final selected = _selectedRolls.containsKey(roll.receiptName);
     final selectable = currentAccount && roll.receiptName.isNotEmpty &&
-        AppSession.instance.profile?.role != UserRole.director;
+        AppSession.instance.operationalProfile?.role != UserRole.director;
     final scheme = Theme.of(context).colorScheme;
     final tint = roll.onPaddon ? scheme.paddonMaterialTint : null;
     return _JournalListRow(

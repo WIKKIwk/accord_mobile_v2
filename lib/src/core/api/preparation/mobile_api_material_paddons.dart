@@ -2,7 +2,7 @@ part of '../mobile_api.dart';
 
 extension MobileApiMaterialPaddons on MobileApi {
   String _paddonStorageKey({required bool write}) {
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.operationalProfile;
     final role = profile?.role;
     final allowed = switch (role) {
       UserRole.tayyorlovMasteri => profile!.hasCapability('preparation.access'),
@@ -14,7 +14,7 @@ extension MobileApiMaterialPaddons on MobileApi {
       throw const MobileApiException(
           code: 'forbidden', message: 'Xomashyo paddonlariga ruxsat yo‘q');
     }
-    return 'raw-material-paddon.pending.v1:${MobileApi.baseUrl}:${role!.name}:${profile.ref}';
+    return 'raw-material-paddon.pending.v1:${MobileApi.baseUrl}:${role!.name}:${profile.ref}${AppSession.instance.preparationOwnerSuffix}';
   }
 
   Future<PreparationMaterialPaddonsPage> materialPaddons({
@@ -108,7 +108,7 @@ extension MobileApiMaterialPaddons on MobileApi {
       _readPaddonCommand(_paddonAttachmentKey);
 
   bool get canPackInventoryPaddon {
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.operationalProfile;
     return profile != null &&
         profile.role == UserRole.materialTaminotchi &&
         profile.ref.isNotEmpty &&
@@ -118,7 +118,7 @@ extension MobileApiMaterialPaddons on MobileApi {
   }
 
   String _inventoryPaddonAttachmentKey() {
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.operationalProfile;
     final isPreparationMaster = profile != null &&
         profile.role == UserRole.tayyorlovMasteri &&
         profile.hasCapability('preparation.access');

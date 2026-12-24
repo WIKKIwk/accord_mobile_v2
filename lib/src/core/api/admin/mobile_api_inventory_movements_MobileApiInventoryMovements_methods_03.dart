@@ -31,7 +31,7 @@ extension MobileApiInventoryMovementsAstPart03 on MobileApi {
       }
       final current = _testModeInventoryTransfers[index];
       final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-      final actorName = AppSession.instance.profile?.displayName ?? '';
+      final actorName = AppSession.instance.operationalProfile?.displayName ?? '';
       final internalTransfer = _testModeActorManagesTransferInternally(
         current.sourceWarehouse,
         current.destinationWarehouse,

@@ -807,7 +807,9 @@ void main() {
         onGenerateRoute: AppRouter.onGenerateRoute,
       ));
       await tester.pumpAndSettle();
-      expect(find.text('1 qabul qilish'), findsOneWidget);
+      // The shared home shortcut is title-only. Pending transfers appear inside.
+      expect(tester.widget<SummaryCard>(find.ancestor(
+          of: transfersCard, matching: find.byType(SummaryCard))).value, isEmpty);
       await tester.tap(transfersCard);
       await tester.pumpAndSettle();
       expect(find.byType(InventoryMovementsScreen), findsOneWidget);

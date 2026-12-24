@@ -316,7 +316,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
 
     if (widget.warehouseOnly && data != null) return _warehouseScreen(data);
-    final destinations = preparationDestinations(context.l10n);
+
     return AppShell(
       title: 'Tayyorlov masteri',
       subtitle: 'Tayyorlov va xomashyo ta’minoti',
@@ -435,26 +435,39 @@ class _PreparationScreenState extends State<PreparationScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
-                    if (destinations.isNotEmpty)
-                      M3SegmentSpacedColumn(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: _adminHomePanelCardGap,
-                        ),
-                        children: [
-                          for (final (index, entry) in destinations.indexed)
-                            HomeShortcutCard(
-                              index: index,
-                              count: destinations.length,
-                              title: entry.label,
-                              titleMaxLines: entry.routeName == AppRoutes.supplySequence ? 3 : 2,
-                              onTap: () => _openSection(entry.routeName, data),
-                            ),
-                        ],
-                      ),
+                    PreparationHomeCards(
+                      onOpen: (route) => _openSection(route, data),
+                    ),
                   ],
                 ],
               ),
             ),
+    );
+  }
+}
+
+
+class PreparationHomeCards extends StatelessWidget {
+  const PreparationHomeCards({super.key, required this.onOpen, this.director = false});
+  final ValueChanged<String> onOpen;
+  final bool director;
+
+  @override
+  Widget build(BuildContext context) {
+    final destinations = preparationDestinations(context.l10n, director: director);
+    if (destinations.isEmpty) return const SizedBox.shrink();
+    return M3SegmentSpacedColumn(
+      padding: const EdgeInsets.symmetric(horizontal: _adminHomePanelCardGap),
+      children: [
+        for (final (index, entry) in destinations.indexed)
+          HomeShortcutCard(
+            index: index,
+            count: destinations.length,
+            title: entry.label,
+            titleMaxLines: entry.routeName == AppRoutes.supplySequence ? 3 : 2,
+            onTap: () => onOpen(entry.routeName),
+          ),
+      ],
     );
   }
 }

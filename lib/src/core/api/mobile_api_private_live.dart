@@ -16,6 +16,10 @@ extension MobileApiPrivateLive on MobileApi {
     final session = AppSession.instance;
     final token = requireToken();
     final scope = currentSessionReadScope();
+    final target = const {
+      '/v1/mobile/preparation/orders/live', '/v1/mobile/preparation/cutting/live',
+      '/v1/mobile/preparation/formulas/live', '/v1/mobile/admin/inventory/live',
+    }.contains(route.path) ? session.preparationWorkspace : null;
     final expected = privateLiveUri(route.path);
     if (route.scheme != expected.scheme ||
         route.authority != expected.authority ||
@@ -63,7 +67,7 @@ extension MobileApiPrivateLive on MobileApi {
       final response = await _post(
           origin.resolve('/v1/mobile/auth/live-ticket'),
           invalidatesSnapshots: false,
-          headers: {..._headers(token), 'Content-Type': 'application/json'},
+          headers: {..._headers(token), if (target != null) ..._masterHeaders(target), 'Content-Type': 'application/json'},
           body: jsonEncode({'path': route.path}));
       checkSession();
       if (response.statusCode == 401) throw expired;
@@ -79,7 +83,11 @@ extension MobileApiPrivateLive on MobileApi {
       }
       checkSession();
       return route.replace(
-          queryParameters: {...route.queryParametersAll, 'ticket': ticket});
+          queryParameters: {...route.queryParametersAll, 'ticket': ticket,
+            if (target != null) ...{
+              'workspace_section': target.sectionId,
+              'workspace_master': target.master.ref,
+            }});
     }
 
     Future<void> listen() async {

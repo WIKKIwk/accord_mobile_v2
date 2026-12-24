@@ -119,7 +119,7 @@ extension RawSplitLive on MobileApi {
       {UserRole role = UserRole.tayyorlovIshchisi}) {
     var current = baseline;
     return _productionMapDecodedLive(() {
-      if (AppSession.instance.profile?.role != role ||
+      if (AppSession.instance.operationalProfile?.role != role ||
           !supportsDelta) {
         throw const MobileApiException(
             code: 'forbidden', message: 'Rezka navbati yopiq', statusCode: 403);

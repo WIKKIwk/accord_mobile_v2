@@ -7,6 +7,9 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../preparation/presentation/preparation_apparatus_workers_screen.dart';
 import 'director_views.dart';
+import '../../../core/session/session.dart';
+import '../../preparation/presentation/preparation_screen.dart' show PreparationHomeCards;
+import '../../preparation/presentation/preparation_navigation.dart' show directorSectionRoute;
 import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/navigation/drawer_navigation.dart';
@@ -17,6 +20,7 @@ import '../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 
 part 'production_section_editor.dart';
+part 'director_section_home.dart';
 
 const _production = 'Ishlab chiqarish';
 final _sectionRevision = ValueNotifier<int>(0);
@@ -137,10 +141,10 @@ class _DirectorMenuState extends State<DirectorMenu> {
     final row = data.sections.where((s) => '@${s['id']}' == route).firstOrNull;
     if (row == null) return;
     await Navigator.of(context).push(MaterialPageRoute(
+        settings: const RouteSettings(name: directorSectionRoute),
         builder: (_) => row['archived'] == true
             ? _SectionEditor(catalog: data, section: row)
-            : DirectorView.production(row,
-                settings: () => _SectionEditor(catalog: data, section: row))));
+            : _DirectorSectionHome(catalog: data, section: row)));
   }
 
   bool _select(String route) {

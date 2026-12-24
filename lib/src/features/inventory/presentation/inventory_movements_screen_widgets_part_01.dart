@@ -346,7 +346,7 @@ class _InventoryAssetDetailsSheet extends StatelessWidget {
                           : () => unawaited(onTransfer!()),
                       icon: const Icon(Icons.swap_horiz_rounded),
                       label: UrduAwareText(
-                        AppSession.instance.profile?.role == UserRole.tayyorlovMasteri
+                        AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri
                             ? 'O‘tkazma'
                             : 'Transfer',
                       ),

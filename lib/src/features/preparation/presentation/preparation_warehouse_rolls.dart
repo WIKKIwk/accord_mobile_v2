@@ -12,8 +12,8 @@ extension _WarehouseRollActions on _PreparationWarehouseScreenState {
       _scope == currentSessionReadScope() &&
       !widget.locked &&
       _view == _WarehouseView.rolls && _hasStockViews &&
-      AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
-      AppSession.instance.can('preparation.access');
+      AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri &&
+      AppSession.instance.operationalCan('preparation.access');
 
   bool _canTransferWarehouseRoll(InventoryAsset roll) =>
       roll.isAvailable &&

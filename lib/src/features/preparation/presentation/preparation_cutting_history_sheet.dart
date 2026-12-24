@@ -184,7 +184,7 @@ Future<void> _showRollQr(
   final n = preparationCuttingNumber;
   var qrOpen = true;
   bool canReprint() {
-    final owner = AppSession.instance.profile?.ref;
+    final owner = AppSession.instance.operationalProfile?.ref;
     return qrOpen &&
         current() &&
         owner != null &&

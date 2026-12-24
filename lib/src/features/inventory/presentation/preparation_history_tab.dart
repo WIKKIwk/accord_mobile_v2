@@ -24,7 +24,7 @@ class _PreparationHistoryTab extends StatefulWidget {
           : '';
 
   Iterable<InventoryLocation> get warehouses {
-    final assigned = AppSession.instance.profile?.assignedWarehouses
+    final assigned = AppSession.instance.operationalProfile?.assignedWarehouses
         .map((name) => name.trim().toLowerCase())
         .toSet();
     return locations.where(

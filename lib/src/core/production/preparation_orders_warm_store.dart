@@ -22,8 +22,8 @@ bool preparationOrdersWarmEnabled() {
   final session = AppSession.instance;
   return session.isLoggedIn &&
       !session.isTestModeSession &&
-      session.profile?.role == UserRole.tayyorlovMasteri &&
-      session.can('preparation.access');
+      session.operationalProfile?.role == UserRole.tayyorlovMasteri &&
+      session.operationalCan('preparation.access');
 }
 
 /// Bounded, display-only prefixes for one preparation account. The visible

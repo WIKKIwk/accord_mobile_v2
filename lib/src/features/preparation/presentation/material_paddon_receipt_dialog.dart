@@ -93,7 +93,7 @@ class _MaterialPaddonReceiptDialogState
   bool get _current => mounted && currentSessionReadScope() == _scope;
   bool get _canChooseMode =>
       widget.emptyWarehouse == null &&
-      AppSession.instance.profile?.role == UserRole.tayyorlovMasteri;
+      AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri;
 
   List<String> get _warehouses {
     final available = _emptyPaddon ? _assignedWarehouses : _materialWarehouses;
@@ -112,7 +112,7 @@ class _MaterialPaddonReceiptDialogState
   }
 
   Future<void> _load() async {
-    final profile = AppSession.instance.profile!;
+    final profile = AppSession.instance.operationalProfile!;
     final pending = await _api.pendingMaterialPaddon();
     if (pending != null && pending.kind != 'raw_material_paddon') {
       throw const FormatException('Saqlanayotgan kirim ma’lumoti noto‘g‘ri');
@@ -154,7 +154,7 @@ class _MaterialPaddonReceiptDialogState
     final page = manual.skip(offset).take(limit).toList();
     if (page.length < limit &&
         (preparation == null || exclusiveWarehouses.contains(_warehouse)) &&
-        AppSession.instance.can('gscale.catalog.read')) {
+        AppSession.instance.operationalCan('gscale.catalog.read')) {
       final otherOffset = offset > manual.length ? offset - manual.length : 0;
       final items = await _api.gscaleItemsPage(
           query: query,

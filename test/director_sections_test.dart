@@ -1,4 +1,9 @@
 import 'dart:convert';
+import 'package:accord_mobile_v2/src/app/access/route_access.dart';
+import 'package:accord_mobile_v2/src/app/access/role_routes.dart';
+import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:accord_mobile_v2/src/features/preparation/presentation/preparation_screen.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/home_shortcut_card.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
@@ -112,7 +117,23 @@ void main() {
       expect(
           section?['materials'], {'plastic': 'Maxsus material', 'cpp': 'CPP'});
       await tap('Yangi liniya');
-      expect(find.text('Anvar'), findsOneWidget);
+      expect(find.byType(HomeShortcutCard), findsNWidgets(8));
+      for (final label in [
+        'Buyurtmalar va bichim',
+        'Ishlab chiqarish navbati',
+        'Ishlab chiqarish jurnali',
+        'Ombor qoldiqlari',
+        'Ombor harakatlari',
+        'Paddonlar',
+        'Xomashyo katalogi',
+        'Formulalar'
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(find.text('Opening WIP'), findsNothing);
+      expect(t.getSize(find.widgetWithText(
+          HomeShortcutCard, 'Ombor qoldiqlari')).height, 60.0);
+      expect(find.text('Anvar'), findsNothing);
       await t.tap(find.byTooltip('Bo‘lim sozlamalari'));
       await t.pumpAndSettle();
       await tap('Qo‘shimcha sozlamalar');
@@ -179,6 +200,129 @@ void main() {
               return ok({'items': []});
             }));
   });
+
+  testWidgets('Unassigned section cannot operate on an arbitrary master',
+      (t) async {
+    await http.runWithClient(() async {
+      await t.pumpWidget(const LocalizedTestApp(home: DirectorHomeScreen()));
+      await t.tap(find.text('Ishlab chiqarish'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('CPP'));
+      await t.pumpAndSettle();
+      expect(find.byType(HomeShortcutCard), findsNWidgets(8));
+      await t.tap(find.text('Ishlab chiqarish navbati'));
+      await t.pumpAndSettle();
+      expect(find.text('Bo‘limga master biriktirilmagan'), findsOneWidget);
+      expect(AppSession.instance.preparationWorkspace, isNull);
+    }, () => MockClient((req) async {
+      expect(req.url.path, '/v1/mobile/director/sections');
+      return ok({
+        'items': [
+          {'id': 's', 'name': 'CPP', 'archived': false, 'masters': []}
+        ],
+        'masters': [
+          {'id': 'm', 'name': 'Anvar'}
+        ],
+        'materials': {},
+      });
+    }));
+  });
+
+  for (final several in [false, true]) {
+    testWidgets(
+        'Director opens original catalog, writes and returns (several: $several)',
+        (t) async {
+      final session = AppSession.instance;
+      final initial = currentSessionReadScope();
+      final selected = several ? 'm2' : 'm';
+      final operations = <String>[];
+      await http.runWithClient(() async {
+        await t.pumpWidget(const LocalizedTestApp(
+            home: DirectorHomeScreen(),
+            onGenerateRoute: AppRouter.onGenerateRoute));
+        await t.tap(find.text('Ishlab chiqarish'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('CPP'));
+        await t.pumpAndSettle();
+        expect(find.byType(HomeShortcutCard), findsNWidgets(8));
+        expect(
+            find.byTooltip('Master'), several ? findsOneWidget : findsNothing);
+        if (several) {
+          await t.tap(find.byTooltip('Master'));
+          await t.pumpAndSettle();
+          await t.tap(
+              find.widgetWithText(CheckedPopupMenuItem<String>, 'Ikkinchi'));
+          await t.pumpAndSettle();
+        }
+        final catalog = find.text('Xomashyo katalogi');
+        await t.ensureVisible(catalog);
+        await t.pumpAndSettle();
+        await t.tap(catalog);
+        await t.pumpAndSettle();
+        expect(find.byType(PreparationMaterialsScreen), findsOneWidget);
+        expect(session.profile?.role, UserRole.director);
+        expect(session.operationalProfile?.ref, selected);
+        expect(session.homeRoute, AppRoutes.directorHome);
+        expect(session.token, 'test');
+        expect(currentSessionReadScope(), isNot(initial));
+        for (final route in directorPreparationCards) {
+          expect(RouteAccess.canOpen(route), isTrue, reason: route);
+        }
+        expect(RouteAccess.canOpen(AppRoutes.preparationOpeningWip), isFalse);
+        expect(RouteAccess.canOpen(AppRoutes.preparationWorkers), isFalse);
+        expect(
+            await MobileApi.instance
+                .preparationRenameMaterial(itemCode: 'raw-1', name: 'Test CPP'),
+            'Test CPP');
+        expect(operations, ['GET', 'PATCH']);
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        expect(find.byType(HomeShortcutCard), findsNWidgets(8));
+        expect(currentSessionReadScope(), initial);
+        expect(RouteAccess.canOpen(AppRoutes.preparationMaterials), isFalse);
+        expect(session.preparationWorkspace, isNull);
+        await expectLater(MobileApi.instance.preparationOwnedMaterials(),
+            throwsA(isA<MobileApiException>()));
+      },
+          () => MockClient((req) async {
+                expect(req.headers['authorization'], 'Bearer test');
+                if (req.url.path.endsWith('/director/sections')) {
+                  return ok({
+                    'items': [
+                      {
+                        'id': 's',
+                        'name': 'CPP',
+                        'archived': false,
+                        'masters': ['m', if (several) 'm2'],
+                        'materials': {'cpp': 'CPP'}
+                      }
+                    ],
+                    'masters': [
+                      {'id': 'm', 'name': 'Anvar'},
+                      {'id': 'm2', 'name': 'Ikkinchi'}
+                    ],
+                    'materials': {'cpp': 'CPP'},
+                  });
+                }
+                if (req.url.path.endsWith('/director/preparation/workspace')) {
+                  expect(req.url.queryParameters,
+                      {'section_id': 's', 'master_ref': selected});
+                  return ok({
+                    'role': 'tayyorlov_masteri',
+                    'ref': selected,
+                    'capabilities': ['preparation.access'],
+                    'assigned_warehouses': ['A']
+                  });
+                }
+                expect(req.url.path, '/v1/mobile/preparation/materials');
+                expect(req.headers['x-preparation-section'], 's');
+                expect(req.headers['x-preparation-master'], selected);
+                operations.add(req.method);
+                if (req.method == 'PATCH') return ok(jsonDecode(req.body));
+                return ok({'materials': []});
+              }));
+    });
+  }
 
   testWidgets(
       'locked master cannot change settings and cannot submit a director request',

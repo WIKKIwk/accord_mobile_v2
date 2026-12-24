@@ -10,7 +10,7 @@ extension __OperatorDashboardPageStateAstPart03 on _OperatorDashboardPageState {
       if (!AppSession.instance.isLoggedIn) {
         await AppSession.instance.load();
       }
-      if (AppSession.instance.profile?.role != UserRole.tayyorlovMasteri) {
+      if (AppSession.instance.operationalProfile?.role != UserRole.tayyorlovMasteri) {
         return;
       }
       final snapshot = await MobileApi.instance
@@ -34,7 +34,7 @@ extension __OperatorDashboardPageStateAstPart03 on _OperatorDashboardPageState {
   bool _isTayyorlovSimpleWarehouse(String warehouse) {
     return widget.controlOnly &&
         !_isPreparationFormulaReceipt &&
-        AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
+        AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri &&
         _tayyorlovMaterialWarehouses.contains(warehouse.trim().toLowerCase());
   }
 
@@ -102,7 +102,7 @@ extension __OperatorDashboardPageStateAstPart03 on _OperatorDashboardPageState {
   }
 
   Future<Set<String>> _materialAssignedWarehouseNames() async {
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.operationalProfile;
     final fromProfile = profile?.assignedWarehouses ?? const <String>[];
     if (fromProfile.isNotEmpty) {
       return fromProfile
@@ -381,7 +381,7 @@ extension __OperatorDashboardPageStateAstPart03 on _OperatorDashboardPageState {
     int limit, {
     String? orderId,
   }) {
-    switch (gscaleCatalogItemSourceForProfile(AppSession.instance.profile)) {
+    switch (gscaleCatalogItemSourceForProfile(AppSession.instance.operationalProfile)) {
       case GScaleCatalogItemSource.adminItems:
         return MobileApi.instance.adminItemsPage(
           query: query,
@@ -510,7 +510,7 @@ extension __OperatorDashboardPageStateAstPart03 on _OperatorDashboardPageState {
     _scheduleSaveControlPrefs();
     if (_isMaterialReceipt &&
         warehouseUserKey == _materialWarehouseUserKey &&
-        AppSession.instance.profile?.ref.isNotEmpty == true) {
+        AppSession.instance.operationalProfile?.ref.isNotEmpty == true) {
       await MaterialWarehousePreferences(warehouseUserKey)
           .record(warehouse.warehouse);
     }
@@ -674,7 +674,7 @@ extension __OperatorDashboardPageStateAstPart03 on _OperatorDashboardPageState {
   }
 
   Future<bool> _materialWarehouseAllowed(String warehouse) async {
-    final role = AppSession.instance.profile?.role;
+    final role = AppSession.instance.operationalProfile?.role;
     if (role != UserRole.materialTaminotchi) {
       return true;
     }

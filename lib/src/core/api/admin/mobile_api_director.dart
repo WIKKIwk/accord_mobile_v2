@@ -26,6 +26,15 @@ extension MobileApiDirector on MobileApi {
     return _preparationResponse(response);
   }
 
+  Future<PreparationWorkspace> preparationWorkspace(
+      String scope, String sectionId, String masterRef) async {
+    final data = await _directorRequest('director/preparation/workspace',
+        {'section_id': sectionId, 'master_ref': masterRef}, scope);
+    final master = SessionProfile.fromJson(data);
+    if (master.ref != masterRef) throw StateError('Master mos kelmadi');
+    return PreparationWorkspace(sectionId, master);
+  }
+
   Future<Map<String, dynamic>> productionSections(String scope) =>
       _directorRequest('director/sections', const {}, scope);
 

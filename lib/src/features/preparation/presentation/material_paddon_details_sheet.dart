@@ -83,9 +83,9 @@ class _MaterialPaddonDetailsState extends State<_MaterialPaddonDetailsSheet> {
 
   bool get _canIssue {
     final session = AppSession.instance;
-    return session.profile?.role == UserRole.tayyorlovMasteri
-        ? session.can('preparation.access')
-        : session.can('gscale.print');
+    return session.operationalProfile?.role == UserRole.tayyorlovMasteri
+        ? session.operationalCan('preparation.access')
+        : session.operationalCan('gscale.print');
   }
 
   @override

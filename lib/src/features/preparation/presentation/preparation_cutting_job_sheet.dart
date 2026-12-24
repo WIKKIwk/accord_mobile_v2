@@ -89,7 +89,7 @@ enum PreparationCuttingAction {
 
   bool isAllowed(PreparationCuttingJob job, {bool isQueueHead = false}) {
     final session = AppSession.instance;
-    final profile = session.profile;
+    final profile = session.operationalProfile;
     if (!session.isLoggedIn ||
         profile?.role != UserRole.tayyorlovIshchisi ||
         job.completion != null ||
@@ -367,7 +367,7 @@ class _PreparationCuttingJobSheetState
           final n = preparationCuttingNumber;
           final completion = _job.completion;
           final formula = plan.formula;
-          final owner = _job.workerId == AppSession.instance.profile?.ref;
+          final owner = _job.workerId == AppSession.instance.operationalProfile?.ref;
           final firstAction = _job.releaseRequested
               ? PreparationCuttingAction.detachRoll
               : switch (_job.status) {
@@ -442,7 +442,7 @@ class _PreparationCuttingJobSheetState
                             const SizedBox(height: 8),
                         ],
                         if (_job.wire['can_cancel_start'] == true &&
-                            _job.status == 'in_progress' && _job.workerId == AppSession.instance.profile?.ref)
+                            _job.status == 'in_progress' && _job.workerId == AppSession.instance.operationalProfile?.ref)
                           PreparationCorrection(
                             apparatus: 'preparation', workId: _job.id.toString(),
                             occurrence: _job.revision.toString(), cancelStart: true,

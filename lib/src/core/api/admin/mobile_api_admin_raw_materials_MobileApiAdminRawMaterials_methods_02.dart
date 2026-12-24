@@ -13,7 +13,7 @@ extension MobileApiAdminRawMaterialsAstPart02 on MobileApi {
       allowEmpty: true,
     );
     if (await TestModeController.instance.isEnabled()) {
-      final profile = AppSession.instance.profile;
+      final profile = AppSession.instance.operationalProfile;
       final assignedApparatus = profile?.role == UserRole.materialTaminotchi
           ? profile?.assignedApparatus ?? const <String>[]
           : null;
@@ -392,8 +392,8 @@ extension MobileApiAdminRawMaterialsAstPart02 on MobileApi {
         itemCode: '',
         itemName: '',
         itemGroup: '',
-        assignedByRef: AppSession.instance.profile?.ref ?? '',
-        assignedByName: AppSession.instance.profile?.displayName ?? '',
+        assignedByRef: AppSession.instance.operationalProfile?.ref ?? '',
+        assignedByName: AppSession.instance.operationalProfile?.displayName ?? '',
         stockStatus: 'available',
         stockQty: stock?.qty ?? 0,
       );

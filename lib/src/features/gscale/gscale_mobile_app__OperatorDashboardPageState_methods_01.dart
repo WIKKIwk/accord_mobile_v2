@@ -214,15 +214,15 @@ extension __OperatorDashboardPageStateAstPart01 on _OperatorDashboardPageState {
 
   bool get _isMaterialReceipt =>
       widget.controlOnly &&
-      AppSession.instance.profile?.role == UserRole.materialTaminotchi;
+      AppSession.instance.operationalProfile?.role == UserRole.materialTaminotchi;
 
   bool get _prefillMaterialOrder =>
       _isMaterialReceipt && widget.linkedOrderId.trim().isNotEmpty;
 
   String get _materialWarehouseUserKey => jsonEncode([
         MobileApi.baseUrl,
-        AppSession.instance.profile?.role.name,
-        AppSession.instance.profile?.ref,
+        AppSession.instance.operationalProfile?.role.name,
+        AppSession.instance.operationalProfile?.ref,
       ]);
 
   void _resetMaterialOrderFields() {
@@ -246,7 +246,7 @@ extension __OperatorDashboardPageStateAstPart01 on _OperatorDashboardPageState {
     if (!_isMaterialReceipt ||
         _selectedWarehouse != null ||
         _authoritativeRsBatch?.active == true ||
-        AppSession.instance.profile?.ref.isNotEmpty != true) {
+        AppSession.instance.operationalProfile?.ref.isNotEmpty != true) {
       return;
     }
     final userKey = _materialWarehouseUserKey;

@@ -333,7 +333,7 @@ class ProductionOrdersScreen extends StatefulWidget {
   // ignore: no_logic_in_create_state
   State<ProductionOrdersScreen> createState() {
     final workspace = productionOrdersWorkspace(
-      role: AppSession.instance.profile?.role,
+      role: AppSession.instance.operationalProfile?.role,
       testMode: AppSession.instance.isTestModeSession,
       supplyViewer: supplyViewerMode,
       taskList: qolipTasksMode || materialTasksMode,

@@ -98,7 +98,7 @@ extension _OperatorDashboardPageStatePart02
         widthMm == null;
     final linkedWidth = widget.linkedOrderWidthMm;
     String? widthRangeError() {
-      if (AppSession.instance.profile?.role == UserRole.tayyorlovMasteri) {
+      if (AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri) {
         return null;
       }
       final orderWidth = linkedWidth;

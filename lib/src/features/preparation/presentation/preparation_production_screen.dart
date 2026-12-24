@@ -129,8 +129,8 @@ abstract class _JournalState<W extends StatefulWidget, T> extends State<W>
 
   List<FabMenuAction> get _ordinaryJournalActions => [
     if (currentAccount &&
-        AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
-        AppSession.instance.can('preparation.access'))
+        AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri &&
+        AppSession.instance.operationalCan('preparation.access'))
       _paddonScanAction(),
   ];
 
@@ -569,7 +569,7 @@ class PreparationProductionScreenState
     if (widget.materialPaddonsOnly &&
         widget.paddonsTabActive &&
         currentAccount &&
-        AppSession.instance.can('gscale.print')) {
+        AppSession.instance.operationalCan('gscale.print')) {
       unawaited(_receivePaddon());
     }
   }
@@ -578,7 +578,7 @@ class PreparationProductionScreenState
     if (widget.materialPaddonsOnly &&
         widget.paddonsTabActive &&
         currentAccount &&
-        AppSession.instance.can('gscale.catalog.read')) {
+        AppSession.instance.operationalCan('gscale.catalog.read')) {
       unawaited(_scanPaddon(onChanged: _refreshPaddons));
     }
   }
@@ -620,8 +620,8 @@ class PreparationProductionScreenState
   bool _canSelectBatch(PreparationProductionBatch batch) =>
       _view == _ProductionView.batches &&
       currentAccount &&
-      AppSession.instance.profile?.role == UserRole.tayyorlovMasteri &&
-      AppSession.instance.can('preparation.access') &&
+      AppSession.instance.operationalProfile?.role == UserRole.tayyorlovMasteri &&
+      AppSession.instance.operationalCan('preparation.access') &&
       batch.canAttachNote;
 
   void _toggleBatch(PreparationProductionBatch batch) {
@@ -709,7 +709,7 @@ class PreparationProductionScreenState
         currentAccount &&
         !loading &&
         error == null &&
-        AppSession.instance.can(
+        AppSession.instance.operationalCan(
           widget.materialPaddonsOnly ? 'gscale.print' : 'preparation.access',
         ))
       FabMenuAction(
@@ -718,7 +718,7 @@ class PreparationProductionScreenState
         onTap: _receivePaddon,
       ),
     if (currentAccount &&
-        AppSession.instance.can(
+        AppSession.instance.operationalCan(
           widget.materialPaddonsOnly
               ? 'gscale.catalog.read'
               : 'preparation.access',
@@ -1108,7 +1108,7 @@ class _ProductionBatchState extends _JournalState<
                     batch.canAttachNote &&
                     batch.rollCount > 0 &&
                     currentAccount &&
-                    AppSession.instance.can('preparation.access'))
+                    AppSession.instance.operationalCan('preparation.access'))
                   FabMenuAction(
                     title: 'Paddonga biriktirish',
                     icon: Icons.inventory_2_outlined,
@@ -1441,7 +1441,7 @@ Future<void> _showRoll(
       showInlineDragHandle: false,
       showCloseButton: false,
       reprintButtonKey: ValueKey('production-roll-reprint-${roll.epc}'),
-      onReprint: AppSession.instance.profile?.role == UserRole.director
+      onReprint: AppSession.instance.operationalProfile?.role == UserRole.director
           ? null : () => _reprintRoll(sheetContext, roll, orderId, scope),
       errorMessage: (error) => error is MobileApiException
           ? error.message

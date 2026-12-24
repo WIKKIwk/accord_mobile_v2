@@ -311,7 +311,8 @@ void main() {
           of: find.text('Ombor qoldiqlari'),
           matching: find.byType(SummaryCard),
         )).height,
-        inInclusiveRange(48.0, 56.0),
+        60.0,
+        reason: 'Shared HomeShortcutCard height on master and Director homes',
       );
       expect(find.text('Buyurtmalar va bichim'), findsOneWidget);
       expect(find.text('Xomashyo kirimi'), findsNothing);

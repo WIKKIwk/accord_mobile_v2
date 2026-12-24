@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import '../../../app/access/route_access.dart';
+import '../../../app/access/role_routes.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -12,6 +13,8 @@ import '../../../core/widgets/navigation/role_dock.dart';
 import '../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
+
+const directorSectionRoute = '/director-section';
 
 enum PreparationWorkerTab {
   queue(AppRoutes.preparationWorkerQueue, 'Navbat',
@@ -199,8 +202,13 @@ class PreparationDock extends StatelessWidget {
         selectedIcon: Icons.science,
         active: !profile && !workersSelected,
         routeName: AppRoutes.preparation,
-        onTap: () =>
-            AppRootNavigation.replaceRootRoute(context, AppRoutes.preparation),
+        onTap: () {
+          if (AppSession.instance.preparationWorkspace != null) {
+            Navigator.of(context).popUntil((r) => r.isFirst || r.settings.name == directorSectionRoute);
+          } else {
+            AppRootNavigation.replaceRootRoute(context, AppRoutes.preparation);
+          }
+        },
       ),
       if (hasActions)
         RoleDockDestination(
@@ -253,8 +261,9 @@ class PreparationDock extends StatelessWidget {
 }
 
 List<RoleNavigationDrawerDestination> preparationDestinations(
-  AppLocalizations l10n,
-) {
+  AppLocalizations l10n, {
+  bool director = false,
+}) {
   return [
     RoleNavigationDrawerDestination(
       label: l10n.uiText('Buyurtmalar va bichim'),
@@ -310,7 +319,9 @@ List<RoleNavigationDrawerDestination> preparationDestinations(
       selectedIcon: Icons.functions_rounded,
       routeName: AppRoutes.preparationFormulas,
     ),
-  ].where((entry) => RouteAccess.canOpen(entry.routeName)).toList();
+  ].where((entry) => director
+      ? directorPreparationCards.contains(entry.routeName)
+      : RouteAccess.canOpen(entry.routeName)).toList();
 }
 
 class PreparationDrawer extends StatefulWidget {
@@ -388,6 +399,15 @@ class _PreparationDrawerState extends State<PreparationDrawer> {
     final l10n = context.l10n;
     final workersEnabled = widget.workersEnabled ??
         (_workersScope == currentSessionReadScope() && _workersEnabled);
+    if (AppSession.instance.preparationWorkspace != null) {
+      return RoleNavigationDrawer(
+        selectedIndex: 0,
+        selectedRouteName: widget.selectedRouteName,
+        headerLabel: 'Tayyorlov bo‘limlari',
+        onNavigate: (route) => Navigator.of(context).pushNamed(route),
+        destinations: preparationDestinations(l10n, director: true),
+      );
+    }
     return RoleNavigationDrawer(
       selectedIndex: widget.profile ? 2 : 0,
       selectedRouteName: widget.selectedRouteName ??

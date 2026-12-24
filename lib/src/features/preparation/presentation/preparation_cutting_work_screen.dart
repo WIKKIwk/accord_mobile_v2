@@ -46,8 +46,8 @@ class _PreparationCuttingWorkScreenState
   final _searchFocus = FocusNode();
   late final _accountKey = jsonEncode([
     MobileApi.baseUrl,
-    AppSession.instance.profile?.role.name,
-    AppSession.instance.profile?.ref,
+    AppSession.instance.operationalProfile?.role.name,
+    AppSession.instance.operationalProfile?.ref,
   ]);
   String get _warehouseKey => 'preparation_cutting_warehouse_v1:$_accountKey';
   String? _preferredWarehouseId;

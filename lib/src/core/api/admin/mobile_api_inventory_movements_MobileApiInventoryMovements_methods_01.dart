@@ -221,7 +221,7 @@ extension MobileApiInventoryMovementsAstPart01 on MobileApi {
       _testModeInventoryAssets[assetIndex] = updated;
       _testModeInventoryPlacementOwnerRefs[
               _inventoryAssetKey(updated.kind, updated.assetRef)] =
-          AppSession.instance.profile?.ref.trim() ?? '';
+          AppSession.instance.operationalProfile?.ref.trim() ?? '';
       return updated;
     }
     final response = await _sendAuthorized(
@@ -329,7 +329,7 @@ extension MobileApiInventoryMovementsAstPart01 on MobileApi {
         _testModeInventoryAssets[entry.key] = updated;
         _testModeInventoryPlacementOwnerRefs[
                 _inventoryAssetKey(updated.kind, updated.assetRef)] =
-            AppSession.instance.profile?.ref.trim() ?? '';
+            AppSession.instance.operationalProfile?.ref.trim() ?? '';
         updatedAssets.add(updated);
       }
       return updatedAssets;

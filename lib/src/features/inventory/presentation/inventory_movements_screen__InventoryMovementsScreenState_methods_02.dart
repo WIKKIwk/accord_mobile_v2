@@ -147,7 +147,7 @@ extension __InventoryMovementsScreenStateAstPart02
         mounted &&
         _hasPaddonTab &&
         _inventoryReadScope == currentSessionReadScope() &&
-        AppSession.instance.can('gscale.catalog.read');
+        AppSession.instance.operationalCan('gscale.catalog.read');
 
     if (!canOpen()) return;
     await _runBusy('paddon:$code', () async {
@@ -434,7 +434,7 @@ extension __InventoryMovementsScreenStateAstPart02
     final showOrderAssignment = asset.kind == InventoryAssetKind.rawMaterial &&
         (_materialScoped ||
             (_preparationScoped &&
-                AppSession.instance.can('raw_material.assign') &&
+                AppSession.instance.operationalCan('raw_material.assign') &&
                 _assignedWarehouseNames
                     .contains(asset.custodyWarehouse.trim().toLowerCase())));
     await _showInventoryAssetSheet(

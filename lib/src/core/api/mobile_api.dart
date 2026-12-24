@@ -366,11 +366,36 @@ class MobileApi {
       ..['idempotency-key'] = idempotencyKey;
   }
 
+  Map<String, String>? _workspaceHeaders(Uri uri, Map<String, String>? headers) {
+    final target = AppSession.instance.preparationWorkspace;
+    if (target == null || headers == null || !headers.containsKey('Authorization') ||
+        uri.origin != Uri.parse(baseUrl).origin) {
+      return headers;
+    }
+    final path = uri.path;
+    if (!const [
+      '/v1/mobile/preparation/', '/v1/mobile/raw-material-paddons',
+      '/v1/mobile/admin/inventory/', '/v1/mobile/admin/raw-material-stock',
+      '/v1/mobile/admin/raw-material-assignments', '/v1/mobile/admin/raw-material-history',
+      '/v1/mobile/gscale/items', '/v1/mobile/gscale/material-receipt/',
+      '/v1/mobile/rps/batch/',
+    ].any(path.startsWith)) {
+      return headers;
+    }
+    return {...headers, ..._masterHeaders(target)};
+  }
+
+  Map<String, String> _masterHeaders(PreparationWorkspace target) => {
+    'x-preparation-section': target.sectionId,
+    'x-preparation-master': target.master.ref,
+  };
+
   Future<http.Response> _get(Uri uri, {
     Map<String, String>? headers,
     bool retryTransient = false,
     Duration timeout = _requestTimeout,
   }) {
+    headers = _workspaceHeaders(uri, headers);
     if (!retryTransient) {
       if (NativeIrohTransport.canUseFor(uri)) {
         return NativeIrohTransport.send(
@@ -404,6 +429,7 @@ class MobileApi {
     Duration timeout = _requestTimeout,
     bool invalidatesSnapshots = true,
   }) {
+    headers = _workspaceHeaders(uri, headers);
     Future<http.Response> send() {
       if (NativeIrohTransport.canUseFor(uri)) {
         return NativeIrohTransport.send(
@@ -427,6 +453,7 @@ class MobileApi {
     Object? body,
     Duration timeout = _requestTimeout,
   }) => _mutationRequest(() {
+    headers = _workspaceHeaders(uri, headers);
     if (NativeIrohTransport.canUseFor(uri)) {
       return NativeIrohTransport.send(
         method: 'PUT',
@@ -444,6 +471,7 @@ class MobileApi {
     Map<String, String>? headers,
     Object? body,
   }) => _mutationRequest(() {
+    headers = _workspaceHeaders(uri, headers);
     if (NativeIrohTransport.canUseFor(uri)) {
       return NativeIrohTransport.send(
         method: 'PATCH',
@@ -463,6 +491,7 @@ class MobileApi {
     Map<String, String>? headers,
     Object? body,
   }) => _mutationRequest(() {
+    headers = _workspaceHeaders(uri, headers);
     if (NativeIrohTransport.canUseFor(uri)) {
       return NativeIrohTransport.send(
         method: 'DELETE',

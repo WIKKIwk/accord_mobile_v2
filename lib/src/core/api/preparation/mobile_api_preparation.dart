@@ -6,14 +6,14 @@ typedef DirectorSettingsTarget = ({String sectionId, String masterRef});
 
 extension MobileApiPreparation on MobileApi {
   String _preparationStorageKey() {
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.operationalProfile;
     if (profile?.role != UserRole.tayyorlovMasteri ||
         profile!.ref.isEmpty ||
         !profile.hasCapability('preparation.access')) {
       throw const MobileApiException(
           code: 'forbidden', message: 'Tayyorlov masteri huquqi kerak');
     }
-    return 'preparation.pending.v1:${MobileApi.baseUrl}:${profile.ref}';
+    return 'preparation.pending.v1:${MobileApi.baseUrl}:${profile.ref}${AppSession.instance.preparationOwnerSuffix}';
   }
 
   Future<PreparationPendingCommand?> preparationPendingCommand() async {

@@ -443,7 +443,7 @@ extension __OperatorDashboardPageStateAstPart02 on _OperatorDashboardPageState {
   Future<List<MobileWarehouse>> _filterMaterialWarehouses(
     List<MobileWarehouse> warehouses,
   ) async {
-    final role = AppSession.instance.profile?.role;
+    final role = AppSession.instance.operationalProfile?.role;
     if (role != UserRole.materialTaminotchi) {
       return warehouses;
     }

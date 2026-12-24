@@ -12,6 +12,10 @@ String currentSessionReadScope() {
     ServerEndpointStore.instance.baseUrl,
     profile?.role.name,
     profile?.ref,
+    if (AppSession.instance.preparationWorkspace case final target?)
+      [target.sectionId, target.master.ref, target.master.effectiveCapabilities,
+        target.master.assignedWarehouses, target.master.assignedApparatus,
+        target.master.assignedItemGroups],
     _sortedScopeValues(profile?.effectiveCapabilities ?? const []),
     _sortedScopeValues(profile?.assignedApparatus ?? const []),
     _sortedScopeValues(profile?.assignedItemGroups ?? const []),
