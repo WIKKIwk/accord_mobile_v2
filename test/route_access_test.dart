@@ -29,12 +29,13 @@ void main() {
         isFalse);
   });
 
-  test('only signed-in admins and brigaders with workspace access see reports',
+  test('reports require the matching admin, brigader or director grant',
       () {
     bool allowed(UserRole role, List<String> grants, {bool signedIn = true}) =>
         RouteAccess.allows(AppRoutes.adminReport,
             profile: profile(role, grants), isLoggedIn: signedIn);
 
+    expect(allowed(UserRole.director, ['director.access']), isTrue);
     expect(allowed(UserRole.admin, ['admin.access']), isTrue);
     expect(allowed(UserRole.brigader, ['brigader.access']), isTrue);
     expect(allowed(UserRole.brigader, ['admin.access']), isFalse);

@@ -2,6 +2,8 @@ import '../../../../app/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import 'management_dock.dart';
+import '../../../../core/session/session.dart';
+import '../../../shared/models/app_models.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_navigation_drawer.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
@@ -51,7 +53,16 @@ class ManagementShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final director = AppSession.instance.profile?.role == UserRole.director;
     return AppShell(
+      floatingActionButton: director && primaryFabActions?.isNotEmpty == true
+          ? FabOverlayActionMenu(
+              actions: primaryFabActions!,
+              closedLabel: 'Yuklab olish',
+              openLabel: 'Yopish',
+              closedIcon: Icons.download_outlined,
+            )
+          : null,
       drawer: !includeDrawer
           ? null
           : operatorShell
@@ -71,7 +82,7 @@ class ManagementShell extends StatelessWidget {
       subtitle: subtitle,
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      bottom: operatorShell
+      bottom: director ? null : operatorShell
           ? const AparatchiDock(activeTab: null, showPrimaryFab: false)
           : ManagementDock(
         activeTab: activeTab,

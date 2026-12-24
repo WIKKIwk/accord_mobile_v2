@@ -45,6 +45,8 @@ class _DirectorMenuState extends State<DirectorMenu> {
       ('Polimer', Icons.layers_outlined, 'Polimer'),
     ],
     'Qadoq': [
+      ('Tarix va statistika', Icons.assessment_outlined, AppRoutes.adminReport),
+      ('Chiqindi omborlari', Icons.recycling_outlined, AppRoutes.wasteWarehouses),
       ('Ish rejalari', Icons.calendar_month_outlined, AppRoutes.adminProductionMapOrders),
       ('Zavod xaritasi', Icons.factory_outlined, AppRoutes.adminFactoryMap),
     ],

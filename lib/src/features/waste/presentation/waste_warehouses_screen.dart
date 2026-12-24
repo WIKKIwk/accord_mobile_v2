@@ -10,6 +10,10 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import 'waste_bin_details.dart';
 import 'waste_navigation.dart';
+import '../../management/presentation/widgets/management_navigation_drawer.dart';
+import '../../../core/navigation/drawer_navigation.dart';
+import '../../../core/session/session.dart';
+import '../../shared/models/app_models.dart';
 
 const wasteNoWarehouseMessage =
     'Chiqindi ombori biriktirilmagan. Administrator sizga ombor biriktirishi kerak.';
@@ -44,6 +48,7 @@ class _WasteWarehousesScreenState extends State<WasteWarehousesScreen> {
   Widget build(BuildContext context) => FutureBuilder<List<WasteWarehouse>>(
         future: _warehouses,
         builder: (context, snapshot) {
+          final director = AppSession.instance.profile?.role == UserRole.director;
           final waiting = snapshot.connectionState != ConnectionState.done;
           final warehouses = snapshot.data;
           return AppShell(
@@ -51,8 +56,13 @@ class _WasteWarehousesScreenState extends State<WasteWarehousesScreen> {
             subtitle: '',
             nativeTopBar: true,
             nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-            drawer: const WasteDrawer(activeTab: WasteDockTab.warehouses),
-            bottom: const WasteDock(activeTab: WasteDockTab.warehouses),
+            drawer: director
+                ? ManagementNavigationDrawer(
+                    selectedIndex: -1,
+                    onNavigate: (route) => DrawerNavigation.openRoute(context, route),
+                  )
+                : const WasteDrawer(activeTab: WasteDockTab.warehouses),
+            bottom: director ? null : const WasteDock(activeTab: WasteDockTab.warehouses),
             appBarBottomLoading: waiting,
             actions: [
               IconButton(
