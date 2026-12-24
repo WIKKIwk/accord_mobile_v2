@@ -156,24 +156,15 @@ class _SectionEditorState extends State<_SectionEditor> {
   Widget _selection(String label, IconData icon, Map<String, String> options,
       Set<String> selected,
       {bool multiple = false}) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ListTile(
-          leading: Icon(icon),
-          title: Text(label),
-          subtitle: Text('${selected.length} ta tanlangan'),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => _pick(label, options, selected, multiple: multiple)),
-      if (selected.isNotEmpty)
-        Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Wrap(spacing: 6, children: [
-              for (final id in selected)
-                InputChip(
-                    label: Text(options[id] ?? '$id (nofaol)'),
-                    onDeleted: () => setState(() => selected.remove(id))),
-            ])),
-      const SizedBox(height: 8),
-    ]);
+    final names =
+        selected.map((id) => options[id] ?? '$id (nofaol)').join(', ');
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      subtitle: Text(names.isEmpty ? 'Tanlanmagan' : names),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => _pick(label, options, selected, multiple: multiple),
+    );
   }
 
   Future<void> _settings(String id, bool additional) async {
@@ -229,7 +220,8 @@ class _SectionEditorState extends State<_SectionEditor> {
                                         prefixIcon:
                                             Icon(Icons.factory_outlined))),
                                 _selection('Masterlar', Icons.groups_outlined,
-                                    data.masters, masters),
+                                    data.masters, masters,
+                                    multiple: true),
                                 _selection('Xomashyolar', Icons.layers_outlined,
                                     data.materials, materials,
                                     multiple: true),

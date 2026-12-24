@@ -66,6 +66,9 @@ void main() {
       await t.enterText(find.byType(TextField).first, 'Yangi liniya');
       await tap('Masterlar');
       await tap('Anvar');
+      await t.tap(find.byTooltip('Tanlovni saqlash'));
+      await t.pumpAndSettle();
+      expect(find.text('Anvar'), findsOneWidget);
       await tap('Xomashyolar');
       await tap('Maxsus material');
       final confirm = find.byTooltip('Tanlovni saqlash');
@@ -78,7 +81,7 @@ void main() {
       expect(find.text('Xomashyolar (2)'), findsOneWidget);
       await t.tap(confirm);
       await t.pumpAndSettle();
-      expect(find.text('2 ta tanlangan'), findsOneWidget);
+      expect(find.textContaining('Maxsus material, CPP'), findsOneWidget);
       expect(section, isNull);
       await tap('Xomashyolar');
       expect(
@@ -91,8 +94,17 @@ void main() {
       expect(find.text('Xomashyolar (1)'), findsOneWidget);
       await t.tap(close);
       await t.pumpAndSettle();
-      expect(find.text('2 ta tanlangan'), findsOneWidget);
-      expect(find.text('CPP'), findsOneWidget);
+      expect(find.textContaining('Maxsus material, CPP'), findsOneWidget);
+      expect(find.byType(InputChip), findsNothing);
+      await tap('Masterlar');
+      await t.tap(find.text('Anvar').last);
+      await t.tap(find.byTooltip('Tanlovni saqlash'));
+      await t.pumpAndSettle();
+      expect(find.text('Tanlanmagan'), findsOneWidget);
+      await tap('Masterlar');
+      await tap('Anvar');
+      await t.tap(find.byTooltip('Tanlovni saqlash'));
+      await t.pumpAndSettle();
       await tap('Master sozlamalarini bloklash');
       await tap('Saqlash');
       expect(section?['masters'], ['m']);
