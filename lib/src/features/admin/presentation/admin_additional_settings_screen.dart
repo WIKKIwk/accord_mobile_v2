@@ -31,7 +31,7 @@ class _AdminAdditionalSettingsScreenState
       AppSession.instance.profile?.role == UserRole.rezkaMaster &&
       AppSession.instance.can('rezka.master.access');
   bool get _canManagePaddons =>
-      AppSession.instance.profile?.isAdminOrBrigader == true || _rezkaMaster;
+      AppSession.instance.workspaceProfile?.isAdminOrBrigader == true || _rezkaMaster;
 
   @override
   void initState() {

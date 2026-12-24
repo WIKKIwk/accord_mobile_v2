@@ -92,7 +92,7 @@ class _PaddonTransferScreenState
       (item.payloadJson['received_warehouse']?.toString() ?? '').isEmpty;
 
   bool _editable(AdminPaddonSnapshot? snapshot) {
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.workspaceProfile;
     return snapshot != null &&
         !snapshot.paddon.isLocked &&
         snapshot.canManageItems &&

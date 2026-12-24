@@ -7,6 +7,7 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../preparation/presentation/preparation_apparatus_workers_screen.dart';
 import 'director_views.dart';
+import 'widgets/management_navigation_drawer.dart';
 import '../../../core/session/session.dart';
 import '../../preparation/presentation/preparation_screen.dart' show PreparationHomeCards;
 import '../../preparation/presentation/preparation_navigation.dart' show directorSectionRoute;
@@ -59,25 +60,8 @@ class DirectorMenu extends StatefulWidget {
 class _DirectorMenuState extends State<DirectorMenu> {
   static const groups = <String, List<_Entry>>{
     'Director': [
-      ('Qadoq', Icons.inventory_2_outlined, 'Qadoq'),
+      ('Qadoq', Icons.inventory_2_outlined, AppRoutes.directorQadoq),
       (_production, Icons.factory_outlined, _production),
-    ],
-    'Qadoq': [
-      ('Qoliplar', Icons.grid_view_rounded, AppRoutes.qolipHome),
-      (
-        'Ish rejalari',
-        Icons.calendar_month_outlined,
-        AppRoutes.adminProductionMapOrders
-      ),
-      (
-        'Tarix va statistika',
-        Icons.assessment_outlined,
-        AppRoutes.directorStats
-      ),
-      ('Xodimlar', Icons.groups_outlined, AppRoutes.directorStaff),
-      ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
-      ('Xomashyolar', Icons.science_outlined, AppRoutes.directorMaterials),
-      ('Zavod xaritasi', Icons.factory_outlined, AppRoutes.adminFactoryMap),
     ],
     _production: [
       ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
@@ -167,6 +151,13 @@ class _DirectorMenuState extends State<DirectorMenu> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.drawer && AppSession.instance.inQadoq) {
+      return ManagementNavigationDrawer(
+        selectedIndex: -1,
+        selectedRouteName: ModalRoute.of(context)?.settings.name,
+        onNavigate: widget.onNavigate,
+      );
+    }
     final back = group == 'Director'
         ? null
         : NativeBackButtonSlot(

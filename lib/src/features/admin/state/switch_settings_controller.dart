@@ -19,7 +19,7 @@ class SwitchSettingsController<T extends Object> extends ChangeNotifier {
   bool get loadFailed => _loadFailed;
   bool get canManage =>
       !_disposed &&
-      AppSession.instance.profile?.isAdminOrBrigader == true &&
+      AppSession.instance.workspaceProfile?.isAdminOrBrigader == true &&
       currentSessionReadScope() == _scope;
 
   Future<void> _refresh() async {

@@ -2,6 +2,7 @@ import '../app_routes.dart';
 
 const directorRoutes = {
   AppRoutes.directorHome,
+  AppRoutes.directorQadoq,
   AppRoutes.directorStaff,
   AppRoutes.directorStats,
   AppRoutes.directorClients,

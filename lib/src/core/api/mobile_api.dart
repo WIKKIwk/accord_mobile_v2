@@ -368,11 +368,21 @@ class MobileApi {
 
   Map<String, String>? _workspaceHeaders(Uri uri, Map<String, String>? headers) {
     final target = AppSession.instance.preparationWorkspace;
-    if (target == null || headers == null || !headers.containsKey('Authorization') ||
+    if (headers == null || !headers.containsKey('Authorization') ||
         uri.origin != Uri.parse(baseUrl).origin) {
       return headers;
     }
     final path = uri.path;
+    if (AppSession.instance.inQadoq &&
+        (path == '/v1/telegram/start' || const [
+          'admin/', 'calculate', 'chat', 'notifications', 'gscale/', 'rps/batch',
+          'returned-paint', 'material-link-requests', 'worker-material-use',
+          'stock-entry', 'layer-roll-readings', 'preparation/production/notes/scan',
+          'auth/live-ticket',
+        ].any((root) => path.startsWith('/v1/mobile/$root')))) {
+      return {...headers, 'x-director-workspace': 'qadoq'};
+    }
+    if (target == null) return headers;
     if (!const [
       '/v1/mobile/preparation/', '/v1/mobile/raw-material-paddons',
       '/v1/mobile/admin/inventory/', '/v1/mobile/admin/raw-material-stock',

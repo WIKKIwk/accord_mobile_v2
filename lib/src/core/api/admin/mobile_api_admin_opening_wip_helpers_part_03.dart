@@ -11,7 +11,7 @@ AdminOpeningWipBatch _testModeLookupOpeningWip({
   final normalizedOrderId = orderId.trim();
   final normalizedQr = qrPayload.trim().toUpperCase();
   final normalizedBatchId = batchId.trim();
-  final profile = AppSession.instance.profile;
+  final profile = AppSession.instance.workspaceProfile;
   final canUseApparatus = profile?.isAdminOrBrigader == true ||
       (profile?.assignedApparatus ?? const <String>[])
           .any((item) => item.trim() == normalizedApparatus);

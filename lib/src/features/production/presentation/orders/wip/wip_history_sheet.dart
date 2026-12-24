@@ -165,7 +165,7 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
       final apparatusId = sourceApparatusId.isNotEmpty
           ? sourceApparatusId
           : widget.apparatus?.id.trim() ?? '';
-      final profile = AppSession.instance.profile;
+      final profile = AppSession.instance.workspaceProfile;
       if (orderId.isEmpty ||
           apparatusId.isEmpty ||
           profile == null ||
@@ -287,7 +287,7 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
 
   bool _canReprintWip(AdminProgressBatch batch) {
     if (!widget.allowWipQrReprint || !_historyScopeCurrent ||
-        const {UserRole.salesManager, UserRole.director}.contains(AppSession.instance.profile?.role)) {
+        const {UserRole.salesManager, UserRole.director}.contains(AppSession.instance.workspaceProfile?.role)) {
       return false;
     }
     if (!widget.workerMode) return true;
@@ -314,7 +314,7 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
       builder: (onReprint) => WorkerWipDetailsSheet(
         batch: batch,
         apparatusCatalog: widget.apparatusCatalog,
-        viewer: AppSession.instance.profile,
+        viewer: AppSession.instance.workspaceProfile,
         orderNumber: widget.order.map.orderNumber,
         productName: widget.order.map.title,
         orderImageId: widget.order.map.imageId,

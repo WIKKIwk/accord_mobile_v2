@@ -284,7 +284,7 @@ class _FactoryApparatusLiveSheetState
                     ],
                   ),
                 ),
-                if (AppSession.instance.profile?.role != UserRole.director)
+                if (AppSession.instance.workspaceProfile?.role != UserRole.director)
                 IconButton(
                   key: const ValueKey('factory-map-unlink'),
                   tooltip: l10n.adminText('apparatus.remove_link'),

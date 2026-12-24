@@ -1,5 +1,6 @@
 import '../../../../app/access/route_access.dart';
 import '../director_menu.dart';
+import 'qadoq_destinations.dart';
 import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/session/session.dart';
@@ -21,7 +22,7 @@ class ManagementNavigationDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (AppSession.instance.profile?.role == UserRole.director) {
+    if (AppSession.instance.workspaceProfile?.role == UserRole.director) {
       return DirectorMenu(drawer: true, onNavigate: onNavigate);
     }
     final l10n = context.l10n;
@@ -54,6 +55,18 @@ List<RoleNavigationDrawerDestination> _visibleManagementDrawerDestinations(
 ) {
   final l10n = context.l10n;
   final candidates = [
+    if (AppSession.instance.inQadoq) ...[
+      const RoleNavigationDrawerDestination(
+        icon: Icons.arrow_back_rounded,
+        selectedIcon: Icons.arrow_back_rounded,
+        label: 'Director',
+        routeName: AppRoutes.directorHome,
+      ),
+      for (final (title, icon, route) in qadoqDestinations)
+        RoleNavigationDrawerDestination(
+          icon: icon, selectedIcon: icon, label: title, routeName: route,
+        ),
+    ],
     RoleNavigationDrawerDestination(
       icon: Icons.home_outlined,
       selectedIcon: Icons.home_rounded,
@@ -70,7 +83,7 @@ List<RoleNavigationDrawerDestination> _visibleManagementDrawerDestinations(
       icon: Icons.grid_view_outlined,
       selectedIcon: Icons.grid_view_rounded,
       label: l10n.adminProductsTitle,
-      routeName: AppSession.instance.profile?.role == UserRole.salesManager
+      routeName: AppSession.instance.workspaceProfile?.role == UserRole.salesManager
           ? AppRoutes.adminItemCreate
           : AppRoutes.adminItemBulkMove,
     ),

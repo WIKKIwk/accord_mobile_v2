@@ -36,6 +36,7 @@ void main() {
       expect(request.headers.value('authorization'), 'Bearer synthetic');
       expect(request.headers.value('x-preparation-section'), 'section-1');
       expect(request.headers.value('x-preparation-master'), 'master-1');
+      expect(request.headers.value('x-director-workspace'), 'qadoq');
       expect(await utf8.decoder.bind(request).join(), 'payload');
       request.response.statusCode = 201;
       request.response.headers.contentType = ContentType.json;
@@ -47,6 +48,7 @@ void main() {
     request.headers.set('authorization', 'Bearer synthetic');
     request.headers.set('x-preparation-section', 'section-1');
     request.headers.set('x-preparation-master', 'master-1');
+    request.headers.set('x-director-workspace', 'qadoq');
     request.write('payload');
     final response = await request.close();
     expect(response.statusCode, 201);
@@ -175,6 +177,7 @@ void main() {
       'content-type',
       'x-preparation-section',
       'x-preparation-master',
+      'x-director-workspace',
     ];
     for (final (method, path) in [
       ('GET', 'preparation/orders'),

@@ -60,6 +60,7 @@ class AppRoutes {
   static const String directorClients = '/director-clients';
   static const String directorRecent = '/director-recent';
   static const String hrHome = '/hr-home';
+  static const String directorQadoq = '/director-qadoq';
   static const String directorHome = '/director-home';
   static const String adminHome = '/admin-home';
   static const String salesHome = '/sales-home';

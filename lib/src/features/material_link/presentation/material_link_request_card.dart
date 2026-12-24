@@ -26,7 +26,7 @@ class _MaterialLinkRequestCardState extends State<MaterialLinkRequestCard> {
   String _error = '';
 
   bool get _canDecide {
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.workspaceProfile;
     return profile != null &&
         profile.hasCapability('raw_material.assign') &&
         (profile.isAdminOrBrigader ||

@@ -7,6 +7,10 @@ import 'route_capabilities.dart';
 abstract final class RouteAccess {
   static bool canOpen(String? routeName) {
     final session = AppSession.instance;
+    if (session.inQadoq && allows(routeName, profile: session.workspaceProfile,
+        isLoggedIn: session.isLoggedIn)) {
+      return true;
+    }
     if (session.preparationWorkspace != null &&
         (directorPreparationCards.contains(routeName) ||
          routeName == AppRoutes.preparationTransferHistory ||

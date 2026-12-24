@@ -267,6 +267,8 @@ Route<dynamic> _appRouterOnGenerateRoute(
       return AppRouter._buildRoute(settings, const DirectorView.molds(recent:true));
     case AppRoutes.hrHome:
       return AppRouter._buildRoute(settings, const DirectorView.hr());
+    case AppRoutes.directorQadoq:
+      return AppRouter._buildRoute(settings, const DirectorQadoqScreen());
     case AppRoutes.directorHome:
       return AppRouter._buildRoute(settings, const DirectorHomeScreen());
     case AppRoutes.adminHome:
@@ -518,8 +520,8 @@ Route<dynamic> _appRouterOnGenerateRoute(
         settings,
         WorkerDetailScreen(
           entry: entry,
-          readOnly: AppSession.instance.profile?.role == UserRole.director,
-          chatTarget: AppSession.instance.profile?.role == UserRole.director
+          readOnly: AppSession.instance.workspaceProfile?.role == UserRole.director,
+          chatTarget: AppSession.instance.workspaceProfile?.role == UserRole.director
               ? null : _adminChatTarget(entry),
         ),
       );

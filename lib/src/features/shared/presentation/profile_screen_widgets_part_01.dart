@@ -39,7 +39,7 @@ _ProfileShellKind _profileShellKindForHomeRoute(String homeRoute) {
     AppRoutes.rawMaterialSplit => _ProfileShellKind.rawMaterialSplit,
     AppRoutes.metalayzer => _ProfileShellKind.metalayzer,
     AppRoutes.wasteReceiving => _ProfileShellKind.waste,
-    AppRoutes.brigaderHome || AppRoutes.salesHome || AppRoutes.adminHome => _ProfileShellKind.admin,
+    AppRoutes.directorQadoq || AppRoutes.brigaderHome || AppRoutes.salesHome || AppRoutes.adminHome => _ProfileShellKind.admin,
     _ => _ProfileShellKind.none,
   };
 }

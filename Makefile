@@ -115,7 +115,7 @@ dev-ws-proxy-up:
 dev-api-proxy-up:
 	@mkdir -p garbage
 	@if [ "$(API_URL)" != '$(TEST_API_URL)' ] && [ "$(API_URL)" != '$(PRODUCTION_API_URL)' ]; then exit 0; fi; \
-	if curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v[12]"'; then \
+	if curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v[123]"'; then \
 		pid=$$(cat garbage/.dev_api_proxy.pid 2>/dev/null); \
 		case "$$pid" in ''|*[!0-9]*) echo 'Stop the old development API bridge before running the preview' >&2; exit 1;; esac; \
 		if ! ps -p "$$pid" -o command= | grep -Fq 'tools/runtime/dev_api_proxy.dart' || ! kill "$$pid"; then \
@@ -126,11 +126,11 @@ dev-api-proxy-up:
 			sleep 1; \
 		done; \
 	fi; \
-	if ! curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v3"'; then \
+	if ! curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v4"'; then \
 		nohup "$(DART_BIN)" tools/runtime/dev_api_proxy.dart >garbage/dev_api_proxy.log 2>&1 < /dev/null & \
 		echo $$! >garbage/.dev_api_proxy.pid; \
 		for attempt in 1 2 3 4 5; do \
-			if curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v3"'; then exit 0; fi; \
+			if curl -fsS http://127.0.0.1:39120/__accord_proxy_healthz 2>/dev/null | grep -q 'accord-dev-api-proxy-v4"'; then exit 0; fi; \
 			sleep 1; \
 		done; \
 		echo 'Development API bridge failed; see garbage/dev_api_proxy.log' >&2; exit 1; \

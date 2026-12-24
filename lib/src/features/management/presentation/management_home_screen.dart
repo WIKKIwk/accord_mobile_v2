@@ -62,7 +62,7 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
   }
 
   ManagementHomeAccess get _access => ManagementHomeAccess(
-        role: AppSession.instance.profile?.role,
+        role: AppSession.instance.workspaceProfile?.role,
         hasCapability: AppSession.instance.can,
         canOpenRoute: RouteAccess.canOpen,
       );
@@ -91,9 +91,10 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
     return ManagementShell(
-      title: AppSession.instance.profile?.role == UserRole.brigader
+      title: AppSession.instance.inQadoq ? 'Qadoq'
+          : AppSession.instance.workspaceProfile?.role == UserRole.brigader
           ? userRoleLabel(UserRole.brigader)
-          : AppSession.instance.profile?.role == UserRole.salesManager
+          : AppSession.instance.workspaceProfile?.role == UserRole.salesManager
               ? userRoleLabel(UserRole.salesManager)
               : context.l10n.adminRoleName,
       selectedRouteName: AppSession.instance.homeRoute,

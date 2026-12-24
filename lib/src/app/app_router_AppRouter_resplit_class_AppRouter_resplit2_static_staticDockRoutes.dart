@@ -12,6 +12,7 @@ const _appRouterStaticDockRoutes =
   AppRoutes.adminHome,
   AppRoutes.salesHome,
   AppRoutes.brigaderHome,
+  AppRoutes.directorQadoq,
   AppRoutes.adminReport,
   AppRoutes.adminActivity,
   AppRoutes.adminCalculate,

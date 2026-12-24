@@ -134,7 +134,7 @@ class ChatRoleDock extends StatelessWidget {
       );
     }
 
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.workspaceProfile;
     final role = profile?.accessRole ?? profile?.role;
     return switch (role) {
       UserRole.brigader || UserRole.salesManager || UserRole.admin => const ManagementDock(

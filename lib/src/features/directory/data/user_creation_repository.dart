@@ -7,7 +7,7 @@ import '../logic/user_creation_roles.dart';
 Future<List<UserCreationChoice>> loadUserCreationChoices() async {
   try {
     final roles = await MobileApi.instance.adminRoles();
-    return userCreationChoices(roles, profile: AppSession.instance.profile);
+    return userCreationChoices(roles, profile: AppSession.instance.workspaceProfile);
   } catch (_) {
     return userCreationChoices(const [], profile: null);
   }

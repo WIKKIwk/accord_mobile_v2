@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/app_routes.dart';
+import '../../../../core/session/session.dart';
+import 'qadoq_destinations.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/widgets/cards/home_shortcut_card.dart';
 import '../../../../core/widgets/lists/menu_action_row.dart';
@@ -61,6 +63,12 @@ List<_HomeAction> _homeActions(
 ) {
   final l10n = context.l10n;
   final candidates = [
+    if (AppSession.instance.inQadoq) ...[
+      _HomeAction(title: l10n.adminFactoryMapNavTitle,
+          icon: Icons.factory_outlined, routeName: AppRoutes.adminFactoryMap),
+      for (final (title, icon, route) in qadoqDestinations)
+        _HomeAction(title: title, icon: icon, routeName: route),
+    ],
     _HomeAction(
       title: l10n.adminCreateItemTitle,
       icon: Icons.inventory_2_outlined,
@@ -228,6 +236,9 @@ class HomeShortcutList extends StatelessWidget {
         title: l10n.adminWorkMapNavTitle,
         routeName: AppRoutes.adminProductionMapOrders,
       ),
+      if (AppSession.instance.inQadoq)
+        for (final (title, _, route) in qadoqDestinations)
+          _HomeShortcut(title: title, routeName: route),
     ].where((s) => access.canOpenRoute(s.routeName)).toList(growable: false);
     return M3SegmentSpacedColumn(
       padding: const EdgeInsets.symmetric(

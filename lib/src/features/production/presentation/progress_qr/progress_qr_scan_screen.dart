@@ -104,7 +104,7 @@ class _ProgressQrScanScreenState extends State<ProgressQrScanScreen> {
         ),
         apparatus: _apparatusCatalog,
         manageItems: false,
-        bottom: AppSession.instance.profile?.isAdminOrBrigader == true
+        bottom: AppSession.instance.workspaceProfile?.isAdminOrBrigader == true
             ? const ManagementDock(activeTab: ManagementDockTab.home)
             : null,
         footerBuilder: (context, _) => FilledButton.icon(

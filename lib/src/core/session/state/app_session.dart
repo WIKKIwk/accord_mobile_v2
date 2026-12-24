@@ -39,6 +39,37 @@ class AppSession {
   WerkaHomeData? werkaHomeBootstrap;
   ({String owner, String server, PreparationWorkspace target})? _workspace;
 
+  // Only the active Qadoq route owns this view of the logged-in Director.
+  ({String server, SessionProfile view})? _qadoq;
+
+  bool get inQadoq {
+    final active = _qadoq;
+    return active != null && isLoggedIn &&
+        profile?.role == UserRole.director &&
+        profile!.hasCapability('director.access') &&
+        profile!.ref == active.view.ref &&
+        active.server == ServerEndpointStore.instance.baseUrl;
+  }
+
+  SessionProfile? get workspaceProfile => inQadoq ? _qadoq!.view : profile;
+
+  void enterQadoq(SessionProfile view) {
+    if (!isLoggedIn || profile?.role != UserRole.director ||
+        !profile!.hasCapability('director.access') || inQadoq ||
+        preparationWorkspace != null || profile!.ref != view.ref ||
+        view.role != UserRole.brigader || !view.hasCapability('brigader.access')) {
+      throw StateError('Qadoq bo‘limiga kirib bo‘lmadi');
+    }
+    _qadoq = (server: ServerEndpointStore.instance.baseUrl, view: view);
+    revision.value++;
+  }
+
+  void leaveQadoq(SessionProfile view) {
+    if (!identical(_qadoq?.view, view)) return;
+    _qadoq = null;
+    revision.value++;
+  }
+
   PreparationWorkspace? get preparationWorkspace {
     final active = _workspace;
     if (active == null ||
@@ -53,7 +84,7 @@ class AppSession {
   }
 
   SessionProfile? get operationalProfile =>
-      preparationWorkspace?.master ?? profile;
+      preparationWorkspace?.master ?? workspaceProfile;
   bool operationalCan(String capability) =>
       operationalProfile?.hasCapability(capability) ?? false;
 
@@ -67,6 +98,7 @@ class AppSession {
         profile?.role != UserRole.director ||
         !can('director.access') ||
         preparationWorkspace != null ||
+        inQadoq ||
         target.sectionId.isEmpty ||
         target.master.role != UserRole.tayyorlovMasteri ||
         target.master.ref.isEmpty ||
@@ -101,6 +133,7 @@ class AppSession {
     if (!isLoggedIn) {
       return '/';
     }
+    if (inQadoq) return '/director-qadoq';
     final profile = this.profile!;
     if (profile.role == UserRole.hr) {
       return profile.hasCapability('hr.access') ? '/hr-home' : '/';
@@ -207,10 +240,11 @@ class AppSession {
 
   bool get canUseAdminComponents =>
       can('admin.access') ||
-      (profile?.role == UserRole.brigader && can('brigader.access'));
+      (workspaceProfile?.role == UserRole.brigader && can('brigader.access'));
 
   bool can(String capability) {
-    return profile?.hasCapability(capability) ?? false;
+    final current = capability == 'director.access' ? profile : workspaceProfile;
+    return current?.hasCapability(capability) ?? false;
   }
 
   AppSessionSnapshot snapshot() {
@@ -238,6 +272,7 @@ class AppSession {
 
   Future<void> load() async {
     _workspace = null;
+    _qadoq = null;
     final prefs = await SharedPreferences.getInstance();
     final savedAccounts = SavedAccountRuntime.instance;
     if (savedAccounts.hasInitializationFailure) {
@@ -317,6 +352,7 @@ class AppSession {
     if (forceResetSessionScopedState ||
         (previousKey.isNotEmpty && previousKey != nextKey)) {
       _workspace = null;
+      _qadoq = null;
       await AppRuntimeReset.instance.resetSessionScopedState(
         previousProfile: previousProfile,
       );
@@ -339,6 +375,7 @@ class AppSession {
     final previousProfile = profile;
     token = null;
     _workspace = null;
+    _qadoq = null;
     profile = null;
     werkaHomeBootstrap = null;
     final prefs = await SharedPreferences.getInstance();
@@ -383,6 +420,7 @@ class AppSession {
     final previousProfile = profile;
     token = null;
     _workspace = null;
+    _qadoq = null;
     profile = null;
     werkaHomeBootstrap = null;
     await AppRuntimeReset.instance.resetSessionScopedState(

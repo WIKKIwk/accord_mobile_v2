@@ -33,7 +33,7 @@ class ManagementDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (AppSession.instance.profile?.role == UserRole.director) {
+    if (AppSession.instance.workspaceProfile?.role == UserRole.director) {
       return const SizedBox.shrink();
     }
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);

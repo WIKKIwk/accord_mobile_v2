@@ -12,6 +12,8 @@ String currentSessionReadScope() {
     ServerEndpointStore.instance.baseUrl,
     profile?.role.name,
     profile?.ref,
+    if (AppSession.instance.inQadoq)
+      ['qadoq', _sortedScopeValues(AppSession.instance.workspaceProfile!.effectiveCapabilities)],
     if (AppSession.instance.preparationWorkspace case final target?)
       [target.sectionId, target.master.ref, target.master.effectiveCapabilities,
         target.master.assignedWarehouses, target.master.assignedApparatus,

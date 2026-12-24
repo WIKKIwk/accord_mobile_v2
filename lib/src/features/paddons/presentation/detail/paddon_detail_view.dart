@@ -130,7 +130,7 @@ extension _PaddonDetailView
               children: [
                 for (var index = 0; index < items.length; index++)
                   PaddonWipCard(
-                    viewer: AppSession.instance.profile,
+                    viewer: AppSession.instance.workspaceProfile,
                     key: ValueKey(
                       showingAvailableItems
                           ? 'paddon-available-wip-card-${items[index].batchId}'
@@ -197,7 +197,7 @@ extension _PaddonDetailView
         orderNumber: product?.orderNumber ?? '',
         productName: product?.name ?? '',
         apparatusCatalog: widget.apparatus ?? _apparatus,
-        viewer: AppSession.instance.profile,
+        viewer: AppSession.instance.workspaceProfile,
         previewKey: ValueKey('paddon-wip-preview-${batch.batchId}'),
         reprintButtonKey: ValueKey('paddon-wip-reprint-${batch.batchId}'),
         onReprint: () async => reprintWipQr(

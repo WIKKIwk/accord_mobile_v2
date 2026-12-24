@@ -84,6 +84,7 @@ extension MobileApiPrivateLive on MobileApi {
       checkSession();
       return route.replace(
           queryParameters: {...route.queryParametersAll, 'ticket': ticket,
+            if (session.inQadoq) 'workspace_qadoq': 'true',
             if (target != null) ...{
               'workspace_section': target.sectionId,
               'workspace_master': target.master.ref,

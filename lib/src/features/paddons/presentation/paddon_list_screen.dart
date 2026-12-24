@@ -51,7 +51,7 @@ class _PaddonListScreenState extends State<PaddonListScreen> {
 
   bool get _needsApparatus =>
       widget.loader == null &&
-      AppSession.instance.profile?.role.isApparatusOperator == true &&
+      AppSession.instance.workspaceProfile?.role.isApparatusOperator == true &&
       _apparatusId.isEmpty;
 
   String get _title => _apparatusName.isEmpty
@@ -63,7 +63,7 @@ class _PaddonListScreenState extends State<PaddonListScreen> {
       : apparatusPaddonsRoute(_apparatusId, apparatusName: _apparatusName);
 
   bool get _canDeletePaddon =>
-      AppSession.instance.profile?.hasAnyCapability(
+      AppSession.instance.workspaceProfile?.hasAnyCapability(
         const [
           'admin.access',
           'brigader.access',
@@ -98,7 +98,7 @@ class _PaddonListScreenState extends State<PaddonListScreen> {
     final generation = ++_loadGeneration;
     final loader = widget.loader;
     var canTransfer = false;
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.workspaceProfile;
     if (loader == null && profile?.role.isApparatusOperator == true) {
       final catalog = await MobileApi.instance.adminApparatus(limit: 10000);
       if (!mounted ||

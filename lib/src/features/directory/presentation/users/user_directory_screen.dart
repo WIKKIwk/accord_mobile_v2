@@ -64,7 +64,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
   bool _userManuallySelectedRole = false;
 
   bool get _admin => AppSession.instance.profile?.role == UserRole.admin;
-  bool get _director => AppSession.instance.profile?.role == UserRole.director;
+  bool get _director => AppSession.instance.workspaceProfile?.role == UserRole.director;
   bool get _salesManager =>
       AppSession.instance.profile?.role == UserRole.salesManager;
 

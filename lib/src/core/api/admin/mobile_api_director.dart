@@ -26,6 +26,16 @@ extension MobileApiDirector on MobileApi {
     return _preparationResponse(response);
   }
 
+  Future<SessionProfile> qadoqWorkspace(String scope) async {
+    final data = await _directorRequest('director/qadoq', const {}, scope);
+    final director = AppSession.instance.profile!;
+    if (data['ref'] != director.ref) throw StateError('Director mos kelmadi');
+    return director.copyWith(
+      role: UserRole.brigader,
+      capabilities: List<String>.from(data['capabilities'] as List),
+    );
+  }
+
   Future<PreparationWorkspace> preparationWorkspace(
       String scope, String sectionId, String masterRef) async {
     final data = await _directorRequest('director/preparation/workspace',

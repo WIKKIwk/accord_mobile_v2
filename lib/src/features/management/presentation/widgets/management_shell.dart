@@ -53,7 +53,7 @@ class ManagementShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final director = AppSession.instance.profile?.role == UserRole.director;
+    final director = AppSession.instance.workspaceProfile?.role == UserRole.director;
     return AppShell(
       floatingActionButton: director && primaryFabActions?.isNotEmpty == true
           ? FabOverlayActionMenu(
@@ -63,7 +63,8 @@ class ManagementShell extends StatelessWidget {
               closedIcon: Icons.download_outlined,
             )
           : null,
-      backFallbackRoute: director && includeDrawer ? AppRoutes.directorHome : null,
+      backFallbackRoute: includeDrawer && (director || AppSession.instance.inQadoq)
+          ? AppRoutes.directorHome : null,
       drawer: !includeDrawer
           ? null
           : operatorShell

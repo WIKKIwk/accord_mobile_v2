@@ -363,7 +363,7 @@ class _SequenceHeaderSelectors extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final profile = AppSession.instance.profile;
+    final profile = AppSession.instance.workspaceProfile;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

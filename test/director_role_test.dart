@@ -1,6 +1,10 @@
 import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:accord_mobile_v2/src/app/access/role_routes.dart';
+import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -64,33 +68,110 @@ void main() {
     expect(entry.roleLabel, 'Director');
   });
 
-  testWidgets('Director opens a single branch and returns to the two divisions',
+  testWidgets(
+      'Qadoq opens Brigader home and keeps Director identity and extra pages',
       (tester) async {
-    await tester.pumpWidget(const LocalizedTestApp(home: DirectorHomeScreen()));
-    final back = find.descendant(
-      of: find.byType(AppBar),
-      matching: find.byIcon(Icons.arrow_back_rounded),
-    );
-    expect(back, findsNothing);
-    expect(find.text('Ishlab chiqarish'), findsOneWidget);
-    await tester.tap(find.text('Qadoq'));
-    await tester.pumpAndSettle();
-    expect(find.text('Ishlab chiqarish'), findsNothing);
-    expect(find.text('Ish rejalari'), findsOneWidget);
-    expect(find.text('Zavod xaritasi'), findsOneWidget);
-    expect(find.text('Qadoq'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back), findsNothing);
-    expect(tester.getCenter(back).dx,
-        lessThan(tester.getCenter(find.text('Qadoq')).dx));
-    await tester.tap(back);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ishlab chiqarish'));
-    await tester.pumpAndSettle();
-    expect(back, findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(back, findsNothing);
-    expect(find.text('Qadoq'), findsOneWidget);
+    final session = AppSession.instance;
+    final before = currentSessionReadScope();
+    final requests = <String>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const LocalizedTestApp(
+          home: DirectorHomeScreen(),
+          onGenerateRoute: AppRouter.onGenerateRoute));
+      final back = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byIcon(Icons.arrow_back_rounded),
+      );
+      expect(back, findsNothing);
+      expect(AppRouter.canOpenRoute(AppRoutes.adminCalculate), isFalse);
+      await tester.tap(find.text('Qadoq'));
+      await tester.pumpAndSettle();
+      expect(requests,
+          ['/v1/mobile/director/qadoq', '/v1/mobile/admin/suppliers/summary']);
+      expect(find.byType(ManagementHomeScreen), findsOneWidget);
+      expect(find.byType(ManagementDock), findsOneWidget);
+      expect(find.text('Ishlab chiqarish'), findsNothing);
+      for (final label in [
+        'Ish xaritasi',
+        'Zavod kartasi',
+        'Qoliplar',
+        'Tarix va statistika',
+        'Xodimlar',
+        'O‘ramalar ombori',
+        'Xomashyolar'
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      for (final route in {...brigaderRoutes, ...directorRoutes}) {
+        expect(AppRouter.canOpenRoute(route), isTrue, reason: route);
+      }
+      expect(AppRouter.canOpenRoute(AppRoutes.adminRoles), isFalse);
+      expect(session.snapshot().profile!.role, UserRole.director);
+      expect(session.can('director.access'), isTrue);
+      expect(session.canUseAdminComponents, isTrue);
+      expect(session.homeRoute, AppRoutes.directorQadoq);
+      expect(currentSessionReadScope(), isNot(before));
+      expect(tester.getCenter(back).dx,
+          lessThan(tester.getCenter(find.text('Qadoq')).dx));
+      await tester.ensureVisible(find.text('O‘ramalar ombori'));
+      await tester.tap(find.text('O‘ramalar ombori'));
+      await tester.pumpAndSettle();
+      expect(requests, contains('/v1/mobile/director/stock'));
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(session.inQadoq, isTrue);
+      expect(find.byType(ManagementHomeScreen), findsOneWidget);
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(session.homeRoute, AppRoutes.directorHome);
+      expect(session.canUseAdminComponents, isFalse);
+      expect(AppRouter.canOpenRoute(AppRoutes.adminCalculate), isFalse);
+      expect(currentSessionReadScope(), before);
+      await tester.tap(find.text('Ishlab chiqarish'));
+      await tester.pumpAndSettle();
+      expect(back, findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(back, findsNothing);
+      expect(find.text('Qadoq'), findsOneWidget);
+    },
+        () => MockClient((request) async {
+              requests.add(request.url.path);
+              expect(request.headers['authorization'], 'Bearer director-token');
+              if (request.url.path.endsWith('/director/qadoq')) {
+                expect(request.headers['x-director-workspace'], isNull);
+                return http.Response(
+                    jsonEncode({
+                      'ref': 'director_test',
+                      'capabilities': [
+                        'brigader.access',
+                        'party.supplier.read',
+                        'production.map.manage'
+                      ],
+                    }),
+                    200);
+              }
+              if (request.url.path.contains('/admin/')) {
+                expect(request.headers['x-director-workspace'], 'qadoq');
+                return http.Response('{}', 200);
+              }
+              expect(request.headers['x-director-workspace'], isNull);
+              return http.Response('{"items":[]}', 200);
+            }));
+  });
+
+  test('Qadoq requires a matching Director and cannot outlive their grant', () {
+    final session = AppSession.instance;
+    final view =
+        _profile(['brigader.access']).copyWith(role: UserRole.brigader);
+    expect(() => session.enterQadoq(view.copyWith(ref: 'other')),
+        throwsStateError);
+    expect(() => session.enterQadoq(_profile()), throwsStateError);
+    session.enterQadoq(view);
+    session.profile = _profile([]);
+    expect(session.inQadoq, isFalse);
+    expect(AppRouter.canOpenRoute(AppRoutes.adminCalculate), isFalse);
+    session.leaveQadoq(view);
   });
 
   testWidgets('drawer stays open for a division and routes the selected page',

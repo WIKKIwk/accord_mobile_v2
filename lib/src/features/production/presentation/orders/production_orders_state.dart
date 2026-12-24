@@ -380,7 +380,7 @@ class _ProductionOrdersScreenState
     }
   }
 
-  bool get _director => AppSession.instance.profile?.role == UserRole.director;
+  bool get _director => AppSession.instance.workspaceProfile?.role == UserRole.director;
 
   bool get _queueReadOnly => _director ||
       AppSession.instance.profile?.role == UserRole.salesManager;

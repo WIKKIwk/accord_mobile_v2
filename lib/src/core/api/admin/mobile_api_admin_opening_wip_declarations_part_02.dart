@@ -435,7 +435,7 @@ AdminOpeningWipRecord _testModeCreateOpeningWip(
 }
 
 void _testModeDeleteOpeningWipBatch(String batchId) {
-  final profile = AppSession.instance.profile;
+  final profile = AppSession.instance.workspaceProfile;
   if (profile?.isAdminOrBrigader != true) {
     throw const MobileApiException(
       code: 'forbidden',

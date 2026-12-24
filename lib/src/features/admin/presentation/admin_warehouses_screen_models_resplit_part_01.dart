@@ -33,7 +33,7 @@ class _AdminWarehousesScreenState extends State<AdminWarehousesScreen>
 
   bool get _warehouseScoped => _materialScoped || _werkaScoped;
 
-  bool get _adminScoped => AppSession.instance.profile?.isAdminOrBrigader == true;
+  bool get _adminScoped => AppSession.instance.workspaceProfile?.isAdminOrBrigader == true;
 
   bool _userManuallySelectedWarehouse = false;
 
