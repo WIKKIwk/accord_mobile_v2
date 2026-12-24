@@ -140,8 +140,12 @@ class AdminWarehouseSummary {
 }
 
 class AdminRawMaterialStockEntry {
+  final DateTime? receivedAt;
+  final double? used30;
   final String itemGroup;
   const AdminRawMaterialStockEntry({
+    this.receivedAt,
+    this.used30,
     this.itemGroup = '',
     required this.id,
     required this.warehouse,
@@ -174,6 +178,8 @@ class AdminRawMaterialStockEntry {
 
   factory AdminRawMaterialStockEntry.fromJson(Map<String, dynamic> json) {
     return AdminRawMaterialStockEntry(
+      receivedAt: DateTime.tryParse(json['received_at']?.toString() ?? ''),
+      used30: (json['used_30'] as num?)?.toDouble(),
       itemGroup: json['item_group']?.toString() ?? '',
       id: json['id']?.toString() ?? '',
       warehouse: json['warehouse']?.toString() ?? '',

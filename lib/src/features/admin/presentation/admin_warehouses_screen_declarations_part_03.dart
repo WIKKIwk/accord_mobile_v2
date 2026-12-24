@@ -37,7 +37,9 @@ class _WarehouseRawStockListModule extends StatelessWidget {
 }
 
 class _WarehouseRawStockRow extends StatelessWidget {
+  final String? coverage;
   const _WarehouseRawStockRow({
+    this.coverage,
     super.key,
     required this.slot,
     required this.stock,
@@ -57,6 +59,8 @@ class _WarehouseRawStockRow extends StatelessWidget {
         ? stock.itemCode.trim()
         : stock.itemName.trim();
     final subtitle = <String>[
+      if(coverage!=null) coverage!,
+      if(stock.receivedAt!=null && coverage==null)stock.receivedAt!.toUtc().add(const Duration(hours:5)).toIso8601String().split('T').first,
       if (stock.barcode.trim().isNotEmpty) stock.barcode.trim(),
       '${_formatQty(stock.qty)} ${stock.uom}'.trim(),
     ].join(' • ');

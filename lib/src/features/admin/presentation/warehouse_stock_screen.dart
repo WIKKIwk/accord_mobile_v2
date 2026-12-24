@@ -7,6 +7,12 @@ bool isFilmStock(AdminRawMaterialStockEntry row) {
       const ['plyonka', 'plenka', 'пленк', 'плёнк', 'film'].any(group.contains);
 }
 
+String stockCoverage(double quantity, double? used30) {
+  if (used30 == null || used30 <= 0) return '30 kunlik sarf yo‘q';
+  final days = quantity * 30 / used30;
+  return days < 1 ? '1 kundan kam' : '≈ ${days.round()} kun';
+}
+
 class WarehouseStockScreen extends StatefulWidget {
   const WarehouseStockScreen({super.key, required this.rolls});
   final bool rolls;
@@ -21,6 +27,7 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
   final _focus = FocusNode();
   late Future<List<AdminRawMaterialStockEntry>> _rows =
       MobileApi.instance.directorStock();
+  String _sort = '';
   String _group = '', _micron = '', _expanded = '';
 
   @override
@@ -64,6 +71,14 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
 
   Widget _list(List<AdminRawMaterialStockEntry> rows) {
     final stock = rows.where((r) => isFilmStock(r) == widget.rolls);
+    final amounts = <(String, String, String), double>{};
+    (String, String, String) key(AdminRawMaterialStockEntry r) =>
+        (r.warehouse.toLowerCase(), r.itemCode, r.uom);
+    if (!widget.rolls) {
+      for (final r in stock) {
+        amounts.update(key(r), (q) => q + r.qty, ifAbsent: () => r.qty);
+      }
+    }
     final types = stock.map(_type).where((t) => t.isNotEmpty).toSet().toList()
       ..sort();
     final typed = stock.where((r) => _group.isEmpty || _type(r) == _group);
@@ -77,7 +92,30 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
             [r.warehouse, r.itemName, r.itemCode, r.barcode]
                 .any((s) => s.toLowerCase().contains(term)))
         .toList();
+    if (widget.rolls && _sort.isNotEmpty) {
+      final byDate = _sort == 'Yangi' || _sort == 'Eski';
+      final descending = _sort == 'Yangi' || _sort == 'Katta';
+      visible.sort((a, b) {
+        final x = byDate ? a.receivedAt?.millisecondsSinceEpoch : a.widthMm;
+        final y = byDate ? b.receivedAt?.millisecondsSinceEpoch : b.widthMm;
+        if (x == null) return y == null ? 0 : 1;
+        if (y == null) return -1;
+        var diff = x.compareTo(y);
+        if (!byDate && diff == 0) {
+          diff = (a.lengthM ?? 0).compareTo(b.lengthM ?? 0);
+}
+        return descending ? -diff : diff;
+      });
+    }
     return Column(children: [
+      if (widget.rolls)
+        _filter('Saralash', _sort, const ['Katta', 'Kichik', 'Yangi', 'Eski'],
+            (v) => _sort = v),
+      if (!widget.rolls)
+        const Padding(
+            padding: EdgeInsets.all(8),
+            child: Text(
+                'Ombordagi jami qoldiq va 30 kunlik o‘rtacha sarf bo‘yicha')),
       _filter('Turi', _group, types, (v) {
         _group = v;
         _micron = '';
@@ -98,6 +136,10 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
                     slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
                         i, visible.length),
                     stock: visible[i],
+                    coverage: widget.rolls
+                        ? null
+                        : stockCoverage(
+                            amounts[key(visible[i])]!, visible[i].used30),
                   ),
                 )),
     ]);
