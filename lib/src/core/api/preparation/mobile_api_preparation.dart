@@ -1162,43 +1162,6 @@ extension MobileApiPreparation on MobileApi {
               Map<String, dynamic>.from(e)),
     ];
   }
-
-  /// Admin: tayyorlov masteriga homashyo (calculate-material id) biriktirish.
-  Future<PreparationResponsibility> preparationAssignResponsibility({
-    required String principalRef,
-    required String materialId,
-  }) async {
-    final response = await _sendAuthorized(() => _post(
-        Uri.parse(
-            '${MobileApi.baseUrl}/v1/mobile/admin/preparation/responsibilities'),
-        headers: _headers(requireToken())
-          ..['Content-Type'] = 'application/json',
-        body: jsonEncode({
-          'principal_ref': principalRef.trim(),
-          'material_id': materialId.trim(),
-        })));
-    final data = _preparationResponse(response);
-    return PreparationResponsibility(
-      materialId: (data['material_id'] as String? ?? '').trim(),
-      materialName: (data['material_name'] as String? ?? '').trim(),
-    );
-  }
-
-  /// Admin: tayyorlov masteridan homashyo biriktirishni olib tashlash.
-  Future<void> preparationUnassignResponsibility({
-    required String principalRef,
-    required String materialId,
-  }) async {
-    final response = await _sendAuthorized(() => _delete(
-        Uri.parse(
-                '${MobileApi.baseUrl}/v1/mobile/admin/preparation/responsibilities')
-            .replace(queryParameters: {
-          'principal_ref': principalRef.trim(),
-          'material_id': materialId.trim(),
-        }),
-        headers: _headers(requireToken())));
-    _preparationResponse(response);
-  }
 }
 
 Map<String, dynamic> _preparationResponse(http.Response response) {

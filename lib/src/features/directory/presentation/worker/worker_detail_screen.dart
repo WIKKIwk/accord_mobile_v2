@@ -24,7 +24,6 @@ import '../../../chat/models/chat_models.dart';
 import '../../../chat/presentation/widgets/chat_profile_action_button.dart';
 import '../../../preparation/models/preparation_models.dart';
 import '../../../preparation/presentation/preparation_navigation.dart';
-import '../widgets/preparation_responsibility_editor.dart';
 import '../../../production/logic/canonical_apparatus_display.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../shared/presentation/widgets/profile_header.dart';
@@ -93,8 +92,6 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
   bool get _isTayyorlovMasteri =>
       widget.entry.kind == AdminUserKind.tayyorlovMasteri ||
       widget.entry.principalRole == UserRole.tayyorlovMasteri;
-  bool get _responsibilityManagementEnabled =>
-      _isTayyorlovMasteri && !widget.readOnly;
   UserRole get _warehousePrincipalRole {
     if (_isWasteReceiver) return UserRole.chiqindiQabulchi;
     return switch (widget.entry.kind) {
@@ -236,50 +233,39 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                 const SizedBox(height: 12),
                 AppSegmentSurfaceCard(
                   padding: const EdgeInsets.all(16),
-                  child: _responsibilityManagementEnabled
-                      ? PreparationResponsibilityEditor(
-                          assigned: _assignedResponsibilities,
-                          principalRef: _workerId,
-                          displayName: detail.name,
-                          reloadAssigned: _loadAssignedResponsibilities,
-                          onChanged: (items) {
-                            _changed = true;
-                            if (mounted) {
-                              setState(() => _assignedResponsibilities = items);
-                            }
-                          },
-                          buttonRadius: _workerDetailFieldRadius,
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            UrduAwareText(
-                              'Javobgar homashyolar',
-                              style: Theme.of(context).textTheme.titleLarge,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      UrduAwareText(
+                        'Bo‘lim xomashyolari',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      const UrduAwareText(
+                          'Direktor bo‘lim sozlamalarida boshqaradi.'),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final item in _assignedResponsibilities)
+                            Chip(
+                              key: ValueKey(
+                                  'admin-prep-resp-read-${item.materialId}'),
+                              avatar: const Icon(
+                                  Icons.inventory_2_outlined,
+                                  size: 17),
+                              label: Text(item.materialName.isEmpty
+                                  ? item.materialId
+                                  : item.materialName),
                             ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final item in _assignedResponsibilities)
-                                  Chip(
-                                    key: ValueKey(
-                                        'admin-prep-resp-read-${item.materialId}'),
-                                    avatar: const Icon(
-                                        Icons.inventory_2_outlined,
-                                        size: 17),
-                                    label: Text(item.materialName.isEmpty
-                                        ? item.materialId
-                                        : item.materialName),
-                                  ),
-                                if (_assignedResponsibilities.isEmpty)
-                                  const UrduAwareText(
-                                      'Hech qanday homashyo biriktirilmagan.'),
-                              ],
-                            ),
-                          ],
-                        ),
+                          if (_assignedResponsibilities.isEmpty)
+                            const UrduAwareText(
+                                'Xomashyo biriktirilmagan.'),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
               if (_showActivity) ...[

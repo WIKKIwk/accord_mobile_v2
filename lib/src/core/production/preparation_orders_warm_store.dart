@@ -61,7 +61,7 @@ class PreparationOrdersWarmStore {
       ]);
 
   String _key(String search, String? materialId, int? micron, String phase) => jsonEncode([
-        'preparation-material-orders-v2',
+        'preparation-section-orders-v3',
         phase,
         search.trim().toLowerCase(),
         materialId,

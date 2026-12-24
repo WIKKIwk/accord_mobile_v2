@@ -1,3 +1,9 @@
+import 'dart:convert';
+
+import 'package:accord_mobile_v2/src/core/session/session.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'support/localized_test_app.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/directory/presentation/worker/worker_detail_screen.dart';
@@ -225,6 +231,58 @@ void main() {
     expect(find.textContaining('Laminatsiya 1'), findsWidgets);
     expect(find.text(apparatusId), findsNothing);
     expect(find.text('Eski laminatsiya nomi'), findsNothing);
+  });
+
+  testWidgets('admin sees section materials without manual assignment actions',
+      (tester) async {
+    final session = AppSession.instance;
+    final previous = session.profile;
+    final token = session.token;
+    session.token = 'test';
+    session.profile = SessionProfile.fromJson({'role': 'admin', 'ref': 'a'});
+    addTearDown(() {
+      session.profile = previous;
+      session.token = token;
+    });
+    const entry = AdminUserListEntry(
+      id: 'master-1',
+      name: 'Master',
+      phone: '+998901234567',
+      kind: AdminUserKind.tayyorlovMasteri,
+      principalRole: UserRole.tayyorlovMasteri,
+    );
+    await http.runWithClient(() async {
+      await tester.pumpWidget(LocalizedTestApp(
+        home: WorkerDetailScreen(
+          entry: entry,
+          warehouseAssignmentsLoader: () async => [],
+          detailLoader: (_) async => const AdminWorkerDetail(
+            id: 'master-1',
+            name: 'Master',
+            phone: '+998901234567',
+            avatarUrl: '',
+            level: 'Master',
+            code: '',
+            codeLocked: false,
+            codeRetryAfterSec: 0,
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('admin-prep-resp-add')), findsNothing);
+      expect(find.text('CPP'), findsOneWidget);
+      final chip = tester.widget<Chip>(
+          find.byKey(const ValueKey('admin-prep-resp-read-cpp')));
+      expect(chip.onDeleted, isNull);
+      expect(find.textContaining('Direktor'), findsOneWidget);
+    }, () => MockClient((req) async {
+      expect(req.method, 'GET');
+      expect(req.url.path, '/v1/mobile/admin/preparation/responsibilities');
+      expect(req.url.queryParameters['principal_ref'], entry.id);
+      return http.Response(jsonEncode({
+        'materials': [{'material_id': 'cpp', 'material_name': 'CPP'}]
+      }), 200);
+    }));
   });
 
   testWidgets('admin manages warehouses from a qolipchi profile', (
