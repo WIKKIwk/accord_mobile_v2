@@ -1,5 +1,5 @@
 import '../../localization/app_localizations.dart';
-import '../buttons/app_action_button_styles.dart';
+import '../buttons/switcher_add_button.dart';
 import '../feedback/logout_prompt.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -120,7 +120,10 @@ class RoleNavigationDrawer extends StatelessWidget {
             left: 12,
             right: 12,
             bottom: 14,
-            child: AppPillTonalButton(
+            child: SwitcherAddButton(
+              buttonKey: const ValueKey('drawer-logout'),
+              padding: EdgeInsets.zero,
+              side: BorderSide.none,
               onPressed: () async {
                 Navigator.of(context).pop();
                 await Future<void>.delayed(const Duration(milliseconds: 120));
