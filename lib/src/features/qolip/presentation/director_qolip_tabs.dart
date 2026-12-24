@@ -16,17 +16,27 @@ class DirectorQolipTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: 4,
       initialIndex: index,
       child: Builder(
           builder: (context) => SurfaceTabBar(
                 controller: DefaultTabController.of(context),
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: const [
                   Tab(text: 'Yacheykalar'),
-                  Tab(text: 'Mahsulotlar')
+                  Tab(text: 'Mahsulotlar'),
+                  Tab(text: 'Mijozlar'),
+                  Tab(text: 'Oxirgi ishlatish')
                 ],
-                onTap: (next) => DrawerNavigation.openRoute(context,
-                    next == 0 ? AppRoutes.qolipHome : AppRoutes.qolipProducts),
+                onTap: (next) => DrawerNavigation.openRoute(
+                    context,
+                    const [
+                      AppRoutes.qolipHome,
+                      AppRoutes.qolipProducts,
+                      AppRoutes.directorClients,
+                      AppRoutes.directorRecent
+                    ][next]),
               )),
     );
   }

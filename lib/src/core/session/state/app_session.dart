@@ -46,6 +46,9 @@ class AppSession {
       return '/';
     }
     final profile = this.profile!;
+    if (profile.role == UserRole.hr) {
+      return profile.hasCapability('hr.access') ? '/hr-home' : '/';
+    }
     if (profile.role == UserRole.director) {
       return profile.hasCapability('director.access') ? '/director-home' : '/';
     }

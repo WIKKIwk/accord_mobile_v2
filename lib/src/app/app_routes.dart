@@ -55,6 +55,14 @@ class AppRoutes {
   static const String directorRolls = '/director-rolls';
   static const String directorMaterials = '/director-materials';
   static const String directorPreparation = '/director-preparation';
+  static const String directorStaff = '/director-staff';
+  static const String directorStats = '/director-stats';
+  static const String directorClients = '/director-clients';
+  static const String directorRecent = '/director-recent';
+  static const String directorPe = '/director-pe';
+  static const String directorCpp = '/director-cpp';
+  static const String directorOther = '/director-other';
+  static const String hrHome = '/hr-home';
   static const String directorHome = '/director-home';
   static const String adminHome = '/admin-home';
   static const String salesHome = '/sales-home';

@@ -257,6 +257,22 @@ Route<dynamic> _appRouterOnGenerateRoute(
           WarehouseStockScreen(rolls: settings.name == AppRoutes.directorRolls));
     case AppRoutes.directorPreparation:
       return AppRouter._buildRoute(settings, const DirectorPreparationScreen());
+    case AppRoutes.directorStaff:
+      return AppRouter._buildRoute(settings, const DirectorView.staff());
+    case AppRoutes.directorStats:
+      return AppRouter._buildRoute(settings, const DirectorView.stats());
+    case AppRoutes.directorClients:
+      return AppRouter._buildRoute(settings, const DirectorView.molds());
+    case AppRoutes.directorRecent:
+      return AppRouter._buildRoute(settings, const DirectorView.molds(recent:true));
+    case AppRoutes.directorPe:
+      return AppRouter._buildRoute(settings, const DirectorView.polymer('pe'));
+    case AppRoutes.directorCpp:
+      return AppRouter._buildRoute(settings, const DirectorView.polymer('cpp'));
+    case AppRoutes.directorOther:
+      return AppRouter._buildRoute(settings, const DirectorView.polymer('other'));
+    case AppRoutes.hrHome:
+      return AppRouter._buildRoute(settings, const DirectorView.hr());
     case AppRoutes.directorHome:
       return AppRouter._buildRoute(settings, const DirectorHomeScreen());
     case AppRoutes.adminHome:

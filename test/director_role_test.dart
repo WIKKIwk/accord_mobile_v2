@@ -99,11 +99,13 @@ void main() {
     expect(key.currentState!.isDrawerOpen, isTrue);
     expect(find.text('Qoliplar'), findsNothing);
     expect(find.text('Xodimlar'), findsOneWidget);
-    await tester.tap(find.text('Tayyorlov'));
+    expect(find.text('CPP'), findsOneWidget);
+    expect(find.text('Boshqalar'), findsOneWidget);
+    await tester.tap(find.text('Polietilen'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 300));
     expect(key.currentState!.isDrawerOpen, isFalse);
-    expect(selected, [AppRoutes.directorPreparation]);
+    expect(selected, [AppRoutes.directorPe]);
   });
 
   testWidgets('roll filters use all stock pages and exclude non-film materials',

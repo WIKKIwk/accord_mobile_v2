@@ -1,0 +1,326 @@
+import 'dart:convert';
+
+import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
+import 'package:accord_mobile_v2/src/core/session/session.dart';
+import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
+import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/admin_warehouses_screen.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/director_views.dart';
+import 'package:accord_mobile_v2/src/features/directory/logic/user_creation_roles.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/localized_test_app.dart';
+
+SessionProfile profile(String role) => SessionProfile.fromJson({
+      'role': role,
+      'ref': '${role}_1',
+      'display_name': role,
+      'capabilities': ['$role.access'],
+    });
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AppSession.instance.token = 'test';
+    AppSession.instance.profile = profile('director');
+  });
+  tearDown(() {
+    AppSession.instance.token = null;
+    AppSession.instance.profile = null;
+  });
+
+  test('HR workspace is exclusive to the native role and the admin creates it',
+      () {
+    const role = AdminRoleDefinition(
+        id: 'hr',
+        label: 'HR',
+        baseRole: UserRole.hr,
+        capabilityCodes: ['hr.access'],
+        system: true);
+    expect(systemRoleForCreation(role), UserRole.hr);
+    for (final actor in ['admin', 'brigader', 'director']) {
+      final choices = userCreationChoices([role], profile: profile(actor));
+      expect(choices.any((c) => c.customRole?.id == 'hr'), actor == 'admin');
+    }
+    expect(AppRouter.canOpenRoute(AppRoutes.hrHome), isFalse);
+    AppSession.instance.profile = profile('hr');
+    expect(AppSession.instance.homeRoute, AppRoutes.hrHome);
+    expect(AppRouter.canOpenRoute(AppRoutes.hrHome), isTrue);
+    expect(AppRouter.canOpenRoute(AppRoutes.directorStats), isFalse);
+    expect(AppRouter.canOpenRoute(AppRoutes.adminUserCreate), isFalse);
+    AppSession.instance.profile = SessionProfile.fromJson({
+      'role': 'hr',
+      'capabilities': ['admin.access']
+    });
+    expect(AppRouter.canOpenRoute(AppRoutes.hrHome), isFalse);
+  });
+  test('staff edits require the original HR session', () async {
+    final api = MobileApi.instance;
+    await expectLater(
+        api.savePeopleRecord(currentSessionReadScope(), {}), throwsStateError);
+    AppSession.instance.profile = profile('hr');
+    final scope = currentSessionReadScope();
+    AppSession.instance.profile = profile('director');
+    await expectLater(
+        api.savePeopleRecord(scope, {}, incident: true), throwsStateError);
+  });
+  test('coverage excludes missing, zero and reversed consumption', () {
+    expect(stockCoverage(12, 60), '≈ 6 kun');
+    expect(stockCoverage(0.1, 60), '1 kundan kam');
+    for (final used in [null, 0.0, -1.0]) {
+      expect(stockCoverage(12, used), '30 kunlik sarf yo‘q');
+    }
+  });
+
+  final dates = <String>[];
+  final saved = <Map<String, dynamic>>[];
+  Future<void> show(
+      WidgetTester tester, Widget home, Future<void> Function() run) async {
+    saved.clear();
+    dates.clear();
+    await http.runWithClient(() async {
+      await tester.pumpWidget(LocalizedTestApp(home: home));
+      await tester.pumpAndSettle();
+      await run();
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+        () => MockClient((request) async {
+              final url = request.url;
+              http.Response ok(Object data) => http.Response.bytes(
+                  utf8.encode(jsonEncode(data)), 200,
+                  headers: {'content-type': 'application/json; charset=utf-8'});
+              if (request.method == 'POST') {
+                expect(AppSession.instance.profile?.role, UserRole.hr);
+                saved.add(jsonDecode(request.body));
+                return ok({'saved': true});
+              }
+              if (url.path.endsWith('/metrics')) {
+                dates.add(url.queryParameters['days']!);
+              }
+              return ok({
+                'items': switch (url.path.split('/').last) {
+                  'staff' => [
+                      {
+                        'name': 'Akmal',
+                        'role': 'worker',
+                        'id': 'w1',
+                        'revision': 3,
+                        'work_date': '2026-12-24',
+                        'card': {
+                          'department': 'Bosma',
+                          'area': 'qadoq',
+                          'name': 'Akmal Aliyev',
+                          'birth_date': '2000-03-04'
+                        },
+                        'present': true
+                      },
+                      {
+                        'name': 'PE usta',
+                        'role': 'tayyorlov_masteri',
+                        'id': 'u1',
+                        'card': {'area': 'pe'},
+                        'present': false
+                      },
+                      {
+                        'name': 'CPP usta',
+                        'role': 'tayyorlov_masteri',
+                        'id': 'u2',
+                        'card': {'area': 'cpp'}
+                      },
+                    ],
+                  'metrics' => [
+                      {
+                        'id': 'b1',
+                        'area': 'qadoq',
+                        'kind': 'output',
+                        'kg': 25,
+                        'item': 'Quti',
+                        'person_id': 'w1',
+                        'machine': 'Bosma A',
+                        'order_id': 'Z-1'
+                      },
+                      {
+                        'id': 'b2',
+                        'area': 'pe',
+                        'kind': 'output',
+                        'kg': 102,
+                        'item': 'PE partiya',
+                        'person_id': 'u1'
+                      },
+                      {
+                        'id': 'w1',
+                        'area': 'qadoq',
+                        'kind': 'waste',
+                        'kg': 0.75,
+                        'item': 'Qirqim'
+                      },
+                    ],
+                  'molds' => [
+                      {
+                        'item': 'Birinchi',
+                        'code': 'Q1',
+                        'clients': [
+                          {'ref': 'z', 'name': 'Ziyo'}
+                        ],
+                        'last_used': '2026-01-04T06:00:00Z'
+                      },
+                      {
+                        'item': 'Ikkinchi',
+                        'code': 'Q2',
+                        'clients': [
+                          {'ref': 'a', 'name': 'Anor'}
+                        ],
+                        'last_used': '2026-02-04T06:00:00Z'
+                      },
+                    ],
+                  'stock' => [
+                      {
+                        'id': 'a',
+                        'item_name': 'Old',
+                        'width_mm': 810,
+                        'micron': 20,
+                        'received_at': '2025-10-10'
+                      },
+                      {
+                        'id': 'b',
+                        'item_name': 'New',
+                        'width_mm': 600,
+                        'micron': 20,
+                        'received_at': '2025-10-12'
+                      },
+                    ],
+                  'incidents' => [
+                      {
+                        'place': 'Sex 3',
+                        'area': 'qadoq',
+                        'description': 'Qayd',
+                        'occurred_at': '2026-12-20T00:00:00Z'
+                      }
+                    ],
+                  _ => throw StateError(url.path),
+                }
+              });
+            }));
+  }
+
+  testWidgets('director drills into volumes and their source order', (t) async {
+    await show(t, const DirectorView.stats(), () async {
+      expect(find.text('25 kg'), findsOneWidget);
+      expect(find.text('0.75 kg'), findsOneWidget);
+      expect(find.text('102 kg'), findsNothing);
+      await t.tap(find.text('7 kun'));
+      await t.pumpAndSettle();
+      expect(dates, ['30', '7']);
+      await t.tap(find.text('Ish hajmi'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Quti'));
+      await t.pumpAndSettle();
+      expect(find.text('Z-1'), findsOneWidget);
+    });
+  });
+  testWidgets('staff filters attendance and opens the read-only card',
+      (t) async {
+    await show(t, const DirectorView.staff(), () async {
+      await t.tap(find.text('Davomat'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Ishda').last);
+      await t.pumpAndSettle();
+      expect(find.text('PE usta'), findsNothing);
+      await t.tap(find.text('Akmal Aliyev'));
+      await t.pumpAndSettle();
+      expect(find.text('2000-03-04'), findsOneWidget);
+      expect(find.text('Saqlash'), findsNothing);
+    });
+  });
+  testWidgets('HR updates attendance with staff identity and revision',
+      (t) async {
+    AppSession.instance.profile = profile('hr');
+    await show(t, const DirectorView.hr(), () async {
+      await t.tap(find.text('Akmal Aliyev'));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('Ishda emas'));
+      await t.tap(find.text('Ishda emas'));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('Saqlash'));
+      await t.tap(find.text('Saqlash'));
+      await t.pumpAndSettle();
+      expect(saved.single['present'], false);
+      expect(saved.single['id'], 'w1');
+      expect(saved.single['revision'], 3);
+    });
+  });
+  testWidgets('HR records a dated incident only after entering its details',
+      (t) async {
+    AppSession.instance.profile = profile('hr');
+    await show(t, const DirectorView.hr(), () async {
+      await t.tap(find.text('Hodisalar'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Hodisa kiritish'));
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('Saqlash'));
+      await t.tap(find.text('Saqlash'));
+      await t.pumpAndSettle();
+      expect(saved, isEmpty);
+      await t.enterText(find.byType(TextFormField).at(0), 'A sex');
+      await t.enterText(find.byType(TextFormField).at(1), 'Sinov yozuvi');
+      await t.ensureVisible(find.text('Saqlash'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Saqlash'));
+      await t.pumpAndSettle();
+      expect(saved.single['place'], 'A sex');
+      expect(DateTime.parse(saved.single['occurred_at']).isUtc, isTrue);
+    });
+  });
+  testWidgets('polymer shows only the assigned master and its production',
+      (t) async {
+    await show(t, const DirectorView.polymer('pe'), () async {
+      expect(find.text('PE usta'), findsOneWidget);
+      expect(find.text('CPP usta'), findsNothing);
+      await t.tap(find.text('Tarix'));
+      await t.pumpAndSettle();
+      expect(find.text('102 kg'), findsOneWidget);
+      expect(find.text('25 kg'), findsNothing);
+    });
+  });
+  testWidgets('clients are alphabetical and their molds are isolated',
+      (t) async {
+    await show(t, const DirectorView.molds(), () async {
+      expect(t.getTopLeft(find.text('Anor')).dy,
+          lessThan(t.getTopLeft(find.text('Ziyo')).dy));
+      await t.tap(find.text('Anor'));
+      await t.pumpAndSettle();
+      expect(find.text('Ikkinchi'), findsOneWidget);
+      expect(find.text('Birinchi'), findsNothing);
+    });
+  });
+  testWidgets('mold production date order can be reversed', (t) async {
+    await show(t, const DirectorView.molds(recent: true), () async {
+      bool latestFirst() =>
+          t.getTopLeft(find.text('Ikkinchi')).dy <
+          t.getTopLeft(find.text('Birinchi')).dy;
+      expect(latestFirst(), true);
+      await t.tap(find.byIcon(Icons.arrow_downward));
+      await t.pumpAndSettle();
+      expect(latestFirst(), false);
+    });
+  });
+  testWidgets('stock sorts on receipt time and width', (t) async {
+    await show(t, const WarehouseStockScreen(rolls: true), () async {
+      for (final value in ['Yangi', 'Katta']) {
+        await t.tap(find.textContaining('Saralash'));
+        await t.pumpAndSettle();
+        await t.tap(find.text(value));
+        await t.pumpAndSettle();
+        expect(
+            t.getTopLeft(find.text('New')).dy <
+                t.getTopLeft(find.text('Old')).dy,
+            value == 'Yangi');
+      }
+    });
+  });
+}

@@ -49,26 +49,27 @@ class _DirectorMenuState extends State<DirectorMenu> {
     ],
     'Qadoq': [
       ('Qoliplar', Icons.grid_view_rounded, AppRoutes.qolipHome),
-      ('Xomashyolar', Icons.science_outlined, AppRoutes.directorMaterials),
-      ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
-      ('Xodimlar', Icons.groups_outlined, AppRoutes.adminSuppliers),
-      ('Tarix va statistika', Icons.assessment_outlined, AppRoutes.adminReport),
-      (
-        'Chiqindi omborlari',
-        Icons.recycling_outlined,
-        AppRoutes.wasteWarehouses
-      ),
       (
         'Ish rejalari',
         Icons.calendar_month_outlined,
         AppRoutes.adminProductionMapOrders
       ),
+      (
+        'Tarix va statistika',
+        Icons.assessment_outlined,
+        AppRoutes.directorStats
+      ),
+      ('Xodimlar', Icons.groups_outlined, AppRoutes.directorStaff),
+      ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
+      ('Xomashyolar', Icons.science_outlined, AppRoutes.directorMaterials),
       ('Zavod xaritasi', Icons.factory_outlined, AppRoutes.adminFactoryMap),
     ],
     'Polimer': [
-      ('Tayyorlov', Icons.factory_outlined, AppRoutes.directorPreparation),
+      ('Polietilen', Icons.layers_outlined, AppRoutes.directorPe),
+      ('CPP', Icons.layers_outlined, AppRoutes.directorCpp),
+      ('Boshqalar', Icons.more_horiz_rounded, AppRoutes.directorOther),
       ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
-      ('Xodimlar', Icons.groups_outlined, AppRoutes.adminSuppliers),
+      ('Xodimlar', Icons.groups_outlined, AppRoutes.directorStaff),
     ],
   };
 

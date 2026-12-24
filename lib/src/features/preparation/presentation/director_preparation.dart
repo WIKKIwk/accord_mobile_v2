@@ -1,7 +1,8 @@
 part of 'preparation_production_screen.dart';
 
 class DirectorPreparationScreen extends StatefulWidget {
-  const DirectorPreparationScreen({super.key, this.master});
+  const DirectorPreparationScreen({super.key, this.master, this.initialIndex=0});
+  final int initialIndex;
   final AdminUserListEntry? master;
 
   @override
@@ -63,7 +64,7 @@ class _DirectorPreparationState extends State<DirectorPreparationScreen> {
     final master = widget.master;
     final slot = M3SegmentedListGeometry.standaloneListSlotForIndex;
     return DefaultTabController(
-      length: 3,
+      length: 3, initialIndex:widget.initialIndex,
       child: AppShell(
         title: master?.name ?? 'Tayyorlov ustalari',
         subtitle: '',
