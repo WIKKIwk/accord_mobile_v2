@@ -47,6 +47,7 @@ class DirectoryRoleFilter extends StatelessWidget {
   const DirectoryRoleFilter({
     super.key,
     this.staffOnly = false,
+    required this.includeDirector,
     required this.selectedKind,
     required this.expanded,
     required this.onToggle,
@@ -54,6 +55,7 @@ class DirectoryRoleFilter extends StatelessWidget {
   });
 
   final bool staffOnly;
+  final bool includeDirector;
   final AdminUserKind? selectedKind;
   final bool expanded;
   final VoidCallback onToggle;
@@ -76,9 +78,9 @@ class DirectoryRoleFilter extends StatelessWidget {
       optionKeyPrefix: 'admin-users-role-option-chip',
       options: [
         for (final kind in _directoryTabKinds)
-          if (!staffOnly || !const {
+          if (kind == AdminUserKind.director ? includeDirector : !staffOnly || !const {
             AdminUserKind.customer, AdminUserKind.supplier, AdminUserKind.werka,
-            AdminUserKind.materialTaminotchi, AdminUserKind.director,
+            AdminUserKind.materialTaminotchi,
           }.contains(kind))
           FilterChipOption(
             value: kind,

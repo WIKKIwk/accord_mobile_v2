@@ -44,6 +44,7 @@ extension _DirectoryList on _UserDirectoryScreenState {
   }
 
   void _selectKind(AdminUserKind kind) {
+    if (!_admin && kind == AdminUserKind.director) return;
     if (_salesManager && kind != AdminUserKind.customer) return;
     _userManuallySelectedRole = true;
     if (!_director) unawaited(DirectoryRoleStore.instance.saveRole(kind));

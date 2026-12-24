@@ -63,6 +63,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
 
   bool _userManuallySelectedRole = false;
 
+  bool get _admin => AppSession.instance.profile?.role == UserRole.admin;
   bool get _director => AppSession.instance.profile?.role == UserRole.director;
   bool get _salesManager =>
       AppSession.instance.profile?.role == UserRole.salesManager;
@@ -73,6 +74,9 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
     _selectedKind = _director ? AdminUserKind.worker : _salesManager
         ? AdminUserKind.customer
         : DirectoryRoleStore.instance.cachedRole;
+    if (!_admin && _selectedKind == AdminUserKind.director) {
+      _selectedKind = AdminUserKind.worker;
+    }
     UserDirectoryCache.instance.addListener(_handleUsersChanged);
     _bootstrap();
     unawaited(_restoreSavedRolePreference());
@@ -124,6 +128,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
         children: [
           if (!_salesManager) DirectoryRoleFilter(
             staffOnly: _director,
+            includeDirector: _admin,
             selectedKind: _selectedKind,
             expanded: _roleMenuOpen,
             onToggle: () => setState(() => _roleMenuOpen = !_roleMenuOpen),

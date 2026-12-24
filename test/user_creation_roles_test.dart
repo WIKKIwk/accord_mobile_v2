@@ -23,6 +23,20 @@ void main() {
         capabilities: const ['read'],
       );
 
+  test('only admin can create the native Director account', () {
+    final director = role('director', base: UserRole.director, system: true);
+    final custom = role('copy', base: UserRole.director);
+    Iterable<String?> choices(UserRole actor) =>
+        userCreationChoices([director, custom], profile: profile(actor))
+            .map((choice) => choice.customRole?.id);
+    expect(systemRoleForCreation(director), UserRole.director);
+    expect(needsCustomSystemAssignment(director), isFalse);
+    expect(choices(UserRole.admin), contains('director'));
+    expect(choices(UserRole.admin), isNot(contains('copy')));
+    expect(choices(UserRole.brigader), isNot(contains('director')));
+    expect(choices(UserRole.director), isNot(contains('director')));
+  });
+
   test(
       'a brigader can assign only custom roles covered by existing capabilities',
       () {
