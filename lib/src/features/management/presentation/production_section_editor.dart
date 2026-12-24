@@ -212,7 +212,7 @@ class _SectionEditorState extends State<_SectionEditor> {
                 child: AbsorbPointer(
                     absorbing: busy,
                     child: ListView(
-                        padding: const EdgeInsets.fromLTRB(2, 2, 2, 40),
+                        padding: const EdgeInsets.fromLTRB(4, 4, 4, 40),
                         children: [
                           Card(
                             color: Colors.white,
