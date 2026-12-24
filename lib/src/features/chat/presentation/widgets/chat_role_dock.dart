@@ -162,6 +162,7 @@ class ChatRoleDock extends StatelessWidget {
           activeTab: null,
         ),
       UserRole.metalayzer => const MetalayzerDock(),
+      UserRole.hr => const SizedBox.shrink(),
       UserRole.director => const SizedBox.shrink(),
       UserRole.chiqindiQabulchi => const WasteDock(),
       UserRole.tayyorlovIshchisi || null => const SizedBox.shrink(),

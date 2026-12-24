@@ -201,6 +201,8 @@ extension AppLocalizationsAstPart01 on AppLocalizations {
 
   String roleLabelForCode(String code) {
     switch (code) {
+      case 'hr':
+        return 'HR';
       case 'director':
         return 'Director';
       case 'sales_manager':
@@ -220,6 +222,8 @@ extension AppLocalizationsAstPart01 on AppLocalizations {
 
   String systemRoleLabel(String id, String fallback) {
     switch (id.trim().toLowerCase()) {
+      case 'hr':
+        return 'HR';
       case 'director':
         return 'Director';
       case 'sales_manager':

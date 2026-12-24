@@ -193,7 +193,7 @@ extension MobileApiAdminUsersWorkersAstPart01 on MobileApi {
           role != UserRole.brigader &&
           role != UserRole.rezkaMaster &&
           role != UserRole.metalayzer &&
-          role != UserRole.director && role != UserRole.chiqindiQabulchi &&
+          role != UserRole.hr && role != UserRole.director && role != UserRole.chiqindiQabulchi &&
           role != UserRole.materialTaminotchi) {
         throw Exception('Unsupported system user role');
       }
@@ -206,7 +206,7 @@ extension MobileApiAdminUsersWorkersAstPart01 on MobileApi {
       _testModeSystemUsers.add(user);
       return user;
     }
-    if (role != UserRole.qolipchi && role != UserRole.boyoqchi && role != UserRole.tayyorlovMasteri && role != UserRole.homashyoRezkachi && role != UserRole.salesManager && role != UserRole.brigader && role != UserRole.rezkaMaster && role != UserRole.metalayzer && role != UserRole.director && role != UserRole.chiqindiQabulchi) {
+    if (role != UserRole.qolipchi && role != UserRole.boyoqchi && role != UserRole.tayyorlovMasteri && role != UserRole.homashyoRezkachi && role != UserRole.salesManager && role != UserRole.brigader && role != UserRole.rezkaMaster && role != UserRole.metalayzer && role != UserRole.hr && role != UserRole.director && role != UserRole.chiqindiQabulchi) {
       throw Exception('Unsupported system user role');
     }
     final response = await _sendAuthorized(
@@ -303,7 +303,7 @@ extension MobileApiAdminUsersWorkersAstPart01 on MobileApi {
         (user) => user.id == id,
         orElse: () => throw Exception('Admin system user not found'),
       );
-      final prefix = user.role == UserRole.director ? '98' : user.role == UserRole.chiqindiQabulchi ? '96' : user.role == UserRole.metalayzer ? '95' : user.role == UserRole.rezkaMaster ? '94' : user.role == UserRole.brigader ? '93' : user.role == UserRole.salesManager ? '92' : user.role == UserRole.homashyoRezkachi ? '91' : user.role == UserRole.tayyorlovMasteri ? '90' : user.role == UserRole.boyoqchi ? '80' : '50';
+      final prefix = user.role == UserRole.hr ? '99' : user.role == UserRole.director ? '98' : user.role == UserRole.chiqindiQabulchi ? '96' : user.role == UserRole.metalayzer ? '95' : user.role == UserRole.rezkaMaster ? '94' : user.role == UserRole.brigader ? '93' : user.role == UserRole.salesManager ? '92' : user.role == UserRole.homashyoRezkachi ? '91' : user.role == UserRole.tayyorlovMasteri ? '90' : user.role == UserRole.boyoqchi ? '80' : '50';
       final code =
           '$prefix${DateTime.now().microsecondsSinceEpoch.toString().padLeft(10, '0').substring(0, 10)}';
       _testModeSystemUserCodes[id] = code;

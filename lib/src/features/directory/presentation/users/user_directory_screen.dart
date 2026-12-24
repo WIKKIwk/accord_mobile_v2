@@ -74,7 +74,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
     _selectedKind = _director ? AdminUserKind.worker : _salesManager
         ? AdminUserKind.customer
         : DirectoryRoleStore.instance.cachedRole;
-    if (!_admin && _selectedKind == AdminUserKind.director) {
+    if (!_admin && (_selectedKind == AdminUserKind.director || _selectedKind == AdminUserKind.hr)) {
       _selectedKind = AdminUserKind.worker;
     }
     UserDirectoryCache.instance.addListener(_handleUsersChanged);

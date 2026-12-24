@@ -18,6 +18,7 @@ const List<AdminUserKind> _directoryTabKinds = [
   AdminUserKind.brigader,
   AdminUserKind.rezkaMaster,
   AdminUserKind.metalayzer,
+  AdminUserKind.hr,
   AdminUserKind.director,
   AdminUserKind.chiqindiQabulchi,
 ];
@@ -37,6 +38,7 @@ String _directoryKindLabel(AppLocalizations l10n, AdminUserKind kind) {
     AdminUserKind.brigader => 'Brigader',
     AdminUserKind.rezkaMaster => 'Rezka master',
     AdminUserKind.metalayzer => 'Metalayzer',
+    AdminUserKind.hr => 'HR',
     AdminUserKind.director => 'Director',
     AdminUserKind.chiqindiQabulchi => 'Chiqindi qabul qiluvchi',
     AdminUserKind.salesManager => 'Sotuv manageri',
@@ -78,7 +80,7 @@ class DirectoryRoleFilter extends StatelessWidget {
       optionKeyPrefix: 'admin-users-role-option-chip',
       options: [
         for (final kind in _directoryTabKinds)
-          if (kind == AdminUserKind.director ? includeDirector : !staffOnly || !const {
+          if ((kind == AdminUserKind.hr || kind == AdminUserKind.director) ? includeDirector : !staffOnly || !const {
             AdminUserKind.customer, AdminUserKind.supplier, AdminUserKind.werka,
             AdminUserKind.materialTaminotchi,
           }.contains(kind))

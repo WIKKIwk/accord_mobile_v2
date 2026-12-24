@@ -46,6 +46,7 @@ Widget _buildParticipantProfile(
     UserRole.brigader ||
     UserRole.rezkaMaster ||
     UserRole.metalayzer ||
+    UserRole.hr ||
     UserRole.director ||
     UserRole.chiqindiQabulchi ||
     UserRole.salesManager ||
@@ -68,6 +69,7 @@ AdminUserListEntry _adminEntryFor(ChatPrincipal participant) {
     UserRole.brigader => AdminUserKind.brigader,
     UserRole.rezkaMaster => AdminUserKind.rezkaMaster,
     UserRole.metalayzer => AdminUserKind.metalayzer,
+    UserRole.hr => AdminUserKind.hr,
     UserRole.director => AdminUserKind.director,
     UserRole.chiqindiQabulchi => AdminUserKind.chiqindiQabulchi,
     UserRole.salesManager => AdminUserKind.salesManager,

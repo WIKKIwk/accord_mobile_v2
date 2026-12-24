@@ -87,6 +87,7 @@ class _ChatDirectoryScreenState extends State<ChatDirectoryScreen> {
       UserRole.brigader ||
       UserRole.rezkaMaster ||
       UserRole.metalayzer ||
+      UserRole.hr ||
       UserRole.director ||
       UserRole.chiqindiQabulchi ||
       UserRole.salesManager ||

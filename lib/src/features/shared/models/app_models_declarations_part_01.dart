@@ -17,6 +17,7 @@ enum UserRole {
   brigader('brigader', 'Brigader'),
   rezkaMaster('rezka_master', 'Rezka master'),
   metalayzer('metalayzer', 'Metalayzer'),
+  hr('hr', 'HR'),
   director('director', 'Director'),
   chiqindiQabulchi('chiqindi_qabulchi', 'Chiqindi qabul qiluvchi');
 
