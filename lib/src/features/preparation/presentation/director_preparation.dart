@@ -55,6 +55,7 @@ class _DirectorPreparationState extends State<DirectorPreparationScreen> {
             return const Center(child: Text('Ma’lumot topilmadi'));
           }
           return ListView(
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
               children: [M3SegmentSpacedColumn(children: children)]);
         },
       );
@@ -171,6 +172,7 @@ class _DirectorJournalState
   @override
   Widget build(BuildContext context) => journal(
         empty: 'Ishlab chiqarish yozuvlari topilmadi',
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 136),
         rowCount: items.length,
         rowBuilder: (context, i) => _productionOrderRow(context, items[i],
             M3SegmentedListGeometry.standaloneListSlotForIndex(i, items.length),
