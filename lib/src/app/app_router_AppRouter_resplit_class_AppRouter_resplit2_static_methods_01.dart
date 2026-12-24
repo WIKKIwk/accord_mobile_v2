@@ -251,6 +251,10 @@ Route<dynamic> _appRouterOnGenerateRoute(
       final PinSetupConfirmArgs args =
           settings.arguments as PinSetupConfirmArgs;
       return AppRouter._buildRoute(settings, PinSetupConfirmScreen(args: args));
+    case AppRoutes.directorRolls:
+    case AppRoutes.directorMaterials:
+      return AppRouter._buildRoute(settings,
+          WarehouseStockScreen(rolls: settings.name == AppRoutes.directorRolls));
     case AppRoutes.directorHome:
       return AppRouter._buildRoute(settings, const DirectorHomeScreen());
     case AppRoutes.adminHome:

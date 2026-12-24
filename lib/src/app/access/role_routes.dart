@@ -2,6 +2,8 @@ import '../app_routes.dart';
 
 const directorRoutes = {
   AppRoutes.directorHome,
+  AppRoutes.directorRolls,
+  AppRoutes.directorMaterials,
   AppRoutes.adminSuppliers,
   AppRoutes.adminWorkerDetail,
   AppRoutes.adminWorkerProfileDetail,

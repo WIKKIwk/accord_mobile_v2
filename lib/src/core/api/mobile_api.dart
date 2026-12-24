@@ -116,6 +116,7 @@ part 'admin/mobile_api_admin_rezka_output_report.dart';
 part 'admin/mobile_api_admin_production_map_state_delta.dart';
 part 'admin/mobile_api_admin_production_map_snapshot_decoder.dart';
 part 'admin/mobile_api_admin_users_list.dart';
+part 'admin/mobile_api_director.dart';
 part 'admin/mobile_api_admin_raw_materials.dart';
 part 'admin/mobile_api_admin_progress_qr.dart';
 part 'admin/mobile_api_admin_users_workers.dart';

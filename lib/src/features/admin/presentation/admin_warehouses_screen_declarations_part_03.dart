@@ -38,6 +38,7 @@ class _WarehouseRawStockListModule extends StatelessWidget {
 
 class _WarehouseRawStockRow extends StatelessWidget {
   const _WarehouseRawStockRow({
+    super.key,
     required this.slot,
     required this.stock,
     this.onEdit,

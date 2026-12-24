@@ -52,6 +52,8 @@ class AppRoutes {
   static const String customerDetail = '/customer-detail';
   static const String pinSetupEntry = '/pin-setup-entry';
   static const String pinSetupConfirm = '/pin-setup-confirm';
+  static const String directorRolls = '/director-rolls';
+  static const String directorMaterials = '/director-materials';
   static const String directorHome = '/director-home';
   static const String adminHome = '/admin-home';
   static const String salesHome = '/sales-home';

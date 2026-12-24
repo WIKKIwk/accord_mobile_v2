@@ -45,6 +45,8 @@ class _DirectorMenuState extends State<DirectorMenu> {
       ('Polimer', Icons.layers_outlined, 'Polimer'),
     ],
     'Qadoq': [
+      ('Xomashyolar', Icons.science_outlined, AppRoutes.directorMaterials),
+      ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
       ('Xodimlar', Icons.groups_outlined, AppRoutes.adminSuppliers),
       ('Tarix va statistika', Icons.assessment_outlined, AppRoutes.adminReport),
       ('Chiqindi omborlari', Icons.recycling_outlined, AppRoutes.wasteWarehouses),
@@ -52,6 +54,7 @@ class _DirectorMenuState extends State<DirectorMenu> {
       ('Zavod xaritasi', Icons.factory_outlined, AppRoutes.adminFactoryMap),
     ],
     'Polimer': [
+      ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
       ('Xodimlar', Icons.groups_outlined, AppRoutes.adminSuppliers),
     ],
   };

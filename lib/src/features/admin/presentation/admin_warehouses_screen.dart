@@ -1,4 +1,5 @@
 import '../../../app/app_routes.dart';
+import '../../../core/session/session_read_scope.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/formatters/quantity_formatters.dart';
@@ -52,6 +53,7 @@ part 'admin_warehouses_screen_declarations_part_03.dart';
 part 'admin_warehouses_screen_models_part_04.dart';
 part 'admin_warehouses_screen_helpers_part_05.dart';
 part 'admin_warehouses_screen_reservation_details.dart';
+part 'warehouse_stock_screen.dart';
 part 'admin_warehouses_screen_models_resplit_part_01.dart';
 part 'admin_warehouses_screen_models_resplit_part_02.dart';
 part 'admin_warehouses_screen_models_resplit_part_03.dart';

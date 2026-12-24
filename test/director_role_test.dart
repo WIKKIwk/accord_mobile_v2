@@ -3,6 +3,7 @@ import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/director_menu.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:accord_mobile_v2/src/features/admin/presentation/admin_warehouses_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,6 +70,15 @@ void main() {
     await tester.tap(find.text('Qadoq'));
     await tester.pumpAndSettle();
     expect(find.text('Polimer'), findsOneWidget);
+  });
+
+  test('warehouse separates measured rolls and film groups from glue', () {
+    expect(isFilmStock(AdminRawMaterialStockEntry.fromJson({'micron': 20})), isTrue);
+    expect(isFilmStock(AdminRawMaterialStockEntry.fromJson({'item_group': 'Plyonkalar'})), isTrue);
+    expect(isFilmStock(AdminRawMaterialStockEntry.fromJson({'item_group': 'Kley'})), isFalse);
+    expect(AppRouter.canOpenRoute(AppRoutes.directorRolls), isTrue);
+    expect(AppRouter.canOpenRoute(AppRoutes.directorMaterials), isTrue);
+    expect(AppRouter.canOpenRoute(AppRoutes.adminWarehouses), isFalse);
   });
 
   test('director requires a current grant and cannot reuse admin grants', () {

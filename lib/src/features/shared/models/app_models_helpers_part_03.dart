@@ -140,7 +140,9 @@ class AdminWarehouseSummary {
 }
 
 class AdminRawMaterialStockEntry {
+  final String itemGroup;
   const AdminRawMaterialStockEntry({
+    this.itemGroup = '',
     required this.id,
     required this.warehouse,
     required this.itemCode,
@@ -172,6 +174,7 @@ class AdminRawMaterialStockEntry {
 
   factory AdminRawMaterialStockEntry.fromJson(Map<String, dynamic> json) {
     return AdminRawMaterialStockEntry(
+      itemGroup: json['item_group']?.toString() ?? '',
       id: json['id']?.toString() ?? '',
       warehouse: json['warehouse']?.toString() ?? '',
       itemCode: json['item_code']?.toString() ?? '',
