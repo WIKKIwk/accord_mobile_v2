@@ -2,6 +2,8 @@ import '../app_routes.dart';
 
 const directorRoutes = {
   AppRoutes.directorHome,
+  AppRoutes.adminProductionMapOrders,
+  AppRoutes.adminFactoryMap,
   AppRoutes.profile,
   AppRoutes.pinSetupEntry,
   AppRoutes.pinSetupConfirm,

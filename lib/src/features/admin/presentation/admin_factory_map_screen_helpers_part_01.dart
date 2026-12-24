@@ -296,6 +296,7 @@ class _AdminFactoryMapScreenState extends State<AdminFactoryMapScreen>
   }
 
   Future<void> _showUnassignedSheet(String objectId) async {
+    if (AppSession.instance.profile?.role == UserRole.director) return;
     ModalRoute<AdminApparatus>? sheetRoute;
     setState(() => _sheetVisible = true);
     try {

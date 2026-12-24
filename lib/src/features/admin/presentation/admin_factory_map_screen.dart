@@ -24,6 +24,7 @@ import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../management/presentation/widgets/management_shell.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'widgets/factory_map_unlink_dialog.dart';
+import '../../../core/session/session.dart';
 
 part 'admin_factory_map_screen_helpers_part_01.dart';
 part 'admin_factory_map_screen_models_part_02.dart';

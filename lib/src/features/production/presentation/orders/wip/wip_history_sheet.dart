@@ -287,7 +287,7 @@ class _WorkerWipHistorySheetState extends State<_WorkerWipHistorySheet> {
 
   bool _canReprintWip(AdminProgressBatch batch) {
     if (!widget.allowWipQrReprint || !_historyScopeCurrent ||
-        AppSession.instance.profile?.role == UserRole.salesManager) {
+        const {UserRole.salesManager, UserRole.director}.contains(AppSession.instance.profile?.role)) {
       return false;
     }
     if (!widget.workerMode) return true;

@@ -380,7 +380,9 @@ class _ProductionOrdersScreenState
     }
   }
 
-  bool get _salesManager =>
+  bool get _director => AppSession.instance.profile?.role == UserRole.director;
+
+  bool get _queueReadOnly => _director ||
       AppSession.instance.profile?.role == UserRole.salesManager;
 
   List<_OpenedOrderModule> get _modules {
@@ -388,7 +390,7 @@ class _ProductionOrdersScreenState
     return widget.workerMode || widget.supplyViewerMode
         ? const [_OpenedOrderModule.sequence]
         : _OpenedOrderModule.values
-            .where((module) => !_salesManager || module != _OpenedOrderModule.move)
+            .where((module) => !_queueReadOnly || module != _OpenedOrderModule.move)
             .toList(growable: false);
   }
 
@@ -532,7 +534,7 @@ class _ProductionOrdersScreenState
       searchController: _searchController,
       searchFocus: _searchFocusNode,
       onSearch: _onOrdersSearchChanged,
-      showMenu: widget.workerMode || widget.supplyViewerMode,
+      showMenu: _director || widget.workerMode || widget.supplyViewerMode,
       hintText: isTayyorlovMasteri && widget.supplyViewerMode
             ? 'Buyurtmalar navbatidan qidirish'
             : widget.materialTasksMode
@@ -742,9 +744,9 @@ class _ProductionOrdersScreenState
                                   searchQuery: _adminPaging ? '' : _searchQuery,
                                   apparatus: _apparatus,
                                   selectedApparatus: _selectedApparatus,
-                                  completionRequests: _salesManager ? const [] : _completionRequests,
+                                  completionRequests: _queueReadOnly ? const [] : _completionRequests,
                                   readOnly: widget.readOnly ||
-                                      widget.supplyViewerMode || _salesManager,
+                                      widget.supplyViewerMode || _queueReadOnly,
                                   moveTopApparatus: _moveTopApparatus,
                                   moveBottomApparatus: _moveBottomApparatus,
                                   selectedMoveOrderIds: _selectedMoveOrderIds,
@@ -756,7 +758,7 @@ class _ProductionOrdersScreenState
                                   // Versioned admin moves can use cached rows
                                   // immediately while live validation continues.
                                   sequenceReorderEnabled:
-                                      !_salesManager && (!_adminPaging || (!_queueSnapshotContractError &&
+                                      !_queueReadOnly && (!_adminPaging || (!_queueSnapshotContractError &&
                                           _searchQuery.trim().isEmpty &&
                                           _adminModuleWindows(_OpenedOrderModule.sequence)
                                               .every((w) => w.loaded && w.error == null))) &&
@@ -769,7 +771,7 @@ class _ProductionOrdersScreenState
                                   moveOrdersForApparatus:
                                       _moveOrdersForApparatus,
                                   canMoveTo: (order, target, {required source}) =>
-                                      !_salesManager && (!_adminPaging || (!_queueSnapshotNeedsReconcile &&
+                                      !_queueReadOnly && (!_adminPaging || (!_queueSnapshotNeedsReconcile &&
                                           !_queueSnapshotContractError)) &&
                                       _canMoveOrderToApparatus(order, target, source: source),
                                   onSelectSequenceApparatus: (apparatus) {
@@ -840,6 +842,7 @@ class _ProductionOrdersScreenState
                                   onRefreshWorkflowAudit: () =>
                                       _refreshWorkflowAudit(force: true),
                                   onLongPressSequenceOrder: (apparatus, order) {
+                                    if (_director) return;
                                     unawaited(
                                       widget.supplyViewerMode && isQolipchi
                                           ? _showQolipsForOrder(order)
@@ -851,6 +854,7 @@ class _ProductionOrdersScreenState
                                     );
                                   },
                                   onLongPressOrder: (order) {
+                                    if (_director) return;
                                     unawaited(
                                       widget.supplyViewerMode && isQolipchi
                                           ? _showQolipsForOrder(order)
@@ -1232,7 +1236,7 @@ class _ProductionOrdersScreenState
         customerName: _customerByMapId[mapId] ?? order.map.customerName,
         queueStatesByApparatus: _queueStatesByApparatus,
         stageStatesByOrderId: _stageStatesByOrderId,
-        allowWipQrReprint: !widget.supplyViewerMode && !_salesManager,
+        allowWipQrReprint: !widget.supplyViewerMode && !_queueReadOnly,
         queueActionControlsByApparatus: _queueActionControlsByApparatus,
         progressDriverUrlPicker: widget.progressDriverUrlPicker,
         initialOrderControls: _orderControlsByOrderId,
@@ -1403,12 +1407,12 @@ class _ProductionOrdersScreenState
                 _ordersForApparatus(apparatus)
                     .map((item) => item.map.id)
                     .toList(growable: false),
-            onQueueAction: detailPending || _salesManager ? null : _handleQueueAction,
-            onTemporaryPause: detailPending || _salesManager
+            onQueueAction: detailPending || _queueReadOnly ? null : _handleQueueAction,
+            onTemporaryPause: detailPending || _queueReadOnly
                 ? null
                 : (control) =>
                     _runWorkerTemporaryPause(apparatus, detailOrder, control),
-            onReclose: detailPending || _salesManager
+            onReclose: detailPending || _queueReadOnly
                 ? null
                 : (control) =>
                     _runWorkerReclose(apparatus, detailOrder, control),
@@ -2656,7 +2660,7 @@ class _ProductionOrdersScreenState
     final action = await showProductionSequenceActions<_OrderLongPressAction>(
       context: context,
       actions: (context) => [
-            if (!_salesManager) ...[
+            if (!_queueReadOnly) ...[
             if (reopenApparatus != null)
               _PrintPreflightReopenTile(
                 onTap: () => Navigator.pop(
@@ -2794,7 +2798,8 @@ class _ProductionOrdersScreenState
       await _editOrderDocumentNumber(orderId, documentNumber, actionScope);
       return;
     }
-    if (_salesManager && action != _OrderLongPressAction.editMap &&
+    if (_director) return;
+    if (_queueReadOnly && action != _OrderLongPressAction.editMap &&
         action != _OrderLongPressAction.editOrder) {
       return;
     }
@@ -2950,7 +2955,7 @@ class _ProductionOrdersScreenState
     String apparatus = '',
     String stageNodeId = '',
   }) async {
-    if (_salesManager) return;
+    if (_queueReadOnly) return;
     final orderId = order.map.id.trim();
     if (_queueSnapshotContractError) {
       showTopNotice(

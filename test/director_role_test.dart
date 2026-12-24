@@ -64,6 +64,8 @@ void main() {
     await tester.tap(find.text('Qadoq'));
     await tester.pumpAndSettle();
     expect(find.text('Polimer'), findsNothing);
+    expect(find.text('Ish rejalari'), findsOneWidget);
+    expect(find.text('Zavod xaritasi'), findsOneWidget);
     await tester.tap(find.text('Qadoq'));
     await tester.pumpAndSettle();
     expect(find.text('Polimer'), findsOneWidget);

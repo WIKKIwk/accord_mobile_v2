@@ -180,7 +180,7 @@ extension _AdminOrdersListDetails on _ProductionOrdersScreenState {
                                   detail?.orderControls ?? const {},
                               progressDriverUrlPicker:
                                   widget.progressDriverUrlPicker,
-                              allowWipQrReprint: !widget.supplyViewerMode && !_salesManager,
+                              allowWipQrReprint: !widget.supplyViewerMode && !_queueReadOnly,
                             ));
                   },
                 )),

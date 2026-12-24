@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/access/route_access.dart';
+import '../../../app/app_routes.dart';
 import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/menu_action_row.dart';
@@ -44,6 +45,8 @@ class _DirectorMenuState extends State<DirectorMenu> {
       ('Polimer', Icons.layers_outlined, 'Polimer'),
     ],
     'Qadoq': [
+      ('Ish rejalari', Icons.calendar_month_outlined, AppRoutes.adminProductionMapOrders),
+      ('Zavod xaritasi', Icons.factory_outlined, AppRoutes.adminFactoryMap),
     ],
     'Polimer': [
     ],
