@@ -10,7 +10,6 @@ import '../../../core/printing/progress_printer_option.dart';
 import '../../../core/production/preparation_orders_warm_store.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/session/state/app_session.dart';
-import '../../../core/widgets/buttons/app_action_button_styles.dart';
 import '../../../core/widgets/buttons/switcher_add_button.dart';
 import '../../../core/widgets/feedback/inline_error_message.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
@@ -19,6 +18,7 @@ import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../gscale/material_receipt_defaults.dart';
+import '../../gscale/gscale_mobile_app.dart' show DevicePickerIcon;
 import '../../shared/presentation/progress_printer_picker.dart';
 import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import '../logic/preparation_opening_sync.dart';
@@ -550,12 +550,6 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     );
   }
 
-  static final _actionStyle = appPillActionButtonStyle.copyWith(
-    minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-    visualDensity: VisualDensity.standard,
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
-  );
-
   Widget _orderCard(_Row? order) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -628,18 +622,6 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     );
   }
 
-  Widget _choiceLabel(IconData icon, String label) {
-    final theme = Theme.of(context);
-    return Row(children: [
-      Icon(icon, size: 20, color: theme.colorScheme.primary),
-      const SizedBox(width: 10),
-      Expanded(
-        child: Text(label,
-            style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
-      ),
-    ]);
-  }
-
   Widget _warehousePicker() {
     return SwitcherAddButton(
       buttonKey: const ValueKey('opening-wip-warehouse'),
@@ -663,36 +645,40 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
     );
   }
 
-  Widget _printerButton() {
+  Future<void> _printerAction() async {
     final printer = _printer;
-    final colors = Theme.of(context).colorScheme;
-    return Row(children: [
-      Expanded(
-        child: TextButton(
-          onPressed: _busy ? null : _choosePrinter,
-          style: _actionStyle.copyWith(
-            backgroundColor:
-                WidgetStatePropertyAll(colors.surfaceContainerLowest),
-          ),
-          child: Row(children: [
-            Expanded(
-              child: _choiceLabel(Icons.print_outlined,
-                  printer?.printerLabel ?? 'Printer tanlash'),
+    if (printer == null) {
+      await _choosePrinter();
+      return;
+    }
+    final change = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.print_outlined),
+              title: Text(printer.printerLabel),
+              subtitle: const Text('Printerni almashtirish'),
+              onTap: () => Navigator.of(sheetContext).pop(true),
             ),
-            Icon(Icons.chevron_right_rounded,
-                size: 20, color: colors.onSurfaceVariant),
-          ]),
+            ListTile(
+              leading: const Icon(Icons.print_disabled_outlined),
+              title: const Text('Avtomatik chop etishni o‘chirish'),
+              onTap: () => Navigator.of(sheetContext).pop(false),
+            ),
+          ],
         ),
       ),
-      if (printer != null) ...[
-        const SizedBox(width: 6),
-        IconButton.filledTonal(
-          tooltip: 'Avtomatik chop etishni o‘chirish',
-          onPressed: _busy ? null : () => setState(() => _printer = null),
-          icon: const Icon(Icons.close_rounded),
-        ),
-      ],
-    ]);
+    );
+    if (!_current || _busy || change == null) return;
+    if (change) {
+      await _choosePrinter();
+    } else {
+      setState(() => _printer = null);
+    }
   }
 
   Widget _entry() {
@@ -706,8 +692,6 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
         if (retry != null) ...[
           Text(
               'Tasdiqlanmagan kirim · ${retry['order_id']} · ${retry['width_mm']} mm · ${retry['metres']} m · ${retry['kg']} kg'),
-          const SizedBox(height: 6),
-          _printerButton(),
           const SizedBox(height: 6),
           SwitcherAddButton(
             buttonKey: const ValueKey('preparation-opening-wip-retry'),
@@ -765,7 +749,6 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
                     const SizedBox(height: 10),
                   ]),
             ),
-          _printerButton(),
           if (order != null) ...[
             const SizedBox(height: 6),
             SwitcherAddButton(
@@ -803,11 +786,6 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
               showLeading: false,
               onChanged: (_) => setState(() {}),
               onClear: () => setState(_search.clear))),
-      if (_rolls.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
-          child: _printerButton(),
-        ),
       Expanded(
           child: rolls.isEmpty
               ? const Center(child: Text('Rulonlar topilmadi'))
@@ -845,6 +823,16 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
               title: 'Opening WIP',
               subtitle: '',
               nativeTopBar: true,
+              actions: [
+                IconButton(
+                  tooltip: 'Printer tanlash',
+                  onPressed: _busy ? null : _printerAction,
+                  icon: DevicePickerIcon(
+                    attention: _printer == null,
+                    connected: _printer != null,
+                  ),
+                ),
+              ],
               contentPadding: EdgeInsets.zero,
               drawer: const PreparationDrawer(
                   selectedRouteName: AppRoutes.preparationOpeningWip),

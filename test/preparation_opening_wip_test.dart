@@ -174,8 +174,10 @@ void main() {
           of: find.text('Buyurtma va material tanlang'),
           matching: find.bySubtype<FilledButton>());
       final warehouse = find.byKey(const ValueKey('opening-wip-warehouse'));
-      final printer = find.widgetWithText(TextButton, 'Printer tanlash');
-      final controls = [order, warehouse, printer].map(tester.getRect).toList();
+      final printer = find.byTooltip('Printer tanlash');
+      expect(find.ancestor(of: printer, matching: find.byType(AppBar)), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Printer tanlash'), findsNothing);
+      final controls = [order, warehouse].map(tester.getRect).toList();
       expect(controls.first.height, greaterThanOrEqualTo(64));
       expect(
         tester.widget<FilledButton>(order).style?.shape?.resolve({}),
@@ -199,8 +201,6 @@ void main() {
         tester.widget<FilledButton>(warehouse).style?.shape?.resolve({}),
         isA<StadiumBorder>(),
       );
-      expect(controls[2].height, inInclusiveRange(48, 52));
-      expect(controls[2].width, controls.first.width);
       for (var i = 1; i < controls.length; i++) {
         expect(
             controls[i].top - controls[i - 1].bottom, inInclusiveRange(4, 8));
@@ -498,10 +498,20 @@ void main() {
         }
 
         if (mode != 'manual') {
-          await tap(find.text('Printer tanlash'));
+          await tap(find.byTooltip('Printer tanlash'));
           await tap(find.byIcon(Icons.bluetooth_rounded));
           await tester.pump(const Duration(milliseconds: 400));
           await tap(find.text('XP-P323B'));
+          if (mode == 'auto') {
+            await tap(find.byTooltip('Printer tanlash'));
+            expect(find.text('XP-P323B'), findsOneWidget);
+            await tap(find.text('Avtomatik chop etishni o‘chirish'));
+            expect(find.text('Rulonni kiritish'), findsOneWidget);
+            await tap(find.byTooltip('Printer tanlash'));
+            await tap(find.byIcon(Icons.bluetooth_rounded));
+            await tester.pump(const Duration(milliseconds: 400));
+            await tap(find.text('XP-P323B'));
+          }
         }
         final save = find.text(
             mode == 'manual' ? 'Rulonni kiritish' : 'Kiritish va chop etish');
