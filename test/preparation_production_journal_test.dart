@@ -3178,6 +3178,47 @@ void main() {
     });
   });
 
+  testWidgets('Director keeps master scope through production details without writes',
+      (tester) async {
+    AppSession.instance.profile = _profile(ref: 'director1',
+        role: UserRole.director, capabilities: ['director.access']);
+    await _withApp(tester, () async {
+      await tester.pumpWidget(_app(const DirectorPreparationScreen()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Usta 1'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Buyurtma A'), findsWidgets);
+      await tester.tap(find.text('Jurnal'));
+      await tester.pumpAndSettle();
+      for (final key in ['production-order:zakaz-0317', 'production-batch:batch-lg',
+          'production-roll:$_epc']) {
+        final row = find.byKey(ValueKey(key));
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+      }
+      expect(find.textContaining('Seriya ORIGINAL'), findsWidgets);
+      expect(find.textContaining(_epc), findsWidgets);
+      expect(find.byKey(const ValueKey('production-roll-reprint-$_epc')), findsNothing);
+      expect(find.byKey(const ValueKey('production-batch-note')), findsNothing);
+    }, (request) {
+      expect(request.method, 'GET');
+      if (request.url.path.endsWith('/users/list')) {
+        expect(request.url.queryParameters['role'], 'tayyorlov_masteri');
+        return _json({'items': [{
+          'source': 'system_user', 'principal_role': 'tayyorlov_masteri',
+          'entity_ref': 'prep-1', 'name': 'Usta 1',
+        }], 'has_more': false});
+      }
+      expect(request.url.queryParameters['master_ref'], 'prep-1');
+      if (request.url.path.endsWith('/director/preparation')) {
+        return _json({'orders': [{'id':'zakaz-0317','title':'Buyurtma A','order_kg':'45'}],
+          'materials': [], 'history': []});
+      }
+      return _route(request);
+    });
+  });
+
   testWidgets('order opens material, frozen recipe and produced roll QR',
       (tester) async {
     final paths = <String>[];

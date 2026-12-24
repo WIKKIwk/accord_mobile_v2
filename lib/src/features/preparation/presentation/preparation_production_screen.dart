@@ -29,7 +29,11 @@ import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import '../../../core/widgets/feedback/top_notice.dart';
 import 'widgets/rezka_mode_options.dart';
-import '../../shared/models/app_models.dart' show UserRole;
+import '../../shared/models/app_models.dart' show UserRole, AdminUserListEntry;
+import '../../../core/navigation/drawer_navigation.dart';
+import '../../../core/widgets/shell/app_retry_state.dart';
+import '../../../core/widgets/lists/menu_action_row.dart';
+import '../../management/presentation/director_menu.dart';
 import '../models/preparation_models.dart';
 import 'material_paddon_details_sheet.dart';
 import 'material_paddon_receipt_dialog.dart';
@@ -37,6 +41,7 @@ import 'preparation_navigation.dart';
 import 'widgets/preparation_journal_cut_card.dart';
 import 'preparation_production_paddon_picker.dart';
 
+part 'director_preparation.dart';
 part 'preparation_production_notes.dart';
 part 'preparation_production_sync.dart';
 
@@ -76,7 +81,8 @@ class PreparationProductionScreen extends StatefulWidget {
 }
 
 class PreparationProductionOrderScreen extends StatefulWidget {
-  const PreparationProductionOrderScreen({super.key, required this.orderId});
+  const PreparationProductionOrderScreen({super.key, required this.orderId, this.masterRef});
+  final String? masterRef;
   final String orderId;
   @override
   State<PreparationProductionOrderScreen> createState() =>
@@ -84,7 +90,8 @@ class PreparationProductionOrderScreen extends StatefulWidget {
 }
 
 class PreparationProductionBatchScreen extends StatefulWidget {
-  const PreparationProductionBatchScreen({super.key, required this.batchId});
+  const PreparationProductionBatchScreen({super.key, required this.batchId, this.masterRef});
+  final String? masterRef;
   final String batchId;
   @override
   State<PreparationProductionBatchScreen> createState() =>
@@ -947,7 +954,7 @@ class _ProductionOrderState extends _JournalState<
   @override
   Future<PreparationJournalPage<PreparationProductionBatch>> request(int offset) async {
     final page = await MobileApi.instance
-        .preparationProductionOrder(widget.orderId, offset: offset);
+        .preparationProductionOrder(widget.orderId, offset: offset, masterRef: widget.masterRef);
     return PreparationJournalPage(page, page.batches);
   }
 
@@ -961,7 +968,7 @@ class _ProductionOrderState extends _JournalState<
   @override
   void didUpdateWidget(PreparationProductionOrderScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.orderId != widget.orderId) {
+    if (oldWidget.masterRef != widget.masterRef || oldWidget.orderId != widget.orderId) {
       items = [];
       _order = null;
       unawaited(load());
@@ -975,9 +982,9 @@ class _ProductionOrderState extends _JournalState<
             : 'Buyurtma: ${_order!.displayCode}',
         subtitle: '',
         nativeTopBar: true,
-        actions: [WasteOperatorAction(orderId: widget.orderId)],
+        actions: [if (widget.masterRef == null) WasteOperatorAction(orderId: widget.orderId)],
         contentPadding: EdgeInsets.zero,
-        bottom: PreparationDock(primaryFabActions: _ordinaryJournalActions),
+        bottom: widget.masterRef != null ? null : PreparationDock(primaryFabActions: _ordinaryJournalActions),
         child: journal(
             empty: 'Bu buyurtma bo‘yicha ishlab chiqarish yozuvi yo‘q.',
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 136),
@@ -1010,6 +1017,7 @@ class _ProductionOrderState extends _JournalState<
                       M3SegmentedListGeometry.standaloneListSlotForIndex(
                           index + (_order == null ? 0 : 1),
                           items.length + (_order == null ? 0 : 1)),
+                      masterRef: widget.masterRef,
                     ),
               ]),
             ]),
@@ -1030,7 +1038,7 @@ class _ProductionBatchState extends _JournalState<
   @override
   Future<PreparationJournalPage<PreparationProductionRoll>> request(int offset) async {
     final page = await MobileApi.instance
-        .preparationProductionBatch(widget.batchId, offset: offset);
+        .preparationProductionBatch(widget.batchId, offset: offset, masterRef: widget.masterRef);
     return PreparationJournalPage(page, page.rolls);
   }
 
@@ -1049,7 +1057,7 @@ class _ProductionBatchState extends _JournalState<
   @override
   void didUpdateWidget(PreparationProductionBatchScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.batchId != widget.batchId) {
+    if (oldWidget.masterRef != widget.masterRef || oldWidget.batchId != widget.batchId) {
       items = [];
       clearSummary();
       unawaited(load());
@@ -1077,7 +1085,8 @@ class _ProductionBatchState extends _JournalState<
     final batch = _batch;
     final note = _batchNote;
     final headerColor = _productionHeaderColor(context);
-    final showNote = batch?.canAttachNote == true;
+    final showNote = widget.masterRef != null
+        ? note?.text.isNotEmpty == true : batch?.canAttachNote == true;
     final headerCount = batch == null
         ? 0
         : showNote
@@ -1091,7 +1100,7 @@ class _ProductionBatchState extends _JournalState<
       subtitle: '',
       nativeTopBar: true,
       contentPadding: EdgeInsets.zero,
-      bottom: PreparationDock(
+      bottom: widget.masterRef != null ? null : PreparationDock(
         primaryFabActions: _selectedRolls.isNotEmpty
             ? _rollFabActions
             : [
@@ -1151,7 +1160,7 @@ class _ProductionBatchState extends _JournalState<
                     metrics: note != null && note.text.isNotEmpty
                         ? _noteAudienceLabel(context, note.audience)
                         : '',
-                    onTap: currentAccount ? () => _editBatchNote(batch) : null,
+                    onTap: widget.masterRef == null && currentAccount ? () => _editBatchNote(batch) : null,
                   ),
               ],
               for (final (index, roll) in items.indexed)
@@ -1184,8 +1193,9 @@ String _orderLabel(String code, String id, String title) => [
 Widget _productionOrderRow(
   BuildContext context,
   PreparationProductionOrder order,
-  M3SegmentVerticalSlot slot,
-) =>
+  M3SegmentVerticalSlot slot, {
+  String? masterRef,
+}) =>
     _JournalListRow(
       key: ValueKey('production-order:${order.id}'),
       slot: slot,
@@ -1201,7 +1211,7 @@ Widget _productionOrderRow(
       metrics:
           '${order.rollCount} ta rulon • ${preparationDisplay(order.netKg)} kg • ${preparationDisplay(order.lengthM)} m',
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => PreparationProductionOrderScreen(orderId: order.id),
+        builder: (_) => PreparationProductionOrderScreen(orderId: order.id, masterRef: masterRef),
       )),
     );
 
@@ -1209,6 +1219,7 @@ Widget _productionBatchRow(
   BuildContext context,
   PreparationProductionBatch batch,
   M3SegmentVerticalSlot slot, {
+  String? masterRef,
   bool showOrder = false,
   bool selecting = false,
   bool selected = false,
@@ -1238,7 +1249,7 @@ Widget _productionBatchRow(
       onTap: selecting
           ? onLongPress
           : () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => PreparationProductionBatchScreen(batchId: batch.id),
+                builder: (_) => PreparationProductionBatchScreen(batchId: batch.id, masterRef: masterRef),
               )),
     );
 
@@ -1430,7 +1441,8 @@ Future<void> _showRoll(
       showInlineDragHandle: false,
       showCloseButton: false,
       reprintButtonKey: ValueKey('production-roll-reprint-${roll.epc}'),
-      onReprint: () => _reprintRoll(sheetContext, roll, orderId, scope),
+      onReprint: AppSession.instance.profile?.role == UserRole.director
+          ? null : () => _reprintRoll(sheetContext, roll, orderId, scope),
       errorMessage: (error) => error is MobileApiException
           ? error.message
           : error is PlatformException && error.message?.isNotEmpty == true

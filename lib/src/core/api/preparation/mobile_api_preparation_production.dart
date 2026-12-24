@@ -43,7 +43,11 @@ extension MobileApiPreparationProduction on MobileApi {
   }
 
   Future<Map<String, dynamic>> _productionRead(
-      String path, Map<String, String> query) async {
+      String path, Map<String, String> query, {String? masterRef}) async {
+    if (masterRef != null) {
+      return _directorRead('preparation/production/$path',
+          {...query, 'master_ref': masterRef}, currentSessionReadScope());
+    }
     final key = _preparationStorageKey();
     final scope = currentSessionReadScope();
     final response = await _sendAuthorized(() {
@@ -64,12 +68,16 @@ extension MobileApiPreparationProduction on MobileApi {
   }
 
   Future<PreparationProductionOrdersPage> preparationProductionOrders({
+    String? masterRef,
     String query = '',
     String status = 'all',
     int offset = 0,
   }) async {
-    return PreparationProductionOrdersPage.fromJson(
-        await _productionList('orders', query, status, offset));
+    return PreparationProductionOrdersPage.fromJson(masterRef == null
+        ? await _productionList('orders', query, status, offset)
+        : await _productionRead('orders', {
+            'q': query, 'status': status, 'offset': '$offset', 'limit': '50',
+          }, masterRef: masterRef));
   }
 
   Future<PreparationProductionBatchesPage> preparationProductionBatches({
@@ -304,21 +312,22 @@ extension MobileApiPreparationProduction on MobileApi {
     int offset, {
     required int limit,
     required String label,
+    String? masterRef,
   }) async {
     if (id.isEmpty || offset < 0) throw ArgumentError('$label tanlanmagan');
     return _productionRead(kind, {
       '${kind}_id': id,
       'offset': '$offset',
       'limit': '$limit',
-    });
+    }, masterRef: masterRef);
   }
 
   Future<PreparationProductionOrderPage> preparationProductionOrder(
       String orderId,
-      {int offset = 0}) async {
+      {int offset = 0, String? masterRef}) async {
     final id = orderId.trim();
     final data = await _productionDetail(
-      'order', id, offset, limit: 30, label: 'Buyurtma',
+      'order', id, offset, masterRef: masterRef, limit: 30, label: 'Buyurtma',
     );
     final page = PreparationProductionOrderPage.fromJson(data);
     if (page.order.id != id) {
@@ -329,10 +338,10 @@ extension MobileApiPreparationProduction on MobileApi {
 
   Future<PreparationProductionBatchPage> preparationProductionBatch(
       String batchId,
-      {int offset = 0}) async {
+      {int offset = 0, String? masterRef}) async {
     final id = batchId.trim();
     final data = await _productionDetail(
-      'batch', id, offset, limit: 50, label: 'Ishlab chiqarish',
+      'batch', id, offset, masterRef: masterRef, limit: 50, label: 'Ishlab chiqarish',
     );
     final page = PreparationProductionBatchPage.fromJson(data);
     if (page.batch.id != id) {

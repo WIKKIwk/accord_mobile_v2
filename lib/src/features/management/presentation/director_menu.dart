@@ -14,7 +14,9 @@ class DirectorHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void open(String route) {
-      if (RouteAccess.canOpen(route)) DrawerNavigation.openRoute(context, route);
+      if (RouteAccess.canOpen(route)) {
+        DrawerNavigation.openRoute(context, route);
+      }
     }
 
     return AppShell(
@@ -30,7 +32,8 @@ class DirectorHomeScreen extends StatelessWidget {
 typedef _Entry = (String, IconData, String);
 
 class DirectorMenu extends StatefulWidget {
-  const DirectorMenu({super.key, this.drawer = false, required this.onNavigate});
+  const DirectorMenu(
+      {super.key, this.drawer = false, required this.onNavigate});
   final bool drawer;
   final ValueChanged<String> onNavigate;
 
@@ -50,11 +53,20 @@ class _DirectorMenuState extends State<DirectorMenu> {
       ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
       ('Xodimlar', Icons.groups_outlined, AppRoutes.adminSuppliers),
       ('Tarix va statistika', Icons.assessment_outlined, AppRoutes.adminReport),
-      ('Chiqindi omborlari', Icons.recycling_outlined, AppRoutes.wasteWarehouses),
-      ('Ish rejalari', Icons.calendar_month_outlined, AppRoutes.adminProductionMapOrders),
+      (
+        'Chiqindi omborlari',
+        Icons.recycling_outlined,
+        AppRoutes.wasteWarehouses
+      ),
+      (
+        'Ish rejalari',
+        Icons.calendar_month_outlined,
+        AppRoutes.adminProductionMapOrders
+      ),
       ('Zavod xaritasi', Icons.factory_outlined, AppRoutes.adminFactoryMap),
     ],
     'Polimer': [
+      ('Tayyorlov', Icons.factory_outlined, AppRoutes.directorPreparation),
       ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
       ('Xodimlar', Icons.groups_outlined, AppRoutes.adminSuppliers),
     ],
@@ -73,7 +85,8 @@ class _DirectorMenuState extends State<DirectorMenu> {
     final entries = <_Entry>[
       if (group != 'Director') (group, Icons.arrow_back, 'Director'),
       for (final entry in groups[group]!)
-        if (groups.containsKey(entry.$3) || RouteAccess.canOpen(entry.$3)) entry,
+        if (groups.containsKey(entry.$3) || RouteAccess.canOpen(entry.$3))
+          entry,
     ];
     if (widget.drawer) {
       return RoleNavigationDrawer(
@@ -83,7 +96,10 @@ class _DirectorMenuState extends State<DirectorMenu> {
         destinations: [
           for (final (title, icon, route) in entries)
             RoleNavigationDrawerDestination(
-              label: title, icon: icon, selectedIcon: icon, routeName: route,
+              label: title,
+              icon: icon,
+              selectedIcon: icon,
+              routeName: route,
             ),
         ],
       );
@@ -98,7 +114,8 @@ class _DirectorMenuState extends State<DirectorMenu> {
           M3SegmentSpacedColumn(children: [
             for (var i = 0; i < entries.length; i++)
               MenuActionRow(
-                slot: M3SegmentedListGeometry.standaloneListSlotForIndex(i, entries.length),
+                slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                    i, entries.length),
                 title: entries[i].$1,
                 icon: entries[i].$2,
                 onTap: () {

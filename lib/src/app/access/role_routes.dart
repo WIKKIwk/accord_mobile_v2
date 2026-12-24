@@ -2,6 +2,7 @@ import '../app_routes.dart';
 
 const directorRoutes = {
   AppRoutes.directorHome,
+  AppRoutes.directorPreparation,
   AppRoutes.qolipHome,
   AppRoutes.qolipProducts,
   AppRoutes.directorRolls,

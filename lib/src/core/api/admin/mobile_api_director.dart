@@ -22,6 +22,10 @@ extension MobileApiDirector on MobileApi {
     return _preparationResponse(response);
   }
 
+  Future<PreparationSnapshot> directorPreparation(String master) async =>
+      PreparationSnapshot.fromJson(await _directorRead('director/preparation',
+          {'master_ref': master}, currentSessionReadScope()));
+
   Future<List<AdminRawMaterialStockEntry>> directorStock() async {
     final scope = currentSessionReadScope();
     final items = <AdminRawMaterialStockEntry>[];
