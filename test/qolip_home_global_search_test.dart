@@ -142,6 +142,42 @@ void main() {
     );
   });
 
+  testWidgets('Director can inspect an occupied cell without storage actions', (tester) async {
+    AppSession.instance.profile = SessionProfile.fromJson({
+      'role': 'director', 'ref': 'director_1', 'capabilities': ['director.access'],
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(useMaterial3: true),
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const QolipHomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('qolip-tab-b')));
+    await tester.pumpAndSettle();
+    final target = find.text('Unopened block target');
+    expect(target, findsOneWidget);
+
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Joy B13'), findsOneWidget);
+    expect(find.text('Mahsulotlar'), findsOneWidget);
+    expect(find.byIcon(Icons.add_location_alt_rounded), findsNothing);
+    expect(find.byIcon(Icons.add_rounded), findsNothing);
+  });
+
   testWidgets('row 13 can scroll above actions and open its cell', (
     tester,
   ) async {

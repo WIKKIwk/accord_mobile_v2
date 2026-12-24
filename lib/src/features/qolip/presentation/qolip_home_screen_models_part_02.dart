@@ -207,7 +207,7 @@ class _QolipBlockTabBarState extends State<_QolipBlockTabBar> {
                 ),
               ),
             ),
-            SizedBox(
+            if (!directorQolipView) SizedBox(
               width: 42,
               child: Tooltip(
                 message: l10n.qolipText('blocks.add'),
@@ -242,10 +242,10 @@ class _QolipBlockTabBarState extends State<_QolipBlockTabBar> {
     return GestureDetector(
       key: _tabKeyFor(block),
       behavior: HitTestBehavior.opaque,
-      onLongPressStart: (details) => _startDrag(blockKey, details),
-      onLongPressMoveUpdate: _updateDrag,
-      onLongPressEnd: _finishDrag,
-      onLongPressCancel: _resetDrag,
+      onLongPressStart: directorQolipView ? null : (details) => _startDrag(blockKey, details),
+      onLongPressMoveUpdate: directorQolipView ? null : _updateDrag,
+      onLongPressEnd: directorQolipView ? null : _finishDrag,
+      onLongPressCancel: directorQolipView ? null : _resetDrag,
       child: Semantics(
         button: true,
         selected: selected,

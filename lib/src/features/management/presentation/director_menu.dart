@@ -45,6 +45,7 @@ class _DirectorMenuState extends State<DirectorMenu> {
       ('Polimer', Icons.layers_outlined, 'Polimer'),
     ],
     'Qadoq': [
+      ('Qoliplar', Icons.grid_view_rounded, AppRoutes.qolipHome),
       ('Xomashyolar', Icons.science_outlined, AppRoutes.directorMaterials),
       ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
       ('Xodimlar', Icons.groups_outlined, AppRoutes.adminSuppliers),

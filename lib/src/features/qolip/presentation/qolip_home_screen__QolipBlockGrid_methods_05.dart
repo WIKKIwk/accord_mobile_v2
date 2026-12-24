@@ -13,7 +13,7 @@ extension __QolipBlockGridAstPart05 on _QolipBlockGrid {
       return;
     }
     if (items.isEmpty) {
-      await onAttachAt(block, rowLetter, columnNumber);
+      if (!directorQolipView) await onAttachAt(block, rowLetter, columnNumber);
       return;
     }
     if (!context.mounted) {
@@ -46,6 +46,6 @@ extension __QolipBlockGridAstPart05 on _QolipBlockGrid {
     if (rowLetter == null || columnNumber == null) {
       return;
     }
-    await onPrintCellQr(block, rowLetter, columnNumber);
+    if (!directorQolipView) await onPrintCellQr(block, rowLetter, columnNumber);
   }
 }

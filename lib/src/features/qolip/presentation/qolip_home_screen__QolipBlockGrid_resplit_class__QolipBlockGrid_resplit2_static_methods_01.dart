@@ -107,7 +107,7 @@ Future<void> _qolipBlockGridOpenCellDetail(
                           _QolipCellActionTile(
                             item: item,
                             selected: selectedKeys.contains(item.id),
-                            onLongPress: () => toggleSelection(item),
+                            onLongPress: directorQolipView ? null : () => toggleSelection(item),
                             onTap: selectionMode
                                 ? () => toggleSelection(item)
                                 : null,
@@ -134,7 +134,7 @@ Future<void> _qolipBlockGridOpenCellDetail(
                     ),
                   ),
                   const SizedBox(height: 10),
-                  if (unplacedCount > 0) ...[
+                  if (!directorQolipView && unplacedCount > 0) ...[
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.tonalIcon(
@@ -172,7 +172,7 @@ Future<void> _qolipBlockGridOpenCellDetail(
                     ),
                     const SizedBox(height: 8),
                   ],
-                  SizedBox(
+                  if (!directorQolipView) SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: selectionMode

@@ -243,7 +243,7 @@ class QolipProductContainerCard extends StatelessWidget {
           () => qolipSelectionMode
               ? onToggleQolip(product)
               : onCopyCode(product),
-      onLongPress: openReturn ??
+      onLongPress: directorQolipView ? null : openReturn ??
           (product.availabilityError.isNotEmpty || isInRework
               ? () {}
               : () => onToggleQolip(product)),
@@ -356,7 +356,7 @@ class QolipProductContainerCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (expanded &&
+                          if (!directorQolipView && expanded &&
                               hasDetails &&
                               !containerSelectionMode &&
                               !qolipSelectionMode) ...[
@@ -700,7 +700,7 @@ class QolipCodeRow extends StatelessWidget {
                   value: selected,
                   onChanged: reason.isNotEmpty ? null : (_) => onTap(),
                 )
-              else if (reason.isEmpty)
+              else if (!directorQolipView && reason.isEmpty)
                 IconButton(
                   onPressed: onEdit,
                   icon: const Icon(Icons.edit_outlined, size: 18),

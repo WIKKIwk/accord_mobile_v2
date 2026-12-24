@@ -445,7 +445,7 @@ class _QolipCellActionTile extends StatelessWidget {
 
   final QolipLocationEntry item;
   final bool selected;
-  final VoidCallback onLongPress;
+  final VoidCallback? onLongPress;
   final VoidCallback? onTap;
   final VoidCallback? onTake;
   final VoidCallback? onMove;
@@ -503,7 +503,7 @@ class _QolipCellActionTile extends StatelessWidget {
                   Icons.check_circle_rounded,
                   color: scheme.primary,
                 ),
-              ] else ...[
+              ] else if (!directorQolipView) ...[
                 const SizedBox(width: 6),
                 FilledButton.tonal(
                   onPressed: onMove,

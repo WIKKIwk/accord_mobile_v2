@@ -13,7 +13,7 @@ extension _QolipHomeRefresh on _QolipHomeScreenState {
     if (!mounted) return;
     final scope = currentSessionReadScope();
     final valid = AppSession.instance.isLoggedIn &&
-        AppSession.instance.profile?.role == UserRole.qolipchi;
+        (directorQolipView || AppSession.instance.profile?.role == UserRole.qolipchi);
     if (scope == _homeScope && valid == !_homeSessionInvalid) return;
 
     _quietRefreshGeneration++;

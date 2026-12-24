@@ -369,7 +369,7 @@ extension __QolipProductsScreenStateAstPart01 on _QolipProductsScreenState {
       context,
       product: product,
       onPayloadTap: () => _copyQolipCode(product),
-      onReprint: () => _reprintQolipCodeQr(product),
+      onReprint: directorQolipView ? null : () => _reprintQolipCodeQr(product),
     );
   }
 

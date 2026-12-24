@@ -10,7 +10,7 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
   late final VoidCallback _storageListener = _handleLocationsChanged;
 
   final bool _preserveHome =
-      AppSession.instance.profile?.role == UserRole.qolipchi;
+      (directorQolipView || AppSession.instance.profile?.role == UserRole.qolipchi);
   String _homeScope = currentSessionReadScope();
   late Future<QolipBlocksResult> _blocksFuture;
   QolipBlocksResult? _homeBlocksSnapshot;
@@ -115,11 +115,16 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
         leadingIcon: Icons.menu_rounded,
         leadingTooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
       ),
-      drawer: QolipNavigationDrawer(
+      drawer: directorQolipView
+          ? DirectorMenu(drawer: true, onNavigate: (route) =>
+              DrawerNavigation.openRoute(context, route))
+          : QolipNavigationDrawer(
         selectedIndex: 0,
         onNavigate: _openDrawerRoute,
       ),
-      bottom: ValueListenableBuilder<bool>(
+      bottom: directorQolipView
+          ? const DirectorQolipTabs(index: 0)
+          : ValueListenableBuilder<bool>(
         valueListenable: dockActionMenuOpen,
         builder: (context, menuOpen, _) => QolipDock(
           activeTab: QolipDockTab.home,

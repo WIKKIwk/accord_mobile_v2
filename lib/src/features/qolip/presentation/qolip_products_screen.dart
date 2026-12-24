@@ -32,6 +32,9 @@ import 'qolip_return_preview_sheet.dart';
 import 'qolip_product_pdf.dart';
 import 'qolip_product_information_sheet.dart';
 import 'qolip_management_dialogs.dart';
+import '../../../core/navigation/drawer_navigation.dart';
+import '../../management/presentation/director_menu.dart';
+import 'director_qolip_tabs.dart';
 import 'widgets/qolip_dock.dart';
 import 'widgets/qolip_navigation_drawer.dart';
 
@@ -148,11 +151,16 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
                   MaterialLocalizations.of(context).openAppDrawerTooltip,
             )
           : _selectionTitle(context),
-      drawer: QolipNavigationDrawer(
+      drawer: directorQolipView
+          ? DirectorMenu(drawer: true, onNavigate: (route) =>
+              DrawerNavigation.openRoute(context, route))
+          : QolipNavigationDrawer(
         selectedIndex: 2,
         onNavigate: _openDrawerRoute,
       ),
-      bottom: ValueListenableBuilder<bool>(
+      bottom: directorQolipView
+          ? const DirectorQolipTabs(index: 1)
+          : ValueListenableBuilder<bool>(
         valueListenable: dockActionMenuOpen,
         builder: (context, menuOpen, _) => QolipDock(
           activeTab: QolipDockTab.products,
@@ -252,15 +260,15 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
                         _toggleContainerExpanded(container);
                       }
                     },
-                    onLongPress: () => _toggleContainerSelection(container),
-                    onViewInformation: _selectionMode == null &&
+                    onLongPress: directorQolipView ? null : () => _toggleContainerSelection(container),
+                    onViewInformation: !directorQolipView && _selectionMode == null &&
                             QolipCatalogStore.instance
                                 .productInformationStatus(container.key)?.hasContent == true
                         ? () => unawaited(_openProductInformation(container))
                         : null,
                     onToggleQolip: _toggleQolipSelection,
                     onPrintCodeQr: _showQolipCodeQr,
-                    onViewReturn: (product) => _returnFromCatalog(container, product),
+                    onViewReturn: directorQolipView ? null : (product) => _returnFromCatalog(container, product),
                     onCopyCode: _copyQolipCode,
                     onEditQolip: _editQolip,
                     onAdd: () => _addQolip(container.catalogProduct),

@@ -70,7 +70,9 @@ extension _QolipProductsCatalog on _QolipProductsScreenState {
     _query = _search.text.trim();
     final results = await Future.wait<Object>([
       QolipCatalogStore.instance.first(query: _query),
-      MobileApi.instance.qolipReworks(),
+      directorQolipView
+          ? Future.value(const <QolipReworkEntry>[])
+          : MobileApi.instance.qolipReworks(),
     ]);
     if (!mounted || generation != _loadGeneration) return;
     _update(() {
