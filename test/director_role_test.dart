@@ -1,4 +1,10 @@
+import 'dart:convert';
+
 import 'package:accord_mobile_v2/src/app/app_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'support/localized_test_app.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
@@ -98,6 +104,68 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(key.currentState!.isDrawerOpen, isFalse);
     expect(selected, [AppRoutes.directorPreparation]);
+  });
+
+  testWidgets('roll filters use all stock pages and exclude non-film materials',
+      (tester) async {
+    final cursors = <String?>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(
+          const LocalizedTestApp(home: WarehouseStockScreen(rolls: true)));
+      await tester.pumpAndSettle();
+      expect(cursors, ['', '2']);
+      expect(find.text('Kley'), findsNothing);
+      expect(find.text('PE 20'), findsOneWidget);
+      expect(find.text('CPP 30'), findsOneWidget);
+      await tester.tap(find.textContaining('Qalinlik'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('30 µm'));
+      await tester.pumpAndSettle();
+      expect(find.text('PE 20'), findsNothing);
+      expect(find.text('CPP 30'), findsOneWidget);
+      await tester.tap(find.textContaining('Turi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('PE'));
+      await tester.pumpAndSettle();
+      expect(find.text('PE 20'), findsOneWidget);
+      expect(find.text('CPP 30'), findsNothing);
+    },
+        () => MockClient((request) async {
+              expect(request.method, 'GET');
+              expect(request.url.path, '/v1/mobile/director/stock');
+              cursors.add(request.url.queryParameters['after']);
+              final first = cursors.length == 1;
+              return http.Response(
+                  jsonEncode({
+                    'items': first
+                        ? [
+                            {
+                              'id': '1',
+                              'item_name': 'PE 20',
+                              'item_group': 'PE',
+                              'micron': 20,
+                              'qty': 15
+                            },
+                            {
+                              'id': '2',
+                              'item_name': 'Kley',
+                              'item_group': 'Kley',
+                              'qty': 12
+                            }
+                          ]
+                        : [
+                            {
+                              'id': '3',
+                              'item_name': 'CPP 30',
+                              'item_group': 'CPP',
+                              'micron': 30,
+                              'qty': 10
+                            }
+                          ],
+                    'has_more': first,
+                  }),
+                  200);
+            }));
   });
 
   test('warehouse separates measured rolls and film groups from glue', () {
