@@ -173,7 +173,7 @@ void main() {
       final order = find.ancestor(
           of: find.text('Buyurtma va material tanlang'),
           matching: find.bySubtype<FilledButton>());
-      final warehouse = find.byType(DropdownButton<String>);
+      final warehouse = find.byKey(const ValueKey('opening-wip-warehouse'));
       final printer = find.widgetWithText(TextButton, 'Printer tanlash');
       final controls = [order, warehouse, printer].map(tester.getRect).toList();
       expect(controls.first.height, greaterThanOrEqualTo(64));
@@ -191,9 +191,16 @@ void main() {
       }
       await tester.tap(warehouse);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ombor B').last);
+      expect(find.text('Tayyor rulonlar ombori'), findsOneWidget);
+      expect(find.text('Ombor A'), findsOneWidget);
+      await tester.tap(find.text('Ombor B'));
       await tester.pumpAndSettle();
-      expect(tester.widget<DropdownButton<String>>(warehouse).value, 'Ombor B');
+      expect(find.text('Ombor B'), findsOneWidget);
+      await tester.tap(warehouse);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Ombor B'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
         () => MockClient((_) async => reply({

@@ -26,6 +26,7 @@ import 'preparation_cutting_job_sheet.dart';
 import 'preparation_navigation.dart';
 import 'widgets/preparation_cut_layout.dart';
 import 'widgets/preparation_cutting_order_summary.dart';
+import 'widgets/preparation_cutting_warehouse_picker.dart';
 
 typedef _Row = Map<String, dynamic>;
 
@@ -641,37 +642,31 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
 
   Widget _warehousePicker() {
     final colors = Theme.of(context).colorScheme;
-    Widget label(String name) => _choiceLabel(Icons.warehouse_outlined, name);
-    return Material(
-      color: colors.surfaceContainerLowest,
-      shape: const StadiumBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: _warehouses.length == 1
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: label(_warehouse!)),
-            )
-          : DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _warehouse,
-                isExpanded: true,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                borderRadius: BorderRadius.circular(20),
-                icon: const Icon(Icons.expand_more_rounded, size: 20),
-                hint: label('Tayyor rulon ombori'),
-                selectedItemBuilder: (_) => _warehouses.map(label).toList(),
-                items: [
-                  for (final warehouse in _warehouses)
-                    DropdownMenuItem(
-                      value: warehouse,
-                      child: Text(warehouse, overflow: TextOverflow.ellipsis),
-                    ),
-                ],
-                onChanged: _busy ? null : (w) => setState(() => _warehouse = w),
-              ),
-            ),
+    return TextButton(
+      key: const ValueKey('opening-wip-warehouse'),
+      onPressed: _busy || _warehouses.length == 1
+          ? null
+          : () async {
+              final selected = await pickPreparationCuttingWarehouse(
+                  context, List.of(_warehouses));
+              if (!_current || _busy || selected == null ||
+                  !_warehouses.contains(selected)) {
+                return;
+              }
+              setState(() => _warehouse = selected);
+            },
+      style: _actionStyle.copyWith(
+        backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerLowest),
+      ),
+      child: Row(children: [
+        Expanded(
+          child: _choiceLabel(
+              Icons.warehouse_outlined, _warehouse ?? 'Tayyor rulon ombori'),
+        ),
+        if (_warehouses.length > 1)
+          Icon(Icons.expand_more_rounded,
+              size: 20, color: colors.onSurfaceVariant),
+      ]),
     );
   }
 
