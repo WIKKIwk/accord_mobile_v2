@@ -129,13 +129,16 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
         child: FutureBuilder<List<AdminRawMaterialStockEntry>>(
           future: _rows,
           builder: (context, snapshot) {
-            if (_scope != currentSessionReadScope())
+            if (_scope != currentSessionReadScope()) {
               return const SizedBox.shrink();
-            if (snapshot.hasError)
+            }
+            if (snapshot.hasError) {
               return AppRetryState(
                   message: 'Qoldiqlar yuklanmadi', onRetry: _refresh);
-            if (!snapshot.hasData)
+            }
+            if (!snapshot.hasData) {
               return const Center(child: AppLoadingIndicator());
+            }
             return _list(snapshot.requireData);
           },
         ),

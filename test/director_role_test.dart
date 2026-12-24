@@ -1,5 +1,6 @@
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
+import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/director_menu.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,8 @@ void main() {
     AppSession.instance.profile = null;
   });
 
-  test('director identity survives login profile persistence and directory decode',
+  test(
+      'director identity survives login profile persistence and directory decode',
       () async {
     await AppSession.instance
         .setSession(token: 'director-token', profile: _profile());
@@ -56,9 +58,10 @@ void main() {
     expect(entry.roleLabel, 'Director');
   });
 
-
-  testWidgets('Director opens a single branch and returns to the two divisions', (tester) async {
-    await tester.pumpWidget(MaterialApp(home: Scaffold(
+  testWidgets('Director opens a single branch and returns to the two divisions',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
       body: DirectorMenu(onNavigate: (_) => fail('Unexpected navigation')),
     )));
     expect(find.text('Polimer'), findsOneWidget);
@@ -72,10 +75,42 @@ void main() {
     expect(find.text('Polimer'), findsOneWidget);
   });
 
+  testWidgets('drawer stays open for a division and routes the selected page',
+      (tester) async {
+    final key = GlobalKey<ScaffoldState>();
+    final selected = <String>[];
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: const [AppLocalizations.delegate],
+      home: Scaffold(
+        key: key,
+        drawer: DirectorMenu(drawer: true, onNavigate: selected.add),
+      ),
+    ));
+    key.currentState!.openDrawer();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Polimer'));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isDrawerOpen, isTrue);
+    expect(find.text('Qoliplar'), findsNothing);
+    expect(find.text('Xodimlar'), findsOneWidget);
+    await tester.tap(find.text('Tayyorlov'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(key.currentState!.isDrawerOpen, isFalse);
+    expect(selected, [AppRoutes.directorPreparation]);
+  });
+
   test('warehouse separates measured rolls and film groups from glue', () {
-    expect(isFilmStock(AdminRawMaterialStockEntry.fromJson({'micron': 20})), isTrue);
-    expect(isFilmStock(AdminRawMaterialStockEntry.fromJson({'item_group': 'Plyonkalar'})), isTrue);
-    expect(isFilmStock(AdminRawMaterialStockEntry.fromJson({'item_group': 'Kley'})), isFalse);
+    expect(isFilmStock(AdminRawMaterialStockEntry.fromJson({'micron': 20})),
+        isTrue);
+    expect(
+        isFilmStock(
+            AdminRawMaterialStockEntry.fromJson({'item_group': 'Plyonkalar'})),
+        isTrue);
+    expect(
+        isFilmStock(
+            AdminRawMaterialStockEntry.fromJson({'item_group': 'Kley'})),
+        isFalse);
     expect(AppRouter.canOpenRoute(AppRoutes.directorRolls), isTrue);
     expect(AppRouter.canOpenRoute(AppRoutes.directorMaterials), isTrue);
     expect(AppRouter.canOpenRoute(AppRoutes.adminWarehouses), isFalse);
@@ -86,12 +121,19 @@ void main() {
     expect(AppSession.instance.homeRoute, AppRoutes.login);
     expect(AppRouter.canOpenRoute(AppRoutes.directorHome), isFalse);
     AppSession.instance.profile = _profile([
-      ..._capabilities, 'admin.access', 'production.map.manage', 'qolip.manage',
+      ..._capabilities,
+      'admin.access',
+      'production.map.manage',
+      'qolip.manage',
     ]);
     expect(AppRouter.canOpenRoute(AppRoutes.directorHome), isTrue);
     for (final route in [
-      AppRoutes.adminHome, AppRoutes.adminSettings, AppRoutes.adminUserCreate,
-      AppRoutes.adminCalculate, AppRoutes.qolipLocationTransfer, AppRoutes.apparatusQueue,
+      AppRoutes.adminHome,
+      AppRoutes.adminSettings,
+      AppRoutes.adminUserCreate,
+      AppRoutes.adminCalculate,
+      AppRoutes.qolipLocationTransfer,
+      AppRoutes.apparatusQueue,
     ]) {
       expect(AppRouter.canOpenRoute(route), isFalse, reason: route);
     }
