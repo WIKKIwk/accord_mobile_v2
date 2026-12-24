@@ -150,7 +150,7 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
         title: '',
         subtitle: '',
         nativeTopBar: true,
-        automaticallyImplyNativeLeading: false,
+        backFallbackRoute: AppRoutes.directorHome,
         drawer: ManagementNavigationDrawer(
             selectedIndex: -1,
             onNavigate: (route) => DrawerNavigation.openRoute(context, route)),
@@ -162,9 +162,7 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
           focusNode: _focus,
           pageTitle: widget.rolls ? 'O‘ramalar ombori' : 'Xomashyolar',
           hintText: 'Nomi, ombor yoki shtrix-kod',
-          leadingIcon: Icons.menu_rounded,
-          onBackWithContext: (context) =>
-              AppShellDrawerScope.maybeOf(context)?.openDrawer(),
+          showLeading: false,
           onChanged: (_) => setState(() {}),
           onClear: () => setState(_search.clear),
         ),

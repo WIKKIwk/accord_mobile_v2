@@ -162,6 +162,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.menu_rounded), findsNothing);
     await tester.tap(find.byKey(const ValueKey('qolip-tab-b')));
     await tester.pumpAndSettle();
     final target = find.text('Unopened block target');

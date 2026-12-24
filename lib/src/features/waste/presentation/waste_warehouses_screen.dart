@@ -56,6 +56,7 @@ class _WasteWarehousesScreenState extends State<WasteWarehousesScreen> {
             subtitle: '',
             nativeTopBar: true,
             nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
+            backFallbackRoute: director ? AppSession.instance.homeRoute : null,
             drawer: director
                 ? ManagementNavigationDrawer(
                     selectedIndex: -1,

@@ -27,6 +27,7 @@ class RoleNavigationDrawer extends StatelessWidget {
     required this.onNavigate,
     this.selectedRouteName,
     this.headerLabel,
+    this.headerLeading,
     this.onSelectGroup,
   });
 
@@ -35,6 +36,7 @@ class RoleNavigationDrawer extends StatelessWidget {
   final ValueChanged<String> onNavigate;
   final String? selectedRouteName;
   final String? headerLabel;
+  final Widget? headerLeading;
   final bool Function(String route)? onSelectGroup;
 
   @override
@@ -84,13 +86,17 @@ class RoleNavigationDrawer extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 2),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  headerLabel ?? 'Bo‘limlar',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
+                child: Row(children: [
+                  if (headerLeading != null) headerLeading!,
+                  Flexible(
+                      child: Text(
+                    headerLabel ?? 'Bo‘limlar',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  )),
+                ]),
               ),
             ),
             children: [

@@ -34,8 +34,8 @@ extension _Stats on _ViewState {
             leading: const Icon(Icons.info_outline),
             title: Text('$unassigned ta ustaga HR yo‘nalish biriktirmagan'),
             subtitle: const Text('Barcha ustalarni ko‘rish'),
-            onTap: () => DrawerNavigation.openRoute(
-                context, AppRoutes.directorPreparation)),
+            onTap: () =>
+                Navigator.of(context).pushNamed(AppRoutes.directorPreparation)),
       Expanded(
           child: _list(rows.length, (i, slot) {
         final r = rows[i];
@@ -62,13 +62,13 @@ extension _Stats on _ViewState {
             title: 'Ishlab chiqarish hisoboti',
             icon: Icons.download_outlined,
             onTap: () =>
-                DrawerNavigation.openRoute(context, AppRoutes.adminReport)),
+                Navigator.of(context).pushNamed(AppRoutes.adminReport)),
         MenuActionRow(
             slot: _slot(1, 2),
             title: 'Chiqindi omborlari',
             icon: Icons.recycling_outlined,
             onTap: () =>
-                DrawerNavigation.openRoute(context, AppRoutes.wasteWarehouses)),
+                Navigator.of(context).pushNamed(AppRoutes.wasteWarehouses)),
       ]);
 
   Widget statistics() {

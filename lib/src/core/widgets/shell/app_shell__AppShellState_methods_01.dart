@@ -79,6 +79,17 @@ extension __AppShellStateAstPart01 on _AppShellState {
     if (widget.leading != null) {
       return widget.leading;
     }
+    final fallback = widget.backFallbackRoute;
+    if (fallback != null) {
+      return NativeBackButtonSlot(onPressed: () {
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) {
+          navigator.maybePop();
+        } else {
+          navigator.pushNamedAndRemoveUntil(fallback, (_) => false);
+        }
+      });
+    }
     if (widget.drawer != null) {
       final route = ModalRoute.of(context);
       final canNavigateBack =
@@ -93,11 +104,7 @@ extension __AppShellStateAstPart01 on _AppShellState {
           onPressed: () => Navigator.of(context).maybePop(),
         );
       }
-      return IconButton(
-        icon: const Icon(Icons.menu),
-        tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-        onPressed: _openExpressiveDrawer,
-      );
+      return _drawerButton();
     }
     return null;
   }
@@ -130,12 +137,20 @@ extension __AppShellStateAstPart01 on _AppShellState {
     );
   }
 
+  Widget _drawerButton() => IconButton(
+        icon: const Icon(Icons.menu),
+        tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+        onPressed: _openExpressiveDrawer,
+      );
+
   List<Widget>? _nativeAppBarActions() {
     final routeName = ModalRoute.of(context)?.settings.name;
     final showProfile =
         widget.showProfileAction && routeName != AppRoutes.profile;
     final actions = <Widget>[
       ...?widget.actions,
+      if (widget.drawer != null && widget.backFallbackRoute != null)
+        _drawerButton(),
       if (showProfile) _nativeAppBarProfileAction(),
     ];
     return actions.isEmpty ? null : actions;

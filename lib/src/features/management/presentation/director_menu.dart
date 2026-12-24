@@ -5,6 +5,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/menu_action_row.dart';
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 
@@ -19,13 +20,7 @@ class DirectorHomeScreen extends StatelessWidget {
       }
     }
 
-    return AppShell(
-      title: 'Director',
-      subtitle: '',
-      nativeTopBar: true,
-      drawer: DirectorMenu(drawer: true, onNavigate: open),
-      child: DirectorMenu(onNavigate: open),
-    );
+    return DirectorMenu(onNavigate: open);
   }
 }
 
@@ -33,8 +28,12 @@ typedef _Entry = (String, IconData, String);
 
 class DirectorMenu extends StatefulWidget {
   const DirectorMenu(
-      {super.key, this.drawer = false, required this.onNavigate});
+      {super.key,
+      this.drawer = false,
+      this.onOpenGroup,
+      required this.onNavigate});
   final bool drawer;
+  final ValueChanged<String>? onOpenGroup;
   final ValueChanged<String> onNavigate;
 
   @override
@@ -83,8 +82,10 @@ class _DirectorMenuState extends State<DirectorMenu> {
 
   @override
   Widget build(BuildContext context) {
+    final back = group == 'Director'
+        ? null
+        : NativeBackButtonSlot(onPressed: () => _select('Director'));
     final entries = <_Entry>[
-      if (group != 'Director') (group, Icons.arrow_back, 'Director'),
       for (final entry in groups[group]!)
         if (groups.containsKey(entry.$3) || RouteAccess.canOpen(entry.$3))
           entry,
@@ -93,7 +94,12 @@ class _DirectorMenuState extends State<DirectorMenu> {
       return RoleNavigationDrawer(
         selectedIndex: -1,
         onSelectGroup: _select,
-        onNavigate: widget.onNavigate,
+        headerLabel: back == null ? null : group,
+        headerLeading: back,
+        onNavigate: (route) {
+          widget.onOpenGroup?.call(group);
+          widget.onNavigate(route);
+        },
         destinations: [
           for (final (title, icon, route) in entries)
             RoleNavigationDrawerDestination(
@@ -110,22 +116,34 @@ class _DirectorMenuState extends State<DirectorMenu> {
       onPopInvokedWithResult: (popped, _) {
         if (!popped && mounted) _select('Director');
       },
-      child: ListView(
-        children: [
-          M3SegmentSpacedColumn(children: [
-            for (var i = 0; i < entries.length; i++)
-              MenuActionRow(
-                slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                    i, entries.length),
-                title: entries[i].$1,
-                icon: entries[i].$2,
-                onTap: () {
-                  final route = entries[i].$3;
-                  if (!_select(route)) widget.onNavigate(route);
-                },
-              ),
-          ]),
-        ],
+      child: AppShell(
+        title: group,
+        subtitle: '',
+        nativeTopBar: true,
+        leading: back,
+        backFallbackRoute: back == null ? null : AppRoutes.directorHome,
+        drawer: DirectorMenu(
+          drawer: true,
+          onNavigate: widget.onNavigate,
+          onOpenGroup: _select,
+        ),
+        child: ListView(
+          children: [
+            M3SegmentSpacedColumn(children: [
+              for (var i = 0; i < entries.length; i++)
+                MenuActionRow(
+                  slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+                      i, entries.length),
+                  title: entries[i].$1,
+                  icon: entries[i].$2,
+                  onTap: () {
+                    final route = entries[i].$3;
+                    if (!_select(route)) widget.onNavigate(route);
+                  },
+                ),
+            ]),
+          ],
+        ),
       ),
     );
   }

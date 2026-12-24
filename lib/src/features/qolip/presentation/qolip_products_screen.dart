@@ -131,11 +131,13 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
       title: '',
       subtitle: '',
       nativeTopBar: true,
-      automaticallyImplyNativeLeading: false,
+      automaticallyImplyNativeLeading: directorQolipView,
+      backFallbackRoute: directorQolipView ? AppRoutes.directorHome : null,
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
       titleWidget: _selectionMode == null
           ? AppSearchField(
+              showLeading: !directorQolipView,
               controller: _search,
               focusNode: _searchFocusNode,
               hintText: l10n.qolipText('products.search'),

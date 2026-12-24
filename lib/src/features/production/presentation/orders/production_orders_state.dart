@@ -534,7 +534,8 @@ class _ProductionOrdersScreenState
       searchController: _searchController,
       searchFocus: _searchFocusNode,
       onSearch: _onOrdersSearchChanged,
-      showMenu: _director || widget.workerMode || widget.supplyViewerMode,
+      backFallbackRoute: _director ? AppRoutes.directorHome : null,
+      showMenu: widget.workerMode || widget.supplyViewerMode,
       hintText: isTayyorlovMasteri && widget.supplyViewerMode
             ? 'Buyurtmalar navbatidan qidirish'
             : widget.materialTasksMode

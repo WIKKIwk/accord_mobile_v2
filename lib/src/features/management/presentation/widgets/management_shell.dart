@@ -63,6 +63,7 @@ class ManagementShell extends StatelessWidget {
               closedIcon: Icons.download_outlined,
             )
           : null,
+      backFallbackRoute: director && includeDrawer ? AppRoutes.directorHome : null,
       drawer: !includeDrawer
           ? null
           : operatorShell

@@ -180,6 +180,7 @@ class _ViewState extends State<DirectorView>
               ? DirectorQolipTabs(
                   index: section == DirectorSection.clients ? 2 : 3)
               : null,
+          backFallbackRoute: hr ? null : AppRoutes.directorHome,
           drawer: hr
               ? null
               : DirectorMenu(

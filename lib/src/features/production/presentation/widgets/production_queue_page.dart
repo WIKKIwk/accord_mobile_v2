@@ -18,6 +18,7 @@ class ProductionQueuePage extends StatelessWidget {
     required this.child,
     this.title = '',
     this.showMenu = true,
+    this.backFallbackRoute,
     this.actions = const [],
     this.loading = false,
   });
@@ -28,6 +29,7 @@ class ProductionQueuePage extends StatelessWidget {
   final ValueChanged<String> onSearch;
   final String hintText, title;
   final bool showMenu, loading;
+  final String? backFallbackRoute;
   final List<Widget> actions;
   final Widget child;
 
@@ -39,11 +41,13 @@ class ProductionQueuePage extends StatelessWidget {
         nativeTopBar: true,
         actions: actions,
         appBarBottomLoading: loading,
-        automaticallyImplyNativeLeading: false,
+        automaticallyImplyNativeLeading: backFallbackRoute != null,
+        backFallbackRoute: backFallbackRoute,
         nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
         profileActionListenable: searchFocus,
         showProfileActionResolver: () => !searchFocus.hasFocus,
         titleWidget: AppSearchField(
+          showLeading: backFallbackRoute == null,
           controller: searchController,
           focusNode: searchFocus,
           hintText: hintText,

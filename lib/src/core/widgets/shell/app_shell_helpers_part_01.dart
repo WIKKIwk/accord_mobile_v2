@@ -51,6 +51,7 @@ class AppShell extends StatefulWidget {
     this.titleWidget,
     this.automaticallyImplyNativeLeading = true,
     this.preferDrawerLeading = false,
+    this.backFallbackRoute,
     this.backgroundColor,
     this.appBarBottomLoading = false,
     this.nativeTopBarBottomInset = 3,
@@ -82,6 +83,9 @@ class AppShell extends StatefulWidget {
   final bool nativeTopBar;
   final bool automaticallyImplyNativeLeading;
   final bool preferDrawerLeading;
+
+  /// Keep back on the left and drawer access in the actions, even on direct entry.
+  final String? backFallbackRoute;
   final TextStyle? nativeTitleTextStyle;
   final Color? backgroundColor;
 

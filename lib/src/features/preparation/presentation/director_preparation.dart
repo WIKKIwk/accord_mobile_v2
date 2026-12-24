@@ -69,6 +69,7 @@ class _DirectorPreparationState extends State<DirectorPreparationScreen> {
         title: master?.name ?? 'Tayyorlov ustalari',
         subtitle: '',
         nativeTopBar: true,
+        backFallbackRoute: master == null ? AppRoutes.directorHome : null,
         drawer: master != null
             ? null
             : DirectorMenu(

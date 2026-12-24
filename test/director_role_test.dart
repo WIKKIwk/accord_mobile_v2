@@ -66,19 +66,31 @@ void main() {
 
   testWidgets('Director opens a single branch and returns to the two divisions',
       (tester) async {
-    await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-      body: DirectorMenu(onNavigate: (_) => fail('Unexpected navigation')),
-    )));
+    await tester.pumpWidget(const LocalizedTestApp(home: DirectorHomeScreen()));
+    final back = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byIcon(Icons.arrow_back_rounded),
+    );
+    expect(back, findsNothing);
     expect(find.text('Polimer'), findsOneWidget);
     await tester.tap(find.text('Qadoq'));
     await tester.pumpAndSettle();
     expect(find.text('Polimer'), findsNothing);
     expect(find.text('Ish rejalari'), findsOneWidget);
     expect(find.text('Zavod xaritasi'), findsOneWidget);
-    await tester.tap(find.text('Qadoq'));
+    expect(find.text('Qadoq'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+    expect(tester.getCenter(back).dx,
+        lessThan(tester.getCenter(find.text('Qadoq')).dx));
+    await tester.tap(back);
     await tester.pumpAndSettle();
-    expect(find.text('Polimer'), findsOneWidget);
+    await tester.tap(find.text('Polimer'));
+    await tester.pumpAndSettle();
+    expect(back, findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(back, findsNothing);
+    expect(find.text('Qadoq'), findsOneWidget);
   });
 
   testWidgets('drawer stays open for a division and routes the selected page',
@@ -101,6 +113,12 @@ void main() {
     expect(find.text('Xodimlar'), findsOneWidget);
     expect(find.text('CPP'), findsOneWidget);
     expect(find.text('Boshqalar'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(key.currentState!.isDrawerOpen, isTrue);
+    expect(find.text('Qadoq'), findsOneWidget);
+    await tester.tap(find.text('Polimer'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Polietilen'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 300));
@@ -112,9 +130,20 @@ void main() {
       (tester) async {
     final cursors = <String?>[];
     await http.runWithClient(() async {
-      await tester.pumpWidget(
-          const LocalizedTestApp(home: WarehouseStockScreen(rolls: true)));
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        home: const DirectorHomeScreen(),
+        routes: {
+          AppRoutes.directorRolls: (_) =>
+              const WarehouseStockScreen(rolls: true),
+        },
+      ));
+      await tester.tap(find.text('Polimer'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('O‘ramalar ombori'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.menu_rounded), findsNothing);
       expect(cursors, ['', '2']);
       expect(find.text('Kley'), findsNothing);
       expect(find.text('PE 20'), findsOneWidget);
@@ -131,6 +160,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('PE 20'), findsOneWidget);
       expect(find.text('CPP 30'), findsNothing);
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Polietilen'), findsOneWidget);
+      expect(find.text('Qadoq'), findsNothing);
     },
         () => MockClient((request) async {
               expect(request.method, 'GET');

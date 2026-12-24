@@ -98,10 +98,12 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
       title: '',
       subtitle: '',
       nativeTopBar: true,
-      automaticallyImplyNativeLeading: false,
+      automaticallyImplyNativeLeading: directorQolipView,
+      backFallbackRoute: directorQolipView ? AppSession.instance.homeRoute : null,
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
       titleWidget: AppSearchField(
+        showLeading: !directorQolipView,
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: l10n.qolipText('home.search'),
