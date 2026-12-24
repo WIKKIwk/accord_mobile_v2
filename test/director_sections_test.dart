@@ -68,11 +68,37 @@ void main() {
       await tap('Anvar');
       await tap('Xomashyolar');
       await tap('Maxsus material');
+      final confirm = find.byTooltip('Tanlovni saqlash');
+      final close = find.byIcon(Icons.close_rounded);
+      expect(t.getCenter(confirm).dx, lessThan(t.getCenter(close).dx));
+      await t.enterText(find.byType(EditableText).last, 'cpp');
+      await t.pump(const Duration(milliseconds: 250));
+      await t.pumpAndSettle();
+      await tap('CPP');
+      expect(find.text('Xomashyolar (2)'), findsOneWidget);
+      await t.tap(confirm);
+      await t.pumpAndSettle();
+      expect(find.text('2 ta tanlangan'), findsOneWidget);
+      expect(section, isNull);
+      await tap('Xomashyolar');
+      expect(
+          t
+              .widgetList<Checkbox>(find.byType(Checkbox))
+              .where((c) => c.value == true),
+          hasLength(2));
+      await t.tap(find.text('CPP').last);
+      await t.pumpAndSettle();
+      expect(find.text('Xomashyolar (1)'), findsOneWidget);
+      await t.tap(close);
+      await t.pumpAndSettle();
+      expect(find.text('2 ta tanlangan'), findsOneWidget);
+      expect(find.text('CPP'), findsOneWidget);
       await tap('Master sozlamalarini bloklash');
       await tap('Saqlash');
       expect(section?['masters'], ['m']);
       expect(section?['locked'], true);
-      expect(section?['materials'], {'plastic': 'Maxsus material'});
+      expect(
+          section?['materials'], {'plastic': 'Maxsus material', 'cpp': 'CPP'});
       await tap('Yangi liniya');
       expect(find.text('Anvar'), findsOneWidget);
       await t.tap(find.byTooltip('Bo‘lim sozlamalari'));
@@ -102,13 +128,14 @@ void main() {
               if (req.url.path.endsWith('/director/sections')) {
                 if (req.method == 'POST') {
                   final body = jsonDecode(req.body) as Map<String, dynamic>;
-                  expect(body['materials'], ['plastic']);
+                  expect(
+                      body['materials'], unorderedEquals(['plastic', 'cpp']));
                   if (section != null) {
                     expect(body['revision'], section!['revision']);
                   }
                   section = {
                     ...body,
-                    'materials': {'plastic': 'Maxsus material'},
+                    'materials': {'plastic': 'Maxsus material', 'cpp': 'CPP'},
                     'revision': (section?['revision'] ?? 0) + 1,
                     'id': 's'
                   };
@@ -119,7 +146,7 @@ void main() {
                   'masters': [
                     {'id': 'm', 'name': 'Anvar'}
                   ],
-                  'materials': {'plastic': 'Maxsus material'}
+                  'materials': {'plastic': 'Maxsus material', 'cpp': 'CPP'}
                 });
               }
               if (req.url.path.endsWith('/apparatus-settings')) {

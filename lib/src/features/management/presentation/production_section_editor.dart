@@ -41,8 +41,11 @@ class _SectionEditorState extends State<_SectionEditor> {
   }
 
   Future<void> _pick(
-      String title, Map<String, String> options, Set<String> selected) async {
-    final items = options.keys.where((id) => !selected.contains(id)).toList()
+      String title, Map<String, String> options, Set<String> selected,
+      {required bool multiple}) async {
+    final items = options.keys
+        .where((id) => multiple || !selected.contains(id))
+        .toList()
       ..sort((a, b) =>
           options[a]!.toLowerCase().compareTo(options[b]!.toLowerCase()));
     if (items.isEmpty) {
@@ -52,25 +55,60 @@ class _SectionEditorState extends State<_SectionEditor> {
               : 'Barchasi tanlangan')));
       return;
     }
-    final id = await showModalBottomSheet<String>(
+    String subtitle(String id) =>
+        options.values.where((name) => name == options[id]).length > 1
+            ? id
+            : '';
+    bool matches(String id, String query) =>
+        options[id]!.toLowerCase().contains(query.trim().toLowerCase());
+
+    final picked = await showModalBottomSheet<Set<String>>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
         sheetAnimationStyle: kM3PickerSheetAnimation,
-        builder: (context) => M3PickerSheet<String>(
+        builder: (context) {
+          void add(String id) => Navigator.pop(context, {...selected, id});
+          if (!multiple) {
+            return M3PickerSheet<String>(
+              title: title,
+              hintText: 'Qidirish',
+              items: items,
+              itemTitle: (id) => options[id]!,
+              itemSubtitle: subtitle,
+              matchesQuery: matches,
+              onSelected: add,
+            );
+          }
+          return M3AsyncPickerSheet<String>(
             title: title,
             hintText: 'Qidirish',
-            items: items,
+            pageSize: items.length,
+            loadPage: (query, offset, limit) async => items
+                .where((id) => matches(id, query))
+                .skip(offset)
+                .take(limit)
+                .toList(),
             itemTitle: (id) => options[id]!,
-            itemSubtitle: (id) =>
-                options.values.where((name) => name == options[id]).length > 1
-                    ? id
-                    : '',
-            matchesQuery: (id, q) =>
-                options[id]!.toLowerCase().contains(q.trim().toLowerCase()),
-            onSelected: (id) => Navigator.pop(context, id)));
-    if (id != null && current) setState(() => selected.add(id));
+            itemSubtitle: subtitle,
+            itemKey: (id) => id,
+            multiSelectOnTap: true,
+            initialSelectedKeys: selected,
+            selectedCountLabel: (count) => '$title ($count)',
+            confirmSelectionTooltip: 'Tanlovni saqlash',
+            onSelected: add,
+            onMultiSelected: (ids) => Navigator.pop(context, <String>{
+              ...selected.where((id) => !options.containsKey(id)),
+              ...ids,
+            }),
+          );
+        });
+    if (picked != null && current) {
+      setState(() => selected
+        ..clear()
+        ..addAll(picked));
+    }
   }
 
   Future<void> _save({bool archive = false}) async {
@@ -116,14 +154,15 @@ class _SectionEditorState extends State<_SectionEditor> {
   }
 
   Widget _selection(String label, IconData icon, Map<String, String> options,
-      Set<String> selected) {
+      Set<String> selected,
+      {bool multiple = false}) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       MenuActionRow.withSubtitle(
           slot: M3SegmentedListGeometry.standaloneListSlotForIndex(0, 1),
           leading: Icon(icon),
           title: label,
           subtitle: '${selected.length} ta tanlangan',
-          onTap: () => _pick(label, options, selected)),
+          onTap: () => _pick(label, options, selected, multiple: multiple)),
       if (selected.isNotEmpty)
         Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -183,7 +222,8 @@ class _SectionEditorState extends State<_SectionEditor> {
                           _selection('Masterlar', Icons.groups_outlined,
                               data.masters, masters),
                           _selection('Xomashyolar', Icons.layers_outlined,
-                              data.materials, materials),
+                              data.materials, materials,
+                              multiple: true),
                           const Text(
                               'Tanlangan xomashyolar bo‘limdagi har bir masterga biriktiriladi.'),
                           SwitchListTile(
