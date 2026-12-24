@@ -228,6 +228,70 @@ void main() {
     }));
   });
 
+  test('Director reads orders and confirms cutting only in the active section',
+      () async {
+    final api = MobileApi.instance;
+    final session = AppSession.instance;
+    final workspace = PreparationWorkspace(
+        's',
+        SessionProfile.fromJson({
+          'role': 'tayyorlov_masteri',
+          'ref': 'm',
+          'capabilities': ['preparation.access'],
+        }));
+    const order = PreparationOrderListRow(
+      id: 'zakaz-1',
+      code: '1',
+      orderNumber: '1',
+      title: 'CPP',
+      customerName: 'Customer',
+      imageId: '',
+      position: 1,
+      cutKey: 'cut-1',
+    );
+    const page = PreparationOrderListWindow(
+      scope: 'preparation-all',
+      epoch: 'server',
+      revision: 1,
+      version: 'v1',
+      rows: [order],
+      total: 1,
+    );
+    final calls = <String>[];
+    await http.runWithClient(() async {
+      session.enterPreparation(workspace);
+      try {
+        final row = (await api.preparationOrders(phase: 'free')).rows.single;
+        expect(row.id, order.id);
+        await api.markPreparationOrdersCut({row.id: row.cutKey});
+      } finally {
+        session.leavePreparation(workspace);
+      }
+      await expectLater(
+          api.preparationOrders(), throwsA(isA<MobileApiException>()));
+      await expectLater(api.markPreparationOrdersCut({order.id: order.cutKey}),
+          throwsA(isA<MobileApiException>()));
+      expect(calls, ['GET', 'POST']);
+    },
+        () => MockClient((req) async {
+              calls.add(req.method);
+              expect(req.headers['authorization'], 'Bearer test');
+              expect(req.headers['x-preparation-section'], 's');
+              expect(req.headers['x-preparation-master'], 'm');
+              if (req.method == 'GET') {
+                expect(req.url.path, '/v1/mobile/preparation/orders');
+                expect(req.url.queryParameters['all_apparatus'], 'true');
+                return ok(page.toJson());
+              }
+              expect(req.url.path, '/v1/mobile/preparation/orders/mark-cut');
+              expect(jsonDecode(req.body)['orders'], {order.id: order.cutKey});
+              return ok({
+                'ok': true,
+                'confirmed_order_ids': [order.id]
+              });
+            }));
+  });
+
   for (final several in [false, true]) {
     testWidgets(
         'Director opens original catalog, writes and returns (several: $several)',

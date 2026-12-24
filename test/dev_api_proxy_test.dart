@@ -34,6 +34,8 @@ void main() {
       expect(request.method, 'POST');
       expect(request.uri.toString(), '/v1/mobile/items?q=a%2Bb');
       expect(request.headers.value('authorization'), 'Bearer synthetic');
+      expect(request.headers.value('x-preparation-section'), 'section-1');
+      expect(request.headers.value('x-preparation-master'), 'master-1');
       expect(await utf8.decoder.bind(request).join(), 'payload');
       request.response.statusCode = 201;
       request.response.headers.contentType = ContentType.json;
@@ -43,6 +45,8 @@ void main() {
     final request = await client.postUrl(
         Uri.parse('http://127.0.0.1:${bridge.port}/v1/mobile/items?q=a%2Bb'));
     request.headers.set('authorization', 'Bearer synthetic');
+    request.headers.set('x-preparation-section', 'section-1');
+    request.headers.set('x-preparation-master', 'master-1');
     request.write('payload');
     final response = await request.close();
     expect(response.statusCode, 201);
@@ -158,6 +162,41 @@ void main() {
     expect(response.statusCode, 200);
     await expectLater(
         utf8.decoder.bind(response).join(), throwsA(isA<HttpException>()));
+  });
+
+  test(
+      'director workspace preflight allows scoped reads, writes and live tickets',
+      () async {
+    final (_, bridge, client) = await setup((request) {
+      fail('Preflight must stay local');
+    });
+    const headers = [
+      'authorization',
+      'content-type',
+      'x-preparation-section',
+      'x-preparation-master',
+    ];
+    for (final (method, path) in [
+      ('GET', 'preparation/orders'),
+      ('PATCH', 'preparation/materials'),
+      ('POST', 'admin/inventory/transfers'),
+      ('POST', 'auth/live-ticket'),
+    ]) {
+      final request = await client.openUrl('OPTIONS',
+          Uri.parse('http://127.0.0.1:${bridge.port}/v1/mobile/$path'));
+      request.headers
+        ..set('origin', 'http://127.0.0.1:50072')
+        ..set('access-control-request-method', method)
+        ..set('access-control-request-headers', headers.join(','));
+      final response = await request.close();
+      expect(response.statusCode, 204);
+      expect(response.headers.value('access-control-allow-methods')!.split(','),
+          contains(method));
+      expect(response.headers.value('access-control-allow-headers')!.split(','),
+          containsAll(headers),
+          reason: path);
+      await response.drain<void>();
+    }
   });
 
   test('preflight only allows local preview origins without querying core',
