@@ -19,23 +19,15 @@ String _quantity(Map<String, num> totals) => totals.isEmpty
 
 extension _Stats on _ViewState {
   Widget masters(int index) {
-    final rows = staff
-        .where(
-            (r) => r['role'] == 'tayyorlov_masteri' && _area(r) == widget.area)
-        .toList();
-    final unassigned = staff
-        .where((r) =>
-            r['role'] == 'tayyorlov_masteri' &&
-            !const {'pe', 'cpp', 'other'}.contains(_area(r)))
-        .length;
+    final rows = staff.where(isMaster).toList();
+    final names =
+        (widget.productionData!['materials'] as Map).values.join(', ');
     return Column(children: [
-      if (unassigned > 0)
+      if (names.isNotEmpty)
         ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: Text('$unassigned ta ustaga HR yo‘nalish biriktirmagan'),
-            subtitle: const Text('Barcha ustalarni ko‘rish'),
-            onTap: () =>
-                Navigator.of(context).pushNamed(AppRoutes.directorPreparation)),
+            leading: const Icon(Icons.layers_outlined),
+            title: Text(names),
+            subtitle: const Text('Bo‘lim xomashyolari')),
       Expanded(
           child: _list(rows.length, (i, slot) {
         final r = rows[i];
@@ -43,7 +35,7 @@ extension _Stats on _ViewState {
             slot: slot,
             leading: _avatar(r),
             title: _name(r),
-            subtitle: _join([_areas[widget.area], _dept(r), _presence(r)]),
+            subtitle: _join([title, _dept(r), _presence(r)]),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => DirectorPreparationScreen(
                     master: AdminUserListEntry(
@@ -114,12 +106,11 @@ extension _Stats on _ViewState {
                       : '${entry.$3.length} ta yozuv',
                   value: entry.$4,
                   onTap: () => _open(context, entry.$1, sources(entry.$3)))),
-        if (polymer) ...[
+        if (production) ...[
           const SizedBox(height: 16),
           Text('Ishlab chiqarish jurnali',
               style: Theme.of(context).textTheme.titleMedium),
-          for (final row in staff.where(
-              (r) => r['role'] == 'tayyorlov_masteri' && _area(r) == area))
+          for (final row in staff.where(isMaster))
             ListTile(
                 leading: _avatar(row),
                 title: Text(_name(row)),
@@ -140,21 +131,27 @@ extension _Stats on _ViewState {
   Widget sources(_Rows data) => _list(data.length, (i, slot) {
         final r = data[i];
         final incident = r['occurred_at'] != null;
-        final title = _txt(r['place'] ?? r['item'] ?? r['id']);
+        final rowTitle = _txt(r['place'] ?? r['item'] ?? r['id']);
         final date = _when(r['stamp'] ?? r['occurred_at']);
         return SummaryCard(
             slot: slot,
             cornerRadius: 18,
-            title: title,
+            title: rowTitle,
             subtitle:
                 _join([date, r['machine'], r['person'] ?? r['description']]),
-            value: incident ? _txt(_areas[r['area']]) : _quantity(_totals([r])),
+            value: incident
+                ? _txt((sections[r['area']] ??
+                    _areas[r['area']] ??
+                    (production ? title : null)))
+                : _quantity(_totals([r])),
             onTap: () => _open(
                 context,
-                title,
+                rowTitle,
                 _details({
                   'Vaqt (Toshkent)': date,
-                  'Yo‘nalish': _areas[r['area']],
+                  'Yo‘nalish': (sections[r['area']] ??
+                      _areas[r['area']] ??
+                      (production ? title : null)),
                   'Buyurtma': r['order_id'],
                   'Uskuna yoki ombor': r['machine'],
                   'Xodim': r['person'],

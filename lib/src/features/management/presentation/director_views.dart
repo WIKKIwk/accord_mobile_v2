@@ -50,25 +50,31 @@ bool _match(String term, Iterable<Object?> fields) =>
     fields.any((v) => _txt(v).toLowerCase().contains(term));
 final _slot = M3SegmentedListGeometry.standaloneListSlotForIndex;
 
-enum DirectorSection { hr, staff, stats, polymer, clients, recent }
+enum DirectorSection { hr, staff, stats, production, clients, recent }
 
 class DirectorView extends StatefulWidget {
   const DirectorView.hr({super.key})
       : section = DirectorSection.hr,
-        area = '';
+        productionData = null,
+        settings = null;
   const DirectorView.staff({super.key})
       : section = DirectorSection.staff,
-        area = '';
+        productionData = null,
+        settings = null;
   const DirectorView.stats({super.key})
       : section = DirectorSection.stats,
-        area = 'qadoq';
-  const DirectorView.polymer(this.area, {super.key})
-      : section = DirectorSection.polymer;
+        productionData = null,
+        settings = null;
+  const DirectorView.production(this.productionData, {super.key, this.settings})
+      : section = DirectorSection.production;
   const DirectorView.molds({super.key, bool recent = false})
       : section = recent ? DirectorSection.recent : DirectorSection.clients,
-        area = '';
+        productionData = null,
+        settings = null;
   final DirectorSection section;
-  final String area;
+  final Map<String, dynamic>? productionData;
+  final Widget Function()? settings;
+  String get area => productionData?['id'] as String? ?? 'qadoq';
   @override
   State<DirectorView> createState() => _ViewState();
 }
@@ -84,13 +90,17 @@ class _ViewState extends State<DirectorView>
   _Rows staff = [], metrics = [], incidents = [], molds = [];
   DirectorSection get section => widget.section;
   bool get hr => section == DirectorSection.hr;
-  bool get polymer => section == DirectorSection.polymer;
+  bool get production => section == DirectorSection.production;
+  bool isMaster(_Row row) =>
+      row['role'] == 'tayyorlov_masteri' &&
+      (widget.productionData!['masters'] as List).contains(row['id']);
+  Map<String, String> sections = {};
   bool get isMold =>
       section == DirectorSection.clients || section == DirectorSection.recent;
   bool get current => mounted && scope == currentSessionReadScope();
   List<String> get labels => switch (section) {
         DirectorSection.hr => ['Xodimlar', 'Hodisalar'],
-        DirectorSection.polymer => ['Ish rejalari', 'Tarix', 'Xomashyolar'],
+        DirectorSection.production => ['Ish rejalari', 'Tarix', 'Xomashyolar'],
         DirectorSection.stats => ['Ko‘rsatkichlar', 'Hisobotlar'],
         _ => [],
       };
@@ -98,7 +108,7 @@ class _ViewState extends State<DirectorView>
         DirectorSection.hr => 'HR',
         DirectorSection.staff => 'Xodimlar',
         DirectorSection.stats => 'Tarix va statistika',
-        DirectorSection.polymer => _areas[widget.area]!,
+        DirectorSection.production => widget.productionData!['name'] as String,
         DirectorSection.clients => 'Mijozlar',
         DirectorSection.recent => 'Oxirgi ishlatish',
       };
@@ -117,13 +127,16 @@ class _ViewState extends State<DirectorView>
 
   Future<List<_Rows>> load() {
     Future<_Rows> read(String path, bool needed) => needed
-        ? MobileApi.instance.managementRows(path, days: days)
+        ? MobileApi.instance.managementRows(path, days: days,
+            onSections: (values) {
+            if (current) sections = values;
+          })
         : Future.value(<_Row>[]);
     return Future.wait([
       read('people/staff', !isMold && section != DirectorSection.stats),
       read('director/metrics', !isMold && !hr),
       read('people/incidents',
-          hr || polymer || section == DirectorSection.stats),
+          hr || production || section == DirectorSection.stats),
       read('director/molds', isMold),
     ]);
   }
@@ -139,7 +152,8 @@ class _ViewState extends State<DirectorView>
   Future<void> editRecord([_Row? person]) async {
     if (!current || !hr) return;
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-        builder: (_) => _RecordForm(person: person, scope: scope)));
+        builder: (_) =>
+            _RecordForm(person: person, scope: scope, sections: sections)));
     if (saved == true && current) await reload();
   }
 
@@ -180,6 +194,7 @@ class _ViewState extends State<DirectorView>
               ? DirectorQolipTabs(
                   index: section == DirectorSection.clients ? 2 : 3)
               : null,
+          showProfileAction: !production,
           backFallbackRoute: hr ? null : AppRoutes.directorHome,
           drawer: hr
               ? null
@@ -187,6 +202,18 @@ class _ViewState extends State<DirectorView>
                   drawer: true,
                   onNavigate: (r) => DrawerNavigation.openRoute(context, r)),
           actions: [
+            if (widget.settings case final settings?)
+              IconButton(
+                  tooltip: 'Bo‘lim sozlamalari',
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () async {
+                    if (!current) return;
+                    final saved = await Navigator.of(context).push<_Row>(
+                        MaterialPageRoute(builder: (_) => settings()));
+                    if (context.mounted && current && saved != null) {
+                      Navigator.pop(context);
+                    }
+                  }),
             if (section == DirectorSection.recent)
               IconButton(
                   tooltip: ascending ? 'Yangilari avval' : 'Eskilari avval',
@@ -233,7 +260,7 @@ class _ViewState extends State<DirectorView>
                                     peopleList(),
                                     incidentList()
                                   ],
-                                DirectorSection.polymer => [
+                                DirectorSection.production => [
                                     masters(0),
                                     statistics(),
                                     masters(2)

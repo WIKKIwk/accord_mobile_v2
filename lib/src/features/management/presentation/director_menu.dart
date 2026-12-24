@@ -1,5 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/session/session_read_scope.dart';
+import '../../../core/api/mobile_api.dart';
+import '../../../core/widgets/buttons/app_pill_button.dart';
+import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
+import '../../../core/widgets/pickers/m3_picker_sheet.dart';
+import '../../preparation/presentation/preparation_apparatus_workers_screen.dart';
+import 'director_views.dart';
 import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/navigation/drawer_navigation.dart';
@@ -8,6 +15,11 @@ import '../../../core/widgets/lists/menu_action_row.dart';
 import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+
+part 'production_section_editor.dart';
+
+const _production = 'Ishlab chiqarish';
+final _sectionRevision = ValueNotifier<int>(0);
 
 class DirectorHomeScreen extends StatelessWidget {
   const DirectorHomeScreen({super.key});
@@ -44,7 +56,7 @@ class _DirectorMenuState extends State<DirectorMenu> {
   static const groups = <String, List<_Entry>>{
     'Director': [
       ('Qadoq', Icons.inventory_2_outlined, 'Qadoq'),
-      ('Polimer', Icons.layers_outlined, 'Polimer'),
+      (_production, Icons.factory_outlined, _production),
     ],
     'Qadoq': [
       ('Qoliplar', Icons.grid_view_rounded, AppRoutes.qolipHome),
@@ -63,20 +75,89 @@ class _DirectorMenuState extends State<DirectorMenu> {
       ('Xomashyolar', Icons.science_outlined, AppRoutes.directorMaterials),
       ('Zavod xaritasi', Icons.factory_outlined, AppRoutes.adminFactoryMap),
     ],
-    'Polimer': [
-      ('Polietilen', Icons.layers_outlined, AppRoutes.directorPe),
-      ('CPP', Icons.layers_outlined, AppRoutes.directorCpp),
-      ('Boshqalar', Icons.more_horiz_rounded, AppRoutes.directorOther),
+    _production: [
       ('O‘ramalar ombori', Icons.inventory_2_outlined, AppRoutes.directorRolls),
       ('Xodimlar', Icons.groups_outlined, AppRoutes.directorStaff),
     ],
   };
 
   String group = 'Director';
+  final scope = currentSessionReadScope();
+  _Catalog? catalog;
+  bool loading = false;
+  bool archive = false;
+  int generation = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _sectionRevision.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    _sectionRevision.removeListener(_refresh);
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    if (group != _production || scope != currentSessionReadScope()) return;
+    final request = ++generation;
+    setState(() => loading = true);
+    _Catalog? result;
+    try {
+      result = _Catalog(await MobileApi.instance.productionSections(scope));
+    } catch (_) {
+      // Keep warehouse and staff links available during an outage.
+    }
+    if (!mounted ||
+        request != generation ||
+        scope != currentSessionReadScope()) {
+      return;
+    }
+    setState(() {
+      catalog = result;
+      loading = false;
+    });
+  }
+
+  Future<void> _open(String route) async {
+    if (scope != currentSessionReadScope()) return;
+    if (!route.startsWith('@')) {
+      widget.onNavigate(route);
+      return;
+    }
+    final data = catalog;
+    if (data == null || !RouteAccess.canOpen(AppRoutes.directorHome)) return;
+    if (route == '@new') {
+      await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => _SectionEditor(catalog: data)));
+      return;
+    }
+    final row = data.sections.where((s) => '@${s['id']}' == route).firstOrNull;
+    if (row == null) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => row['archived'] == true
+            ? _SectionEditor(catalog: data, section: row)
+            : DirectorView.production(row,
+                settings: () => _SectionEditor(catalog: data, section: row))));
+  }
 
   bool _select(String route) {
+    if (route == '@archive') {
+      setState(() => archive = !archive);
+      return true;
+    }
+    if (route == '@retry') {
+      _refresh();
+      return true;
+    }
     if (!groups.containsKey(route)) return false;
-    setState(() => group = route);
+    setState(() {
+      group = route;
+      archive = false;
+    });
+    if (route == _production) _refresh();
     return true;
   }
 
@@ -84,21 +165,38 @@ class _DirectorMenuState extends State<DirectorMenu> {
   Widget build(BuildContext context) {
     final back = group == 'Director'
         ? null
-        : NativeBackButtonSlot(onPressed: () => _select('Director'));
+        : NativeBackButtonSlot(
+            onPressed: () => _select(archive ? '@archive' : 'Director'));
+    final title = archive ? 'Arxiv' : group;
+    final data = catalog;
     final entries = <_Entry>[
-      for (final entry in groups[group]!)
-        if (groups.containsKey(entry.$3) || RouteAccess.canOpen(entry.$3))
-          entry,
+      if (group == _production) ...[
+        if (data != null)
+          for (final row in data.sections)
+            if (row['archived'] == archive)
+              (row['name'] as String, Icons.layers_outlined, '@${row['id']}'),
+        if (data == null && !loading)
+          ('Bo‘limlarni qayta yuklash', Icons.refresh, '@retry'),
+      ],
+      if (!archive)
+        for (final entry in groups[group]!)
+          if (groups.containsKey(entry.$3) || RouteAccess.canOpen(entry.$3))
+            entry,
+      if (group == _production && data != null && !archive) ...[
+        ('Bo‘lim yaratish', Icons.add_rounded, '@new'),
+        if (data.sections.any((s) => s['archived'] == true))
+          ('Arxiv', Icons.archive_outlined, '@archive'),
+      ],
     ];
     if (widget.drawer) {
       return RoleNavigationDrawer(
         selectedIndex: -1,
         onSelectGroup: _select,
-        headerLabel: back == null ? null : group,
+        headerLabel: back == null ? null : title,
         headerLeading: back,
         onNavigate: (route) {
           widget.onOpenGroup?.call(group);
-          widget.onNavigate(route);
+          _open(route);
         },
         destinations: [
           for (final (title, icon, route) in entries)
@@ -114,10 +212,19 @@ class _DirectorMenuState extends State<DirectorMenu> {
     return PopScope(
       canPop: group == 'Director',
       onPopInvokedWithResult: (popped, _) {
-        if (!popped && mounted) _select('Director');
+        if (!popped && mounted) _select(archive ? '@archive' : 'Director');
       },
       child: AppShell(
-        title: group,
+        title: title,
+        appBarBottomLoading: group == _production && loading,
+        actions: group == _production
+            ? [
+                IconButton(
+                    tooltip: 'Yangilash',
+                    icon: const Icon(Icons.refresh_rounded),
+                    onPressed: loading ? null : _refresh)
+              ]
+            : null,
         subtitle: '',
         nativeTopBar: true,
         leading: back,
@@ -129,6 +236,8 @@ class _DirectorMenuState extends State<DirectorMenu> {
         ),
         child: ListView(
           children: [
+            if (archive && entries.isEmpty && !loading)
+              const Center(child: Text('Arxiv bo‘sh')),
             M3SegmentSpacedColumn(children: [
               for (var i = 0; i < entries.length; i++)
                 MenuActionRow(
@@ -138,7 +247,7 @@ class _DirectorMenuState extends State<DirectorMenu> {
                   icon: entries[i].$2,
                   onTap: () {
                     final route = entries[i].$3;
-                    if (!_select(route)) widget.onNavigate(route);
+                    if (!_select(route)) _open(route);
                   },
                 ),
             ]),

@@ -45,7 +45,7 @@ extension MobileApiPreparationProduction on MobileApi {
   Future<Map<String, dynamic>> _productionRead(
       String path, Map<String, String> query, {String? masterRef}) async {
     if (masterRef != null) {
-      return _directorRead('preparation/production/$path',
+      return _directorRequest('preparation/production/$path',
           {...query, 'master_ref': masterRef}, currentSessionReadScope());
     }
     final key = _preparationStorageKey();

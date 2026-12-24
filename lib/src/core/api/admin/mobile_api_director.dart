@@ -1,8 +1,9 @@
 part of '../mobile_api.dart';
 
 extension MobileApiDirector on MobileApi {
-  Future<Map<String, dynamic>> _directorRead(
-      String path, Map<String, String> params, String scope) async {
+  Future<Map<String, dynamic>> _directorRequest(
+      String path, Map<String, String> params, String scope,
+      {Map<String, dynamic>? section}) async {
     void check() {
       if (currentSessionReadScope() != scope ||
           AppSession.instance.profile?.role != UserRole.director ||
@@ -13,22 +14,40 @@ extension MobileApiDirector on MobileApi {
 
     final response = await _sendAuthorized(() {
       check();
-      return _get(
-          Uri.parse('${MobileApi.baseUrl}/v1/mobile/$path')
-              .replace(queryParameters: params),
-          headers: _headers(requireToken()));
+      final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/$path')
+          .replace(queryParameters: params);
+      final headers = _headers(requireToken());
+      if (section == null) return _get(uri, headers: headers);
+      return _post(uri,
+          headers: headers..['Content-Type'] = 'application/json',
+          body: jsonEncode(section));
     });
     check();
     return _preparationResponse(response);
   }
 
+  Future<Map<String, dynamic>> productionSections(String scope) =>
+      _directorRequest('director/sections', const {}, scope);
+
+  Future<Map<String, dynamic>> saveProductionSection(
+      String scope, Map<String, dynamic> input) async {
+    final response = await _directorRequest(
+        'director/sections', const {}, scope,
+        section: input);
+    if (response['saved'] != true) throw StateError('Bo‘lim saqlanmadi');
+    return response['section'] as Map<String, dynamic>;
+  }
+
   Future<List<Map<String, dynamic>>> managementRows(String path,
-      {int days = 30}) async {
+      {int days = 30, void Function(Map<String, String>)? onSections}) async {
     final scope = currentSessionReadScope();
     final query = {'days': '$days'};
     final data = path.startsWith('people/')
         ? await _peopleRequest(path, scope, query: query)
-        : await _directorRead(path, query, scope);
+        : await _directorRequest(path, query, scope);
+    if (data['sections'] case final Map values) {
+      onSections?.call(Map<String, String>.from(values));
+    }
     return (data['items'] as List).cast<Map<String, dynamic>>();
   }
 
@@ -72,8 +91,10 @@ extension MobileApiDirector on MobileApi {
   }
 
   Future<PreparationSnapshot> directorPreparation(String master) async =>
-      PreparationSnapshot.fromJson(await _directorRead('director/preparation',
-          {'master_ref': master}, currentSessionReadScope()));
+      PreparationSnapshot.fromJson(await _directorRequest(
+          'director/preparation',
+          {'master_ref': master},
+          currentSessionReadScope()));
 
   Future<List<AdminRawMaterialStockEntry>> directorStock() async {
     final scope = currentSessionReadScope();
@@ -82,7 +103,7 @@ extension MobileApiDirector on MobileApi {
     String after = '';
     while (true) {
       final page =
-          await _directorRead('director/stock', {'after': after}, scope);
+          await _directorRequest('director/stock', {'after': after}, scope);
       final rows = page['items'] as List;
       for (final row in rows) {
         items.add(

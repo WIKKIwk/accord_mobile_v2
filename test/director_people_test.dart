@@ -146,7 +146,7 @@ void main() {
                       },
                       {
                         'id': 'b2',
-                        'area': 'pe',
+                        'area': 'section-1',
                         'kind': 'output',
                         'kg': 102,
                         'item': 'PE partiya',
@@ -276,9 +276,17 @@ void main() {
       expect(DateTime.parse(saved.single['occurred_at']).isUtc, isTrue);
     });
   });
-  testWidgets('polymer shows only the assigned master and its production',
+  testWidgets(
+      'production section uses assigned masters independently of HR labels',
       (t) async {
-    await show(t, const DirectorView.polymer('pe'), () async {
+    await show(
+        t,
+        const DirectorView.production({
+          'name': '3-sex',
+          'id': 'section-1',
+          'masters': ['u1'],
+          'materials': {'pe': 'PE'}
+        }), () async {
       expect(find.text('PE usta'), findsOneWidget);
       expect(find.text('CPP usta'), findsNothing);
       await t.tap(find.text('Tarix'));

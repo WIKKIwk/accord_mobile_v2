@@ -2,6 +2,8 @@ part of '../mobile_api.dart';
 
 bool _preparationSending = false;
 
+typedef DirectorSettingsTarget = ({String sectionId, String masterRef});
+
 extension MobileApiPreparation on MobileApi {
   String _preparationStorageKey() {
     final profile = AppSession.instance.profile;
@@ -95,8 +97,8 @@ extension MobileApiPreparation on MobileApi {
     return PreparationSnapshot.fromJson(_preparationResponse(response));
   }
 
-  Future<Map<String, dynamic>?> preparationApparatusSettings() async {
-    final data = await _preparationSettingsRequest('apparatus-settings');
+  Future<Map<String, dynamic>?> preparationApparatusSettings({DirectorSettingsTarget? target}) async {
+    final data = await _preparationSettingsRequest('apparatus-settings', target: target);
     if (!data.containsKey('settings')) {
       throw const FormatException('Apparat sozlamalari topilmadi');
     }
@@ -104,9 +106,10 @@ extension MobileApiPreparation on MobileApi {
   }
 
   Future<void> savePreparationApparatusSettings(
-      Map<String, Object?> settings) async {
+      Map<String, Object?> settings, {DirectorSettingsTarget? target}) async {
     final data = await _preparationSettingsRequest(
       'apparatus-settings',
+      target: target,
       settings: settings,
     );
     if (data['ok'] != true) {
@@ -181,40 +184,40 @@ extension MobileApiPreparation on MobileApi {
     }
   }
 
-  Future<void> savePreparationWorkerRequirement(bool workerRequired) =>
-      _patchPreparationApparatusSettings({'worker_required': workerRequired});
+  Future<void> savePreparationWorkerRequirement(bool workerRequired, {DirectorSettingsTarget? target}) =>
+      _patchPreparationApparatusSettings({'worker_required': workerRequired}, target: target);
 
-  Future<void> savePreparationRezkaApparatus(bool enabled) =>
-      _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled});
+  Future<void> savePreparationRezkaApparatus(bool enabled, {DirectorSettingsTarget? target}) =>
+      _patchPreparationApparatusSettings({'rezka_apparatus_enabled': enabled}, target: target);
 
   Future<void> savePreparationQueuePolicy(
     String id,
     ApparatusQueuePolicy expected,
-    ApparatusQueuePolicy policy,
-  ) =>
+    ApparatusQueuePolicy policy, {DirectorSettingsTarget? target}) =>
       _patchPreparationApparatusSettings({
         'queue_policy': {
           'apparatus_id': id,
           'expected': expected.apiValue,
           'policy': policy.apiValue,
         },
-      });
+      }, target: target);
 
-  Future<void> savePreparationMachine(Map<String, Object?> machine) =>
+  Future<void> savePreparationMachine(Map<String, Object?> machine, {DirectorSettingsTarget? target}) =>
       _patchPreparationApparatusSettings({
         (machine['stage'] == 'metalayzer' ? 'metalayzer_machine' : 'rezka_machine'): machine,
-      });
+      }, target: target);
 
-  Future<void> savePreparationCppApparatus(bool enabled) =>
-      _patchPreparationApparatusSettings({'cpp_apparatus_enabled': enabled});
+  Future<void> savePreparationCppApparatus(bool enabled, {DirectorSettingsTarget? target}) =>
+      _patchPreparationApparatusSettings({'cpp_apparatus_enabled': enabled}, target: target);
 
-  Future<void> savePreparationRezkaSetup(Map<String, Object?> setup) =>
-      _patchPreparationApparatusSettings({'rezka_setup': setup});
+  Future<void> savePreparationRezkaSetup(Map<String, Object?> setup, {DirectorSettingsTarget? target}) =>
+      _patchPreparationApparatusSettings({'rezka_setup': setup}, target: target);
 
   Future<void> _patchPreparationApparatusSettings(
-      Map<String, Object?> settings) async {
+      Map<String, Object?> settings, {DirectorSettingsTarget? target}) async {
     final data = await _preparationSettingsRequest(
       'apparatus-settings',
+      target: target,
       settings: settings,
       method: 'PATCH',
     );
@@ -359,8 +362,17 @@ extension MobileApiPreparation on MobileApi {
     Map<String, String>? query,
     String method = 'PUT',
     bool worker = false,
+    DirectorSettingsTarget? target,
   }) async {
     String sessionKey() {
+      if (target != null) {
+        final session = AppSession.instance;
+        if (path != 'apparatus-settings' || session.profile?.role != UserRole.director ||
+            !session.can('director.access') || !session.isLoggedIn) {
+          throw StateError('Director sessiyasi o‘zgargan');
+        }
+        return currentSessionReadScope();
+      }
       if (!worker) return _preparationStorageKey();
       final session = AppSession.instance;
       if (!session.isLoggedIn || session.profile?.role != UserRole.tayyorlovIshchisi) {
@@ -372,7 +384,9 @@ extension MobileApiPreparation on MobileApi {
 
     final key = sessionKey();
     final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/preparation/$path')
-        .replace(queryParameters: query);
+        .replace(queryParameters: target == null ? query : {
+          'master_ref': target.masterRef, 'section_id': target.sectionId,
+        });
     final response = await _sendAuthorized(() {
       if (sessionKey() != key) {
         throw StateError('Akkaunt o‘zgargan');

@@ -110,7 +110,11 @@ extension _People on _ViewState {
                   ? 'Kiritilmagan'
                   : c['birth_date'])),
           ListTile(
-              title: Text(_join([_areas[_area(r)], _dept(r), c?['position']])),
+              title: Text(_join([
+                sections[_area(r)] ?? _areas[_area(r)],
+                _dept(r),
+                c?['position']
+              ])),
               subtitle: Text(_join([r['work_date'], _presence(r)]))),
           ListTile(
               title: Text('$days kunlik ish hajmi'),
@@ -160,7 +164,9 @@ Widget _pick(String value, String label, List<String> choices,
             ])));
 
 class _RecordForm extends StatefulWidget {
-  const _RecordForm({required this.person, required this.scope});
+  const _RecordForm(
+      {required this.person, required this.scope, required this.sections});
+  final Map<String, String> sections;
   final _Row? person;
   final String scope;
   @override
@@ -229,11 +235,6 @@ class _RecordFormState extends State<_RecordForm> {
   Future<void> save() async {
     if (!valid || busy) return;
     final person = r;
-    if (person?['role'] == 'tayyorlov_masteri' &&
-        !const {'pe', 'cpp', 'other'}.contains(area)) {
-      setState(() => problem = 'Tayyorlov ustasining yo‘nalishini tanlang');
-      return;
-    }
     final name = _txt(fields['name'] ?? person?['name']);
     if (person != null
         ? name.isEmpty
@@ -311,14 +312,22 @@ class _RecordFormState extends State<_RecordForm> {
                   field('department', 'Bo‘lim'),
                   field('position', 'Lavozim'),
                 ],
-                DropdownButtonFormField<String>(
-                    initialValue: area,
-                    decoration: const InputDecoration(labelText: 'Yo‘nalish'),
-                    items: [
-                      for (final a in _areas.entries)
-                        DropdownMenuItem(value: a.key, child: Text(a.value))
-                    ],
-                    onChanged: (v) => setState(() => area = v!)),
+                if (r?['role'] != 'tayyorlov_masteri')
+                  DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      initialValue: area,
+                      decoration: const InputDecoration(labelText: 'Yo‘nalish'),
+                      items: [
+                        for (final a in <String, String>{
+                          'qadoq': 'Qadoq',
+                          'shared': 'Umumiy',
+                          ...widget.sections,
+                          if (!widget.sections.containsKey(area))
+                            area: _areas[area] ?? 'Arxivdagi bo‘lim',
+                        }.entries)
+                          DropdownMenuItem(value: a.key, child: Text(a.value))
+                      ],
+                      onChanged: (v) => setState(() => area = v!)),
                 ListTile(
                     onTap: date,
                     leading: const Icon(Icons.calendar_month_outlined),

@@ -72,10 +72,10 @@ void main() {
       matching: find.byIcon(Icons.arrow_back_rounded),
     );
     expect(back, findsNothing);
-    expect(find.text('Polimer'), findsOneWidget);
+    expect(find.text('Ishlab chiqarish'), findsOneWidget);
     await tester.tap(find.text('Qadoq'));
     await tester.pumpAndSettle();
-    expect(find.text('Polimer'), findsNothing);
+    expect(find.text('Ishlab chiqarish'), findsNothing);
     expect(find.text('Ish rejalari'), findsOneWidget);
     expect(find.text('Zavod xaritasi'), findsOneWidget);
     expect(find.text('Qadoq'), findsOneWidget);
@@ -84,7 +84,7 @@ void main() {
         lessThan(tester.getCenter(find.text('Qadoq')).dx));
     await tester.tap(back);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Polimer'));
+    await tester.tap(find.text('Ishlab chiqarish'));
     await tester.pumpAndSettle();
     expect(back, findsOneWidget);
     await tester.binding.handlePopRoute();
@@ -106,24 +106,24 @@ void main() {
     ));
     key.currentState!.openDrawer();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Polimer'));
+    await tester.tap(find.text('Ishlab chiqarish'));
     await tester.pumpAndSettle();
     expect(key.currentState!.isDrawerOpen, isTrue);
     expect(find.text('Qoliplar'), findsNothing);
     expect(find.text('Xodimlar'), findsOneWidget);
-    expect(find.text('CPP'), findsOneWidget);
-    expect(find.text('Boshqalar'), findsOneWidget);
+    expect(find.text('CPP'), findsNothing);
+    expect(find.text('Boshqalar'), findsNothing);
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
     expect(key.currentState!.isDrawerOpen, isTrue);
     expect(find.text('Qadoq'), findsOneWidget);
-    await tester.tap(find.text('Polimer'));
+    await tester.tap(find.text('Ishlab chiqarish'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Polietilen'));
+    await tester.tap(find.text('Xodimlar'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 300));
     expect(key.currentState!.isDrawerOpen, isFalse);
-    expect(selected, [AppRoutes.directorPe]);
+    expect(selected, [AppRoutes.directorStaff]);
   });
 
   testWidgets('roll filters use all stock pages and exclude non-film materials',
@@ -138,7 +138,7 @@ void main() {
               const WarehouseStockScreen(rolls: true),
         },
       ));
-      await tester.tap(find.text('Polimer'));
+      await tester.tap(find.text('Ishlab chiqarish'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('O‘ramalar ombori'));
       await tester.pumpAndSettle();
@@ -162,11 +162,22 @@ void main() {
       expect(find.text('CPP 30'), findsNothing);
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
-      expect(find.text('Polietilen'), findsOneWidget);
+      expect(find.text('3-sex'), findsOneWidget);
       expect(find.text('Qadoq'), findsNothing);
     },
         () => MockClient((request) async {
               expect(request.method, 'GET');
+              if (request.url.path.endsWith('/director/sections')) {
+                return http.Response(
+                    jsonEncode({
+                      'items': [
+                        {'name': '3-sex', 'id': 's1', 'archived': false}
+                      ],
+                      'materials': {},
+                      'masters': []
+                    }),
+                    200);
+              }
               expect(request.url.path, '/v1/mobile/director/stock');
               cursors.add(request.url.queryParameters['after']);
               final first = cursors.length == 1;

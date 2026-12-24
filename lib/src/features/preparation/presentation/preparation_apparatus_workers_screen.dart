@@ -27,14 +27,15 @@ enum _SettingsPage {
 }
 
 class PreparationApparatusWorkersScreen extends StatefulWidget {
-  const PreparationApparatusWorkersScreen({super.key, this.additional = false})
+  const PreparationApparatusWorkersScreen({super.key, this.additional = false, this.target})
       : _detail = null;
 
-  const PreparationApparatusWorkersScreen._page(this._detail)
+  const PreparationApparatusWorkersScreen._page(this._detail, this.target)
       : additional = false;
   final _SettingsPage? _detail;
 
   final bool additional;
+  final DirectorSettingsTarget? target;
 
   @override
   State<PreparationApparatusWorkersScreen> createState() =>
@@ -60,6 +61,7 @@ class _PreparationApparatusWorkersScreenState
   List<PreparationRezkaMachine> _metal = const [];
   bool _rezkaApparatusEnabled = false;
   bool _cppApparatusEnabled = false;
+  bool _locked = false;
   bool _saving = false;
   bool _savingWorkerRequirement = false;
   bool _savingRezkaApparatus = false;
@@ -78,11 +80,12 @@ class _PreparationApparatusWorkersScreenState
   }
 
   Future<void> _loadSettings() async {
-    final settings = await MobileApi.instance.preparationApparatusSettings();
+    final settings = await MobileApi.instance.preparationApparatusSettings(target: widget.target);
     if (!mounted || !_current || settings == null) return;
     final (minimum: min, maximum: max) = preparationApparatusWidthsMm(settings);
     final rules = settings['width_rules'] as List?;
     setState(() {
+      _locked = settings['director_locked'] == true;
       _workerRequired = settings['worker_required'] == true;
       _machines = PreparationRezkaMachine.parse(settings['rezka_machines']);
       _metal = PreparationRezkaMachine.parse(settings['metalayzer_machines']);
@@ -120,7 +123,7 @@ class _PreparationApparatusWorkersScreenState
       : formatQuantity(value, decimalPlaces: 6, trimTrailingZeros: true);
 
   Future<void> _saveSettings() async {
-    if (!_current ||
+    if (!_current || _locked ||
         _saving ||
         _savingRezkaApparatus ||
         !_form.currentState!.validate()) {
@@ -143,7 +146,7 @@ class _PreparationApparatusWorkersScreenState
         await MobileApi.instance.savePreparationRezkaSetup({
           'large': _largeRezka.toJson(),
           'small': _smallRezka.toJson(),
-        });
+        }, target: widget.target);
         if (!mounted || !_current) return;
         Navigator.of(context).pop(true);
         return;
@@ -161,7 +164,7 @@ class _PreparationApparatusWorkersScreenState
               'extra_mm': _number(rule.extra)!,
             },
         ],
-      });
+      }, target: widget.target);
       if (!mounted || !_current) return;
       _limitsChanged = false;
       _notify('Sozlamalar serverda saqlandi');
@@ -188,7 +191,7 @@ class _PreparationApparatusWorkersScreenState
     if (!_current || current == next || _savingPolicies.contains(id)) return;
     setState(() => _savingPolicies.add(id));
     try {
-      await MobileApi.instance.savePreparationQueuePolicy(id, current, next);
+      await MobileApi.instance.savePreparationQueuePolicy(id, current, next, target: widget.target);
       if (mounted && _current) {
         setState(() => _policies = {..._policies, id: next.apiValue});
       }
@@ -227,10 +230,10 @@ class _PreparationApparatusWorkersScreenState
     if (!_current || _savingWorkerRequirement) return;
     setState(() => _savingWorkerRequirement = true);
     try {
-      await MobileApi.instance.savePreparationWorkerRequirement(required);
+      await MobileApi.instance.savePreparationWorkerRequirement(required, target: widget.target);
       if (mounted && _current) {
         setState(() => _workerRequired = required);
-        PreparationWorkersNavigation.update(context, required);
+        if (widget.target == null) PreparationWorkersNavigation.update(context, required);
       }
     } catch (error) {
       if (mounted && _current) {
@@ -247,7 +250,7 @@ class _PreparationApparatusWorkersScreenState
     if (!_current || _saving || _savingRezkaApparatus) return;
     setState(() => _savingRezkaApparatus = true);
     try {
-      await MobileApi.instance.savePreparationRezkaApparatus(enabled);
+      await MobileApi.instance.savePreparationRezkaApparatus(enabled, target: widget.target);
       if (mounted && _current) setState(() => _rezkaApparatusEnabled = enabled);
     } catch (error) {
       if (mounted && _current) {
@@ -264,7 +267,7 @@ class _PreparationApparatusWorkersScreenState
     if (!_current || _savingCppApparatus) return;
     setState(() => _savingCppApparatus = true);
     try {
-      await MobileApi.instance.savePreparationCppApparatus(enabled);
+      await MobileApi.instance.savePreparationCppApparatus(enabled, target: widget.target);
       if (_current && mounted) setState(() => _cppApparatusEnabled = enabled);
     } catch (error) {
       if (_current && mounted) {
@@ -398,7 +401,7 @@ class _PreparationApparatusWorkersScreenState
   }
 
   Future<void> _reloadMachines() async {
-    final settings = await MobileApi.instance.preparationApparatusSettings();
+    final settings = await MobileApi.instance.preparationApparatusSettings(target: widget.target);
     if (!mounted || !_current || settings == null) return;
     setState(() {
       _rezkaSetup = settings['rezka_setup'] as Map<String, dynamic>?;
@@ -490,7 +493,7 @@ class _PreparationApparatusWorkersScreenState
   Future<void> _openPage(_SettingsPage page) async {
     if (!_current) return;
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => PreparationApparatusWorkersScreen._page(page),
+      builder: (_) => PreparationApparatusWorkersScreen._page(page, widget.target),
     ));
     if (saved == true && mounted && _current) {
       _refreshSettings();
@@ -538,7 +541,7 @@ class _PreparationApparatusWorkersScreenState
           if (!machine.active) 'Nofaol',
         ].join(' • '),
         iconTint: machine.active ? null : scheme.onSurfaceVariant,
-        onTap: _saving ? null : () => _editMachine(machine),
+        onTap: _saving || _locked ? null : () => _editMachine(machine),
       ));
     }
 
@@ -599,7 +602,7 @@ class _PreparationApparatusWorkersScreenState
             ),
           const SizedBox(height: 12),
           AppPillButton(
-            onPressed: _saving ? null : () => _editMachine(null),
+            onPressed: _saving || _locked ? null : () => _editMachine(null),
             icon: Icons.add_rounded,
             label: 'Apparat qo‘shish',
           ),
@@ -854,7 +857,7 @@ class _PreparationApparatusWorkersScreenState
               if (!metal) 'max_width_mm': int.parse(width.trim()),
               if (!metal) 'diameter_enabled': diameter,
               'active': active,
-            });
+            }, target: widget.target);
             if (sheet.mounted) Navigator.of(sheet).pop(true);
           } catch (error) {
             if (!context.mounted) return;
@@ -1198,7 +1201,7 @@ class _PreparationApparatusWorkersScreenState
           subtitle: '',
           nativeTopBar: true,
           contentPadding: EdgeInsets.zero,
-          drawer: page != null
+          drawer: page != null || widget.target != null
               ? null
               : PreparationDrawer(
                   selectedRouteName: widget.additional
@@ -1206,7 +1209,7 @@ class _PreparationApparatusWorkersScreenState
                       : AppRoutes.preparationApparatusWorkers,
                   workersEnabled: _workerRequired,
                 ),
-          bottom: page != null ? null : const PreparationDock(),
+          bottom: page != null || widget.target != null ? null : const PreparationDock(),
           child: ListenableBuilder(
             listenable: _session.revision,
             builder: (context, _) {
@@ -1229,9 +1232,17 @@ class _PreparationApparatusWorkersScreenState
                   }
                   return Material(
                     type: MaterialType.transparency,
-                    child: !widget.additional && widget._detail == null
-                        ? _buildMachineDirectory(context)
-                        : _buildForm(context),
+                    child: Column(children: [
+                      if (_locked)
+                        const ListTile(
+                          leading: Icon(Icons.lock_outline_rounded),
+                          title: Text('Sozlamalarni direktor boshqaradi'),
+                          subtitle: Text('Faqat ko‘rish mumkin'),
+                        ),
+                      Expanded(child: !widget.additional && widget._detail == null
+                          ? _buildMachineDirectory(context)
+                          : _buildForm(context)),
+                    ]),
                   );
                 },
               );
@@ -1251,7 +1262,7 @@ class _PreparationApparatusWorkersScreenState
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
-          child: Form(
+          child: ExcludeFocus(excluding: _locked, child: IgnorePointer(ignoring: _locked, child: Form(
             key: _form,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1407,7 +1418,7 @@ class _PreparationApparatusWorkersScreenState
                           ),
                         ],
             ),
-          ),
+          ))),
         ),
       ),
     );
