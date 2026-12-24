@@ -502,7 +502,9 @@ Route<dynamic> _appRouterOnGenerateRoute(
         settings,
         WorkerDetailScreen(
           entry: entry,
-          chatTarget: _adminChatTarget(entry),
+          readOnly: AppSession.instance.profile?.role == UserRole.director,
+          chatTarget: AppSession.instance.profile?.role == UserRole.director
+              ? null : _adminChatTarget(entry),
         ),
       );
     case AppRoutes.adminWorkerProfileDetail:

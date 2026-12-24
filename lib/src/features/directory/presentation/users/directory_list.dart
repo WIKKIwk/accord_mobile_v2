@@ -46,7 +46,7 @@ extension _DirectoryList on _UserDirectoryScreenState {
   void _selectKind(AdminUserKind kind) {
     if (_salesManager && kind != AdminUserKind.customer) return;
     _userManuallySelectedRole = true;
-    unawaited(DirectoryRoleStore.instance.saveRole(kind));
+    if (!_director) unawaited(DirectoryRoleStore.instance.saveRole(kind));
     if (_selectedKind == kind) {
       _applyStateChange(() => _roleMenuOpen = false);
       return;
@@ -70,7 +70,7 @@ extension _DirectoryList on _UserDirectoryScreenState {
   }
 
   Future<void> _restoreSavedRolePreference() async {
-    if (_salesManager) return;
+    if (_director || _salesManager) return;
     final savedRole = await DirectoryRoleStore.instance.loadSavedRole();
     if (!mounted || _userManuallySelectedRole || savedRole == null) {
       return;

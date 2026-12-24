@@ -131,7 +131,7 @@ extension _WorkerDetailActions
               onTimeout: () => throw Exception('Omborlar yuklash vaqti tugadi'),
             )
           : const <String>[];
-      final assignedResponsibilities = _isTayyorlovMasteri
+      final assignedResponsibilities = _isTayyorlovMasteri && !widget.readOnly
           ? await _loadAssignedResponsibilities().timeout(
               const Duration(seconds: 15),
               onTimeout: () =>

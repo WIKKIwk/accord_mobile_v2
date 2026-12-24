@@ -123,7 +123,8 @@ class _WorkerProfileBody extends StatelessWidget {
             _InfoRow(l10n.adminText('detail.ref'), worker.id),
             _InfoRow(l10n.adminText('profile.phone'), worker.phone),
             _InfoRow(l10n.adminText('detail.level'), worker.level),
-            _InfoRow(l10n.adminText('detail.item_code'), worker.code),
+            if (worker.code.isNotEmpty)
+              _InfoRow(l10n.adminText('detail.item_code'), worker.code),
           ],
         ),
         _WorkerApparatusCard(

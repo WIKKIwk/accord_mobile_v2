@@ -46,12 +46,14 @@ String _directoryKindLabel(AppLocalizations l10n, AdminUserKind kind) {
 class DirectoryRoleFilter extends StatelessWidget {
   const DirectoryRoleFilter({
     super.key,
+    this.staffOnly = false,
     required this.selectedKind,
     required this.expanded,
     required this.onToggle,
     required this.onSelect,
   });
 
+  final bool staffOnly;
   final AdminUserKind? selectedKind;
   final bool expanded;
   final VoidCallback onToggle;
@@ -74,6 +76,10 @@ class DirectoryRoleFilter extends StatelessWidget {
       optionKeyPrefix: 'admin-users-role-option-chip',
       options: [
         for (final kind in _directoryTabKinds)
+          if (!staffOnly || !const {
+            AdminUserKind.customer, AdminUserKind.supplier, AdminUserKind.werka,
+            AdminUserKind.materialTaminotchi, AdminUserKind.director,
+          }.contains(kind))
           FilterChipOption(
             value: kind,
             label: _directoryKindLabel(l10n, kind),

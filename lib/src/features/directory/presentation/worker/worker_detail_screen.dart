@@ -231,7 +231,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                   onDisablePreparationLogin: _disablePreparationLogin,
                 ),
               ),
-              if (_isTayyorlovMasteri) ...[
+              if (_isTayyorlovMasteri && !widget.readOnly) ...[
                 const SizedBox(height: 12),
                 AppSegmentSurfaceCard(
                   padding: const EdgeInsets.all(16),
@@ -291,7 +291,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
                   onRetry: _reloadProfileDetail,
                 ),
               ],
-              if (!widget.readOnly && _showActivity) ...[
+              if (_showActivity && (!widget.readOnly || AppSession.instance.profile?.role == UserRole.director)) ...[
                 const SizedBox(height: 12),
                 OutlinedButton(
                   style: appOutlinedActionButtonStyle(

@@ -63,13 +63,14 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
 
   bool _userManuallySelectedRole = false;
 
+  bool get _director => AppSession.instance.profile?.role == UserRole.director;
   bool get _salesManager =>
       AppSession.instance.profile?.role == UserRole.salesManager;
 
   @override
   void initState() {
     super.initState();
-    _selectedKind = _salesManager
+    _selectedKind = _director ? AdminUserKind.worker : _salesManager
         ? AdminUserKind.customer
         : DirectoryRoleStore.instance.cachedRole;
     UserDirectoryCache.instance.addListener(_handleUsersChanged);
@@ -106,7 +107,8 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
       profileActionListenable: _searchFocusNode,
       showProfileActionResolver: () => !_searchFocusNode.hasFocus,
       titleWidget: AppSearchField(
-        fallbackRoute: AppRoutes.adminHome,
+        fallbackRoute: AppSession.instance.homeRoute,
+        pageTitle: _director ? 'Xodimlar' : null,
         controller: _searchController,
         focusNode: _searchFocusNode,
         hintText: l10n.adminText('users.search'),
@@ -121,6 +123,7 @@ class _UserDirectoryScreenState extends State<UserDirectoryScreen> {
       child: Column(
         children: [
           if (!_salesManager) DirectoryRoleFilter(
+            staffOnly: _director,
             selectedKind: _selectedKind,
             expanded: _roleMenuOpen,
             onToggle: () => setState(() => _roleMenuOpen = !_roleMenuOpen),

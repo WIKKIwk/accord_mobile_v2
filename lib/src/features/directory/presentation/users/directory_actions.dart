@@ -56,7 +56,8 @@ extension _DirectoryActions on _UserDirectoryScreenState {
           offset: 0,
         ),
         loadDirectoryWorkers(query: query, selectedKind: selectedKind),
-        loadDirectoryAssignments(selectedKind, salesManager: _salesManager),
+        if (_director) Future.value(const <AdminRoleAssignment>[])
+        else loadDirectoryAssignments(selectedKind, salesManager: _salesManager),
       ]);
       if (!_isCurrentRequest(
         generation,
