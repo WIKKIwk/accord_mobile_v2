@@ -181,6 +181,14 @@ void main() {
         tester.widget<FilledButton>(order).style?.shape?.resolve({}),
         isA<StadiumBorder>(),
       );
+      expect(
+        tester.widget<FilledButton>(warehouse).style?.backgroundColor?.resolve({}),
+        AppTheme.light().colorScheme.surfaceContainerLowest,
+      );
+      expect(
+        tester.widget<FilledButton>(warehouse).style?.foregroundColor?.resolve({}),
+        AppTheme.light().colorScheme.onSurface,
+      );
       expect(controls[1].height, greaterThanOrEqualTo(64));
       expect(controls[1].width, controls.first.width);
       expect(

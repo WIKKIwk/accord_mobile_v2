@@ -10,6 +10,8 @@ class SwitcherAddButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.side,
+    this.backgroundColor,
+    this.foregroundColor,
     this.outlined = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 8),
   });
@@ -19,6 +21,8 @@ class SwitcherAddButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   final BorderSide? side;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
   final bool outlined;
   final EdgeInsetsGeometry padding;
 
@@ -34,6 +38,8 @@ class SwitcherAddButton extends StatelessWidget {
           key: buttonKey,
           onPressed: onPressed,
           style: FilledButton.styleFrom(
+            backgroundColor: backgroundColor,
+            foregroundColor: foregroundColor,
             shape: const StadiumBorder(),
             side: side,
             minimumSize: const Size(double.infinity, 64),

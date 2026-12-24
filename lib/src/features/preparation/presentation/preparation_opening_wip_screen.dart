@@ -643,6 +643,8 @@ class _OpeningState extends State<PreparationOpeningWipScreen>
   Widget _warehousePicker() {
     return SwitcherAddButton(
       buttonKey: const ValueKey('opening-wip-warehouse'),
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+      foregroundColor: Theme.of(context).colorScheme.onSurface,
       padding: EdgeInsets.zero,
       side: BorderSide.none,
       onPressed: _busy
