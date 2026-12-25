@@ -196,6 +196,130 @@ void main() {
         }));
   });
 
+  testWidgets(
+      'Statistics apparatus ExpandableFilterChip filters output, waste, workers and records',
+      (tester) async {
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const LocalizedTestApp(
+        home: DirectorView.stats(),
+        onGenerateRoute: AppRouter.onGenerateRoute,
+      ));
+      await tester.pumpAndSettle();
+
+      final filterChip =
+          find.byKey(const ValueKey('director-stats-apparatus-filter'));
+      expect(filterChip, findsOneWidget);
+      expect(find.text('Apparat: Barchasi'), findsOneWidget);
+      expect(find.text('Bosma 1'), findsOneWidget);
+      expect(find.text('Rezka 2'), findsOneWidget);
+
+      // Expand apparatus filter and select Bosma 1.
+      await tester.tap(filterChip);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('director-stats-apparatus-option-app-1')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Apparat: Bosma 1'), findsOneWidget);
+      expect(find.text('Rezka 2'), findsNothing);
+      expect(find.text('150 kg · 5000 m'), findsOneWidget);
+      expect(find.text('2 ta buyurtma · 2 ta yozuv'), findsOneWidget);
+      expect(find.text('4.5 kg'), findsOneWidget);
+      expect(find.text('Akmal'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Dilshod'),
+        200,
+        scrollable: find.descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(find.text('Dilshod'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Quti A'),
+        200,
+        scrollable: find.descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(find.text('Quti A'), findsOneWidget);
+      expect(find.text('Rulon B'), findsNothing);
+
+      // Switch back to Barchasi.
+      await tester.tap(filterChip);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('director-stats-apparatus-option-all')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Apparat: Barchasi'), findsOneWidget);
+      expect(find.text('Bosma 1'), findsOneWidget);
+      expect(find.text('Rezka 2'), findsOneWidget);
+    }, () => MockClient((req) async {
+          if (req.url.path.endsWith('/director/metrics')) {
+            return _json({
+              'items': [
+                {
+                  'id': 'b1',
+                  'area': 'qadoq',
+                  'kind': 'output',
+                  'apparatus_id': 'app-1',
+                  'machine': 'Bosma 1',
+                  'item': 'Quti A',
+                  'order_id': 'Z-1',
+                  'person': 'Akmal',
+                  'kg': 100,
+                  'meters': 3000,
+                },
+                {
+                  'id': 'b2',
+                  'area': 'qadoq',
+                  'kind': 'output',
+                  'apparatus_id': 'app-1',
+                  'machine': 'Bosma 1',
+                  'item': 'Quti C',
+                  'order_id': 'Z-2',
+                  'person': 'Dilshod',
+                  'kg': 50,
+                  'meters': 2000,
+                },
+                {
+                  'id': 'b3',
+                  'area': 'qadoq',
+                  'kind': 'output',
+                  'apparatus_id': 'app-2',
+                  'machine': 'Rezka 2',
+                  'item': 'Rulon B',
+                  'order_id': 'Z-3',
+                  'person': 'Bobur',
+                  'kg': 80,
+                  'meters': 1200,
+                },
+                {
+                  'id': 'w1',
+                  'area': 'qadoq',
+                  'kind': 'waste',
+                  'machine': 'app-1',
+                  'item': 'Qirqim',
+                  'kg': 4.5,
+                },
+                {
+                  'id': 'w2',
+                  'area': 'qadoq',
+                  'kind': 'waste',
+                  'machine': 'app-2',
+                  'item': 'Qirqim 2',
+                  'kg': 9,
+                },
+              ],
+            });
+          }
+          return _json({'items': []});
+        }));
+  });
+
   testWidgets('Original roles keep their own docks without DirectorDock',
       (tester) async {
     // Brigader keeps ManagementDock (not DirectorDock).

@@ -8,6 +8,7 @@ import '../../../core/production/production_day.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/cards/summary_card.dart';
+import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/menu_action_row.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
@@ -85,6 +86,8 @@ class _ViewState extends State<DirectorView>
   final scope = currentSessionReadScope();
   int days = 30;
   String search = '', department = '', presence = '', sort = 'Ism';
+  String? statsApparatus;
+  bool statsApparatusExpanded = false;
   MachineKey? staffMachine;
   StaffWork? staffWork;
   bool ascending = false;
