@@ -158,6 +158,9 @@ void main() {
       expect(section?['archived'], false);
     },
         () => MockClient((req) async {
+              if (req.url.path.endsWith('/director/qadoq')) {
+                return ok({'ref': 'd', 'capabilities': ['brigader.access']});
+              }
               if (req.url.path.endsWith('/director/sections')) {
                 if (req.method == 'POST') {
                   final body = jsonDecode(req.body) as Map<String, dynamic>;
@@ -215,6 +218,9 @@ void main() {
       expect(find.text('Bo‘limga master biriktirilmagan'), findsOneWidget);
       expect(AppSession.instance.preparationWorkspace, isNull);
     }, () => MockClient((req) async {
+      if (req.url.path.endsWith('/director/qadoq')) {
+        return ok({'ref': 'd', 'capabilities': ['brigader.access']});
+      }
       expect(req.url.path, '/v1/mobile/director/sections');
       return ok({
         'items': [
@@ -350,6 +356,9 @@ void main() {
       },
           () => MockClient((req) async {
                 expect(req.headers['authorization'], 'Bearer test');
+                if (req.url.path.endsWith('/director/qadoq')) {
+                  return ok({'ref': 'd', 'capabilities': ['brigader.access']});
+                }
                 if (req.url.path.endsWith('/director/sections')) {
                   return ok({
                     'items': [

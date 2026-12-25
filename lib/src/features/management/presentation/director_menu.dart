@@ -7,6 +7,7 @@ import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../preparation/presentation/preparation_apparatus_workers_screen.dart';
 import 'director_views.dart';
+import 'director_qadoq.dart';
 import 'widgets/management_navigation_drawer.dart';
 import '../../../core/session/session.dart';
 import '../../preparation/presentation/preparation_screen.dart' show PreparationHomeCards;
@@ -26,15 +27,39 @@ part 'director_section_home.dart';
 const _production = 'Ishlab chiqarish';
 final _sectionRevision = ValueNotifier<int>(0);
 
-class DirectorHomeScreen extends StatelessWidget {
+class DirectorHomeScreen extends StatefulWidget {
   const DirectorHomeScreen({super.key});
 
   @override
+  State<DirectorHomeScreen> createState() => _DirectorHomeScreenState();
+}
+
+class _DirectorHomeScreenState extends State<DirectorHomeScreen> {
+  QadoqPreload? preload;
+
+  @override
+  void initState() {
+    super.initState();
+    _prepareQadoq();
+  }
+
+  void _prepareQadoq() {
+    if (mounted && RouteAccess.canOpen(AppRoutes.directorQadoq)) {
+      preload = QadoqPreload();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    void open(String route) {
-      if (RouteAccess.canOpen(route)) {
-        DrawerNavigation.openRoute(context, route);
+    Future<void> open(String route) async {
+      if (!RouteAccess.canOpen(route)) return;
+      if (route == AppRoutes.directorQadoq) {
+        if (ModalRoute.of(context)?.isCurrent != true) return;
+        await Navigator.of(context).pushNamed(route, arguments: preload);
+        _prepareQadoq();
+        return;
       }
+      DrawerNavigation.openRoute(context, route);
     }
 
     return DirectorMenu(onNavigate: open);

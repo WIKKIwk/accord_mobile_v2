@@ -24,12 +24,15 @@ class ManagementHomeScreen extends StatefulWidget {
 }
 
 class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
+  // The Qadoq menu contains static shortcuts, no supplier totals.
+  final _qadoq = AppSession.instance.inQadoq;
   int _refreshVersion = 0;
   bool _openingRoute = false;
 
   @override
   void initState() {
     super.initState();
+    if (_qadoq) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _access.canLoadSummary) {
         ManagementOverviewStore.instance.bootstrapSummary();
@@ -56,7 +59,7 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
   }
 
   Future<void> _reload() async {
-    if (_access.canLoadSummary) {
+    if (!_qadoq && _access.canLoadSummary) {
       await ManagementOverviewStore.instance.refreshSummary();
     }
   }
@@ -91,12 +94,14 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
     return ManagementShell(
-      title: AppSession.instance.inQadoq ? 'Qadoq'
+      title: _qadoq
+          ? 'Qadoq'
           : AppSession.instance.workspaceProfile?.role == UserRole.brigader
-          ? userRoleLabel(UserRole.brigader)
-          : AppSession.instance.workspaceProfile?.role == UserRole.salesManager
-              ? userRoleLabel(UserRole.salesManager)
-              : context.l10n.adminRoleName,
+              ? userRoleLabel(UserRole.brigader)
+              : AppSession.instance.workspaceProfile?.role ==
+                      UserRole.salesManager
+                  ? userRoleLabel(UserRole.salesManager)
+                  : context.l10n.adminRoleName,
       selectedRouteName: AppSession.instance.homeRoute,
       activeTab: ManagementDockTab.home,
       bottomDockFadeStrength: null,
@@ -107,7 +112,7 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
           builder: (context, _) {
             final store = ManagementOverviewStore.instance;
             final access = _access;
-            final canLoadSummary = access.canLoadSummary;
+            final canLoadSummary = !_qadoq && access.canLoadSummary;
             if (canLoadSummary &&
                 store.loadingSummary &&
                 !store.loadedSummary) {
@@ -119,26 +124,22 @@ class _ManagementHomeScreenState extends State<ManagementHomeScreen> {
               return AppRetryState(onRetry: _reload);
             }
 
+            final menu = ListView(
+              physics: const TopRefreshScrollPhysics(),
+              padding: EdgeInsets.only(bottom: bottomPadding),
+              children: [
+                const SizedBox(height: kHomeMenuInset),
+                if (_qadoq || canLoadSummary)
+                  HomeShortcutList(access: access, onOpenRoute: _openAndReload)
+                else
+                  HomeActionList(access: access, onOpenRoute: _openAndReload),
+              ],
+            );
+            if (_qadoq) return menu;
             return AppRefreshIndicator(
               onRefresh: _reload,
               allowRefreshOnShortContent: true,
-              child: ListView(
-                physics: const TopRefreshScrollPhysics(),
-                padding: EdgeInsets.only(bottom: bottomPadding),
-                children: [
-                  const SizedBox(height: kHomeMenuInset),
-                  if (canLoadSummary)
-                    HomeShortcutList(
-                      access: access,
-                      onOpenRoute: _openAndReload,
-                    )
-                  else
-                    HomeActionList(
-                      access: access,
-                      onOpenRoute: _openAndReload,
-                    ),
-                ],
-              ),
+              child: menu,
             );
           },
         ),

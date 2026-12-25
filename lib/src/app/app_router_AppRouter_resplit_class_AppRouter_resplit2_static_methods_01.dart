@@ -268,7 +268,9 @@ Route<dynamic> _appRouterOnGenerateRoute(
     case AppRoutes.hrHome:
       return AppRouter._buildRoute(settings, const DirectorView.hr());
     case AppRoutes.directorQadoq:
-      return AppRouter._buildRoute(settings, const DirectorQadoqScreen());
+      final preload = settings.arguments;
+      return AppRouter._buildRoute(settings,
+          DirectorQadoqScreen(preload: preload is QadoqPreload ? preload : null));
     case AppRoutes.directorHome:
       return AppRouter._buildRoute(settings, const DirectorHomeScreen());
     case AppRoutes.adminHome:

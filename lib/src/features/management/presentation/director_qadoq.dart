@@ -10,8 +10,41 @@ import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import 'management_home_screen.dart';
 
+/// One speculative read for the Director menu. It never activates the workspace.
+class QadoqPreload {
+  QadoqPreload() {
+    _result = _fetch();
+  }
+
+  final _scope = currentSessionReadScope();
+  final _revision = AppSession.instance.revision.value;
+  final _age = Stopwatch()..start();
+  late final Future<SessionProfile?> _result;
+
+  Future<SessionProfile?> _fetch() async {
+    try {
+      return await MobileApi.instance.qadoqWorkspace(_scope);
+    } catch (_) {
+      // Let an explicit visit make a fresh request after a failed preload.
+      return null;
+    }
+  }
+
+  Future<SessionProfile?> read(String scope) async {
+    if (_scope != scope ||
+        _revision != AppSession.instance.revision.value ||
+        _age.elapsed > const Duration(seconds: 30)) {
+      return null;
+    }
+    final profile = await _result;
+    return AppSession.instance.revision.value == _revision ? profile : null;
+  }
+}
+
 class DirectorQadoqScreen extends StatefulWidget {
-  const DirectorQadoqScreen({super.key});
+  const DirectorQadoqScreen({super.key, this.preload});
+
+  final QadoqPreload? preload;
 
   @override
   State<DirectorQadoqScreen> createState() => _DirectorQadoqScreenState();
@@ -27,13 +60,15 @@ class _DirectorQadoqScreenState extends State<DirectorQadoqScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(widget.preload);
   }
 
-  Future<void> _load() async {
+  Future<void> _load([QadoqPreload? preload]) async {
     if (failed) setState(() => failed = false);
     try {
-      final result = await MobileApi.instance.qadoqWorkspace(scope);
+      final ready = await preload?.read(scope);
+      if (closed || !mounted || scope != currentSessionReadScope()) return;
+      final result = ready ?? await MobileApi.instance.qadoqWorkspace(scope);
       if (closed || !mounted || scope != currentSessionReadScope()) return;
       session.enterQadoq(result);
       setState(() => view = result);

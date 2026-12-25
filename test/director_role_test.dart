@@ -84,10 +84,12 @@ void main() {
       );
       expect(back, findsNothing);
       expect(AppRouter.canOpenRoute(AppRoutes.adminCalculate), isFalse);
+      await tester.pumpAndSettle();
+      expect(requests, ['/v1/mobile/director/qadoq']);
+      expect(session.inQadoq, isFalse);
       await tester.tap(find.text('Qadoq'));
       await tester.pumpAndSettle();
-      expect(requests,
-          ['/v1/mobile/director/qadoq', '/v1/mobile/admin/suppliers/summary']);
+      expect(requests, ['/v1/mobile/director/qadoq']);
       expect(find.byType(ManagementHomeScreen), findsOneWidget);
       expect(find.byType(ManagementDock), findsOneWidget);
       expect(find.text('Ishlab chiqarish'), findsNothing);
@@ -124,6 +126,7 @@ void main() {
       await tester.tap(back);
       await tester.pumpAndSettle();
       expect(session.homeRoute, AppRoutes.directorHome);
+      expect(requests, isNot(contains('/v1/mobile/admin/suppliers/summary')));
       expect(session.canUseAdminComponents, isFalse);
       expect(AppRouter.canOpenRoute(AppRoutes.adminCalculate), isFalse);
       expect(currentSessionReadScope(), before);
@@ -158,6 +161,33 @@ void main() {
               expect(request.headers['x-director-workspace'], isNull);
               return http.Response('{"items":[]}', 200);
             }));
+  });
+
+  testWidgets('Qadoq ignores a preload after the session changes',
+      (tester) async {
+    var reads = 0;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const LocalizedTestApp(
+          home: DirectorHomeScreen(),
+          onGenerateRoute: AppRouter.onGenerateRoute));
+      await tester.pumpAndSettle();
+      expect(reads, 1);
+      AppSession.instance.revision.value++;
+      await tester.tap(find.text('Qadoq'));
+      await tester.pumpAndSettle();
+      expect(reads, 2);
+      expect(find.text('Qadoq bo‘limi ochilmadi'), findsOneWidget);
+      expect(AppSession.instance.inQadoq, isFalse);
+      expect(AppRouter.canOpenRoute(AppRoutes.adminCalculate), isFalse);
+      expect(find.byType(ManagementHomeScreen), findsNothing);
+    }, () => MockClient((request) async {
+      expect(request.url.path, '/v1/mobile/director/qadoq');
+      if (++reads == 1) {
+        return http.Response(
+            '{"ref":"director_test","capabilities":["brigader.access"]}', 200);
+      }
+      return http.Response('{"error":"forbidden"}', 403);
+    }));
   });
 
   test('Qadoq requires a matching Director and cannot outlive their grant', () {
@@ -248,6 +278,9 @@ void main() {
     },
         () => MockClient((request) async {
               expect(request.method, 'GET');
+              if (request.url.path.endsWith('/director/qadoq')) {
+                return http.Response('{"ref":"director_test","capabilities":["brigader.access"]}', 200);
+              }
               if (request.url.path.endsWith('/director/sections')) {
                 return http.Response(
                     jsonEncode({
