@@ -22,6 +22,7 @@ import '../logic/report_condition.dart';
 import '../logic/staff_work.dart';
 import 'production_report_screen.dart' show showProductionReportFiles;
 import 'director_menu.dart';
+import 'widgets/director_dock.dart';
 
 part 'people_cards.dart';
 part 'staff_work_report.dart';
@@ -190,10 +191,15 @@ class _ViewState extends State<DirectorView>
           subtitle: '',
           nativeTopBar: true,
           contentPadding: EdgeInsets.zero,
-          bottom: isMold
-              ? DirectorQolipTabs(
-                  index: section == DirectorSection.clients ? 2 : 3)
-              : null,
+          bottom: hr
+              ? null
+              : DirectorDock(
+                  activeTab: switch (section) {
+                    DirectorSection.stats => DirectorDockTab.stats,
+                    DirectorSection.staff => DirectorDockTab.staff,
+                    _ => null,
+                  },
+                ),
           showProfileAction: !production,
           backFallbackRoute: hr ? null : AppRoutes.directorHome,
           drawer: hr
@@ -216,6 +222,9 @@ class _ViewState extends State<DirectorView>
           child: Material(
               type: MaterialType.transparency,
               child: Column(children: [
+                if (isMold)
+                  DirectorQolipTabs(
+                      index: section == DirectorSection.clients ? 2 : 3),
                 if (labels.isNotEmpty)
                   SurfaceTabBar(
                       controller: tabs,
@@ -280,6 +289,9 @@ Future<void> _open(BuildContext context, String title, Widget child) =>
             title: title,
             subtitle: '',
             nativeTopBar: true,
+            bottom: AppSession.instance.profile?.role == UserRole.director
+                ? const DirectorDock()
+                : null,
             child: Material(type: MaterialType.transparency, child: child))));
 
 Widget _details(Map<String, Object?> fields) => ListView(children: [

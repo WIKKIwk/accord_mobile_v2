@@ -33,6 +33,7 @@ import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../production/logic/canonical_apparatus_display.dart';
 import '../../production/models/production_map_models.dart';
 import '../state/admin_warehouse_filter_store.dart';
+import '../../management/presentation/widgets/director_dock.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
 import '../../../core/widgets/forms/app_search_field.dart';

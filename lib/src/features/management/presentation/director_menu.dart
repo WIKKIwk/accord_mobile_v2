@@ -8,6 +8,7 @@ import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../../preparation/presentation/preparation_apparatus_workers_screen.dart';
 import 'director_views.dart';
 import 'director_qadoq.dart';
+import 'widgets/director_dock.dart';
 import 'widgets/management_navigation_drawer.dart';
 import '../../../core/session/session.dart';
 import '../../preparation/presentation/preparation_screen.dart' show PreparationHomeCards;
@@ -105,12 +106,22 @@ class _DirectorMenuState extends State<DirectorMenu> {
   void initState() {
     super.initState();
     _sectionRevision.addListener(_refresh);
+    directorHomeResetRevision.addListener(_resetToRoot);
   }
 
   @override
   void dispose() {
     _sectionRevision.removeListener(_refresh);
+    directorHomeResetRevision.removeListener(_resetToRoot);
     super.dispose();
+  }
+
+  void _resetToRoot() {
+    if (!mounted || (group == 'Director' && !archive)) return;
+    setState(() {
+      group = 'Director';
+      archive = false;
+    });
   }
 
   Future<void> _refresh() async {
@@ -253,6 +264,10 @@ class _DirectorMenuState extends State<DirectorMenu> {
           drawer: true,
           onNavigate: widget.onNavigate,
           onOpenGroup: _select,
+        ),
+        bottom: DirectorDock(
+          activeTab: DirectorDockTab.home,
+          onHomeTap: _resetToRoot,
         ),
         child: ListView(
           children: [

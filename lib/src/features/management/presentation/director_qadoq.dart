@@ -9,6 +9,7 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
 import 'management_home_screen.dart';
+import 'widgets/director_dock.dart';
 
 /// One speculative read for the Director menu. It never activates the workspace.
 class QadoqPreload {
@@ -99,6 +100,7 @@ class _DirectorQadoqScreenState extends State<DirectorQadoqScreen> {
                 title: 'Qadoq',
                 subtitle: '',
                 backFallbackRoute: AppRoutes.directorHome,
+                bottom: const DirectorDock(),
                 child: Center(
                   child: failed
                       ? AppRetryState(

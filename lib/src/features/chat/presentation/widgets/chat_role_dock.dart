@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../../../core/session/state/app_session.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../management/presentation/widgets/director_dock.dart';
 import '../../../management/presentation/widgets/management_dock.dart';
 import '../../../aparatchi/presentation/widgets/aparatchi_dock.dart';
 import '../../../customer/presentation/widgets/customer_dock.dart';
@@ -134,6 +135,9 @@ class ChatRoleDock extends StatelessWidget {
       );
     }
 
+    if (AppSession.instance.profile?.role == UserRole.director) {
+      return const DirectorDock();
+    }
     final profile = AppSession.instance.workspaceProfile;
     final role = profile?.accessRole ?? profile?.role;
     return switch (role) {
@@ -163,7 +167,7 @@ class ChatRoleDock extends StatelessWidget {
         ),
       UserRole.metalayzer => const MetalayzerDock(),
       UserRole.hr => const SizedBox.shrink(),
-      UserRole.director => const SizedBox.shrink(),
+      UserRole.director => const DirectorDock(),
       UserRole.chiqindiQabulchi => const WasteDock(),
       UserRole.tayyorlovIshchisi || null => const SizedBox.shrink(),
     };

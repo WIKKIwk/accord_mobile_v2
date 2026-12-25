@@ -21,6 +21,7 @@ enum _ProfileShellKind {
   rawMaterialSplit,
   metalayzer,
   waste,
+  director,
   admin,
   none,
 }
@@ -39,6 +40,7 @@ _ProfileShellKind _profileShellKindForHomeRoute(String homeRoute) {
     AppRoutes.rawMaterialSplit => _ProfileShellKind.rawMaterialSplit,
     AppRoutes.metalayzer => _ProfileShellKind.metalayzer,
     AppRoutes.wasteReceiving => _ProfileShellKind.waste,
+    AppRoutes.directorHome => _ProfileShellKind.director,
     AppRoutes.directorQadoq || AppRoutes.brigaderHome || AppRoutes.salesHome || AppRoutes.adminHome => _ProfileShellKind.admin,
     _ => _ProfileShellKind.none,
   };

@@ -4,6 +4,7 @@ import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/navigation/app_root_navigation.dart';
+import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/network/server_endpoint_store.dart';
 import '../../../core/session/session.dart';
 import '../../../core/theme/app_motion.dart';
@@ -28,6 +29,8 @@ import 'widgets/profile_header.dart';
 import 'widgets/profile_info_chip.dart';
 import 'widgets/profile_avatar_preview.dart';
 import '../../../core/widgets/pickers/server_endpoint_switcher_sheet.dart';
+import '../../management/presentation/director_menu.dart';
+import '../../management/presentation/widgets/director_dock.dart';
 import '../../management/presentation/widgets/management_dock.dart';
 import '../../supplier/presentation/widgets/supplier_dock.dart';
 import '../../supplier/presentation/widgets/supplier_navigation_drawer.dart';
@@ -119,9 +122,11 @@ class _ProfileScreenState extends State<ProfileScreen>
       builder: (context, _) {
         final l10n = context.l10n;
         final current = profile;
-        final shellKind = _profileShellKindForHomeRoute(
-          AppSession.instance.homeRoute,
-        );
+        final shellKind = current.role == UserRole.director
+            ? _ProfileShellKind.director
+            : _profileShellKindForHomeRoute(
+                AppSession.instance.homeRoute,
+              );
         final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
         final bottomPadding = bottomInset + 136.0;
         final subtitle = current.role == UserRole.tayyorlovIshchisi
@@ -199,6 +204,10 @@ class _ProfileScreenState extends State<ProfileScreen>
             _ProfileShellKind.rawMaterialSplit => const RawMaterialSplitDrawer(profile:true),
             _ProfileShellKind.metalayzer => const MetalayzerDrawer(profile:true),
             _ProfileShellKind.waste => const WasteDrawer(activeTab: WasteDockTab.profile),
+            _ProfileShellKind.director => DirectorMenu(
+                drawer: true,
+                onNavigate: (route) => DrawerNavigation.openRoute(context, route),
+              ),
             _ProfileShellKind.admin || _ProfileShellKind.none => null,
           },
           bottom: switch (shellKind) {
@@ -231,6 +240,9 @@ class _ProfileScreenState extends State<ProfileScreen>
             _ProfileShellKind.rawMaterialSplit => const RawMaterialSplitDock(profile:true),
             _ProfileShellKind.metalayzer => const MetalayzerDock(profile:true),
             _ProfileShellKind.waste => const WasteDock(activeTab: WasteDockTab.profile),
+            _ProfileShellKind.director => const DirectorDock(
+                activeTab: DirectorDockTab.profile,
+              ),
             _ProfileShellKind.admin => const ManagementDock(
                 activeTab: ManagementDockTab.user,
                 showPrimaryFab: false,

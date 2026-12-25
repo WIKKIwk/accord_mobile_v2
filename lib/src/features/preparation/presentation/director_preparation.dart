@@ -77,6 +77,7 @@ class _DirectorPreparationState extends State<DirectorPreparationScreen> {
                 drawer: true,
                 onNavigate: (route) =>
                     DrawerNavigation.openRoute(context, route)),
+        bottom: const DirectorDock(),
         actions: [
           IconButton(
               onPressed: _refresh,

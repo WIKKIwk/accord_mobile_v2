@@ -148,6 +148,7 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
         drawer: ManagementNavigationDrawer(
             selectedIndex: -1,
             onNavigate: (route) => DrawerNavigation.openRoute(context, route)),
+        bottom: const DirectorDock(),
         actions: [
           IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh))
         ],

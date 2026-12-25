@@ -74,6 +74,7 @@ class _DirectorSectionHomeState extends State<_DirectorSectionHome> {
         drawer: DirectorMenu(
             drawer: true,
             onNavigate: (route) => DrawerNavigation.openRoute(context, route)),
+        bottom: const DirectorDock(),
         actions: [
           if (masters.length > 1)
             PopupMenuButton<String>(

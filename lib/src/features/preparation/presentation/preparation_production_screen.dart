@@ -34,6 +34,7 @@ import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/lists/menu_action_row.dart';
 import '../../management/presentation/director_menu.dart';
+import '../../management/presentation/widgets/director_dock.dart';
 import '../models/preparation_models.dart';
 import 'material_paddon_details_sheet.dart';
 import 'material_paddon_receipt_dialog.dart';
