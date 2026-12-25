@@ -615,25 +615,43 @@ class _PreparationWarehouseStockRow extends StatelessWidget {
     final title = material.name.trim().isEmpty ? material.code : material.name;
     final available = preparationDisplay(material.available(warehouse));
     final consumable = preparationDisplay(material.consumable(warehouse));
+    final inSection = AppSession.instance.preparationWorkspace != null;
+    final coverage = inSection ? material.sectionCoverage[warehouse] : null;
+    final sectionLabel = switch (coverage) {
+      null when inSection && available != '0' => 'Qoldiq ajratilmagan',
+      null when inSection => 'Qoldiq yo‘q',
+      null => null,
+      PreparationSectionCoverage(shared: true) => 'Qoldiq ajratilmagan',
+      PreparationSectionCoverage(usageUnassigned: true) => 'Sarf ajratilmagan',
+      _ => stockCoverage(coverage.kg, coverage.used30),
+    };
 
     return SummaryCard(
       slot: slot,
       cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
       backgroundColor: scheme.surfaceContainerLowest,
-      fixedHeight: 61,
+      minHeight: 61,
+      fixedHeight: inSection ? null : 61,
       padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
-      value: '$available kg',
+      value: switch (coverage) {
+        null when inSection && available != '0' => '—',
+        null => '$available kg',
+        PreparationSectionCoverage(shared: true) => '—',
+        _ => '${preparationDisplay(coverage.kg.toStringAsFixed(6))} kg',
+      },
       onTap: onTap,
       showChevron: onTap != null,
       leading: const SquareIconBadge(Icons.inventory_2_rounded),
       title: title,
-      subtitle: material.consumableBalances == null
-          ? 'Mavjud qoldiq'
-          : available == consumable
-              ? 'Sarfga tayyor'
-              : 'Sarfga tayyor · $consumable kg',
+      subtitle: sectionLabel != null
+          ? 'Bo‘lim · $sectionLabel'
+          : material.consumableBalances == null
+              ? 'Mavjud qoldiq'
+              : available == consumable
+                  ? 'Sarfga tayyor'
+                  : 'Sarfga tayyor · $consumable kg',
       titleMaxLines: 1,
-      subtitleMaxLines: 1,
+      subtitleMaxLines: inSection ? 2 : 1,
       titleStyle: Theme.of(
         context,
       ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),

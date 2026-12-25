@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
+import '../../../core/formatters/stock_coverage.dart';
 import '../../../core/inventory/inventory_view_store.dart';
 import '../../../core/network/resilient_api_read.dart';
 import '../../../core/session/session.dart';

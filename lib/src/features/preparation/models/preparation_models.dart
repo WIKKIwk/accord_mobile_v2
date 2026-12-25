@@ -228,6 +228,18 @@ String newPreparationRequestId() {
       '${List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join()}';
 }
 
+class PreparationSectionCoverage {
+  PreparationSectionCoverage.fromJson(Map<String, dynamic> json)
+      : kg = (json['kg'] as num).toDouble(),
+        used30 = (json['used_30'] as num?)?.toDouble(),
+        shared = json['shared'] == true,
+        usageUnassigned = json['usage_unassigned'] == true;
+
+  final double kg;
+  final double? used30;
+  final bool shared, usageUnassigned;
+}
+
 class PreparationMaterial {
   PreparationMaterial.fromJson(Map<String, dynamic> json)
       : code = json['item_code'] as String,
@@ -240,6 +252,11 @@ class PreparationMaterial {
         visibleWarehouses = json.containsKey('visible_warehouses')
             ? _preparationWarehouseKeys(json['visible_warehouses'])
             : null,
+        sectionCoverage = {
+          if (json['section_coverage'] case final List rows)
+            for (final row in rows.whereType<Map<String, dynamic>>())
+              row['warehouse'] as String: PreparationSectionCoverage.fromJson(row),
+        },
         balances = _preparationBalances(json['balances']),
         consumableBalances = json.containsKey('consumable_balances')
             ? _preparationBalances(json['consumable_balances'])
@@ -249,6 +266,7 @@ class PreparationMaterial {
   final bool? isSeriyo;
   final Set<String>? receiptWarehouses;
   final Set<String>? visibleWarehouses;
+  final Map<String, PreparationSectionCoverage> sectionCoverage;
   final Map<String, String> balances;
   final Map<String, String>? consumableBalances;
   String available(String? warehouse) => balances[warehouse] ?? '0';

@@ -437,6 +437,85 @@ void main() {
     });
   }
 
+  testWidgets('section coverage uses only the selected warehouse and section kg',
+      (tester) async {
+    final session = AppSession.instance;
+    final workspace = PreparationWorkspace('section-a', session.profile!);
+    session.profile = SessionProfile.fromJson({
+      'role': 'director',
+      'ref': 'director-1',
+      'capabilities': ['director.access'],
+    });
+    session.enterPreparation(workspace);
+    addTearDown(() => session.leavePreparation(workspace));
+    final materials = [
+      PreparationMaterial.fromJson({
+        'item_code': 'PREP-1',
+        'name': 'Seriyo',
+        'balances': [
+          {'warehouse': 'A', 'kg': '500'},
+          {'warehouse': 'B', 'kg': '300'},
+        ],
+        'section_coverage': [
+          {'warehouse': 'A', 'kg': 12, 'used_30': 60},
+          {'warehouse': 'B', 'kg': 80, 'used_30': 20},
+        ],
+      }),
+      PreparationMaterial.fromJson({
+        'item_code': 'PREP-2',
+        'name': 'Other',
+        'section_coverage': [
+          {'warehouse': 'A', 'kg': 20, 'used_30': null},
+          {'warehouse': 'B', 'kg': 20, 'shared': true},
+        ],
+      }),
+    ];
+    const warehouses = ['A', 'B'];
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      locale: const Locale('uz'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: PreparationWarehouseScreen(
+        warehouses: warehouses,
+        assignedWarehouses: warehouses,
+        materialWarehouses: warehouses,
+        initialWarehouse: 'A',
+        materials: materials,
+        history: const [],
+        locked: false,
+        onWarehouseSelected: (_) {},
+        onReceive: (_) async {},
+        onReload: () async {},
+        freshMaterials: () => materials,
+        freshHistory: () => const [],
+        freshAssignedWarehouses: () => warehouses,
+        freshMaterialWarehouses: () => warehouses,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('12 kg'), findsOneWidget);
+    expect(find.text('500 kg'), findsNothing);
+    expect(find.text('Bo‘lim · ≈ 6 kun'), findsOneWidget);
+    expect(find.textContaining('30 kunlik sarf yo‘q'), findsOneWidget);
+    await tester.tap(
+        find.byKey(const ValueKey('preparation-warehouse-filter-chip')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(
+        const ValueKey('preparation-warehouse-filter-option-B')));
+    await tester.pumpAndSettle();
+    expect(find.text('80 kg'), findsOneWidget);
+    expect(find.text('Bo‘lim · ≈ 120 kun'), findsOneWidget);
+    expect(find.textContaining('≈ 6 kun'), findsNothing);
+    expect(find.textContaining('Qoldiq ajratilmagan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('warehouse list applies each warehouse material scope',
       (tester) async {
     final materials = [

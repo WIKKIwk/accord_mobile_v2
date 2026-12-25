@@ -3,6 +3,7 @@ import '../../../core/session/session_read_scope.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/date_time_formatters.dart';
 import '../../../core/formatters/quantity_formatters.dart';
+import '../../../core/formatters/stock_coverage.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/print_service.dart';
 import '../../../core/search/search_normalizer.dart';
@@ -43,6 +44,8 @@ import '../../../core/widgets/navigation/surface_tab_bar.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/urdu_aware_text.dart';
+
+export '../../../core/formatters/stock_coverage.dart' show stockCoverage;
 
 part 'admin_warehouses_screen__AdminWarehousesScreenState_methods_01.dart';
 part 'admin_warehouses_screen__WarehouseDetailsTabState_methods_02.dart';
