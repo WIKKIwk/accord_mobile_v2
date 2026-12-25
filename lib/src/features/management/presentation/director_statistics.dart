@@ -157,53 +157,24 @@ extension _Stats on _ViewState {
           : '${machineWaste.length} ta yozuv';
 
       return [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _StatsKpiTile(
-                  icon: Icons.inventory_2_outlined,
-                  label: 'Ish hajmi',
-                  value: outputValue.isEmpty ? '—' : outputValue,
-                  subtitle: outputSubtitle,
-                  onTap: () => _open(context, 'Ish hajmi', sources(rows)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _StatsKpiTile(
-                  icon: Icons.recycling_outlined,
-                  label: 'Chiqindi',
-                  value: wasteValue,
-                  subtitle: wasteSubtitle,
-                  accentWaste: machineWaste.isNotEmpty,
-                  onTap: () =>
-                      _open(context, 'Chiqindi', sources(machineWaste)),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (workerEntries.isNotEmpty) ...[
-          const _StatsSectionHeader('Xodimlar'),
-          for (final (i, entry) in workerEntries.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: _StatsMetricRow(
-                slot: _slot(i, workerEntries.length),
-                leading: InitialAvatar(
-                  initial: entry.key.isEmpty
-                      ? '?'
-                      : entry.key.characters.first.toUpperCase(),
-                ),
-                title: entry.key,
+        _StatsApparatusOverviewCard(
+          outputValue: outputValue.isEmpty ? '—' : outputValue,
+          outputSubtitle: outputSubtitle,
+          onTapOutput: () => _open(context, 'Ish hajmi', sources(rows)),
+          wasteValue: wasteValue,
+          wasteSubtitle: wasteSubtitle,
+          accentWaste: machineWaste.isNotEmpty,
+          onTapWaste: () => _open(context, 'Chiqindi', sources(machineWaste)),
+          workers: [
+            for (final entry in workerEntries)
+              (
+                name: entry.key,
                 value: _quantity(_totals(entry.value)),
                 meta: '${entry.value.length} ta yozuv',
                 onTap: () => _open(context, entry.key, sources(entry.value)),
               ),
-            ),
-        ],
+          ],
+        ),
         if (rows.isNotEmpty) ...[
           const _StatsSectionHeader('Yozuvlar'),
           for (final (i, row) in rows.indexed)
@@ -315,7 +286,9 @@ extension _Stats on _ViewState {
             _areas[r['area']] ??
             (production ? title : null)))
         : _quantity(_totals([r]));
+    final orderId = _txt(r['order_id']);
     final meta = _join([
+      if (orderId.isNotEmpty) '#$orderId',
       date,
       if (!hideMachine) r['machine'],
       r['person'] ?? r['description'],
@@ -402,8 +375,112 @@ class _StatsTonalIcon extends StatelessWidget {
   }
 }
 
-class _StatsKpiTile extends StatelessWidget {
-  const _StatsKpiTile({
+typedef _StatsWorkerItem = ({
+  String name,
+  String value,
+  String meta,
+  VoidCallback onTap,
+});
+
+class _StatsApparatusOverviewCard extends StatelessWidget {
+  const _StatsApparatusOverviewCard({
+    required this.outputValue,
+    required this.outputSubtitle,
+    required this.onTapOutput,
+    required this.wasteValue,
+    required this.wasteSubtitle,
+    required this.accentWaste,
+    required this.onTapWaste,
+    required this.workers,
+  });
+
+  final String outputValue;
+  final String outputSubtitle;
+  final VoidCallback onTapOutput;
+  final String wasteValue;
+  final String wasteSubtitle;
+  final bool accentWaste;
+  final VoidCallback onTapWaste;
+  final List<_StatsWorkerItem> workers;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dividerColor = scheme.outlineVariant.withValues(alpha: 0.45);
+    return Material(
+      color: scheme.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _StatsKpiCell(
+                    icon: Icons.inventory_2_outlined,
+                    label: 'Ish hajmi',
+                    value: outputValue,
+                    subtitle: outputSubtitle,
+                    onTap: onTapOutput,
+                  ),
+                ),
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: dividerColor,
+                ),
+                Expanded(
+                  child: _StatsKpiCell(
+                    icon: Icons.recycling_outlined,
+                    label: 'Chiqindi',
+                    value: wasteValue,
+                    subtitle: wasteSubtitle,
+                    accentWaste: accentWaste,
+                    onTap: onTapWaste,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (workers.isNotEmpty) ...[
+            Divider(height: 1, thickness: 1, color: dividerColor),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Text(
+                'Xodimlar',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            for (var i = 0; i < workers.length; i++) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 58,
+                  endIndent: 16,
+                  color: dividerColor,
+                ),
+              _StatsWorkerInlineRow(item: workers[i]),
+            ],
+            const SizedBox(height: 4),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StatsKpiCell extends StatelessWidget {
+  const _StatsKpiCell({
     required this.icon,
     required this.label,
     required this.value,
@@ -423,70 +500,138 @@ class _StatsKpiTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final radius = BorderRadius.circular(20);
-    return Material(
-      color: scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: accentWaste ? scheme.error : scheme.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 18,
+                  color: accentWaste ? scheme.error : scheme.primary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 16,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: scheme.onSurface,
+                height: 1.2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const Spacer(),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                height: 1.25,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsWorkerInlineRow extends StatelessWidget {
+  const _StatsWorkerInlineRow({required this.item});
+
+  final _StatsWorkerItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return InkWell(
+      onTap: item.onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+        child: Row(
+          children: [
+            InitialAvatar(
+              initial: item.name.isEmpty
+                  ? '?'
+                  : item.name.characters.first.toUpperCase(),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (item.value.isNotEmpty)
+                        Text(
+                          item.value,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: scheme.primary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      if (item.meta.isNotEmpty)
+                        Text(
+                          item.meta,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Text(
-                value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
-                  height: 1.2,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              const Spacer(),
-              const SizedBox(height: 6),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  height: 1.25,
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+            ),
+          ],
         ),
       ),
     );
