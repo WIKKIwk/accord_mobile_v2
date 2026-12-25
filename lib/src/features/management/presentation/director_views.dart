@@ -8,9 +8,11 @@ import '../../../core/production/production_day.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/cards/summary_card.dart';
+import '../../../core/widgets/display/grouped_info_row.dart';
 import '../../../core/widgets/display/initial_avatar.dart';
 import '../../../core/widgets/display/square_icon_badge.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
+import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/menu_action_row.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
@@ -311,11 +313,51 @@ Future<void> _open(BuildContext context, String title, Widget child) =>
                 : null,
             child: Material(type: MaterialType.transparency, child: child))));
 
-Widget _details(Map<String, Object?> fields) => ListView(children: [
-      for (final e in fields.entries)
-        if (_txt(e.value).isNotEmpty)
-          ListTile(title: Text(e.key), subtitle: SelectableText(_txt(e.value))),
-    ]);
+Widget _details(Map<String, Object?> fields) {
+  final visible = [
+    for (final e in fields.entries)
+      if (_txt(e.value).isNotEmpty) (e.key, _txt(e.value)),
+  ];
+  return Builder(
+    builder: (context) {
+      final scheme = Theme.of(context).colorScheme;
+      final dividerColor = scheme.outlineVariant.withValues(alpha: 0.45);
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+        children: [
+          Material(
+            color: scheme.surfaceContainerLowest,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var i = 0; i < visible.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 18,
+                      endIndent: 18,
+                      color: dividerColor,
+                    ),
+                  GroupedInfoRow(
+                    label: visible[i].$1,
+                    value: visible[i].$2,
+                    isFirst: i == 0,
+                    isLast: i == visible.length - 1,
+                    compact: true,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
 
 extension _Molds on _ViewState {
   Widget moldList() {

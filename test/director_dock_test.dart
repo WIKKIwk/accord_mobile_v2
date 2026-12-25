@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/core/session/session.dart';
+import 'package:accord_mobile_v2/src/core/widgets/display/grouped_info_row.dart';
+import 'package:accord_mobile_v2/src/core/widgets/lists/catalog_list_row.dart';
 import 'package:accord_mobile_v2/src/core/widgets/navigation/surface_tab_bar.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/features/aparatchi/presentation/widgets/aparatchi_dock.dart';
@@ -237,15 +239,26 @@ void main() {
       );
       expect(find.text('Dilshod'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Quti A'),
+        find.text('red rose 120 sht'),
         200,
         scrollable: find.descendant(
           of: find.byType(ListView).first,
           matching: find.byType(Scrollable),
         ),
       );
-      expect(find.text('Quti A'), findsOneWidget);
+      expect(find.byType(CatalogListRow), findsWidgets);
+      expect(find.text('red rose 120 sht'), findsOneWidget);
+      expect(find.textContaining('apparatus:default:bosma_1'), findsNothing);
       expect(find.text('Rulon B'), findsNothing);
+
+      // Tapping a product row opens the GroupedInfoRow detail page with full status and order info.
+      await tester.tap(find.text('red rose 120 sht'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupedInfoRow), findsWidgets);
+      expect(find.text('Yarim tayyor mahsulot · Ish tugatildi'), findsOneWidget);
+      expect(find.text('Z-1'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
 
       // Switch back to Barchasi.
       await tester.tap(filterChip);
@@ -267,7 +280,8 @@ void main() {
                   'kind': 'output',
                   'apparatus_id': 'app-1',
                   'machine': 'Bosma 1',
-                  'item': 'Quti A',
+                  'item':
+                      'red rose 120 sht yarim tayyor mahsulot, apparat: apparatus:default:bosma_1, ish tugatildi',
                   'order_id': 'Z-1',
                   'person': 'Akmal',
                   'kg': 100,

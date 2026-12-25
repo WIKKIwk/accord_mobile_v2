@@ -178,13 +178,11 @@ extension _Stats on _ViewState {
         if (rows.isNotEmpty) ...[
           const _StatsSectionHeader('Yozuvlar'),
           for (final (i, row) in rows.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: _sourceRow(
-                row,
-                _slot(i, rows.length),
-                hideMachine: true,
-              ),
+            _sourceRow(
+              row,
+              _slot(i, rows.length),
+              hideMachine: true,
+              addLeadingGap: true,
             ),
         ],
       ];
@@ -277,9 +275,13 @@ extension _Stats on _ViewState {
     _Row r,
     M3SegmentVerticalSlot slot, {
     bool hideMachine = false,
+    bool addLeadingGap = false,
   }) {
     final incident = r['occurred_at'] != null;
-    final rowTitle = _txt(r['place'] ?? r['item'] ?? r['id']);
+    final isWaste = r['kind'] == 'waste';
+    final rawTitle = _txt(r['place'] ?? r['item'] ?? r['id']);
+    final parsed = _parseBatchLabel(rawTitle);
+    final rowTitle = parsed.product;
     final date = _when(r['stamp'] ?? r['occurred_at']);
     final value = incident
         ? _txt((sections[r['area']] ??
@@ -293,23 +295,39 @@ extension _Stats on _ViewState {
       if (!hideMachine) r['machine'],
       r['person'] ?? r['description'],
     ]);
-    return _StatsRecordRow(
+    final scheme = Theme.of(context).colorScheme;
+    return CatalogListRow(
       slot: slot,
+      addLeadingGap: addLeadingGap,
+      icon: incident
+          ? Icons.health_and_safety_outlined
+          : isWaste
+              ? Icons.recycling_outlined
+              : Icons.inventory_2_outlined,
+      iconTint: incident
+          ? scheme.tertiary
+          : isWaste
+              ? scheme.error
+              : null,
       title: rowTitle,
-      meta: meta,
+      subtitle: meta,
       value: value,
+      titleMaxLines: 1,
+      subtitleMaxLines: 2,
       onTap: () => _open(
           context,
           rowTitle,
           _details({
+            'Mahsulot': incident ? null : rowTitle,
+            'Holat': parsed.status,
+            'Buyurtma': r['order_id'],
+            'Miqdor': incident ? null : _quantity(_totals([r])),
+            'Uskuna yoki ombor': r['machine'],
+            'Xodim': r['person'],
             'Vaqt (Toshkent)': date,
             'Yo‘nalish': (sections[r['area']] ??
                 _areas[r['area']] ??
                 (production ? title : null)),
-            'Buyurtma': r['order_id'],
-            'Uskuna yoki ombor': r['machine'],
-            'Xodim': r['person'],
-            'Miqdor': incident ? null : _quantity(_totals([r])),
             'Hodisa tafsilotlari': r['description'],
             'Ko‘rilgan choralar': r['action'],
             'Kiritgan': r['editor_name'],
@@ -322,6 +340,27 @@ extension _Stats on _ViewState {
       data.length,
       (i, slot) => _sourceRow(data[i], slot),
       onRefresh: onRefresh);
+}
+
+final _batchLabelPattern = RegExp(
+  r'^(.*?)\s+((?:yarim\s+)?tayyor\s+mahsulot),\s*apparat:\s*[^,]+,\s*(.+)$',
+  caseSensitive: false,
+);
+
+String _capitalize(String text) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return '';
+  return '${trimmed[0].toUpperCase()}${trimmed.substring(1)}';
+}
+
+({String product, String status}) _parseBatchLabel(String raw) {
+  final match = _batchLabelPattern.firstMatch(raw);
+  if (match == null) return (product: raw, status: '');
+  final product = match.group(1)?.trim() ?? '';
+  final kind = _capitalize(match.group(2) ?? '');
+  final action = _capitalize(match.group(3) ?? '');
+  if (product.isEmpty) return (product: raw, status: '');
+  return (product: product, status: _join([kind, action]));
 }
 
 class _StatsSectionHeader extends StatelessWidget {
@@ -721,100 +760,6 @@ class _StatsMetricRow extends StatelessWidget {
                 Icons.chevron_right_rounded,
                 size: 18,
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatsRecordRow extends StatelessWidget {
-  const _StatsRecordRow({
-    required this.slot,
-    required this.title,
-    required this.meta,
-    required this.value,
-    required this.onTap,
-  });
-
-  final M3SegmentVerticalSlot slot;
-  final String title;
-  final String meta;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final radius = M3SegmentedListGeometry.borderRadius(slot, 20);
-    return Material(
-      color: scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 13, 12, 13),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: scheme.onSurface,
-                        height: 1.25,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Icon(
-                      Icons.chevron_right_rounded,
-                      size: 18,
-                      color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  if (value.isNotEmpty) ...[
-                    const SizedBox(width: 10),
-                    Text(
-                      value,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurface,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ],
               ),
             ],
           ),
