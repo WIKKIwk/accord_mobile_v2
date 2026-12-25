@@ -58,9 +58,9 @@ extension MobileApiDirector on MobileApi {
   }
 
   Future<List<Map<String, dynamic>>> managementRows(String path,
-      {int days = 30, void Function(Map<String, String>)? onSections}) async {
+      {int days = 30, bool staff = false, void Function(Map<String, String>)? onSections}) async {
     final scope = currentSessionReadScope();
-    final query = {'days': '$days'};
+    final query = {'days': '$days', if (staff) 'staff': 'true'};
     final data = path.startsWith('people/')
         ? await _peopleRequest(path, scope, query: query)
         : await _directorRequest(path, query, scope);

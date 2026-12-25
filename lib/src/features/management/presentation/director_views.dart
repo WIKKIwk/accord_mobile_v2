@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/navigation/drawer_navigation.dart';
+import '../../../core/production/production_day.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/cards/summary_card.dart';
@@ -15,9 +17,14 @@ import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../qolip/presentation/director_qolip_tabs.dart';
 import '../../shared/models/app_models.dart';
+import '../../shared/presentation/widgets/worker_output_history.dart';
+import '../logic/report_condition.dart';
+import '../logic/staff_work.dart';
+import 'production_report_screen.dart' show showProductionReportFiles;
 import 'director_menu.dart';
 
 part 'people_cards.dart';
+part 'staff_work_report.dart';
 part 'director_statistics.dart';
 
 typedef _Row = Map<String, dynamic>;
@@ -78,6 +85,8 @@ class _ViewState extends State<DirectorView>
   final scope = currentSessionReadScope();
   int days = 30;
   String search = '', department = '', presence = '', sort = 'Ism';
+  MachineKey? staffMachine;
+  StaffWork? staffWork;
   bool ascending = false;
   late final TabController tabs;
   late Future<List<_Rows>> pending;
@@ -118,6 +127,7 @@ class _ViewState extends State<DirectorView>
   Future<List<_Rows>> load() {
     Future<_Rows> read(String path, bool needed) => needed
         ? MobileApi.instance.managementRows(path, days: days,
+            staff: section == DirectorSection.staff && path == 'director/metrics',
             onSections: (values) {
             if (current) sections = values;
           })
@@ -223,6 +233,14 @@ class _ViewState extends State<DirectorView>
                             return AppRetryState(onRetry: reload);
                           }
                           final data = snapshot.requireData;
+                          if (section == DirectorSection.staff &&
+                              (staffWork == null || !identical(metrics, data[1]))) {
+                            staffWork = StaffWork(data[0], data[1]);
+                            if (!staffWork!.labels.containsKey(staffMachine)) {
+                              staffMachine = null;
+                              sort = 'Ism';
+                            }
+                          }
                           staff = data[0];
                           metrics = data[1];
                           incidents = data[2];

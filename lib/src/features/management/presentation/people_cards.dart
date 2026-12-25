@@ -25,12 +25,13 @@ extension _People on _ViewState {
   Widget peopleList() {
     final depts = staff.map(_dept).where((s) => s.isNotEmpty).toSet().toList()
       ..sort();
-    final byPerson = <String, _Rows>{};
-    for (final r in metrics) {
-      if (r['kind'] == 'output') (byPerson[_txt(r['person_id'])] ??= []).add(r);
-    }
+    final work = hr ? null : staffWork;
+    final machine = staffMachine;
+    Map<MachineKey, StaffMachineWork> groups(_Row person) =>
+        work?.entries[staffKey(person)] ?? const {};
     final rows = staff
         .where((r) =>
+            (machine == null || groups(r).containsKey(machine)) &&
             (department.isEmpty || department == _dept(r)) &&
             (presence.isEmpty || _presence(r) == presence) &&
             _match(search, [
@@ -41,20 +42,31 @@ extension _People on _ViewState {
               r['card']?['position']
             ]))
         .toList();
-    final totals = {
-      for (final r in rows) r['id']: _totals(byPerson[r['id']] ?? [])
-    };
     rows.sort((a, b) {
-      if (sort != 'Ism') {
+      if (machine != null && sort != 'Ism') {
         final key = sort == 'Kilogramm' ? 'kg' : 'meters';
-        final result =
-            (totals[b['id']]![key] ?? 0).compareTo(totals[a['id']]![key] ?? 0);
-        if (result != 0) return result;
+        final x = groups(a)[machine]?.totals[key];
+        final y = groups(b)[machine]?.totals[key];
+        if (x != y) return x == null ? 1 : y == null ? -1 : y.compareTo(x);
       }
       return _name(a).toLowerCase().compareTo(_name(b).toLowerCase());
     });
     return Column(children: [
-      if (!hr) period,
+      if (!hr)
+        DefaultTabController(
+          length: _days.length,
+          initialIndex: _days.indexOf(days),
+          child: Builder(builder: (ctx) => SurfaceTabBar(
+            controller: DefaultTabController.of(ctx),
+            labelPadding: EdgeInsets.zero,
+            tabs: [for (final d in _days) Tab(text: '$d kun')],
+            onTap: (i) {
+              if (days == _days[i]) return;
+              days = _days[i];
+              reload();
+            },
+          )),
+        ),
       SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
@@ -62,14 +74,24 @@ extension _People on _ViewState {
                 (v) => change(() => presence = v)),
             _pick(department, 'Bo‘lim', depts,
                 (v) => change(() => department = v)),
-            if (!hr)
+            if (work != null && work.labels.isNotEmpty)
+              _pick(machine == null ? '' : work.labels[machine]!, 'Apparat',
+                  work.labels.values.toList()..sort(), (label) => change(() {
+                    staffMachine = label.isEmpty ? null : work.labels.keys
+                        .firstWhere((k) => work.labels[k] == label);
+                    sort = 'Ism';
+                  })),
+            if (machine != null && machine.$2.isNotEmpty)
               _pick(sort, 'Saralash', ['Ism', 'Kilogramm', 'Metr'],
                   (v) => change(() => sort = v),
                   clear: false),
           ])),
       Expanded(
           child: _list(rows.length, (i, slot) {
-        final r = rows[i], work = byPerson[r['id']] ?? <_Row>[];
+        final r = rows[i];
+        final selected = machine == null
+            ? groups(r).values.toList()
+            : [groups(r)[machine]!];
         return SummaryCard(
             slot: slot,
             cornerRadius: 18,
@@ -83,13 +105,14 @@ extension _People on _ViewState {
                   false => Colors.red,
                   _ => Colors.grey
                 }),
-            value: hr ? '' : _quantity(totals[r['id']]!),
-            onTap: () => hr ? editRecord(r) : personDetails(r, work));
+            value: hr ? '' : _workLabel(selected),
+            valueMaxLines: 3,
+            onTap: () => hr ? editRecord(r) : personDetails(r, selected));
       })),
     ]);
   }
 
-  Future<void> personDetails(_Row r, _Rows work) {
+  Future<void> personDetails(_Row r, List<StaffMachineWork> work) {
     final c = r['card'];
     final user = AdminUserListEntry.fromJson({
       ...r,
@@ -116,11 +139,7 @@ extension _People on _ViewState {
                 c?['position']
               ])),
               subtitle: Text(_join([r['work_date'], _presence(r)]))),
-          ListTile(
-              title: Text('$days kunlik ish hajmi'),
-              subtitle: Text(_quantity(_totals(work))),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _open(context, _name(r), sources(work))),
+          ...staffReport(r, work),
           Builder(
               builder: (ctx) => ListTile(
                   title: const Text('ERP profili va faoliyat'),

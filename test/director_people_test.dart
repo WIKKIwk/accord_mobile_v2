@@ -95,12 +95,24 @@ void main() {
               http.Response ok(Object data) => http.Response.bytes(
                   utf8.encode(jsonEncode(data)), 200,
                   headers: {'content-type': 'application/json; charset=utf-8'});
+              if (url.path.endsWith('/production-report/exports')) {
+                expect(AppSession.instance.profile?.role, UserRole.director);
+                saved.add(jsonDecode(request.body));
+                return ok({
+                  'id': 'a' * 32,
+                  'status': 'ready',
+                  'files': [{'name': 'ishchi.xlsx', 'size': 100, 'index': 0}],
+                });
+              }
               if (request.method == 'POST') {
                 expect(AppSession.instance.profile?.role, UserRole.hr);
                 saved.add(jsonDecode(request.body));
                 return ok({'saved': true});
               }
               if (url.path.endsWith('/metrics')) {
+                expect(url.queryParameters['staff'],
+                    home is DirectorView && home.section == DirectorSection.staff
+                        ? 'true' : null);
                 dates.add(url.queryParameters['days']!);
               }
               return ok({
@@ -294,6 +306,82 @@ void main() {
           'apparatus_id': null,
           'kg': n,
         },
+    ]);
+  });
+
+  testWidgets('staff separates machines, workers, waste and individual rolls',
+      (t) async {
+    Map<String, dynamic> row(String id, String machine, num kg) => {
+          'id': id,
+          'kind': 'output',
+          'area': 'qadoq',
+          'person_id': 'w1',
+          'apparatus_id': machine,
+          'machine': machine,
+          'order_id': '0047',
+          'item': 'Rulon $id',
+          'kg': kg,
+        };
+    await show(t, const DirectorView.staff(), () async {
+      expect(find.text('269 kg'), findsNothing);
+      expect(find.text('30 kun'), findsOneWidget);
+      await t.tap(find.text('Akmal Aliyev'));
+      await t.pumpAndSettle();
+      expect(find.text('269 kg'), findsNothing);
+      expect(find.textContaining('93 kg'), findsOneWidget);
+      expect(find.textContaining('176 kg'), findsOneWidget);
+      expect(find.textContaining('0.75 kg'), findsOneWidget);
+      await t.ensureVisible(find.text('Bosma').last);
+      await t.tap(find.text('Bosma').last);
+      await t.pumpAndSettle();
+      expect(find.textContaining('Rulon A'), findsOneWidget);
+      expect(find.textContaining('Rulon B'), findsOneWidget);
+      expect(find.textContaining('Rulon C'), findsNothing);
+      expect(find.textContaining('Rulon F'), findsNothing);
+      await t.tap(find.textContaining('Rulon A'));
+      await t.pumpAndSettle();
+      expect(find.text('0047'), findsOneWidget);
+      expect(find.text('A'), findsOneWidget);
+    }, metrics: [
+      row('A', 'Bosma', 90),
+      row('B', 'Bosma', 3),
+      row('C', 'Laminatsiya', 176),
+      {...row('D', 'Bosma', 0.75), 'kind': 'waste'},
+      {...row('F', 'Bosma', 999), 'person_id': 'u1'},
+    ]);
+  });
+
+  testWidgets('staff report scopes the ERP export by worker, machine and period',
+      (t) async {
+    await show(t, const DirectorView.staff(), () async {
+      await t.tap(find.text('7 kun'));
+      await t.pumpAndSettle();
+      expect(dates, ['30', '7']);
+      await t.tap(find.text('Apparat'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Bosma A'));
+      await t.pumpAndSettle();
+      expect(find.text('PE usta'), findsNothing);
+      await t.tap(find.text('Akmal Aliyev'));
+      await t.pumpAndSettle();
+      expect(find.byTooltip('Hisobotni saqlash (CSV)'), findsOneWidget);
+      await t.tap(find.text('Bosma A'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Excel hisoboti'));
+      await t.pumpAndSettle();
+      expect(find.text('ishchi.xlsx'), findsOneWidget);
+      expect(saved.single, {
+        'from': '2026-12-18', 'to': '2026-12-24',
+        'order_ids': [], 'format': 'Excel',
+        'conditions': [
+          {'workers': ['w1'], 'machines': ['a1'], 'statuses': []},
+        ],
+      });
+    }, metrics: [
+      {
+        'id': 'r1', 'area': 'qadoq', 'person_id': 'w1', 'person_role': 'worker',
+        'apparatus_id': 'a1', 'machine': 'Bosma A', 'kind': 'output', 'kg': 1,
+      }
     ]);
   });
 

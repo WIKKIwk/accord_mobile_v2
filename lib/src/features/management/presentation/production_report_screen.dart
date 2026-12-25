@@ -133,16 +133,8 @@ class _OrdersReportState extends State<_OrdersReport> {
 
     _exporting = true;
     try {
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => _ReportFilesDialog(
-          title: title,
-          period: period,
-          active: active,
-          request: request,
-        ),
-      );
+      await showProductionReportFiles(context,
+          title: title, period: period, active: active, request: request);
     } finally {
       _exporting = false;
     }
@@ -285,6 +277,20 @@ class _OrdersReportState extends State<_OrdersReport> {
     );
   }
 }
+
+Future<void> showProductionReportFiles(
+  BuildContext context, {
+  required String title,
+  required String period,
+  required bool Function() active,
+  required Map<String, Object> request,
+}) =>
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _ReportFilesDialog(
+          title: title, period: period, active: active, request: request),
+    );
 
 class _ReportFilesDialog extends StatefulWidget {
   const _ReportFilesDialog({
