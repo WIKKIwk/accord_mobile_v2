@@ -8,6 +8,8 @@ import '../../../core/production/production_day.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/cards/summary_card.dart';
+import '../../../core/widgets/display/initial_avatar.dart';
+import '../../../core/widgets/display/square_icon_badge.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/menu_action_row.dart';
