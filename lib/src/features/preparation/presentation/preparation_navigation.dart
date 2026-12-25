@@ -13,6 +13,8 @@ import '../../../core/widgets/navigation/role_dock.dart';
 import '../../../core/widgets/navigation/role_navigation_drawer.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../../core/widgets/navigation/fab_action_menu.dart';
+import '../../management/presentation/widgets/director_dock.dart';
+import '../../shared/models/app_models.dart';
 
 const directorSectionRoute = '/director-section';
 
@@ -186,6 +188,13 @@ class PreparationDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppSession.instance.profile?.role == UserRole.director) {
+      final actions = primaryFabActions;
+      return DirectorDock(
+        showPrimaryFab: showPrimaryFab && actions != null && actions.isNotEmpty,
+        primaryFabActions: actions,
+      );
+    }
     final workerNavigation = context.dependOnInheritedWidgetOfExactType<
         _PreparationWorkersNavigationScope>();
     final workersEnabled = workerNavigation?.enabled == true &&

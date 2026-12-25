@@ -4,8 +4,11 @@ import '../../../../app/app_routes.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/navigation/app_root_navigation.dart';
 import '../../../../core/native_dock_bridge.dart';
+import '../../../../core/session/session.dart';
 import '../../../../core/widgets/navigation/role_dock.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
+import '../../../management/presentation/widgets/director_dock.dart';
+import '../../../shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum AparatchiDockTab { home, profile }
@@ -34,6 +37,50 @@ class AparatchiDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppSession.instance.profile?.role == UserRole.director) {
+      final l10n = context.l10n;
+      final actions = primaryActions ??
+          [
+            FabMenuAction(
+              title: l10n.productionText('worker.action.scan'),
+              icon: Icons.qr_code_scanner_rounded,
+              onTap: () {
+                final callback = onQrScanRequested;
+                if (callback != null) {
+                  unawaited(callback());
+                  return;
+                }
+                AppRootNavigation.replaceRootRoute(
+                  context,
+                  AppRoutes.adminProgressQrScan,
+                );
+              },
+            ),
+            FabMenuAction(
+              title: l10n.productionText('worker.daily'),
+              icon: Icons.today_rounded,
+              onTap: () => AppRootNavigation.replaceRootRoute(
+                context,
+                AppRoutes.apparatusDailyWork,
+              ),
+            ),
+            FabMenuAction(
+              title: l10n.productionText('worker.paddons'),
+              icon: Icons.inventory_2_rounded,
+              onTap: () => AppRootNavigation.replaceRootRoute(
+                context,
+                AppRoutes.apparatusPaddons,
+              ),
+            ),
+          ];
+      return DirectorDock(
+        compact: compact,
+        tightToEdges: tightToEdges,
+        showPrimaryFab: showPrimaryFab && actions.isNotEmpty,
+        primaryLabel: l10n.productionText('worker.actions'),
+        primaryFabActions: actions,
+      );
+    }
     return AnimatedBuilder(
       animation: NativeDockBridge.instance,
       builder: (context, _) {

@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:accord_mobile_v2/src/app/app_router.dart';
 import 'package:accord_mobile_v2/src/app/access/role_routes.dart';
 import 'package:accord_mobile_v2/src/core/session/session_read_scope.dart';
+import 'package:accord_mobile_v2/src/core/widgets/cards/home_shortcut_card.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/management_home_screen.dart';
+import 'package:accord_mobile_v2/src/features/management/presentation/widgets/director_dock.dart';
 import 'package:accord_mobile_v2/src/features/management/presentation/widgets/management_dock.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -92,6 +94,7 @@ void main() {
       expect(requests, ['/v1/mobile/director/qadoq']);
       expect(find.byType(ManagementHomeScreen), findsOneWidget);
       expect(find.byType(ManagementDock), findsOneWidget);
+      expect(find.byType(DirectorDock), findsOneWidget);
       expect(find.text('Ishlab chiqarish'), findsNothing);
       for (final label in [
         'Ish xaritasi',
@@ -102,7 +105,8 @@ void main() {
         'O‘ramalar ombori',
         'Xomashyolar'
       ]) {
-        expect(find.text(label), findsOneWidget, reason: label);
+        expect(find.widgetWithText(HomeShortcutCard, label), findsOneWidget,
+            reason: label);
       }
       for (final route in {...brigaderRoutes, ...directorRoutes}) {
         expect(AppRouter.canOpenRoute(route), isTrue, reason: route);

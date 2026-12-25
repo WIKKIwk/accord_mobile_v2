@@ -7,6 +7,7 @@ import '../../../../core/native_dock_bridge.dart';
 import '../../../../core/widgets/navigation/role_dock.dart';
 import '../../../../core/session/session.dart';
 import '../../../../core/widgets/navigation/fab_action_menu.dart';
+import 'director_dock.dart';
 import 'management_create_menu.dart';
 import '../../../shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,14 +34,29 @@ class ManagementDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (AppSession.instance.workspaceProfile?.role == UserRole.director) {
-      return const SizedBox.shrink();
-    }
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final homeLabel = l10n?.adminHomeNavTitle ?? 'Uy';
     final userLabel = l10n?.adminUserTitle ?? 'Foydalanuvchi';
     final createLabel = l10n?.adminCreateTitle ?? 'Yangi';
     final activityLabel = l10n?.adminActivityNavTitle ?? 'Faoliyat';
+    if (AppSession.instance.profile?.role == UserRole.director) {
+      final hasExplicitActions = primaryFabActions?.isNotEmpty ?? false;
+      final canUseQadoqCreate = AppSession.instance.inQadoq &&
+          !hasExplicitActions &&
+          primaryAction == null &&
+          RouteAccess.canOpen(AppRoutes.adminCreateHub);
+      return DirectorDock(
+        compact: compact,
+        tightToEdges: tightToEdges,
+        showPrimaryFab: showPrimaryFab &&
+            (primaryAction != null || hasExplicitActions || canUseQadoqCreate),
+        primaryFabActions: primaryFabActions,
+        primaryAction: primaryAction,
+        primaryLabel: createLabel,
+        onPrimaryFabTap:
+            canUseQadoqCreate ? () => showManagementCreateMenu(context) : null,
+      );
+    }
     return AnimatedBuilder(
       animation: Listenable.merge([
         NativeDockBridge.instance,

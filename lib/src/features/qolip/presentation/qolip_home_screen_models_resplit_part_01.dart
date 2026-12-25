@@ -125,7 +125,7 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
         onNavigate: _openDrawerRoute,
       ),
       bottom: directorQolipView
-          ? const DirectorQolipTabs(index: 0)
+          ? const DirectorDock()
           : ValueListenableBuilder<bool>(
         valueListenable: dockActionMenuOpen,
         builder: (context, menuOpen, _) => QolipDock(
@@ -135,7 +135,11 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
         ),
       ),
       contentPadding: EdgeInsets.zero,
-      child: FutureBuilder<QolipBlocksResult>(
+      child: Column(
+        children: [
+          if (directorQolipView) const DirectorQolipTabs(index: 0),
+          Expanded(
+            child: FutureBuilder<QolipBlocksResult>(
         key: ValueKey(_homeScope),
         future: _blocksFuture,
         builder: (context, snapshot) {
@@ -254,6 +258,9 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
             ],
           );
         },
+      ),
+          ),
+        ],
       ),
     );
   }

@@ -53,16 +53,8 @@ class ManagementShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final director = AppSession.instance.workspaceProfile?.role == UserRole.director;
+    final director = AppSession.instance.profile?.role == UserRole.director;
     return AppShell(
-      floatingActionButton: director && primaryFabActions?.isNotEmpty == true
-          ? FabOverlayActionMenu(
-              actions: primaryFabActions!,
-              closedLabel: 'Yuklab olish',
-              openLabel: 'Yopish',
-              closedIcon: Icons.download_outlined,
-            )
-          : null,
       backFallbackRoute: includeDrawer && (director || AppSession.instance.inQadoq)
           ? AppRoutes.directorHome : null,
       drawer: !includeDrawer
@@ -84,13 +76,13 @@ class ManagementShell extends StatelessWidget {
       subtitle: subtitle,
       nativeTopBar: true,
       nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
-      bottom: director ? null : operatorShell
+      bottom: operatorShell && !director
           ? const AparatchiDock(activeTab: null, showPrimaryFab: false)
           : ManagementDock(
-        activeTab: activeTab,
-        primaryFabActions: primaryFabActions,
-        showPrimaryFab: showPrimaryFab,
-      ),
+              activeTab: activeTab,
+              primaryFabActions: primaryFabActions,
+              showPrimaryFab: showPrimaryFab,
+            ),
       bottomDockFadeStrength: bottomDockFadeStrength,
       contentPadding: contentPadding,
       child: child,

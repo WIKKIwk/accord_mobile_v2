@@ -34,6 +34,7 @@ import 'qolip_product_information_sheet.dart';
 import 'qolip_management_dialogs.dart';
 import '../../../core/navigation/drawer_navigation.dart';
 import '../../management/presentation/director_menu.dart';
+import '../../management/presentation/widgets/director_dock.dart';
 import 'director_qolip_tabs.dart';
 import 'widgets/qolip_dock.dart';
 import 'widgets/qolip_navigation_drawer.dart';
@@ -161,7 +162,7 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
         onNavigate: _openDrawerRoute,
       ),
       bottom: directorQolipView
-          ? const DirectorQolipTabs(index: 1)
+          ? const DirectorDock()
           : ValueListenableBuilder<bool>(
         valueListenable: dockActionMenuOpen,
         builder: (context, menuOpen, _) => QolipDock(
@@ -173,7 +174,11 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
       contentPadding: EdgeInsets.zero,
       child: ColoredBox(
         color: AppTheme.shellStart(context),
-        child: FutureBuilder<void>(
+        child: Column(
+          children: [
+            if (directorQolipView) const DirectorQolipTabs(index: 1),
+            Expanded(
+              child: FutureBuilder<void>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done &&
@@ -279,6 +284,9 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
               ),
             );
           },
+        ),
+            ),
+          ],
         ),
       ),
     );
