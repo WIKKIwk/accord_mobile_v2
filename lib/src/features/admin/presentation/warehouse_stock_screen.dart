@@ -46,6 +46,7 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
       emptyLabel: 'Barchasi',
       selectedValue: value,
       icon: Icons.filter_alt_outlined,
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
       options: [
         const FilterChipOption(value: '', label: 'Barchasi'),
         for (final v in values) FilterChipOption(value: v, label: v),
@@ -124,6 +125,7 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
           child: visible.isEmpty
               ? const Center(child: Text('Qoldiq topilmadi'))
               : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
                   itemCount: visible.length,
                   itemBuilder: (_, i) => _WarehouseRawStockRow(
                     key: ValueKey(visible[i].id),
@@ -144,6 +146,7 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
         title: '',
         subtitle: '',
         nativeTopBar: true,
+        contentPadding: EdgeInsets.zero,
         backFallbackRoute: AppRoutes.directorHome,
         bottom: const DirectorDock(),
         actions: [

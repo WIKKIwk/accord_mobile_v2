@@ -108,7 +108,7 @@ extension _People on _ViewState {
     return _open(
         context,
         _name(r),
-        ListView(children: [
+        ListView(padding: const EdgeInsets.fromLTRB(4, 4, 4, 16), children: [
           _avatar(r, radius: 48),
           ListTile(
               title: Text(_name(r)),

@@ -187,7 +187,7 @@ class _ViewState extends State<DirectorView>
         reload();
       });
   Widget get finder => Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
       child: TextField(
           onChanged: (v) => setState(() => search = v.trim().toLowerCase()),
           decoration: const InputDecoration(
@@ -289,7 +289,7 @@ Widget _list(int count, Widget Function(int, M3SegmentVerticalSlot) row,
         )
       : ListView.builder(
           physics: onRefresh != null ? const TopRefreshScrollPhysics() : null,
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
           itemCount: count,
           itemBuilder: (_, i) => Padding(
               padding: const EdgeInsets.only(bottom: 2),
@@ -308,6 +308,7 @@ Future<void> _open(BuildContext context, String title, Widget child) =>
             title: title,
             subtitle: '',
             nativeTopBar: true,
+            contentPadding: EdgeInsets.zero,
             bottom: AppSession.instance.profile?.role == UserRole.director
                 ? const DirectorDock()
                 : null,
@@ -323,7 +324,7 @@ Widget _details(Map<String, Object?> fields) {
       final scheme = Theme.of(context).colorScheme;
       final dividerColor = scheme.outlineVariant.withValues(alpha: 0.45);
       return ListView(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
         children: [
           Material(
             color: scheme.surfaceContainerLowest,

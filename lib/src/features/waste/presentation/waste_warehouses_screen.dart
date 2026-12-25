@@ -54,6 +54,9 @@ class _WasteWarehousesScreenState extends State<WasteWarehousesScreen> {
             title: 'Chiqindi omborlari',
             subtitle: '',
             nativeTopBar: true,
+            contentPadding: director
+                ? EdgeInsets.zero
+                : const EdgeInsetsDirectional.fromSTEB(4, 0, 6, 0),
             nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
             backFallbackRoute: director ? AppSession.instance.homeRoute : null,
             drawer: director
@@ -78,7 +81,9 @@ class _WasteWarehousesScreenState extends State<WasteWarehousesScreen> {
                 : warehouses == null
                     ? const Center(child: AppLoadingIndicator())
                     : ListView(
-                        padding: const EdgeInsets.fromLTRB(2, 8, 0, 16),
+                        padding: director
+                            ? const EdgeInsets.fromLTRB(4, 4, 4, 16)
+                            : const EdgeInsets.fromLTRB(2, 8, 0, 16),
                         children: [
                           if (warehouses.isEmpty)
                             const AppSegmentSurfaceCard(

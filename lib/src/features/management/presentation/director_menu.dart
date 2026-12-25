@@ -247,6 +247,7 @@ class _DirectorMenuState extends State<DirectorMenu> {
       },
       child: AppShell(
         title: title,
+        contentPadding: EdgeInsets.zero,
         appBarBottomLoading: group == _production && loading,
         actions: group == _production
             ? [
@@ -272,6 +273,7 @@ class _DirectorMenuState extends State<DirectorMenu> {
           onHomeTap: _resetToRoot,
         ),
         child: ListView(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
           children: [
             if (archive && entries.isEmpty && !loading)
               const Center(child: Text('Arxiv bo‘sh')),

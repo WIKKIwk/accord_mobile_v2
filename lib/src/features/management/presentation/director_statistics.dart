@@ -23,19 +23,22 @@ extension _Stats on _ViewState {
         allowRefreshOnShortContent: true,
         child: ListView(
           physics: const TopRefreshScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
           children: [
-            MenuActionRow(
-                slot: _slot(0, 2),
-                title: 'Ishlab chiqarish hisoboti',
-                icon: Icons.download_outlined,
-                onTap: () =>
-                    Navigator.of(context).pushNamed(AppRoutes.adminReport)),
-            MenuActionRow(
-                slot: _slot(1, 2),
-                title: 'Chiqindi omborlari',
-                icon: Icons.recycling_outlined,
-                onTap: () =>
-                    Navigator.of(context).pushNamed(AppRoutes.wasteWarehouses)),
+            M3SegmentSpacedColumn(children: [
+              MenuActionRow(
+                  slot: _slot(0, 2),
+                  title: 'Ishlab chiqarish hisoboti',
+                  icon: Icons.download_outlined,
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.adminReport)),
+              MenuActionRow(
+                  slot: _slot(1, 2),
+                  title: 'Chiqindi omborlari',
+                  icon: Icons.recycling_outlined,
+                  onTap: () => Navigator.of(context)
+                      .pushNamed(AppRoutes.wasteWarehouses)),
+            ]),
           ],
         ),
       );
@@ -160,18 +163,30 @@ extension _Stats on _ViewState {
         _StatsApparatusOverviewCard(
           outputValue: outputValue.isEmpty ? '—' : outputValue,
           outputSubtitle: outputSubtitle,
-          onTapOutput: () => _open(context, 'Ish hajmi', sources(rows)),
+          onTapOutput: () => _open(
+            context,
+            'Ish hajmi',
+            sources(rows, hideMachine: true, machineNames: names),
+          ),
           wasteValue: wasteValue,
           wasteSubtitle: wasteSubtitle,
           accentWaste: machineWaste.isNotEmpty,
-          onTapWaste: () => _open(context, 'Chiqindi', sources(machineWaste)),
+          onTapWaste: () => _open(
+            context,
+            'Chiqindi',
+            sources(machineWaste, hideMachine: true, machineNames: names),
+          ),
           workers: [
             for (final entry in workerEntries)
               (
                 name: entry.key,
                 value: _quantity(_totals(entry.value)),
                 meta: '${entry.value.length} ta yozuv',
-                onTap: () => _open(context, entry.key, sources(entry.value)),
+                onTap: () => _open(
+                  context,
+                  entry.key,
+                  sources(entry.value, hideMachine: true, machineNames: names),
+                ),
               ),
           ],
         ),
@@ -183,6 +198,7 @@ extension _Stats on _ViewState {
               _slot(i, rows.length),
               hideMachine: true,
               addLeadingGap: true,
+              machineNames: names,
             ),
         ],
       ];
@@ -219,7 +235,7 @@ extension _Stats on _ViewState {
                 label: labelFor(id),
               ),
           ],
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
         ),
       Expanded(
           child: AppRefreshIndicator(
@@ -227,7 +243,7 @@ extension _Stats on _ViewState {
         allowRefreshOnShortContent: true,
         child: ListView(
           physics: const TopRefreshScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
           children: selectedId != null
               ? selectedApparatusContent(selectedId)
               : [
@@ -244,8 +260,15 @@ extension _Stats on _ViewState {
                         title: item.$1,
                         value: item.$3,
                         meta: item.$4,
-                        onTap: () =>
-                            _open(context, item.$1, sources(item.$2)),
+                        onTap: () => _open(
+                          context,
+                          item.$1,
+                          sources(
+                            item.$2,
+                            hideMachine: true,
+                            machineNames: names,
+                          ),
+                        ),
                       ),
                     ),
                   const SizedBox(height: 10),
@@ -261,8 +284,11 @@ extension _Stats on _ViewState {
                         title: item.$1,
                         value: item.$4,
                         meta: item.$5,
-                        onTap: () =>
-                            _open(context, item.$1, sources(item.$3)),
+                        onTap: () => _open(
+                          context,
+                          item.$1,
+                          sources(item.$3, machineNames: names),
+                        ),
                       ),
                     ),
                 ],
@@ -276,6 +302,7 @@ extension _Stats on _ViewState {
     M3SegmentVerticalSlot slot, {
     bool hideMachine = false,
     bool addLeadingGap = false,
+    Map<String, String> machineNames = const {},
   }) {
     final incident = r['occurred_at'] != null;
     final isWaste = r['kind'] == 'waste';
@@ -283,6 +310,10 @@ extension _Stats on _ViewState {
     final parsed = _parseBatchLabel(rawTitle);
     final rowTitle = parsed.product;
     final date = _when(r['stamp'] ?? r['occurred_at']);
+    final rawMachine = _txt(r['machine']);
+    final machineLabel = machineNames[rawMachine] ??
+        machineNames[_txt(r['apparatus_id'])] ??
+        rawMachine;
     final value = incident
         ? _txt((sections[r['area']] ??
             _areas[r['area']] ??
@@ -292,7 +323,7 @@ extension _Stats on _ViewState {
     final meta = _join([
       if (orderId.isNotEmpty) '#$orderId',
       date,
-      if (!hideMachine) r['machine'],
+      if (!hideMachine) machineLabel,
       r['person'] ?? r['description'],
     ]);
     final scheme = Theme.of(context).colorScheme;
@@ -322,7 +353,7 @@ extension _Stats on _ViewState {
             'Holat': parsed.status,
             'Buyurtma': r['order_id'],
             'Miqdor': incident ? null : _quantity(_totals([r])),
-            'Uskuna yoki ombor': r['machine'],
+            'Uskuna yoki ombor': machineLabel,
             'Xodim': r['person'],
             'Vaqt (Toshkent)': date,
             'Yo‘nalish': (sections[r['area']] ??
@@ -336,10 +367,22 @@ extension _Stats on _ViewState {
     );
   }
 
-  Widget sources(_Rows data, {Future<void> Function()? onRefresh}) => _list(
-      data.length,
-      (i, slot) => _sourceRow(data[i], slot),
-      onRefresh: onRefresh);
+  Widget sources(
+    _Rows data, {
+    Future<void> Function()? onRefresh,
+    bool hideMachine = false,
+    Map<String, String> machineNames = const {},
+  }) =>
+      _list(
+        data.length,
+        (i, slot) => _sourceRow(
+          data[i],
+          slot,
+          hideMachine: hideMachine,
+          machineNames: machineNames,
+        ),
+        onRefresh: onRefresh,
+      );
 }
 
 final _batchLabelPattern = RegExp(
