@@ -11,8 +11,6 @@ import '../../../core/widgets/shell/app_shell.dart';
 import 'waste_bin_details.dart';
 import 'waste_navigation.dart';
 import '../../management/presentation/widgets/director_dock.dart';
-import '../../management/presentation/widgets/management_navigation_drawer.dart';
-import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/session/session.dart';
 import '../../shared/models/app_models.dart';
 
@@ -59,10 +57,7 @@ class _WasteWarehousesScreenState extends State<WasteWarehousesScreen> {
             nativeTitleTextStyle: AppTheme.nativeAppBarTitleStyle(context),
             backFallbackRoute: director ? AppSession.instance.homeRoute : null,
             drawer: director
-                ? ManagementNavigationDrawer(
-                    selectedIndex: -1,
-                    onNavigate: (route) => DrawerNavigation.openRoute(context, route),
-                  )
+                ? null
                 : const WasteDrawer(activeTab: WasteDockTab.warehouses),
             bottom: director
                 ? const DirectorDock()

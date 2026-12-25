@@ -52,21 +52,7 @@ extension _People on _ViewState {
       return _name(a).toLowerCase().compareTo(_name(b).toLowerCase());
     });
     return Column(children: [
-      if (!hr)
-        DefaultTabController(
-          length: _days.length,
-          initialIndex: _days.indexOf(days),
-          child: Builder(builder: (ctx) => SurfaceTabBar(
-            controller: DefaultTabController.of(ctx),
-            labelPadding: EdgeInsets.zero,
-            tabs: [for (final d in _days) Tab(text: '$d kun')],
-            onTap: (i) {
-              if (days == _days[i]) return;
-              days = _days[i];
-              reload();
-            },
-          )),
-        ),
+      if (!hr) period,
       SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
@@ -108,7 +94,7 @@ extension _People on _ViewState {
             value: hr ? '' : _workLabel(selected),
             valueMaxLines: 3,
             onTap: () => hr ? editRecord(r) : personDetails(r, selected));
-      })),
+      }, onRefresh: reload)),
     ]);
   }
 
@@ -161,7 +147,7 @@ extension _People on _ViewState {
           onPressed: () => editRecord(),
           icon: const Icon(Icons.add),
           label: const Text('Hodisa kiritish')),
-      Expanded(child: sources(rows))
+      Expanded(child: sources(rows, onRefresh: reload))
     ]);
   }
 }

@@ -32,8 +32,6 @@ import 'qolip_return_preview_sheet.dart';
 import 'qolip_product_pdf.dart';
 import 'qolip_product_information_sheet.dart';
 import 'qolip_management_dialogs.dart';
-import '../../../core/navigation/drawer_navigation.dart';
-import '../../management/presentation/director_menu.dart';
 import '../../management/presentation/widgets/director_dock.dart';
 import 'director_qolip_tabs.dart';
 import 'widgets/qolip_dock.dart';
@@ -155,8 +153,7 @@ class _QolipProductsScreenState extends State<QolipProductsScreen> {
             )
           : _selectionTitle(context),
       drawer: directorQolipView
-          ? DirectorMenu(drawer: true, onNavigate: (route) =>
-              DrawerNavigation.openRoute(context, route))
+          ? null
           : QolipNavigationDrawer(
         selectedIndex: 2,
         onNavigate: _openDrawerRoute,

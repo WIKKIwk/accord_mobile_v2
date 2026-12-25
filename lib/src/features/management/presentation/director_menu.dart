@@ -260,11 +260,13 @@ class _DirectorMenuState extends State<DirectorMenu> {
         nativeTopBar: true,
         leading: back,
         backFallbackRoute: back == null ? null : AppRoutes.directorHome,
-        drawer: DirectorMenu(
-          drawer: true,
-          onNavigate: widget.onNavigate,
-          onOpenGroup: _select,
-        ),
+        drawer: back == null
+            ? DirectorMenu(
+                drawer: true,
+                onNavigate: widget.onNavigate,
+                onOpenGroup: _select,
+              )
+            : null,
         bottom: DirectorDock(
           activeTab: DirectorDockTab.home,
           onHomeTap: _resetToRoot,

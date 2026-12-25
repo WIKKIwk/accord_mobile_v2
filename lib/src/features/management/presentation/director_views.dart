@@ -4,7 +4,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
-import '../../../core/navigation/drawer_navigation.dart';
 import '../../../core/production/production_day.dart';
 import '../../../core/session/session.dart';
 import '../../../core/session/session_read_scope.dart';
@@ -12,6 +11,7 @@ import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/menu_action_row.dart';
 import '../../../core/widgets/navigation/surface_tab_bar.dart';
+import '../../../core/widgets/scroll/top_refresh_scroll_physics.dart';
 import '../../../core/widgets/shell/app_loading_indicator.dart';
 import '../../../core/widgets/shell/app_retry_state.dart';
 import '../../../core/widgets/shell/app_shell.dart';
@@ -21,7 +21,6 @@ import '../../shared/presentation/widgets/worker_output_history.dart';
 import '../logic/report_condition.dart';
 import '../logic/staff_work.dart';
 import 'production_report_screen.dart' show showProductionReportFiles;
-import 'director_menu.dart';
 import 'widgets/director_dock.dart';
 
 part 'people_cards.dart';
@@ -82,7 +81,7 @@ class DirectorView extends StatefulWidget {
 }
 
 class _ViewState extends State<DirectorView>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final scope = currentSessionReadScope();
   int days = 30;
   String search = '', department = '', presence = '', sort = 'Ism';
@@ -90,6 +89,7 @@ class _ViewState extends State<DirectorView>
   StaffWork? staffWork;
   bool ascending = false;
   late final TabController tabs;
+  late final TabController periodTabs;
   late Future<List<_Rows>> pending;
   _Rows staff = [], metrics = [], incidents = [], molds = [];
   DirectorSection get section => widget.section;
@@ -116,12 +116,18 @@ class _ViewState extends State<DirectorView>
   void initState() {
     super.initState();
     tabs = TabController(length: labels.length, vsync: this);
+    periodTabs = TabController(
+      length: _days.length,
+      initialIndex: _days.indexOf(days),
+      vsync: this,
+    );
     pending = load();
   }
 
   @override
   void dispose() {
     tabs.dispose();
+    periodTabs.dispose();
     super.dispose();
   }
 
@@ -144,9 +150,13 @@ class _ViewState extends State<DirectorView>
 
   Future<void> reload() async {
     if (!current) return;
+    final next = load();
     setState(() {
-      pending = load();
+      pending = next;
     });
+    try {
+      await next;
+    } catch (_) {}
   }
 
   void change(VoidCallback fn) => setState(fn);
@@ -158,21 +168,17 @@ class _ViewState extends State<DirectorView>
     if (saved == true && current) await reload();
   }
 
-  Widget get period => SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(children: [
-        for (final d in _days)
-          Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: ChoiceChip(
-                  label: Text('$d kun'),
-                  selected: days == d,
-                  onSelected: (_) {
-                    if (days == d) return;
-                    days = d;
-                    reload();
-                  }))
-      ]));
+  Widget get period => SurfaceTabBar(
+      controller: periodTabs,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      tabs: [for (final d in _days) Tab(text: '$d kun')],
+      onTap: (index) {
+        final next = _days[index];
+        if (days == next) return;
+        days = next;
+        reload();
+      });
   Widget get finder => Padding(
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
       child: TextField(
@@ -202,23 +208,16 @@ class _ViewState extends State<DirectorView>
                 ),
           showProfileAction: !production,
           backFallbackRoute: hr ? null : AppRoutes.directorHome,
-          drawer: hr
-              ? null
-              : DirectorMenu(
-                  drawer: true,
-                  onNavigate: (r) => DrawerNavigation.openRoute(context, r)),
-          actions: [
-            if (section == DirectorSection.recent)
-              IconButton(
-                  tooltip: ascending ? 'Yangilari avval' : 'Eskilari avval',
-                  icon: Icon(
-                      ascending ? Icons.arrow_upward : Icons.arrow_downward),
-                  onPressed: () => setState(() => ascending = !ascending)),
-            IconButton(
-                tooltip: 'Yangilash',
-                onPressed: reload,
-                icon: const Icon(Icons.refresh_rounded)),
-          ],
+          actions: section == DirectorSection.recent
+              ? [
+                  IconButton(
+                      tooltip: ascending ? 'Yangilari avval' : 'Eskilari avval',
+                      icon: Icon(ascending
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward),
+                      onPressed: () => setState(() => ascending = !ascending)),
+                ]
+              : null,
           child: Material(
               type: MaterialType.transparency,
               child: Column(children: [
@@ -273,15 +272,28 @@ class _ViewState extends State<DirectorView>
 }
 
 Widget _list(int count, Widget Function(int, M3SegmentVerticalSlot) row,
-        {String empty = 'Ma’lumot topilmadi'}) =>
-    count == 0
-        ? Center(child: Text(empty))
-        : ListView.builder(
-            padding: const EdgeInsets.all(6),
-            itemCount: count,
-            itemBuilder: (_, i) => Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: row(i, _slot(i, count))));
+        {String empty = 'Ma’lumot topilmadi', Future<void> Function()? onRefresh}) {
+  final content = count == 0
+      ? ListView(
+          physics: const TopRefreshScrollPhysics(),
+          children: [
+            SizedBox(height: 160, child: Center(child: Text(empty))),
+          ],
+        )
+      : ListView.builder(
+          physics: onRefresh != null ? const TopRefreshScrollPhysics() : null,
+          padding: const EdgeInsets.all(6),
+          itemCount: count,
+          itemBuilder: (_, i) => Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: row(i, _slot(i, count))));
+  if (onRefresh == null) return content;
+  return AppRefreshIndicator(
+    onRefresh: onRefresh,
+    allowRefreshOnShortContent: true,
+    child: content,
+  );
+}
 
 Future<void> _open(BuildContext context, String title, Widget child) =>
     Navigator.of(context).push<void>(MaterialPageRoute(
@@ -332,7 +344,7 @@ extension _Molds on _ViewState {
         if (right == null) return -1;
         return ascending ? left.compareTo(right) : right.compareTo(left);
       });
-      return moldRows(visible);
+      return moldRows(visible, onRefresh: reload);
     }
     final ids = clients.keys.toList()
       ..sort((a, b) =>
@@ -345,10 +357,11 @@ extension _Molds on _ViewState {
           title: name,
           value: '${rows.length} ta',
           onTap: () => _open(context, name, moldRows(rows)));
-    });
+    }, onRefresh: reload);
   }
 
-  Widget moldRows(_Rows rows) => _list(rows.length, (i, slot) {
+  Widget moldRows(_Rows rows, {Future<void> Function()? onRefresh}) =>
+      _list(rows.length, (i, slot) {
         final r = rows[i];
         final date = r['last_used'] == null
             ? 'Ishlatish qaydi yo‘q'
@@ -371,5 +384,5 @@ extension _Molds on _ViewState {
                   'Buyurtma': r['order'],
                   'Uskuna': r['machine']
                 })));
-      });
+      }, onRefresh: onRefresh);
 }

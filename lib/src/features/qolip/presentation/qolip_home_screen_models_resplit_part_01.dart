@@ -118,8 +118,7 @@ class _QolipHomeScreenState extends State<QolipHomeScreen>
         leadingTooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
       ),
       drawer: directorQolipView
-          ? DirectorMenu(drawer: true, onNavigate: (route) =>
-              DrawerNavigation.openRoute(context, route))
+          ? null
           : QolipNavigationDrawer(
         selectedIndex: 0,
         onNavigate: _openDrawerRoute,

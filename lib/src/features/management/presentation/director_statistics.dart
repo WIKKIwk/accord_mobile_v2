@@ -18,20 +18,27 @@ String _quantity(Map<String, num> totals) => totals.isEmpty
       ]);
 
 extension _Stats on _ViewState {
-  Widget reports() => ListView(children: [
-        MenuActionRow(
-            slot: _slot(0, 2),
-            title: 'Ishlab chiqarish hisoboti',
-            icon: Icons.download_outlined,
-            onTap: () =>
-                Navigator.of(context).pushNamed(AppRoutes.adminReport)),
-        MenuActionRow(
-            slot: _slot(1, 2),
-            title: 'Chiqindi omborlari',
-            icon: Icons.recycling_outlined,
-            onTap: () =>
-                Navigator.of(context).pushNamed(AppRoutes.wasteWarehouses)),
-      ]);
+  Widget reports() => AppRefreshIndicator(
+        onRefresh: reload,
+        allowRefreshOnShortContent: true,
+        child: ListView(
+          physics: const TopRefreshScrollPhysics(),
+          children: [
+            MenuActionRow(
+                slot: _slot(0, 2),
+                title: 'Ishlab chiqarish hisoboti',
+                icon: Icons.download_outlined,
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.adminReport)),
+            MenuActionRow(
+                slot: _slot(1, 2),
+                title: 'Chiqindi omborlari',
+                icon: Icons.recycling_outlined,
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.wasteWarehouses)),
+          ],
+        ),
+      );
 
   Widget statistics() {
     final area = widget.area;
@@ -83,34 +90,43 @@ extension _Stats on _ViewState {
     return Column(children: [
       period,
       Expanded(
-          child: ListView(padding: const EdgeInsets.all(6), children: [
-        if (byMachine.length > 1)
-          Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-              child: Text('Ish hajmi',
-                  style: Theme.of(context).textTheme.titleMedium)),
-        for (final (i, entry) in list.indexed)
-          Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: SummaryCard(
-                  slot: _slot(i, list.length),
-                  cornerRadius: 18,
-                  title: single && i == 0 ? 'Ish hajmi' : entry.$1,
-                  leading: Icon(entry.$2),
-                  subtitle: entry.$3.isEmpty
-                      ? 'Qayd topilmadi'
-                      : _join([
-                          if (single && i == 0) entry.$1,
-                          '${entry.$3.length} ta yozuv',
-                        ]),
-                  value: entry.$4,
-                  valueMaxLines: 3,
-                  onTap: () => _open(context, entry.$1, sources(entry.$3)))),
-      ])),
+          child: AppRefreshIndicator(
+        onRefresh: reload,
+        allowRefreshOnShortContent: true,
+        child: ListView(
+          physics: const TopRefreshScrollPhysics(),
+          padding: const EdgeInsets.all(6),
+          children: [
+            if (byMachine.length > 1)
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                  child: Text('Ish hajmi',
+                      style: Theme.of(context).textTheme.titleMedium)),
+            for (final (i, entry) in list.indexed)
+              Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: SummaryCard(
+                      slot: _slot(i, list.length),
+                      cornerRadius: 18,
+                      title: single && i == 0 ? 'Ish hajmi' : entry.$1,
+                      leading: Icon(entry.$2),
+                      subtitle: entry.$3.isEmpty
+                          ? 'Qayd topilmadi'
+                          : _join([
+                              if (single && i == 0) entry.$1,
+                              '${entry.$3.length} ta yozuv',
+                            ]),
+                      value: entry.$4,
+                      valueMaxLines: 3,
+                      onTap: () => _open(context, entry.$1, sources(entry.$3)))),
+          ],
+        ),
+      )),
     ]);
   }
 
-  Widget sources(_Rows data) => _list(data.length, (i, slot) {
+  Widget sources(_Rows data, {Future<void> Function()? onRefresh}) =>
+      _list(data.length, (i, slot) {
         final r = data[i];
         final incident = r['occurred_at'] != null;
         final rowTitle = _txt(r['place'] ?? r['item'] ?? r['id']);
@@ -143,5 +159,5 @@ extension _Stats on _ViewState {
                   'Kiritgan': r['editor_name'],
                   'Manba': r['id'],
                 })));
-      });
+      }, onRefresh: onRefresh);
 }
