@@ -35,22 +35,43 @@ extension _Stats on _ViewState {
 
   Widget statistics() {
     final area = widget.area;
-    final output = metrics
-        .where((r) => r['area'] == area && r['kind'] == 'output')
-        .toList();
+    final byMachine = <String, _Rows>{};
+    for (final row in metrics) {
+      if (row['area'] != area || row['kind'] != 'output') continue;
+      // Older Qadoq responses only have the name. In preparation, 'machine'
+      // may be a warehouse, so never use it as an apparatus identifier.
+      final id = !row.containsKey('apparatus_id') && !production
+          ? _txt(row['machine'])
+          : _txt(row['apparatus_id']);
+      (byMachine[id] ??= []).add(row);
+    }
+    final names = {
+      for (final group in byMachine.entries)
+        group.key: group.key.isEmpty
+            ? 'Apparat ko‘rsatilmagan'
+            : _txt(group.value.first['machine']).isEmpty
+                ? group.key
+                : _txt(group.value.first['machine']),
+    };
+    final seen = <String>{};
+    final repeated = names.values.where((name) => !seen.add(name)).toSet();
     final waste = metrics
         .where((r) => r['area'] == area && r['kind'] == 'waste')
         .toList();
     final events = incidents
         .where((r) => r['area'] == area || r['area'] == 'shared')
         .toList();
+    final single = byMachine.length == 1;
     final list = [
-      (
-        'Ish hajmi',
-        Icons.inventory_2_outlined,
-        output,
-        _quantity(_totals(output))
-      ),
+      if (byMachine.isEmpty)
+        ('Ish hajmi', Icons.inventory_2_outlined, <_Row>[], '—'),
+      for (final MapEntry(key: id, value: rows) in byMachine.entries)
+        (
+          repeated.contains(names[id]) ? '${names[id]} · $id' : names[id]!,
+          Icons.inventory_2_outlined,
+          rows,
+          id.isEmpty && rows.length > 1 ? '' : _quantity(_totals(rows))
+        ),
       ('Chiqindi', Icons.recycling_outlined, waste, _quantity(_totals(waste))),
       (
         'Baxtsiz hodisalar',
@@ -63,18 +84,27 @@ extension _Stats on _ViewState {
       period,
       Expanded(
           child: ListView(padding: const EdgeInsets.all(6), children: [
+        if (byMachine.length > 1)
+          Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+              child: Text('Ish hajmi',
+                  style: Theme.of(context).textTheme.titleMedium)),
         for (final (i, entry) in list.indexed)
           Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: SummaryCard(
                   slot: _slot(i, list.length),
                   cornerRadius: 18,
-                  title: entry.$1,
+                  title: single && i == 0 ? 'Ish hajmi' : entry.$1,
                   leading: Icon(entry.$2),
                   subtitle: entry.$3.isEmpty
                       ? 'Qayd topilmadi'
-                      : '${entry.$3.length} ta yozuv',
+                      : _join([
+                          if (single && i == 0) entry.$1,
+                          '${entry.$3.length} ta yozuv',
+                        ]),
                   value: entry.$4,
+                  valueMaxLines: 3,
                   onTap: () => _open(context, entry.$1, sources(entry.$3)))),
       ])),
     ]);

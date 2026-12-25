@@ -80,7 +80,8 @@ void main() {
   final dates = <String>[];
   final saved = <Map<String, dynamic>>[];
   Future<void> show(
-      WidgetTester tester, Widget home, Future<void> Function() run) async {
+      WidgetTester tester, Widget home, Future<void> Function() run,
+      {List<Map<String, dynamic>>? metrics}) async {
     saved.clear();
     dates.clear();
     await http.runWithClient(() async {
@@ -133,7 +134,7 @@ void main() {
                         'card': {'area': 'cpp'}
                       },
                     ],
-                  'metrics' => [
+                  'metrics' => metrics ?? [
                       {
                         'id': 'b1',
                         'area': 'qadoq',
@@ -223,6 +224,79 @@ void main() {
       expect(find.text('Z-1'), findsOneWidget);
     });
   });
+  testWidgets('director keeps each apparatus separate on a shared order',
+      (t) async {
+    Map<String, dynamic> batch(String id, String machine, String apparatus,
+            int kg, int meters) =>
+        {
+          'id': id,
+          'area': 'qadoq',
+          'kind': 'output',
+          'machine': machine,
+          'apparatus_id': apparatus,
+          'item': 'Partiya $id',
+          'order_id': '0047',
+          'kg': kg,
+          'meters': meters,
+        };
+    await show(t, const DirectorView.stats(), () async {
+      expect(find.text('269 kg · 13120 m'), findsNothing);
+      expect(find.text('93 kg · 6500 m'), findsOneWidget);
+      expect(find.text('176 kg · 6620 m'), findsOneWidget);
+      expect(find.text('Laminatsiya 2'), findsOneWidget);
+      await t.tap(find.text('93 kg · 6500 m'));
+      await t.pumpAndSettle();
+      expect(find.text('Partiya A'), findsOneWidget);
+      expect(find.text('Partiya B'), findsOneWidget);
+      expect(find.text('Partiya C'), findsNothing);
+      await t.tap(find.text('Partiya A'));
+      await t.pumpAndSettle();
+      expect(find.text('0047'), findsOneWidget);
+    }, metrics: [
+      batch('A', 'Bosma 8', 'bosma', 90, 6000),
+      batch('B', 'Bosma 8', 'bosma', 3, 500),
+      batch('C', 'Laminatsiya 2', 'lam', 176, 6620),
+    ]);
+  });
+
+  testWidgets('matching names never merge distinct apparatus IDs', (t) async {
+    await show(t, const DirectorView.stats(), () async {
+      expect(find.text('11 kg'), findsOneWidget);
+      expect(find.text('12 kg'), findsOneWidget);
+      expect(find.text('23 kg'), findsNothing);
+    }, metrics: [
+      for (final n in [11, 12])
+        {
+          'area': 'qadoq',
+          'kind': 'output',
+          'machine': 'Bosma',
+          'apparatus_id': 'a$n',
+          'kg': n,
+        },
+    ]);
+  });
+
+  testWidgets('a shared warehouse is not a production apparatus', (t) async {
+    await show(t, const DirectorView.production({'id': 's', 'name': 'Sex'}),
+        () async {
+      expect(find.text('23 kg'), findsNothing);
+      await t.tap(find.text('Ish hajmi'));
+      await t.pumpAndSettle();
+      expect(find.text('11 kg'), findsOneWidget);
+      expect(find.text('12 kg'), findsOneWidget);
+    }, metrics: [
+      for (final n in [11, 12])
+        {
+          'id': 'r$n',
+          'area': 's',
+          'kind': 'output',
+          'machine': 'Ombor',
+          'apparatus_id': null,
+          'kg': n,
+        },
+    ]);
+  });
+
   testWidgets('staff filters attendance and opens the read-only card',
       (t) async {
     await show(t, const DirectorView.staff(), () async {
