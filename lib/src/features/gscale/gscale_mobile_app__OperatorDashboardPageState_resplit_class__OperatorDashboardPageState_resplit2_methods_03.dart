@@ -80,10 +80,8 @@ extension _OperatorDashboardPageStatePart03
       child: Scaffold(
         appBar: AppBar(
           toolbarHeight: AppTheme.appBarHeight,
-          leading: IconButton(
+          leading: NativeBackButtonSlot(
             onPressed: () => unawaited(widget.onExitMode()),
-            icon: const Icon(Icons.arrow_back_rounded),
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           ),
           title: Text(server?.handshake.serverName ?? 'Tarozilar rejimi'),
           actions: [

@@ -1,3 +1,4 @@
+import '../navigation/native_back_button.dart';
 import '../buttons/switcher_add_button.dart';
 import '../../localization/app_localizations.dart';
 import '../../network/server_endpoint_store.dart';
@@ -281,9 +282,8 @@ class _ServerEndpointSwitcherSheetState
           const SizedBox(height: 6),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: IconButton(
+            child: NativeBackButtonSlot(
               onPressed: _busy ? null : _closeAdd,
-              icon: const Icon(Icons.arrow_back_rounded),
             ),
           ),
           Text(

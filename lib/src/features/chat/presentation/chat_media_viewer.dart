@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
@@ -342,11 +343,10 @@ class _ChatMediaViewerShell extends StatelessWidget {
             left: 4,
             top: 0,
             child: SafeArea(
-              child: IconButton(
+              child: NativeBackButtonSlot(
                 tooltip: 'Orqaga',
                 onPressed: () => Navigator.of(context).pop(),
                 color: Colors.white,
-                icon: const Icon(Icons.arrow_back_rounded),
               ),
             ),
           ),

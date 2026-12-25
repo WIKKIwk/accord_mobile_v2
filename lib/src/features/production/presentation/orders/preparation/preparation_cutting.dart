@@ -606,13 +606,17 @@ extension _PreparationCutting on _PreparationOrdersListState {
                   ),
                 ),
               ),
-              _cutIconButton(
-                icon: mode == _CutMode.manual
-                    ? Icons.arrow_back_rounded
-                    : Icons.close_rounded,
-                tooltip: 'Bichishni yopish',
-                onPressed: _closeCut,
-              ),
+              if (mode == _CutMode.manual)
+                NativeBackButtonSlot(
+                  tooltip: 'Bichishni yopish',
+                  onPressed: _closeCut,
+                )
+              else
+                _cutIconButton(
+                  icon: Icons.close_rounded,
+                  tooltip: 'Bichishni yopish',
+                  onPressed: _closeCut,
+                ),
             ]),
             if (status != null)
               Padding(

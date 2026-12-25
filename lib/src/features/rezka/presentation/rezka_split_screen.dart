@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -102,8 +103,7 @@ class _RezkaSplitScreenState extends State<RezkaSplitScreen> {
           : _driverUrlController.text,
     };
     return AppShell(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded),
+      leading: NativeBackButtonSlot(
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       title: 'Rezka',

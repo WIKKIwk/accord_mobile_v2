@@ -1,3 +1,4 @@
+import '../navigation/native_back_button.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -119,7 +120,7 @@ class _RawMaterialScanDialogState extends State<RawMaterialScanDialog> {
         : widget.manualLabel;
     return Dialog.fullscreen(
       child: Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(leading: NativeBackButtonSlot.implied(context), title: Text(title)),
         body: Column(
           children: [
             Expanded(

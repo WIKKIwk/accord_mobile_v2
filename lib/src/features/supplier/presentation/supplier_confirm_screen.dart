@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/widgets/display/grouped_info_row.dart';
@@ -89,9 +90,8 @@ class _SupplierConfirmScreenState extends State<SupplierConfirmScreen> {
         (label: 'Ombor', value: widget.args.item.warehouse),
     ];
     return AppShell(
-      leading: AppShellIconAction(
-        icon: Icons.arrow_back_rounded,
-        onTap: _submitting ? () {} : () => Navigator.of(context).maybePop(),
+      leading: NativeBackButtonSlot(
+        onPressed: _submitting ? () {} : () => Navigator.of(context).maybePop(),
       ),
       title: 'Tasdiqlash',
       subtitle: '',

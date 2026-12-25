@@ -1,3 +1,4 @@
+import '../../../../core/widgets/navigation/native_back_button.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -186,8 +187,7 @@ class _ProductionMapEditorScreenState
     double fabBottom,
   ) {
     return AppShell(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded),
+      leading: NativeBackButtonSlot(
         onPressed: () {
           final nav = Navigator.of(context);
           if (nav.canPop()) {

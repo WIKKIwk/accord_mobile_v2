@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -112,8 +113,7 @@ class _AdminApparatusSettingsScreenState
             : null,
         leading: isHub
             ? null
-            : IconButton(
-                icon: const Icon(Icons.arrow_back_rounded),
+            : NativeBackButtonSlot(
                 onPressed: () =>
                     setState(() => _selectedModule = AdminApparatusModule.hub),
               ),

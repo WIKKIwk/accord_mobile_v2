@@ -14,6 +14,7 @@ Avval vazifa bo‘yicha nomni qidiring. Masalan, «Brigader sahifasida kunlik ja
 | Filtrni ochish va tanlash | [ExpandableFilterChip](../lib/src/core/widgets/filters/expandable_filter_chip.dart) bitta qiymatni yoki `selectedValues` orqali bir necha qiymatni belgilaydi. |
 | Telefon raqamini kiritish | [InlinePhoneField](../lib/src/core/widgets/forms/inline_phone_field.dart) |
 | Mahalliy ro‘yxat yoki serverdan tanlash | [M3PickerSheet va M3AsyncPickerSheet](../lib/src/core/widgets/pickers/m3_picker_sheet.dart) |
+| Ortga qaytish tugmasi | [NativeBackButtonSlot](../lib/src/core/widgets/navigation/native_back_button.dart) — AppShell, AppBar, qidiruv maydoni va ichki sarlavhalar uchun. |
 | Bo‘limlar orasida o‘tish | [SurfaceTabBar](../lib/src/core/widgets/navigation/surface_tab_bar.dart) |
 | Amallar menyusi | [FabActionMenu va FabOverlayActionMenu](../lib/src/core/widgets/navigation/fab_action_menu.dart) |
 | Yuqorida xabar ko‘rsatish | [showTopNotice](../lib/src/core/widgets/feedback/top_notice.dart) |

@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/feedback/list_error_card.dart';
@@ -102,9 +103,8 @@ class _SupplierSubmittedCategoryDetailScreenState
       title: _title,
       subtitle: '',
       contentPadding: const EdgeInsetsDirectional.fromSTEB(10, 0, 12, 0),
-      leading: AppShellIconAction(
-        icon: Icons.arrow_back_rounded,
-        onTap: () => Navigator.of(context).maybePop(),
+      leading: NativeBackButtonSlot(
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       bottom: const SupplierDock(activeTab: null),
       child: AnimatedBuilder(

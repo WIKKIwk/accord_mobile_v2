@@ -1,3 +1,4 @@
+import '../../../../core/widgets/navigation/native_back_button.dart';
 import '../../../../core/widgets/forms/pin_pad.dart';
 import '../../../../core/widgets/shell/app_shell.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,9 +29,8 @@ class PinEntryScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppShell(
-      leading: AppShellIconAction(
-        icon: Icons.arrow_back_rounded,
-        onTap: () => Navigator.of(context).maybePop(),
+      leading: NativeBackButtonSlot(
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       title: title,
       subtitle: subtitle,

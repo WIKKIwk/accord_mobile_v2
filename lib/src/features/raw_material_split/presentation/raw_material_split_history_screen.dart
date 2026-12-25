@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/history_labels.dart';
@@ -144,10 +145,9 @@ class _RawMaterialSplitHistoryScreenState
     final issues = _snapshot?.issues ?? const <RawSplitIssue>[];
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
     return AppShell(
-      leading: IconButton(
+      leading: NativeBackButtonSlot(
         tooltip: 'Orqaga',
         onPressed: _goBack,
-        icon: const Icon(Icons.arrow_back_rounded),
       ),
       title: 'Rezka tarixi',
       subtitle: '',

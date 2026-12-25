@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -230,7 +231,7 @@ class _AdminPushConfigScreenState extends State<AdminPushConfigScreen> {
   Widget build(BuildContext context) {
     final config = _config;
     return Scaffold(
-      appBar: AppBar(title: Text(text('title'))),
+      appBar: AppBar(leading: NativeBackButtonSlot.implied(context), title: Text(text('title'))),
       body: !_admin
           ? Center(child: Text(text('admin_only')))
           : ListView(

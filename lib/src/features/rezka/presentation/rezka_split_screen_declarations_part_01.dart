@@ -332,7 +332,7 @@ class _RezkaScannerDialogState extends State<_RezkaScannerDialog> {
     final session = _scannerSession;
     return Dialog.fullscreen(
       child: Scaffold(
-        appBar: AppBar(title: const UrduAwareText('QR scan')),
+        appBar: AppBar(leading: NativeBackButtonSlot.implied(context), title: const UrduAwareText('QR scan')),
         body: session == null
             ? const Center(
                 child: UrduAwareText('Scanner bu qurilmada ishlamaydi'))

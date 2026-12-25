@@ -821,7 +821,7 @@ class QolipArchiveDetailScreenState extends State<QolipArchiveDetailScreen>
         .map((m) => QolipStorageMold.fromJson(Map<String, dynamic>.from(m)))
         .toList();
     return Scaffold(
-      appBar: AppBar(title: Text(entry.code), actions: [
+      appBar: AppBar(leading: NativeBackButtonSlot.implied(context), title: Text(entry.code), actions: [
         IconButton(
             onPressed: () =>
                 _qr(context, entry.code, paddon: entry.kind == 'paddon'),

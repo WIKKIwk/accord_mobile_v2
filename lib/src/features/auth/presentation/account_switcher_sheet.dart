@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/session/accounts/saved_account_store.dart';
 import '../../../core/widgets/buttons/switcher_add_button.dart';
@@ -244,9 +245,8 @@ class _AccountSwitcherSheetState extends State<AccountSwitcherSheet> {
           const SizedBox(height: 6),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: IconButton(
+            child: NativeBackButtonSlot(
               onPressed: _busy ? null : _closePin,
-              icon: const Icon(Icons.arrow_back_rounded),
             ),
           ),
           Text(

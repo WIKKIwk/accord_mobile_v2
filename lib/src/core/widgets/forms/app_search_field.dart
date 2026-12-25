@@ -1,5 +1,6 @@
 import '../../localization/app_localizations.dart';
 import '../../theme/app_theme.dart';
+import '../navigation/native_back_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppSearchField extends StatelessWidget {
@@ -194,17 +195,19 @@ class AppSearchField extends StatelessWidget {
                       child: AnimatedOpacity(
                         opacity: searchActive ? 0 : 1,
                         duration: const Duration(milliseconds: 120),
-                        child: IconButton(
-                          tooltip: leadingTooltip ??
-                              MaterialLocalizations.of(context)
-                                  .backButtonTooltip,
-                          style: IconButton.styleFrom(padding: EdgeInsets.zero),
-                          onPressed: () => _handleBack(context),
-                          icon: Icon(
-                            leadingIcon,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
+                        child: leadingIcon == Icons.arrow_back_rounded
+                            ? NativeBackButtonSlot(
+                                tooltip: leadingTooltip,
+                                color: scheme.onSurfaceVariant,
+                                onPressed: () => _handleBack(context),
+                              )
+                            : IconButton(
+                                tooltip: leadingTooltip ??
+                                    MaterialLocalizations.of(context).backButtonTooltip,
+                                style: IconButton.styleFrom(padding: EdgeInsets.zero),
+                                onPressed: () => _handleBack(context),
+                                icon: Icon(leadingIcon, color: scheme.onSurfaceVariant),
+                              ),
                       ),
                     ),
                   ),

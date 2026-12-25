@@ -1,3 +1,4 @@
+import '../../../../core/widgets/navigation/native_back_button.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -253,7 +254,7 @@ class _ReturnedPaintSheetState extends State<ReturnedPaintSheet>
               children: [
                 Row(
                   children: [
-                    IconButton(
+                    NativeBackButtonSlot(
                       tooltip: 'Orqaga',
                       onPressed: busy
                           ? null
@@ -268,7 +269,6 @@ class _ReturnedPaintSheetState extends State<ReturnedPaintSheet>
                               }
                               Navigator.of(context).pop();
                             },
-                      icon: const Icon(Icons.arrow_back_rounded),
                     ),
                     Expanded(
                       child: UrduAwareText(

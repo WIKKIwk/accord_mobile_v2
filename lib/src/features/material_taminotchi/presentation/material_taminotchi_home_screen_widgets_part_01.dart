@@ -78,8 +78,7 @@ class _MaterialTaminotchiHistoryScreenState
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom + 136.0;
     return AppShell(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded),
+      leading: NativeBackButtonSlot(
         onPressed: _goBack,
       ),
       title: 'Harakatlar tarixi',

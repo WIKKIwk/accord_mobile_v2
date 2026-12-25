@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -66,7 +67,7 @@ mixin _StorageSessionState<T extends StatefulWidget> on State<T> {
   }
 
   Widget sessionExpiredPage(BuildContext context) => Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(leading: NativeBackButtonSlot.implied(context)),
       body: Center(child: Text(_s(context, 'session_changed'))));
 }
 

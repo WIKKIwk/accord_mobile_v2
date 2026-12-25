@@ -1,5 +1,4 @@
 import '../../native_back_button_bridge.dart';
-import '../../theme/app_theme.dart';
 import '../display/shared_header_title.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,49 +45,65 @@ class NativeNavigationTitleHeader extends StatelessWidget {
   }
 }
 
+/// Shared back control for toolbars, search fields and nested headers.
 class NativeBackButtonSlot extends StatelessWidget {
   const NativeBackButtonSlot({
     super.key,
     required this.onPressed,
-    this.iconSize = AppTheme.headerActionIconSize,
-
-    /// `true` — in-shell sarlavha uchun eski **filled tonal** chip; `false` (default) — [AppBar.leading] uchun fon doirasiz.
+    this.tooltip,
+    this.color,
     this.filledTonal = false,
   });
 
-  final VoidCallback onPressed;
-  final double iconSize;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final Color? color;
   final bool filledTonal;
+
+  /// Leave root pages and full-screen dialog close buttons to AppBar.
+  static Widget? implied(BuildContext context) {
+    final route = ModalRoute.of(context);
+    if (route == null ||
+        !route.impliesAppBarDismissal ||
+        (route is PageRoute && route.fullscreenDialog)) {
+      return null;
+    }
+    return NativeBackButtonSlot(
+        onPressed: () => Navigator.of(context).maybePop());
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (useNativeBackButton(context)) {
-      return const SizedBox.shrink();
-    }
+    if (useNativeBackButton(context)) return const SizedBox.shrink();
 
-    if (filledTonal) {
-      return SizedBox(
-        height: AppTheme.headerActionSize,
-        width: AppTheme.headerActionSize,
-        child: IconButton.filledTonal(
-          onPressed: onPressed,
-          style: IconButton.styleFrom(padding: EdgeInsets.zero),
-          icon: Icon(Icons.arrow_back_rounded, size: iconSize),
-        ),
-      );
-    }
-
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      style: IconButton.styleFrom(
-        padding: EdgeInsets.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.compact,
-        minimumSize: const Size(38, 38),
-        fixedSize: const Size(38, 38),
-      ),
-      icon: Icon(Icons.arrow_back_rounded, size: iconSize),
+    const icon = Icon(Icons.arrow_back_rounded);
+    final style = IconButton.styleFrom(
+      padding: EdgeInsets.zero,
+      fixedSize: const Size.square(40),
+      tapTargetSize: MaterialTapTargetSize.padded,
+    );
+    final label =
+        tooltip ?? MaterialLocalizations.of(context).backButtonTooltip;
+    // AppBar gives custom leading widgets the full toolbar height. Loosen those
+    // constraints so the ink circle stays the same size as a standard button.
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: filledTonal
+          ? IconButton.filledTonal(
+              onPressed: onPressed, tooltip: label, style: style, icon: icon)
+          : onPressed == null || tooltip != null
+              ? IconButton(
+                  onPressed: onPressed,
+                  tooltip: label,
+                  color: color,
+                  style: style,
+                  icon: icon)
+              : ActionIconTheme(
+                  data: ActionIconThemeData(backButtonIconBuilder: (_) => icon),
+                  child: BackButton(
+                      onPressed: onPressed, color: color, style: style),
+                ),
     );
   }
 }

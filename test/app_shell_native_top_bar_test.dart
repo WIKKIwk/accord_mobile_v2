@@ -1,3 +1,4 @@
+import 'package:accord_mobile_v2/src/core/widgets/navigation/native_back_button.dart';
 import 'package:accord_mobile_v2/src/core/widgets/shell/app_shell.dart';
 import 'package:accord_mobile_v2/src/core/widgets/display/shared_header_title.dart';
 import 'package:accord_mobile_v2/src/core/widgets/forms/app_search_field.dart';
@@ -5,6 +6,33 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('fallback back button stays compact inside the 60px toolbar',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: const AppShell(
+        title: 'Qadoq',
+        subtitle: '',
+        nativeTopBar: true,
+        drawer: SizedBox.shrink(),
+        backFallbackRoute: '/director',
+        child: SizedBox.expand(),
+      ),
+      routes: {'/director': (_) => const Text('Director')},
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(NativeBackButtonSlot), findsOneWidget);
+    final icon = find.byIcon(Icons.arrow_back_rounded);
+    final button = find.ancestor(of: icon, matching: find.byType(IconButton));
+    final rect = tester.getRect(button);
+    expect(rect.width, lessThanOrEqualTo(48));
+    expect(rect.height, equals(rect.width));
+    expect(rect.left, greaterThan(0));
+    expect(rect.right, lessThan(tester.getTopLeft(find.text('Qadoq')).dx));
+    await tester.tap(icon);
+    await tester.pumpAndSettle();
+    expect(find.text('Director'), findsOneWidget);
+  });
+
   testWidgets('AppShell keeps content flush with the keyboard', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 800);
@@ -175,6 +203,7 @@ void main() {
         '/search': (_) => searchPage(),
       },
     ));
+    expect(find.byType(NativeBackButtonSlot), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
     final workspace = find.text('Open search');

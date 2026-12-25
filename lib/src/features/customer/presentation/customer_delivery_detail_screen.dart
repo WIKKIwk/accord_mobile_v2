@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -34,9 +35,8 @@ class _CustomerDeliveryDetailScreenState
     return AppShell(
       title: context.l10n.detailsTitle,
       subtitle: '',
-      leading: AppShellIconAction(
-        icon: Icons.arrow_back_rounded,
-        onTap: () => Navigator.of(context).maybePop(),
+      leading: NativeBackButtonSlot(
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       bottom: const CustomerDock(activeTab: null),
       child: FutureBuilder<CustomerDeliveryDetail>(

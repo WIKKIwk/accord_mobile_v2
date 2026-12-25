@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -71,8 +72,7 @@ class _AdminServerMonitorScreenState extends State<AdminServerMonitorScreen> {
         }
       },
       child: ManagementShell(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+        leading: NativeBackButtonSlot(
           onPressed: _goHomeOrPop,
         ),
         title: context.l10n.adminText('server.title'),

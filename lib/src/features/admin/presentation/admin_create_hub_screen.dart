@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../app/access/route_access.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -53,8 +54,7 @@ class AdminCreateHubScreen extends StatelessWidget {
             RouteAccess.canOpen(action.$3))
         .toList(growable: false);
     return AppShell(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded),
+      leading: NativeBackButtonSlot(
         onPressed: () {
           final nav = Navigator.of(context);
           if (nav.canPop()) {

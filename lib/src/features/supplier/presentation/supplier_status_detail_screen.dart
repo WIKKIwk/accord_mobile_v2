@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/feedback/list_error_card.dart';
@@ -54,9 +55,8 @@ class _SupplierStatusDetailScreenState
     return AppShell(
       title: widget.args.itemName,
       subtitle: '',
-      leading: AppShellIconAction(
-        icon: Icons.arrow_back_rounded,
-        onTap: () => Navigator.of(context).maybePop(),
+      leading: NativeBackButtonSlot(
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       bottom: const SupplierDock(activeTab: null),
       child: AnimatedBuilder(

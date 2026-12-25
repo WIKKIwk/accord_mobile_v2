@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/widgets/shell/app_shell.dart';
 import '../../shared/models/app_models.dart';
@@ -44,9 +45,8 @@ class _SupplierQtyScreenState extends State<SupplierQtyScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return AppShell(
-      leading: AppShellIconAction(
-        icon: Icons.arrow_back_rounded,
-        onTap: () => Navigator.of(context).maybePop(),
+      leading: NativeBackButtonSlot(
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       title: 'Miqdor',
       subtitle: '',

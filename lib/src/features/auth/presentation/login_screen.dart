@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../app/app_router.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/app_preview.dart';
@@ -151,9 +152,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     : authBackgroundColor,
                 leading: widget.onBack == null
                     ? null
-                    : IconButton(
+                    : NativeBackButtonSlot(
                         onPressed: widget.onBack,
-                        icon: const Icon(Icons.arrow_back_rounded),
                       ),
                 contentPadding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
                 child: Stack(

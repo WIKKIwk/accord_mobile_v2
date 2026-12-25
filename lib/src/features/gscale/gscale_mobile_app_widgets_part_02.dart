@@ -171,9 +171,9 @@ class _ServerPickerPageState extends State<ServerPickerPage> {
               child: Row(
                 children: [
                   if (canGoBackToConnections) ...[
-                    IconButton.filledTonal(
+                    NativeBackButtonSlot(
+                      filledTonal: true,
                       onPressed: _backToConnections,
-                      icon: const Icon(Icons.arrow_back_rounded, size: 22),
                       tooltip:
                           MaterialLocalizations.of(context).backButtonTooltip,
                     ),

@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -101,6 +102,7 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
+        leading: NativeBackButtonSlot.implied(context),
         title: UrduAwareText(
             widget.kind == ChatMediaKind.image ? 'Rasm' : 'Video'),
       ),

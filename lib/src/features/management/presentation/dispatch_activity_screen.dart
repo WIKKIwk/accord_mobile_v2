@@ -1,3 +1,4 @@
+import '../../../core/widgets/navigation/native_back_button.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/notifications/store/notification_hidden_store.dart';
 import '../../../core/notifications/hub/refresh_hub.dart';
@@ -96,8 +97,7 @@ class _DispatchActivityScreenState extends State<DispatchActivityScreen> {
   @override
   Widget build(BuildContext context) {
     return AppShell(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded),
+      leading: NativeBackButtonSlot(
         onPressed: _goHomeOrPop,
       ),
       title: context.l10n.adminActivityTitle,
