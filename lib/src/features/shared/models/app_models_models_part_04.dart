@@ -2,7 +2,9 @@
 part of 'app_models.dart';
 
 class QolipCheckoutEntry {
+  final QolipIdentity mold;
   const QolipCheckoutEntry({
+    this.mold = const QolipIdentity(),
     required this.id,
     required this.locationId,
     required this.block,
@@ -42,6 +44,7 @@ class QolipCheckoutEntry {
 
   factory QolipCheckoutEntry.fromJson(Map<String, dynamic> json) {
     return QolipCheckoutEntry(
+      mold: QolipIdentity.fromJson(json['mold']),
       id: json['id']?.toString() ?? '',
       locationId: json['location_id']?.toString() ?? '',
       block: json['block']?.toString() ?? '',

@@ -267,6 +267,7 @@ class QolipCatalogStore extends ChangeNotifier {
                 'warehouse': item.warehouse,
                 'qolip_code': item.qolipCode,
                 'qolip_set_id': item.qolipSetId,
+                'mold': item.mold.data,
                 'size': item.qolipSize,
                 'color': item.qolipColor,
                 'has_qolip_spec': item.hasQolipSpec,

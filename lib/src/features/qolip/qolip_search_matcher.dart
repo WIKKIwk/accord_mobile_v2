@@ -8,6 +8,7 @@ QolipSearchDocument qolipLocationSearchDocument(QolipLocationEntry item) =>
     _locationDocuments[item] ??= QolipSearchDocument([
       item.itemName,
       item.itemCode,
+      ...item.mold.searchFields,
       item.qolipCode,
       '${item.size}',
       item.block,
@@ -25,6 +26,7 @@ QolipSearchDocument qolipProductSearchDocument(QolipProduct product) =>
       product.name,
       product.code,
       product.itemGroup,
+      ...product.mold.searchFields,
       product.qolipCode,
       if (product.qolipSize > 0) '${product.qolipSize}',
       ...product.customerNames,
@@ -41,6 +43,7 @@ QolipSearchDocument qolipCheckoutSearchDocument(QolipCheckoutEntry checkout) =>
       checkout.itemName,
       ...checkout.compatibleProductNames,
       checkout.itemCode,
+      ...checkout.mold.searchFields,
       checkout.qolipCode,
       checkout.block,
       checkout.warehouse,

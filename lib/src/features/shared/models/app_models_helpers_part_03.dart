@@ -265,7 +265,9 @@ class QolipBlocksResult {
 }
 
 class QolipProduct {
+  final QolipIdentity mold;
   const QolipProduct({
+    this.mold = const QolipIdentity(),
     this.isExtension = false,
     this.qolipSetId = '',
     this.warehouse = '',
@@ -320,6 +322,7 @@ class QolipProduct {
 
   factory QolipProduct.fromJson(Map<String, dynamic> json) {
     return QolipProduct(
+      mold: QolipIdentity.fromJson(json['mold']),
       isExtension: json['is_extension'] == true,
       qolipSetId: json['qolip_set_id']?.toString() ?? '',
       warehouse: json['warehouse']?.toString() ?? '',
@@ -346,7 +349,11 @@ class QolipProduct {
 }
 
 class QolipLocationEntry {
+  String get displayTitle => mold.description.isNotEmpty ? mold.description
+      : itemName.trim().isEmpty ? qolipCode : itemName;
+  final QolipIdentity mold;
   const QolipLocationEntry({
+    this.mold = const QolipIdentity(),
     required this.id,
     required this.block,
     required this.warehouse,
@@ -374,6 +381,7 @@ class QolipLocationEntry {
 
   factory QolipLocationEntry.fromJson(Map<String, dynamic> json) {
     return QolipLocationEntry(
+      mold: QolipIdentity.fromJson(json['mold']),
       id: json['id']?.toString() ?? '',
       block: json['block']?.toString() ?? '',
       warehouse: json['warehouse']?.toString() ?? '',

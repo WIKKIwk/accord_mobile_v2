@@ -21,6 +21,7 @@ Future<List<QolipManagedSet>> searchQolipSets(
     (QolipManagedSet entry) => documents[entry] ??= QolipSearchDocument([
       entry.name,
       entry.set.id,
+      ...entry.set.productLabels,
       if (includeMoldCodes) ...entry.set.members.map((mold) => mold.qolipCode),
     ]),
     isCurrent: isCurrent,
@@ -37,6 +38,7 @@ Future<List<QolipManagedSet>> searchQolipSets(
     if (entry.name.toLowerCase() == needle) return 90000;
     return searchRelevanceScore(query: query, primary: entry.name, secondary: [
       entry.set.id,
+      ...entry.set.productLabels,
       if (includeMoldCodes) ...entry.set.members.map((mold) => mold.qolipCode),
     ]);
   }

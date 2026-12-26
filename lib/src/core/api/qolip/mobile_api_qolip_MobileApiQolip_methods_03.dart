@@ -2,6 +2,7 @@
 part of '../mobile_api.dart';
 
 typedef QolipReturnPreview = ({
+  QolipIdentity mold,
   QolipCheckoutEntry? checkout,
   List<String> apparatusNames,
   bool canReturn,
@@ -98,6 +99,7 @@ extension MobileApiQolipAstPart03 on MobileApi {
   }
 
   Future<List<QolipCheckoutEntry>> qolipCheckouts({
+    bool allOpen = false,
     String block = '',
     String status = 'open',
     int limit = 100,
@@ -125,6 +127,7 @@ extension MobileApiQolipAstPart03 on MobileApi {
           queryParameters: {
             if (block.trim().isNotEmpty) 'block': block.trim(),
             if (status.trim().isNotEmpty) 'status': status.trim(),
+            if (allOpen) 'all_open': 'true',
             'limit': '$limit',
           },
         ),
@@ -155,6 +158,7 @@ extension MobileApiQolipAstPart03 on MobileApi {
           .firstOrNull;
       return (
         checkout: checkout,
+        mold: checkout?.mold ?? const QolipIdentity(),
         apparatusNames: const <String>[],
         canReturn: checkout != null,
       );
@@ -177,6 +181,7 @@ extension MobileApiQolipAstPart03 on MobileApi {
     final checkout = data['checkout'] as Map<String, dynamic>?;
     return (
       checkout: checkout == null ? null : QolipCheckoutEntry.fromJson(checkout),
+      mold: QolipIdentity.fromJson(data['mold']),
       apparatusNames: (data['apparatus_names'] as List<dynamic>? ?? const [])
           .whereType<String>()
           .toList(growable: false),

@@ -1,6 +1,7 @@
 part 'app_models_declarations_part_01.dart';
 part 'app_models_declarations_part_02.dart';
 part 'app_models_helpers_part_03.dart';
+part 'qolip_identity.dart';
 part 'app_models_models_part_04.dart';
 part 'app_models_declarations_part_05.dart';
 part 'app_models_declarations_part_06.dart';
