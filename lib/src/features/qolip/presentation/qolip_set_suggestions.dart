@@ -10,6 +10,7 @@ import '../qolip_search_engine.dart';
 
 String qolipSetSubtitle(QolipManagedSet entry, AppLocalizations l10n) => [
       if (entry.name.isNotEmpty) entry.set.id,
+      ...entry.set.productLabels,
       l10n.qolipText('products.mold_count',
           values: {'count': entry.set.members.length}),
     ].join(' · ');
@@ -33,6 +34,7 @@ Future<QolipManagedSet?> showQolipSetMatches(
           QolipSearchDocument([
         entry.name,
         entry.set.id,
+        ...entry.set.productLabels,
         ...entry.set.members.map((mold) => mold.qolipCode)
       ])),
       onSelected: (entry) => Navigator.of(sheetContext).pop(entry),

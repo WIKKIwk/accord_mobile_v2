@@ -6,9 +6,24 @@ extension __QolipProductsScreenStateAstPart02 on _QolipProductsScreenState {
     if (product.availabilityError.isNotEmpty) {
       return;
     }
+    final scope = currentSessionReadScope();
     QolipSharedSet? sharedSet;
     try {
       sharedSet = await MobileApi.instance.qolipResolveSet(product.setId);
+      if (!mounted || scope != currentSessionReadScope()) return;
+      if (sharedSet != null && sharedSet.supportsRecipe &&
+          (sharedSet.productLabels.length > 1 || sharedSet.members.any((m) =>
+              m.qolipCode == product.qolipCode && m.qolipColor != product.qolipColor))) {
+        if (!sharedSet.recipeFor(product.code).containsKey(product.qolipCode)) {
+          throw const MobileApiException(code: 'qolip_set_changed', message: '');
+        }
+        final saved = await reuseSelectedQolipSet(context, sharedSet, product,
+            setName: sharedSet.members.first.mold.name);
+        if (!mounted || saved == null || scope != currentSessionReadScope()) return;
+        QolipDataRevision.notifyLocationsChanged();
+        await _reload(force: false, preserveExpandedContainerKey: _catalogKeyForCode(product.code));
+        return;
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(

@@ -99,6 +99,18 @@ class QolipSharedSet {
   final List<String> productLabels;
   final String unavailableReason;
 
+  bool get supportsRecipe =>
+      members.isNotEmpty &&
+      members.every((m) => m.mold.id == id && m.mold.data['products'] is List);
+
+  Map<String, String> recipeFor(String itemCode) => {
+        for (final member in members)
+          for (final link in member.mold.products)
+            if (link['code'].toString().toLowerCase() ==
+                itemCode.trim().toLowerCase())
+              member.qolipCode: link['color']?.toString() ?? member.qolipColor,
+      };
+
   factory QolipSharedSet.fromJson(Map<String, dynamic> json) {
     final id = json['set_id']?.toString() ?? '';
     final members = (json['members'] as List).map((raw) {
@@ -124,7 +136,12 @@ class QolipSharedSet {
         members: members,
         productLabels: (json['products'] as List).map((raw) {
           final product = raw as Map;
-          return '${product['name']} (${product['code']})';
+          final label = '${product['name']} (${product['code']})';
+          final count = members
+              .where((m) => m.mold.products
+                  .any((link) => link['code'] == product['code']))
+              .length;
+          return count == 0 ? label : '$label · $count/${members.length}';
         }).toList(growable: false));
   }
 }
@@ -292,6 +309,67 @@ extension MobileApiQolipSharedSets on MobileApi {
     return data['set'] == null
         ? null
         : QolipSharedSet.fromJson((data['set'] as Map).cast<String, dynamic>());
+  }
+
+  Future<List<QolipProduct>> saveQolipRecipe({
+    required QolipSharedSet set,
+    required QolipProduct product,
+    required Map<String, String> colors,
+    required String scope,
+  }) async {
+    void check() {
+      if (scope != currentSessionReadScope()) {
+        throw const MobileApiException(
+            code: 'session_scope_changed', message: '');
+      }
+    }
+
+    check();
+    final allowed = set.members.map((m) => m.qolipCode).toSet();
+    if (!set.supportsRecipe ||
+        colors.isEmpty ||
+        !allowed.containsAll(colors.keys) ||
+        await TestModeController.instance.isEnabled()) {
+      throw const MobileApiException(code: 'qolip_set_changed', message: '');
+    }
+    final body = jsonEncode({
+      'item_code': product.code,
+      'set_id': set.id,
+      'fingerprint': set.fingerprint,
+      'previous': set.recipeFor(product.code),
+      'colors': colors,
+    });
+    final uri = Uri.parse('${MobileApi.baseUrl}/v1/mobile/qolip/shared-sets');
+    final response = await _sendAuthorized(() {
+      check();
+      return _put(uri,
+          headers: _headers(requireToken())
+            ..['Content-Type'] = 'application/json',
+          body: body);
+    });
+    check();
+    if (response.statusCode != 200) {
+      throw _qolipApiException(response,
+          fallbackCode: 'qolip_set_save_failed',
+          fallbackMessage: 'Qolip komplekti ulanmagan');
+    }
+    final data = await decodeJsonMapPayload(response.body);
+    check();
+    final rows = (data['products'] as List? ?? [])
+        .whereType<Map>()
+        .map((m) => QolipProduct.fromJson(m.cast<String, dynamic>()))
+        .toList();
+    if (data['ok'] != true ||
+        rows.map((m) => m.qolipCode).toSet().length != colors.length ||
+        rows.any((m) =>
+            m.setId != set.id ||
+            m.code != product.code ||
+            colors[m.qolipCode] != m.qolipColor)) {
+      throw const MobileApiException(code: 'qolip_set_changed', message: '');
+    }
+    _qolipProductsSnapshot = null;
+    QolipCatalogStore.instance.applyResponse(data, scope);
+    return rows;
   }
 
   Future<List<QolipProduct>> qolipReuseSet(

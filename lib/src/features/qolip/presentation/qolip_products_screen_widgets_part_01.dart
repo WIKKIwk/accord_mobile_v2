@@ -453,6 +453,8 @@ class QolipProductContainerCard extends StatelessWidget {
                                         ),
                                       ),
                                     for (final entry in sets.entries) ...[
+                                      if (entry.key != 'extensions' && entry.value.first.mold.name.isNotEmpty)
+                                        Text(entry.value.first.mold.name),
                                       if (entry.key == 'extensions')
                                         Padding(
                                           padding: const EdgeInsets.fromLTRB(
@@ -584,7 +586,7 @@ class QolipCodeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    final reason = product.availabilityError.isEmpty && isInRework
+    final reason = product.mold.reason.isNotEmpty ? product.mold.reason : product.availabilityError.isEmpty && isInRework
         ? 'qolip_in_rework'
         : product.availabilityError;
     return InkWell(
@@ -678,7 +680,7 @@ class QolipCodeRow extends StatelessWidget {
                           (reason.isNotEmpty
                               ? l10n.qolipAvailabilityText(
                                   reason,
-                                  inUseSource: product.inUseSource,
+                                  inUseSource: product.mold.source.isEmpty ? product.inUseSource : product.mold.source,
                                 )
                               : product.qolipSize > 0
                                       ? l10n.qolipText(
@@ -690,6 +692,10 @@ class QolipCodeRow extends StatelessWidget {
                             color: scheme.onSurfaceVariant,
                           ),
                     ),
+                    if (product.mold.inStock)
+                      Text(l10n.qolipManagementText('in_stock'),style:Theme.of(context).textTheme.bodySmall),
+                    if (product.mold.activity.isNotEmpty)
+                      Text('${l10n.qolipManagementText('usage')} · ${product.mold.activity}', style:Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
               ),

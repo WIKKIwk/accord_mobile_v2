@@ -151,6 +151,11 @@ class _QolipSetsScreenState extends State<QolipSetsScreen> {
         builder: (_) => QolipSetNameDialog(entry: entry),
       );
       if (!mounted || saved == null) return;
+      if (entry.set.supportsRecipe) {
+        QolipDataRevision.notifyLocationsChanged();
+        await _reload();
+        return;
+      }
       final sets = await _future;
       if (!mounted) return;
       setState(() {
@@ -270,6 +275,7 @@ class _QolipSetsScreenState extends State<QolipSetsScreen> {
                     [
                       entry.name,
                       entry.set.id,
+                      ...entry.set.productLabels,
                       ...entry.set.members.map((m) => m.qolipCode)
                     ].any((value) => value.toLowerCase().contains(query)))
                 .toList();
@@ -291,6 +297,9 @@ class _QolipSetsScreenState extends State<QolipSetsScreen> {
                     );
                   }
                   final entry = entries[index];
+                  final members = entry.set.members;
+                  final loans = members.where((m) => m.mold.onLoan).length;
+                  final stocked = members.where((m) => m.mold.inStock).length;
                   final expanded = _expanded == entry.set.id;
                   final slot =
                       M3SegmentedListGeometry.standaloneListSlotForIndex(
@@ -330,8 +339,16 @@ class _QolipSetsScreenState extends State<QolipSetsScreen> {
                             if (entry.name.isNotEmpty) entry.set.id,
                             l10n.qolipText('products.mold_count',
                                 values: {'count': entry.set.members.length}),
-                            if (entry.set.unavailableReason.isNotEmpty)
-                              l10n.qolipAvailabilityText(entry.set.unavailableReason),
+                            if (loans > 0)
+                              '${l10n.qolipStorageText('on_loan')} $loans/${members.length}',
+                            if (stocked > 0)
+                              '${l10n.qolipManagementText('in_stock')} $stocked/${members.length}',
+                            if (entry.set.unavailableReason.isNotEmpty &&
+                                !(loans > 0 &&
+                                    entry.set.unavailableReason ==
+                                        'qolip_in_use'))
+                              l10n.qolipAvailabilityText(
+                                  entry.set.unavailableReason),
                           ].join(' · ')),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -387,7 +404,9 @@ class _QolipSetsScreenState extends State<QolipSetsScreen> {
                                     onEdit: () {},
                                     trailing: IconButton(
                                       tooltip: l10n.qolipText('action.delete'),
-                                      onPressed: _saving || mold.isInUse
+                                      onPressed: _saving ||
+                                              mold.isInUse ||
+                                              mold.mold.reason.isNotEmpty
                                           ? null
                                           : () => _remove(entry, mold),
                                       icon: const Icon(

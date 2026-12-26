@@ -6,11 +6,14 @@ import '../../shared/models/app_models.dart';
 import '../../../core/widgets/pickers/m3_picker_sheet.dart';
 import '../qolip_set_search.dart';
 import 'qolip_color_picker.dart';
+import '../../../core/session/session_read_scope.dart';
+import 'qolip_recipe_dialog.dart';
 import 'qolip_set_suggestions.dart';
 
 Future<List<QolipProduct>?> reuseSelectedQolipSet(
     BuildContext context, QolipSharedSet initial, QolipProduct product,
     {String? setName}) async {
+  final scope = currentSessionReadScope();
   var current = initial;
   var changed = false;
   while (true) {
@@ -32,34 +35,60 @@ Future<List<QolipProduct>?> reuseSelectedQolipSet(
           .join('\n'),
       'target': '${product.name} (${product.code})',
     });
-    final accepted = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.qolipSharedSetText('title')),
-        content: SingleChildScrollView(
-            child: Text(
-                '${changed ? '${l10n.qolipSharedSetText('changed')}\n\n' : ''}$body')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.qolipSharedSetText('no')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.qolipSharedSetText('yes')),
-          ),
-        ],
-      ),
-    );
-    if (accepted != true || !context.mounted) return null;
+    final recipe = current.supportsRecipe
+        ? await showDialog<Map<String, String>>(
+            context: context,
+            builder: (_) => QolipRecipeDialog(
+                set: current,
+                product: product,
+                setName: setName,
+                changed: changed),
+          )
+        : null;
+    if (!context.mounted || scope != currentSessionReadScope()) return null;
+    final accepted = current.supportsRecipe
+        ? recipe != null
+        : await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(l10n.qolipSharedSetText('title')),
+              content: SingleChildScrollView(
+                  child: Text(
+                      '${changed ? '${l10n.qolipSharedSetText('changed')}\n\n' : ''}$body')),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.qolipSharedSetText('no')),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(l10n.qolipSharedSetText('yes')),
+                ),
+              ],
+            ),
+          );
+    if (accepted != true ||
+        !context.mounted ||
+        scope != currentSessionReadScope()) {
+      return null;
+    }
     try {
+      if (recipe != null) {
+        return await MobileApi.instance.saveQolipRecipe(
+            set: current, product: product, colors: recipe, scope: scope);
+      }
       return await MobileApi.instance
           .qolipReuseSet(set: current, product: product);
     } on MobileApiException catch (error) {
       if (error.code != 'qolip_set_changed') rethrow;
       final refreshed = await MobileApi.instance.qolipResolveSet(current.id);
-      if (refreshed == null || refreshed.members.isEmpty) rethrow;
+      if (refreshed == null ||
+          refreshed.members.isEmpty ||
+          scope != currentSessionReadScope() ||
+          (current.supportsRecipe && !refreshed.supportsRecipe)) {
+        rethrow;
+      }
       current = refreshed;
       changed = true;
     }
@@ -145,11 +174,7 @@ Future<QolipManagedSet?> showQolipSetPicker(BuildContext context) {
       },
       itemKey: (entry) => entry.set.id,
       itemTitle: (entry) => entry.displayName,
-      itemSubtitle: (entry) => [
-        if (entry.name.isNotEmpty) entry.set.id,
-        l10n.qolipText('products.mold_count',
-            values: {'count': entry.set.members.length}),
-      ].join(' · '),
+      itemSubtitle: (entry) => qolipSetSubtitle(entry, l10n),
       onSelected: (entry) => Navigator.of(sheetContext).pop(entry),
     ),
   );
