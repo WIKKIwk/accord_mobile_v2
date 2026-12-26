@@ -294,7 +294,11 @@ extension MobileApiAdminSettingsMonitor on MobileApi {
     return AdminServerMonitorBackupSnapshot.fromJson(payload);
   }
 
-  Future<AdminBackupDownload> adminDownloadBackup(String backupId) async {
+  Future<AdminBackupDownload> adminDownloadBackup(
+    String backupId, {
+    String? checksumSha256,
+    int? sizeBytes,
+  }) async {
     final id = backupId.trim();
     if (id.isEmpty) {
       throw const MobileApiException(
@@ -313,9 +317,16 @@ extension MobileApiAdminSettingsMonitor on MobileApi {
     final uri = Uri.parse(
       '${MobileApi.baseUrl}/v1/mobile/admin/system/backups/${Uri.encodeComponent(id)}/download',
     );
+    final expected = checksumSha256?.toLowerCase() ?? '';
+    if (expected.isNotEmpty && !RegExp(r'^[0-9a-f]{64}$').hasMatch(expected)) {
+      throw StateError('Invalid backup checksum');
+    }
     final response = await _sendMultipartAuthorized(() {
       final request = http.Request('GET', uri)
         ..headers.addAll(_headers(requireToken()));
+      if (!kIsWeb && expected.isNotEmpty && (sizeBytes ?? 0) > 0) {
+        request.headers['x-backup-sha256'] = expected;
+      }
       return _httpClient.send(request);
     });
     if (response.statusCode != 200) {
@@ -342,9 +353,37 @@ extension MobileApiAdminSettingsMonitor on MobileApi {
       ),
       contentType:
           response.headers['content-type'] ?? 'application/octet-stream',
-      contentLength: response.contentLength ?? 0,
-      stream: response.stream,
+      contentLength: (sizeBytes ?? 0) > 0 ? sizeBytes! : response.contentLength ?? 0,
+      stream: expected.isEmpty
+          ? response.stream
+          : _verifyBackupStream(response.stream, expected, sizeBytes),
     );
+  }
+
+  Stream<List<int>> _verifyBackupStream(
+      Stream<List<int>> stream, String expected, int? sizeBytes) async* {
+    String? actual;
+    final sink = sha256.startChunkedConversion(
+      ChunkedConversionSink<Digest>.withCallback(
+        (values) => actual = values.single.toString(),
+      ),
+    );
+    var received = 0;
+    try {
+      await for (final chunk in stream) {
+        received += chunk.length;
+        sink.add(chunk);
+        yield chunk;
+      }
+    } finally {
+      sink.close();
+    }
+    if (sizeBytes != null && sizeBytes > 0 && received != sizeBytes) {
+      throw StateError('Backup download size mismatch');
+    }
+    if (actual != expected) {
+      throw StateError('Backup download checksum mismatch');
+    }
   }
 
   String _downloadFilename(String contentDisposition) {

@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
 import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -100,6 +102,37 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  test('backup streams pin the selected size and hash even without a length header',
+      () async {
+    await TestModeController.instance.setEnabled(false);
+    AppSession.instance.token = 'token';
+    addTearDown(() => AppSession.instance.token = null);
+    final data = utf8.encode('full archive');
+    final checksum = sha256.convert(data).toString();
+    Future<AdminBackupDownload> download(List<int> body) {
+      final client = MockClient.streaming((request, _) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/v1/mobile/admin/system/backups/job/download');
+        expect(request.headers['x-backup-sha256'], checksum);
+        return http.StreamedResponse(
+            Stream.fromIterable([body.sublist(0, 1), body.sublist(1)]), 200);
+      });
+      return http.runWithClient(
+        () => MobileApi.instance.adminDownloadBackup('job',
+            checksumSha256: checksum, sizeBytes: data.length),
+        () => client,
+      );
+    }
+
+    final good = await download(data);
+    expect(good.contentLength, data.length);
+    expect(await good.stream.expand((chunk) => chunk).toList(), data);
+    for (final invalid in [data.sublist(1), [0, ...data.skip(1)]]) {
+      final bad = await download(invalid);
+      await expectLater(bad.stream.drain<void>(), throwsStateError);
+    }
   });
 
   test('admin import starts the streamed request before closing its body',

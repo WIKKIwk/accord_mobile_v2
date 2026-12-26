@@ -17,6 +17,8 @@ extension __AdminServerMonitorScreenStateAstPart02
     try {
       final download = await MobileApi.instance.adminDownloadBackup(
         snapshot.id,
+        checksumSha256: snapshot.checksumSha256,
+        sizeBytes: snapshot.sizeBytes,
       );
       final saved = await saveBackupStream(
         stream: download.stream,

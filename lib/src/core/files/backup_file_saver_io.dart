@@ -19,31 +19,37 @@ Future<SavedBackupFile> saveBackupStream({
   if (await temporary.exists()) {
     await temporary.delete();
   }
-  final sink = temporary.openWrite(mode: FileMode.writeOnly);
   var received = 0;
+  var lastPercent = -1;
   try {
-    await for (final chunk in stream) {
-      sink.add(chunk);
+    // Pipe respects disk backpressure and closes the file on completion.
+    // The file consumer already closes it on stream errors.
+    await stream.map((chunk) {
       received += chunk.length;
-      onProgress?.call(received, contentLength);
+      if (contentLength > 0) {
+        if (received > contentLength) {
+          throw StateError('Backup download exceeds expected size');
+        }
+        final percent = received * 100 ~/ contentLength;
+        if (percent != lastPercent && percent < 100) {
+          lastPercent = percent;
+          onProgress?.call(received, contentLength);
+        }
+      }
+      return chunk;
+    }).pipe(temporary.openWrite(mode: FileMode.writeOnly));
+    if (contentLength > 0 && received != contentLength) {
+      throw StateError('Backup download size mismatch');
     }
-    await sink.flush();
+    // Rename on the same filesystem only after all integrity checks succeed.
+    await temporary.rename(target.path);
   } catch (_) {
-    await sink.close();
     if (await temporary.exists()) {
       await temporary.delete();
     }
     rethrow;
   }
-  await sink.close();
-  if (contentLength > 0 && received != contentLength) {
-    await temporary.delete();
-    throw StateError('Backup download size mismatch');
-  }
-  if (await target.exists()) {
-    await target.delete();
-  }
-  await temporary.rename(target.path);
+  onProgress?.call(received, contentLength);
   return SavedBackupFile(filename: safeName, path: target.path);
 }
 
