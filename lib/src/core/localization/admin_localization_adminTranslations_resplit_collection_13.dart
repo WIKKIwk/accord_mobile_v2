@@ -242,10 +242,20 @@ const _adminTranslationsPart13 = {
     'en': 'Backup downloaded',
     'ru': 'Резервная копия загружена',
   },
-  'admin.server.dump_only': {
-    'uz': 'Faqat PostgreSQL .dump backup fayli import qilinadi',
-    'en': 'Only PostgreSQL .dump backup files can be imported',
-    'ru': 'Можно импортировать только резервные файлы PostgreSQL .dump',
+  'admin.server.backup_formats': {
+    'uz': 'Accord arxivini (.tar.gz) yoki PostgreSQL nusxasini (.dump) tanlang.',
+    'en': 'Choose an Accord archive (.tar.gz) or a PostgreSQL backup (.dump).',
+    'ru': 'Выберите архив Accord (.tar.gz) или копию PostgreSQL (.dump).',
+  },
+  'admin.server.full_import_confirm': {
+    'uz': '{filename} arxividan baza, fayllar, kalitlar va ERP dasturi to‘liq tiklanadi. Arxiv olinganidan keyingi o‘zgarishlar faol tizimda ko‘rinmaydi. Server qayta ishga tushadi. Davom etilsinmi?',
+    'en': 'Restore the database, files, keys and ERP software from {filename}? Later changes will no longer appear in the active system. The server will restart.',
+    'ru': 'Восстановить базу, файлы, ключи и программу ERP из {filename}? Более поздние изменения не будут видны в активной системе. Сервер перезапустится.',
+  },
+  'admin.server.full_import_accepted': {
+    'uz': 'Arxiv qabul qilindi. Tiklash vaqtida aloqa uzilishi mumkin. Qayta kirish talab qilinishi mumkin.',
+    'en': 'Archive received. Service may be interrupted during recovery. You may need to sign in again.',
+    'ru': 'Архив получен. Во время восстановления связь может прерваться. Возможно, потребуется войти заново.',
   },
   'admin.server.file_unavailable': {
     'uz': 'Backup fayliga kirish imkoni bo‘lmadi',

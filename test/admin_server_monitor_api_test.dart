@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
@@ -132,6 +133,65 @@ void main() {
     for (final invalid in [data.sublist(1), [0, ...data.skip(1)]]) {
       final bad = await download(invalid);
       await expectLater(bad.stream.drain<void>(), throwsStateError);
+    }
+  });
+
+  test('full backup imports send bounded authenticated parts and wait for EOF',
+      () async {
+    await TestModeController.instance.setEnabled(false);
+    AppSession.instance.token = 'token';
+    addTearDown(() => AppSession.instance.token = null);
+    const limit = 8 * 1024 * 1024;
+    const total = limit + 2;
+    final progress = <int>[];
+    var eof = false;
+    var calls = 0;
+    Stream<List<int>> source() async* {
+      yield Uint8List(limit - 1);
+      yield [3, 4, 5];
+      eof = true;
+    }
+
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/v1/mobile/admin/system/backups/import');
+      expect(request.headers['authorization'], 'Bearer token');
+      expect(request.headers['x-backup-filename'], endsWith('.accord-backup.tar.gz'));
+      expect(request.headers['x-backup-total'], '$total');
+      if (++calls == 1) {
+        expect(request.headers['x-backup-offset'], '0');
+        expect(request.headers['x-backup-upload-id'], isNull);
+        expect(request.bodyBytes.length, limit);
+        expect(request.bodyBytes.last, 3);
+        return http.Response(jsonEncode({'received': limit, 'upload_id': 'i1'}), 200);
+      }
+      expect(eof, isTrue);
+      expect(request.headers['x-backup-offset'], '$limit');
+      expect(request.headers['x-backup-upload-id'], 'i1');
+      expect(request.bodyBytes, [4, 5]);
+      return http.Response('{"id":"i1","status":"queued"}', 202);
+    });
+    final job = await http.runWithClient(
+      () => MobileApi.instance.adminImportBackup(
+          filename: 'mini.accord-backup (1).tar.gz', contentLength: total,
+          openStream: source, onProgress: (done, _) => progress.add(done)),
+      () => client,
+    );
+    expect(job.id, 'i1');
+    expect(calls, 2);
+    expect(progress, [limit, total]);
+  });
+
+  test('a truncated archive or unsupported file never sends a final chunk', () async {
+    await TestModeController.instance.setEnabled(false);
+    final client = MockClient((_) async => fail('must not start an import'));
+    for (final filename in ['bad.zip', 'short.tar.gz', 'test.tar.gz.exe']) {
+      await expectLater(http.runWithClient(
+        () => MobileApi.instance.adminImportBackup(
+          filename: filename, contentLength: 3,
+          openStream: () => Stream.value([1, 2]),
+        ), () => client,
+      ), throwsA(isA<MobileApiException>().having((e) => e.code, 'code', 'backup_import_invalid')));
     }
   });
 

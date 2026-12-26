@@ -59,10 +59,11 @@ extension __AdminServerMonitorScreenStateAstPart02
     if (_importingBackup) {
       return;
     }
+    final scope = currentSessionReadScope();
     final result = await FilePicker.platform.pickFiles(
       // Some iOS document providers do not expose unknown PostgreSQL
       // extensions as a selectable custom UTI. Pick the file first and apply
-      // the .dump validation below in the app.
+      // the backup type validation below in the app.
       type: FileType.any,
       withData: kIsWeb,
     );
@@ -71,8 +72,9 @@ extension __AdminServerMonitorScreenStateAstPart02
     }
     final picked = result.files.single;
     final filename = picked.name.trim();
-    if (!filename.toLowerCase().endsWith('.dump')) {
-      _showNotice(context.l10n.adminText('server.dump_only'));
+    final kind = AdminBackupImportKind.fromFilename(filename);
+    if (kind == null) {
+      _showNotice(context.l10n.adminText('server.backup_formats'));
       return;
     }
     final source = picked.bytes != null
@@ -104,7 +106,9 @@ extension __AdminServerMonitorScreenStateAstPart02
           title: Text(dialogContext.l10n.adminText('server.import_backup')),
           content: Text(
             dialogContext.l10n.adminText(
-              'server.import_confirm',
+              kind == AdminBackupImportKind.full
+                  ? 'server.full_import_confirm'
+                  : 'server.import_confirm',
               values: {'filename': filename},
             ),
           ),
@@ -134,7 +138,7 @@ extension __AdminServerMonitorScreenStateAstPart02
         );
       },
     );
-    if (confirmed != true || !mounted) {
+    if (confirmed != true || !mounted || scope != currentSessionReadScope()) {
       return;
     }
     _applyStateChange(() {
@@ -168,7 +172,9 @@ extension __AdminServerMonitorScreenStateAstPart02
         _importProgress = 0;
       });
       _showNotice(
-        context.l10n.adminText('server.import_accepted'),
+        context.l10n.adminText(kind == AdminBackupImportKind.full
+            ? 'server.full_import_accepted'
+            : 'server.import_accepted'),
       );
       unawaited(_loadSnapshot());
       unawaited(_watchImportCompletion(importJob.id));

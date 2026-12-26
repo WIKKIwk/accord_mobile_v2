@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
 import 'package:accord_mobile_v2/src/core/network/server_endpoint_store.dart';
@@ -11,6 +13,30 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _FilePicker extends FilePicker {
+
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = false,
+    int compressionQuality = 0,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    return FilePickerResult([
+      PlatformFile(name: 'mini.accord-backup.tar.gz', size: 2, bytes: Uint8List(2)),
+    ]);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +63,40 @@ void main() {
     AppSession.instance.profile = null;
     resetMobileApiTestModeData();
     await TestModeController.instance.setEnabled(false);
+  });
+
+  testWidgets('archive picker explains full restore before sending any bytes', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    FilePicker.platform = _FilePicker();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(useMaterial3: true),
+        locale: const Locale('uz'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const AdminServerMonitorScreen(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final button = find.byKey(const ValueKey('server-backup-import'));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('mini.accord-backup.tar.gz'), findsOneWidget);
+    expect(find.textContaining('kalitlar va ERP dasturi'), findsOneWidget);
+    expect(find.byKey(const ValueKey('server-backup-import-confirm')), findsOneWidget);
+    Navigator.of(tester.element(find.byType(AlertDialog))).pop(false);
+    await tester.pumpAndSettle();
+    expect((await MobileApi.instance.adminServerMonitor()).backups.snapshotCount, 1);
   });
 
   testWidgets('backup day cells expose ready and empty day actions', (
