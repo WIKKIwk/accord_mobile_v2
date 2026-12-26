@@ -1,12 +1,49 @@
 part of 'director_views.dart';
 
-Widget _avatar(_Row? row, {double radius = 20}) {
+Widget _avatar(_Row? row, {double radius = 18, Object? present = _noPresenceBadge}) {
   final image = _txt(row?['card']?['photo']);
-  return CircleAvatar(
+  final avatar = CircleAvatar(
       radius: radius,
       backgroundImage: image.isEmpty ? null : MemoryImage(base64Decode(image)),
-      child: image.isEmpty ? const Icon(Icons.person_outline_rounded) : null);
+      child: image.isEmpty
+          ? Icon(Icons.person_outline_rounded, size: radius)
+          : null);
+  if (present == _noPresenceBadge) return avatar;
+  final dotColor = switch (present) {
+    true => Colors.green,
+    false => Colors.red,
+    _ => Colors.grey,
+  };
+  return Builder(
+    builder: (context) {
+      final border = Theme.of(context).colorScheme.surfaceContainerLowest;
+      return SizedBox.square(
+        dimension: radius * 2,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            avatar,
+            PositionedDirectional(
+              end: -1,
+              bottom: -1,
+              child: Container(
+                width: 11,
+                height: 11,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: border, width: 1.8),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
+
+const Object _noPresenceBadge = Object();
 
 String _presence(_Row r) => switch (r['present']) {
       true => 'Ishda',
@@ -53,46 +90,71 @@ extension _People on _ViewState {
     });
     return Column(children: [
       if (!hr) period,
-      SingleChildScrollView(
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
           child: Row(children: [
             _pick(presence, 'Davomat', ['Ishda', 'Ishda emas', 'Belgilanmagan'],
                 (v) => change(() => presence = v)),
-            _pick(department, 'Bo‘lim', depts,
-                (v) => change(() => department = v)),
-            if (work != null && work.labels.isNotEmpty)
+            if (depts.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              _pick(department, 'Bo‘lim', depts,
+                  (v) => change(() => department = v)),
+            ],
+            if (work != null && work.labels.isNotEmpty) ...[
+              const SizedBox(width: 6),
               _pick(machine == null ? '' : work.labels[machine]!, 'Apparat',
                   work.labels.values.toList()..sort(), (label) => change(() {
                     staffMachine = label.isEmpty ? null : work.labels.keys
                         .firstWhere((k) => work.labels[k] == label);
                     sort = 'Ism';
                   })),
-            if (machine != null && machine.$2.isNotEmpty)
+            ],
+            if (machine != null && machine.$2.isNotEmpty) ...[
+              const SizedBox(width: 6),
               _pick(sort, 'Saralash', ['Ism', 'Kilogramm', 'Metr'],
                   (v) => change(() => sort = v),
                   clear: false),
-          ])),
+            ],
+          ]),
+        ),
+      ),
       Expanded(
           child: _list(rows.length, (i, slot) {
         final r = rows[i];
         final selected = machine == null
             ? groups(r).values.toList()
             : [groups(r)[machine]!];
+        final workValue = hr ? '' : _workLabel(selected);
+        final displayValue = workValue == '—' ? '' : workValue;
+        final theme = Theme.of(context);
+        final scheme = theme.colorScheme;
         return SummaryCard(
             slot: slot,
-            cornerRadius: 18,
-            leading: _avatar(r),
+            cornerRadius: M3SegmentedListGeometry.cornerRadiusForSlot(slot),
+            minHeight: 61,
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 12, 8),
+            leading: _avatar(r, radius: 17, present: r['present']),
             title: _name(r),
             subtitle: _statusLabel(r),
-            trailing: Icon(Icons.circle,
-                size: 13,
-                color: switch (r['present']) {
-                  true => Colors.green,
-                  false => Colors.red,
-                  _ => Colors.grey
-                }),
-            value: hr ? '' : _workLabel(selected),
-            valueMaxLines: 3,
+            titleMaxLines: 1,
+            subtitleMaxLines: 1,
+            titleStyle: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            subtitleStyle: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              height: 1.05,
+            ),
+            value: displayValue,
+            valueMaxLines: 1,
+            valueStyle: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            showChevron: false,
             onTap: () => hr ? editRecord(r) : personDetails(r, selected));
       }, onRefresh: reload)),
     ]);
@@ -105,35 +167,102 @@ extension _People on _ViewState {
       'principal_role': r['role'] == 'worker' ? 'aparatchi' : r['role'],
       'source': r['role'] == 'worker' ? 'worker' : 'system_user'
     });
+    final infoFields = <(String, String)>[
+      if (_join([r['phone'], _role(r), r['level']]).isNotEmpty)
+        ('Lavozim', _join([_role(r), r['level']])),
+      if (_txt(r['phone']).isNotEmpty) ('Telefon', _txt(r['phone'])),
+      (
+        'Tug‘ilgan sana',
+        _txt(c?['birth_date']).isEmpty ? 'Kiritilmagan' : _txt(c?['birth_date'])
+      ),
+      if (_join([
+        sections[_area(r)] ?? _areas[_area(r)],
+        _dept(r),
+        c?['position']
+      ]).isNotEmpty)
+        (
+          'Bo‘lim',
+          _join([
+            sections[_area(r)] ?? _areas[_area(r)],
+            _dept(r),
+            c?['position']
+          ])
+        ),
+      if (_join([r['work_date'], _presence(r)]).isNotEmpty)
+        ('Davomat', _join([r['work_date'], _presence(r)])),
+    ];
     return _open(
         context,
         _name(r),
-        ListView(padding: const EdgeInsets.fromLTRB(4, 4, 4, 16), children: [
-          _avatar(r, radius: 48),
-          ListTile(
-              title: Text(_name(r)),
-              subtitle: Text(_join([r['phone'], _role(r), r['level']]))),
-          ListTile(
-              title: const Text('Tug‘ilgan sana'),
-              subtitle: Text(_txt(c?['birth_date']).isEmpty
-                  ? 'Kiritilmagan'
-                  : c['birth_date'])),
-          ListTile(
-              title: Text(_join([
-                sections[_area(r)] ?? _areas[_area(r)],
-                _dept(r),
-                c?['position']
-              ])),
-              subtitle: Text(_join([r['work_date'], _presence(r)]))),
-          ...staffReport(r, work),
-          Builder(
-              builder: (ctx) => ListTile(
-                  title: const Text('ERP profili va faoliyat'),
-                  trailing: const Icon(Icons.chevron_right),
+        Builder(builder: (ctx) {
+          final scheme = Theme.of(ctx).colorScheme;
+          final dividerColor = scheme.outlineVariant.withValues(alpha: 0.45);
+          return ListView(
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
+              children: [
+                Material(
+                  color: scheme.surfaceContainerLowest,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                      child: Row(children: [
+                        _avatar(r, radius: 26, present: r['present']),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(_name(r),
+                                  style: Theme.of(ctx)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 2),
+                              Text(
+                                _join([r['phone'], _role(r), r['level']]),
+                                style: Theme.of(ctx)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                        color: scheme.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ]),
+                    ),
+                    for (var i = 0; i < infoFields.length; i++) ...[
+                      Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 18,
+                          endIndent: 18,
+                          color: dividerColor),
+                      GroupedInfoRow(
+                        label: infoFields[i].$1,
+                        value: infoFields[i].$2,
+                        isFirst: false,
+                        isLast: i == infoFields.length - 1,
+                      ),
+                    ],
+                  ]),
+                ),
+                const SizedBox(height: 8),
+                ...staffReport(r, work),
+                const SizedBox(height: 8),
+                MenuActionRow(
+                  slot: _slot(0, 1),
+                  title: 'ERP profili va faoliyat',
+                  icon: Icons.badge_outlined,
                   onTap: () => Navigator.of(ctx).pushNamed(
                       AppRoutes.adminWorkerDetail,
-                      arguments: user))),
-        ]));
+                      arguments: user),
+                ),
+              ]);
+        }));
   }
 
   Widget incidentList() {
@@ -154,19 +283,49 @@ extension _People on _ViewState {
 
 Widget _pick(String value, String label, List<String> choices,
         ValueChanged<String> select, {bool clear = true}) =>
-    PopupMenuButton<String>(
+    Builder(builder: (context) {
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      final hasSelection = value.isNotEmpty && (clear || value != 'Ism');
+      final text = value.isEmpty ? label : '$label: $value';
+      return PopupMenuButton<String>(
         onSelected: select,
         itemBuilder: (_) => [
-              if (clear)
-                const PopupMenuItem(value: '', child: Text('Barchasi')),
-              for (final v in choices) PopupMenuItem(value: v, child: Text(v))
-            ],
-        child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(children: [
-              Text(value.isEmpty ? label : value),
-              const Icon(Icons.arrow_drop_down)
-            ])));
+          if (clear) const PopupMenuItem(value: '', child: Text('Barchasi')),
+          for (final v in choices) PopupMenuItem(value: v, child: Text(v))
+        ],
+        child: Material(
+          color: hasSelection
+              ? scheme.secondaryContainer
+              : scheme.surfaceContainerLowest,
+          elevation: 2,
+          shadowColor: scheme.shadow.withValues(alpha: 0.18),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                text,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: hasSelection
+                      ? scheme.onSecondaryContainer
+                      : scheme.onSurface,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.expand_more_rounded,
+                size: 18,
+                color: hasSelection
+                    ? scheme.onSecondaryContainer
+                    : scheme.onSurfaceVariant,
+              ),
+            ]),
+          ),
+        ),
+      );
+    });
 
 class _RecordForm extends StatefulWidget {
   const _RecordForm(

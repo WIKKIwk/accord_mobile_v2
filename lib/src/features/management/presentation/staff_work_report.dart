@@ -60,23 +60,26 @@ extension _StaffReport on _ViewState {
                     },
                   )),
     );
-    for (final group in groups) {
+    for (var i = 0; i < groups.length; i++) {
+      final group = groups[i];
       final title = staffWork!.labels[group.key]!;
       final sectionName = sections[group.key.$1] ?? _areas[group.key.$1];
       yield Builder(
-          builder: (ctx) => ListTile(
-                title: Text(title),
-                subtitle: Text(_join([
+          builder: (ctx) => CatalogListRow(
+                slot: _slot(i, groups.length),
+                icon: Icons.precision_manufacturing_outlined,
+                title: title,
+                subtitle: _join([
                   sectionName,
-                  '${group.rows.length} ta yozuv',
                   group.quantity('kg'),
                   group.quantity('meters'),
                   if (group.quantity('waste') case final value?)
                     'Chiqindi $value',
                   if (group.missing.keys.any(group.totals.containsKey))
                     'O‘lchovlar to‘liq emas',
-                ])),
-                trailing: const Icon(Icons.chevron_right),
+                ]),
+                value: '${group.rows.length} ta yozuv',
+                subtitleMaxLines: 2,
                 onTap: () {
                   if (!current) return;
                   _open(

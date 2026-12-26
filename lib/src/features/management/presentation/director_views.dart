@@ -12,6 +12,7 @@ import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/display/grouped_info_row.dart';
 import '../../../core/widgets/display/initial_avatar.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
+import '../../../core/widgets/forms/app_search_field.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
 import '../../../core/widgets/lists/menu_action_row.dart';
@@ -97,6 +98,8 @@ class _ViewState extends State<DirectorView>
   bool ascending = false;
   late final TabController tabs;
   late final TabController periodTabs;
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
   late Future<List<_Rows>> pending;
   _Rows staff = [], metrics = [], incidents = [], molds = [];
   DirectorSection get section => widget.section;
@@ -135,6 +138,8 @@ class _ViewState extends State<DirectorView>
   void dispose() {
     tabs.dispose();
     periodTabs.dispose();
+    _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -186,24 +191,36 @@ class _ViewState extends State<DirectorView>
         days = next;
         reload();
       });
-  Widget get finder => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-      child: TextField(
-          onChanged: (v) => setState(() => search = v.trim().toLowerCase()),
-          decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              hintText: 'Qidirish',
-              isDense: true)));
+  bool get hasSearch =>
+      isMold || hr || section == DirectorSection.staff;
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
       valueListenable: AppSession.instance.revision,
       builder: (context, _, child) =>
           !current ? const SizedBox.shrink() : child!,
       child: AppShell(
-          title: title,
+          title: hasSearch ? '' : title,
           subtitle: '',
           nativeTopBar: true,
           contentPadding: EdgeInsets.zero,
+          profileActionListenable: hasSearch ? _searchFocus : null,
+          showProfileActionResolver:
+              hasSearch ? () => !_searchFocus.hasFocus : null,
+          titleWidget: hasSearch
+              ? AppSearchField(
+                  controller: _searchController,
+                  focusNode: _searchFocus,
+                  pageTitle: title,
+                  hintText: 'Qidirish',
+                  showLeading: false,
+                  onChanged: (v) =>
+                      setState(() => search = v.trim().toLowerCase()),
+                  onClear: () => setState(() {
+                    _searchController.clear();
+                    search = '';
+                  }),
+                )
+              : null,
           bottom: hr
               ? null
               : DirectorDock(
@@ -235,7 +252,6 @@ class _ViewState extends State<DirectorView>
                   SurfaceTabBar(
                       controller: tabs,
                       tabs: [for (final s in labels) Tab(text: s)]),
-                if (isMold || hr || section == DirectorSection.staff) finder,
                 Expanded(
                     child: FutureBuilder<List<_Rows>>(
                         future: pending,
@@ -489,10 +505,12 @@ extension _Molds on _ViewState {
           clients[a]!.toLowerCase().compareTo(clients[b]!.toLowerCase()));
     return _list(ids.length, (i, slot) {
       final name = clients[ids[i]]!, rows = byClient[ids[i]]!;
-      return SummaryCard(
+      return CatalogListRow(
           slot: slot,
-          cornerRadius: 18,
+          addLeadingGap: false,
+          icon: Icons.person_outline_rounded,
           title: name,
+          subtitle: '${rows.length} ta qolip',
           value: '${rows.length} ta',
           onTap: () => _open(context, name, moldRows(rows)));
     }, onRefresh: reload);
@@ -504,12 +522,13 @@ extension _Molds on _ViewState {
         final date = r['last_used'] == null
             ? 'Ishlatish qaydi yo‘q'
             : _when(r['last_used']);
-        return SummaryCard(
+        return CatalogListRow(
             slot: slot,
-            cornerRadius: 18,
+            addLeadingGap: false,
+            icon: Icons.grid_view_rounded,
             title: _txt(r['item']),
-            value: _txt(r['code']),
             subtitle: _join([date, r['address']]),
+            value: _txt(r['code']),
             onTap: () => _open(
                 context,
                 r['code'],
