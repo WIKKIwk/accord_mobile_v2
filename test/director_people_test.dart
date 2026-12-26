@@ -357,7 +357,7 @@ void main() {
       await t.tap(find.text('7 kun'));
       await t.pumpAndSettle();
       expect(dates, ['30', '7']);
-      await t.tap(find.text('Apparat'));
+      await t.tap(find.textContaining('Apparat'));
       await t.pumpAndSettle();
       await t.tap(find.text('Bosma A'));
       await t.pumpAndSettle();
@@ -388,7 +388,7 @@ void main() {
   testWidgets('staff filters attendance and opens the read-only card',
       (t) async {
     await show(t, const DirectorView.staff(), () async {
-      await t.tap(find.text('Davomat'));
+      await t.tap(find.textContaining('Davomat'));
       await t.pumpAndSettle();
       await t.tap(find.text('Ishda').last);
       await t.pumpAndSettle();

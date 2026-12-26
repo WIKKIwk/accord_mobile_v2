@@ -93,6 +93,7 @@ class _ViewState extends State<DirectorView>
   String search = '', department = '', presence = '', sort = 'Ism';
   String? statsApparatus;
   bool statsApparatusExpanded = false;
+  String staffFilterExpanded = '';
   MachineKey? staffMachine;
   StaffWork? staffWork;
   bool ascending = false;

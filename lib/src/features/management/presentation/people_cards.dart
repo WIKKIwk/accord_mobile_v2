@@ -90,35 +90,56 @@ extension _People on _ViewState {
     });
     return Column(children: [
       if (!hr) period,
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
-          child: Row(children: [
-            _pick(presence, 'Davomat', ['Ishda', 'Ishda emas', 'Belgilanmagan'],
-                (v) => change(() => presence = v)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _staffFilter(
+              label: 'Davomat',
+              icon: Icons.how_to_reg_outlined,
+              value: presence,
+              choices: const ['Ishda', 'Ishda emas', 'Belgilanmagan'],
+              onSelect: (v) => change(() => presence = v),
+            ),
             if (depts.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              _pick(department, 'Bo‘lim', depts,
-                  (v) => change(() => department = v)),
+              const SizedBox(height: 6),
+              _staffFilter(
+                label: 'Bo‘lim',
+                icon: Icons.apartment_outlined,
+                value: department,
+                choices: depts,
+                onSelect: (v) => change(() => department = v),
+              ),
             ],
             if (work != null && work.labels.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              _pick(machine == null ? '' : work.labels[machine]!, 'Apparat',
-                  work.labels.values.toList()..sort(), (label) => change(() {
-                    staffMachine = label.isEmpty ? null : work.labels.keys
-                        .firstWhere((k) => work.labels[k] == label);
-                    sort = 'Ism';
-                  })),
+              const SizedBox(height: 6),
+              _staffFilter(
+                label: 'Apparat',
+                icon: Icons.precision_manufacturing_rounded,
+                value: machine == null ? '' : work.labels[machine]!,
+                choices: work.labels.values.toList()..sort(),
+                onSelect: (label) => change(() {
+                  staffMachine = label.isEmpty
+                      ? null
+                      : work.labels.keys
+                          .firstWhere((k) => work.labels[k] == label);
+                  sort = 'Ism';
+                }),
+              ),
             ],
             if (machine != null && machine.$2.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              _pick(sort, 'Saralash', ['Ism', 'Kilogramm', 'Metr'],
-                  (v) => change(() => sort = v),
-                  clear: false),
+              const SizedBox(height: 6),
+              _staffFilter(
+                label: 'Saralash',
+                icon: Icons.sort_rounded,
+                value: sort,
+                choices: const ['Ism', 'Kilogramm', 'Metr'],
+                onSelect: (v) => change(() => sort = v),
+                clear: false,
+              ),
             ],
-          ]),
+          ],
         ),
       ),
       Expanded(
@@ -279,53 +300,39 @@ extension _People on _ViewState {
       Expanded(child: sources(rows, onRefresh: reload))
     ]);
   }
-}
-
-Widget _pick(String value, String label, List<String> choices,
-        ValueChanged<String> select, {bool clear = true}) =>
-    Builder(builder: (context) {
-      final theme = Theme.of(context);
-      final scheme = theme.colorScheme;
-      final hasSelection = value.isNotEmpty && (clear || value != 'Ism');
-      final text = value.isEmpty ? label : '$label: $value';
-      return PopupMenuButton<String>(
-        onSelected: select,
-        itemBuilder: (_) => [
-          if (clear) const PopupMenuItem(value: '', child: Text('Barchasi')),
-          for (final v in choices) PopupMenuItem(value: v, child: Text(v))
+  Widget _staffFilter({
+    required String label,
+    required IconData icon,
+    required String value,
+    required List<String> choices,
+    required ValueChanged<String> onSelect,
+    bool clear = true,
+  }) =>
+      ExpandableFilterChip<String?>(
+        label: label,
+        emptyLabel: clear ? 'Barchasi' : 'Ism',
+        icon: icon,
+        selectedValue: value.isEmpty || (!clear && value == 'Ism') ? null : value,
+        expanded: staffFilterExpanded == label,
+        onToggle: () => change(() {
+          staffFilterExpanded = staffFilterExpanded == label ? '' : label;
+        }),
+        onSelect: (selected) {
+          change(() => staffFilterExpanded = '');
+          onSelect(selected ?? (clear ? '' : 'Ism'));
+        },
+        padding: EdgeInsets.zero,
+        options: [
+          if (clear)
+            const FilterChipOption<String?>(value: null, label: 'Barchasi'),
+          for (final choice in choices)
+            FilterChipOption<String?>(
+              value: !clear && choice == 'Ism' ? null : choice,
+              label: choice,
+            ),
         ],
-        child: Material(
-          color: hasSelection
-              ? scheme.secondaryContainer
-              : scheme.surfaceContainerLowest,
-          elevation: 2,
-          shadowColor: scheme.shadow.withValues(alpha: 0.18),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 7, 8, 7),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(
-                text,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: hasSelection
-                      ? scheme.onSecondaryContainer
-                      : scheme.onSurface,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(
-                Icons.expand_more_rounded,
-                size: 18,
-                color: hasSelection
-                    ? scheme.onSecondaryContainer
-                    : scheme.onSurfaceVariant,
-              ),
-            ]),
-          ),
-        ),
       );
-    });
+}
 
 class _RecordForm extends StatefulWidget {
   const _RecordForm(
