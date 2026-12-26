@@ -1,14 +1,24 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:accord_mobile_v2/src/core/api/mobile_api.dart';
 import 'package:accord_mobile_v2/src/core/localization/app_localizations.dart';
+import 'package:accord_mobile_v2/src/core/printing/session_bluetooth_printer.dart';
+import 'package:accord_mobile_v2/src/core/session/state/app_session.dart';
+import 'package:accord_mobile_v2/src/core/widgets/feedback/rps_qr_reprint_sheet.dart';
+import 'package:accord_mobile_v2/src/features/gscale/gscale_mobile_app.dart'
+    show ServerPickerPage;
 import 'package:accord_mobile_v2/src/features/werka/presentation/werka_qr_preview_screen.dart';
 import 'package:accord_mobile_v2/src/features/werka/presentation/widgets/werka_dock.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _receipt = <String, dynamic>{
@@ -20,6 +30,8 @@ WerkaWipPreview _preview({
   bool eligible = true,
   String status = 'waiting',
   String token = 'snapshot-1',
+  String paddon = '',
+  String qr = 'QR-wip-1',
   List<String> warehouses = const ['WH-1'],
   Map<String, dynamic>? receipt,
 }) =>
@@ -27,7 +39,7 @@ WerkaWipPreview _preview({
       'batch': {
         'batch_id': 'wip-1',
         'apparatus': 'apparatus:default:asset-010',
-        'qr_payload': 'QR-wip-1',
+        'qr_payload': qr,
         'order_id': 'order-1',
         'label_item_name': 'Mahsulot',
         'wip_status': status,
@@ -38,6 +50,10 @@ WerkaWipPreview _preview({
       },
       'warehouses': warehouses,
       'can_receive': eligible,
+      if (paddon.isNotEmpty) ...{
+        'paddon_code': paddon,
+        'receive_blocked_reason': 'paddon_item_already_assigned',
+      },
       'snapshot_token': token,
       'receipt': receipt,
     });
@@ -65,7 +81,7 @@ Future<void> _show(
       GlobalWidgetsLocalizations.delegate
     ],
     home: WerkaWipPreviewScreen(
-        code: 'QR-wip-1',
+        code: preview?.batch.qrPayload ?? 'QR-wip-1',
         initialPreview: preview ?? _preview(),
         loadPreview: load,
         receive: receive),
@@ -84,6 +100,119 @@ Future<void> _submit(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+      'long press reprints a palletized roll without receiving it and reuses the printer',
+      (tester) async {
+    const qr = '400118F24A5321B1D3C111DD';
+    const channel = MethodChannel('accord/bluetooth_printer');
+    const discovery = EventChannel('accord/bluetooth_printer/discovery');
+    const device = {'name': 'XP-P323B', 'address': 'AA:BB:CC:DD:EE:FF'};
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final labels = <String>[];
+    final requests = <http.Request>[];
+    var connected = true;
+    var receipts = 0;
+    AppSession.instance.token = 'werka-token';
+    SessionBluetoothPrinter.forget();
+    messenger.setMockStreamHandler(discovery,
+        MockStreamHandler.inline(onListen: (_, sink) {
+      sink.success({'type': 'printer', ...device});
+      sink.success({'type': 'complete'});
+    }));
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'pairedPrinters') return connected ? [device] : [];
+      expect(call.method, 'printLabel');
+      labels.add(call.arguments['epc'] as String);
+      return {'ok': true};
+    });
+    addTearDown(() {
+      AppSession.instance.token = null;
+      SessionBluetoothPrinter.forget();
+      messenger.setMockStreamHandler(discovery, null);
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    await http.runWithClient(() async {
+      await _show(tester,
+          preview: _preview(eligible: false, paddon: '00925', qr: qr),
+          receive: (_, __) async {
+        receipts++;
+        return _receipt;
+      });
+      final card = find.byKey(const ValueKey('werka-wip-product'));
+      final sheet = find.byType(RpsQrReprintSheet);
+      final printButton = find.text('Qayta chop etish');
+      expect(tester.widget<FilledButton>(_accept).onPressed, isNull);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+      await tester.longPress(card);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RpsQrReprintSheet>(sheet).payload, qr);
+      expect(find.descendant(of: sheet, matching: find.text('Ishchi')),
+          findsOneWidget);
+      await tap(printButton);
+      expect(requests, isEmpty);
+      await tap(find.byIcon(Icons.bluetooth_rounded));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tap(find.text('XP-P323B'));
+      await tester.pumpAndSettle();
+      expect(labels, [qr]);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text('12.125 kg • 400 m'));
+      await tester.pumpAndSettle();
+      await tap(printButton);
+      await tester.pumpAndSettle();
+      expect(find.byType(ServerPickerPage), findsNothing);
+      expect(labels, [qr, qr]);
+      connected = false;
+      await tap(printButton);
+      expect(find.byType(ServerPickerPage), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(requests, hasLength(2));
+      for (final request in requests) {
+        expect(request.url.path, endsWith('/progress-qr/reprint'));
+        final body = jsonDecode(request.body);
+        expect(body['progress_batch_id'], 'wip-1');
+        expect(body['qr_payload'], qr);
+        expect(body['print_count'], 1);
+      }
+      expect(receipts, 0);
+    },
+        () => MockClient((request) async {
+              if (request.method != 'POST') return http.Response('', 404);
+              requests.add(request);
+              return http.Response(
+                  jsonEncode({
+                    'ok': true,
+                    'batch': {
+                      'batch_id': 'wip-1',
+                      'qr_payload': qr,
+                      'apparatus': 'apparatus:default:asset-010'
+                    },
+                    'print': {
+                      'ok': true,
+                      'qr_payload': qr,
+                      'label_kind': 'progress',
+                      'item_name': 'Mahsulot',
+                      'qty': 400,
+                      'unit': 'm',
+                      'print_count': 1
+                    },
+                  }),
+                  200);
+            }));
+  });
+
   testWidgets('opening WIP and cancelling confirmation performs no write',
       (tester) async {
     var writes = 0;

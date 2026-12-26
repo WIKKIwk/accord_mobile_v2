@@ -3,9 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
 import '../../../core/api/mobile_api.dart';
 import '../../../core/formatters/quantity_formatters.dart';
+import '../../../core/session/session_read_scope.dart';
+import '../../../core/session/state/app_session.dart';
 import '../../../core/widgets/feedback/m3_confirm_dialog.dart';
 import '../../../core/widgets/scanner/scan_feedback.dart';
 import '../../../core/widgets/shell/app_shell.dart';
+import '../../production/data/wip_qr_reprint.dart';
+import '../../shared/models/app_models.dart';
+import '../../shared/presentation/widgets/worker_wip_details_sheet.dart';
 import 'werka_paddon_receive_screen.dart';
 import 'widgets/werka_dock.dart';
 import '../../../core/localization/urdu_aware_text.dart';
@@ -56,6 +61,7 @@ class WerkaWipPreviewScreen extends StatefulWidget {
 }
 
 class _WerkaWipPreviewScreenState extends State<WerkaWipPreviewScreen> {
+  final _scope = currentSessionReadScope();
   late WerkaWipPreview _preview = widget.initialPreview;
   late Map<String, dynamic>? _receipt = _preview.receipt;
   late String? _warehouse =
@@ -102,6 +108,39 @@ class _WerkaWipPreviewScreenState extends State<WerkaWipPreviewScreen> {
     return receiving
         ? 'Server javobi olinmadi. Kirim bajarilgan bo‘lishi mumkin. Qayta tekshiring.'
         : 'Server javobi olinmadi. Qayta tekshiring.';
+  }
+
+  Future<void> _showRollQr() async {
+    final batch = _preview.batch;
+    bool current() =>
+        mounted &&
+        !_busy &&
+        _scope == currentSessionReadScope() &&
+        _preview.batch == batch;
+    if (!current()) return;
+    await showWorkerOutputQr(
+      context: context,
+      payload: batch.qrPayload,
+      canReprint: () => current() && batch.batchId.trim().isNotEmpty,
+      printerCacheScope: _scope,
+      printLabel: (printer) => reprintWipQr(batch: batch, printer: printer),
+      builder: (onReprint) => WorkerWipDetailsSheet(
+        batch: batch,
+        viewer: AppSession.instance.workspaceProfile,
+        apparatusCatalog: [
+          for (final entry in _preview.apparatusNames.entries)
+            AdminApparatus(
+              id: entry.key,
+              name: entry.value,
+              operation: '',
+              technology: '',
+              sourceRevision: 1,
+            ),
+        ],
+        onReprint: onReprint,
+        errorMessage: workerOutputPrintError,
+      ),
+    );
   }
 
   Future<void> _reload() async {
@@ -239,31 +278,35 @@ class _WerkaWipPreviewScreenState extends State<WerkaWipPreviewScreen> {
               errorKey: const ValueKey('werka-wip-error'),
             ),
             Card.filled(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        _label(batch.labelItemName.isEmpty
-                            ? batch.labelItemCode
-                            : batch.labelItemName),
-                        key: const ValueKey('werka-wip-product'),
-                        style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 8),
-                    UrduAwareText('Buyurtma: ${batch.orderId}'),
-                    UrduAwareText('QR: ${batch.qrPayload}'),
-                    Text(quantities.isEmpty
-                        ? '${formatQuantity(batch.producedQty, decimalPlaces: 6, trimTrailingZeros: true)} ${batch.uom}'
-                        : quantities.join(' • ')),
-                    UrduAwareText(
-                        'Joylashuv: ${_label(receipt?['warehouse']?.toString() ?? batch.currentLocation)}'),
-                    if (batch.workerDisplayName.isNotEmpty)
-                      UrduAwareText('Ishchi: ${batch.workerDisplayName}'),
-                    if (batch.description.isNotEmpty) Text(batch.description),
-                    const SizedBox(height: 8),
-                    Text(_status, key: const ValueKey('werka-wip-status')),
-                  ],
+              child: WorkerOutputActions(
+                onTap: null,
+                onLongPress: _busy ? null : _showRollQr,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          _label(batch.labelItemName.isEmpty
+                              ? batch.labelItemCode
+                              : batch.labelItemName),
+                          key: const ValueKey('werka-wip-product'),
+                          style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: 8),
+                      UrduAwareText('Buyurtma: ${batch.orderId}'),
+                      UrduAwareText('QR: ${batch.qrPayload}'),
+                      Text(quantities.isEmpty
+                          ? '${formatQuantity(batch.producedQty, decimalPlaces: 6, trimTrailingZeros: true)} ${batch.uom}'
+                          : quantities.join(' • ')),
+                      UrduAwareText(
+                          'Joylashuv: ${_label(receipt?['warehouse']?.toString() ?? batch.currentLocation)}'),
+                      if (batch.workerDisplayName.isNotEmpty)
+                        UrduAwareText('Ishchi: ${batch.workerDisplayName}'),
+                      if (batch.description.isNotEmpty) Text(batch.description),
+                      const SizedBox(height: 8),
+                      Text(_status, key: const ValueKey('werka-wip-status')),
+                    ],
+                  ),
                 ),
               ),
             ),
