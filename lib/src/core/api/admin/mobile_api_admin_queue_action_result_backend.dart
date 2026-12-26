@@ -27,6 +27,7 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
     double? finishedGoodsMeter,
     List<Map<String, dynamic>> rezkaFrames = const [],
     int? rezkaRecordFrameIndex,
+    String rollCycleId = '',
     String rezkaOutputCycle = '',
     String rezkaExpectedEpoch = '',
     List<int> rezkaExpectedKadrCounts = const [],
@@ -71,8 +72,20 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
     ];
     final trimmedDriverUrl = driverUrl.trim().replaceFirst(RegExp(r'/+$'), '');
     final trimmedCompletionRequestNote = completionRequestNote.trim();
-    final response = await _sendAuthorized(
-      () => _post(
+    final guarded = rollCycleId.isNotEmpty &&
+        const {'pause', 'detach_roll', 'roll_complete'}.contains(action) &&
+        rezkaRecordFrameIndex == null &&
+        freezeRequestId.isEmpty &&
+        !freezeWithIssue &&
+        !workerHandoff &&
+        !removeRollFromApparatus &&
+        !orderId.startsWith('training-');
+    final pending = guarded
+        ? await _PendingRoll.remember(apparatus, orderId, rollCycleId)
+        : null;
+    Future<http.Response> send() {
+      pending?.checkScope();
+      return _post(
         Uri.parse(
             '${MobileApi.baseUrl}/v1/mobile/admin/production-maps/queue-action'),
         headers: _headers(requireToken())
@@ -81,6 +94,10 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
           'apparatus': apparatus,
           'order_id': orderId,
           'action': action,
+          if (pending != null) ...{
+            'roll_cycle_id': rollCycleId,
+            'operation_id': pending.operation,
+          },
           if (includeControl) 'include_control': true,
           if (outputPaddonCode.trim().isNotEmpty)
             'output_paddon_code': outputPaddonCode.trim(),
@@ -149,12 +166,17 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
           if (returnedPaintImageId.trim().isNotEmpty)
             'returned_paint_image_id': returnedPaintImageId.trim(),
         }),
-      ),
-    );
+      );
+    }
+
+    final response = await _sendAuthorized(send);
+    pending?.checkScope();
     if (response.statusCode != 200) {
       throw _adminProductionMapException(response, 'queue_action_not_allowed');
     }
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
+    if (pending != null) await pending.acknowledge(payload['roll_receipt']);
+    pending?.checkScope();
     final revision = payload['rev'] is int && (payload['rev'] as int) >= 0
         ? payload['rev'] as int
         : null;
@@ -262,5 +284,62 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
       printJob: legacyPrintJob,
       printJobs: printJobs,
     );
+  }
+}
+
+// One physical roll can be detached only once. The key is reproducible even
+// after process death or a lost acknowledgement. Never queue measurements
+// for automatic submission against a later cycle or a different account.
+class _PendingRoll {
+  const _PendingRoll(
+      this.scope, this.key, this.operation, this.cycle, this.prefs);
+
+  final String scope;
+  final String key;
+  final String operation;
+  final String cycle;
+  final SharedPreferences prefs;
+
+  static Future<_PendingRoll> remember(
+    String apparatus,
+    String order,
+    String cycle,
+  ) async {
+    final scope = currentSessionReadScope();
+    final actor = AppSession.instance.operationalProfile;
+    String digest(List<String> fields) =>
+        sha256.convert(utf8.encode(jsonEncode(fields))).toString();
+    final station = digest([
+      MobileApi.baseUrl,
+      actor?.role.name ?? '',
+      actor?.ref ?? '',
+      apparatus,
+      order
+    ]);
+    final key = 'pending_roll.$station';
+    final operation = digest(['roll-v1', station, cycle]);
+    final prefs = await SharedPreferences.getInstance();
+    final pending = _PendingRoll(scope, key, operation, cycle, prefs);
+    pending.checkScope();
+    if (prefs.getString(key) != operation &&
+        !await prefs.setString(key, operation)) {
+      throw const MobileApiException(code: 'roll_cycle_conflict', message: '');
+    }
+    return pending;
+  }
+
+  void checkScope() {
+    if (scope != currentSessionReadScope()) {
+      throw const MobileApiException(code: 'roll_cycle_conflict', message: '');
+    }
+  }
+
+  Future<void> acknowledge(Object? receipt) async {
+    if (receipt is Map &&
+        receipt['operation_id'] == operation &&
+        receipt['cycle_id'] == cycle &&
+        prefs.getString(key) == operation) {
+      await prefs.remove(key);
+    }
   }
 }

@@ -1720,6 +1720,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     bool removeRollFromApparatus = false,
     bool freezeWithIssue = false,
     String issueNote = '',
+    String rollCycleId = '',
     String freezeRequestId = '',
     String preflightHoldId = '',
     bool surfaceRezkaBobinaConflict = false,
@@ -1793,6 +1794,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
               order: widget.order,
               action: action,
               progressInput: progressInput,
+              rollCycleId: rollCycleId,
               uom: uom,
               qrPayload: qrPayload,
               progressBatchId: progressBatchId,
@@ -3263,6 +3265,15 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         return _ProgressActionOutcome.failed;
       }
     }
+    // Capture the cycle before opening the form. A live refresh during the
+    // printer picker must not retarget previously entered measurements.
+    final rollCycleId = const {'pause', 'detach_roll', 'roll_complete'}
+                .contains(action) &&
+            !workerHandoff &&
+            !removeRollFromApparatus &&
+            !freezeRequestSafeStop
+        ? _queueActionControl?.rollCycleId ?? ''
+        : '';
     final rezkaOutputKadrCounts =
         _queueActionControl?.rezkaOutputKadrCounts ?? const <int>[];
     final currentRezkaOutputReport = _queueActionControl?.rezkaOutputReport;
@@ -3338,6 +3349,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       if (allHealthyRollsRecorded && !isTrainingOrder) {
         final completed = await _runQueueAction(action,
             progressInput: input,
+            rollCycleId: rollCycleId,
             uom: 'm',
             freezeRequestId: freezeRequest?.requestId ?? '');
         return completed
@@ -3353,6 +3365,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         final completed = await _runQueueAction(
           action,
           progressInput: input,
+          rollCycleId: rollCycleId,
           uom: 'm',
         );
         return completed
@@ -3369,6 +3382,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
       final completed = await _runQueueAction(
         action,
         progressInput: input,
+        rollCycleId: rollCycleId,
         uom: 'm',
         driverUrl: printerOption.driverUrl,
         printTransport: printerOption.transport,

@@ -119,6 +119,7 @@ extension AppLocalizationsAstPart02 on AppLocalizations {
       'merge_input_frame_count_mismatch' =>
         'worker.error.merge_input_frame_count_mismatch',
       'rezka_frame_count_mismatch' => 'worker.error.rezka_frame_count_mismatch',
+      'roll_cycle_required' || 'roll_cycle_conflict' || 'roll_operation_conflict' => 'worker.error.sync',
       'rezka_output_cycle_conflict' => 'worker.rezka.print.sync_failed',
       'progress_qr_reprint' => 'worker.daily.reprint_failed',
       'progress_batch_correction_reason_required' =>
