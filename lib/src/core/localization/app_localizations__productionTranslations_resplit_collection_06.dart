@@ -168,7 +168,10 @@ const _productionTranslationsPart06 = {
     'ru': 'Не удалось загрузить данные WIP',
   },
   'worker.wip.history.empty': {
-    'uz': 'Bu order bo‘yicha WIP topilmadi',
+    'uz': 'Oldingi ishlab chiqarish bosqichidan kelgan rulonlar ushbu apparatda ishlov berish uchun tayyor.\n\n'
+        '«WIP tayyor» holati apparatga kerakli rulonlar kelganini bildiradi. Bu apparatda ishlov berish tugallanganini anglatmaydi.\n\n'
+        'Ushbu oynada faqat shu apparatda ishlov berilib, ishlab chiqarilgan yangi rulonlar ko‘rsatiladi.\n\n'
+        'Hozircha ushbu apparatda yangi rulon ishlab chiqarilmagan. Birinchi rulon chiqarilgandan so‘ng uning ma’lumotlari shu yerda paydo bo‘ladi.',
     'en': 'No WIP found for this order',
     'ru': 'WIP по этому заказу не найден',
   },
