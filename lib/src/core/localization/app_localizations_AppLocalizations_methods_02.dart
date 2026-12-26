@@ -60,6 +60,10 @@ extension AppLocalizationsAstPart02 on AppLocalizations {
       'qolip_set_changed' => 'qolip.start.auto.set_changed',
       'qolip_automatic_confirmation_unavailable' =>
         'qolip.start.auto.unavailable',
+      'reactivation_resume_unavailable' =>
+        'worker.error.reactivation_resume_unavailable',
+      'reactivation_worker_not_allowed' =>
+        'worker.error.reactivation_worker_not_allowed',
       'apparatus_busy' => 'worker.waiting.apparatus_busy',
       'print_preflight_active' => 'worker.waiting.print_preflight_active',
       'print_preflight_other_order_active' =>

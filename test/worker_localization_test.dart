@@ -6,6 +6,8 @@ void main() {
   test('worker queue blocking reasons are localized without sync fallbacks',
       () {
     const keys = {
+      'reactivation_resume_unavailable': 'worker.error.reactivation_resume_unavailable',
+      'reactivation_worker_not_allowed': 'worker.error.reactivation_worker_not_allowed',
       'apparatus_busy': 'worker.waiting.apparatus_busy',
       'print_preflight_active': 'worker.waiting.print_preflight_active',
       'print_preflight_other_order_active':

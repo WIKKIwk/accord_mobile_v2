@@ -414,6 +414,16 @@ const _productionTranslationsPart07 = {
     'en': 'The production map changed. Refresh and scan this QR code again.',
     'ru': 'Карта производства изменилась. Обновите данные и снова отсканируйте этот QR-код.',
   },
+  'worker.error.reactivation_resume_unavailable': {
+    'uz': 'Qayta ochilgan ishning holati o‘zgargan. Buyurtmani yangilang.',
+    'en': 'The reopened job has changed. Refresh the order.',
+    'ru': 'Состояние повторно открытой работы изменилось. Обновите заказ.',
+  },
+  'worker.error.reactivation_worker_not_allowed': {
+    'uz': 'Sizga ushbu apparatda qayta ochilgan ishni davom ettirishga ruxsat berilmagan.',
+    'en': 'You do not have permission to resume the reopened job on this machine.',
+    'ru': 'У вас нет прав на продолжение повторно открытой работы на этом оборудовании.',
+  },
   'worker.error.wip_in_use': {
     'uz': 'Bu rulon hozir ishlatilmoqda. Uni qayta ishga olib bo‘lmaydi.',
     'en': 'This roll is already in use and cannot be started again.',
