@@ -145,25 +145,29 @@ extension _StaffReport on _ViewState {
                           onTap: () => _open(
                               ctx,
                               _name(person),
-                              _details({
-                                'Buyurtma': row['order_id'],
-                                'Manba': row['id'],
-                                'Vaqt (Toshkent)': _when(row['stamp']),
-                                'Boshlanish': row['started_at'] == null
-                                    ? null
-                                    : _when(row['started_at']),
-                                'Xodim': _name(person),
-                                'Uskuna yoki ombor': row['machine'],
-                                'Bo‘lim': sectionName,
-                                'Miqdor': _workQuantity(row),
-                                'Brutto (kg)': row['gross_kg'],
-                                'Bobina (kg)': row['bobina_kg'],
-                                'Shtrix-kod': row['barcode'],
-                                'Bichim ID': row['job_id'],
-                                'Amal': row['action'],
-                                row['kind'] == 'waste' ? 'Sabab' : 'Mahsulot':
-                                    row['item'],
-                              })),
+                              _details(
+                                {
+                                  'Buyurtma': row['order_id'],
+                                  'Manba': _formatSourceLabel(row),
+                                  'Vaqt (Toshkent)': _when(row['stamp']),
+                                  'Boshlanish': row['started_at'] == null
+                                      ? null
+                                      : _when(row['started_at']),
+                                  'Xodim': _name(person),
+                                  'Uskuna yoki ombor': row['machine'],
+                                  'Bo‘lim': sectionName,
+                                  'Miqdor': _workQuantity(row),
+                                  'Brutto (kg)': row['gross_kg'],
+                                  'Bobina (kg)': row['bobina_kg'],
+                                  'Shtrix-kod': row['barcode'],
+                                  'Bichim ID': row['job_id'],
+                                  'Amal': row['action'],
+                                  row['kind'] == 'waste' ? 'Sabab' : 'Mahsulot':
+                                      _parseBatchLabel(_txt(row['item']))
+                                          .product,
+                                },
+                                sourceId: _txt(row['id']),
+                              )),
                         ),
                       ));
                 },

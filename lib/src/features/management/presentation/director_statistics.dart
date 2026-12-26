@@ -348,22 +348,29 @@ extension _Stats on _ViewState {
       onTap: () => _open(
           context,
           rowTitle,
-          _details({
-            'Mahsulot': incident ? null : rowTitle,
-            'Holat': parsed.status,
-            'Buyurtma': r['order_id'],
-            'Miqdor': incident ? null : _quantity(_totals([r])),
-            'Uskuna yoki ombor': machineLabel,
-            'Xodim': r['person'],
-            'Vaqt (Toshkent)': date,
-            'Yo‘nalish': (sections[r['area']] ??
-                _areas[r['area']] ??
-                (production ? title : null)),
-            'Hodisa tafsilotlari': r['description'],
-            'Ko‘rilgan choralar': r['action'],
-            'Kiritgan': r['editor_name'],
-            'Manba': r['id'],
-          })),
+          _details(
+            {
+              'Mahsulot': incident ? null : rowTitle,
+              'Holat': parsed.status,
+              'Buyurtma': r['order_id'],
+              'Miqdor': incident ? null : _quantity(_totals([r])),
+              'Uskuna yoki ombor': machineLabel,
+              'Xodim': r['person'],
+              'Vaqt (Toshkent)': date,
+              'Yo‘nalish': (sections[r['area']] ??
+                  _areas[r['area']] ??
+                  (production ? title : null)),
+              'Hodisa tafsilotlari': r['description'],
+              'Ko‘rilgan choralar': r['action'],
+              'Kiritgan': r['editor_name'],
+              'Manba': _formatSourceLabel(
+                r,
+                includeAction: parsed.status.isEmpty,
+                production: production,
+              ),
+            },
+            sourceId: _txt(r['id']),
+          )),
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../app/app_routes.dart';
@@ -314,15 +315,52 @@ Future<void> _open(BuildContext context, String title, Widget child) =>
                 : null,
             child: Material(type: MaterialType.transparency, child: child))));
 
-Widget _details(Map<String, Object?> fields) {
+String _formatSourceLabel(
+  _Row row, {
+  bool includeAction = true,
+  bool production = false,
+}) {
+  final rawId = _txt(row['id']);
+  final incident = row['occurred_at'] != null;
+  if (incident) return 'Hodisalar jurnali';
+  final isWaste = row['kind'] == 'waste';
+  final item = _txt(row['item']).toLowerCase();
+  if (isWaste) {
+    return item.contains('rezka') ? 'Rezka chiqindisi' : 'Chiqindi jurnali';
+  }
+  if (rawId.startsWith('progress-batch:')) {
+    final parts = rawId.split(':');
+    final actionCode = parts.length > 4 ? parts.last.trim().toLowerCase() : '';
+    final actionLabel = switch (actionCode) {
+      'complete' => 'Tugatildi',
+      'roll_complete' => 'Rulon tugatildi',
+      'detach_roll' => 'Rulon yechildi',
+      'pause' => 'Pauza',
+      'freeze' => 'Muzlatildi',
+      _ => '',
+    };
+    return includeAction && actionLabel.isNotEmpty
+        ? 'Ishlab chiqarish partiyasi · $actionLabel'
+        : 'Ishlab chiqarish partiyasi';
+  }
+  if (production || row['area'] != 'qadoq') {
+    return item == 'rezka' ? 'Rulon kesish (Rezka)' : 'Tayyorlov kirimi';
+  }
+  return rawId.isEmpty ? '' : 'Ishlab chiqarish qaydi';
+}
+
+Widget _details(Map<String, Object?> fields, {String sourceId = ''}) {
   final visible = [
     for (final e in fields.entries)
       if (_txt(e.value).isNotEmpty) (e.key, _txt(e.value)),
   ];
+  final cleanSourceId = sourceId.trim();
   return Builder(
     builder: (context) {
-      final scheme = Theme.of(context).colorScheme;
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
       final dividerColor = scheme.outlineVariant.withValues(alpha: 0.45);
+      final totalRows = visible.length + (cleanSourceId.isNotEmpty ? 1 : 0);
       return ListView(
         padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
         children: [
@@ -347,8 +385,61 @@ Widget _details(Map<String, Object?> fields) {
                     label: visible[i].$1,
                     value: visible[i].$2,
                     isFirst: i == 0,
-                    isLast: i == visible.length - 1,
-                    compact: true,
+                    isLast: i == totalRows - 1,
+                  ),
+                ],
+                if (cleanSourceId.isNotEmpty) ...[
+                  if (visible.isNotEmpty)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 18,
+                      endIndent: 18,
+                      color: dividerColor,
+                    ),
+                  InkWell(
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: cleanSourceId));
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(content: Text('Qayd ID nusxalandi')),
+                        );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 12, 14, 12),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Qayd ID',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Text(
+                              cleanSourceId,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.copy_rounded,
+                            size: 16,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ],

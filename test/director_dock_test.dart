@@ -251,12 +251,14 @@ void main() {
       expect(find.textContaining('apparatus:default:bosma_1'), findsNothing);
       expect(find.text('Rulon B'), findsNothing);
 
-      // Tapping a product row opens the GroupedInfoRow detail page with full status and order info.
+      // Tapping a product row opens the GroupedInfoRow detail page with full status and readable source info.
       await tester.tap(find.text('red rose 120 sht'));
       await tester.pumpAndSettle();
       expect(find.byType(GroupedInfoRow), findsWidgets);
       expect(find.text('Yarim tayyor mahsulot · Ish tugatildi'), findsOneWidget);
       expect(find.text('Z-1'), findsOneWidget);
+      expect(find.text('Ishlab chiqarish partiyasi'), findsOneWidget);
+      expect(find.text('Qayd ID'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
@@ -275,7 +277,8 @@ void main() {
             return _json({
               'items': [
                 {
-                  'id': 'b1',
+                  'id':
+                      'progress-batch:1795783196988625000:apparatus-default-bosma-1:Z-1:complete',
                   'area': 'qadoq',
                   'kind': 'output',
                   'apparatus_id': 'app-1',
