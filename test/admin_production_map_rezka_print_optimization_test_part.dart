@@ -3,6 +3,8 @@ part of 'admin_production_map_test_screen_test.dart';
 void _registerRezkaPrintOptimizationTests() {
   for (final scenario in [
     'local prepared label',
+    'atomic already saved',
+    'wifi already saved',
     'local duplicate label',
     'atomic duplicate peremotka label',
     'atomic peremotka older server',
@@ -35,6 +37,7 @@ void _registerRezkaPrintOptimizationTests() {
   ]) {
     testWidgets('Rezka optimized print: $scenario', (tester) async {
       final confirmRecovery = scenario.startsWith('confirmation ');
+      final alreadySaved = scenario.endsWith('already saved');
       final duplicateLabels = scenario.contains('duplicate');
       final isPeremotka = scenario.contains('peremotka');
       final supportsPeremotka =
@@ -333,7 +336,8 @@ void _registerRezkaPrintOptimizationTests() {
           return http.Response(
             jsonEncode({
               'states': {order: 'in_progress'},
-              if (atomicSave)
+              if (alreadySaved) 'rezka_frame_result': 'already_saved',
+              if (atomicSave && !alreadySaved)
                 'progress_batch': {
                   'batch_id': 'optimized-roll-$index',
                   'apparatus': _rezkaId,
@@ -352,7 +356,7 @@ void _registerRezkaPrintOptimizationTests() {
                   'rezka_output_report': frames,
                 },
               },
-              'print': isOlderBackend
+              'print': isOlderBackend || alreadySaved
                   ? null
                   : label(scenario == 'local mismatched label'
                       ? '40011890022F235A0000FFFF'
@@ -471,6 +475,18 @@ void _registerRezkaPrintOptimizationTests() {
         await tester.tap(printButton);
         await tester.pumpAndSettle();
 
+        if (alreadySaved) {
+          expect(events, ['read', 'save']);
+          expect(nativeAttempts, 0);
+          expect(frames, hasLength(1));
+          events.clear();
+          await tester.tap(printButton);
+          await tester.pumpAndSettle();
+          expect(events, ['read', 'reprint', if (!isWifi) 'native']);
+          expect(frames, hasLength(1));
+          await tester.pumpWidget(const SizedBox.shrink());
+          return;
+        }
         if (atomicSave) {
           expect(events, ['read', 'save', 'native']);
           events.clear();

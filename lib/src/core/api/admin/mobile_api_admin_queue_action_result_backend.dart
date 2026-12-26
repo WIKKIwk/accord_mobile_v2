@@ -250,6 +250,7 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
       orderControl: orderControl,
       progressBatch: legacyProgressBatch,
       progressBatches: progressBatches,
+      rezkaFrameAlreadySaved: payload['rezka_frame_result'] == 'already_saved',
       rezkaOutputReport: payload['session'] is Map
           ? AdminRezkaOutputReport.fromSession(payload['session'] as Map)
           : null,

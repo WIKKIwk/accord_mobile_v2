@@ -147,6 +147,7 @@ class AdminApparatusQueueActionResult {
     this.progressBatch,
     this.progressBatches = const [],
     this.rezkaOutputReport,
+    this.rezkaFrameAlreadySaved = false,
     this.completionRequest,
     this.printJob,
     this.printJobs = const [],
@@ -167,6 +168,7 @@ class AdminApparatusQueueActionResult {
   final AdminProgressBatch? progressBatch;
   final List<AdminProgressBatch> progressBatches;
   final AdminRezkaOutputReport? rezkaOutputReport;
+  final bool rezkaFrameAlreadySaved;
   final AdminCompletionRequestNotification? completionRequest;
   final UsbRpsPrintRequest? printJob;
   final List<UsbRpsPrintRequest> printJobs;

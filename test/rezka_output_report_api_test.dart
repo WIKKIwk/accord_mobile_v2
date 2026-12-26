@@ -46,6 +46,7 @@ void main() {
                 'rezka_output_report': [slot],
               }
             },
+            'rezka_frame_result': 'already_saved',
             'prints': [],
             'progress_batches': [],
           }),
@@ -65,6 +66,7 @@ void main() {
     expect(body['rezka_record_frame_index'], 2);
     expect(body['rezka_output_cycle'], 'cycle-1');
     expect(body['rezka_frames'], [frame]);
+    expect(result.rezkaFrameAlreadySaved, isTrue);
     expect(result.printJobs, isEmpty);
     expect(result.rezkaOutputReport!.frameAt(0), isNull);
     expect(result.rezkaOutputReport!.frameAt(1)!.qrPayload, 'QR-2');

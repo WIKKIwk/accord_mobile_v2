@@ -448,7 +448,7 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
         return;
       }
       _updateRezkaPrint(() => _rezkaPrintQueuePaused = false);
-      unawaited(_drainRezkaPrintQueue());
+      unawaited(_drainRezkaPrintQueue(retryIndex: index));
       return;
     }
     if (_rezkaPrintBusy && !_rezkaPrintQueueProcessing) return;
@@ -488,7 +488,7 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
     unawaited(_drainRezkaPrintQueue());
   }
 
-  Future<void> _drainRezkaPrintQueue() async {
+  Future<void> _drainRezkaPrintQueue({int? retryIndex}) async {
     if (!mounted ||
         _rezkaPrintQueueProcessing ||
         _rezkaPrintQueuePaused ||
@@ -504,7 +504,7 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
         printLabel: (request) async {
           _updateRezkaPrint(
               () => _rezkaPrintStatus[request.index] = _rezkaText('printing'));
-          await _performRezkaFramePrint(request);
+          await _performRezkaFramePrint(request, retry: retryIndex == request.index);
         },
         onPrinted: (request) => _updateRezkaPrint(() {
           _rezkaQueuedFrameIndexes.remove(request.index);
@@ -544,7 +544,8 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
     return true;
   }
 
-  Future<void> _performRezkaFramePrint(_RezkaPrintRequest request) async {
+  Future<void> _performRezkaFramePrint(_RezkaPrintRequest request,
+      {required bool retry}) async {
     final index = request.index;
     if (_progressReadScope != currentSessionReadScope()) {
       throw const MobileApiException(
@@ -614,6 +615,12 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
           !_rezkaSavedFrameMatchesRequest(saved, request.input!)) {
         throw const _RezkaFrameInputConflict();
       }
+      // The refresh can discover another operator's save before this
+      // queued request is sent. Only a deliberate retry may reprint it.
+      if (saved != null && request.input != null && !retry) {
+        _updateRezkaPrint(() => _rezkaPrintStatus[index] = _rezkaText('saved'));
+        return;
+      }
       if (saved == null) {
         final input = request.input;
         if (input == null) {
@@ -659,10 +666,11 @@ extension _RezkaFramePrint on _ProgressQtyDialogState {
           }
           _rezkaPrintStatus[index] = _rezkaText('saved');
         });
-        if (_rezkaAtomicSaveEpoch.isNotEmpty && result.progressBatch == null) {
-          // Another writer already saved this card. A deliberate reprint
-          // can use its QR after the operator sees the recovered state.
-          throw StateError('rezka_card_already_saved');
+        // A replay acknowledges the existing card. Leave the printer alone
+        // and continue draining other cards, including identical measurements.
+        if (result.rezkaFrameAlreadySaved ||
+            (_rezkaAtomicSaveEpoch.isNotEmpty && result.progressBatch == null)) {
+          return;
         }
         // The save response is authoritative for this cycle and slot. Local
         // labels can be prepared by that request without another API roundtrip.
