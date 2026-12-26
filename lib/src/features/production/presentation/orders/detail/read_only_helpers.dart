@@ -227,6 +227,7 @@ _ReadOnlyQueueActionRequest _readOnlyQueueActionRequest({
   required ProductionMapSaved order,
   required String action,
   required _ProgressQtyInput? progressInput,
+  required String pauseId,
   required String rollCycleId,
   required String uom,
   required String qrPayload,
@@ -272,6 +273,7 @@ _ReadOnlyQueueActionRequest _readOnlyQueueActionRequest({
     totalWaste: progressInput?.totalWaste,
     finishedGoodsKg: progressInput?.finishedGoodsKg,
     finishedGoodsMeter: progressInput?.finishedGoodsMeter,
+    pauseId: pauseId,
     rollCycleId: rollCycleId,
     rezkaOutputCycle: progressInput?.rezkaOutputCycle ?? '',
     rezkaFrames: [

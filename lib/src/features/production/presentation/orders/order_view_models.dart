@@ -29,6 +29,7 @@ class _ReadOnlyQueueActionRequest {
     this.finishedGoodsKg,
     this.finishedGoodsMeter,
     this.rezkaFrames = const [],
+    this.pauseId = '',
     this.rollCycleId = '',
     this.rezkaOutputCycle = '',
     this.uom = '',
@@ -71,6 +72,7 @@ class _ReadOnlyQueueActionRequest {
   final double? finishedGoodsKg;
   final double? finishedGoodsMeter;
   final List<Map<String, dynamic>> rezkaFrames;
+  final String pauseId;
   final String rollCycleId;
   final String rezkaOutputCycle;
   final String uom;

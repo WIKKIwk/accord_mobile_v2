@@ -207,6 +207,7 @@ class AdminApparatusQueueOrderActionControl {
     this.lastWorkedAtUnix = 0,
     this.rePause,
     this.temporaryPause,
+    this.pauseId = '',
     this.rollCycleId = '',
     this.cancelStart,
     this.hasValidCancelStartState = true,
@@ -241,6 +242,7 @@ class AdminApparatusQueueOrderActionControl {
   final int lastWorkedAtUnix;
   final AdminResumePauseControl? rePause;
   final AdminTemporaryPauseControl? temporaryPause;
+  final String pauseId;
   final String rollCycleId;
   final AdminCancelStartControl? cancelStart;
   final bool hasValidCancelStartState;
@@ -589,6 +591,7 @@ class AdminApparatusQueueOrderActionControl {
       cancelStart: cancelStart,
       hasValidCancelStartState: json['cancel_start'] == null || cancelStart != null,
       temporaryPause: temporaryPause,
+      pauseId: json['pause_id'] is String ? json['pause_id'] as String : '',
       rollCycleId: json['roll_cycle_id'] is String ? json['roll_cycle_id'] as String : '',
       temporarilyPaused: json['temporarily_paused'] == true,
       hasValidTemporaryPauseState: hasValidTemporaryPauseState,

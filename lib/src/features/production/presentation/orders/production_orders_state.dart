@@ -1254,6 +1254,7 @@ class _ProductionOrdersScreenState
     bool startBosmaFinishOnOpen = false,
     bool startRollRemovalOnOpen = false,
     bool startResumeOnOpen = false,
+    String? expectedPauseId,
     _ScannedWorkerWip? initialOrderSwitchBatch,
     String initialScanQrPayload = '',
     AdminApparatusQueueSnapshot? initialQueueSnapshot,
@@ -1430,6 +1431,7 @@ class _ProductionOrdersScreenState
             startBosmaFinishOnOpen: startBosmaFinishOnOpen,
             startRollRemovalOnOpen: startRollRemovalOnOpen,
             startResumeOnOpen: startResumeOnOpen,
+            expectedPauseId: expectedPauseId,
           );
           if (workerHydrated) {
             return FutureBuilder<({double? base, double? kg})>(
@@ -2384,6 +2386,7 @@ class _ProductionOrdersScreenState
               apparatus: apparatus,
               order: order,
               startResumeOnOpen: true,
+              expectedPauseId: control?.pauseId,
             );
           case _LaminatsiyaWorkerLongPressChoice.removeRoll:
             _showWatchOrderDetail(

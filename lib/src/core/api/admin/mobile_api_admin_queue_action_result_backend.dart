@@ -27,6 +27,7 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
     double? finishedGoodsMeter,
     List<Map<String, dynamic>> rezkaFrames = const [],
     int? rezkaRecordFrameIndex,
+    String pauseId = '',
     String rollCycleId = '',
     String rezkaOutputCycle = '',
     String rezkaExpectedEpoch = '',
@@ -72,6 +73,33 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
     ];
     final trimmedDriverUrl = driverUrl.trim().replaceFirst(RegExp(r'/+$'), '');
     final trimmedCompletionRequestNote = completionRequestNote.trim();
+    // Bind retries to the pause shown to this actor, including after a
+    // process restart. Never fetch a newer pause for a pending action.
+    final resume = action == 'resume' &&
+        pauseId.isNotEmpty &&
+        !orderId.startsWith('training-');
+    final resumeScope = resume ? currentSessionReadScope() : null;
+    final actor = AppSession.instance.operationalProfile;
+    final resumeOperation = resume
+        ? sha256
+            .convert(utf8.encode(jsonEncode([
+              'resume-v1',
+              MobileApi.baseUrl,
+              actor?.role.name,
+              actor?.ref,
+              apparatus,
+              orderId,
+              pauseId,
+            ])))
+            .toString()
+        : null;
+    void checkResumeScope() {
+      if (resumeScope != null && resumeScope != currentSessionReadScope()) {
+        throw const MobileApiException(
+            code: 'resume_pause_changed', message: '');
+      }
+    }
+
     final guarded = rollCycleId.isNotEmpty &&
         const {'pause', 'detach_roll', 'roll_complete'}.contains(action) &&
         rezkaRecordFrameIndex == null &&
@@ -84,6 +112,7 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
         ? await _PendingRoll.remember(apparatus, orderId, rollCycleId)
         : null;
     Future<http.Response> send() {
+      checkResumeScope();
       pending?.checkScope();
       return _post(
         Uri.parse(
@@ -94,6 +123,10 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
           'apparatus': apparatus,
           'order_id': orderId,
           'action': action,
+          if (resumeOperation != null) ...{
+            'pause_id': pauseId,
+            'operation_id': resumeOperation,
+          },
           if (pending != null) ...{
             'roll_cycle_id': rollCycleId,
             'operation_id': pending.operation,
@@ -170,6 +203,7 @@ extension MobileApiAdminQueueActionResultBackend on MobileApi {
     }
 
     final response = await _sendAuthorized(send);
+    checkResumeScope();
     pending?.checkScope();
     if (response.statusCode != 200) {
       throw _adminProductionMapException(response, 'queue_action_not_allowed');

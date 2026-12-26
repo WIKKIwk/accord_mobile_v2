@@ -26,6 +26,7 @@ extension MobileApiAdminQueueActionResult on MobileApi {
     double? finishedGoodsMeter,
     List<Map<String, dynamic>> rezkaFrames = const [],
     int? rezkaRecordFrameIndex,
+    String pauseId = '',
     String rollCycleId = '',
     String rezkaOutputCycle = '',
     String rezkaExpectedEpoch = '',
@@ -51,7 +52,10 @@ extension MobileApiAdminQueueActionResult on MobileApi {
     bool freezeWithIssue = false,
     String issueNote = '',
   }) async {
-    final rollScope = rollCycleId.isEmpty ? null : currentSessionReadScope();
+    final requestScope = rollCycleId.isNotEmpty ||
+            (action == 'resume' && pauseId.isNotEmpty)
+        ? currentSessionReadScope()
+        : null;
     final normalizedApparatusId = apparatus.trim();
     if (qolipConfirmation != null) {
       qolipConfirmation.toJson();
@@ -160,8 +164,11 @@ extension MobileApiAdminQueueActionResult on MobileApi {
         issueFreezeRequested: issueFreezeRequested,
       );
     }
-    if (rollScope != null && rollScope != currentSessionReadScope()) {
-      throw const MobileApiException(code: 'roll_cycle_conflict', message: '');
+    if (requestScope != null && requestScope != currentSessionReadScope()) {
+      throw MobileApiException(
+        code: action == 'resume' ? 'resume_pause_changed' : 'roll_cycle_conflict',
+        message: '',
+      );
     }
     return _adminApparatusQueueActionResultBackend(
       qolipConfirmation: qolipConfirmation,
@@ -170,6 +177,7 @@ extension MobileApiAdminQueueActionResult on MobileApi {
       printPreflightHoldId: printPreflightHoldId,
       completeWithoutOutput: completeWithoutOutput,
       rezkaRecordFrameIndex: rezkaRecordFrameIndex,
+      pauseId: pauseId,
       rollCycleId: rollCycleId,
       rezkaOutputCycle: rezkaOutputCycle,
       rezkaExpectedEpoch: rezkaExpectedEpoch,

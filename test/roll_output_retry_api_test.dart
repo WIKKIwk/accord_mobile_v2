@@ -136,6 +136,100 @@ void main() {
         hasLength(1));
   });
 
+  test('resume retry stays on the selected pause after a lost reply', () async {
+    final control = AdminApparatusQueueOrderActionControl.fromJson({
+      ...scanControl(),
+      'pause_id': cycle,
+    });
+    expect(control.pauseId, cycle);
+    final bodies = <Map<String, dynamic>>[];
+    Future<void> send(String pause) async {
+      await http.runWithClient(() async {
+        final result = await MobileApi.instance.adminApparatusQueueActionResult(
+          apparatus: scanApparatus,
+          orderId: scanOrder,
+          action: 'resume',
+          pauseId: pause,
+          includeControl: true,
+        );
+        expect(result.states[scanOrder], 'paused');
+      },
+          () => MockClient((request) async {
+                final body = jsonDecode(request.body) as Map<String, dynamic>;
+                bodies.add(body);
+                if (bodies.length == 1) return http.Response('{}', 503);
+                return http.Response(
+                    jsonEncode({
+                      'ok': true,
+                      'states': {scanOrder: 'paused'},
+                      'resume_result': 'already_applied',
+                      'resume_receipt': {
+                        'operation_id': body['operation_id'],
+                        'pause_id': pause
+                      }
+                    }),
+                    200);
+              }));
+    }
+
+    await expectLater(
+        send(control.pauseId), throwsA(isA<MobileApiException>()));
+    SharedPreferences.setMockInitialValues({});
+    await send(control.pauseId);
+    await send(List.filled(64, 'e').join());
+    expect(bodies.first['pause_id'], cycle);
+    expect(bodies.first['operation_id'], hasLength(64));
+    expect(bodies[1], bodies.first);
+    expect(bodies.last['operation_id'], isNot(bodies.first['operation_id']));
+    expect(bodies.first.containsKey('roll_cycle_id'), isFalse);
+  });
+
+  test(
+      'stale resume reports a conflict without replaying against a fresh pause',
+      () async {
+    var calls = 0;
+    final result = http.runWithClient(
+        () => MobileApi.instance.adminApparatusQueueActionResult(
+              apparatus: scanApparatus,
+              orderId: scanOrder,
+              action: 'resume',
+              pauseId: cycle,
+            ),
+        () => MockClient((request) async {
+              calls++;
+              return http.Response(
+                  jsonEncode({'error': 'resume_pause_changed'}), 409);
+            }));
+    await expectLater(
+        result,
+        throwsA(isA<MobileApiException>()
+            .having((e) => e.code, 'code', 'resume_pause_changed')));
+    expect(calls, 1);
+  });
+
+  test('late resume response cannot cross an account switch', () async {
+    final result = http.runWithClient(
+        () => MobileApi.instance.adminApparatusQueueActionResult(
+              apparatus: scanApparatus,
+              orderId: scanOrder,
+              action: 'resume',
+              pauseId: cycle,
+            ),
+        () => MockClient((request) async {
+              AppSession.instance.profile = null;
+              return http.Response(
+                  jsonEncode({
+                    'ok': true,
+                    'states': {scanOrder: 'in_progress'}
+                  }),
+                  200);
+            }));
+    await expectLater(
+        result,
+        throwsA(isA<MobileApiException>()
+            .having((e) => e.code, 'code', 'resume_pause_changed')));
+  });
+
   test('unrelated actions and individual cards keep their own contracts',
       () async {
     for (final action in ['resume', 'complete', 'freeze', 'roll_complete']) {

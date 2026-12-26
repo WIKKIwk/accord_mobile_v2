@@ -159,6 +159,11 @@ const _productionTranslationsPart07 = {
     'en': 'The internet or server did not respond. Try again.',
     'ru': 'Интернет или сервер не ответил. Повторите попытку.',
   },
+  'worker.error.resume_pause_changed': {
+    'uz': 'Ish holati o‘zgardi. Joriy holatni tekshiring. Ishni davom ettirish uchun «Davom ettirish»ni qayta bosing.',
+    'en': 'The work state changed. Check the current state and tap Resume again to continue.',
+    'ru': 'Состояние работы изменилось. Проверьте текущее состояние и снова нажмите «Продолжить», чтобы возобновить работу.',
+  },
   'worker.error.sync': {
     'uz': 'Ish holati server bilan sinxron emas. Sahifani yangilang.',
     'en':

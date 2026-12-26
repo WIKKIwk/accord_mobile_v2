@@ -136,6 +136,7 @@ Future<AdminApparatusQueueActionResult> _submitAdminApparatusQueueAction(
     finishedGoodsKg: request.finishedGoodsKg,
     finishedGoodsMeter: request.finishedGoodsMeter,
     rezkaFrames: request.rezkaFrames,
+    pauseId: request.pauseId,
     rollCycleId: request.rollCycleId,
     rezkaOutputCycle: request.rezkaOutputCycle,
     uom: request.uom,

@@ -648,6 +648,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     final map = widget.order.map;
     final steps = _linearProductionMapNodes(map);
     final uiState = _detailUiState;
+    final displayedPause = _queueActionControl?.pauseId;
     final pauseLabel = widget.workerMode
         ? context.l10n.productionText(
             _queueActionControl?.interaction?.mode ==
@@ -881,7 +882,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         onMerge: _toggleMergeScanMode,
         onRollComplete: () => unawaited(_runProgressAction('roll_complete')),
         onComplete: () => unawaited(_handleCompleteAction()),
-        onResume: () => unawaited(_handleResumeAction()),
+        onResume: () => unawaited(_handleResumeAction(displayedPause)),
         orderControlState: _effectiveOrderControlState,
         allowMaterialUnlink: _allowMaterialUnlink,
         onUnlinkMaterial: _unlinkMaterialAssignment,
@@ -1794,6 +1795,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
               order: widget.order,
               action: action,
               progressInput: progressInput,
+              pauseId: action == 'resume' ? latestControl?.pauseId ?? '' : '',
               rollCycleId: rollCycleId,
               uom: uom,
               qrPayload: qrPayload,
@@ -1893,6 +1895,12 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
           isCurrent: () => _materialContextIsCurrent(actionOrderId, actionApparatus) &&
               operation == _queueActionOperation,
         ));
+      }
+      if (action == 'resume' && states?.states[actionOrderId] == 'paused') {
+        // The server acknowledged an earlier resume and kept a later pause.
+        _showSheetNotice(
+            l10n.productionText('worker.error.resume_pause_changed'));
+        return false;
       }
       if (states?.completionRequest != null) {
         return false;
@@ -3077,7 +3085,12 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
     }
   }
 
-  Future<bool> _handleResumeAction() async {
+  Future<bool> _handleResumeAction(String? displayedPause) async {
+    if (displayedPause != _queueActionControl?.pauseId) {
+      _showSheetNotice(
+          context.l10n.productionText('worker.error.resume_pause_changed'));
+      return false;
+    }
     final requiresInput =
         _queueActionControl?.interaction?.resumeInputRequired == true;
     final batch = _startInputProgressBatch;
@@ -3116,7 +3129,7 @@ class _ReadOnlyOrderDetailSheetState extends State<_ReadOnlyOrderDetailSheet>
         }
         return;
       }
-      final completed = await _handleResumeAction();
+      final completed = await _handleResumeAction(widget.expectedPauseId);
       if (mounted) Navigator.of(context).pop(completed);
     } catch (error) {
       if (!mounted) return;
@@ -4029,6 +4042,7 @@ class _ReadOnlyOrderDetailSheet extends StatefulWidget {
     this.startBosmaFinishOnOpen = false,
     this.startRollRemovalOnOpen = false,
     this.startResumeOnOpen = false,
+    this.expectedPauseId,
     this.busyOrderTitleLookup,
   }) : apparatus = productionMapWorkflowApparatus(order.map, apparatus);
   final ProductionMapSaved order;
@@ -4087,6 +4101,7 @@ class _ReadOnlyOrderDetailSheet extends StatefulWidget {
   final bool startBosmaFinishOnOpen;
   final bool startRollRemovalOnOpen;
   final bool startResumeOnOpen;
+  final String? expectedPauseId;
   // Uskuna band bo'lganda qaysi buyurtma ishlayotganini ko'rsatish uchun:
   // orderId -> ko'rinadigan buyurtma nomi (topilmasa null).
   final String? Function(String orderId)? busyOrderTitleLookup;
