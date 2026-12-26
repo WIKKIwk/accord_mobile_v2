@@ -7,7 +7,8 @@ import 'package:accord_mobile_v2/src/core/test_mode/test_mode_controller.dart';
 import 'package:accord_mobile_v2/src/features/qolip/presentation/qolip_checkouts_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +88,71 @@ void main() {
                   200,
                   headers: {'content-type': 'application/json; charset=utf-8'});
             }));
+  });
+
+  testWidgets(
+      'physical set groups distinct debts and shows the actual job and operator',
+      (tester) async {
+    await TestModeController.instance.setEnabled(false);
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const MaterialApp(
+        locale: Locale('uz'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: QolipCheckoutsScreen(),
+      ));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), 'Paprika');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('CHIPS BASE'), findsOneWidget);
+      await tester.tap(find.textContaining('CHIPS BASE'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('PL-1'), findsWidgets);
+      expect(find.textContaining('PL-2'), findsWidgets);
+      expect(find.textContaining('Vali'), findsWidgets);
+      expect(find.textContaining('Ali'), findsWidgets);
+      expect(find.textContaining('Paprika'), findsWidgets);
+      expect(find.text('2/3'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.check_box_outline_blank));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.check_box), findsOneWidget);
+      expect(find.byKey(const ValueKey('qolip-checkouts-return-selection')),
+          findsOneWidget);
+    },
+        () => MockClient((request) async => http.Response(
+            jsonEncode({
+              'checkouts': [
+                for (final n in [1, 2])
+                  {
+                    'id': 'loan-$n',
+                    'status': 'open',
+                    'qolip_code': 'PL-$n',
+                    'item_name': 'Old name',
+                    'issued_to_name': 'Ali',
+                    'mold': {
+                      'set_id': '950100000111',
+                      'set_name': 'CHIPS BASE',
+                      'set_size': 3,
+                      'products': [
+                        {'name': 'Paprika', 'code': 'P'}
+                      ],
+                      'usage': [
+                        {
+                          'product': 'Paprika',
+                          'worker': 'Vali',
+                          'apparatus': 'Press 8'
+                        }
+                      ]
+                    }
+                  }
+              ]
+            }),
+            200)));
   });
 
   testWidgets('qarz daftari only lists and returns a physical checkout', (

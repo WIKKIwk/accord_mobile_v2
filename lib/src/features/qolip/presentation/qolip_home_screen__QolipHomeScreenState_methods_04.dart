@@ -16,7 +16,7 @@ extension __QolipHomeScreenStateAstPart04 on _QolipHomeScreenState {
       builder: (context) {
         final scheme = Theme.of(context).colorScheme;
         final title =
-            product.name.trim().isEmpty ? product.qolipCode : product.name;
+            product.mold.description.isNotEmpty ? product.mold.description : product.name.trim().isEmpty ? product.qolipCode : product.name;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
           child: Column(

@@ -6,20 +6,22 @@ import '../../shared/models/app_models.dart';
 import 'qolip_checkout_return.dart';
 
 Future<QolipCheckoutEntry?> showQolipReturnPreviewSheet(
-  BuildContext context,
-  String qolipCode,
-) {
+    BuildContext context, String qolipCode,
+    {bool readOnly = false}) {
   return showModalBottomSheet<QolipCheckoutEntry>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => _QolipReturnPreviewSheet(qolipCode: qolipCode),
+    builder: (context) =>
+        _QolipReturnPreviewSheet(qolipCode: qolipCode, readOnly: readOnly),
   );
 }
 
 class _QolipReturnPreviewSheet extends StatefulWidget {
-  const _QolipReturnPreviewSheet({required this.qolipCode});
+  const _QolipReturnPreviewSheet(
+      {required this.qolipCode, required this.readOnly});
+  final bool readOnly;
 
   final String qolipCode;
 
@@ -68,7 +70,7 @@ class _QolipReturnPreviewSheetState extends State<_QolipReturnPreviewSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.qolipCode, style: theme.textTheme.headlineSmall),
+                Text(checkout?.qolipCode ?? widget.qolipCode, style: theme.textTheme.headlineSmall),
                 const SizedBox(height: 12),
                 if (loading)
                   const LinearProgressIndicator()
@@ -93,6 +95,11 @@ class _QolipReturnPreviewSheetState extends State<_QolipReturnPreviewSheet> {
                     ),
                     style: theme.textTheme.titleMedium,
                   ),
+                  if (preview.mold.description.isNotEmpty)
+                    Text(preview.mold.description),
+                  if (preview.mold.activity.isNotEmpty)
+                    Text(
+                        '${l10n.qolipManagementText('usage')} · ${preview.mold.activity}'),
                   if (checkout != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
@@ -103,7 +110,7 @@ class _QolipReturnPreviewSheetState extends State<_QolipReturnPreviewSheet> {
                             : checkout.issuedToName,
                       ].join(' · ')),
                     ),
-                  if (hasApparatus)
+                  if (hasApparatus && preview.mold.activity.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(apparatusNames.join(', ')),
@@ -140,12 +147,13 @@ class _QolipReturnPreviewSheetState extends State<_QolipReturnPreviewSheet> {
                         onPressed: () => Navigator.pop(context),
                         child: Text(l10n.qolipStorageText('cancel')),
                       ),
-                      FilledButton(
-                        onPressed: canReturn
-                            ? () => Navigator.pop(context, checkout)
-                            : null,
-                        child: Text(l10n.qolipStorageText('return_action')),
-                      ),
+                      if (!widget.readOnly)
+                        FilledButton(
+                          onPressed: canReturn
+                              ? () => Navigator.pop(context, checkout)
+                              : null,
+                          child: Text(l10n.qolipStorageText('return_action')),
+                        ),
                     ],
                   ),
                 ),

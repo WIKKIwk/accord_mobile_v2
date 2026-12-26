@@ -321,7 +321,7 @@ class _GridDataCellState extends State<_GridDataCell> {
     final l10n = context.l10n;
     final filled = items.isNotEmpty;
     final qty = items.fold<int>(0, (sum, item) => sum + item.quantity);
-    final title = filled ? items.first.itemName : '';
+    final title = filled ? items.first.displayTitle : '';
     final matchCount = _matchCount;
     final highlighted = matchCount > 0;
     final green = const Color(0xFF2E7D32);
@@ -455,7 +455,7 @@ class _QolipCellActionTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
-    final title = item.itemName.trim().isEmpty ? item.qolipCode : item.itemName;
+    final title = item.displayTitle;
     return Material(
       color: selected
           ? scheme.secondaryContainer

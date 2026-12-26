@@ -207,6 +207,7 @@ bool _sameHomeLocations(
         x.warehouse != y.warehouse ||
         x.itemCode != y.itemCode ||
         x.itemName != y.itemName ||
+        x.mold.searchFields.join("\n") != y.mold.searchFields.join("\n") ||
         x.qolipCode != y.qolipCode ||
         x.size != y.size ||
         x.quantity != y.quantity ||

@@ -264,6 +264,10 @@ extension __QolipHomeScreenStateAstPart03 on _QolipHomeScreenState {
       if (!mounted) {
         return;
       }
+      if (error is MobileApiException && error.code == 'qolip_in_use') {
+        await showQolipReturnPreviewSheet(context, qr.trim(), readOnly: true);
+        return;
+      }
       final message =
           error is MobileApiException && error.code == 'qolip_code_not_found'
               ? context.l10n.qolipText('home.qr_lookup_failed')

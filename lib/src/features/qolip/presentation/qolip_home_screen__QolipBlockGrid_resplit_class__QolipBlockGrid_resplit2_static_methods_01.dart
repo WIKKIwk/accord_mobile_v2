@@ -257,7 +257,7 @@ Future<QolipLocationEntry?> _qolipBlockGridPickQolipLocation(
               ListTile(
                 leading: const Icon(Icons.layers_rounded),
                 title: Text(
-                  item.itemName.trim().isEmpty ? item.qolipCode : item.itemName,
+                  item.displayTitle,
                 ),
                 subtitle: Text(
                   [

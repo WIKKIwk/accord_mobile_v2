@@ -9,6 +9,7 @@ class _QolipDebtEntry {
   String get id => checkout.id;
 
   String get title {
+    if (checkout.mold.id.isNotEmpty) return checkout.qolipCode;
     final itemName = checkout.itemName;
     if (itemName.trim().isNotEmpty) {
       return itemName.trim();
@@ -33,6 +34,8 @@ class QolipCheckoutsScreen extends StatefulWidget {
 }
 
 class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
+  final _scope = currentSessionReadScope();
+  bool get _isCurrent => mounted && currentSessionReadScope() == _scope;
   late Future<List<_QolipDebtEntry>> _debtsFuture;
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
@@ -56,10 +59,13 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
   }
 
   Future<List<_QolipDebtEntry>> _loadDebts() async {
+    if (!_isCurrent) return const [];
     final checkouts = await MobileApi.instance.qolipCheckouts(
       status: 'open',
+      allOpen: true,
       limit: 200,
     );
+    if (!_isCurrent) return const [];
     final debts = [
       for (final checkout in checkouts) _QolipDebtEntry(checkout),
     ];
@@ -86,11 +92,11 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
   }
 
   Future<void> _returnCheckout(QolipCheckoutEntry checkout) async {
-    if (_returning.contains(checkout.id)) {
+    if (!_isCurrent || _returning.contains(checkout.id)) {
       return;
     }
     final target = await resolveQolipReturnTarget(context, checkout);
-    if (!mounted || target == null) {
+    if (!mounted || !_isCurrent || target == null) {
       return;
     }
     setState(() => _returning.add(checkout.id));
@@ -105,7 +111,9 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
             context.l10n.qolipText(
               'checkouts.returned',
               values: {
-                'item': checkout.itemName,
+                'item': checkout.mold.title.isEmpty
+                    ? checkout.itemName
+                    : checkout.qolipCode,
                 'cell': target.cellLabel,
               },
             ),
@@ -158,7 +166,7 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
   }
 
   Future<void> _returnSelectedDebts() async {
-    if (_bulkReturning || _selectedDebtIds.isEmpty) {
+    if (!_isCurrent || _bulkReturning || _selectedDebtIds.isEmpty) {
       return;
     }
     final selected = [
@@ -173,7 +181,7 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
     final targets = <QolipReturnTarget>[];
     for (final checkout in selected) {
       final target = await resolveQolipReturnTarget(context, checkout);
-      if (!mounted || target == null) {
+      if (!mounted || !_isCurrent || target == null) {
         return;
       }
       targets.add(target);
@@ -187,6 +195,7 @@ class _QolipCheckoutsScreenState extends State<QolipCheckoutsScreen> {
     var successCount = 0;
     for (final target in targets) {
       try {
+        if (!_isCurrent) break;
         await target.submit();
         successCount += 1;
       } catch (_) {
@@ -386,49 +395,100 @@ class _QolipDebtListState extends State<_QolipDebtList> {
 
   @override
   Widget build(BuildContext context) {
-    final debts = widget.debts;
-    final selectionMode = widget.selectedIds.isNotEmpty;
-    return ListView(
+    final buckets = <(bool, String), List<_QolipDebtEntry>>{};
+    for (final debt in widget.debts) {
+      final id = debt.checkout.mold.id;
+      buckets.putIfAbsent(
+          (id.isEmpty, id.isEmpty ? debt.id : id), () => []).add(debt);
+    }
+    final groups = buckets.values.toList();
+    return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        4,
-        4,
-        4,
-        MediaQuery.viewPaddingOf(context).bottom + 112,
-      ),
-      children: [
-        M3SegmentSpacedColumn(
+          4, 4, 4, MediaQuery.viewPaddingOf(context).bottom + 112),
+      itemCount: groups.length,
+      itemBuilder: (context, index) {
+        final debts = groups[index];
+        final mold = debts.first.checkout.mold;
+        if (mold.id.isEmpty) return _row(debts, 0, index);
+        final codes =
+            debts.map((d) => d.checkout.qolipCode.toLowerCase()).toSet();
+        final names = debts.expand((d) => d.checkout.mold.names).toSet();
+        final borrowers = debts
+            .map((d) => d.checkout.issuedToName)
+            .where((v) => v.isNotEmpty)
+            .toSet();
+        final active = debts
+            .map((d) => d.checkout.mold.activity)
+            .where((v) => v.isNotEmpty)
+            .toSet();
+        final chosen =
+            debts.where((d) => widget.selectedIds.contains(d.id)).length;
+        return Material(
+            child: ExpansionTile(
+          key: PageStorageKey('qolip-loan-${mold.id}'),
+          maintainState: false,
+          title: Text(mold.title),
+          subtitle: Text([
+            if (mold.name.isNotEmpty) mold.id,
+            if (names.isNotEmpty) names.join(', '),
+            if (borrowers.isNotEmpty)
+              '${context.l10n.qolipText('checkouts.issued_to')} · ${borrowers.join(', ')}',
+            if (active.isNotEmpty)
+              '${context.l10n.qolipManagementText('usage')} · ${active.join(', ')}',
+          ].join(' · ')),
+          leading: IconButton(
+            tooltip: context.l10n.qolipText('action.confirm_selected'),
+            icon: Icon(chosen == debts.length
+                ? Icons.check_box
+                : chosen == 0
+                    ? Icons.check_box_outline_blank
+                    : Icons.indeterminate_check_box),
+            onPressed: () {
+              for (final d in debts) {
+                if (chosen == debts.length ||
+                    !widget.selectedIds.contains(d.id)) {
+                  widget.onToggleSelection(d);
+                }
+              }
+            },
+          ),
+          trailing: Text('${codes.length}/${mold.size}'),
           children: [
-            for (var index = 0; index < debts.length; index++)
-              _QolipDebtRow(
-                slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                  index,
-                  debts.length,
-                ),
-                debt: debts[index],
-                index: index,
-                expanded: !selectionMode && _expandedDebtId == debts[index].id,
-                returning: widget.returning.contains(debts[index].id),
-                selectionMode: selectionMode,
-                selected: widget.selectedIds.contains(debts[index].id),
-                onExpandedChanged: (expanded) {
-                  if (selectionMode) {
-                    widget.onToggleSelection(debts[index]);
-                    return;
-                  }
-                  setState(() {
-                    _expandedDebtId = expanded ? debts[index].id : null;
-                  });
-                },
-                onLongPress: () {
-                  _expandedDebtId = null;
-                  widget.onToggleSelection(debts[index]);
-                },
-                onReturn: () => widget.onReturn(debts[index]),
-              ),
+            for (var i = 0; i < debts.length; i++) _row(debts, i, i),
           ],
-        ),
-      ],
+        ));
+      },
+    );
+  }
+
+  Widget _row(List<_QolipDebtEntry> debts, int index, int number) {
+    final selectionMode = widget.selectedIds.isNotEmpty;
+    return _QolipDebtRow(
+      slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
+        index,
+        debts.length,
+      ),
+      debt: debts[index],
+      index: number,
+      expanded: !selectionMode && _expandedDebtId == debts[index].id,
+      returning: widget.returning.contains(debts[index].id),
+      selectionMode: selectionMode,
+      selected: widget.selectedIds.contains(debts[index].id),
+      onExpandedChanged: (expanded) {
+        if (selectionMode) {
+          widget.onToggleSelection(debts[index]);
+          return;
+        }
+        setState(() {
+          _expandedDebtId = expanded ? debts[index].id : null;
+        });
+      },
+      onLongPress: () {
+        _expandedDebtId = null;
+        widget.onToggleSelection(debts[index]);
+      },
+      onReturn: () => widget.onReturn(debts[index]),
     );
   }
 }

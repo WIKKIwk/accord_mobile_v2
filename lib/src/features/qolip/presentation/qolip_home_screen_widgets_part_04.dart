@@ -43,7 +43,7 @@ class _QolipUnplacedTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.itemName,
+                      item.displayTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -219,7 +219,7 @@ class _QolipTakeSheetState extends State<_QolipTakeSheet> {
                 ),
                 const SizedBox(height: 8),
                 UrduAwareText(
-                  '${item.itemName} • ${item.qolipCode} • ${l10n.qolipCount(item.quantity)}',
+                  '${item.displayTitle} • ${item.qolipCode} • ${l10n.qolipCount(item.quantity)}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(

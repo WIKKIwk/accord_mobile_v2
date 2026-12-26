@@ -74,7 +74,7 @@ extension __QolipHomeScreenStateAstPart02 on _QolipHomeScreenState {
             l10n.qolipText(
               'transfer.moved',
               values: {
-                'item': item.itemName,
+                'item': item.displayTitle,
                 'block': targetBlock.name,
                 'cell': cellLabel,
               },
@@ -368,7 +368,7 @@ extension __QolipHomeScreenStateAstPart02 on _QolipHomeScreenState {
                 const <QolipLocationEntry>[];
           },
           itemTitle: (item) =>
-              item.itemName.trim().isEmpty ? item.qolipCode : item.itemName,
+              item.displayTitle,
           itemSubtitle: (item) => [
             item.qolipCode,
             '${item.size}',

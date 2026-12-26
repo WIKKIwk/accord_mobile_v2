@@ -4,6 +4,10 @@ extension AppLocalizationsQolipManagement on AppLocalizations {
   String qolipManagementText(String key,
       {Map<String, Object> values = const {}}) {
     var text = switch (key) {
+      'in_stock' => _t('Omborda', 'In stock', 'На складе', 'گودام میں'),
+      'usage' => _t('Ishlab chiqarishda', 'Production', 'В производстве', 'پیداوار میں'),
+      'recipe' => _t('Bosma retsepti', 'Print recipe', 'Рецепт печати', 'پرنٹنگ کی ترکیب'),
+      'recipe_hint' => _t('Shu mahsulot uchun qoliplar va bo‘yoqlarni tanlang.', 'Select the molds and inks for this product.', 'Выберите формы и краски для этого товара.', 'اس مصنوع کے لیے سانچے اور رنگ منتخب کریں۔'),
       'title' => _t('Komplektlar', 'Sets', 'Комплекты'),
       'search' => _t('Komplekt nomi yoki kod', 'Set name or code',
           'Название комплекта или код'),

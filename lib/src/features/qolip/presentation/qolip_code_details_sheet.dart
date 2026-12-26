@@ -26,7 +26,7 @@ Future<void> showQolipCodeDetailsSheet(
   final code = product.qolipCode.trim();
   if (code.isEmpty) return;
   final l10n = context.l10n;
-  final itemName = product.name.trim().isEmpty ? code : product.name.trim();
+  final itemName = product.mold.description.isNotEmpty ? product.mold.description : product.name.trim().isEmpty ? code : product.name.trim();
   Future<QolipMileage>? mileageFuture;
   await showModalBottomSheet<void>(
     context: context,

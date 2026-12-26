@@ -39,8 +39,9 @@ class _QolipDebtRow extends StatelessWidget {
       checkout.issuedToName.trim().isEmpty
           ? l10n.qolipText('checkouts.unknown_worker')
           : checkout.issuedToName.trim(),
+      if (checkout.mold.activity.isNotEmpty) checkout.mold.activity,
       location,
-      checkout.qolipCode,
+      if (checkout.mold.id.isEmpty) checkout.qolipCode,
       '${checkout.size}',
       _formatIssuedAt(checkout.issuedAt),
     ].where((value) => value.trim().isNotEmpty).join(' • ');
@@ -199,7 +200,12 @@ class _QolipDebtDetail extends StatelessWidget {
       ),
       _QolipDebtDetailLine(
         label: l10n.qolipText('checkouts.product'),
-        value: checkout.itemName,
+        value: checkout.mold.names.isEmpty ? checkout.itemName : checkout.mold.names.join(', '),
+      ),
+      if (checkout.mold.activity.isNotEmpty)
+        _QolipDebtDetailLine(
+          label: l10n.qolipManagementText('usage'),
+          value: checkout.mold.activity,
       ),
       _QolipDebtDetailLine(
         label: l10n.qolipText('checkouts.item_code'),
