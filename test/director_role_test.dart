@@ -265,7 +265,7 @@ void main() {
       expect(find.text('CPP 30'), findsOneWidget);
       await tester.tap(find.textContaining('Qalinlik'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('30 µm'));
+      await tester.tap(find.widgetWithText(FilterChip, '30 µm'));
       await tester.pumpAndSettle();
       expect(find.text('PE 20'), findsNothing);
       expect(find.text('CPP 30'), findsOneWidget);

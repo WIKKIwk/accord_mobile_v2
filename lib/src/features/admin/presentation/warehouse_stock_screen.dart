@@ -33,30 +33,39 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
 
   Future<void> _refresh() async {
     if (_scope != currentSessionReadScope()) return;
+    final next = MobileApi.instance.directorStock();
     setState(() {
       _group = _micron = _expanded = '';
-      _rows = MobileApi.instance.directorStock();
+      _rows = next;
     });
+    try {
+      await next;
+    } catch (_) {}
   }
 
-  Widget _filter(String label, String value, List<String> values,
-      ValueChanged<String> select) {
-    return ExpandableFilterChip<String>(
+  Widget _filter(
+    String label,
+    String value,
+    List<String> values,
+    ValueChanged<String> select, {
+    required IconData icon,
+  }) {
+    return ExpandableFilterChip<String?>(
       label: label,
       emptyLabel: 'Barchasi',
-      selectedValue: value,
-      icon: Icons.filter_alt_outlined,
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+      selectedValue: value.isEmpty ? null : value,
+      icon: icon,
+      padding: EdgeInsets.zero,
       options: [
-        const FilterChipOption(value: '', label: 'Barchasi'),
-        for (final v in values) FilterChipOption(value: v, label: v),
+        const FilterChipOption<String?>(value: null, label: 'Barchasi'),
+        for (final v in values) FilterChipOption<String?>(value: v, label: v),
       ],
       expanded: _expanded == label,
       onToggle: () =>
           setState(() => _expanded = _expanded == label ? '' : label),
       onSelect: (v) => setState(() {
         _expanded = '';
-        select(v);
+        select(v ?? '');
       }),
     );
   }
@@ -102,42 +111,127 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
         return descending ? -diff : diff;
       });
     }
+    String formatDate(DateTime? dt) {
+      if (dt == null) return '';
+      final t = dt.toUtc().add(const Duration(hours: 5));
+      String two(int v) => v.toString().padLeft(2, '0');
+      return '${two(t.day)}.${two(t.month)}.${t.year}';
+    }
+
+    Widget stockRow(AdminRawMaterialStockEntry stock, int index) {
+      final slot = M3SegmentedListGeometry.standaloneListSlotForIndex(
+        index,
+        visible.length,
+      );
+      final title = stock.itemName.trim().isEmpty
+          ? (stock.itemCode.trim().isEmpty
+              ? stock.barcode.trim()
+              : stock.itemCode.trim())
+          : stock.itemName.trim();
+      final qtyLabel = '${_formatQty(stock.qty)} ${stock.uom}'.trim();
+      final subtitleParts = widget.rolls
+          ? <String>[
+              if (formatDate(stock.receivedAt).isNotEmpty)
+                formatDate(stock.receivedAt),
+              if ((stock.widthMm ?? 0) > 0) '${_formatQty(stock.widthMm!)} mm',
+              if ((stock.lengthM ?? 0) > 0) '${_formatQty(stock.lengthM!)} m',
+              if ((stock.micron ?? 0) > 0) '${_formatQty(stock.micron!)} µm',
+              if (stock.warehouse.trim().isNotEmpty) stock.warehouse.trim(),
+            ]
+          : <String>[
+              stockCoverage(amounts[key(stock)]!, stock.used30),
+              if (stock.warehouse.trim().isNotEmpty) stock.warehouse.trim(),
+            ];
+      return CatalogListRow(
+        key: ValueKey(stock.id),
+        slot: slot,
+        addLeadingGap: false,
+        icon: Icons.category_outlined,
+        title: title,
+        subtitle: subtitleParts.join(' · '),
+        value: qtyLabel,
+        onTap: () => _showWarehouseSummaryDetails(
+          context,
+          title: title,
+          details: _warehouseRawStockDetails(stock, context.l10n),
+          reservedOrderId: stock.reservedOrderId,
+        ),
+      );
+    }
+
     return Column(children: [
-      if (widget.rolls)
-        _filter('Saralash', _sort, const ['Katta', 'Kichik', 'Yangi', 'Eski'],
-            (v) => _sort = v),
-      if (!widget.rolls)
-        const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text(
-                'Ombordagi jami qoldiq va 30 kunlik o‘rtacha sarf bo‘yicha')),
-      _filter('Turi', _group, types, (v) {
-        _group = v;
-        _micron = '';
-      }),
-      if (widget.rolls && microns.isNotEmpty)
-        _filter(
-            'Qalinlik',
-            _micron,
-            [for (final m in microns) '${_formatQty(m)} µm'],
-            (v) => _micron = v),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.rolls) ...[
+              _filter(
+                'Saralash',
+                _sort,
+                const ['Katta', 'Kichik', 'Yangi', 'Eski'],
+                (v) => _sort = v,
+                icon: Icons.sort_rounded,
+              ),
+              const SizedBox(height: 6),
+            ],
+            if (!widget.rolls)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
+                child: Text(
+                  'Ombordagi jami qoldiq va 30 kunlik o‘rtacha sarf bo‘yicha',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ),
+            _filter(
+              'Turi',
+              _group,
+              types,
+              (v) {
+                _group = v;
+                _micron = '';
+              },
+              icon: Icons.category_outlined,
+            ),
+            if (widget.rolls && microns.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              _filter(
+                'Qalinlik',
+                _micron,
+                [for (final m in microns) '${_formatQty(m)} µm'],
+                (v) => _micron = v,
+                icon: Icons.straighten_rounded,
+              ),
+            ],
+          ],
+        ),
+      ),
       Expanded(
+        child: AppRefreshIndicator(
+          onRefresh: _refresh,
+          allowRefreshOnShortContent: true,
           child: visible.isEmpty
-              ? const Center(child: Text('Qoldiq topilmadi'))
-              : ListView.builder(
+              ? ListView(
+                  physics: const TopRefreshScrollPhysics(),
+                  children: const [
+                    SizedBox(
+                      height: 160,
+                      child: Center(child: Text('Qoldiq topilmadi')),
+                    ),
+                  ],
+                )
+              : ListView.separated(
+                  physics: const TopRefreshScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 16),
                   itemCount: visible.length,
-                  itemBuilder: (_, i) => _WarehouseRawStockRow(
-                    key: ValueKey(visible[i].id),
-                    slot: M3SegmentedListGeometry.standaloneListSlotForIndex(
-                        i, visible.length),
-                    stock: visible[i],
-                    coverage: widget.rolls
-                        ? null
-                        : stockCoverage(
-                            amounts[key(visible[i])]!, visible[i].used30),
-                  ),
-                )),
+                  separatorBuilder: (_, __) =>
+                      const SizedBox(height: M3SegmentedListGeometry.gap),
+                  itemBuilder: (_, i) => stockRow(visible[i], i),
+                ),
+        ),
+      ),
     ]);
   }
 
@@ -149,9 +243,6 @@ class _WarehouseStockScreenState extends State<WarehouseStockScreen> {
         contentPadding: EdgeInsets.zero,
         backFallbackRoute: AppRoutes.directorHome,
         bottom: const DirectorDock(),
-        actions: [
-          IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh))
-        ],
         titleWidget: AppSearchField(
           controller: _search,
           focusNode: _focus,
