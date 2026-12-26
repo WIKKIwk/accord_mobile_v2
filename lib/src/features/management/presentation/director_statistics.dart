@@ -250,45 +250,37 @@ extension _Stats on _ViewState {
                   if (byMachine.length > 1)
                     const _StatsSectionHeader('Ish hajmi', topPadding: 4),
                   for (final (i, item) in outputRows.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: _StatsMetricRow(
-                        slot: _slot(i, outputRows.length),
-                        leading: const SquareIconBadge.large(
-                          Icons.precision_manufacturing_outlined,
-                        ),
-                        title: item.$1,
-                        value: item.$3,
-                        meta: item.$4,
-                        onTap: () => _open(
-                          context,
-                          item.$1,
-                          sources(
-                            item.$2,
-                            hideMachine: true,
-                            machineNames: names,
-                          ),
+                    CatalogListRow(
+                      slot: _slot(i, outputRows.length),
+                      icon: Icons.precision_manufacturing_outlined,
+                      title: item.$1,
+                      subtitle: item.$3.isNotEmpty ? item.$3 : item.$4,
+                      value: item.$3.isNotEmpty ? item.$4 : '',
+                      onTap: () => _open(
+                        context,
+                        item.$1,
+                        sources(
+                          item.$2,
+                          hideMachine: true,
+                          machineNames: names,
                         ),
                       ),
                     ),
                   const SizedBox(height: 10),
                   for (final (i, item) in overviewRows.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: _StatsMetricRow(
-                        slot: _slot(i, overviewRows.length),
-                        leading: _StatsTonalIcon(
-                          icon: item.$2,
-                          errorTint: item.$6 && item.$3.isNotEmpty,
-                        ),
-                        title: item.$1,
-                        value: item.$4,
-                        meta: item.$5,
-                        onTap: () => _open(
-                          context,
-                          item.$1,
-                          sources(item.$3, machineNames: names),
-                        ),
+                    CatalogListRow(
+                      slot: _slot(i, overviewRows.length),
+                      icon: item.$2,
+                      iconTint: item.$6 && item.$3.isNotEmpty
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                      title: item.$1,
+                      subtitle: item.$4,
+                      value: item.$5,
+                      onTap: () => _open(
+                        context,
+                        item.$1,
+                        sources(item.$3, machineNames: names),
                       ),
                     ),
                 ],
@@ -430,34 +422,6 @@ class _StatsSectionHeader extends StatelessWidget {
           color: theme.colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.1,
-        ),
-      ),
-    );
-  }
-}
-
-class _StatsTonalIcon extends StatelessWidget {
-  const _StatsTonalIcon({required this.icon, this.errorTint = false});
-
-  final IconData icon;
-  final bool errorTint;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox.square(
-      dimension: 36,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: errorTint
-              ? scheme.errorContainer.withValues(alpha: 0.65)
-              : scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: errorTint ? scheme.onErrorContainer : scheme.onSurfaceVariant,
         ),
       ),
     );
@@ -721,98 +685,6 @@ class _StatsWorkerInlineRow extends StatelessWidget {
               color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatsMetricRow extends StatelessWidget {
-  const _StatsMetricRow({
-    required this.slot,
-    required this.leading,
-    required this.title,
-    required this.value,
-    required this.meta,
-    required this.onTap,
-  });
-
-  final M3SegmentVerticalSlot slot;
-  final Widget leading;
-  final String title;
-  final String value;
-  final String meta;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final radius = M3SegmentedListGeometry.borderRadius(slot, 20);
-    return Material(
-      color: scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
-          child: Row(
-            children: [
-              leading,
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (value.isNotEmpty)
-                          Text(
-                            value,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: scheme.primary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        if (meta.isNotEmpty)
-                          Text(
-                            meta,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
-              ),
-            ],
-          ),
         ),
       ),
     );

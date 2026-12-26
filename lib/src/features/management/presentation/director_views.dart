@@ -11,7 +11,6 @@ import '../../../core/session/session_read_scope.dart';
 import '../../../core/widgets/cards/summary_card.dart';
 import '../../../core/widgets/display/grouped_info_row.dart';
 import '../../../core/widgets/display/initial_avatar.dart';
-import '../../../core/widgets/display/square_icon_badge.dart';
 import '../../../core/widgets/filters/expandable_filter_chip.dart';
 import '../../../core/widgets/lists/catalog_list_row.dart';
 import '../../../core/widgets/lists/m3_segmented_list.dart';
