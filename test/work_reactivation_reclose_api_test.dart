@@ -38,6 +38,76 @@ void main() {
     AppSession.instance.profile = null;
   });
 
+  test('reclose requires deliberate confirmation for a complete material list',
+      () async {
+    final invalid = {
+      ...payload(),
+      'return_materials': [
+        {'barcode': 'only'}
+      ]
+    };
+    expect(AdminReactivationRecloseControl.tryFromJson(invalid), isNull);
+    final raw = {
+      ...payload(),
+      'return_materials': [
+        {
+          'barcode': 'roll',
+          'item_name': 'Film',
+          'item_code': 'film',
+          'stock_id': 'stock',
+          'source_qty': 11.0,
+          'uom': 'kg'
+        }
+      ]
+    };
+    final control = AdminReactivationRecloseControl.tryFromJson(raw)!;
+    await expectLater(
+        MobileApi.instance.adminRecloseReactivatedWork(
+            apparatus: scanApparatus, orderId: scanOrder, control: control),
+        throwsA(isA<MobileApiException>()));
+  });
+  test(
+      'supplier lists and accepts only the selected return in the current session',
+      () async {
+    AppSession.instance.profile = AppSession.instance.profile!
+        .copyWith(role: UserRole.materialTaminotchi);
+    final api = MobileApi.instance;
+    final requests = <http.Request>[];
+    await http.runWithClient(() async {
+      final row = (await api.pendingMaterialReturns()).single;
+      await api.acceptMaterialReturn(row);
+      AppSession.instance.profile = null;
+      await expectLater(
+          api.acceptMaterialReturn(row), throwsA(isA<MobileApiException>()));
+    },
+        () => MockClient((req) async {
+              requests.add(req);
+              if (req.method == 'GET') {
+                return http.Response(
+                    jsonEncode({
+                      'returns': [
+                        {
+                          'return_id': 'req',
+                          'item_name': 'Film',
+                          'qty': 11,
+                          'barcode': 'ROLL',
+                          'uom': 'kg',
+                          'worker': 'Ali',
+                          'comment': 'unused',
+                          'order_id': 'order',
+                          'apparatus': scanApparatus
+                        }
+                      ]
+                    }),
+                    200);
+              }
+              return http.Response('{"ok":true}', 200);
+            }));
+    expect(requests, hasLength(2));
+    expect(requests.first.url.path, endsWith('/material-returns'));
+    expect(requests.last.url.path, endsWith('/material-returns/accept'));
+    expect(jsonDecode(requests.last.body), {'return_id': 'req'});
+  });
   test('reclose sends only exact execution identity without production metrics',
       () async {
     final requests = <http.Request>[];

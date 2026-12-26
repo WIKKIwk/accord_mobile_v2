@@ -742,6 +742,7 @@ String _assignmentAssignee(AdminRawMaterialAssignment assignment) {
 String _assignmentStockStatusLabel(String raw, AppLocalizations l10n) {
   return switch (raw.trim().toLowerCase()) {
     'available' => l10n.adminText('raw_material.status_available'),
+    'return_pending' => l10n.productionText('worker.returns.pending'),
     'in_use' => l10n.adminText('raw_material.status_in_use'),
     'reserved' => l10n.adminText('label.reserved'),
     'consumed' => l10n.adminText('raw_material.status_consumed'),

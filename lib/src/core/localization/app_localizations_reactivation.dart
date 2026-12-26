@@ -1,6 +1,73 @@
 part of 'app_localizations.dart';
 
 const _workReactivationTranslations = {
+  'worker.returns.question': {
+    'uz': 'Qayta ochilgandan beri ishlab chiqarish qayd etilmadi. Quyidagi xomashyolar ishlatilmaganini va ularni ta’minotchiga qaytarishingizni tasdiqlaysizmi? Buyurtma darhol yopiladi.',
+    'en': 'No production has been recorded since reopening. Confirm these materials are unused and will be returned to the supplier. The order will close immediately.',
+    'ru': 'После повторного открытия выпуск не зарегистрирован. Подтверждаете, что сырьё не использовано и вы вернёте его снабженцу? Заказ закроется сразу.',
+    'ur': 'دوبارہ کھولنے کے بعد پیداوار درج نہیں ہوئی۔ کیا آپ تصدیق کرتے ہیں کہ یہ مواد استعمال نہیں ہوا اور آپ اسے سپلائر کو واپس کریں گے؟ آرڈر فوراً بند ہو جائے گا۔',
+  },
+  'worker.returns.note': {
+    'uz': 'Izoh',
+    'en': 'Comment',
+    'ru': 'Комментарий',
+    'ur': 'تبصرہ',
+  },
+  'worker.returns.confirm': {
+    'uz': 'Tasdiqlash va qaytarish',
+    'en': 'Confirm and return',
+    'ru': 'Подтвердить и вернуть',
+    'ur': 'تصدیق اور واپسی',
+  },
+  'worker.returns.withNote': {
+    'uz': 'Izoh bilan tasdiqlash va qaytarish',
+    'en': 'Confirm and return with a comment',
+    'ru': 'Подтвердить и вернуть с комментарием',
+    'ur': 'تبصرے کے ساتھ تصدیق اور واپسی',
+  },
+  'worker.returns.sent': {
+    'uz': 'Buyurtma yopildi. Xomashyo ta’minotchi qabul qilishini kutmoqda.',
+    'en': 'Order closed. Awaiting receipt by the supplier.',
+    'ru': 'Заказ закрыт. Ожидается приём сырья снабженцем.',
+    'ur': 'آرڈر بند ہو گیا۔ سپلائر کی وصولی کا انتظار ہے۔',
+  },
+  'worker.returns.pending': {
+    'uz': 'Qaytarish kutilmoqda',
+    'en': 'Pending returns',
+    'ru': 'Ожидается возврат',
+    'ur': 'واپسی کا انتظار',
+  },
+  'worker.returns.receive': {
+    'uz': 'Qabul qilish',
+    'en': 'Accept return',
+    'ru': 'Принять возврат',
+    'ur': 'واپسی وصول کریں',
+  },
+  'worker.returns.receivedQuestion': {
+    'uz': 'Rulonni to‘liq qabul qildingizmi? Tasdiqlasangiz, u omborda yana ishlatish uchun ochiladi.',
+    'en': 'Have you received the entire roll? Confirming makes it available in stock again.',
+    'ru': 'Вы получили весь рулон? После подтверждения он снова будет доступен на складе.',
+    'ur': 'کیا آپ کو پورا رول مل گیا؟ تصدیق کے بعد یہ دوبارہ اسٹاک میں دستیاب ہوگا۔',
+  },
+  'worker.returns.accepted': {
+    'uz': 'Xomashyo qabul qilindi.',
+    'en': 'Material received.',
+    'ru': 'Сырьё принято.',
+    'ur': 'مواد وصول ہو گیا۔',
+  },
+  'worker.returns.failed': {
+    'uz': 'Qabul tasdiqlanmadi. Ro‘yxat yangilanmoqda.',
+    'en': 'Receipt not confirmed. Refreshing the list.',
+    'ru': 'Приём не подтверждён. Список обновляется.',
+    'ur': 'وصولی کی تصدیق نہیں ہوئی۔ فہرست تازہ ہو رہی ہے۔',
+  },
+  'worker.returns.retry': {
+    'uz': 'Qaytarishlarni qayta yuklash',
+    'en': 'Reload returns',
+    'ru': 'Обновить возвраты',
+    'ur': 'واپسیاں دوبارہ لوڈ کریں',
+  },
+
   'worker.reclose.action': {
     'uz': 'Qayta yopish',
     'en': 'Close again',

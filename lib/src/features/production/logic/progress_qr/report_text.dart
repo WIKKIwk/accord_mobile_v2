@@ -140,6 +140,7 @@ String displayNumber(num value) {
 String rawMaterialStatusLabel(String value, [AppLocalizations? l10n]) {
   final key = switch (value.trim()) {
     'available' => 'worker.qr.material.status_available',
+    'return_pending' => 'worker.returns.pending',
     'in_use' => 'worker.qr.material.status_in_use',
     'consumed' => 'worker.qr.material.status_consumed',
     'reserved' => 'worker.qr.material.status_reserved',
@@ -154,6 +155,7 @@ String rawMaterialStatusLabel(String value, [AppLocalizations? l10n]) {
 String rawMaterialStatusSentence(String value, [AppLocalizations? l10n]) {
   final key = switch (value.trim()) {
     'available' => 'worker.qr.material.status_available',
+    'return_pending' => 'worker.returns.pending',
     'in_use' => 'worker.qr.material.status_in_use',
     'consumed' => 'worker.qr.material.status_consumed',
     'reserved' => 'worker.qr.material.status_reserved',
@@ -327,6 +329,7 @@ String _logSentenceFallback(String action, String actor, String apparatus) {
 String _rawMaterialStatusLabelFallback(String value) {
   return switch (value.trim()) {
     'available' => 'Omborda mavjud',
+    'return_pending' => 'Qaytarish kutilmoqda',
     'in_use' => 'Ishlatilmoqda',
     'consumed' => 'Ishlatib bo‘lingan',
     'reserved' => 'Band qilingan',

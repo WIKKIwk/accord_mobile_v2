@@ -9,6 +9,15 @@ class _RecloseFixture extends _RePauseFixture {
   final token = List.filled(64, 'a').join();
   final UserRole ownerRole;
   bool recloseEnabled = true;
+  bool hasReturns = false;
+  final roll = const {
+    'barcode': 'PRINT-ROLL',
+    'item_name': 'Film',
+    'item_code': 'FILM',
+    'stock_id': 'film-1',
+    'source_qty': 11.0,
+    'uom': 'kg',
+  };
 
   @override
   Map<String, dynamic> control({bool other = false}) {
@@ -19,6 +28,7 @@ class _RecloseFixture extends _RePauseFixture {
         'stage_node_id': result['stage_node_id'],
         'token': token,
         'worker_role': userRoleToJson(ownerRole),
+        if (hasReturns) 'return_materials': [roll],
         'worker_ref': owner
       };
     }
@@ -175,6 +185,53 @@ void _expectOnlyRecloseMutation(_RecloseFixture fixture) {
 }
 
 void _registerRecloseTests() {
+  for (final choice in ['confirm', 'comment', 'cancel', 'switch', 'logout']) {
+    testWidgets('reclose unused material $choice', (tester) async {
+      final fixture = _RecloseFixture()..hasReturns = true;
+      await fixture.run(tester, () async {
+        await fixture.openDetail(tester);
+        final finish = find.widgetWithText(FilledButton, 'Tugatish');
+        await tester.ensureVisible(finish);
+        await tester.tap(finish);
+        await _pumpRecloseTransition(tester);
+        expect(find.textContaining('PRINT-ROLL'), findsOneWidget);
+        expect(fixture.mutations, isEmpty);
+        Future<void> tap(String action) async {
+          final button = find.byKey(ValueKey('return-$action'));
+          await tester.ensureVisible(button);
+          await tester.tap(button);
+          await _pumpRecloseTransition(tester);
+        }
+
+        if (choice == 'cancel') {
+          await tap('cancel');
+        } else {
+          if (choice == 'comment') {
+            await tap('comment');
+            await tester.enterText(
+                find.byKey(const ValueKey('return-note')), '  Ochilmagan  ');
+            await tester.pump();
+          }
+          if (choice == 'logout') AppSession.instance.profile = null;
+          if (choice == 'switch') {
+            AppSession.instance.profile =
+                AppSession.instance.profile!.copyWith(ref: 'another-account');
+          }
+          await tap('confirm');
+        }
+        if (choice == 'cancel' || choice == 'switch' || choice == 'logout') {
+          expect(fixture.mutations, isEmpty);
+        } else {
+          expect(
+              jsonDecode(fixture.mutations.single.body)['return_confirmation'],
+              {
+                'materials': [fixture.roll],
+                'comment': choice == 'comment' ? 'Ochilmagan' : ''
+              });
+        }
+      });
+    });
+  }
   for (final station in [_print8Id, _lamination1Id, _rezkaId]) {
     for (final detail in [false, true]) {
       for (final lost in [false, true]) {

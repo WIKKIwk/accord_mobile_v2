@@ -202,6 +202,7 @@ part 'sequence/sequence_assignment_sheet.dart';
 part 'sequence/sequence_qolip_sheet.dart';
 part 'supply/qolip_tasks.dart';
 part 'supply/supply_tasks.dart';
+part 'supply/material_returns.dart';
 part 'preparation/preparation_list.dart';
 part 'preparation/preparation_cutting.dart';
 part 'preparation/manual_cut_panel.dart';

@@ -64,6 +64,11 @@ extension _WorkerMaterialDelivery on _ReadOnlyOrderDetailSheetState {
       context.l10n
           .productionText('worker.qr.material.scanned', values: {'name': name})
     ];
+    if (material.status == 'return_pending') {
+      lines.add(context.l10n.productionText('worker.returns.pending'));
+      await _showWipScanGuidance(lines.join('\n\n'));
+      return true;
+    }
     if (assignment == null) {
       lines.add(context.l10n.productionText('worker.qr.material.unassigned'));
       await _showWipScanGuidance(lines.join('\n\n'));

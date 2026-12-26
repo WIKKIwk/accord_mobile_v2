@@ -84,6 +84,7 @@ String _rawMaterialAssignmentStatusText(
     return l10n.productionText('worker.material.status.consumed');
   }
   return switch (assignment.stockStatus.trim().toLowerCase()) {
+    'return_pending' => l10n.productionText('worker.returns.pending'),
     'in_use' => l10n.productionText('worker.material.status.in_use'),
     'available' || '' => '',
     _ => l10n.productionText('worker.material.status.attached'),

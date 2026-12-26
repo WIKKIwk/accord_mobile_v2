@@ -254,6 +254,7 @@ String _materialStateStatusLabel(String status) =>
     switch (status.trim().toLowerCase()) {
       'available' => 'Mavjud',
       'reserved' => 'Band',
+      'return_pending' => 'Qaytarish kutilmoqda',
       'in_use' => 'Ishlatilmoqda',
       'consumed' => 'Sarflangan',
       _ => status.trim().isEmpty ? 'Noma’lum' : status.trim(),

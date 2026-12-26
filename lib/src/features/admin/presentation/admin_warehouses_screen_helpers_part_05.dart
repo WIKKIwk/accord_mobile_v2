@@ -179,6 +179,7 @@ String _warehouseStockStatusLabel(
   return switch (rawStatus.trim().toLowerCase()) {
     'available' => l10n.adminText('stock.status.available'),
     'reserved' || 'band' => l10n.adminText('stock.status.reserved'),
+    'return_pending' => l10n.productionText('worker.returns.pending'),
     'in_use' => l10n.adminText('stock.status.in_use'),
     'consumed' => l10n.adminText('stock.status.consumed'),
     'returned' => l10n.adminText('stock.status.returned'),

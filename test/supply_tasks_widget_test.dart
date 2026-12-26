@@ -13,7 +13,8 @@ import 'package:accord_mobile_v2/src/features/production/state/sequence_apparatu
 import 'package:accord_mobile_v2/src/features/gscale/presentation/gscale_mode_screen.dart';
 import 'package:accord_mobile_v2/src/features/shared/models/app_models.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -176,6 +177,9 @@ class _SupplyHarness {
 
   Future<http.Response> respond(http.Request request) async {
     requests.add(request);
+    if (request.url.path.endsWith('/material-returns')) {
+      return http.Response('{"returns":[]}', 200);
+    }
     if (request.url.path.endsWith('/qolip/order-products')) {
       final ids =
           (jsonDecode(request.body)['order_ids'] as List).cast<String>();
@@ -297,6 +301,57 @@ void main() {
     OrderImageCache.debugOverride = null;
     AppSession.instance.token = null;
     AppSession.instance.profile = null;
+  });
+
+  testWidgets('supplier accepts a return after the order left the queue',
+      (tester) async {
+    AppSession.instance.profile = AppSession.instance.profile!.copyWith(
+        role: UserRole.materialTaminotchi,
+        capabilities: ['raw_material.assign']);
+    final harness = _SupplyHarness('material');
+    var accepted = 0;
+    await http.runWithClient(() async {
+      await harness.mount(tester);
+      expect(find.textContaining('ROLL-11'), findsOneWidget);
+      expect(find.text('Ochilmagan'), findsOneWidget);
+      await tester.tap(find.text('Qabul qilish').first);
+      await tester.pumpAndSettle();
+      expect(accepted, 0);
+      await tester.tap(find.text('Qabul qilish').last);
+      await tester.pumpAndSettle();
+      expect(accepted, 1);
+      expect(find.textContaining('ROLL-11'), findsNothing);
+      expect(harness.row(3), findsOneWidget);
+      await harness.close(tester);
+    },
+        () => MockClient((req) async {
+              if (req.url.path.endsWith('/material-returns/accept')) {
+                expect(jsonDecode(req.body), {'return_id': 'ret-1'});
+                accepted++;
+                return http.Response('{"ok":true}', 200);
+              }
+              if (req.url.path.endsWith('/material-returns')) {
+                return http.Response(
+                    jsonEncode({
+                      'returns': [
+                        if (accepted == 0)
+                          {
+                            'return_id': 'ret-1',
+                            'item_name': 'Film',
+                            'qty': 11,
+                            'barcode': 'ROLL-11',
+                            'uom': 'kg',
+                            'worker': 'Ali',
+                            'comment': 'Ochilmagan',
+                            'order_id': 'closed-1',
+                            'apparatus': _apparatusId
+                          }
+                      ]
+                    }),
+                    200);
+              }
+              return harness.respond(req);
+            }));
   });
 
   for (final kind in ['qolip', 'material']) {

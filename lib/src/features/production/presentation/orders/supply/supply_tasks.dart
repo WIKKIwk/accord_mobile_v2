@@ -3,6 +3,7 @@ part of '../production_orders_screen.dart';
 /// Role-scoped task rows never initialize the global production snapshot.
 class _SupplyTasksScreenState extends State<ProductionOrdersScreen>
     with WidgetsBindingObserver {
+  final _returnsKey = GlobalKey<_MaterialReturnsState>();
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   SupplyTaskWindow? _window;
@@ -83,6 +84,7 @@ class _SupplyTasksScreenState extends State<ProductionOrdersScreen>
   Future<void> _refresh({bool fresh = true}) {
     final existing = _read;
     if (existing != null) return existing;
+    if (widget.materialTasksMode && fresh) _returnsKey.currentState?.refresh();
     final pending = _loadWindow(fresh: fresh);
     _read = pending;
     return pending.whenComplete(() {
@@ -151,6 +153,11 @@ class _SupplyTasksScreenState extends State<ProductionOrdersScreen>
       _error = null;
     }
 
+    // A closed order can leave the visible task list unchanged.
+    if (widget.materialTasksMode && (_window?.revision != next.revision ||
+        _window?.epoch != next.epoch || _window?.scope != next.scope)) {
+      _returnsKey.currentState?.refresh();
+    }
     if (changed || _loading || _error != null) {
       setState(apply);
     } else {
@@ -398,6 +405,8 @@ class _SupplyTasksScreenState extends State<ProductionOrdersScreen>
               alignment: Alignment.topCenter,
               child: _OrdersConnectionProgress())
           : Column(children: [
+              if (material && _current && window != null)
+                _MaterialReturns(key: _returnsKey, apparatus: window.apparatus),
               if (_error != null)
                 AppRetryState(
                     onRetry: _refresh,
